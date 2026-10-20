@@ -16,7 +16,7 @@ export async function runModelChecks(page,baseURL){
       const body=JSON.parse(options.body);window.__modelRequests.push(body);
       if(window.__modelScenario==='failure')return Response.json({error:{code:'authentication',message:'ignored body'}},{status:401});
       if(window.__modelScenario==='held')await new Promise((resolve,reject)=>{window.__releaseModel=resolve;options.signal.addEventListener('abort',()=>{window.__modelAborts++;reject(new DOMException('Stopped','AbortError'));},{once:true});});
-      if(window.__modelScenario==='stream')return new Response(new ReadableStream({start(controller){controller.enqueue(new TextEncoder().encode('{"type":"delta","text":"已经收到的片段"}\n'));options.signal.addEventListener('abort',()=>{window.__modelAborts++;controller.error(new DOMException('Stopped','AbortError'));},{once:true});}}),{headers:{'content-type':'application/x-ndjson'}});
+      if(window.__modelScenario==='stream' && body.request.stream===true)return new Response(new ReadableStream({start(controller){controller.enqueue(new TextEncoder().encode('{"type":"delta","text":"已经收到的片段"}\n'));options.signal.addEventListener('abort',()=>{window.__modelAborts++;controller.error(new DOMException('Stopped','AbortError'));},{once:true});}}),{headers:{'content-type':'application/x-ndjson'}});
       return Response.json({output_text:'合计 380 元。',output:[],usage:{output_tokens:8}});
     };
   });
@@ -59,6 +59,7 @@ export async function runModelChecks(page,baseURL){
   assert.match(await page.evaluate(()=>document.querySelector('.model-mode-control').textContent),/DeepSeek/);
   await page.evaluate(()=>{window.__modelScenario='stream';});await page.click('loc=role:button[name="运行代码"]');
   await page.waitForFunction(()=>document.querySelector('.stream-output')?.textContent.includes('已经收到的片段'));
+  assert.equal(await page.evaluate(()=>window.__modelRequests.at(-1).request.stream),true);
   await page.click('loc=role:button[name="停止运行"]');await finish();
   assert.match(await page.evaluate(()=>document.querySelector('.result-content').textContent),/已停止.*真实调用.*deepseek.*已经收到的片段/s);
   assert.equal(await page.evaluate(()=>window.__modelAborts>0),true);
