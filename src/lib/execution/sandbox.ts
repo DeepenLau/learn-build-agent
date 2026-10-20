@@ -201,7 +201,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       const abortStream = () => stream.controller.abort();
       controller.signal.addEventListener('abort', abortStream, {once:true});
       streams.set(id, stream);
-      void model(value, location, text => { if (stream.closed) throw new Error('流已主动关闭'); if(stream.queue.length >= 128) limit('未消费的流式片段已达到上限'); stream.queue.push(text); },stream.controller.signal).then(response=>{stream.response=response;stream.done=true;},error=>{stream.error=error instanceof Error ? error : new Error('流失败');stream.done=true;}).finally(()=>controller.signal.removeEventListener('abort',abortStream));
+      void model({ ...validateModel(value), stream: true }, location, text => { if (stream.closed) throw new Error('流已主动关闭'); if(stream.queue.length >= 128) limit('未消费的流式片段已达到上限'); stream.queue.push(text); },stream.controller.signal).then(response=>{stream.response=response;stream.done=true;},error=>{stream.error=error instanceof Error ? error : new Error('流失败');stream.done=true;}).finally(()=>controller.signal.removeEventListener('abort',abortStream));
       return id;
     }
     const stream = streams.get(String(value));

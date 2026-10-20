@@ -1,6 +1,6 @@
 # 06: 真实模型接入（OpenAI / DeepSeek）
 
-Status: resolved
+Status: claimed
 
 **What to build:** 学习者在 0.10、0.11 配置自己的 OpenAI 或 DeepSeek Key 与模型，在同一练习中进行真实请求、查看响应或错误，并可以停止或主动切换回模拟模式。
 
@@ -46,3 +46,7 @@ Status: resolved
 - 两家真实 SDK 可控传输独立验证，完整 48 项行为测试、lint、build 及 8 组实际浏览器流程通过，1440／390 深浅截图已查看。
 - 用户未提供合法 Key，项目无配置凭据。OpenAI 与 DeepSeek 的实际认证、模型权限、普通／流式／函数往返、取消与质量分别未联网验证，不以替身通过替代。
 - [完整验证与官方来源](../evidence/06-real-model-providers.md)。
+
+## Comments
+
+2026-10-21 最终整链验收复现 P1：`course.stream` 未保证请求流式标志，真实0.11空输出却完成。重新认领，在可信stream-open入口修复并补两家SDK整链回归；此前可控浏览器夹具忽略stream标志，证据范围需修正。
