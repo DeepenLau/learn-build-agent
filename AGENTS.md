@@ -8,6 +8,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Package management
+
+- 使用 `package.json` 中 `packageManager` 指定的 pnpm，依赖变更同步更新 `pnpm-lock.yaml`。
+- 项目脚本使用 `pnpm <script>`；已安装工具使用 `pnpm exec <command>`，临时工具使用 `pnpm dlx <package>`。
+- 代码、依赖或构建配置变更后，运行 `pnpm lint` 和 `pnpm build`。
+
 ## Agent skills
 
 ### Issue tracker

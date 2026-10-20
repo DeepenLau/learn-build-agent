@@ -2,16 +2,12 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Use Node.js 22.13 or newer and the pnpm version specified in `package.json`.
+Install dependencies and run the development server:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:4000](http://localhost:4000) with your browser to see the result.
@@ -19,6 +15,15 @@ Open [http://localhost:4000](http://localhost:4000) with your browser to see the
 You can start editing the page by modifying `src/app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+
+Run checks and create a production build:
+
+```bash
+pnpm lint
+pnpm build
+```
+
+Commit dependency changes together with `pnpm-lock.yaml`. Use `pnpm install --frozen-lockfile` for reproducible installs and `pnpm exec shadcn add <component>` to add UI components.
 
 ## Learn More
 
