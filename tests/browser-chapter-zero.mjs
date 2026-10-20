@@ -49,7 +49,7 @@ export async function checkChapterZero(page, baseUrl, lessons, challengeOnly = f
   const diagnostics = await page.evaluate(async () => {
     const model = monaco.editor.getModels()[0];
     const worker = await monaco.typescript.getTypeScriptWorker();
-    return (await (await worker(model.uri)).getSemanticDiagnostics(model.uri.toString())).filter(item => ![1108,1375,1378].includes(item.code)).map(item => item.code);
+    return (await (await worker(model.uri)).getSemanticDiagnostics(model.uri.toString())).filter(item => ![1108,1375,1378,1431,1432].includes(item.code)).map(item => item.code);
   });
   assert.deepEqual(diagnostics, []);
   await edit('return { month: "2026-10", region: "华南", amountYuan: 1200, sourceIds: ["s7", "s8"] };');
@@ -75,4 +75,24 @@ export async function checkChapterZero(page, baseUrl, lessons, challengeOnly = f
   assert.match(await page.evaluate(() => document.querySelector('.practice-panel').textContent), /手机可阅读.*示例结果/s);
   record('390px mobile has readonly lesson/code/examples, no execution controls, and no page overflow');
   return evidence;
+}
+
+export async function checkEditorStandardLibrary(page, reference, expectedChecks = 6) {
+  const diagnosticCodes = async code => page.evaluate(async code => {
+    const model = monaco.editor.getModels()[0];
+    model.setValue(code);
+    const factory = await monaco.typescript.getTypeScriptWorker();
+    const worker = await factory(model.uri);
+    return (await worker.getSemanticDiagnostics(model.uri.toString())).filter(item => ![1108,1375,1378,1431,1432].includes(item.code)).map(item => item.code);
+  }, code);
+  assert.equal(await page.evaluate(() => monaco.typescript.typescriptDefaults.getCompilerOptions().target), 7);
+  assert.deepEqual(await diagnosticCodes('const values = [[1], [2]].flatMap(row => row);\nreturn values.includes(2);'), []);
+  assert.ok((await diagnosticCodes('const amount: number = "wrong";\nreturn amount;')).includes(2322));
+  assert.deepEqual(await diagnosticCodes(reference), []);
+  await page.evaluate(() => [...document.querySelectorAll('.run-toolbar button')].find(button => button.textContent.includes('检查练习')).scrollIntoView({block:'center'}));
+  await page.click('loc=role:button[name="检查练习"]');
+  await page.waitForFunction(() => document.querySelector('.run-toolbar button')?.textContent.includes('运行代码'), undefined, {timeout:20000});
+  assert.match(await page.evaluate(() => document.querySelector('.result-content').textContent), /^通过/);
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('.check-row strong')].filter(el => el.textContent.startsWith('✓')).length), expectedChecks);
+  console.log(`Monaco ES2020: includes and flatMap accepted, incompatible assignment still reports TS2322, reference passes non-wrapper diagnostics and all ${expectedChecks} checks`);
 }

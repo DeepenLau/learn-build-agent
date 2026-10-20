@@ -3,15 +3,16 @@ import path from 'node:path';
 import ts from 'typescript';
 import { publishedLessons } from '../src/lib/course/catalog';
 
-// Match the editor's intentional top-level await/return exceptions, not other errors.
-const ignored = new Set([1108, 1375, 1378]);
+// The sandbox's async wrapper allows top-level return, await and for-await.
+// Match only those editor exceptions; keep real type errors visible.
+const ignored = new Set([1108, 1375, 1378, 1431, 1432]);
 for (const lesson of Object.values(publishedLessons)) {
   const exercise = lesson.exercise;
   if (!exercise) continue;
   for (const [name, code] of [['starter', exercise.starter], ['reference', exercise.reference]]) {
     const file = path.resolve(`.scratch/typecheck-${lesson.id}-${name}.ts`);
     const declarationFile = path.resolve('.scratch/course-typecheck.d.ts');
-    const options: ts.CompilerOptions = { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, strict: true, skipLibCheck: true, noEmit: true, types: [] };
+    const options: ts.CompilerOptions = { target: ts.ScriptTarget.ES2020, strict: true, skipLibCheck: true, noEmit: true, types: [] };
     const host = ts.createCompilerHost(options);
     const read = host.getSourceFile;
     host.getSourceFile = (name, languageVersion, onError, create) => name === file

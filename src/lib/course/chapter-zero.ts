@@ -1330,7 +1330,7 @@ if (!isSalesAnswer(answer) || !("month" in answer) || typeof answer.month !== "s
 }
 const checkedSources = answer.sourceIds;
 const sameSources = checkedSources.length === sourceIds.length
-  && sourceIds.every(id => checkedSources.some(source => source === id));
+  && sourceIds.every(id => checkedSources.includes(id));
 if (answer.month !== month || answer.region !== region || answer.amountCents !== amountCents || !sameSources) {
   return { error: "evidence_mismatch" };
 }
@@ -1363,7 +1363,7 @@ if (!isSalesAnswer(answer) || !("month" in answer) || typeof answer.month !== "s
 }
 const checkedSources = answer.sourceIds;
 const sameSources = checkedSources.length === sourceIds.length
-  && sourceIds.every(id => checkedSources.some(source => source === id));
+  && sourceIds.every(id => checkedSources.includes(id));
 if (answer.month !== month || answer.region !== region || answer.amountCents !== amountCents || !sameSources) {
   return { error: "evidence_mismatch" };
 }
@@ -1395,7 +1395,7 @@ if (!isSalesAnswer(answer) || !("month" in answer) || typeof answer.month !== "s
 }
 const checkedSources = answer.sourceIds;
 const sameSources = checkedSources.length === sourceIds.length
-  && sourceIds.every(id => checkedSources.some(source => source === id));
+  && sourceIds.every(id => checkedSources.includes(id));
 if (answer.region !== region || !sameSources) {
   return { error: "evidence_mismatch" };
 }
