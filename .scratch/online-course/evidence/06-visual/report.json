@@ -1,0 +1,62 @@
+[
+  {
+    "file": "lesson-1440x960.png",
+    "cssViewport": {
+      "width": 1440,
+      "height": 960
+    },
+    "pngPixels": {
+      "width": 65536,
+      "height": 4292542531
+    },
+    "checked": "布局、文案、字段、无横向溢出；截图运输像素可能不同于CSS视口"
+  },
+  {
+    "file": "lesson-dark-390x844.png",
+    "cssViewport": {
+      "width": 390,
+      "height": 844
+    },
+    "pngPixels": {
+      "width": 65536,
+      "height": 4292542531
+    },
+    "checked": "布局、文案、字段、无横向溢出；截图运输像素可能不同于CSS视口"
+  },
+  {
+    "file": "settings-dark-390x844.png",
+    "cssViewport": {
+      "width": 390,
+      "height": 844
+    },
+    "pngPixels": {
+      "width": 65536,
+      "height": 4292542531
+    },
+    "checked": "布局、文案、字段、无横向溢出；截图运输像素可能不同于CSS视口"
+  },
+  {
+    "file": "settings-light-1440x960.png",
+    "cssViewport": {
+      "width": 1440,
+      "height": 960
+    },
+    "pngPixels": {
+      "width": 65536,
+      "height": 4292542531
+    },
+    "checked": "布局、文案、字段、无横向溢出；截图运输像素可能不同于CSS视口"
+  },
+  {
+    "file": "settings-light-390x844.png",
+    "cssViewport": {
+      "width": 390,
+      "height": 844
+    },
+    "pngPixels": {
+      "width": 65536,
+      "height": 4292542531
+    },
+    "checked": "布局、文案、字段、无横向溢出；截图运输像素可能不同于CSS视口"
+  }
+]

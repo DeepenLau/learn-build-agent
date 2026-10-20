@@ -134,6 +134,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       emit({ kind: 'model-response', label: '模型返回', callId, output: response, durationMs: Date.now() - callStart, source: location });
       return response;
     } catch (error) {
+      if (request.mode === 'real' && error instanceof ModelError && error.code === 'budget') limited ||= error.message;
       if (alive) emit({ kind: 'error', label: signal.aborted ? '模型请求已停止' : '模型请求失败', callId, error: request.mode === 'real' ? new ModelError(modelErrorCode(error)).message : String(error instanceof Error ? error.message : error).slice(0, 500), durationMs: Date.now() - callStart, source: location });
       throw request.mode === 'real' ? new ModelError(modelErrorCode(error)) : error;
     }

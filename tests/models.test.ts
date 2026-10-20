@@ -100,3 +100,16 @@ test('OpenAI stateless adapter preserves encrypted reasoning and assistant phase
   });assert.equal(next.status,200);
   let calls=0;const rejected=await handleModelRequest(incoming({...envelope('deepseek'),request:{input:[reasoning]}}),async()=>{calls++;throw new Error('unreachable');});assert.equal(rejected.status,400);assert.equal(calls,0);
 });
+
+for(const provider of ['openai','deepseek']) test(`${provider}: bounds upstream bytes while SDK reads rather than after parsing`,async()=>{
+  let cancelled=false,pulls=0;
+  const result=await handleModelRequest(incoming(envelope(provider)),async()=>new Response(new ReadableStream<Uint8Array>({pull(controller){pulls++;controller.enqueue(new TextEncoder().encode(' '.repeat(65_000)));},cancel(){cancelled=true;}}),{headers:{'content-type':'application/json'}}));
+  assert.equal(result.status,400);assert.equal((await result.json()).error.code,'budget');assert.equal(cancelled,true);assert.ok(pulls<=4);
+});
+
+for(const provider of ['openai','deepseek'])test(`${provider}: streaming function arguments are exposed only from the final response`,async()=>{
+  const events=[{type:'response.function_call_arguments.delta',delta:'{"region":'},{type:'response.function_call_arguments.delta',delta:'"华东"}'},{type:'response.completed',response:{status:'completed',output,usage:{output_tokens:10}}}];
+  const response=await handleModelRequest(incoming({...envelope(provider),request:{input:'x',stream:true,max_output_tokens:100}}),async()=>sse(events));
+  const rows=(await response.text()).trim().split('\n').map(line=>JSON.parse(line));
+  assert.equal(rows.length,1);assert.equal(rows[0].type,'result');assert.deepEqual(rows[0].response.output,output);
+});

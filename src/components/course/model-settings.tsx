@@ -45,7 +45,7 @@ export function ModelSettings() {
   const modelError=attempted&&!/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,99}$/.test(draft.model);
   function changeOpen(value:boolean){if(value){setDraft(config?{...config}:{provider:'openai',apiKey:'',model:providers.openai.defaultModel});setAttempted(false);}else setDraft({provider:'openai',apiKey:'',model:providers.openai.defaultModel});setOpen(value);}
   return <Dialog open={open} onOpenChange={changeOpen}>
-    <DialogTrigger render={<Button variant="ghost" size="sm" className="model-settings-trigger" />}><Settings2 size={16}/><span>模型配置</span></DialogTrigger>
+    <DialogTrigger render={<Button variant="ghost" size="sm" className="model-settings-trigger" aria-label="模型配置" />}><Settings2 size={16}/><span>模型配置</span></DialogTrigger>
     <DialogContent className="model-dialog">
       <DialogHeader><DialogTitle>配置真实模型 <span className="optional-label">选做</span></DialogTitle><DialogDescription>默认模拟即可学习。应用配置不会发送请求；真实运行会产生供应商费用。</DialogDescription></DialogHeader>
       <form onSubmit={event=>{event.preventDefault();setAttempted(true);if(configValid(draft)){apply(draft);changeOpen(false);}}}>

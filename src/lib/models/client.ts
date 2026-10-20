@@ -39,7 +39,7 @@ export function createModelHandler(config: ModelConfig, lessonId: string, budget
       const used=Math.max(tokens,result.usage?.output_tokens??new TextEncoder().encode(JSON.stringify(result.output.length?result.output:result.output_text)).length);
       if(used>maximum){exhausted=true;throw new ModelError('budget');}
       remaining+=maximum-used;
-      onVerified?.(body.stream?'流式文本':result.output.some(item=>item.type==='function_call')?'函数调用':'普通响应');
+      onVerified?.(result.output.some(item=>item.type==='function_call')?(body.stream?'流式函数调用':'函数调用'):(body.stream?'流式文本':'普通响应'));
       return result;
     }catch(error){if(error instanceof ModelError)throw error;throw new ModelError(signal.aborted?'stopped':'network');}
   };

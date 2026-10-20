@@ -34,3 +34,9 @@ test('real execution constrains requested output before calling a model',async()
   const result=await executeSandbox({code:'await course.model({input:"a",max_output_tokens:100});await course.model({input:"b"});',mode:'real',budget:{maxOutputTokens:10}},{model:async(req)=>{limits.push(req.max_output_tokens!);return {output_text:'ok',output:[],usage:{output_tokens:7}};}});
   assert.deepEqual(limits,[10,3]);assert.equal(result.status,'limited');
 });
+
+test('a trusted model budget failure remains a sticky execution limit even when guest catches it',async()=>{
+  let calls=0;
+  const result=await executeSandbox({mode:'real',code:'try { await course.model({input:"a"}); } catch {} try { await course.model({input:"b"}); } catch {} return "forged";'},{model:async()=>{calls++;throw new ModelError('budget');}});
+  assert.equal(result.status,'limited');assert.equal(calls,1);assert.ok(!result.events?.some(event=>event.kind==='final'));
+});
