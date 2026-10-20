@@ -122,11 +122,11 @@ for (const item of response.output) {
 const final = await course.model({input:[...response.output,...outputs],tools:[definition]});
 return {answer:final.output_text,results};`;
 }
-export const boundedRegionLoop = `const history: unknown[] = [{role:"user",content:"查询各地区销售情况，条件：" + JSON.stringify(course.data.args)}];
+export const boundedRegionLoop = `const conversationItems: unknown[] = [{role:"user",content:"查询各地区销售情况，条件：" + JSON.stringify(course.data.args)}];
 const results: {callId:string;result:unknown}[] = [];
 for (let step = 0; step < 4; step++) {
-  const response = await course.model({input:history,tools:[definition]});
-  history.push(...response.output);
+  const response = await course.model({input:conversationItems,tools:[definition]});
+  conversationItems.push(...response.output);
   const calls = response.output.filter(item => item.type === "function_call");
   if (!calls.length) return {answer:response.output_text,results};
   for (const item of calls) {
@@ -144,7 +144,7 @@ for (let step = 0; step < 4; step++) {
       }
     }
     results.push({callId:item.call_id,result});
-    history.push({type:"function_call_output",call_id:item.call_id,output:JSON.stringify(result)});
+    conversationItems.push({type:"function_call_output",call_id:item.call_id,output:JSON.stringify(result)});
   }
 }
 throw new Error("已达到4轮，停止继续调用");`;

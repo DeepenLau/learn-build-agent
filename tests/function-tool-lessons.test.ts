@@ -22,6 +22,7 @@ test('chapter two reference implementations pass every case and each supplied fa
     assert.ok(reference.every(row=>row.passed), `${lesson.id}: ${JSON.stringify(reference.filter(row=>!row.passed))}`);
     const failure = await checkExercise(exercise, exercise.failureCode);
     assert.ok(failure.some(row=>!row.passed), `${lesson.id}: failureCode unexpectedly passed`);
+    if (lesson.id === '2.13') assert.deepEqual(failure.filter(row=>!row.passed).map(row=>row.id), ['month13','read-failed']);
   }
 });
 
@@ -31,4 +32,14 @@ test('a direct function call cannot masquerade as the chapter challenge tool exe
   const report = await checkExercise(exercise,direct);
   assert.ok(report.every(row=>!row.passed));
   assert.ok(report.every(row=>row.error?.includes('tool-call')));
+});
+
+test('function_call_output JSON formatting and object key order do not change trusted pairing', async () => {
+  const exercise = {...firstLesson.exercise!,simulation:{modelResponses:[{response:{output_text:'',output:[]},delayMs:0}]},checks:[{id:'paired',label:'工具结果回传',expected:1,events:[{kind:'model-request' as const,inputItems:[{type:'function_call_output',call_id:'sales',output:'{"totalCents":180000,"unit":"分"}'}]}]}]};
+  const code = 'await course.model({input:[{type:"function_call_output",call_id:"sales",output:JSON.stringify({unit:"分",totalCents:180000},null,2)}]}); return 1;';
+  assert.equal((await checkExercise(exercise,code))[0].passed,true);
+  assert.equal((await checkExercise(exercise,code.replace('call_id:"sales"','call_id:"wrong"')))[0].passed,false);
+  assert.equal((await checkExercise(exercise,code.replace('totalCents:180000','totalCents:180001')))[0].passed,false);
+  const challenge = getLesson('2.12')!.exercise!;
+  assert.ok((await checkExercise(challenge,challenge.reference.replaceAll('JSON.stringify(result)','JSON.stringify(result,null,2)'))).every(row=>row.passed));
 });

@@ -94,5 +94,16 @@ function matchesFields(actual: unknown, expected: unknown): boolean {
   if (expected === undefined) return true;
   if (!expected || typeof expected !== 'object' || Array.isArray(expected)) return sameValue(actual, expected);
   if (!actual || typeof actual !== 'object' || Array.isArray(actual)) return false;
-  return Object.entries(expected).every(([key, value]) => Object.hasOwn(actual, key) && matchesFields((actual as Record<string, unknown>)[key], value));
+  return Object.entries(expected).every(([key, value]) => Object.hasOwn(actual, key) && (
+    key === 'output' && (expected as { type?: string }).type === 'function_call_output'
+      ? sameToolOutput((actual as Record<string, unknown>)[key], value)
+      : matchesFields((actual as Record<string, unknown>)[key], value)
+  ));
+}
+
+function sameToolOutput(actual: unknown, expected: unknown): boolean {
+  if (typeof actual === 'string' && typeof expected === 'string') {
+    try { return sameValue(JSON.parse(actual), JSON.parse(expected)); } catch { /* Plain text is still compared literally. */ }
+  }
+  return sameValue(actual, expected);
 }
