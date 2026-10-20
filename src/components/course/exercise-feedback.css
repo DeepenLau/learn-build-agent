@@ -1,0 +1,7 @@
+.exercise-feedback > p { margin: 12px 0; }
+.exercise-feedback details { margin-top: 20px; }
+.exercise-feedback summary { cursor: pointer; font-weight: 500; }
+.feedback-note { color: var(--muted-foreground); font-size: 12px; }
+.exercise-help details details { margin: 12px 0 0; background: var(--background); }
+.exercise-feedback strong { font-weight: 500; }
+.exercise-feedback button:focus-visible, .exercise-help summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
