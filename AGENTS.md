@@ -7,3 +7,17 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Agent skills
+
+### Issue tracker
+
+任务使用本地 Markdown 管理。创建、读取或更新任务前，阅读 `docs/agents/issue-tracker.md`。
+
+### Triage labels
+
+使用五个默认分诊标签。分诊任务前，阅读 `docs/agents/triage-labels.md`。
+
+### Domain docs
+
+采用 single-context 布局。探索代码前，阅读 `docs/agents/domain.md`。
