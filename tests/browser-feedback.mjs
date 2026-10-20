@@ -50,10 +50,28 @@ export async function runFeedbackChecks(page, url) {
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('.run-toolbar button')].find(el => el.textContent.includes('检查练习')).disabled), true);
   await page.click('loc=role:button[name="停止检查"]'); await wait(); assert.match(await read(), /已停止/); assert.doesNotMatch(await read(), /✓ 已通过/);
   record('checking excludes duplicate start; stop never passes pending rules');
+  return [...evidence, ...await runFeedbackRecoveryChecks(page, reference)];
+}
+
+export async function runFeedbackRecoveryChecks(page, reference) {
+  await page.cdp('Emulation.setDeviceMetricsOverride', {width:1440,height:960,deviceScaleFactor:1,mobile:false});
+  const evidence = [];
+  const record = message => { evidence.push(message); console.log(message); };
+  const read = () => page.evaluate(() => document.querySelector('.result-content').textContent);
+  const code = () => page.evaluate(() => monaco.editor.getModels()[0].getValue());
+  const edit = text => page.evaluate(text => monaco.editor.getModels()[0].setValue(text), text);
+  async function check() { await page.click('loc=role:button[name="检查练习"]'); await page.waitForFunction(() => document.querySelector('.run-toolbar button')?.textContent.includes('运行代码'), undefined, {timeout:20000}); return read(); }
   await edit(reference);
-  await page.cdp('Network.enable'); await page.cdp('Network.setCacheDisabled', {cacheDisabled:true}); await page.cdp('Network.setBlockedURLs', {urls:['*exercise-worker.js*']});
-  try { assert.match(await check(), /检查异常/); } finally { await page.cdp('Network.setBlockedURLs', {urls:[]}); await page.cdp('Network.setCacheDisabled', {cacheDisabled:false}); }
-  assert.match(await check(), /^通过/); record('blocked Worker resource is check exception; retry recovers');
+  // Dedicated Workers use their own network target, so redirect only this resource to a missing URL.
+  await page.evaluate(() => {
+    window.__feedbackNativeWorker = window.Worker;
+    window.Worker = new Proxy(window.Worker, { construct(target, args) {
+      if (String(args[0]).includes('exercise-worker.js')) args[0] = '/runtime/feedback-test-missing-worker.js';
+      return Reflect.construct(target, args);
+    } });
+  });
+  try { assert.match(await check(), /检查异常/); } finally { await page.evaluate(() => { window.Worker = window.__feedbackNativeWorker; delete window.__feedbackNativeWorker; }); }
+  assert.match(await check(), /^通过/); record('unavailable Worker resource is check exception; retry recovers');
   await page.click('loc=role:button[name="恢复起点"]'); await page.dismissDialog(); assert.equal(await code(), reference);
   await page.click('loc=role:button[name="恢复起点"]'); await page.acceptDialog(); assert.match(await code(), /sales\[0\]/); assert.match(await read(), /结果过期/);
   record('reset cancel preserves draft; confirmation expires prior pass');
@@ -65,10 +83,13 @@ export async function runFeedbackChecks(page, url) {
   record('result tabs support keyboard; dark theme and Geist mapping remain');
   await page.cdp('Emulation.setDeviceMetricsOverride', {width:390,height:844,deviceScaleFactor:1,mobile:true});
   await page.waitForFunction(() => !document.querySelector('.monaco-editor'));
+  // Ego automatic scrolling can time out in mobile emulation; keep the native click after scrolling.
+  await page.evaluate(() => [...document.querySelectorAll('button')].find(button => button.textContent === '查看参考实现').scrollIntoView({block:'center'}));
   await page.click('loc=role:button[name="查看参考实现"]');
   assert.ok(await page.evaluate(() => document.querySelector('.reference-preview pre').textContent.includes('reduce')));
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('button')].filter(el => /应用参考实现|检查练习|运行代码|恢复起点/.test(el.textContent + el.getAttribute('aria-label'))).length), 0);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.evaluate(() => document.querySelector('.mobile-switch').scrollIntoView({block:'center'}));
   await page.click('loc=role:tab[name="代码与结果"]'); assert.match(await page.evaluate(() => document.querySelector('.practice-panel').textContent), /手机可阅读.*示例结果/s);
   record('390px mobile offers readonly reference and labelled example, no editing/apply/run/check/reset and no horizontal overflow');
   return evidence;

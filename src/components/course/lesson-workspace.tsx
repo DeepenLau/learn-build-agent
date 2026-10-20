@@ -44,6 +44,7 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
   const [preview, setPreview] = useState(false);
   const [liveEvents, setLiveEvents] = useState<TraceEvent[]>([]);
   const [location, setLocation] = useState<{code:string;source:SourceLocation} | null>(null);
+  const checkStale = !!check && (check.revision !== revision || check.snapshot.lessonVersion !== lesson.version || check.report.exerciseVersion !== exercise?.version || check.report.checksVersion !== exercise?.checksVersion);
   const active = useRef<{ snapshot: ExecutionSnapshot; stop: () => void; cancelled: boolean } | null>(null);
   useEffect(() => {
     const media = matchMedia('(min-width: 900px)');
@@ -104,16 +105,16 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
       <div className="practice-heading"><span><Terminal size={16} /> 在线实践</span><span className="mode-badge">{exercise.simulation ? '模拟响应 · 不验证真实模型质量' : '模拟数据 · 无模型调用'}</span></div>
       <DraftControls draft={draft} lesson={lesson} desktop={desktop} onMigrate={() => replace(exercise.starter)} />
       <TabButtons label="代码与课时数据" values={exercise.data === undefined ? ['练习代码'] : ['练习代码', exercise.dataLabel ?? '课时数据']} selected={codeTab} onSelect={setCodeTab} />
-      <div hidden={codeTab !== '练习代码'}>{!draft.loaded ? <div className="editor-loading">正在读回本课草稿…</div> : desktop ? <CodeEditor code={code} onChange={editCode} declarations={exercise.declarations} onReady={setReady} highlight={checkLocation ?? (location?.code === code ? location.source : null)} /> : <><div className="mobile-note">手机可阅读代码与示例结果。请在电脑上编辑和实践。</div><pre className="readonly-code">{code}</pre></>}</div>
+      <div hidden={codeTab !== '练习代码'}>{!draft.loaded ? <div className="editor-loading">正在读回本课草稿…</div> : desktop ? <CodeEditor code={code} onChange={editCode} declarations={exercise.declarations} onReady={setReady} highlight={(checkStale ? null : checkLocation) ?? (location?.code === code ? location.source : null)} /> : <><div className="mobile-note">手机可阅读代码与示例结果。请在电脑上编辑和实践。</div><pre className="readonly-code">{code}</pre></>}</div>
       {exercise.data !== undefined && codeTab !== '练习代码' && <div className="data-preview"><p>只读预览 · 与执行器使用同一份课时数据</p><pre>{JSON.stringify(exercise.data, null, 2)}</pre></div>}
       {desktop ? <>
         <div className="run-toolbar">{busy ? <Button onClick={stop}><Square size={14} />停止{busy.purpose === 'check' ? '检查' : '运行'}</Button> : <Button disabled={!ready || !draft.loaded} onClick={() => void execute('run')}><Play size={14} />运行代码</Button>}<Button variant="outline" disabled={!ready || !draft.loaded || !!busy} title={busy ? '请先停止当前执行' : !ready ? '请等待编辑器就绪' : undefined} onClick={() => void execute('check')}><CheckCircle2 size={14} />检查练习</Button><Button variant="ghost" aria-label="恢复起点" onClick={() => replace(exercise.starter)}><RotateCcw size={14} /></Button></div>
         {!ready && <p className="run-hint">编辑器未就绪，运行与检查暂不可用。</p>}
-        {checkLocation && <p className="run-hint">检查位置：第 {checkLocation.line} 行（当前代码快照）</p>}
+        {checkLocation && !checkStale && <p className="run-hint">检查位置：第 {checkLocation.line} 行（当前代码快照）</p>}
         {busy && <p className="run-hint" role="status">{busy.purpose === 'check' ? '检查中' : '运行中'} · {busy.code !== code ? '当前运行使用修改前的代码' : '使用启动时的代码快照'}；请先停止当前执行再启动其他运行或检查。</p>}
         <TabButtons label="执行结果" values={['执行轨迹', '输出', '验收']} selected={resultTab} onSelect={setResultTab} />
         <div className="result-content" aria-live="polite">
-          {resultTab === '验收' ? <ExerciseFeedback session={check} stale={!!check && (check.revision !== revision || check.snapshot.lessonVersion !== lesson.version || check.report.exerciseVersion !== exercise.version || check.report.checksVersion !== exercise.checksVersion)} onLocate={source => { setCodeTab('练习代码'); setCheckLocation(source); }} /> : <RunResults result={result} running={busy?.purpose === 'run' ? busy : null} events={liveEvents} code={code} view={resultTab === '执行轨迹' ? '执行轨迹' : '输出'} onLocate={source => { setCheckLocation(null); setCodeTab('练习代码'); setLocation({ code: (busy?.purpose === 'run' ? busy : result?.snapshot)?.code ?? '', source }); }} />}
+          {resultTab === '验收' ? <ExerciseFeedback session={check} stale={checkStale} onLocate={source => { setCodeTab('练习代码'); setCheckLocation(source); }} /> : <RunResults result={result} running={busy?.purpose === 'run' ? busy : null} events={liveEvents} code={code} view={resultTab === '执行轨迹' ? '执行轨迹' : '输出'} onLocate={source => { setCheckLocation(null); setCodeTab('练习代码'); setLocation({ code: (busy?.purpose === 'run' ? busy : result?.snapshot)?.code ?? '', source }); }} />}
         </div>
       </> : <div className="result-content"><h2>示例结果</h2><p>以下为参考实现的示例，不代表手机执行结果。</p><pre>{exercise.sampleOutput}</pre></div>}
     </section>}
