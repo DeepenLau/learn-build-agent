@@ -44,8 +44,11 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
   useEffect(() => {
     const media = matchMedia('(min-width: 900px)');
     const change = () => setDesktop(media.matches);
+    const beforeNavigation = () => { if (active.current) { active.current.cancelled = true; active.current.stop(); } };
+    window.addEventListener('course-before-navigation', beforeNavigation);
+    window.addEventListener('popstate', beforeNavigation, true);
     change(); media.addEventListener('change', change);
-    return () => { media.removeEventListener('change', change); if (active.current) { active.current.cancelled = true; active.current.stop(); } };
+    return () => { window.removeEventListener('course-before-navigation', beforeNavigation); window.removeEventListener('popstate', beforeNavigation, true); media.removeEventListener('change', change); if (active.current) { active.current.cancelled = true; active.current.stop(); } };
   }, []);
   function editCode(next: string) { setRevision(value => value + 1); setCheckLocation(null); setLocation(null); setCode(next); }
   function stop() { if (active.current) { active.current.cancelled = true; active.current.stop(); } }

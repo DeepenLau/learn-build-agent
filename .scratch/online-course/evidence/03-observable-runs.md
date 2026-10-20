@@ -27,8 +27,9 @@
 - `pnpm test`：15 项公开执行行为测试全部通过。覆盖多个关联工具、擦除多行 TypeScript 后的真实源码映射、部分流后失败、粘性请求／步骤／Token／事件预算、永不结束的 Promise 与微任务循环、关闭单流后继续别的工作、取消与完成竞争、原始 handler 异常脱敏、原型名称不属于工具白名单、执行隔离与恢复。
 - 其中函数参数 Token 漏计、关闭流后多出一个片段、超过 512 事件仍显示成功、继承的 constructor 被误认工具均先得到失败测试，再修复为通过。
 - `tests/browser-runtime.mjs`：9 项真实浏览器流程通过。模型／工具／片段／最终事件；执行互斥；TypeScript 第 4 行定位；改稿清除旧高亮；重跑定位新第 5 行；停止保留已接收输出；新运行不混入旧事件；失败保留之前的流；CPU 超限保留日志；深色与手机只读。
+- 与 02 合并后的 3 项真实导航回归通过；可复用 `tests/browser-navigation.mjs`。
 - 生产 `pnpm build`、`pnpm lint` 通过，保持 Next/Turbopack 约束。实际命令使用 `--config.verify-deps-before-run=false`。
 
 ## 验证边界
 
-此处的模型响应是受控模拟，真实 handler 使用测试替身验证生命周期；未进行 OpenAI／DeepSeek 联网调用。截图级设计对照延续 01 的记录，最终由 12 补齐。02 的真实跨课导航与 04 的完整检查流程在合并后由 12 联合回归；工作区卸载时主动停止是现有公开生命周期的一部分。
+此处的模型响应是受控模拟，真实 handler 使用测试替身验证生命周期；未进行 OpenAI／DeepSeek 联网调用。截图级设计对照延续 01 的记录，最终由 12 补齐。02 的真实跨课导航已联合验证；04 的完整检查流程在合并后由 12 联合回归；工作区在 `course-before-navigation`（02 的 CourseLink 在 05 的保存守卫通过后触发）与 popstate 时同步停止，也在 effect 清理时停止。Monaco 使用 generation key，在 Next Activity 恢复 effects 时重建实例，避免复用已销毁编辑器；复现错误为 `InstantiationService has been disposed`：@monaco-editor/react 的旧 effect 比 generation 更新先恢复。现于接受导航时同步卸载 Editor，popstate 使用 capture 提前处理。通过公开导航信号的 0.3→首页→返回验证：保留草稿、原运行已停止，Monaco 再次就绪并真实返回 99；已合并 02 并通过 `tests/browser-navigation.mjs` 的真实 CourseLink、history.back/forward、0.3→0.4→0.3 三条往返流程：待处理运行停止、草稿保留、编辑器恢复并执行返回 99。额外修复 Activity 清理时设置 loading 并清空 editorRef/decorations，避免历史恢复先调用已销毁实例。
