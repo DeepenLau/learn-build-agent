@@ -1,0 +1,521 @@
+{
+  "scope": "Actual author-run QuickJS checks; not learner study or live model verification",
+  "executedAt": "2026-10-20T18:41:59.259Z",
+  "elapsedMs": 1862,
+  "lessons": [
+    {
+      "id": "2.1",
+      "checks": [
+        {
+          "id": "normal",
+          "label": "10月华东两条记录，合计180000分",
+          "passed": true
+        },
+        {
+          "id": "changed",
+          "label": "替换记录后合计900分，来源为t1和t2",
+          "passed": true
+        },
+        {
+          "id": "unknown",
+          "label": "未知工具不执行任何查询函数",
+          "passed": true
+        }
+      ],
+      "failureRejected": [
+        "normal",
+        "changed"
+      ],
+      "starterRejected": [
+        "normal",
+        "changed"
+      ],
+      "referenceLines": 37,
+      "proseCharacters": 735,
+      "authorExecutionMs": 289
+    },
+    {
+      "id": "2.2",
+      "checks": [
+        {
+          "id": "normal",
+          "label": "10月华东两条记录，合计180000分",
+          "passed": true
+        },
+        {
+          "id": "changed",
+          "label": "替换记录后合计900分，来源为t1和t2",
+          "passed": true
+        },
+        {
+          "id": "empty",
+          "label": "合法12月查询返回成功空集",
+          "passed": true
+        },
+        {
+          "id": "invalid",
+          "label": "数字month在执行前被拒绝",
+          "passed": true
+        }
+      ],
+      "failureRejected": [
+        "empty"
+      ],
+      "starterRejected": [
+        "empty"
+      ],
+      "referenceLines": 10,
+      "proseCharacters": 629,
+      "authorExecutionMs": 90
+    },
+    {
+      "id": "2.3",
+      "checks": [
+        {
+          "id": "normal",
+          "label": "10月华东两条记录，合计180000分",
+          "passed": true
+        },
+        {
+          "id": "missing",
+          "label": "缺失month在执行前被拒绝",
+          "passed": true
+        },
+        {
+          "id": "region",
+          "label": "未知地区在执行前被拒绝",
+          "passed": true
+        },
+        {
+          "id": "extra",
+          "label": "额外可执行字段在执行前被拒绝",
+          "passed": true
+        }
+      ],
+      "failureRejected": [
+        "normal",
+        "missing",
+        "region",
+        "extra"
+      ],
+      "starterRejected": [
+        "normal",
+        "missing",
+        "region",
+        "extra"
+      ],
+      "referenceLines": 39,
+      "proseCharacters": 691,
+      "authorExecutionMs": 93
+    },
+    {
+      "id": "2.4",
+      "checks": [
+        {
+          "id": "normal",
+          "label": "10月华东两条记录，合计180000分",
+          "passed": true
+        },
+        {
+          "id": "changed",
+          "label": "替换记录后合计900分，来源为t1和t2",
+          "passed": true
+        },
+        {
+          "id": "empty",
+          "label": "合法12月查询返回成功空集",
+          "passed": true
+        },
+        {
+          "id": "month13",
+          "label": "拒绝month13且不执行工具",
+          "passed": true
+        },
+        {
+          "id": "number",
+          "label": "拒绝number且不执行工具",
+          "passed": true
+        },
+        {
+          "id": "region",
+          "label": "拒绝region且不执行工具",
+          "passed": true
+        },
+        {
+          "id": "extra",
+          "label": "拒绝extra且不执行工具",
+          "passed": true
+        }
+      ],
+      "failureRejected": [
+        "month13"
+      ],
+      "starterRejected": [
+        "month13"
+      ],
+      "referenceLines": 17,
+      "proseCharacters": 641,
+      "authorExecutionMs": 145
+    },
+    {
+      "id": "2.5",
+      "checks": [
+        {
+          "id": "normal",
+          "label": "10月华东两条记录，合计180000分",
+          "passed": true
+        },
+        {
+          "id": "sum",
+          "label": "sum_sales分发到聚合函数，返回180000分",
+          "passed": true
+        },
+        {
+          "id": "changed-sum",
+          "label": "新数据通过sum_sales得到900分",
+          "passed": true
+        },
+        {
+          "id": "unknown",
+          "label": "拒绝未注册名称unknown",
+          "passed": true
+        },
+        {
+          "id": "constructor",
+          "label": "拒绝未注册名称constructor",
+          "passed": true
+        },
+        {
+          "id": "toString",
+          "label": "拒绝未注册名称toString",
+          "passed": true
+        }
+      ],
+      "failureRejected": [
+        "unknown",
+        "constructor",
+        "toString"
+      ],
+      "starterRejected": [
+        "unknown",
+        "constructor",
+        "toString"
+      ],
+      "referenceLines": 23,
+      "proseCharacters": 676,
+      "authorExecutionMs": 145
+    },
+    {
+      "id": "2.6",
+      "checks": [
+        {
+          "id": "intersection",
+          "label": "三条件交集仅返回s5和120000分",
+          "passed": true
+        },
+        {
+          "id": "normal",
+          "label": "10月华东两条记录，合计180000分",
+          "passed": true
+        },
+        {
+          "id": "changed",
+          "label": "替换记录后合计900分，来源为t1和t2",
+          "passed": true
+        },
+        {
+          "id": "empty",
+          "label": "合法12月查询返回成功空集",
+          "passed": true
+        },
+        {
+          "id": "all-regions",
+          "label": "不限定地区的10月线上返回s5、s7、s9",
+          "passed": true
+        },
+        {
+          "id": "channel",
+          "label": "未知渠道在执行前被拒绝",
+          "passed": true
+        }
+      ],
+      "failureRejected": [
+        "intersection",
+        "normal",
+        "changed",
+        "empty",
+        "all-regions"
+      ],
+      "starterRejected": [
+        "intersection",
+        "normal",
+        "changed",
+        "empty",
+        "all-regions"
+      ],
+      "referenceLines": 22,
+      "proseCharacters": 511,
+      "authorExecutionMs": 143
+    },
+    {
+      "id": "2.7",
+      "checks": [
+        {
+          "id": "october",
+          "label": "10月三地区金额、条数和件数正确",
+          "passed": true
+        },
+        {
+          "id": "changed",
+          "label": "新数据正确排序并返回总额1900分",
+          "passed": true
+        },
+        {
+          "id": "november",
+          "label": "11月仅两个地区，不能硬编码三组",
+          "passed": true
+        },
+        {
+          "id": "empty",
+          "label": "12月为空分组且总额为0",
+          "passed": true
+        }
+      ],
+      "failureRejected": [
+        "october",
+        "changed",
+        "november"
+      ],
+      "starterRejected": [
+        "october",
+        "changed",
+        "november"
+      ],
+      "referenceLines": 25,
+      "proseCharacters": 599,
+      "authorExecutionMs": 99
+    },
+    {
+      "id": "2.8",
+      "checks": [
+        {
+          "id": "normal",
+          "label": "10月华东两条记录，合计180000分",
+          "passed": true
+        },
+        {
+          "id": "changed",
+          "label": "替换记录后合计900分，来源为t1和t2",
+          "passed": true
+        },
+        {
+          "id": "empty",
+          "label": "合法12月查询返回成功空集",
+          "passed": true
+        },
+        {
+          "id": "read-failed",
+          "label": "读取异常保留失败，不能返回零销售",
+          "passed": true
+        }
+      ],
+      "failureRejected": [
+        "read-failed"
+      ],
+      "starterRejected": [
+        "read-failed"
+      ],
+      "referenceLines": 22,
+      "proseCharacters": 626,
+      "authorExecutionMs": 152
+    },
+    {
+      "id": "2.9",
+      "checks": [
+        {
+          "id": "pair",
+          "label": "同名两次查询按call_sep和call_oct正确回传",
+          "passed": true
+        },
+        {
+          "id": "reversed",
+          "label": "调用顺序颠倒仍按原ID配对",
+          "passed": true
+        },
+        {
+          "id": "changed",
+          "label": "新数据正确回传9月3000分和10月900分",
+          "passed": true
+        }
+      ],
+      "failureRejected": [
+        "pair",
+        "reversed",
+        "changed"
+      ],
+      "starterRejected": [
+        "pair",
+        "reversed",
+        "changed"
+      ],
+      "referenceLines": 62,
+      "proseCharacters": 608,
+      "authorExecutionMs": 156
+    },
+    {
+      "id": "2.10",
+      "checks": [
+        {
+          "id": "all-calls",
+          "label": "两地区都执行并保留原消息与配对结果",
+          "passed": true
+        },
+        {
+          "id": "partial-failure",
+          "label": "华南失败时保留华东成功结果和明确错误",
+          "passed": true
+        },
+        {
+          "id": "one-empty",
+          "label": "一地区空集仍给两次调用各自结果",
+          "passed": true
+        }
+      ],
+      "failureRejected": [
+        "all-calls",
+        "partial-failure",
+        "one-empty"
+      ],
+      "starterRejected": [
+        "all-calls",
+        "partial-failure",
+        "one-empty"
+      ],
+      "referenceLines": 63,
+      "proseCharacters": 586,
+      "authorExecutionMs": 108
+    },
+    {
+      "id": "2.11",
+      "checks": [
+        {
+          "id": "evidence",
+          "label": "金额180000分与s5/s6依据一致并回传",
+          "passed": true
+        },
+        {
+          "id": "changed",
+          "label": "更换数据后金额和来源共同更新",
+          "passed": true
+        },
+        {
+          "id": "empty",
+          "label": "空集仍保留条件、单位和空来源",
+          "passed": true
+        }
+      ],
+      "failureRejected": [
+        "evidence",
+        "changed",
+        "empty"
+      ],
+      "starterRejected": [
+        "evidence",
+        "changed",
+        "empty"
+      ],
+      "referenceLines": 62,
+      "proseCharacters": 556,
+      "authorExecutionMs": 102
+    },
+    {
+      "id": "2.12",
+      "checks": [
+        {
+          "id": "rank",
+          "label": "新工具返回三个地区排名、总额和各组依据",
+          "passed": true
+        },
+        {
+          "id": "november",
+          "label": "迁移到11月只返回实际两个地区",
+          "passed": true
+        },
+        {
+          "id": "changed-rank",
+          "label": "替换数据后华南第一，总计1900分且来源更新",
+          "passed": true
+        }
+      ],
+      "failureRejected": [
+        "rank",
+        "november",
+        "changed-rank"
+      ],
+      "starterRejected": [
+        "rank",
+        "november",
+        "changed-rank"
+      ],
+      "referenceLines": 76,
+      "proseCharacters": 657,
+      "authorExecutionMs": 100
+    },
+    {
+      "id": "2.13",
+      "checks": [
+        {
+          "id": "normal",
+          "label": "正常10月华东真实执行并回传180000分及来源",
+          "passed": true
+        },
+        {
+          "id": "empty",
+          "label": "合法12月只执行一次并返回成功空集",
+          "passed": true
+        },
+        {
+          "id": "month13",
+          "label": "month13在执行前拦截并回传字段错误",
+          "passed": true
+        },
+        {
+          "id": "region",
+          "label": "region在执行前拦截并回传字段错误",
+          "passed": true
+        },
+        {
+          "id": "missing",
+          "label": "missing在执行前拦截并回传字段错误",
+          "passed": true
+        },
+        {
+          "id": "extra",
+          "label": "extra在执行前拦截并回传字段错误",
+          "passed": true
+        },
+        {
+          "id": "bad-json",
+          "label": "不可解析JSON在工具执行前反馈根对象错误",
+          "passed": true
+        },
+        {
+          "id": "read-failed",
+          "label": "读取异常只尝试一次并回传data_unavailable",
+          "passed": true
+        }
+      ],
+      "failureRejected": [
+        "month13",
+        "read-failed"
+      ],
+      "starterRejected": [
+        "month13",
+        "read-failed"
+      ],
+      "referenceLines": 75,
+      "proseCharacters": 697,
+      "authorExecutionMs": 238
+    }
+  ]
+}

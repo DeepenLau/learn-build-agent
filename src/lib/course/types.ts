@@ -7,6 +7,7 @@ export interface EventRequirement {
   input?: unknown;
   output?: unknown;
   inputItems?: unknown[];
+  inputTools?: unknown[];
   min?: number;
   max?: number;
 }
