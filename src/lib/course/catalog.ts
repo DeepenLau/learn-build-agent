@@ -1,0 +1,41 @@
+import data from './catalog-data.json';
+import { firstLesson } from './first-lesson';
+import type { Lesson } from './types';
+
+export interface CatalogEntry {
+  id: string;
+  chapterId: string;
+  order: number;
+  title: string;
+  objective: string;
+  optional: boolean;
+  optionalLabel?: string;
+  minutes: number;
+  prerequisites: string[];
+  status: Lesson['status'];
+}
+export interface Chapter { id: string; title: string; lessons: CatalogEntry[] }
+
+// Add delivered content here; the catalog never infers publication from chapter number.
+export const publishedLessons: Record<string, Lesson> = { [firstLesson.id]: firstLesson };
+export const chapters: Chapter[] = data.map(chapter => ({
+  id: chapter.id,
+  title: chapter.title,
+  lessons: chapter.lessons.map((entry, index) => {
+    const published = publishedLessons[entry.id];
+    return {
+      ...entry, optionalLabel: entry.optional ? (chapter.id === '0' ? '选做' : '选修') : undefined, chapterId: chapter.id, order: index + 1,
+      objective: published?.objective ?? entry.objective,
+      minutes: published?.minutes ?? 10,
+      prerequisites: published?.prerequisites ?? (chapter.id === '0' ? ['已掌握 TypeScript 变量、函数与异步调用'] : [`已完成第 ${Number(chapter.id) - 1} 章，或具备对应实践能力`, '能阅读并修改 TypeScript']),
+      status: published?.status === 'published' && published.sections.length > 0 ? 'published' : 'coming-soon',
+    };
+  }),
+}));
+export const lessons = chapters.flatMap(chapter => chapter.lessons);
+export function getLesson(id: string): Lesson | undefined {
+  const entry = lessons.find(lesson => lesson.id === id);
+  if (!entry) return undefined;
+  if (entry.status === 'published') return publishedLessons[id];
+  return { ...entry, version: '0', sections: [] };
+}
