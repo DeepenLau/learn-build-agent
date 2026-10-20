@@ -1,6 +1,6 @@
 # 11: 完成错误处理与调试章节
 
-Status: ready-for-agent
+Status: claimed
 
 **What to build:** 学习者完成第 4 章，主动触发不同错误，依据轨迹定位、修复或正确停止业务助理。
 
