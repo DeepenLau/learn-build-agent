@@ -1,6 +1,6 @@
 # 06: 真实模型接入（OpenAI / DeepSeek）
 
-Status: ready-for-agent
+Status: claimed
 
 **What to build:** 学习者在 0.10、0.11 配置自己的 OpenAI 或 DeepSeek Key 与模型，在同一练习中进行真实请求、查看响应或错误，并可以停止或主动切换回模拟模式。
 

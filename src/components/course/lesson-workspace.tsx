@@ -7,6 +7,7 @@ import { CodeEditor } from './code-editor';
 import { RunResults } from './run-results';
 import type { Lesson } from '@/lib/course/types';
 import type { CheckResult, ExecutionResult, ExecutionSnapshot, TraceEvent, SourceLocation } from '@/lib/execution/types';
+import { useModelSettings, ModelModeControl } from './model-settings';
 import { startExecution } from '@/lib/execution/client';
 
 export function TabButtons({ label, values, selected, onSelect }: { label: string; values: string[]; selected: string; onSelect: (value: string) => void }) {
@@ -23,6 +24,7 @@ export function TabButtons({ label, values, selected, onSelect }: { label: strin
 
 export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: ReactNode }) {
   const exercise = lesson.exercise;
+  const models = useModelSettings();
   const [code, setCode] = useState(exercise?.starter ?? '');
   const [ready, setReady] = useState(false);
   const [desktop, setDesktop] = useState(false);
@@ -52,13 +54,14 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
   }
   async function execute(purpose: 'run' | 'check') {
     if (!exercise || !ready || active.current) return;
-    const snapshot: ExecutionSnapshot = { id: crypto.randomUUID(), lessonId: lesson.id, lessonVersion: lesson.version, code, purpose, mode: 'simulated' };
+    const modelRun = purpose === 'run' ? models.capture(lesson) : { mode: 'simulated' as const };
+    const snapshot: ExecutionSnapshot = { id: crypto.randomUUID(), lessonId: lesson.id, lessonVersion: lesson.version, code, purpose, mode: modelRun.mode, model: 'identity' in modelRun ? modelRun.identity : undefined };
     const context = { snapshot, stop: () => {}, cancelled: false };
     active.current = context; setBusy(snapshot); setLiveEvents([]); setLocation(null); setResultTab(purpose === 'run' ? '输出' : '验收');
     if (purpose === 'check') setCheck({ snapshot, status: '检查中', rows: [] });
     try {
       if (purpose === 'run') {
-        const run = startExecution({ code: snapshot.code, data: exercise.data, budget: exercise.budget, simulation: exercise.simulation, runId: snapshot.id }, { onEvent: event => { if (active.current === context) setLiveEvents(events => [...events, event]); } });
+        const run = startExecution({ code: snapshot.code, data: exercise.data, budget: exercise.budget, simulation: exercise.simulation, runId: snapshot.id, mode: snapshot.mode }, { model: 'model' in modelRun ? modelRun.model : undefined, onEvent: event => { if (active.current === context) setLiveEvents(events => [...events, event]); } });
         context.stop = run.stop;
         const output = await run.result;
         if (active.current === context) setResult({ ...output, snapshot });
@@ -90,7 +93,8 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
       {footer}
     </article>
     {exercise && <section className={`practice-panel ${mobileTab !== '代码与结果' ? 'mobile-hidden' : ''}`} aria-label="代码与结果">
-      <div className="practice-heading"><span><Terminal size={16} /> 在线实践</span><span className="mode-badge">{exercise.simulation ? '模拟响应 · 不验证真实模型质量' : '模拟数据 · 无模型调用'}</span></div>
+      <div className="practice-heading"><span><Terminal size={16} /> 在线实践</span><span className="mode-badge">{exercise.simulation ? '模拟检查与真实验证分别记录' : '模拟数据 · 无模型调用'}</span></div>
+      {exercise.simulation && desktop && <ModelModeControl />}
       <TabButtons label="代码与课时数据" values={exercise.data === undefined ? ['练习代码'] : ['练习代码', exercise.dataLabel ?? '课时数据']} selected={codeTab} onSelect={setCodeTab} />
       <div hidden={codeTab !== '练习代码'}>{desktop ? <CodeEditor code={code} onChange={setCode} declarations={exercise.declarations} onReady={setReady} highlight={location?.code === code ? location.source : null} /> : <><div className="mobile-note">手机可阅读代码与示例结果。请在电脑上编辑和实践。</div><pre className="readonly-code">{code}</pre></>}</div>
       {exercise.data !== undefined && codeTab !== '练习代码' && <div className="data-preview"><p>只读预览 · 与执行器使用同一份课时数据</p><pre>{JSON.stringify(exercise.data, null, 2)}</pre></div>}
