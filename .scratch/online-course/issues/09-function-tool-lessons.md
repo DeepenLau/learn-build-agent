@@ -1,6 +1,6 @@
 # 09: 完成函数工具章节
 
-Status: ready-for-agent
+Status: claimed
 
 **What to build:** 学习者完成第 2 章，编写带参数校验、数据依据和失败处理的函数工具，并接入新的地区查询能力。
 

@@ -46,6 +46,9 @@ export async function runExerciseChecks(exercise: Exercise, code: string, option
         const matches = (result.events ?? []).filter(event => event.kind === requirement.kind && (requirement.label === undefined || event.label === requirement.label) && matchesFields(event.input, requirement.input) && matchesFields(event.output, requirement.output) && (!requirement.inputItems || requirement.inputItems.every(item => {
           const input = event.input as { input?: unknown } | undefined;
           return Array.isArray(input?.input) && input.input.some(actual => matchesFields(actual, item));
+        })) && (!requirement.inputTools || requirement.inputTools.every(tool => {
+          const input = event.input as { tools?: unknown } | undefined;
+          return Array.isArray(input?.tools) && input.tools.some(actual => matchesFields(normalizeSchemaSets(actual), normalizeSchemaSets(tool)));
         })));
         return matches.length < (requirement.min ?? 1) || matches.length > (requirement.max ?? Infinity);
       });
@@ -61,6 +64,16 @@ export async function runExerciseChecks(exercise: Exercise, code: string, option
     }
   }
   return { ...report, status: report.rows.every(row => row.passed) ? 'passed' : 'failed' };
+}
+
+// JSON Schema required/enum are sets; other arrays (including trace inputs) remain ordered.
+function normalizeSchemaSets(value: unknown, key = ''): unknown {
+  if (Array.isArray(value)) {
+    const items = value.map(item => normalizeSchemaSets(item));
+    return key === 'required' || key === 'enum' ? items.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))) : items;
+  }
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value).map(([name, child]) => [name, normalizeSchemaSets(child, name)]));
 }
 
 export async function checkExercise(exercise: Exercise, code: string, execute?: CheckOptions['execute']): Promise<CheckResult[]> {
