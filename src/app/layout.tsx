@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { LearningProgressProvider } from "@/components/course/learning-progress";
+import { ModelProvider } from "@/components/course/model-settings";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,7 +26,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="zh-CN"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <Script id="course-history-guard" strategy="beforeInteractive">{`
+          window.addEventListener('popstate', function (event) {
+            if (!window.dispatchEvent(new Event('course-history-navigation-request', { cancelable: true }))) {
+              event.stopImmediatePropagation();
+            }
+          }, true);
+        `}</Script>
+        <LearningProgressProvider><ModelProvider>{children}</ModelProvider></LearningProgressProvider>
+      </body>
     </html>
   );
 }

@@ -9,7 +9,12 @@ import type { SourceLocation } from '@/lib/execution/types';
 type AmdRequire = { (modules: string[], ready: () => void, failed: (error: unknown) => void): void; config: (config: unknown) => void };
 type EditorWindow = Window & { require?: AmdRequire; monaco?: Monaco; MonacoEnvironment?: { getWorker: (id: string, label: string) => Promise<Worker> } };
 
-async function loadEditor(): Promise<Monaco> {
+let editorLoading: Promise<Monaco> | undefined;
+function loadEditor(): Promise<Monaco> {
+  // Activity and Strict Mode may mount more than one editor while AMD is still loading.
+  return editorLoading ??= initializeEditor().catch(error => { editorLoading = undefined; throw error; });
+}
+async function initializeEditor(): Promise<Monaco> {
   const host = window as unknown as EditorWindow;
   const environment = { getWorker: async (_id: string, label: string) => {
     const language = label === 'typescript' || label === 'javascript';
@@ -61,7 +66,6 @@ export function CodeEditor({ code, onChange, declarations, onReady, highlight }:
     // Unmount before Activity hides the route: the React Monaco wrapper otherwise restores disposed editor effects.
     const beforeNavigation = () => flushSync(() => { setStatus('loading'); readyRef.current(false); });
     window.addEventListener('course-before-navigation', beforeNavigation);
-    window.addEventListener('popstate', beforeNavigation, true);
     const timeout = setTimeout(() => { if (active) { setStatus('failed'); readyRef.current(false); } }, 15000);
     loadEditor().then(monaco => {
       if (!active) return;
@@ -75,7 +79,7 @@ export function CodeEditor({ code, onChange, declarations, onReady, highlight }:
       setGeneration(value => value + 1);
       setStatus('loaded');
     }).catch(() => { if (active) { setStatus('failed'); readyRef.current(false); } });
-    return () => { window.removeEventListener('course-before-navigation', beforeNavigation); window.removeEventListener('popstate', beforeNavigation, true); window.removeEventListener('course-language-worker-error', languageError); active = false; clearTimeout(timeout); editorRef.current = null; decorations.current = []; readyRef.current(false); setStatus('loading'); };
+    return () => { window.removeEventListener('course-before-navigation', beforeNavigation); window.removeEventListener('course-language-worker-error', languageError); active = false; clearTimeout(timeout); editorRef.current = null; decorations.current = []; readyRef.current(false); setStatus('loading'); };
   }, [attempt, declarations]);
   async function verifyLanguageService(retry = false) {
     languageFailed.current = false;

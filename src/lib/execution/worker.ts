@@ -1,3 +1,4 @@
+import { ModelError, isModelErrorCode } from '../models/config';
 import { executeSandbox } from './sandbox';
 import type { ModelResponse, SandboxRequest } from './types';
 
@@ -10,7 +11,7 @@ self.onmessage = async (event: MessageEvent) => {
     const call = pending.get(message.rpcId);
     if (!call) return;
     if (message.type === 'model-delta') { try { call.onDelta(message.text); } catch { call.reject(new Error('模型输出预算耗尽')); pending.delete(message.rpcId); } }
-    else { pending.delete(message.rpcId); if (message.type === 'model-result') call.resolve(message.response); else call.reject(new Error('真实模型请求失败或已停止')); }
+    else { pending.delete(message.rpcId); if (message.type === 'model-result') call.resolve(message.response); else call.reject(new ModelError(isModelErrorCode(message.code) ? message.code : 'upstream')); }
     return;
   }
   if (active) return;

@@ -13,7 +13,7 @@ export function RunResults({ result, running, events, code, view, onLocate }: { 
   const text = running ? trace.filter(e=>e.kind==='text-delta').map(e=>String(e.output)).join('') : result?.outputText;
   return <>
     <div className="result-title">{running ? <LoaderCircle size={17} /> : result?.status === 'completed' ? <CheckCircle2 size={17} /> : <AlertCircle size={17} />}{running ? '运行中' : result && labels[result.status]}</div>
-    <p className="result-meta">{snapshot.mode === 'real' ? '真实调用' : '模拟响应／数据'} · {snapshot.id.slice(0,8)} · {running ? `${trace.length} 条事件` : `${Math.round(result?.elapsedMs ?? 0)} ms`}</p>
+    <p className="result-meta">{snapshot.mode === 'real' ? `真实调用${snapshot.model ? ` · ${snapshot.model.provider} / ${snapshot.model.model}` : ''}` : '模拟响应／数据'} · {snapshot.id.slice(0,8)} · {running ? `${trace.length} 条事件` : `${Math.round(result?.elapsedMs ?? 0)} ms`}</p>
     {stale && <p className="stale-result">{running ? '当前运行使用修改前的代码' : '来自上次运行，代码已修改'}；旧位置不再高亮。</p>}
     {view === '执行轨迹' ? <div className="trace-list">{trace.length ? trace.map(event=><details key={event.id} className="trace-event" onToggle={e=>{ if(e.currentTarget.open && event.source && !stale) onLocate(event.source); }}>
       <summary><span className="trace-number">{event.sequence}</span><span>{event.label}</span><span className="trace-duration">{event.durationMs ?? event.elapsedMs} ms</span></summary>

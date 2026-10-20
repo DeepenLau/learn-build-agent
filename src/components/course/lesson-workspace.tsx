@@ -3,10 +3,14 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { BookOpen, CheckCircle2, Clock3, Play, RotateCcw, Square, Terminal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useLessonDraft } from './use-lesson-draft';
+import { DraftControls } from './draft-controls';
+import { LessonCompletion, useRememberLesson } from './learning-progress';
 import { CodeEditor } from './code-editor';
 import { RunResults } from './run-results';
 import type { Lesson } from '@/lib/course/types';
 import type { ExecutionResult, SourceLocation, ExecutionSnapshot, TraceEvent } from '@/lib/execution/types';
+import { useModelSettings, ModelModeControl } from './model-settings';
 import { startExecution } from '@/lib/execution/client';
 import { runExerciseChecks } from '@/lib/execution/check';
 import { ExerciseFeedback, ExerciseHelp, type CheckSession } from './exercise-feedback';
@@ -25,7 +29,10 @@ export function TabButtons({ label, values, selected, onSelect }: { label: strin
 
 export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: ReactNode }) {
   const exercise = lesson.exercise;
-  const [code, setCode] = useState(exercise?.starter ?? '');
+  const models = useModelSettings();
+  const draft = useLessonDraft(lesson);
+  const code = draft.code;
+  useRememberLesson(lesson.id);
   const [ready, setReady] = useState(false);
   const [desktop, setDesktop] = useState(false);
   const [mobileTab, setMobileTab] = useState('讲解');
@@ -46,25 +53,26 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
     const change = () => setDesktop(media.matches);
     const beforeNavigation = () => { if (active.current) { active.current.cancelled = true; active.current.stop(); } };
     window.addEventListener('course-before-navigation', beforeNavigation);
-    window.addEventListener('popstate', beforeNavigation, true);
     change(); media.addEventListener('change', change);
-    return () => { window.removeEventListener('course-before-navigation', beforeNavigation); window.removeEventListener('popstate', beforeNavigation, true); media.removeEventListener('change', change); if (active.current) { active.current.cancelled = true; active.current.stop(); } };
+    return () => { window.removeEventListener('course-before-navigation', beforeNavigation); media.removeEventListener('change', change); if (active.current) { active.current.cancelled = true; active.current.stop(); } };
   }, []);
-  function editCode(next: string) { setRevision(value => value + 1); setCheckLocation(null); setLocation(null); setCode(next); }
+  function editCode(next: string) { setRevision(value => value + 1); setCheckLocation(null); setLocation(null); draft.edit(next); }
   function stop() { if (active.current) { active.current.cancelled = true; active.current.stop(); } }
   function replace(next: string) {
-    if (code !== next && code !== exercise?.starter && !window.confirm('这会替换已有改动。确定继续？')) return;
-    stop(); editCode(next); setPreview(false);
+    if (!draft.versionChanged && code !== next && code !== exercise?.starter && !window.confirm('这会替换已有改动。确定继续？')) return;
+    if (!draft.replace(next)) return;
+    stop(); setRevision(value => value + 1); setCheckLocation(null); setLocation(null); setPreview(false);
   }
   async function execute(purpose: 'run' | 'check') {
-    if (!exercise || !ready || active.current) return;
-    const snapshot: ExecutionSnapshot = { id: crypto.randomUUID(), lessonId: lesson.id, lessonVersion: lesson.version, code, purpose, mode: 'simulated' };
+    if (!exercise || !draft.loaded || !ready || active.current) return;
+    const modelRun = purpose === 'run' ? models.capture(lesson) : { mode: 'simulated' as const };
+    const snapshot: ExecutionSnapshot = { id: crypto.randomUUID(), lessonId: lesson.id, lessonVersion: lesson.version, code, purpose, mode: modelRun.mode, model: 'identity' in modelRun ? modelRun.identity : undefined };
     const context = { snapshot, stop: () => {}, cancelled: false };
     active.current = context; setBusy(snapshot); setLiveEvents([]); setLocation(null); setCheckLocation(null); setResultTab(purpose === 'run' ? '输出' : '验收');
     const checkRevision = revision;
     try {
       if (purpose === 'run') {
-        const run = startExecution({ code: snapshot.code, data: exercise.data, budget: exercise.budget, simulation: exercise.simulation, runId: snapshot.id }, { onEvent: event => { if (active.current === context) setLiveEvents(events => [...events, event]); } });
+        const run = startExecution({ code: snapshot.code, data: exercise.data, budget: exercise.budget, simulation: exercise.simulation, runId: snapshot.id, mode: snapshot.mode }, { model: 'model' in modelRun ? modelRun.model : undefined, onEvent: event => { if (active.current === context) setLiveEvents(events => [...events, event]); } });
         context.stop = run.stop;
         const output = await run.result;
         if (active.current === context) setResult({ ...output, snapshot });
@@ -93,15 +101,18 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
       <p className="prerequisite">前置知识：{lesson.prerequisites.join('、') || '无'}</p>
       {lesson.sections.map((section, index) => <section key={section.title}><h2><span>{String(index + 1).padStart(2, '0')}</span>{section.title}</h2>{section.paragraphs.map(p => <p key={p}>{p}</p>)}{section.code && <pre><code>{section.code}</code></pre>}</section>)}
       {exercise && <ExerciseHelp exercise={exercise} desktop={desktop} preview={preview} onPreview={() => setPreview(!preview)} onApply={() => replace(exercise.reference)} />}
+      <LessonCompletion lessonId={lesson.id} />
       {footer}
     </article>
     {exercise && <section className={`practice-panel ${mobileTab !== '代码与结果' ? 'mobile-hidden' : ''}`} aria-label="代码与结果">
-      <div className="practice-heading"><span><Terminal size={16} /> 在线实践</span><span className="mode-badge">{exercise.simulation ? '模拟响应 · 不验证真实模型质量' : '模拟数据 · 无模型调用'}</span></div>
+      <div className="practice-heading"><span><Terminal size={16} /> 在线实践</span><span className="mode-badge">{exercise.simulation ? '模拟检查与真实验证分别记录' : '模拟数据 · 无模型调用'}</span></div>
+      {exercise.simulation && desktop && <ModelModeControl />}
+      <DraftControls draft={draft} lesson={lesson} desktop={desktop} onMigrate={() => replace(exercise.starter)} />
       <TabButtons label="代码与课时数据" values={exercise.data === undefined ? ['练习代码'] : ['练习代码', exercise.dataLabel ?? '课时数据']} selected={codeTab} onSelect={setCodeTab} />
-      <div hidden={codeTab !== '练习代码'}>{desktop ? <CodeEditor code={code} onChange={editCode} declarations={exercise.declarations} onReady={setReady} highlight={(checkStale ? null : checkLocation) ?? (location?.code === code ? location.source : null)} /> : <><div className="mobile-note">手机可阅读代码与示例结果。请在电脑上编辑和实践。</div><pre className="readonly-code">{code}</pre></>}</div>
+      <div hidden={codeTab !== '练习代码'}>{!draft.loaded ? <div className="editor-loading">正在读回本课草稿…</div> : desktop ? <CodeEditor code={code} onChange={editCode} declarations={exercise.declarations} onReady={setReady} highlight={(checkStale ? null : checkLocation) ?? (location?.code === code ? location.source : null)} /> : <><div className="mobile-note">手机可阅读代码与示例结果。请在电脑上编辑和实践。</div><pre className="readonly-code">{code}</pre></>}</div>
       {exercise.data !== undefined && codeTab !== '练习代码' && <div className="data-preview"><p>只读预览 · 与执行器使用同一份课时数据</p><pre>{JSON.stringify(exercise.data, null, 2)}</pre></div>}
       {desktop ? <>
-        <div className="run-toolbar">{busy ? <Button onClick={stop}><Square size={14} />停止{busy.purpose === 'check' ? '检查' : '运行'}</Button> : <Button disabled={!ready} onClick={() => void execute('run')}><Play size={14} />运行代码</Button>}<Button variant="outline" disabled={!ready || !!busy} title={busy ? '请先停止当前执行' : !ready ? '请等待编辑器就绪' : undefined} onClick={() => void execute('check')}><CheckCircle2 size={14} />检查练习</Button><Button variant="ghost" aria-label="恢复起点" onClick={() => replace(exercise.starter)}><RotateCcw size={14} /></Button></div>
+        <div className="run-toolbar">{busy ? <Button onClick={stop}><Square size={14} />停止{busy.purpose === 'check' ? '检查' : '运行'}</Button> : <Button disabled={!ready || !draft.loaded} onClick={() => void execute('run')}><Play size={14} />运行代码</Button>}<Button variant="outline" disabled={!ready || !draft.loaded || !!busy} title={busy ? '请先停止当前执行' : !ready ? '请等待编辑器就绪' : undefined} onClick={() => void execute('check')}><CheckCircle2 size={14} />检查练习</Button><Button variant="ghost" aria-label="恢复起点" onClick={() => replace(exercise.starter)}><RotateCcw size={14} /></Button></div>
         {!ready && <p className="run-hint">编辑器未就绪，运行与检查暂不可用。</p>}
         {checkLocation && !checkStale && <p className="run-hint">检查位置：第 {checkLocation.line} 行（当前代码快照）</p>}
         {busy && <p className="run-hint" role="status">{busy.purpose === 'check' ? '检查中' : '运行中'} · {busy.code !== code ? '当前运行使用修改前的代码' : '使用启动时的代码快照'}；请先停止当前执行再启动其他运行或检查。</p>}
