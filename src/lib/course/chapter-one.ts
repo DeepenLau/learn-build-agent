@@ -92,24 +92,24 @@ const one = lesson(1, '分清模型提出的行动与程序真正执行的行动
 
 const stateReference = `type Status = "idle" | "running" | "completed" | "failed";
 const transitions: Status[] = ["idle"];
-let status: Status = "running";
-transitions.push(status);
+let runStatus: Status = "running";
+transitions.push(runStatus);
 let amountCents: number | null = null;
 let error: string | null = null;
 try {
   const rows: Sale[] = await course.tool("query_sales", { month: "2026-10", region: "华东" }, "state_query");
   amountCents = rows.reduce((sum, row) => sum + row.amountCents, 0);
-  status = "completed";
+  runStatus = "completed";
 } catch (cause) {
-  status = "failed";
+  runStatus = "failed";
   error = cause instanceof Error ? cause.message : String(cause);
 }
-transitions.push(status);
-return { status, transitions, amountCents, error };`;
-const stateFailure = stateReference.replace('transitions.push(status);\nreturn', 'status = "completed";\ntransitions.push(status);\nreturn');
+transitions.push(runStatus);
+return { status: runStatus, transitions, amountCents, error };`;
+const stateFailure = stateReference.replace('transitions.push(runStatus);\nreturn', 'runStatus = "completed";\ntransitions.push(runStatus);\nreturn');
 const two = lesson(2, '用互斥的运行状态保留正常结果或失败原因，避免结束就等于成功。', [
   { title: '把结束原因放进结果', paragraphs: ['同样是代码不再执行，可能是得到了结果，也可能是工具报错。用空答案或一个 finished 布尔值会丢失这个区别。本节只调用已知查询，不让模型参与状态判断。', 'idle 表示尚未开始，running 表示正在工作，completed 与 failed 是互斥终态。amountCents 未取得时保持 null；不能用 0 把工具失败伪装成正常的零销售额。'] },
-  { title: '成功赋值必须在成功路径内', paragraphs: ['起点在 try/catch 之后无条件设置 completed，覆盖了 catch 的失败状态。删除这一赋值，让成功只在工具已返回且聚合完成后发生。finally 适合清理资源，不适合宣告业务成功。'], code: 'try {\n  // 取得并处理结果后：status = "completed"\n} catch (cause) {\n  // status = "failed"; 保留原因\n}' },
+  { title: '成功赋值必须在成功路径内', paragraphs: ['起点在 try/catch 之后无条件设置 completed，覆盖了 catch 的失败状态。删除这一赋值，让成功只在工具已返回且聚合完成后发生。finally 适合清理资源，不适合宣告业务成功。'], code: 'try {\n  // 取得并处理结果后：runStatus = "completed"\n} catch (cause) {\n  // runStatus = "failed"; 保留原因\n}' },
   { title: '动手比较两条转换路径', paragraphs: ['先运行正常查询，预期 idle → running → completed，amountCents 为 180000。点击检查练习，工具故障样例必须得到 idle → running → failed、data_unavailable，且金额仍为 null。', '验收同时检查工具是否真的执行、故障时是否没有成功工具返回。返回 completed 的字样不等于可信验收通过。第四章再系统讲错误分类；本节先保证错误不会被覆盖。'] },
   { title: '对照网页里的运行状态', paragraphs: ['这里 return 的 status 是你实现的业务状态。网页显示“运行完成”说明沙箱成功返回这个对象，即使对象内业务状态是 failed。宿主的“已停止／超限”由宿主管理；第 1.9 节会对照两层状态。'] },
 ], {
