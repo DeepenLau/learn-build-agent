@@ -41,9 +41,9 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
     const change = () => setDesktop(media.matches);
     const beforeNavigation = () => { if (active.current) { active.current.cancelled = true; active.current.stop(); } };
     window.addEventListener('course-before-navigation', beforeNavigation);
-    window.addEventListener('popstate', beforeNavigation);
+    window.addEventListener('popstate', beforeNavigation, true);
     change(); media.addEventListener('change', change);
-    return () => { window.removeEventListener('course-before-navigation', beforeNavigation); window.removeEventListener('popstate', beforeNavigation); media.removeEventListener('change', change); if (active.current) { active.current.cancelled = true; active.current.stop(); } };
+    return () => { window.removeEventListener('course-before-navigation', beforeNavigation); window.removeEventListener('popstate', beforeNavigation, true); media.removeEventListener('change', change); if (active.current) { active.current.cancelled = true; active.current.stop(); } };
   }, []);
   function stop() { if (active.current) { active.current.cancelled = true; active.current.stop(); } }
   function replace(next: string) {

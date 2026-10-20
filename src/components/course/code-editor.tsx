@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import Editor, { loader, type Monaco, type OnMount } from '@monaco-editor/react';
 import { Button } from '@/components/ui/button';
 import type { SourceLocation } from '@/lib/execution/types';
@@ -57,6 +58,10 @@ export function CodeEditor({ code, onChange, declarations, onReady, highlight }:
     let active = true;
     const languageError = () => { languageFailed.current = true; setDiagnostics('语言服务 Worker 失败，类型诊断不可用'); };
     window.addEventListener('course-language-worker-error', languageError);
+    // Unmount before Activity hides the route: the React Monaco wrapper otherwise restores disposed editor effects.
+    const beforeNavigation = () => flushSync(() => { setStatus('loading'); readyRef.current(false); });
+    window.addEventListener('course-before-navigation', beforeNavigation);
+    window.addEventListener('popstate', beforeNavigation, true);
     const timeout = setTimeout(() => { if (active) { setStatus('failed'); readyRef.current(false); } }, 15000);
     loadEditor().then(monaco => {
       if (!active) return;
@@ -70,7 +75,7 @@ export function CodeEditor({ code, onChange, declarations, onReady, highlight }:
       setGeneration(value => value + 1);
       setStatus('loaded');
     }).catch(() => { if (active) { setStatus('failed'); readyRef.current(false); } });
-    return () => { window.removeEventListener('course-language-worker-error', languageError); active = false; clearTimeout(timeout); readyRef.current(false); };
+    return () => { window.removeEventListener('course-before-navigation', beforeNavigation); window.removeEventListener('popstate', beforeNavigation, true); window.removeEventListener('course-language-worker-error', languageError); active = false; clearTimeout(timeout); readyRef.current(false); };
   }, [attempt, declarations]);
   async function verifyLanguageService(retry = false) {
     languageFailed.current = false;
