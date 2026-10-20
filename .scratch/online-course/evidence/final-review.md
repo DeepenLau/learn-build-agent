@@ -52,3 +52,15 @@
 首次定向运行代理测试时缺少新工作树尚未生成的 Zod 声明；使用项目 `pnpm test` 的准备步骤后完整通过。没有将该环境准备错误记为功能红灯。依赖安装使用现有锁文件，依赖与锁文件均未改变。
 
 本次修复没有新增交互行为，未重复整套浏览器流程；已交付的交互、失败状态和 11 张正式截图以 [12 验收记录](12-foundation-acceptance.md)及[视觉清单](12-visual/report.json)为准。保留未验边界：两家供应商真实联网及答案质量、真人约 10 分钟试学、原生刷新确认弹窗、失败/过期/存储状态截图。网站仅本地交付，未推送、创建 PR 或部署；不以本报告声称工作树已清理。
+
+## 集成与清理结果
+
+最终代码合并为 `9fdeb987ffa96b53067eb02bed06493972e1a087`，集成分支再次通过 125 项测试、lint 和生产构建；主工作区干净。Ego 验收任务空间已结束，正式本地预览运行于 `http://127.0.0.1:4315/`。
+
+任务 01～10 和审查修复的工作树已由专用工具归档。以下三个工作树仍保留，提交均已合并且工作树干净：
+
+- `/Users/deepen/.codex/worktrees/course-11/learn-build-agent`
+- `/Users/deepen/.codex/worktrees/course-12/learn-build-agent`
+- `/Users/deepen/.codex/worktrees/course-stream-mode/learn-build-agent`
+
+归档工具在其他任务上下文明确返回 `This worktree is owned by another task.`；部分创建者上下文的直接归档工具随后已不可用，代理调用仅返回 queued 后恢复 active，无法确认成功。任务 12 曾短暂显示 archived，最终复查又恢复 active 且 Git 工作树仍存在，未将该瞬时状态记为清理成功。未手工删除目录或修改应用的所有权记录；这三项临时工作树清理仍待工具恢复。
