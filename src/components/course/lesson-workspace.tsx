@@ -101,8 +101,7 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
       <p className="prerequisite">前置知识：{lesson.prerequisites.join('、') || '无'}</p>
       {lesson.sections.map((section, index) => <section key={section.title}><h2><span>{String(index + 1).padStart(2, '0')}</span>{section.title}</h2>{section.paragraphs.map(p => <p key={p}>{p}</p>)}{section.code && <pre><code>{section.code}</code></pre>}</section>)}
       {exercise && <ExerciseHelp exercise={exercise} desktop={desktop} preview={preview} onPreview={() => setPreview(!preview)} onApply={() => replace(exercise.reference)} />}
-      <LessonCompletion lessonId={lesson.id} />
-      {footer}
+      <div className="lesson-footer"><LessonCompletion lessonId={lesson.id} />{footer}</div>
     </article>
     {exercise && <section className={`practice-panel ${mobileTab !== '代码与结果' ? 'mobile-hidden' : ''}`} aria-label="代码与结果">
       <div className="practice-heading"><span><Terminal size={16} /> 在线实践</span><span className="mode-badge">{exercise.simulation ? '模拟检查与真实验证分别记录' : '模拟数据 · 无模型调用'}</span></div>
@@ -122,5 +121,6 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
         </div>
       </> : <div className="result-content"><h2>示例结果</h2><p>以下为参考实现的示例，不代表手机执行结果。</p><pre>{exercise.sampleOutput}</pre></div>}
     </section>}
+    {!desktop && mobileTab === '代码与结果' && <div className="mobile-lesson-footer"><LessonCompletion lessonId={lesson.id} />{footer}</div>}
   </>;
 }

@@ -1,0 +1,140 @@
+{
+  "source": "Final ticket 12 production build on localhost:4312",
+  "viewportNote": "Recorded dimensions are CSS innerWidth/innerHeight. Browser screenshot transport may downsample PNG pixels.",
+  "rows": [
+    {
+      "file": "lesson-1.7-light-desktop.png",
+      "articleScroll": 0,
+      "editor": "编辑器可用",
+      "height": 960,
+      "horizontalOverflow": false,
+      "practiceScroll": 0,
+      "scrollY": 0,
+      "theme": "light",
+      "url": "http://localhost:4312/lessons/1.7",
+      "width": 1440
+    },
+    {
+      "file": "lesson-1.7-dark-desktop.png",
+      "articleScroll": 0,
+      "editor": "编辑器可用",
+      "height": 960,
+      "horizontalOverflow": false,
+      "practiceScroll": 0,
+      "scrollY": 0,
+      "theme": "dark",
+      "url": "http://localhost:4312/lessons/1.7",
+      "width": 1440
+    },
+    {
+      "file": "checks-passed-dark-desktop.png",
+      "articleScroll": 0,
+      "editor": "编辑器可用",
+      "height": 960,
+      "horizontalOverflow": false,
+      "practiceScroll": 123.18181610107422,
+      "scrollY": 0,
+      "theme": "dark",
+      "url": "http://localhost:4312/lessons/1.7",
+      "width": 1440
+    },
+    {
+      "file": "settings-light-desktop.png",
+      "articleScroll": 0,
+      "editor": "编辑器可用",
+      "height": 960,
+      "horizontalOverflow": false,
+      "practiceScroll": 123.18181610107422,
+      "scrollY": 0,
+      "theme": "light",
+      "url": "http://localhost:4312/lessons/1.7",
+      "width": 1440
+    },
+    {
+      "file": "settings-light-mobile.png",
+      "articleScroll": 0,
+      "height": 844,
+      "horizontalOverflow": false,
+      "practiceScroll": 0,
+      "scrollY": 0,
+      "theme": "light",
+      "url": "http://localhost:4312/lessons/1.7",
+      "width": 390
+    },
+    {
+      "file": "lesson-1.7-light-mobile.png",
+      "articleScroll": 0,
+      "height": 844,
+      "horizontalOverflow": false,
+      "practiceScroll": 0,
+      "scrollY": 0,
+      "theme": "light",
+      "url": "http://localhost:4312/lessons/1.7",
+      "width": 390
+    },
+    {
+      "file": "lesson-1.7-dark-mobile.png",
+      "articleScroll": 0,
+      "height": 844,
+      "horizontalOverflow": false,
+      "practiceScroll": 0,
+      "scrollY": 0,
+      "theme": "dark",
+      "url": "http://localhost:4312/lessons/1.7",
+      "width": 390
+    },
+    {
+      "file": "readonly-code-dark-mobile.png",
+      "articleScroll": 0,
+      "height": 844,
+      "horizontalOverflow": false,
+      "practiceScroll": 0,
+      "scrollY": 0,
+      "theme": "dark",
+      "url": "http://localhost:4312/lessons/1.7",
+      "width": 390
+    },
+    {
+      "file": "example-and-navigation-dark-mobile.png",
+      "articleScroll": 0,
+      "height": 844,
+      "horizontalOverflow": false,
+      "practiceScroll": 0,
+      "scrollY": 972.7272338867188,
+      "theme": "dark",
+      "url": "http://localhost:4312/lessons/1.7",
+      "width": 390
+    },
+    {
+      "file": "overview-light-desktop.png",
+      "height": 960,
+      "horizontalOverflow": false,
+      "scrollY": 0,
+      "theme": "light",
+      "url": "http://localhost:4312/",
+      "width": 1440
+    },
+    {
+      "file": "overview-dark-desktop.png",
+      "height": 960,
+      "horizontalOverflow": false,
+      "scrollY": 0,
+      "theme": "dark",
+      "url": "http://localhost:4312/",
+      "width": 1440
+    }
+  ],
+  "verified": [
+    "1.7 reference ran: completed,1800 yuan,s5/s6,2 model calls,1 tool; trace click highlighted actual source.",
+    "1.7 four rules passed; manual completion remained separate.",
+    "Desktop article scrolling leaves editor/run visible.",
+    "390x844 code view has readonly code, sample result, completion and previous/next navigation.",
+    "Model dialogs fit desktop/mobile.",
+    "Mobile title wraps into balanced lines."
+  ],
+  "limitations": [
+    "Native Mac is locked; native beforeunload prompt not verified.",
+    "A CUA reset confirmation blocked subsequent IAB mouse input and did not appear through getJsDialog; failure/stale/storage screenshots were not produced. These behaviors were separately verified with Ego browser tests.",
+    "checks/settings/code screenshots preceded the final title-only text-wrap and margin adjustment; four lesson title screenshots and overview screenshots were updated afterwards."
+  ]
+}

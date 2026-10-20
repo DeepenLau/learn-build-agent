@@ -41,14 +41,14 @@ export async function runCatalogChecks(page, baseURL, outline) {
   await page.waitForFunction(() => document.querySelectorAll('.overview-chapter a').length === 208);
   evidence.push('chapter search, no-results explanation and clear restore the catalog');
   await page.click('.course-start a');
-  await page.waitForURL('**/lessons/0.3');
+  await page.waitForURL('**/lessons/0.1');
   await page.waitForSelector('.lesson-article');
   assert.match(await page.evaluate(() => document.querySelector('.lesson-article').textContent), /已上线.*本节目标/s);
-  assert.equal(await page.evaluate(() => document.querySelector('.course-sidebar [aria-current="page"]')?.getAttribute('href')), '/lessons/0.3');
+  assert.equal(await page.evaluate(() => document.querySelector('.course-sidebar [aria-current="page"]')?.getAttribute('href')), '/lessons/0.1');
   await page.waitForFunction(() => document.querySelector('.editor-state')?.textContent === '编辑器可用', undefined, { timeout: 20000 });
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.course-sidebar')).display), 'block');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-  evidence.push('start opens delivered0.3 with Monaco, current catalog location and desktop side-by-side layout');
+  evidence.push('start opens delivered0.1 with Monaco, current catalog location and desktop side-by-side layout');
   await page.goto(`${baseURL}/lessons/5.1`);
   assert.match(await page.evaluate(() => document.querySelector('.lesson-article').textContent), /待上线.*状态图.*终态/s);
   assert.equal(await page.evaluate(() => document.querySelector('.practice-panel')), null);
