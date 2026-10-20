@@ -1,6 +1,6 @@
 # Agent 在线教学项目：首版实施规格
 
-Status: ready-for-agent
+Status: resolved
 
 产品方案、课程目录及 Testing Decisions 中的三个测试边界已获用户确认。2026-10-21 根据用户确认的设计稿对照建议补充交互约定。本规格为首版任务拆分与实现的基线。
 
@@ -247,14 +247,14 @@ Status: ready-for-agent
 - 录制视频课程、社区、支付、证书等未讨论的产品能力。
 - 自动提交、推送、创建 PR 或部署教学网站；这些不属于本次规格整理。
 
-## Further Notes
+## Further Notes（实施前背景）
 
 - 用户已确认课程方案及首批范围；原先“站内阅读、主要在本地实践”的决定已被网页内完整学习与实践替代。
-- 当前应用仍是初始脚手架，没有课程页面、执行器、模型转发或学习记录实现；不能将已生成的文档视为功能完成。
+- 规格发布时应用仍是初始脚手架，没有课程页面、执行器、模型转发或学习记录实现；以下为实施前背景，最终交付见 Answer。
 - 先前基线 lint 已通过；生产构建在受限环境中因 Turbopack 创建进程并绑定端口失败，尚未获得可用环境下的构建通过证据。独立设计稿已有视觉与演示交互走查，正式应用的浏览器验收仍待实现后完成。
 - 尚未验证沙箱方案或供应商端到端行为；实现时应先打通一节课的完整路径并验证关键隔离边界，再批量扩展内容。
 - 2026-10-20 已核实 DeepSeek 官方文档支持 Responses API，但存在能力差异；这仅是文档证据，完整 TypeScript 示例仍需实际验证。
-- 本规格按本地 Markdown 任务管理约定发布，状态为 ready-for-agent；已拆为 [12 个任务](ticket-plan.md)。2026-10-21 的交互补充保持任务编号、依赖和课时归属不变：01 仍以 0.3 为首个切片，设计稿代表课时 1.7 由 08 交付。
+- 本规格按本地 Markdown 任务管理约定发布时状态为 ready-for-agent，拆为 [12 个任务](ticket-plan.md)。2026-10-21 的交互补充保持任务编号、依赖和课时归属不变：01 仍以 0.3 为首个切片，设计稿代表课时 1.7 由 08 交付。
 
 资料索引：
 
@@ -263,3 +263,11 @@ Status: ready-for-agent
 - 涉及界面和交互时，读取[设计说明及实施对齐](design-v1/DESIGN.md)，对照[桌面课时页](design-v1/final/success-1440x960.png)、[手机阅读页](design-v1/final/success-390x844.png)、[总览](design-v1/evidence-final/overview-1440x960.png)、[模型配置](design-v1/evidence-final/settings-1440x960.png)及[关键状态截图索引](design-v1/evidence-final/report.json)；初稿与规格的差异以实施对齐说明为准。
 - 涉及网页执行范围时，遵循 [ADR 0002](../../docs/adr/0002-browser-course-practice.md)；涉及凭据流转时，遵循 [ADR 0003](../../docs/adr/0003-transient-model-credentials.md)。
 - 涉及 DeepSeek 参数或能力时，核实[官方 Responses API 指南](https://api-docs.deepseek.com/zh-cn/guides/responses_api/)及[官方 Node.js 配置示例](https://api-docs.deepseek.com/zh-cn/api_samples/chat_nodejs/)。
+
+## Answer
+
+2026-10-21，12 项实现任务均已 resolved，交付集成分支为 `codex/online-course`。完整目录为 17 章、208 课，其中第 0～4 章的 64 课具有正文、练习起点、参考实现、故障样例与可信检查；其余 144 课保留具体目标和待上线状态。
+
+默认无 Key 学习路径、隔离执行、事件与预算、模型代理、草稿/进度/导出/版本迁移、桌面实践和手机只读路径已实现。最终 125 项行为测试、128 份类型语义、64 份参考的 222 条规则、64 份故障样例、lint 和生产 build 通过。独立 Standards 审查的 2 项 P3 已修复；Spec 审查确认缺陷和范围扩张均为 0。完整证据见 [12 验收记录](evidence/12-foundation-acceptance.md)、[逐课报告](evidence/12-course-report.json)及[最终双轴审查](evidence/final-review.md)。
+
+真实 OpenAI/DeepSeek 联网及模型答案质量、真人约 10 分钟试学、原生刷新确认弹窗、失败/过期/存储状态截图仍未验证，具体原因和已验证替代边界见上述证据。仅本地交付，未推送、创建 PR 或部署；不将模拟和可控传输结果视为真实联网或真人体验证明。
