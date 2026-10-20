@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Agent Lab · 设计稿 v1</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;font-family:"Geist","PingFang SC",sans-serif;color:#26392f;background:#e6eae3}
+    header{min-height:72px;background:#fff;border-bottom:1px solid #d6ded2;display:flex;align-items:center;gap:24px;padding:14px 24px;flex-wrap:wrap}
+    .identity{margin-right:auto}.identity strong{font-size:16px;font-weight:650}.identity p{margin:5px 0 0;font-size:12px;color:#657066}
+    label{font-size:12px;display:flex;align-items:center;gap:7px}
+    select,button,a{font:12px "Geist","PingFang SC",sans-serif;color:inherit;min-height:33px;border-radius:6px}
+    select{padding:5px 24px 5px 9px;border:1px solid #d6ded2;background:#fff}
+    a{display:flex;align-items:center;padding:7px 12px;background:#28664c;color:white;text-decoration:none}
+    main{height:calc(100dvh - 110px);display:flex;align-items:center;justify-content:center;padding:18px;overflow:hidden}
+    #frame-box{flex-shrink:0;position:relative;box-shadow:0 5px 28px #172b2420}
+    iframe{position:absolute;border:0;transform-origin:top left;background:white}
+    footer{height:38px;text-align:center;font-size:12px;color:#59665b;padding:10px 16px}
+    @media(max-width:800px){header{gap:12px;padding:12px 16px}.identity{width:100%}.identity p{line-height:1.6}main{height:calc(100dvh - 170px)}label{gap:4px}a{margin-left:auto}footer{font-size:11px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="identity"><strong>Agent Lab · 设计稿 v1</strong><p>预设交互用于确认体验，不执行 TypeScript 或调用真实模型。</p></div>
+    <label>页面状态<select id="state"><option value="success">运行完成</option><option value="ready">开始练习</option><option value="error">步骤超限</option><option value="checks">练习验收</option><option value="hint">分层提示</option><option value="settings">模型配置</option><option value="updated">草稿版本更新</option><option value="save-error">草稿保存失败</option><option value="overview">课程总览</option></select></label>
+    <label>设备<select id="device"><option value="desktop">电脑</option><option value="phone">手机阅读</option><option value="phone-code">手机代码</option></select></label>
+    <label>主题<select id="theme"><option value="light">浅色</option><option value="dark">深色</option></select></label>
+    <a id="open-link" href="index.html?state=success&theme=light" target="_blank" rel="noopener">原尺寸打开 ↗</a>
+  </header>
+  <main id="canvas"><div id="frame-box"><iframe id="design" title="Agent Lab 设计预览"></iframe></div></main>
+  <footer>一版设计，覆盖课时、目录和关键状态。演示进度为 19 / 64，真实课程内容尚未实现。</footer>
+  <script>
+    const state=document.getElementById("state"),device=document.getElementById("device"),theme=document.getElementById("theme"),frame=document.getElementById("design"),box=document.getElementById("frame-box"),canvas=document.getElementById("canvas");
+    function resize(){
+      const phone=device.value!=="desktop",w=phone?390:1440,h=phone?844:960;
+      const scale=Math.min((canvas.clientWidth-36)/w,(canvas.clientHeight-36)/h,1);
+      box.style.width=w*scale+"px";box.style.height=h*scale+"px";
+      frame.style.width=w+"px";frame.style.height=h+"px";frame.style.transform=`scale(${scale})`;
+      box.style.borderRadius=phone?"14px":"7px";box.style.overflow="hidden";
+    }
+    function update(){
+      const params=new URLSearchParams({state:state.value,theme:theme.value});
+      if(device.value==="phone-code")params.set("tab","code");
+      const url="index.html?"+params;frame.src=url;document.getElementById("open-link").href=url;resize();
+    }
+    for(const element of [state,device,theme])element.addEventListener("change",update);
+    addEventListener("resize",resize);update();
+  </script>
+</body>
+</html>

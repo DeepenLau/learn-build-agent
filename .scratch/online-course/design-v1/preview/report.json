@@ -1,0 +1,22 @@
+[
+  {
+    "file": "success.png",
+    "state": "success",
+    "size": "1440x960",
+    "zoom": 1,
+    "animationWaitMs": 52,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（正文低于 4.5:1，大字低于 3:1）",
+        "count": 74,
+        "examples": [
+          "span.header-local「无需登录，打开即学」（4.37:1）",
+          "span「17 章」（4.10:1）",
+          "span「基础篇进度」（4.10:1）"
+        ]
+      }
+    ]
+  }
+]

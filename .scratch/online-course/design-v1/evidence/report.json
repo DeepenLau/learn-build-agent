@@ -1,0 +1,311 @@
+[
+  {
+    "file": "success-1440x960.png",
+    "state": "success",
+    "size": "1440x960",
+    "zoom": 1,
+    "animationWaitMs": 53,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（正文低于 4.5:1，大字低于 3:1）",
+        "count": 1,
+        "examples": [
+          "code「messages.push(...)」（4.49:1）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "error-1440x960.png",
+    "state": "error",
+    "size": "1440x960",
+    "zoom": 1,
+    "animationWaitMs": 46,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（正文低于 4.5:1，大字低于 3:1）",
+        "count": 1,
+        "examples": [
+          "code「messages.push(...)」（4.49:1）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "settings-1440x960.png",
+    "state": "settings",
+    "size": "1440x960",
+    "zoom": 1,
+    "animationWaitMs": 37,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（正文低于 4.5:1，大字低于 3:1）",
+        "count": 1,
+        "examples": [
+          "code「messages.push(...)」（4.49:1）"
+        ]
+      },
+      {
+        "rule": "smallText",
+        "label": "正文小于 13px",
+        "count": 2,
+        "examples": [
+          "p「模型请求、工具调用与结果会出现在这里。 先用模拟」（12px）",
+          "span「Key 不会交给练习代码，也不会写入草稿、执行轨」（12px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "overview-1440x960.png",
+    "state": "overview",
+    "size": "1440x960",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "success-390x844.png",
+    "state": "success",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "smallText",
+        "label": "正文小于 13px",
+        "count": 1,
+        "examples": [
+          "span「完成标准：调用查询工具、回传工具结果，并生成有数」（12px）"
+        ]
+      },
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（正文低于 4.5:1，大字低于 3:1）",
+        "count": 1,
+        "examples": [
+          "code「messages.push(...)」（4.49:1）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "error-390x844.png",
+    "state": "error",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "smallText",
+        "label": "正文小于 13px",
+        "count": 1,
+        "examples": [
+          "span「完成标准：调用查询工具、回传工具结果，并生成有数」（12px）"
+        ]
+      },
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（正文低于 4.5:1，大字低于 3:1）",
+        "count": 1,
+        "examples": [
+          "code「messages.push(...)」（4.49:1）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "settings-390x844.png",
+    "state": "settings",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "smallText",
+        "label": "正文小于 13px",
+        "count": 2,
+        "examples": [
+          "span「完成标准：调用查询工具、回传工具结果，并生成有数」（12px）",
+          "span「Key 不会交给练习代码，也不会写入草稿、执行轨」（12px）"
+        ]
+      },
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（正文低于 4.5:1，大字低于 3:1）",
+        "count": 1,
+        "examples": [
+          "code「messages.push(...)」（4.49:1）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "overview-390x844.png",
+    "state": "overview",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "smallText",
+        "label": "正文小于 13px",
+        "count": 1,
+        "examples": [
+          "div.overview-end「基础篇已开放在线学习。进阶篇将陆续提供网页实验与」（12px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "success-1440x960-@2x.png",
+    "state": "success",
+    "size": "1440x960",
+    "zoom": 2,
+    "animationWaitMs": 48,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（正文低于 4.5:1，大字低于 3:1）",
+        "count": 1,
+        "examples": [
+          "code「messages.push(...)」（4.49:1）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "success-390x844-@2x.png",
+    "state": "success",
+    "size": "390x844",
+    "zoom": 2,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "smallText",
+        "label": "正文小于 13px",
+        "count": 1,
+        "examples": [
+          "span「完成标准：调用查询工具、回传工具结果，并生成有数」（12px）"
+        ]
+      },
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（正文低于 4.5:1，大字低于 3:1）",
+        "count": 1,
+        "examples": [
+          "code「messages.push(...)」（4.49:1）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "motion-probe",
+    "state": "success",
+    "size": "1440x960",
+    "zoom": 1,
+    "motion": {
+      "load": {
+        "elements": 2,
+        "loops": 0,
+        "maxMove": 6,
+        "maxSize": 0,
+        "maxOpacity": 0.97,
+        "top": [
+          {
+            "el": "section.lab",
+            "move": 6,
+            "size": 0,
+            "opacity": 0.97,
+            "loop": false,
+            "sources": [
+              "css:content-in"
+            ]
+          },
+          {
+            "el": "article#lesson-article.reading-content",
+            "move": 6,
+            "size": 0,
+            "opacity": 0.92,
+            "loop": false,
+            "sources": [
+              "css:content-in"
+            ]
+          }
+        ]
+      },
+      "hero": {
+        "elements": 0,
+        "loops": 0,
+        "maxMove": 0,
+        "maxSize": 0,
+        "maxOpacity": 0,
+        "top": [],
+        "layers": 0
+      },
+      "scroll": {
+        "elements": 0,
+        "loops": 0,
+        "maxMove": 0,
+        "maxSize": 0,
+        "maxOpacity": 0,
+        "top": [],
+        "scrollable": false
+      }
+    },
+    "issues": []
+  },
+  {
+    "file": "motion-entry-end.jpg",
+    "state": "success",
+    "size": "1440x960",
+    "zoom": 1,
+    "group": "entry",
+    "issues": [
+      "录屏：没装 ffmpeg，只留了 motion-entry-start/mid/end.jpg 三帧"
+    ],
+    "frames": {
+      "start": {
+        "file": "motion-entry-start.jpg",
+        "source": "Page.screencastFrame",
+        "timeMs": 128
+      },
+      "mid": {
+        "file": "motion-entry-mid.jpg",
+        "source": "Page.screencastFrame",
+        "timeMs": 327
+      },
+      "end": {
+        "file": "motion-entry-end.jpg",
+        "source": "Page.captureScreenshot",
+        "timeMs": 1741
+      }
+    },
+    "sampling": {
+      "mode": "entry"
+    },
+    "durationMs": 1741,
+    "consistency": {
+      "status": "matched",
+      "reference": "motion-entry-end.jpg",
+      "different": false,
+      "changedPixels": 0,
+      "maxTilePixels": 0,
+      "pixelRatio": 0
+    },
+    "failed": true
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "file": "success-1440x960.png",
+    "state": "success",
+    "size": "1440x960",
+    "zoom": 1,
+    "animationWaitMs": 69,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "success-1440x960-@2x.png",
+    "state": "success",
+    "size": "1440x960",
+    "zoom": 2,
+    "animationWaitMs": 40,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "success-390x844.png",
+    "state": "success",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "success-390x844-@2x.png",
+    "state": "success",
+    "size": "390x844",
+    "zoom": 2,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  }
+]

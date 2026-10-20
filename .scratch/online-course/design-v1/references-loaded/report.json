@@ -1,0 +1,33 @@
+[
+  {
+    "file": "welcome-to-svelte.png",
+    "target": "https://svelte.dev/tutorial/svelte/welcome-to-svelte",
+    "name": "welcome-to-svelte",
+    "state": null,
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（正文低于 4.5:1，大字低于 3:1）",
+        "count": 1,
+        "examples": [
+          "span.svelte-s202gb.faded「PREVIOUS」（2.19:1）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "play.png",
+    "target": "https://www.typescriptlang.org/play/",
+    "name": "play",
+    "state": null,
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  }
+]

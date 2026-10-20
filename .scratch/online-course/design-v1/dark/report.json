@@ -1,0 +1,20 @@
+[
+  {
+    "file": "success.png",
+    "state": "success",
+    "size": "1440x960",
+    "zoom": 1,
+    "animationWaitMs": 258,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "settings.png",
+    "state": "settings",
+    "size": "1440x960",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  }
+]

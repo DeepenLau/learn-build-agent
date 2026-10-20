@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Agent Lab · 从 0 到 1 构建 Agent</title>
+  <style>
+    :root{
+      --font-geist-sans:"Geist","Inter","PingFang SC","Microsoft YaHei",sans-serif;
+      --font-geist-mono:"Geist Mono","SFMono-Regular",Consolas,monospace;
+      --background:#fff;--foreground:#252c28;--muted:#657066;--surface:#f5f6f2;
+      --sidebar:#f7f8f5;--border:#e3e7df;--primary:#28664c;--primary-hover:#1d543c;
+      --primary-light:#e7f0e7;--primary-text:#24573f;--primary-on:#fff;--quiet:#edf0e9;
+      --code:#202a25;--code-text:#e3e8df;--code-muted:#8a9b8f;
+      --danger:#ad4233;--danger-light:#fff0ea;--warning:#916013;--warning-light:#faf1de;
+      --radius:8px;--header:62px;--sidebar-width:232px;--shadow:0 16px 60px #182b2020;
+      color-scheme:light;
+    }
+    @media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+      --background:#202620;--foreground:#e4e9df;--muted:#a1aca1;--surface:#191f1a;
+      --sidebar:#1b211c;--border:#354036;--primary:#93c3a0;--primary-hover:#add2b6;
+      --primary-light:#2c3f31;--primary-text:#b1d6bb;--primary-on:#18261b;--quiet:#2c342d;
+      --code:#141c16;--danger:#f3aa99;--danger-light:#422c25;--warning:#e2be70;--warning-light:#3b3322;
+      color-scheme:dark;
+    }}
+    :root[data-theme=dark]{
+      --background:#202620;--foreground:#e4e9df;--muted:#a1aca1;--surface:#191f1a;
+      --sidebar:#1b211c;--border:#354036;--primary:#93c3a0;--primary-hover:#add2b6;
+      --primary-light:#2c3f31;--primary-text:#b1d6bb;--primary-on:#18261b;--quiet:#2c342d;
+      --code:#141c16;--danger:#f3aa99;--danger-light:#422c25;--warning:#e2be70;--warning-light:#3b3322;
+      color-scheme:dark;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--background);color:var(--foreground);font-family:var(--font-geist-sans);font-size:14px;-webkit-font-smoothing:antialiased}
+    button,input,textarea,select{font:inherit}
+    button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+    button{cursor:pointer;color:inherit}
+    a{color:inherit;text-decoration:none}
+    button{border:0;background:none}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+    .icon{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:middle}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:7px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--background);font-weight:500;white-space:nowrap;transition:background .18s,border-color .18s,transform .12s}
+    .btn:hover{background:var(--quiet);border-color:color-mix(in srgb,var(--border),var(--foreground) 15%)}
+    .btn:active{transform:translateY(1px) scale(.98)}
+    .btn.primary{background:var(--primary);color:var(--primary-on);border-color:var(--primary)}
+    .btn.primary:hover{background:var(--primary-hover)}
+    :root[data-theme=dark] .btn.primary{color:#18261b}
+    .btn.ghost{background:none;border-color:transparent}
+    .btn.ghost:hover{background:var(--quiet)}
+    .btn.small{min-height:30px;font-size:13px;padding:4px 8px}
+    .icon-button{height:34px;width:34px;display:grid;place-items:center;padding:0;border-radius:6px}
+    .icon-button:hover{background:var(--quiet)}
+    .muted{color:var(--muted)}.mono{font-family:var(--font-geist-mono)}
+    .app-header{height:var(--header);display:flex;align-items:center;padding:0 22px;border-bottom:1px solid var(--border);gap:20px;position:relative;z-index:20;background:var(--background)}
+    .brand{display:flex;align-items:center;gap:9px;width:190px;flex-shrink:0;font-size:19px;font-weight:650;letter-spacing:-.5px}
+    .brand-mark{width:28px;height:28px;background:var(--foreground);color:var(--background);border-radius:7px;display:grid;place-items:center}
+    .brand-mark .icon{width:20px;height:20px}
+    .header-course{display:flex;align-items:center;gap:11px;font-size:14px}
+    .header-divider{height:18px;width:1px;background:var(--border)}
+    .header-right{display:flex;align-items:center;gap:9px;margin-left:auto}
+    .header-right>.btn{font-size:13px}
+    .header-local{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;margin-right:9px}
+    .dot{width:6px;height:6px;border-radius:50%;background:#709d75;display:inline-block;flex-shrink:0}
+    .layout{display:grid;grid-template-columns:var(--sidebar-width) minmax(0,1fr);height:calc(100dvh - var(--header))}
+    .sidebar{display:flex;flex-direction:column;border-right:1px solid var(--border);background:var(--sidebar);min-height:0}
+    .sidebar-intro{padding:24px 18px 16px}
+    .sidebar-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;font-size:14px;font-weight:650}
+    .sidebar-title span{color:var(--muted);font-size:12px;font-weight:400}
+    .progress-label{display:flex;align-items:baseline;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:9px}
+    .progress-label strong{font-weight:600;color:var(--foreground);font-size:13px}
+    .progress-track{height:4px;border-radius:3px;background:var(--border);overflow:hidden}
+    .progress-fill{width:29.6875%;height:100%;background:var(--primary);border-radius:3px;transition:width .3s}
+    .course-nav{overflow:auto;min-height:0;padding:2px 8px 22px;scrollbar-width:thin}
+    .nav-section-label{font-size:12px;color:var(--muted);padding:8px 10px 10px;font-weight:500}
+    .chapter-button{display:flex;width:100%;align-items:center;gap:8px;min-height:43px;text-align:left;padding:9px 10px;font-size:13px;font-weight:550;border-radius:6px}
+    .chapter-button:hover{background:var(--quiet)}
+    .chapter-number{font-family:var(--font-geist-mono);color:var(--muted);font-size:12px;min-width:18px}
+    .chapter-button>.icon{width:14px;height:14px;margin-left:auto}
+    .chapter-button .chapter-state{margin-left:auto;font-size:11px;font-weight:400;color:var(--muted)}
+    .lesson-list{padding:2px 0 10px}
+    .lesson-item{display:flex;align-items:center;gap:8px;width:100%;min-height:35px;text-align:left;padding:8px 11px 8px 15px;font-size:12px;color:var(--muted);line-height:1.55;border-radius:5px;position:relative}
+    .lesson-item .lesson-num{font-family:var(--font-geist-mono);min-width:24px;font-size:11px}
+    .lesson-item .lesson-name{flex:1}
+    .lesson-item .icon{width:12px;height:12px;color:#5d8a65}
+    .lesson-item:hover{background:var(--quiet);color:var(--foreground)}
+    .lesson-item.current{background:var(--primary-light);color:var(--primary-text);font-weight:550}
+    .lesson-item.current:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--primary)}
+    .lesson-item.current .current-dot{width:5px;height:5px;background:var(--primary);border-radius:50%}
+    .nav-separator{height:1px;background:var(--border);margin:12px 10px}
+    .sidebar-foot{padding:13px 18px;border-top:1px solid var(--border);color:var(--muted);font-size:12px;display:flex;align-items:center;gap:7px;margin-top:auto}
+    .sidebar-foot .icon{width:14px;height:14px}
+    .lesson-workspace{display:grid;grid-template-columns:minmax(360px,.9fr) minmax(500px,1.24fr);min-height:0;min-width:0}
+    .reading{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--background)}
+    .reading-content{overflow:auto;padding:30px 32px 24px;scrollbar-width:thin}
+    .lesson-meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;gap:12px;margin-bottom:18px}
+    .lesson-time{display:flex;align-items:center;gap:5px;white-space:nowrap}
+    .lesson-time .icon{width:13px;height:13px}
+    h1{font-size:29px;line-height:1.38;letter-spacing:-.7px;margin:0 0 18px;font-weight:650;text-wrap:balance}
+    .intro{font-size:15px;line-height:1.9;color:color-mix(in srgb,var(--foreground),var(--muted) 30%);margin:0 0 24px}
+    h2{font-size:16px;line-height:1.6;letter-spacing:-.2px;font-weight:650;margin:25px 0 13px}
+    .flow{display:grid;grid-template-columns:1fr 18px 1fr 18px 1fr;gap:2px;align-items:center;margin:17px 0 14px}
+    .flow-node{display:flex;flex-direction:column;align-items:center;gap:9px;padding:15px 4px 13px;background:var(--surface);border-radius:7px;font-size:12px}
+    .flow-node .icon{width:21px;height:21px;color:var(--primary)}
+    .flow>.icon{width:16px;height:16px;color:var(--muted)}
+    .flow-return{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-size:12px;margin:0 0 20px}
+    .flow-return .icon{width:13px;height:13px}
+    .reading p.explain{font-size:14px;line-height:1.85;margin:0;color:color-mix(in srgb,var(--foreground),var(--muted) 18%)}
+    code{font-family:var(--font-geist-mono);font-size:.86em;background:var(--quiet);color:var(--foreground);padding:2px 5px;border-radius:4px}
+    .exercise-heading{display:flex;align-items:center;justify-content:space-between;margin-top:28px;margin-bottom:13px}
+    .exercise-heading h2{margin:0}.exercise-heading span{font-size:12px;color:var(--muted)}
+    .task-list{padding:0;margin:0;list-style:none;counter-reset:task}
+    .task-list li{counter-increment:task;display:flex;gap:10px;font-size:14px;line-height:1.8;margin-bottom:10px}
+    .task-list li:before{content:counter(task);display:grid;place-items:center;flex-shrink:0;margin-top:3px;width:19px;height:19px;border:1px solid var(--border);border-radius:50%;font-family:var(--font-geist-mono);font-size:11px;color:var(--muted)}
+    .acceptance-note{display:flex;gap:8px;margin-top:19px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);line-height:1.8}
+    .acceptance-note .icon{width:15px;height:15px;margin-top:3px;color:var(--primary)}
+    .help-block{margin-top:20px;border-top:1px solid var(--border)}
+    .help-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:15px 0;font-size:13px;color:var(--primary-text)}
+    .help-toggle>span{display:flex;align-items:center;gap:7px}.help-toggle .icon{width:15px;height:15px}
+    .hint-content{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .24s ease}
+    .hint-content.open{grid-template-rows:1fr;visibility:visible}
+    .hint-inner{min-height:0;overflow:hidden}
+    .hint-inner p{margin:0 0 12px;font-size:13px;line-height:1.85;color:var(--muted)}
+    .hint-inner .btn{margin-bottom:15px}
+    .reading-footer{margin-top:auto;padding:15px 26px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--background)}
+    .reading-footer .btn{font-size:12px}
+    .complete-control{font-size:12px;color:var(--primary-text);display:flex;align-items:center;gap:6px;padding:7px 0}
+    .complete-control .icon{width:16px;height:16px}
+    .lab{background:var(--surface);border-left:1px solid var(--border);padding:22px;min-height:0;display:flex;flex-direction:column;gap:12px;overflow:auto;scrollbar-width:thin}
+    .lab-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .lab-heading-title{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:550}
+    .lab-heading-title .icon{width:16px;height:16px}
+    .lab-heading .lab-note{font-size:12px;color:var(--muted)}
+    .lab-card{border:1px solid var(--border);border-radius:10px;background:var(--background);overflow:hidden;box-shadow:0 2px 3px #12241903;flex-shrink:0}
+    .editor-toolbar{height:45px;display:flex;align-items:center;padding:0 9px 0 15px;gap:15px;border-bottom:1px solid #ffffff14;background:var(--code);color:var(--code-text)}
+    .file-tab{align-self:stretch;display:flex;align-items:center;gap:6px;color:#a4b3a6;font-size:12px;padding:0 1px;border-bottom:2px solid transparent}
+    .file-tab .icon{height:14px;width:14px}
+    .file-tab.active{color:#e8eee5;border-bottom-color:#9ec7a5}
+    .editor-tools{margin-left:auto;display:flex;align-items:center;gap:4px;color:#bbc7bd}
+    .editor-tools .icon-button:hover{background:#ffffff10}
+    .editor-tools .icon{width:15px;height:15px}
+    .editor-area{height:clamp(290px,38vh,390px);display:flex;background:var(--code);color:var(--code-text);position:relative;overflow:hidden}
+    .line-numbers{color:var(--code-muted);width:47px;min-width:47px;text-align:right;padding:17px 12px 17px 0;font:12px/22px var(--font-geist-mono);user-select:none;overflow:hidden;white-space:pre}
+    .code-shell{position:relative;flex:1;min-width:0;overflow:hidden}
+    #code-highlight,#code-editor{margin:0;position:absolute;inset:0;padding:17px 18px 17px 0;font:13px/22px var(--font-geist-mono);white-space:pre;tab-size:2;border:0;background:transparent;overflow:auto;letter-spacing:0;resize:none}
+    #code-highlight{color:var(--code-text);pointer-events:none;scrollbar-width:none}
+    .code-line{display:block;min-height:22px;width:max-content;min-width:100%}
+    .code-line.active{background:#9bc7a41b;box-shadow:inset 2px 0 #8ebc98}
+    #code-editor{color:transparent;caret-color:#fff;-webkit-text-fill-color:transparent;outline:none;scrollbar-color:#66736640 transparent}
+    #code-editor::selection{background:#a5c6b047}
+    .syntax-keyword{color:#b7b5f0}.syntax-string{color:#b7d9a0}.syntax-number{color:#e8bb86}.syntax-comment{color:#90a096}.syntax-call{color:#a4cbd3}
+    .data-preview{display:none;background:var(--code);color:var(--code-text);height:clamp(290px,38vh,390px);padding:23px;overflow:auto}
+    .data-preview p{font-size:13px;color:#afbeb2;margin:0 0 18px;line-height:1.8}
+    .data-preview table{border-collapse:collapse;width:100%;font-size:12px}
+    .data-preview th,.data-preview td{text-align:left;padding:12px 8px;border-bottom:1px solid #ffffff18;white-space:nowrap}
+    .data-preview th{font-weight:500;color:#afbeb2}
+    .run-toolbar{display:flex;align-items:center;gap:8px;padding:12px 14px;min-height:61px}
+    .run-toolbar .btn{font-size:13px;min-height:34px}
+    .run-toolbar .btn .icon{width:15px;height:15px}
+    .save-status{display:flex;align-items:center;gap:5px;margin-left:auto;color:var(--muted);font-size:11px}
+    .save-status .icon{width:13px;height:13px}
+    .run-footer{border-top:1px solid var(--border);padding:9px 15px;display:flex;justify-content:space-between;color:var(--muted);font-size:11px;gap:10px;background:var(--sidebar)}
+    .run-mode{display:flex;align-items:center;gap:6px}.run-mode .dot{width:5px;height:5px}
+    .run-footer button{font-size:11px;color:var(--primary-text);padding:0;display:flex;align-items:center;gap:4px}.run-footer .icon{width:12px;height:12px}
+    .results{flex:1;min-height:200px;display:flex;flex-direction:column}
+    .results-tabs{height:43px;display:flex;align-items:stretch;gap:21px;padding:0 17px;border-bottom:1px solid var(--border);flex-shrink:0}
+    .results-tab{position:relative;font-size:12px;color:var(--muted);padding:0;display:flex;align-items:center;gap:6px}
+    .results-tab.active{color:var(--foreground);font-weight:550}
+    .results-tab.active:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--primary);border-radius:1px}
+    .tab-count{font:10px var(--font-geist-mono);padding:2px 4px;background:var(--quiet);color:var(--muted);border-radius:3px}
+    .results-meta{margin-left:auto;display:flex;align-items:center;color:var(--muted);font-size:11px}
+    .results-body{padding:16px 18px;min-height:180px;overflow:auto;flex:1}
+    .run-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;height:170px;text-align:center;color:var(--muted)}
+    .empty-route{display:flex;align-items:center;gap:10px;margin-bottom:3px;color:#85958a}.empty-route>.icon{height:17px;width:17px}
+    .run-empty strong{font-size:13px;font-weight:500;color:var(--foreground)}
+    .run-empty p{font-size:13px;line-height:1.8;margin:0}
+    .trace-summary{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;font-size:12px;color:var(--muted)}
+    .trace-summary>span:first-child{display:flex;align-items:center;gap:6px;color:var(--primary-text)}
+    .trace-summary[data-tone=warning]>span:first-child{color:var(--warning)}
+    .trace-summary[data-tone=neutral]>span:first-child{color:var(--muted)}
+    .trace-summary .icon{width:15px;height:15px}
+    .trace-list{list-style:none;margin:0;padding:0}
+    .trace-row{position:relative;padding-left:24px;padding-bottom:17px}
+    .trace-row:not(:last-child):before{content:"";position:absolute;left:7px;top:16px;bottom:1px;border-left:1px solid var(--border)}
+    .trace-row:last-child{padding-bottom:0}
+    .trace-indicator{position:absolute;left:0;top:2px;height:16px;width:16px;border-radius:50%;display:grid;place-items:center;background:var(--primary-light);color:var(--primary-text)}
+    .trace-indicator .icon{height:10px;width:10px}
+    .trace-row summary{list-style:none;display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer}
+    .trace-row summary::-webkit-details-marker{display:none}
+    .trace-row summary>.icon{width:12px;height:12px;color:var(--muted);transition:transform .2s}
+    .trace-row details[open] summary>.icon{transform:rotate(90deg)}
+    .trace-title{font-weight:550}
+    .trace-row.is-focused .trace-title{color:var(--primary-text)}
+    .trace-detail-label{color:var(--muted);font-size:11px;margin-left:3px}
+    .trace-time{color:var(--muted);font:10px var(--font-geist-mono);margin-left:auto}
+    .trace-row pre{font:11px/1.8 var(--font-geist-mono);white-space:pre-wrap;background:var(--surface);border-radius:5px;margin:9px 0 0;padding:10px;color:var(--muted)}
+    .answer-snippet{font-size:12px;line-height:1.85;padding-top:8px;color:var(--muted)}
+    .answer-snippet strong{color:var(--foreground);font-weight:600}
+    .result-answer{font-size:14px;line-height:1.9;margin:4px 0 14px}
+    .result-answer strong{font-size:25px;font-family:var(--font-geist-mono);font-weight:550;color:var(--primary-text)}
+    .result-sources{font-size:12px;color:var(--muted);line-height:1.9}
+    .notice{border-radius:7px;background:var(--warning-light);padding:12px 14px;color:var(--warning);font-size:12px;line-height:1.8;display:flex;gap:9px}
+    .notice .icon{width:16px;height:16px;margin-top:3px}
+    .notice strong{font-size:13px;display:block;font-weight:600;margin-bottom:3px}
+    .notice button{text-decoration:underline;text-underline-offset:3px;color:inherit;padding:0;font-size:12px}
+    .notice.danger{background:var(--danger-light);color:var(--danger)}
+    .version-banner{display:none;font-size:12px;border:1px solid #d6c29b;flex-shrink:0}
+    .version-banner .notice-copy{flex:1}
+    .storage-banner{display:none}
+    .checks{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:13px}
+    .check-item{font-size:12px;display:flex;align-items:flex-start;gap:8px;line-height:1.7}
+    .check-item .icon{width:16px;height:16px;margin-top:2px;color:var(--primary-text)}
+    .check-item.failed .icon{color:var(--warning)}
+    .check-item span small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+    .check-caption{font-size:11px;color:var(--muted);line-height:1.8;margin:18px 0 0;border-top:1px solid var(--border);padding-top:12px}
+    .bottom-note{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;padding:0 2px;flex-shrink:0}
+    .bottom-note .icon{width:12px;height:12px}
+    .mobile-tabs,.mobile-instruction{display:none}
+    .overview{display:none;overflow:auto;padding:40px 52px;background:var(--background)}
+    .overview-head{display:flex;justify-content:space-between;gap:40px;align-items:flex-end;max-width:1080px;margin:0 auto 28px}
+    .overview-head h1{font-size:34px;margin-bottom:13px}
+    .overview-head p{font-size:14px;color:var(--muted);line-height:1.9;margin:0}
+    .overview-metrics{display:flex;gap:25px;white-space:nowrap;padding-bottom:5px}
+    .overview-metrics strong{font-size:24px;font-weight:550;font-family:var(--font-geist-mono);display:block;margin-bottom:4px}
+    .overview-metrics span{font-size:12px;color:var(--muted)}
+    .continue-panel{max-width:1080px;margin:0 auto 34px;display:flex;justify-content:space-between;align-items:center;gap:20px;background:var(--primary-light);padding:22px 25px;border-radius:10px}
+    .continue-panel p{margin:0 0 7px;font-size:12px;color:var(--primary-text)}
+    .continue-panel h2{margin:0;font-size:18px;font-weight:550}
+    .continue-panel .btn{flex-shrink:0}
+    .catalog-top{max-width:1080px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:14px}
+    .catalog-top h2{margin:0}
+    .search-wrap{display:flex;gap:8px;align-items:center;border:1px solid var(--border);border-radius:6px;padding:6px 9px}
+    .search-wrap .icon{width:14px;height:14px;color:var(--muted)}
+    .search-wrap input{border:0;background:none;color:inherit;outline:0;width:180px;font-size:12px}
+    .chapter-list{max-width:1080px;margin:auto}
+    .catalog-chapter{border-bottom:1px solid var(--border)}
+    .catalog-chapter summary{display:flex;gap:20px;align-items:center;padding:19px 0;cursor:pointer;list-style:none}
+    .catalog-chapter summary::-webkit-details-marker{display:none}
+    .catalog-index{font:16px var(--font-geist-mono);color:var(--muted);width:32px}
+    .catalog-chapter-title{font-size:16px;font-weight:550;flex:1}
+    .catalog-chapter-title small{display:block;color:var(--muted);font-size:12px;font-weight:400;line-height:1.8;margin-top:5px}
+    .catalog-size{font-size:12px;color:var(--muted)}
+    .catalog-status{min-width:58px;font-size:11px;color:var(--primary-text);text-align:right}
+    .catalog-status.upcoming{color:var(--muted)}
+    .catalog-chapter summary>.icon{width:15px;height:15px;color:var(--muted)}
+    .catalog-chapter[open] summary>.icon{transform:rotate(180deg)}
+    .catalog-lessons{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;margin:0 0 18px 52px}
+    .catalog-lesson{display:flex;gap:10px;padding:9px 0;font-size:12px;text-align:left;color:var(--muted)}
+    .catalog-lesson span:first-child{font-family:var(--font-geist-mono);min-width:34px}
+    .catalog-lesson.current{color:var(--primary-text);font-weight:550}
+    .catalog-lesson .icon{width:13px;height:13px;margin-left:auto}
+    .overview-end{max-width:1080px;margin:24px auto 0;font-size:13px;color:var(--muted);line-height:1.9}
+    .dialog-backdrop{position:fixed;inset:0;background:#17251d66;backdrop-filter:blur(4px);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+    .dialog-backdrop.open{display:flex}
+    .dialog{width:440px;max-height:calc(100dvh - 32px);overflow:auto;background:var(--background);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:25px;animation:dialog-in .22s ease-out}
+    .dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .dialog-head h2{margin:0;font-size:20px}
+    .dialog-description{font-size:13px;color:var(--muted);line-height:1.85;margin:0 0 24px}
+    .field-label{display:block;font-size:12px;font-weight:550;margin:19px 0 9px}
+    .provider-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .provider{border:1px solid var(--border);border-radius:7px;text-align:left;padding:12px;font-size:13px;display:flex;align-items:center;justify-content:space-between}
+    .provider.selected{border-color:var(--primary);background:var(--primary-light);color:var(--primary-text)}
+    .provider .icon{width:15px;height:15px}
+    .text-input{width:100%;height:39px;border:1px solid var(--border);border-radius:6px;padding:8px 11px;background:var(--background);color:var(--foreground);font-size:13px}
+    .field-help{font-size:13px;color:var(--muted);line-height:1.8;margin:7px 0 0}
+    .settings-security{display:flex;gap:8px;margin-top:22px;font-size:13px;line-height:1.85;color:var(--muted);background:var(--surface);padding:12px;border-radius:7px}
+    .settings-security .icon{width:15px;height:15px;margin-top:3px;flex-shrink:0}
+    .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+    .dialog-actions .btn{font-size:13px}
+    .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;z-index:80;background:var(--foreground);color:var(--background);box-shadow:var(--shadow);border-radius:7px;padding:11px 17px;font-size:13px;transition:opacity .18s,transform .18s;max-width:calc(100vw - 32px);text-align:center}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    .sidebar-scrim{display:none}
+    .entry .reading-content{animation:content-in .34s ease-out both}
+    .entry .lab{animation:content-in .38s .06s ease-out both}
+    .running-dot{animation:breath 1s infinite}
+    @keyframes content-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes dialog-in{from{opacity:0;transform:translateY(7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes breath{50%{opacity:.35}}
+    @media(min-width:1101px){.mobile-menu{display:none}}
+    @media(max-width:1250px) and (min-width:1101px){
+      :root{--sidebar-width:210px}.lesson-workspace{grid-template-columns:minmax(330px,.85fr) minmax(440px,1.15fr)}
+      .reading-content{padding:25px}.lab{padding:17px}.reading-footer{padding:14px 18px}.brand{width:168px}
+      .header-local{display:none}.lesson-item{font-size:11px}
+    }
+    @media(max-width:1100px){
+      .layout{grid-template-columns:1fr}.sidebar{position:fixed;top:var(--header);bottom:0;left:0;width:245px;z-index:35;transform:translateX(-100%);transition:transform .25s}
+      body.nav-open .sidebar{transform:translateX(0)}
+      body.nav-open .sidebar-scrim{display:block;position:fixed;inset:var(--header) 0 0;background:#12241950;z-index:30}
+      .brand{width:auto;margin-right:8px}.app-header{gap:12px;padding:0 16px}.header-local{display:none}
+      .lesson-workspace{grid-template-columns:minmax(340px,.9fr) minmax(430px,1.1fr)}
+      .reading-content{padding:26px}.lab{padding:18px}.overview{padding:34px}
+    }
+    @media(max-width:760px){
+      :root{--header:56px}
+      body{font-size:14px}.app-header{padding:0 12px;gap:7px}.brand{font-size:17px;gap:7px;margin:0}
+      .brand-mark{width:25px;height:25px}.brand-mark .icon{width:18px;height:18px}
+      .header-course,.header-divider,.header-right>.btn,.header-local{display:none}.header-right{gap:2px}
+      .layout{height:calc(100dvh - var(--header));display:block}
+      .lesson-workspace{display:flex;flex-direction:column;height:100%;padding-top:45px;position:relative}
+      .mobile-tabs{display:flex;position:absolute;top:0;left:0;right:0;height:45px;border-bottom:1px solid var(--border);background:var(--background);z-index:5;padding:0 20px;gap:24px;align-items:stretch}
+      .mobile-tabs button{font-size:13px;color:var(--muted);padding:0 4px;border-bottom:2px solid transparent}
+      .mobile-tabs button.active{color:var(--primary-text);border-bottom-color:var(--primary)}
+      .mobile-tabs .mobile-duration{margin-left:auto;display:flex;align-items:center;font-size:11px;color:var(--muted)}
+      .reading{height:100%;min-height:0}.reading-content{padding:27px 24px 24px}.lesson-meta{font-size:12px;margin-bottom:18px}.lesson-time{display:none}
+      h1{font-size:28px;line-height:1.45;letter-spacing:-.6px;margin-bottom:18px}
+      .intro{font-size:15px;line-height:1.9}.reading p.explain{font-size:14px}
+      .desktop-instruction{display:none}.mobile-instruction{display:inline}
+      .reading-footer{padding:12px 18px;min-height:63px}.reading-footer .btn{padding:7px 9px}.complete-control{font-size:12px}
+      .lab{display:none;height:100%;padding:17px 14px;border:0;overflow:auto}
+      body.mobile-code .reading{display:none}body.mobile-code .lab{display:flex}
+      .editor-area,.data-preview{height:330px}.run-toolbar{padding:10px;gap:6px}.run-toolbar .btn{padding:6px 8px;font-size:12px}.save-status{font-size:10px}.run-footer{font-size:10px;padding:9px 10px}
+      .line-numbers{min-width:35px;width:35px;padding-right:9px}#code-highlight,#code-editor{font-size:12px}
+      .lab-heading-title{font-size:12px}.lab-heading .lab-note{font-size:11px}
+      .results-tabs{gap:18px;padding:0 14px}.results-body{padding:14px}.trace-detail-label{font-size:10px}
+      .overview{height:100%;padding:27px 22px}.overview-head{display:block;margin-bottom:23px}
+      .overview-head h1{font-size:29px}.overview-head p{font-size:13px}
+      .overview-metrics{gap:28px;margin-top:20px}.overview-metrics strong{font-size:23px}
+      .continue-panel{padding:18px;display:block;margin-bottom:28px}.continue-panel h2{font-size:17px}
+      .continue-panel .btn{margin-top:16px}.catalog-top{gap:10px}.catalog-top h2{font-size:15px}
+      .search-wrap{max-width:155px}.search-wrap input{width:100%;min-width:0}
+      .catalog-chapter summary{gap:11px;padding:17px 0}.catalog-index{font-size:14px;width:22px}
+      .catalog-chapter-title{font-size:14px}.catalog-chapter-title small{font-size:11px}
+      .catalog-size{display:none}.catalog-status{font-size:10px;min-width:40px}
+      .catalog-lessons{grid-template-columns:1fr;margin-left:33px}.catalog-lesson{font-size:12px}
+      .dialog{padding:22px;width:100%;max-width:410px}.dialog-backdrop{padding:16px}.dialog-head h2{font-size:19px}
+    }
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body class="entry">
+  <header class="app-header">
+    <button class="icon-button mobile-menu" aria-label="打开课程目录" data-action="toggle-nav"><svg class="icon"><use href="assets/icons.svg#PanelLeft"></use></svg></button>
+    <a class="brand" href="?view=overview" aria-label="Agent Lab 课程总览"><span class="brand-mark"><svg class="icon"><use href="assets/icons.svg#Braces"></use></svg></span>Agent Lab</a>
+    <span class="header-divider"></span>
+    <div class="header-course">从 0 到 1 构建 Agent</div>
+    <div class="header-right">
+      <span class="header-local"><span class="dot"></span>无需登录，打开即学</span>
+      <button class="btn ghost" data-action="overview"><svg class="icon"><use href="assets/icons.svg#BookOpen"></use></svg>课程总览</button>
+      <button class="icon-button" data-action="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg class="icon"><use href="assets/icons.svg#Sun"></use></svg></button>
+      <button class="icon-button" data-action="settings" aria-label="模型配置" title="模型配置"><svg class="icon"><use href="assets/icons.svg#Settings2"></use></svg></button>
+    </div>
+  </header>
+  <div class="sidebar-scrim" data-action="toggle-nav"></div>
+  <div class="layout">
+    <aside class="sidebar" aria-label="课程目录">
+      <div class="sidebar-intro">
+        <div class="sidebar-title">学习目录 <span>17 章</span></div>
+        <div class="progress-label"><span>基础篇进度</span><strong id="progress-text">19 / 64</strong></div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+      <nav class="course-nav" id="course-nav"></nav>
+      <div class="sidebar-foot"><svg class="icon"><use href="assets/icons.svg#CheckCheck"></use></svg>进度保存在此浏览器</div>
+    </aside>
+    <main class="lesson-workspace" id="workspace">
+      <div class="mobile-tabs">
+        <button class="active" data-action="mobile-read">讲解</button>
+        <button data-action="mobile-code">代码与运行</button>
+        <span class="mobile-duration">约 10 分钟</span>
+      </div>
+      <section class="reading" aria-label="课时讲解">
+        <article class="reading-content" id="lesson-article">
+          <div class="lesson-meta"><span>第 1 章 · 最小 Agent 循环</span><span class="lesson-time"><svg class="icon"><use href="assets/icons.svg#Clock3"></use></svg>10 分钟</span></div>
+          <h1>将单步调用<br>组合成有限循环</h1>
+          <p class="intro">模型调用工具后，任务还没有结束。<br>把工具结果交还给模型，让它决定下一步，直到生成最终答复。</p>
+          <h2>先看一次完整循环</h2>
+          <div class="flow" aria-label="模型决定调用工具，工具执行后将结果回传给模型">
+            <div class="flow-node"><svg class="icon"><use href="assets/icons.svg#Braces"></use></svg><span>模型决策</span></div>
+            <svg class="icon"><use href="assets/icons.svg#ArrowRight"></use></svg>
+            <div class="flow-node"><svg class="icon"><use href="assets/icons.svg#Database"></use></svg><span>执行工具</span></div>
+            <svg class="icon"><use href="assets/icons.svg#ArrowRight"></use></svg>
+            <div class="flow-node"><svg class="icon"><use href="assets/icons.svg#ListTree"></use></svg><span>结果回传</span></div>
+          </div>
+          <div class="flow-return"><svg class="icon"><use href="assets/icons.svg#RotateCcw"></use></svg>还有工具调用，就进入下一轮</div>
+          <p class="explain">每一轮都把 <code>response.output</code> 加入上下文。没有工具调用时输出答案；达到 <code>maxSteps</code> 时结束，避免无限循环。</p>
+          <div class="exercise-heading"><h2>现在，动手试试</h2><span class="desktop-instruction">在右侧编辑代码</span><span class="mobile-instruction">切换到“代码与运行”</span></div>
+          <ol class="task-list">
+            <li><span>运行代码，观察销售查询与结果回传。</span></li>
+            <li><span>将 <code>maxSteps</code> 改为 <code>1</code>，看看执行停在哪里。</span></li>
+            <li><span>恢复为 <code>3</code>，让 Agent 根据工具结果回答问题。</span></li>
+          </ol>
+          <div class="acceptance-note"><svg class="icon"><use href="assets/icons.svg#CircleCheck"></use></svg><span>完成标准：查询、回传均完成，最终答复有数据依据。</span></div>
+          <div class="help-block">
+            <button class="help-toggle" data-action="hint" aria-expanded="false"><span><svg class="icon"><use href="assets/icons.svg#CircleHelp"></use></svg>需要一点提示？</span><svg class="icon"><use href="assets/icons.svg#ChevronDown"></use></svg></button>
+            <div class="hint-content" id="hint-content"><div class="hint-inner">
+              <p>第一轮让模型决定查询数据，第二轮才会读到工具返回的结果。只有一步时，模型还没有机会用数据组织答案。</p>
+              <p><strong>试着定位：</strong>检查 <code>messages.push(...)</code> 与循环的结束条件。</p>
+              <button class="btn small" data-action="reference"><svg class="icon"><use href="assets/icons.svg#Code2"></use></svg>查看参考实现</button>
+            </div></div>
+          </div>
+        </article>
+        <footer class="reading-footer">
+          <button class="btn ghost small" data-action="previous"><svg class="icon"><use href="assets/icons.svg#ArrowLeft"></use></svg>上一节</button>
+          <button class="complete-control" data-action="complete" id="complete-button"><svg class="icon"><use href="assets/icons.svg#Circle"></use></svg><span>标记为已完成</span></button>
+          <button class="btn small" data-action="next">下一节<svg class="icon"><use href="assets/icons.svg#ArrowRight"></use></svg></button>
+        </footer>
+      </section>
+      <section class="lab" aria-label="在线代码练习">
+        <div class="lab-heading"><span class="lab-heading-title"><svg class="icon"><use href="assets/icons.svg#Terminal"></use></svg>在线练习</span><span class="lab-note">修改代码，观察每一步</span></div>
+        <div class="notice version-banner" id="version-banner"><svg class="icon"><use href="assets/icons.svg#RotateCcw"></use></svg><div class="notice-copy"><strong>本节练习已更新至 v1.2</strong>你的 v1.1 草稿已保留。<button data-action="export">导出旧稿</button> · <button data-action="new-version">使用新起点</button></div></div>
+        <div class="lab-card">
+          <div class="editor-toolbar">
+            <button class="file-tab active" data-action="code-tab"><svg class="icon"><use href="assets/icons.svg#FileCode2"></use></svg>agent.ts</button>
+            <button class="file-tab" data-action="data-tab"><svg class="icon"><use href="assets/icons.svg#Database"></use></svg>销售数据</button>
+            <div class="editor-tools">
+              <button class="icon-button" data-action="reset" aria-label="恢复练习起点" title="恢复练习起点"><svg class="icon"><use href="assets/icons.svg#RotateCcw"></use></svg></button>
+              <button class="icon-button" data-action="export" aria-label="导出代码" title="导出代码"><svg class="icon"><use href="assets/icons.svg#Download"></use></svg></button>
+            </div>
+          </div>
+          <div class="editor-area" id="editor-area"><div class="line-numbers" id="line-numbers" aria-hidden="true"></div><div class="code-shell"><pre id="code-highlight" aria-hidden="true"></pre><textarea id="code-editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="TypeScript 代码编辑器"></textarea></div></div>
+          <div class="data-preview" id="data-preview"><p>本次查询使用课程内置的销售记录。金额单位为人民币。</p><table><thead><tr><th>记录</th><th>地区</th><th>品类</th><th>销售额</th></tr></thead><tbody><tr><td>S-014</td><td>华东</td><td>家居</td><td>18,420</td></tr><tr><td>S-021</td><td>华东</td><td>服饰</td><td>45,600</td></tr><tr><td>S-034</td><td>华东</td><td>数码</td><td>22,400</td></tr><tr><td>S-042</td><td>华南</td><td>家居</td><td>15,780</td></tr></tbody></table></div>
+          <div class="run-toolbar">
+            <button class="btn primary" data-action="run" id="run-button"><svg class="icon"><use href="assets/icons.svg#Play"></use></svg><span>运行代码</span></button>
+            <button class="btn" data-action="check"><svg class="icon"><use href="assets/icons.svg#CircleCheck"></use></svg>检查练习</button>
+            <span class="save-status" id="save-status"><svg class="icon"><use href="assets/icons.svg#Check"></use></svg>草稿已保存</span>
+          </div>
+          <div class="run-footer"><span class="run-mode"><span class="dot"></span>模拟模式 · 无需 API Key</span><button data-action="settings">配置真实模型<svg class="icon"><use href="assets/icons.svg#ChevronRight"></use></svg></button></div>
+        </div>
+        <div class="notice danger storage-banner" id="storage-banner"><svg class="icon"><use href="assets/icons.svg#TriangleAlert"></use></svg><div><strong>草稿暂时无法保存</strong>当前代码仍在页面中，请先 <button data-action="export">导出备份</button>。</div></div>
+        <section class="lab-card results" aria-label="运行结果">
+          <div class="results-tabs" role="tablist" aria-label="运行结果视图">
+            <button class="results-tab active" data-result="trace" role="tab" aria-selected="true">执行轨迹 <span class="tab-count" id="trace-count">0</span></button>
+            <button class="results-tab" data-result="output" role="tab" aria-selected="false">输出</button>
+            <button class="results-tab" data-result="checks" role="tab" aria-selected="false">验收</button>
+            <span class="results-meta" id="results-meta">尚未运行</span>
+          </div>
+          <div class="results-body" id="results-body" role="tabpanel" aria-live="polite"></div>
+        </section>
+        <div class="bottom-note"><svg class="icon"><use href="assets/icons.svg#CircleHelp"></use></svg>模拟响应帮助验证流程；模型表现需通过真实调用验证。</div>
+      </section>
+    </main>
+    <main class="overview" id="overview" aria-label="课程总览">
+      <div class="overview-head"><div><h1>一步一步，构建你的 Agent。</h1><p>从第一次模型调用，到能够处理失败的业务助理。<br>每节约 10 分钟，边学边写，在网页里验证。</p></div><div class="overview-metrics"><div><strong>17</strong><span>个章节</span></div><div><strong>64</strong><span>节基础课</span></div><div><strong>10<span style="font-size:12px;margin-left:4px">分钟</span></strong><span>每节学习目标</span></div></div></div>
+      <div class="continue-panel"><div><p>继续上次的学习 · 第 1 章</p><h2>1.7 将单步调用组合成有限循环</h2></div><button class="btn primary" data-action="workspace">继续学习<svg class="icon"><use href="assets/icons.svg#ArrowRight"></use></svg></button></div>
+      <div class="catalog-top"><h2>完整学习路径</h2><label class="search-wrap"><svg class="icon"><use href="assets/icons.svg#Search"></use></svg><input id="course-search" aria-label="搜索课程" placeholder="查找章节或课时"></label></div>
+      <div class="chapter-list" id="chapter-list"></div>
+      <div class="overview-end">基础篇已开放在线学习。进阶篇将陆续提供网页实验与可下载的真实环境选修工程。</div>
+    </main>
+  </div>
+  <div class="dialog-backdrop" id="settings-backdrop">
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="dialog-head"><h2 id="settings-title">配置真实模型</h2><button class="icon-button" data-action="close-settings" aria-label="关闭模型配置"><svg class="icon"><use href="assets/icons.svg#X"></use></svg></button></div>
+      <p class="dialog-description">先用模拟模式理解流程。准备好后，使用自己的 API Key 验证模型表现。</p>
+      <span class="field-label">模型服务</span><div class="provider-options"><button class="provider selected" data-provider="OpenAI">OpenAI<svg class="icon"><use href="assets/icons.svg#CircleCheck"></use></svg></button><button class="provider" data-provider="DeepSeek">DeepSeek<span></span></button></div>
+      <label class="field-label" for="api-key">API Key</label><input class="text-input" id="api-key" type="password" placeholder="输入你的 API Key" autocomplete="off"><p class="field-help">仅在当前页面内存中保留，刷新后需要重新输入。</p>
+      <label class="field-label" for="model-name">模型名称</label><input class="text-input mono" id="model-name" placeholder="填写账户可用的模型名称" autocomplete="off">
+      <label class="field-label" for="base-url">服务地址</label><input class="text-input mono" id="base-url" value="https://api.openai.com/v1" readonly><p class="field-help" id="provider-note">通过 OpenAI 官方 SDK 使用 Responses API。</p>
+      <div class="settings-security"><svg class="icon"><use href="assets/icons.svg#KeyRound"></use></svg><span>Key 不会交给练习代码，也不会写入草稿、执行轨迹或网站数据库。</span></div>
+      <div class="dialog-actions"><button class="btn" data-action="close-settings">继续使用模拟</button><button class="btn primary" data-action="save-settings">保存配置</button></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    const chapters = [{"id":0,"title":"认识 Agent 与第一次模型调用","lessons":[{"id":"0.1","title":"认识课程目标与业务助理项目"},{"id":"0.2","title":"区分大模型、聊天机器人、工作流与 Agent"},{"id":"0.3","title":"运行第一次网页练习并查看结果"},{"id":"0.4","title":"区分模拟响应与真实模型调用"},{"id":"0.5","title":"使用 TypeScript SDK 构造最小 Responses 请求"},{"id":"0.6","title":"设置指令与用户输入，观察输出变化"},{"id":"0.7","title":"认识 Token、上下文窗口与输出长度"},{"id":"0.8","title":"读取流式输出并主动停止请求"},{"id":"0.9","title":"获取结构化输出并检查字段"},{"id":"0.10","title":"配置 OpenAI 真实调用并核对返回结果（选做）"},{"id":"0.11","title":"配置 DeepSeek 的 Key、服务地址和模型名（选做）"},{"id":"0.12","title":"从错误信息定位第一次调用失败"},{"id":"0.13","title":"阶段挑战：修改输入与输出要求，验证一次完整调用"}]},{"id":1,"title":"实现最小 Agent 循环","lessons":[{"id":"1.1","title":"拆解观察、决策、行动与反馈"},{"id":"1.2","title":"定义一次运行的状态与执行结果"},{"id":"1.3","title":"实现一次模型决策"},{"id":"1.4","title":"识别继续调用工具与输出最终答案"},{"id":"1.5","title":"调用课程预置的销售查询工具"},{"id":"1.6","title":"把工具结果回传给模型"},{"id":"1.7","title":"将单步调用组合成有限循环"},{"id":"1.8","title":"设置最大步数与模型调用次数"},{"id":"1.9","title":"处理主动停止与运行超时"},{"id":"1.10","title":"记录并查看每一步执行轨迹"},{"id":"1.11","title":"阶段挑战：完成一次有数据依据的销售问答"},{"id":"1.12","title":"阶段挑战：定位并停止反复调用工具的循环"}]},{"id":2,"title":"设计和实现函数工具","lessons":[{"id":"2.1","title":"确定工具职责、名称与描述"},{"id":"2.2","title":"定义输入与输出契约"},{"id":"2.3","title":"用 JSON Schema 描述模型可填写的参数"},{"id":"2.4","title":"用 Zod 校验工具参数"},{"id":"2.5","title":"实现工具注册与按名称分发"},{"id":"2.6","title":"实现销售数据筛选工具"},{"id":"2.7","title":"实现销售数据聚合工具"},{"id":"2.8","title":"区分空查询结果与工具执行失败"},{"id":"2.9","title":"用调用标识关联请求与工具结果"},{"id":"2.10","title":"处理一轮响应中的多个工具调用"},{"id":"2.11","title":"为工具结果附带数据依据"},{"id":"2.12","title":"阶段挑战：接入新的地区查询工具"},{"id":"2.13","title":"阶段挑战：验证参数错误与无匹配数据"}]},{"id":3,"title":"管理会话与上下文","lessons":[{"id":"3.1","title":"区分运行状态、会话上下文与长期记忆"},{"id":"3.2","title":"保存多轮输入和模型输出"},{"id":"3.3","title":"保留工具调用与结果的配对关系"},{"id":"3.4","title":"区分模型输出中的文本与其他上下文项"},{"id":"3.5","title":"处理“那上个月呢”这样的连续追问"},{"id":"3.6","title":"为模型上下文分配 Token 预算"},{"id":"3.7","title":"删除冗余工具输出并保留数据依据"},{"id":"3.8","title":"实现滑动窗口，保留近期对话"},{"id":"3.9","title":"生成滚动摘要，保留较早的重要信息"},{"id":"3.10","title":"检查摘要是否丢失条件或关键事实"},{"id":"3.11","title":"阶段挑战：在有限上下文中完成连续查询"},{"id":"3.12","title":"阶段挑战：修复一次错误压缩导致的回答偏差"}]},{"id":4,"title":"错误处理与调试","lessons":[{"id":"4.1","title":"通过执行轨迹定位最先失败的步骤"},{"id":"4.2","title":"区分输入错误、配置错误、暂时性故障与业务结果"},{"id":"4.3","title":"处理 Key 无效与权限不足"},{"id":"4.4","title":"识别限流，并决定等待还是结束"},{"id":"4.5","title":"处理网络断开、超时与主动取消"},{"id":"4.6","title":"保留流式输出中断前的结果"},{"id":"4.7","title":"处理无法解析或不符合结构的模型输出"},{"id":"4.8","title":"拦截参数错误，阻止无效工具执行"},{"id":"4.9","title":"捕获工具异常并构造明确的失败结果"},{"id":"4.10","title":"将错误反馈给模型或交给用户处理"},{"id":"4.11","title":"处理步数、请求次数与输出预算耗尽"},{"id":"4.12","title":"区分重试、修复和切换模拟模式"},{"id":"4.13","title":"阶段挑战：定位并修复一个失败的业务助理"},{"id":"4.14","title":"阶段挑战：让未修复的错误正确终止并保留证据"}]},{"id":5,"title":"工作流与持久化执行","lessons":[{"id":"5.1","title":"将运行过程表示为明确的状态转换"},{"id":"5.2","title":"组合顺序、分支与循环节点"},{"id":"5.3","title":"用 DAG 表达具有依赖的任务"},{"id":"5.4","title":"区分可恢复状态与临时运行资源"},{"id":"5.5","title":"序列化状态并写入检查点"},{"id":"5.6","title":"从检查点恢复执行"},{"id":"5.7","title":"为恢复后的状态校验版本与完整性"},{"id":"5.8","title":"防止恢复时重复执行有副作用的操作"},{"id":"5.9","title":"阶段挑战：中断并恢复一次报告任务"},{"id":"5.10","title":"对照手写执行器理解 LangGraph（选修）"},{"id":"5.11","title":"对照持久化工作流理解 Temporal（选修）"},{"id":"5.12","title":"运行真实持久化执行工程（选修）"}]},{"id":6,"title":"MCP 与外部工具接入","lessons":[{"id":"6.1","title":"区分函数工具、MCP 客户端与服务端"},{"id":"6.2","title":"阅读一组 JSON-RPC 请求、响应与错误"},{"id":"6.3","title":"用最小消息示例理解初始化与能力协商"},{"id":"6.4","title":"发现工具并读取输入契约"},{"id":"6.5","title":"发起工具调用并解析返回结果"},{"id":"6.6","title":"使用 SDK 实现 MCP 服务端"},{"id":"6.7","title":"使用 SDK 实现 MCP 客户端"},{"id":"6.8","title":"对照 stdio 与 HTTP 连接方式"},{"id":"6.9","title":"处理协议错误、工具错误与连接中断"},{"id":"6.10","title":"限制工具可访问的数据与操作范围"},{"id":"6.11","title":"阶段挑战：把销售查询能力接入 MCP"},{"id":"6.12","title":"准备真实 PostgreSQL 与演示数据（选修）"},{"id":"6.13","title":"接入真实数据库查询工具（选修）"},{"id":"6.14","title":"验证只读权限、参数化查询与失败处理（选修）"}]},{"id":7,"title":"操作网页与电脑界面","lessons":[{"id":"7.1","title":"选择 API、DOM 或截图作为观察入口"},{"id":"7.2","title":"读取演示页面中的可操作元素"},{"id":"7.3","title":"定位按钮、输入框与表格"},{"id":"7.4","title":"完成点击、填写与页面导航"},{"id":"7.5","title":"等待页面变化并验证操作结果"},{"id":"7.6","title":"用 Set-of-Mark 为截图标记目标"},{"id":"7.7","title":"处理坐标映射与缩放"},{"id":"7.8","title":"识别弹窗、登录失效与定位器失效"},{"id":"7.9","title":"核对下载文件与目标数据"},{"id":"7.10","title":"阶段挑战：筛选业务数据并导出 CSV"},{"id":"7.11","title":"准备 Playwright 与真实演示后台（选修）"},{"id":"7.12","title":"运行真实浏览器任务并检查轨迹（选修）"}]},{"id":8,"title":"长期记忆与检索","lessons":[{"id":"8.1","title":"区分工作记忆、情景记忆与语义记忆"},{"id":"8.2","title":"决定哪些信息值得写入长期记忆"},{"id":"8.3","title":"设计记忆条目、来源和有效期"},{"id":"8.4","title":"使用关键词检索已有记忆"},{"id":"8.5","title":"使用预置向量理解相似度检索"},{"id":"8.6","title":"筛选并排序召回结果"},{"id":"8.7","title":"将相关记忆加入有限上下文"},{"id":"8.8","title":"处理过期、冲突和错误记忆"},{"id":"8.9","title":"根据来源核对记忆与当前数据"},{"id":"8.10","title":"阶段挑战：记住偏好并正确处理后续纠正"},{"id":"8.11","title":"配置支持 Embedding 的服务与检索存储（选修）"},{"id":"8.12","title":"运行真实记忆检索工程（选修）"}]},{"id":9,"title":"沙箱与代码执行","lessons":[{"id":"9.1","title":"明确代码执行器需要保护的资源"},{"id":"9.2","title":"定义代码、输入文件与执行结果的接口"},{"id":"9.3","title":"在受限环境中运行 TypeScript 分析代码"},{"id":"9.4","title":"捕获标准输出、异常与编译错误"},{"id":"9.5","title":"限制运行时间与输出大小"},{"id":"9.6","title":"限制文件、网络与凭据访问"},{"id":"9.7","title":"终止执行并清理临时资源"},{"id":"9.8","title":"区分网页演示与真实系统隔离"},{"id":"9.9","title":"阶段挑战：执行销售分析并生成结果文件"},{"id":"9.10","title":"比较容器、微虚拟机与托管沙箱的边界（选修）"},{"id":"9.11","title":"准备真实隔离执行环境（选修）"},{"id":"9.12","title":"验证资源限制与网络访问限制（选修）"}]},{"id":10,"title":"Agent 安全防护","lessons":[{"id":"10.1","title":"为输入、工具与输出划分信任边界"},{"id":"10.2","title":"识别文档和网页中的间接提示注入"},{"id":"10.3","title":"将外部内容作为数据传递"},{"id":"10.4","title":"识别工具描述和返回结果中的恶意内容"},{"id":"10.5","title":"限制工具权限、参数与数据范围"},{"id":"10.6","title":"保护凭据并处理日志中的敏感字段"},{"id":"10.7","title":"验证文件路径与外部请求目标"},{"id":"10.8","title":"将输入检查与执行限制组合起来"},{"id":"10.9","title":"阶段挑战：在恶意文档下完成合法任务"},{"id":"10.10","title":"阶段挑战：验证攻击被阻断且保留可检查的记录"}]},{"id":11,"title":"人工审批与等待恢复","lessons":[{"id":"11.1","title":"判断哪些动作需要审批"},{"id":"11.2","title":"生成包含参数与影响范围的审批请求"},{"id":"11.3","title":"实现等待、批准、拒绝与过期状态"},{"id":"11.4","title":"在审批期间保存执行状态"},{"id":"11.5","title":"审批后核对参数与权限是否变化"},{"id":"11.6","title":"处理重复审批与重复回调"},{"id":"11.7","title":"处理审批撤销与任务取消"},{"id":"11.8","title":"阶段挑战：审批通过后导出报告"},{"id":"11.9","title":"配置真实审批入口与 Webhook（选修）"},{"id":"11.10","title":"验证回调身份与请求防重放（选修）"}]},{"id":12,"title":"自我纠错与有限重试","lessons":[{"id":"12.1","title":"从结构化错误中提取可修复的信息"},{"id":"12.2","title":"决定重试原动作还是修改方案"},{"id":"12.3","title":"用校验规则确认修复目标"},{"id":"12.4","title":"让模型提出最小修复"},{"id":"12.5","title":"在沙箱中重新执行并比较结果"},{"id":"12.6","title":"加入独立的结果审查"},{"id":"12.7","title":"为暂时性错误设置退避策略"},{"id":"12.8","title":"为重试设置幂等约束"},{"id":"12.9","title":"限制尝试次数并识别重复失败"},{"id":"12.10","title":"生成包含证据的人工接管信息"},{"id":"12.11","title":"阶段挑战：修复一次 TypeScript 分析错误"},{"id":"12.12","title":"阶段挑战：三次失败后正确停止并交接"}]},{"id":13,"title":"执行轨迹与评测","lessons":[{"id":"13.1","title":"为运行、步骤和事件设置关联标识"},{"id":"13.2","title":"记录输入、工具调用、结果与状态变化"},{"id":"13.3","title":"构建正常、边界与失败样本"},{"id":"13.4","title":"评测答案是否正确且依据充分"},{"id":"13.5","title":"评测必要步骤与安全约束"},{"id":"13.6","title":"接受多条合理执行路径"},{"id":"13.7","title":"用确定性规则检查轨迹"},{"id":"13.8","title":"使用模型评分并校准评分标准"},{"id":"13.9","title":"回放模拟工具，控制外部状态"},{"id":"13.10","title":"比较两个版本的成功率与执行成本"},{"id":"13.11","title":"阶段挑战：用失败样本发现一次回归"},{"id":"13.12","title":"扩展为包含 100 条任务的评测集（选修）"},{"id":"13.13","title":"将回归评测接入 CI（选修）"}]},{"id":14,"title":"降级、容错与成本控制","lessons":[{"id":"14.1","title":"根据失败原因选择恢复路径"},{"id":"14.2","title":"限制并发并避免重复请求放大故障"},{"id":"14.3","title":"为持续失败的服务设置熔断"},{"id":"14.4","title":"为工具定义可验证的替代路径"},{"id":"14.5","title":"校验备用模型的能力与输出契约"},{"id":"14.6","title":"在权限允许时切换到浏览器操作"},{"id":"14.7","title":"保留部分成果并说明未完成部分"},{"id":"14.8","title":"使用缓存减少重复工作"},{"id":"14.9","title":"按请求、Token 和运行时间管理预算"},{"id":"14.10","title":"阶段挑战：在故障与预算限制下交付可用结果"}]},{"id":15,"title":"多 Agent 协作","lessons":[{"id":"15.1","title":"判断任务是否值得拆成多个 Agent"},{"id":"15.2","title":"定义规划、执行与审查角色"},{"id":"15.3","title":"用类型化数据定义任务交接"},{"id":"15.4","title":"实现主管调度与任务分发"},{"id":"15.5","title":"串联依赖明确的协作流程"},{"id":"15.6","title":"并行执行独立子任务"},{"id":"15.7","title":"管理共享状态与各自上下文"},{"id":"15.8","title":"在交接时校验来源与权限"},{"id":"15.9","title":"传播取消、超时与失败状态"},{"id":"15.10","title":"处理结果分歧与审查退回"},{"id":"15.11","title":"用轨迹比较协作收益与额外成本"},{"id":"15.12","title":"阶段挑战：协作生成并审查业务报告"},{"id":"15.13","title":"认识 A2A 中的发现、任务与产物（选修）"},{"id":"15.14","title":"运行跨进程协作工程（选修）"}]},{"id":16,"title":"完整项目交付与公开复盘","lessons":[{"id":"16.1","title":"明确业务助理的需求与成功标准"},{"id":"16.2","title":"串联查询、分析与报告生成"},{"id":"16.3","title":"加入记忆与上下文管理"},{"id":"16.4","title":"加入审批与失败恢复"},{"id":"16.5","title":"验证正常、异常和攻击场景"},{"id":"16.6","title":"测量任务成功率与失败分布"},{"id":"16.7","title":"分析延迟、Token 和单任务成本"},{"id":"16.8","title":"编写架构决策与运行说明"},{"id":"16.9","title":"整理可复现的示例与评测数据"},{"id":"16.10","title":"毕业挑战：在新数据和故障条件下完成报告任务"},{"id":"16.11","title":"复盘一次失败，验证改进效果"},{"id":"16.12","title":"准备公开演示与技术复盘"},{"id":"16.13","title":"部署可独立运行的业务助理工程（选修）"}]}];
+    const $ = (selector) => document.querySelector(selector);
+    const icon = (name, cls = "") => `<svg class="icon ${cls}" aria-hidden="true"><use href="assets/icons.svg#${name}"></use></svg>`;
+    const escapeHTML = (text) => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const params = new URLSearchParams(location.search);
+    if (params.get("theme")) document.documentElement.dataset.theme = params.get("theme");
+    const state = { run:"ready", resultTab:"trace", completed:false, provider:"OpenAI", runToken:0, started:0, elapsed:"", storageError:params.get("state")==="save-error" };
+    const draftKey = "agent-lab-design-v1-lesson-1.7";
+    const progressKey = "agent-lab-design-v1-progress";
+    const starter = `const maxSteps = 3;
+const messages = [{ role: "user", content: "华东销售额？" }];
+
+for (let step = 0; step < maxSteps; step++) {
+  const response = await client.responses.create({
+    model: "course-model", input: messages, tools: [salesTool],
+  });
+  messages.push(...response.output);
+  if (!hasToolCall(response)) {
+    console.log(response.output_text);
+    break;
+  }
+  const results = await executeTools(response);
+  messages.push(...results);
+}`;
+    let draft = starter;
+    try { draft = localStorage.getItem(draftKey) || starter; state.completed = localStorage.getItem(progressKey) === "done"; } catch {}
+    if (params.get("state")==="error") draft = starter.replace("maxSteps = 3","maxSteps = 1");
+    $("#code-editor").value = draft;
+    function highlightCode() {
+      const source = $("#code-editor").value;
+      $("#code-highlight").innerHTML=source.split("\n").map((line,index)=>{
+        const tokens=/(\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:const|let|for|of|if|await|break|return|throw|new)\b|\b\d+\b)/g;
+        let html="",previous=0;
+        for(const match of line.matchAll(tokens)){
+          html+=escapeHTML(line.slice(previous,match.index));
+          const value=match[0],cls=value.startsWith("//")?"syntax-comment":/^["']/.test(value)?"syntax-string":/^\d/.test(value)?"syntax-number":"syntax-keyword";
+          html+=`<span class="${cls}">${escapeHTML(value)}</span>`;previous=match.index+value.length;
+        }
+        html+=escapeHTML(line.slice(previous));
+        const active=state.focusRange&&index+1>=state.focusRange[0]&&index+1<=state.focusRange[1];
+        return `<span class="code-line ${active?"active":""}">${html||" "}</span>`;
+      }).join("");
+      $("#line-numbers").textContent=source.split("\n").map((_,i)=>i+1).join("\n");
+      syncEditorScroll();
+    }
+    function syncEditorScroll(){ $("#code-highlight").scrollTop=$("#code-editor").scrollTop;$("#code-highlight").scrollLeft=$("#code-editor").scrollLeft;$("#line-numbers").scrollTop=$("#code-editor").scrollTop; }
+    function saveDraft(){
+      try { if(state.storageError) throw new Error("storage unavailable");localStorage.setItem(draftKey,$("#code-editor").value);$("#save-status").innerHTML=icon("Check")+"草稿已保存"; }
+      catch { $("#save-status").innerHTML=icon("TriangleAlert")+"保存失败";$("#storage-banner").style.display="flex"; }
+    }
+    $("#code-editor").addEventListener("input",()=>{highlightCode();saveDraft();});
+    $("#code-editor").addEventListener("scroll",syncEditorScroll);
+    $("#code-editor").addEventListener("keydown",event=>{if(event.key==="Tab"){event.preventDefault();const t=event.target,start=t.selectionStart;t.setRangeText("  ",start,t.selectionEnd,"end");highlightCode();saveDraft();}if((event.ctrlKey||event.metaKey)&&event.key==="Enter"){event.preventDefault();run();}});
+    function renderNavigation(){
+      $("#course-nav").innerHTML='<div class="nav-section-label">基础篇</div>'+chapters.slice(0,5).map(ch=>{
+        const label=ch.id===0?"认识 Agent 与模型调用":ch.id===1?"最小 Agent 循环":ch.id===2?"设计和实现函数工具":ch.id===3?"管理会话与上下文":"错误处理与调试";
+        let html=`<button class="chapter-button" data-chapter="${ch.id}"><span class="chapter-number">${String(ch.id).padStart(2,"0")}</span><span>${label}</span>${ch.id===0?icon("CircleCheck"):icon(ch.id===1?"ChevronDown":"ChevronRight")}</button>`;
+        if(ch.id===1)html+='<div class="lesson-list">'+ch.lessons.map((lesson,i)=>`<button class="lesson-item ${i===6?"current":""}" data-lesson="${lesson.id}" ${i===6?'aria-current="page"':""}><span class="lesson-num">${lesson.id}</span><span class="lesson-name">${lesson.title.replace("阶段挑战：","挑战：")}</span>${i<6?icon("Check"):i===6?'<span class="current-dot"></span>':""}</button>`).join("")+'</div>';
+        return html;
+      }).join("")+'<div class="nav-separator"></div><div class="nav-section-label">进阶篇 · 陆续更新</div>'+chapters.slice(5).map(ch=>`<button class="chapter-button" data-chapter="${ch.id}"><span class="chapter-number">${String(ch.id).padStart(2,"0")}</span><span>${ch.title}</span>${icon("ChevronRight")}</button>`).join("");
+    }
+    function renderCatalog(query=""){
+      const descriptions=["认识模型调用，完成第一次在线练习","把观察、行动和反馈组合成可控循环","用明确的契约连接模型与业务数据","在有限上下文中保持连续对话","从失败证据中定位问题并正确处理"];
+      const filtered=chapters.filter(ch=>!query||`${ch.title} ${ch.lessons.map(l=>l.title).join(" ")}`.includes(query));
+      $("#chapter-list").innerHTML=filtered.map(ch=>`<details class="catalog-chapter" id="chapter-${ch.id}" ${ch.id===1||query?"open":""}><summary><span class="catalog-index">${String(ch.id).padStart(2,"0")}</span><span class="catalog-chapter-title">${ch.title}<small>${descriptions[ch.id]||ch.lessons[0].title}</small></span><span class="catalog-size">${ch.lessons.length} 节课时</span><span class="catalog-status ${ch.id>4?"upcoming":""}">${ch.id>4?"待上线":ch.id===0?"已完成":"在线学习"}</span>${icon("ChevronDown")}</summary><div class="catalog-lessons">${ch.lessons.map(l=>`<button class="catalog-lesson ${l.id==="1.7"?"current":""}" data-lesson="${l.id}"><span>${l.id}</span><span>${l.title}</span>${l.id==="1.7"?icon("ArrowRight"):""}</button>`).join("")}</div></details>`).join("");
+      if(!filtered.length)$("#chapter-list").innerHTML='<p class="muted" style="padding:25px 0">没有找到匹配的课时，试试“工具”或“上下文”。</p>';
+    }
+    function showView(view,chapter){
+      const overview=view==="overview";
+      $("#workspace").style.display=overview?"none":"";
+      $("#overview").style.display=overview?"block":"none";
+      document.body.classList.remove("nav-open");
+      const url=new URL(location.href);if(overview)url.searchParams.set("view","overview");else url.searchParams.delete("view");history.replaceState(null,"",url);
+      if(chapter!==undefined){const target=$(`#chapter-${chapter}`);if(target){target.open=true;target.scrollIntoView({block:"start",behavior:"smooth"});}}
+    }
+    function showToast(message){
+      const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.classList.remove("show"),2400);
+    }
+    function updateComplete(){
+      const complete=state.completed;
+      $("#complete-button").innerHTML=icon(complete?"CircleCheck":"Circle")+`<span>${complete?"已标记完成":"标记为已完成"}</span>`;
+      $("#complete-button").setAttribute("aria-pressed",String(complete));
+      $("#progress-text").textContent=(complete?20:19)+" / 64";
+      $("#progress-fill").style.width=((complete?20:19)/64*100)+"%";
+    }
+    function setTab(tab){
+      state.resultTab=tab;
+      document.querySelectorAll("[data-result]").forEach(el=>{el.classList.toggle("active",el.dataset.result===tab);el.setAttribute("aria-selected",String(el.dataset.result===tab));});
+      renderResult();
+    }
+    function traceRow(title,detail,time,content){
+      const lines={"模型请求":"5,7","工具执行":"13,13","结果回传":"14,14"}[title];
+      return `<li class="trace-row"><span class="trace-indicator">${icon("Check")}</span><details data-lines="${lines}"><summary><span class="trace-title">${title}</span><span class="trace-detail-label">${detail}</span><span class="trace-time">${time}</span>${icon("ChevronRight")}</summary><pre>${escapeHTML(content)}</pre></details></li>`;
+    }
+    function renderResult(){
+      const status=state.run, done=status==="success", failure=status==="error", running=status==="running", cancelled=status==="cancelled";
+      $("#trace-count").textContent=done?"4":failure||cancelled?"2":running?"1":"0";
+      $("#results-meta").textContent=done?state.elapsed||"模拟 · 1.24 秒":failure?"达到步骤上限":running?"执行中":cancelled?"已停止":"尚未运行";
+      $("#run-button").innerHTML=icon(running?"Square":"Play")+`<span>${running?"停止运行":"运行代码"}</span>`;
+      let content="";
+      if(status==="ready") content=`<div class="run-empty"><div class="empty-route">${icon("Braces")}${icon("ArrowRight")}${icon("Database")}${icon("ArrowRight")}${icon("ListTree")}</div><strong>运行一次，看见 Agent 的每一步</strong><p>模型请求、工具调用与结果会出现在这里。<br>先用模拟模式，放心尝试。</p></div>`;
+      else if(state.resultTab==="checks"){
+        const items=[["查询工具被正确调用","参数 region 为华东",true],["工具结果回传给模型","保留 call_id 与返回结果的对应关系",done],["生成有数据依据的最终答复","销售额与 3 条记录一致",done]];
+        content=`<div class="trace-summary" data-tone="${done?"success":"warning"}"><span>${icon(done?"CircleCheck":"TriangleAlert")}${done?"3 / 3 项检查通过":"1 / 3 项检查通过"}</span><span>流程验收</span></div><ul class="checks">${items.map(([label,detail,pass])=>`<li class="check-item ${pass?"":"failed"}">${icon(pass?"CircleCheck":"TriangleAlert")}<span>${label}<small>${detail}</small></span></li>`).join("")}</ul><p class="check-caption">检查验证的是执行流程，不代表真实模型回答质量。学习进度由你主动标记。</p>`;
+      } else if(state.resultTab==="output"){
+        content=done?`<p class="result-answer">华东地区的销售额合计为<br><strong>¥86,420</strong></p><div class="result-sources">数据依据：S-014、S-021、S-034，共 3 条销售记录。<br>模拟响应 · 工具已返回可核对的数据</div>`:`<div class="notice">${icon("TriangleAlert")}<div><strong>${cancelled?"运行已由你停止":"还没有最终答复"}</strong>工具已返回销售数据，模型尚未完成下一轮处理。已有步骤保留在执行轨迹中。</div></div>`;
+      } else {
+        content=`<div class="trace-summary" data-tone="${failure?"warning":cancelled?"neutral":"success"}"><span>${icon(done?"CircleCheck":running?"Circle":"TriangleAlert")}${done?"本次模拟运行已完成":running?"正在请求模型…":cancelled?"已停止，保留已有结果":"达到步骤上限"}</span><span>运行 #07</span></div><ol class="trace-list">`;
+        content+=traceRow("模型请求","决定调用查询工具","312 ms",'function_call: querySales\narguments: {"region":"华东"}\ncall_id: call_sales_01');
+        if(!running)content+=traceRow("工具执行","querySales · 华东","4 ms",'{"total":86420,"rows":3,\n "sources":["S-014","S-021","S-034"]}');
+        if(done){
+          content+=traceRow("结果回传","让模型读取工具结果","286 ms",'function_call_output\ncall_id: call_sales_01\noutput: {"total":86420,"rows":3}');
+          content+=`<li class="trace-row is-focused"><span class="trace-indicator">${icon("Check")}</span><details data-lines="9,11" open><summary><span class="trace-title">最终答复</span><span class="trace-time">已完成</span>${icon("ChevronRight")}</summary><div class="answer-snippet">华东销售额合计 <strong>¥86,420</strong>，依据 3 条销售记录。</div></details></li>`;
+        }
+        content+="</ol>";
+        if(failure)content+=`<div class="notice" style="margin-top:17px">${icon("TriangleAlert")}<div><strong>达到 maxSteps = 1，循环已停止</strong>数据已经返回，但模型还没有读到它。<button data-action="hint">查看修改提示</button></div></div>`;
+        if(cancelled)content+=`<p class="check-caption">后续步骤已停止。你可以保留代码修改，再次运行。</p>`;
+      }
+      $("#results-body").innerHTML=content;
+      document.body.dataset.runState=status;
+      state.focusRange=done?[9,11]:failure?[1,1]:running?[5,7]:null;
+      highlightCode();
+    }
+    document.addEventListener("toggle",event=>{
+      const details=event.target;
+      if(!details.matches?.(".trace-row details")||!details.open)return;
+      state.focusRange=details.dataset.lines.split(",").map(Number);
+      document.querySelectorAll(".trace-row").forEach(row=>row.classList.toggle("is-focused",row===details.closest(".trace-row")));
+      highlightCode();
+    },true);
+    async function run(){
+      if(state.run==="running"){state.runToken++;state.run="cancelled";renderResult();return;}
+      const token=++state.runToken, codeSnapshot=$("#code-editor").value;
+      state.run="running";state.started=performance.now();state.resultTab="trace";setTab("trace");
+      await new Promise(resolve=>setTimeout(resolve,950));
+      if(token!==state.runToken)return;
+      const cap=Number(codeSnapshot.match(/maxSteps\s*=\s*(\d+)/)?.[1]||1);
+      state.run=cap<2?"error":"success";
+      state.elapsed=`模拟 · ${((performance.now()-state.started)/1000).toFixed(2)} 秒`;
+      renderResult();
+    }
+    let returnFocus=null;
+    function openSettings(){
+      returnFocus=document.activeElement;$("#settings-backdrop").classList.add("open");setTimeout(()=>$("#api-key").focus(),20);
+    }
+    function closeSettings(){ $("#settings-backdrop").classList.remove("open");returnFocus?.focus?.(); }
+    function chooseProvider(provider){
+      state.provider=provider;
+      document.querySelectorAll("[data-provider]").forEach(el=>{const selected=el.dataset.provider===provider;el.classList.toggle("selected",selected);el.innerHTML=el.dataset.provider+(selected?icon("CircleCheck"):"<span></span>");});
+      $("#base-url").value=provider==="OpenAI"?"https://api.openai.com/v1":"https://api.deepseek.com";
+      $("#provider-note").textContent=provider==="OpenAI"?"通过 OpenAI 官方 SDK 使用 Responses API。":"支持 Responses API；上下文与工具能力以课时说明为准。";
+      $("#api-key").value="";$("#model-name").value="";
+    }
+    function downloadCode(){
+      const blob=new Blob([$("#code-editor").value],{type:"text/plain;charset=utf-8"});
+      const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="agent-lesson-1.7.ts";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast("已导出本节代码");
+    }
+    document.addEventListener("click",event=>{
+      const provider=event.target.closest("[data-provider]");if(provider){chooseProvider(provider.dataset.provider);return;}
+      const tab=event.target.closest("[data-result]");if(tab){setTab(tab.dataset.result);return;}
+      const chapter=event.target.closest("[data-chapter]");if(chapter){showView("overview",Number(chapter.dataset.chapter));return;}
+      const lesson=event.target.closest("[data-lesson]");if(lesson){if(lesson.dataset.lesson==="1.7")showView("workspace");else{showView("overview",Number(lesson.dataset.lesson.split(".")[0]));showToast("已定位课时 "+lesson.dataset.lesson);}return;}
+      const button=event.target.closest("[data-action]");if(!button)return;
+      const action=button.dataset.action;
+      if(action==="toggle-nav")document.body.classList.toggle("nav-open");
+      if(action==="overview")showView("overview");
+      if(action==="workspace")showView("workspace");
+      if(action==="code-tab"||action==="data-tab"){
+        const data=action==="data-tab";
+        $("#editor-area").style.display=data?"none":"flex";
+        $("#data-preview").style.display=data?"block":"none";
+        document.querySelectorAll(".file-tab").forEach(el=>el.classList.toggle("active",el.dataset.action===action));
+      }
+      if(action==="settings")openSettings();
+      if(action==="close-settings")closeSettings();
+      if(action==="theme"){const current=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=current==="dark"?"light":"dark";}
+      if(action==="run")run();
+      if(action==="check"){if(state.run==="ready"){showToast("先运行一次，再检查练习");return;}if(state.run==="running"){showToast("运行结束后即可检查");return;}setTab("checks");}
+      if(action==="hint"){$("#hint-content").classList.toggle("open");$(".help-toggle").setAttribute("aria-expanded",String($("#hint-content").classList.contains("open")));if(innerWidth<761){document.body.classList.remove("mobile-code");}$("#hint-content").scrollIntoView({behavior:"smooth",block:"nearest"});}
+      if(action==="reference"){$("#code-editor").value=starter;highlightCode();saveDraft();showToast("已载入参考实现，可运行并核对结果");}
+      if(action==="reset"){$("#code-editor").value=starter;highlightCode();saveDraft();state.runToken++;state.run="ready";renderResult();showToast("已恢复练习起点");}
+      if(action==="export")downloadCode();
+      if(action==="complete"){state.completed=!state.completed;try{localStorage.setItem(progressKey,state.completed?"done":"");}catch{showToast("进度暂未保存，可继续阅读");}updateComplete();}
+      if(action==="mobile-read"||action==="mobile-code"){document.body.classList.toggle("mobile-code",action==="mobile-code");document.querySelectorAll(".mobile-tabs button").forEach(el=>el.classList.toggle("active",el.dataset.action===action));}
+      if(action==="save-settings"){if(!$("#api-key").value||!$("#model-name").value){showToast("请填写 API Key 和模型名称");return;}closeSettings();showToast("配置留在当前页面，练习仍使用模拟模式");}
+      if(action==="new-version"){downloadCode();$("#code-editor").value=starter;highlightCode();saveDraft();$("#version-banner").style.display="none";showToast("旧稿已导出，已切换至 v1.2 起点");}
+      if(action==="previous"||action==="next"){showView("overview",1);showToast(action==="previous"?"上一节：1.6 把工具结果回传给模型":"下一节：1.8 设置最大步数与模型调用次数");}
+    });
+    $("#settings-backdrop").addEventListener("click",event=>{if(event.target===$("#settings-backdrop"))closeSettings();});
+    document.addEventListener("keydown",event=>{
+      if(event.key==="Escape"){closeSettings();document.body.classList.remove("nav-open");}
+      if(event.key==="Tab"&&$("#settings-backdrop").classList.contains("open")){
+        const items=[...$(".dialog").querySelectorAll("button,input")].filter(el=>!el.disabled);
+        if(event.shiftKey&&document.activeElement===items[0]){event.preventDefault();items.at(-1).focus();}
+        else if(!event.shiftKey&&document.activeElement===items.at(-1)){event.preventDefault();items[0].focus();}
+      }
+    });
+    $("#course-search").addEventListener("input",event=>renderCatalog(event.target.value.trim()));
+    renderNavigation();renderCatalog();highlightCode();updateComplete();
+    const previewState=params.get("state");
+    if(["success","error","cancelled"].includes(previewState))state.run=previewState;
+    if(previewState==="checks"){state.run="success";state.resultTab="checks";}
+    renderResult();if(previewState==="checks")setTab("checks");
+    if(previewState==="hint"){$("#hint-content").classList.add("open");$(".help-toggle").setAttribute("aria-expanded","true");}
+    if(previewState==="updated")$("#version-banner").style.display="flex";
+    if(previewState==="save-error")saveDraft();
+    if(previewState==="settings")openSettings();
+    if(params.get("view")==="overview"||previewState==="overview")showView("overview");
+    if(params.get("tab")==="code"){$('[data-action="mobile-code"]').click();}
+    document.body.dataset.ready="true";
+  </script>
+</body>
+</html>
