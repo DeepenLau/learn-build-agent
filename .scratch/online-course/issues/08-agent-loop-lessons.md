@@ -1,6 +1,6 @@
 # 08: 完成最小 Agent 循环章节
 
-Status: ready-for-agent
+Status: claimed
 
 **What to build:** 学习者通过第 1 章亲手实现有限 Agent 循环，完成带数据依据的销售问答，并能定位反复工具调用。
 
