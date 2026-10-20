@@ -75,7 +75,7 @@ export function CodeEditor({ code, onChange, declarations, onReady, highlight }:
       setGeneration(value => value + 1);
       setStatus('loaded');
     }).catch(() => { if (active) { setStatus('failed'); readyRef.current(false); } });
-    return () => { window.removeEventListener('course-before-navigation', beforeNavigation); window.removeEventListener('popstate', beforeNavigation, true); window.removeEventListener('course-language-worker-error', languageError); active = false; clearTimeout(timeout); readyRef.current(false); };
+    return () => { window.removeEventListener('course-before-navigation', beforeNavigation); window.removeEventListener('popstate', beforeNavigation, true); window.removeEventListener('course-language-worker-error', languageError); active = false; clearTimeout(timeout); editorRef.current = null; decorations.current = []; readyRef.current(false); setStatus('loading'); };
   }, [attempt, declarations]);
   async function verifyLanguageService(retry = false) {
     languageFailed.current = false;
