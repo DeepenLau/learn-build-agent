@@ -1,23 +1,49 @@
-import type { SandboxRequest, SandboxResult } from './types';
+import type { ExecutionOptions, ModelRequest, SandboxRequest, SandboxResult, TraceEvent } from './types';
 
-export function startExecution(request: SandboxRequest): { result: Promise<SandboxResult>; stop: () => void } {
-  const started = performance.now();
+export function startExecution(request: SandboxRequest, options: ExecutionOptions = {}): { result: Promise<SandboxResult>; stop: () => void } {
+  const started = performance.now(), runId = request.runId ?? crypto.randomUUID();
   const worker = new Worker('/runtime/exercise-worker.js', { type: 'module' });
+  const events: TraceEvent[] = [], logs: string[] = [];
+  const controller = new AbortController();
+  const modelCalls = new Map<string, AbortController>();
+  let outputText = '', settled = false;
   let finish: (result: SandboxResult) => void;
-  let settled = false;
   const result = new Promise<SandboxResult>(resolve => { finish = resolve; });
   const end = (value: SandboxResult) => {
     if (settled) return;
-    settled = true;
-    clearTimeout(timer);
-    worker.terminate();
-    finish(value);
+    settled = true; clearTimeout(timer); controller.abort(); worker.terminate();
+    options.signal?.removeEventListener('abort', stop);
+    finish({ ...value, events: [...events], logs: [...logs], outputText });
   };
-  const stopped = (status: 'stopped' | 'limited', error: string): SandboxResult => ({ status, error, logs: [], elapsedMs: performance.now() - started });
-  // The outer deadline also covers compiler/WASM initialization, independently of guest code.
-  const timer = setTimeout(() => end(stopped('limited', '执行超过总时间预算，已终止')), Math.min(request.budget?.timeMs ?? 1500, 5000) + 5000);
-  worker.onmessage = (event: MessageEvent<SandboxResult>) => end(event.data);
-  worker.onerror = () => end({ status: 'failed', error: '执行器资源加载失败，请重试', logs: [], elapsedMs: performance.now() - started });
-  worker.postMessage(request);
-  return { result, stop: () => end(stopped('stopped', '已主动停止')) };
+  const interrupted = (status: 'stopped' | 'limited', error: string): SandboxResult => ({ status, error, logs, events, outputText, elapsedMs: performance.now() - started });
+  const stop = () => end(interrupted('stopped', '已主动停止；已收到的输出和轨迹已保留'));
+  // This deadline covers worker/compiler startup as well as asynchronous operations.
+  const time = Number.isFinite(request.budget?.timeMs) && request.budget!.timeMs! > 0 ? Math.min(request.budget!.timeMs!, 15000) : 1500;
+  const timer = setTimeout(() => end(interrupted('limited', '总运行时间已达到上限，已终止')), time + 5000);
+  worker.onmessage = (message: MessageEvent) => {
+    const data = message.data;
+    if (settled || data.runId !== runId) return;
+    if (data.type === 'event') {
+      const event: TraceEvent = data.event;
+      if (event.runId !== runId || event.sequence !== events.length + 1 || events.length >= 512) return;
+      events.push(event);
+      if (event.kind === 'log' && typeof event.output === 'string') logs.push(event.output);
+      if (event.kind === 'text-delta' && typeof event.output === 'string') outputText += event.output;
+      options.onEvent?.(event);
+    } else if (data.type === 'result') end(data.result);
+    else if (data.type === 'model-cancel') modelCalls.get(data.rpcId)?.abort();
+    else if (data.type === 'model-call') {
+      const callController = new AbortController();
+      modelCalls.set(data.rpcId, callController);
+      const abortCall = () => callController.abort();
+      controller.signal.addEventListener('abort', abortCall, {once:true});
+      const respond = (payload: object) => { if (!settled && !callController.signal.aborted) worker.postMessage({ ...payload, runId, rpcId: data.rpcId }); };
+      if (!options.model) { respond({ type: 'model-error', error: '真实模型未配置' }); modelCalls.delete(data.rpcId); controller.signal.removeEventListener('abort', abortCall); return; }
+      void Promise.resolve().then(() => options.model!(data.request as ModelRequest, { signal: callController.signal, onDelta: text => respond({ type: 'model-delta', text }) })).then(response => respond({ type: 'model-result', response }), () => respond({ type: 'model-error', error: '真实模型请求失败或已停止' })).finally(() => { modelCalls.delete(data.rpcId); controller.signal.removeEventListener('abort', abortCall); });
+    }
+  };
+  worker.onerror = () => end({ status: 'failed', error: '执行器资源加载失败，请重试', errorKind: 'infrastructure', logs, elapsedMs: performance.now() - started });
+  options.signal?.addEventListener('abort', stop, { once: true });
+  if (options.signal?.aborted) stop(); else worker.postMessage({ type: 'start', request: { ...request, runId } });
+  return { result, stop };
 }

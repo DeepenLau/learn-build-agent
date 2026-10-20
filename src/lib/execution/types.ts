@@ -1,7 +1,32 @@
 export type ExecutionStatus = 'completed' | 'failed' | 'limited' | 'stopped';
-export interface ExecutionBudget { timeMs: number; outputChars: number; memoryBytes: number }
-export interface SandboxRequest { code: string; data?: unknown; budget?: Partial<ExecutionBudget> }
-export interface SandboxResult { status: ExecutionStatus; logs: string[]; value?: unknown; error?: string; elapsedMs: number }
-export interface ExecutionSnapshot { id: string; lessonId: string; lessonVersion: string; code: string; purpose: 'run' | 'check'; mode: 'simulated' }
+export interface ExecutionBudget { timeMs: number; outputChars: number; memoryBytes: number; maxSteps?: number; maxRequests?: number; maxOutputTokens?: number }
+export interface SandboxRequest { code: string; data?: unknown; budget?: Partial<ExecutionBudget>; simulation?: Simulation; runId?: string; mode?: 'simulated' | 'real' }
+export interface SandboxResult { status: ExecutionStatus; logs: string[]; value?: unknown; error?: string; elapsedMs: number; events?: TraceEvent[]; outputText?: string; errorKind?: 'execution' | 'infrastructure'; source?: SourceLocation }
+export interface ExecutionSnapshot { id: string; lessonId: string; lessonVersion: string; code: string; purpose: 'run' | 'check'; mode: 'simulated' | 'real' }
 export interface ExecutionResult extends SandboxResult { snapshot: ExecutionSnapshot }
 export interface CheckResult { id: string; label: string; passed: boolean; actual?: unknown; expected?: unknown; error?: string }
+
+export interface SourceLocation { line: number; column: number }
+export interface TraceEvent {
+  runId: string;
+  sequence: number;
+  id: string;
+  kind: 'model-request' | 'model-response' | 'tool-call' | 'tool-result' | 'text-delta' | 'log' | 'final' | 'error';
+  label: string;
+  elapsedMs: number;
+  durationMs?: number;
+  callId?: string;
+  operationId?: string;
+  input?: unknown;
+  output?: unknown;
+  error?: string;
+  source?: SourceLocation;
+}
+export interface ModelRequest { input: string | unknown[]; instructions?: string; tools?: unknown[]; max_output_tokens?: number; stream?: boolean; model?: string }
+export interface FunctionCall { type: 'function_call'; call_id: string; name: string; arguments: string }
+export interface ModelResponse { output_text: string; output: (FunctionCall | { type: string; [key: string]: unknown })[]; usage?: { output_tokens: number } }
+export interface SimulatedResponse { response?: ModelResponse; deltas?: string[]; error?: string; failAfterChunks?: number; delayMs?: number }
+export interface ToolPreset { kind: 'query-sales' | 'sum-sales' | 'echo' | 'constant' | 'error'; value?: unknown; error?: string; delayMs?: number }
+export interface Simulation { modelResponses: SimulatedResponse[]; tools?: Record<string, ToolPreset> }
+export type ModelHandler = (request: ModelRequest, context: { signal: AbortSignal; onDelta: (text: string) => void }) => Promise<ModelResponse>;
+export interface ExecutionOptions { signal?: AbortSignal; onEvent?: (event: TraceEvent) => void; model?: ModelHandler }

@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { BookOpen, CheckCircle2, Clock3, Play, RotateCcw, Square, Terminal, AlertCircle } from 'lucide-react';
+import { BookOpen, CheckCircle2, Clock3, Play, RotateCcw, Square, Terminal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CodeEditor } from './code-editor';
+import { RunResults } from './run-results';
 import type { Lesson } from '@/lib/course/types';
-import type { CheckResult, ExecutionResult, ExecutionSnapshot } from '@/lib/execution/types';
+import type { CheckResult, ExecutionResult, ExecutionSnapshot, TraceEvent, SourceLocation } from '@/lib/execution/types';
 import { startExecution } from '@/lib/execution/client';
 
 export function TabButtons({ label, values, selected, onSelect }: { label: string; values: string[]; selected: string; onSelect: (value: string) => void }) {
@@ -19,7 +20,6 @@ export function TabButtons({ label, values, selected, onSelect }: { label: strin
   return <div className="course-tabs" role="tablist" aria-label={label} onKeyDown={key}>{values.map(value => <button type="button" role="tab" aria-selected={selected === value} tabIndex={selected === value ? 0 : -1} key={value} onClick={() => onSelect(value)}>{value}</button>)}</div>;
 }
 
-const statusLabels = { completed: '运行完成', failed: '运行失败', limited: '已达到上限', stopped: '已停止' };
 
 export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: ReactNode }) {
   const exercise = lesson.exercise;
@@ -33,12 +33,17 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
   const [result, setResult] = useState<ExecutionResult | null>(null);
   const [check, setCheck] = useState<{ snapshot: ExecutionSnapshot; status: string; rows: CheckResult[] } | null>(null);
   const [preview, setPreview] = useState(false);
+  const [liveEvents, setLiveEvents] = useState<TraceEvent[]>([]);
+  const [location, setLocation] = useState<{code:string;source:SourceLocation} | null>(null);
   const active = useRef<{ snapshot: ExecutionSnapshot; stop: () => void; cancelled: boolean } | null>(null);
   useEffect(() => {
     const media = matchMedia('(min-width: 900px)');
     const change = () => setDesktop(media.matches);
+    const beforeNavigation = () => { if (active.current) { active.current.cancelled = true; active.current.stop(); } };
+    window.addEventListener('course-before-navigation', beforeNavigation);
+    window.addEventListener('popstate', beforeNavigation, true);
     change(); media.addEventListener('change', change);
-    return () => { media.removeEventListener('change', change); if (active.current) { active.current.cancelled = true; active.current.stop(); } };
+    return () => { window.removeEventListener('course-before-navigation', beforeNavigation); window.removeEventListener('popstate', beforeNavigation, true); media.removeEventListener('change', change); if (active.current) { active.current.cancelled = true; active.current.stop(); } };
   }, []);
   function stop() { if (active.current) { active.current.cancelled = true; active.current.stop(); } }
   function replace(next: string) {
@@ -49,11 +54,11 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
     if (!exercise || !ready || active.current) return;
     const snapshot: ExecutionSnapshot = { id: crypto.randomUUID(), lessonId: lesson.id, lessonVersion: lesson.version, code, purpose, mode: 'simulated' };
     const context = { snapshot, stop: () => {}, cancelled: false };
-    active.current = context; setBusy(snapshot); setResultTab(purpose === 'run' ? '输出' : '验收');
+    active.current = context; setBusy(snapshot); setLiveEvents([]); setLocation(null); setResultTab(purpose === 'run' ? '输出' : '验收');
     if (purpose === 'check') setCheck({ snapshot, status: '检查中', rows: [] });
     try {
       if (purpose === 'run') {
-        const run = startExecution({ code: snapshot.code, data: exercise.data, budget: exercise.budget });
+        const run = startExecution({ code: snapshot.code, data: exercise.data, budget: exercise.budget, simulation: exercise.simulation, runId: snapshot.id }, { onEvent: event => { if (active.current === context) setLiveEvents(events => [...events, event]); } });
         context.stop = run.stop;
         const output = await run.result;
         if (active.current === context) setResult({ ...output, snapshot });
@@ -61,7 +66,7 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
         const rows: CheckResult[] = [];
         for (const rule of exercise.checks) {
           if (context.cancelled) break;
-          const run = startExecution({ code: snapshot.code, data: rule.data ?? exercise.data, budget: exercise.budget });
+          const run = startExecution({ code: snapshot.code, data: rule.data ?? exercise.data, budget: exercise.budget, simulation: exercise.simulation });
           context.stop = run.stop;
           const output = await run.result;
           rows.push({ id: rule.id, label: rule.label, passed: output.status === 'completed' && JSON.stringify(output.value) === JSON.stringify(rule.expected), actual: output.value, expected: rule.expected, error: output.error });
@@ -75,7 +80,7 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
   return <>
     <div className="mobile-switch"><TabButtons label="课时阅读视图" values={['讲解', '代码与结果']} selected={mobileTab} onSelect={setMobileTab} /></div>
     <article className={`lesson-article ${mobileTab !== '讲解' ? 'mobile-hidden' : ''}`}>
-      <div className="eyebrow">第 {lesson.chapterId} 章 · 开始之前</div>
+      <div className="eyebrow">第 {lesson.chapterId} 章</div>
       <h1><span>{lesson.id}</span> {lesson.title}</h1>
       <div className="lesson-meta"><span><Clock3 size={14} />约 {lesson.minutes} 分钟</span><span><BookOpen size={14} />{lesson.status === 'published' ? '已上线' : '待上线'}</span></div>
       <div className="lesson-objective"><strong>本节目标</strong><p>{lesson.objective}</p></div>
@@ -85,9 +90,9 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
       {footer}
     </article>
     {exercise && <section className={`practice-panel ${mobileTab !== '代码与结果' ? 'mobile-hidden' : ''}`} aria-label="代码与结果">
-      <div className="practice-heading"><span><Terminal size={16} /> 在线实践</span><span className="mode-badge">模拟数据 · 无模型调用</span></div>
+      <div className="practice-heading"><span><Terminal size={16} /> 在线实践</span><span className="mode-badge">{exercise.simulation ? '模拟响应 · 不验证真实模型质量' : '模拟数据 · 无模型调用'}</span></div>
       <TabButtons label="代码与课时数据" values={exercise.data === undefined ? ['练习代码'] : ['练习代码', exercise.dataLabel ?? '课时数据']} selected={codeTab} onSelect={setCodeTab} />
-      <div hidden={codeTab !== '练习代码'}>{desktop ? <CodeEditor code={code} onChange={setCode} declarations={exercise.declarations} onReady={setReady} /> : <><div className="mobile-note">手机可阅读代码与示例结果。请在电脑上编辑和实践。</div><pre className="readonly-code">{code}</pre></>}</div>
+      <div hidden={codeTab !== '练习代码'}>{desktop ? <CodeEditor code={code} onChange={setCode} declarations={exercise.declarations} onReady={setReady} highlight={location?.code === code ? location.source : null} /> : <><div className="mobile-note">手机可阅读代码与示例结果。请在电脑上编辑和实践。</div><pre className="readonly-code">{code}</pre></>}</div>
       {exercise.data !== undefined && codeTab !== '练习代码' && <div className="data-preview"><p>只读预览 · 与执行器使用同一份课时数据</p><pre>{JSON.stringify(exercise.data, null, 2)}</pre></div>}
       {desktop ? <>
         <div className="run-toolbar">{busy ? <Button onClick={stop}><Square size={14} />停止{busy.purpose === 'check' ? '检查' : '运行'}</Button> : <Button disabled={!ready} onClick={() => void execute('run')}><Play size={14} />运行代码</Button>}<Button variant="outline" disabled={!ready || !!busy} title={busy ? '请先停止当前执行' : !ready ? '请等待编辑器就绪' : undefined} onClick={() => void execute('check')}><CheckCircle2 size={14} />检查练习</Button><Button variant="ghost" aria-label="恢复起点" onClick={() => replace(exercise.starter)}><RotateCcw size={14} /></Button></div>
@@ -95,7 +100,7 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
         {busy && <p className="run-hint" role="status">{busy.purpose === 'check' ? '检查中' : '运行中'} · {busy.code !== code ? '当前运行使用修改前的代码' : '使用启动时的代码快照'}</p>}
         <TabButtons label="执行结果" values={['执行轨迹', '输出', '验收']} selected={resultTab} onSelect={setResultTab} />
         <div className="result-content" aria-live="polite">
-          {resultTab === '验收' ? check ? <><div className="result-title"><CheckCircle2 size={17} />{check.snapshot.code !== code ? '结果过期，需重新检查' : busy?.purpose === 'check' ? '检查中' : check.status}</div><p className="result-meta">模拟检查 · 规则 v{exercise.checksVersion} · {check.snapshot.id.slice(0, 8)}</p>{check.rows.map(row => <div className="check-row" key={row.id}><span>{row.passed ? '✓' : '×'} {row.label}</span>{!row.passed && <pre>{row.error ?? `实际：${JSON.stringify(row.actual)}\n预期：${JSON.stringify(row.expected)}`}</pre>}</div>)}</> : <Empty>尚未检查。检查练习会重新执行当前代码。</Empty> : result ? <><div className="result-title">{result.status === 'completed' ? <CheckCircle2 size={17} /> : <AlertCircle size={17} />}{statusLabels[result.status]}</div><p className="result-meta">模拟数据 · {result.snapshot.id.slice(0, 8)} · {Math.round(result.elapsedMs)} ms</p>{result.snapshot.code !== code && <p className="stale-result">来自上次运行，代码已修改</p>}{resultTab === '执行轨迹' ? <p>本节执行数据计算，尚不调用模型或工具。输入：课时预置数据；结束状态：{statusLabels[result.status]}。</p> : <><pre className="result-output">{result.logs.join('\n') || '（没有控制台输出）'}</pre>{result.value !== undefined && <><h3>返回结果</h3><pre>{JSON.stringify(result.value, null, 2)}</pre></>}</>}{result.error && <p className="error-message">{result.error}</p>}</> : <Empty>尚未运行。修改上方代码，运行后在这里查看真实结果。</Empty>}
+          {resultTab === '验收' ? check ? <><div className="result-title"><CheckCircle2 size={17} />{check.snapshot.code !== code ? '结果过期，需重新检查' : busy?.purpose === 'check' ? '检查中' : check.status}</div><p className="result-meta">模拟检查 · 规则 v{exercise.checksVersion} · {check.snapshot.id.slice(0, 8)}</p>{check.rows.map(row => <div className="check-row" key={row.id}><span>{row.passed ? '✓' : '×'} {row.label}</span>{!row.passed && <pre>{row.error ?? `实际：${JSON.stringify(row.actual)}\n预期：${JSON.stringify(row.expected)}`}</pre>}</div>)}</> : <Empty>尚未检查。检查练习会重新执行当前代码。</Empty> : <RunResults result={result} running={busy?.purpose === 'run' ? busy : null} events={liveEvents} code={code} view={resultTab === '执行轨迹' ? '执行轨迹' : '输出'} onLocate={source => setLocation({ code: (busy?.purpose === 'run' ? busy : result?.snapshot)?.code ?? '', source })} />}
         </div>
       </> : <div className="result-content"><h2>示例结果</h2><p>以下为参考实现的示例，不代表手机执行结果。</p><pre>{exercise.sampleOutput}</pre></div>}
     </section>}
