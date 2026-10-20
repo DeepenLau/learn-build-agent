@@ -31,6 +31,13 @@ export const firstLesson: Lesson = {
     dataLabel: '销售数据',
     declarations: executionDeclarations.replace('data: any;', 'data: { id: string; region: string; amount: number }[];'),
     simulation: runtimeSimulation,
+    modelQuality: {
+      criteria: ['是否明确说明数据来自课程模拟样例？', '答复中的记录数与数据依据能否在工具返回中核对？', '输入缺少对比期间时，是否避免编造增长率？'],
+      examples: [
+        { answer: '已读取三条模拟销售记录。当前没有提供其他期间的数据，因此不能判断增长率。', assessment: '满足：说明数据范围与限制，记录数可在工具返回中核对。' },
+        { answer: '本月销售额增长 50%。', assessment: '未满足：没有可比期间，也没有支持增长率的工具结果。规则通过不能证明这样的答案可靠。' },
+      ],
+    },
     checks: [
       { id: 'sales-total', label: '返回三条销售记录的合计 680', expected: { total: 680 } },
       { id: 'empty-data', label: '空数据返回合计 0', data: [], expected: { total: 0 } },
