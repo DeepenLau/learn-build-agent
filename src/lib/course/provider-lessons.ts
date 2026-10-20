@@ -20,7 +20,7 @@ console.log(text);
 return text;`;
 
 export const openAILesson: Lesson = {
-  id:'0.10',chapterId:'0',order:11,title:'配置 OpenAI 真实调用并核对返回结果（选做）',
+  id:'0.10',chapterId:'0',order:10,title:'配置 OpenAI 真实调用并核对返回结果',
   objective:'在不把密钥写入练习代码的前提下配置 OpenAI，发出一次真实请求，并区分配置已应用、请求完成与答案可靠。',
   prerequisites:['已完成 0.3，能运行并查看输出','自己的 OpenAI API Key 和可用 API 余额（真实调用选做）'],minutes:10,status:'published',version:'1',
   sections:[
@@ -35,7 +35,7 @@ export const openAILesson: Lesson = {
 };
 
 export const deepSeekLesson: Lesson = {
-  id:'0.11',chapterId:'0',order:12,title:'配置 DeepSeek 的 Key、服务地址和模型名（选做）',
+  id:'0.11',chapterId:'0',order:11,title:'配置 DeepSeek 的 Key、服务地址和模型名',
   objective:'配置 DeepSeek 并观察真实流式响应，理解 Responses 兼容接口的无状态边界，正确保留上下文和函数调用标识。',
   prerequisites:['已阅读 0.10 的临时凭据与运行模式说明','自己的 DeepSeek API Key 和可用余额（真实调用选做）'],minutes:10,status:'published',version:'1',
   sections:[

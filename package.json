@@ -13,7 +13,9 @@
     "lint": "eslint",
     "prepare:runtime": "node scripts/prepare-runtime.mjs",
     "prepare:zod": "node scripts/prepare-zod.mjs",
-    "test": "pnpm prepare:zod && tsx --test tests/*.test.ts"
+    "test": "pnpm prepare:zod && tsx --test tests/*.test.ts",
+    "accept:course": "pnpm prepare:zod && tsx scripts/accept-course.ts",
+    "check:lessons": "pnpm prepare:zod && tsx scripts/check-lesson-types.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

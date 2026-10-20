@@ -176,8 +176,8 @@
 .current-lesson { display: block; background: var(--course-green-soft); color: var(--course-green); border-radius: 6px; padding: 12px; line-height: 1.7; font-weight: 500; }
 .lesson-article { padding: 36px 36px 64px; min-width: 0; }
 .eyebrow { color: var(--course-green); font-size: 12px; font-weight: 600; letter-spacing: .06em; }
-.lesson-article h1 { font-size: 28px; font-weight: 650; line-height: 1.45; margin: 14px 0 17px; letter-spacing: -.04em; }
-.lesson-article h1 > span { color: var(--muted-foreground); font-weight: 400; }
+.lesson-article h1 { font-size: 28px; font-weight: 650; line-height: 1.45; margin: 14px 0 17px; letter-spacing: -.04em; text-wrap: balance; }
+.lesson-article h1 > span { color: var(--muted-foreground); font-weight: 400; margin-inline-end: .2em; }
 .lesson-meta { display: flex; gap: 18px; font-size: 11px; color: var(--muted-foreground); }
 .lesson-meta > span { display: inline-flex; align-items: center; gap: 5px; }
 .lesson-objective { background: var(--course-green-soft); border-left: 3px solid var(--course-green); padding: 15px 18px; margin: 26px 0 12px; border-radius: 0 6px 6px 0; font-size: 13px; line-height: 1.8; }
@@ -386,3 +386,17 @@ a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visibl
 .model-mode-control select { width: auto; padding: 5px 8px; font-size: 12px; }
 .model-mode-control span, .model-mode-control small { color: var(--muted-foreground); overflow-wrap: anywhere; }
 @media (max-width: 899px) { .model-settings-trigger span { display: none; } .model-settings-trigger { width: 32px; } .model-dialog { padding: 20px; } .model-field input,.model-field select { font-size: 16px; } .header-actions { gap: 5px; } }
+
+/* Keep the lesson and experiment available while each pane is read. */
+@media (min-width: 900px) {
+  .course-page:has(.practice-panel) { height: calc(100dvh - 64px); align-content: stretch; }
+  .course-page:has(.practice-panel) > .lesson-article,
+  .course-page > .practice-panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .lesson-article section { font-size: 14px; }
+  .practice-heading { padding: 12px 18px; }
+  .model-mode-control { padding: 8px 18px; gap: 4px; }
+  .run-toolbar { padding: 10px 18px; }
+  .course-tabs button { padding: 10px 0 8px; }
+  .result-content { padding: 16px 20px; }
+}
+.mobile-lesson-footer { padding: 0 24px 40px; }
