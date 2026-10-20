@@ -52,6 +52,9 @@ export async function checkFunctionTools(page, baseUrl, lessons) {
   record('2.12: independent starter fails; hints/preview/application work; all three ranking and provenance cases pass; direct untraced function execution is rejected');
 
   await visit('2.13'); await edit(lessons['2.13'].starter); assert.match(await check(),/^未通过/);
+  const brokenRows = await page.evaluate(()=>[...document.querySelectorAll('.check-row')].map(el=>el.textContent));
+  assert.ok(brokenRows.some(text=>text.includes('未通过')&&text.includes('month13')));
+  assert.ok(brokenRows.some(text=>text.includes('未通过')&&text.includes('读取异常')));
   await edit(lessons['2.13'].reference); assert.match(await check(),/^通过/);
   assert.equal(await page.evaluate(()=>document.querySelectorAll('.check-row').length),8);
   assert.deepEqual(await diagnostics(lessons['2.13'].reference),[]);

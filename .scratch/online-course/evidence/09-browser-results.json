@@ -1,0 +1,7 @@
+[
+  "2.4: changing learner callback doubles actual total to 360000 and fails checks; real Monaco accepts Zod reference, infers parsed month as string, rejects incompatible assignment; invalid-month starter fails and seven real Worker checks pass",
+  "2.12: independent starter fails; hints/preview/application work; all three ranking and provenance cases pass; direct untraced function execution is rejected",
+  "2.13: broken preflight/error handling fails; eight normal, empty, invalid, malformed JSON and tool-exception cases pass; actual run exposes sales_by_region trace",
+  "desktop keyboard tabs, system themes and Geist pass; 390px phone exposes readonly code/example with no execution controls or document overflow",
+  "2.13 final fault fixture: both month13 and read-failed fail; repaired reference passes all eight cases"
+]
