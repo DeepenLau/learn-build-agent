@@ -14,6 +14,7 @@ import { useModelSettings, ModelModeControl } from './model-settings';
 import { startExecution } from '@/lib/execution/client';
 import { runExerciseChecks } from '@/lib/execution/check';
 import { ExerciseFeedback, ExerciseHelp, type CheckSession } from './exercise-feedback';
+import { cn } from '@/lib/utils';
 
 export function TabButtons({ label, values, selected, onSelect }: { label: string; values: string[]; selected: string; onSelect: (value: string) => void }) {
   function key(event: KeyboardEvent<HTMLDivElement>) {
@@ -93,7 +94,7 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
   }
   return <>
     <div className="mobile-switch"><TabButtons label="课时阅读视图" values={['讲解', '代码与结果']} selected={mobileTab} onSelect={setMobileTab} /></div>
-    <article className={`lesson-article ${mobileTab !== '讲解' ? 'mobile-hidden' : ''}`}>
+    <article className={cn('lesson-article', mobileTab !== '讲解' && 'mobile-hidden')}>
       <div className="eyebrow">第 {lesson.chapterId} 章</div>
       <h1><span>{lesson.id}</span> {lesson.title}</h1>
       <div className="lesson-meta"><span><Clock3 size={14} />约 {lesson.minutes} 分钟</span><span><BookOpen size={14} />{lesson.status === 'published' ? '已上线' : '待上线'}</span></div>
@@ -103,7 +104,7 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
       {exercise && <ExerciseHelp exercise={exercise} desktop={desktop} preview={preview} onPreview={() => setPreview(!preview)} onApply={() => replace(exercise.reference)} />}
       <div className="lesson-footer"><LessonCompletion lessonId={lesson.id} />{footer}</div>
     </article>
-    {exercise && <section className={`practice-panel ${mobileTab !== '代码与结果' ? 'mobile-hidden' : ''}`} aria-label="代码与结果">
+    {exercise && <section className={cn('practice-panel', mobileTab !== '代码与结果' && 'mobile-hidden')} aria-label="代码与结果">
       <div className="practice-heading"><span><Terminal size={16} /> 在线实践</span><span className="mode-badge">{exercise.simulation ? '模拟检查与真实验证分别记录' : '模拟数据 · 无模型调用'}</span></div>
       {exercise.simulation && desktop && <ModelModeControl />}
       <DraftControls draft={draft} lesson={lesson} desktop={desktop} onMigrate={() => replace(exercise.starter)} />

@@ -31,4 +31,6 @@ export function modelErrorCode(error: unknown): ModelErrorCode {
   return error instanceof ModelError ? error.code : 'upstream';
 }
 export function isModelErrorCode(code: unknown): code is ModelErrorCode { return typeof code === 'string' && Object.hasOwn(modelErrors, code); }
-export function configValid(config: ModelConfig): boolean { return Object.hasOwn(providers, config.provider) && /^[\x21-\x7e]{8,512}$/.test(config.apiKey) && /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,99}$/.test(config.model); }
+export function apiKeyValid(apiKey: string): boolean { return /^[\x21-\x7e]{8,512}$/.test(apiKey); }
+export function modelNameValid(model: string): boolean { return /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,99}$/.test(model); }
+export function configValid(config: ModelConfig): boolean { return Object.hasOwn(providers, config.provider) && apiKeyValid(config.apiKey) && modelNameValid(config.model); }

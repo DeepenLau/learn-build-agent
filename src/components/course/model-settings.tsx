@@ -4,7 +4,7 @@ import { createContext, useContext, useRef, useState, type ReactNode } from 'rea
 import { Settings2, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { configValid, providers, type ModelConfig, type Provider } from '@/lib/models/config';
+import { apiKeyValid, configValid, modelNameValid, providers, type ModelConfig, type Provider } from '@/lib/models/config';
 import { createModelHandler } from '@/lib/models/client';
 import type { Lesson } from '@/lib/course/types';
 import type { ModelHandler } from '@/lib/execution/types';
@@ -41,8 +41,8 @@ export function ModelSettings() {
   const [open,setOpen]=useState(false);
   const [draft,setDraft]=useState<ModelConfig>({provider:'openai',apiKey:'',model:providers.openai.defaultModel});
   const [attempted,setAttempted]=useState(false);
-  const keyError=attempted&&!/^[\x21-\x7e]{8,512}$/.test(draft.apiKey);
-  const modelError=attempted&&!/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,99}$/.test(draft.model);
+  const keyError=attempted&&!apiKeyValid(draft.apiKey);
+  const modelError=attempted&&!modelNameValid(draft.model);
   function changeOpen(value:boolean){if(value){setDraft(config?{...config}:{provider:'openai',apiKey:'',model:providers.openai.defaultModel});setAttempted(false);}else setDraft({provider:'openai',apiKey:'',model:providers.openai.defaultModel});setOpen(value);}
   return <Dialog open={open} onOpenChange={changeOpen}>
     <DialogTrigger render={<Button variant="ghost" size="sm" className="model-settings-trigger" aria-label="模型配置" />}><Settings2 size={16}/><span>模型配置</span></DialogTrigger>
