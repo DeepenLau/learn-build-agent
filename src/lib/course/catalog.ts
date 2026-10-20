@@ -1,4 +1,5 @@
 import data from './catalog-data.json';
+import { chapterZeroLessons } from './chapter-zero';
 import { firstLesson } from './first-lesson';
 import type { Lesson } from './types';
 
@@ -17,7 +18,7 @@ export interface CatalogEntry {
 export interface Chapter { id: string; title: string; lessons: CatalogEntry[] }
 
 // Add delivered content here; the catalog never infers publication from chapter number.
-export const publishedLessons: Record<string, Lesson> = { [firstLesson.id]: firstLesson };
+export const publishedLessons: Record<string, Lesson> = { [firstLesson.id]: firstLesson, ...Object.fromEntries(chapterZeroLessons.map(lesson => [lesson.id, lesson])) };
 export const chapters: Chapter[] = data.map(chapter => ({
   id: chapter.id,
   title: chapter.title,

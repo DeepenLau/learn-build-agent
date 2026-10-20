@@ -1,6 +1,6 @@
 # 07: 完成模型调用入门主线
 
-Status: ready-for-agent
+Status: claimed
 
 **What to build:** 学习者完成模型调用入门的非供应商配置部分，并通过调整输入、输出要求完成一次完整调用挑战。
 
