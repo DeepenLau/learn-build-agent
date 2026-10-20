@@ -346,3 +346,22 @@ a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visibl
   .coming-soon-lesson { padding: 28px 24px 50px; }
   .lesson-navigation { gap: 14px; margin-top: 32px; }
 }
+
+.learning-progress { padding: 16px; border-bottom: 1px solid var(--border); }
+.learning-progress > div { display: flex; justify-content: space-between; gap: 20px; font-size: 12px; }
+.learning-progress progress { width: 100%; height: 5px; accent-color: var(--primary); }
+.learning-progress p, .lesson-completion small, .lesson-completion > p { font-size: 11px; color: var(--muted-foreground); line-height: 1.7; }
+.course-overview > .learning-progress { padding: 0 0 20px; max-width: 420px; margin-bottom: 20px; border: 0; }
+.lesson-completion { padding: 20px 0; border-top: 1px solid var(--border); }
+.lesson-completion small { display: block; margin-top: 8px; }
+.completed-label { color: var(--primary); }
+.record-error { padding: 12px; border: 1px solid var(--destructive); border-radius: 6px; font-size: 12px; }
+.draft-controls { border-bottom: 1px solid var(--border); background: var(--background); }
+.draft-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 4px 12px; gap: 8px; }
+.draft-toolbar > span { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted-foreground); }
+.draft-controls .record-error, .draft-version, .draft-archives { margin: 12px; padding: 12px; font-size: 12px; line-height: 1.8; }
+.draft-version { border: 1px solid var(--border); border-radius: 6px; background: var(--muted); }
+.draft-version p { margin: 6px 0; }
+.draft-controls pre { white-space: pre; overflow-x: auto; max-height: 240px; padding: 12px; background: var(--muted); font-size: 11px; }
+.draft-controls summary { cursor: pointer; }
+.draft-controls h3 { font-size: 12px; margin-top: 12px; }
