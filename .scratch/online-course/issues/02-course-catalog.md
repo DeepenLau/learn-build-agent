@@ -1,6 +1,6 @@
 # 02: 浏览完整目录与课时状态
 
-Status: ready-for-agent
+Status: claimed
 
 **What to build:** 学习者看到完整课程路径，进入已经制作的课时，或查看尚未上线课时的目标，并能通过章节与课时导航继续阅读。
 
