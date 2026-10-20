@@ -21,6 +21,10 @@
 
 - [08 最小 Agent 循环](issues/08-agent-loop-lessons.md)：1.1～1.12 全部交付；36 条参考规则通过、12 个故障均被拒绝，宿主取消/超时/限额与基于反馈的模型传输有实际证据，1.7 浏览器闭环完成；[验证记录](evidence/08-agent-loop-lessons.md)。真人试学与截图对照仍待整体校准。
 
+- [09 函数工具课程](issues/09-function-tool-lessons.md)：第2章13节已发布；学生callback和正式Zod在QuickJS内真实执行，可信检查核对实际工具与模型回传。58条规则、81项集成测试、真实Monaco及两个挑战的浏览器流程通过；[验证与负担记录](evidence/09-function-tool-lessons.md)。
+
+- [10 会话与上下文](issues/10-context-lessons.md)：3.1～3.12十二节正式内容和29项规则已交付；上下文、配对、预算与摘要均显式可编辑。3.11有限窗口连续查询与3.12坏摘要修复经过真实浏览器闭环，能拒绝最后金额正确但真实请求错误的实现；[逐课证据与验证边界](evidence/10-context-lessons.md)。
+
 ## Fog
 
 - 其余任务和整体验收按图继续；目标尺寸截图需在最终验收补齐。
