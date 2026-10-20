@@ -54,27 +54,29 @@ export function useLessonDraft(lesson: Lesson) {
         commitState({ ...current.current, loaded: true, status: 'failed', error: '草稿无法读取或数据已损坏。原记录未被覆盖；可继续编辑并导出备份，修复存储后刷新重试。' });
       }
     });
-    const href = window.location.href;
-    const historyState = window.history.state;
+    const href = new URL(`/lessons/${lesson.id}`, window.location.origin).href;
+    let historyState = window.history.state;
+    // The router updates history after child effects during a client transition.
+    queueMicrotask(() => { if (active && window.location.href === href) historyState = window.history.state; });
     const mayLeave = () => flush() || window.confirm('草稿尚未保存。建议取消离开并导出备份；仍要离开吗？');
     const request = (event: Event) => { if (!mayLeave()) event.preventDefault(); };
     const unload = (event: BeforeUnloadEvent) => { if (!flush()) { event.preventDefault(); event.returnValue = ''; } };
-    // Capture runs before the router's popstate listener so cancelling back keeps the editor mounted.
-    const back = (event: PopStateEvent) => {
+    // The root beforeInteractive bridge runs before Next can hide this Activity.
+    const back = (event: Event) => {
       if (window.location.href === href) return;
-      if (!mayLeave()) { event.stopImmediatePropagation(); window.history.pushState(historyState, '', href); return; }
+      if (!mayLeave()) { event.preventDefault(); window.history.pushState(historyState, '', href); return; }
       window.dispatchEvent(new Event('course-before-navigation'));
     };
     const hidden = () => { if (document.visibilityState === 'hidden') flush(); };
     window.addEventListener('course-navigation-request', request);
     window.addEventListener('beforeunload', unload);
-    window.addEventListener('popstate', back, true);
+    window.addEventListener('course-history-navigation-request', back);
     document.addEventListener('visibilitychange', hidden);
     return () => {
       active = false; flush();
       window.removeEventListener('course-navigation-request', request);
       window.removeEventListener('beforeunload', unload);
-      window.removeEventListener('popstate', back, true);
+      window.removeEventListener('course-history-navigation-request', back);
       document.removeEventListener('visibilitychange', hidden);
     };
   }, [key, lesson.id, commitState, flush]);

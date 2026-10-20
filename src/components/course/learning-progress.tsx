@@ -51,7 +51,7 @@ export function LearningProgress({ chapters }: { chapters: Chapter[] }) {
   const { state } = useLearningProgress();
   const foundation = new Set(chapters.filter(chapter => Number(chapter.id) <= 4).flatMap(chapter => chapter.lessons.map(lesson => lesson.id)));
   const count = state.completed.filter(id => foundation.has(id)).length;
-  return <div className="learning-progress"><div><strong>基础篇进度</strong><span>{count}/64</span></div><progress aria-label="基础篇手动完成进度" value={count} max={64} /><p>手动完成记录，与练习验收分开。</p></div>;
+  return <div className="learning-progress"><div><strong>基础篇进度</strong><span>{count}/64</span></div><progress aria-label="基础篇手动完成进度" value={count} max={64} /><p>手动完成记录，与练习验收分开。仅保存在当前浏览器，清除站点数据后可能丢失。</p>{state.error && <p role="alert">{state.error}</p>}</div>;
 }
 export function LessonCompletion({ lessonId }: { lessonId: string }) {
   const { state, update } = useLearningProgress();

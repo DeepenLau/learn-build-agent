@@ -9,7 +9,12 @@ import type { SourceLocation } from '@/lib/execution/types';
 type AmdRequire = { (modules: string[], ready: () => void, failed: (error: unknown) => void): void; config: (config: unknown) => void };
 type EditorWindow = Window & { require?: AmdRequire; monaco?: Monaco; MonacoEnvironment?: { getWorker: (id: string, label: string) => Promise<Worker> } };
 
-async function loadEditor(): Promise<Monaco> {
+let editorLoading: Promise<Monaco> | undefined;
+function loadEditor(): Promise<Monaco> {
+  // Activity and Strict Mode may mount more than one editor while AMD is still loading.
+  return editorLoading ??= initializeEditor().catch(error => { editorLoading = undefined; throw error; });
+}
+async function initializeEditor(): Promise<Monaco> {
   const host = window as unknown as EditorWindow;
   const environment = { getWorker: async (_id: string, label: string) => {
     const language = label === 'typescript' || label === 'javascript';
