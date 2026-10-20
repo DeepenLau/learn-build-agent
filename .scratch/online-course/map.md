@@ -17,6 +17,8 @@
 
 - [06 真实模型接入](issues/06-real-model-providers.md)：0.10／0.11、内存配置与固定 Responses 代理已交付；真实 SDK 的两家可控传输、48项行为测试、8组浏览器流程和1440／390深浅截图通过。真实联网因无合法凭据逐家保留未验证，[证据](evidence/06-real-model-providers.md)。
 
+- [07 模型调用入门主线](issues/07-model-call-lessons.md)：十节独立内容、37项参考检查及故障反例已交付；0.12实际触发与修复，0.13迁移到新地区。浏览器闭环、全部13节语义检查及58项集成测试通过，并修复Monaco目标枚举和async包装诊断一致性；[逐课证据与验证边界](evidence/07-model-call-lessons.md)。
+
 ## Fog
 
 - 其余任务和整体验收按图继续；目标尺寸截图需在最终验收补齐。
