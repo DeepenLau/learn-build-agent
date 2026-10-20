@@ -1,4 +1,4 @@
-import type { ExecutionBudget } from '../execution/types';
+import type { ExecutionBudget, Simulation } from '../execution/types';
 
 export interface LessonSection { title: string; paragraphs: string[]; code?: string }
 export interface ExerciseCheck { id: string; label: string; data?: unknown; expected: unknown }
@@ -15,6 +15,7 @@ export interface Exercise {
   checksVersion: string;
   budget: ExecutionBudget;
   sampleOutput: string;
+  simulation?: Simulation;
 }
 export interface Lesson {
   id: string;
