@@ -50,7 +50,7 @@ export function CodeEditor({ code, onChange, declarations, onReady, highlight }:
     const editor = editorRef.current;
     if (!editor) return;
     decorations.current = editor.deltaDecorations(decorations.current, highlight ? [{ range: { startLineNumber: highlight.line, startColumn: 1, endLineNumber: highlight.line, endColumn: 1 }, options: { isWholeLine: true, className: "execution-source-line" } }] : []);
-    if (highlight) editor.revealLineInCenter(highlight.line);
+    if (highlight) { editor.revealLineInCenter(highlight.line); editor.getDomNode()?.scrollIntoView({ block: 'center' }); }
   }, [highlight, code]);
   const readyRef = useRef(onReady);
   useEffect(() => { readyRef.current = onReady; }, [onReady]);
