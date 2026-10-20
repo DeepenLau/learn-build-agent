@@ -9,6 +9,7 @@
 - [01 首节在线练习](issues/01-first-online-lesson.md)：确定以独立 Worker 内的 QuickJS WASM 执行课时代码，Monaco 使用本地资源与独立语言服务 Worker。课时、执行快照和可信检查契约已在 0.3 实际使用；[验证记录](evidence/01-first-lesson.md)。
 
 - [02 完整目录与课时状态](issues/02-course-catalog.md)：208 节目录、具体目标、实际发布状态、搜索与导航、手机目录焦点和主题选择已交付；CourseLink 先触发可取消的学习记录守卫，再通知执行器停止。实际浏览器流程及生产构建通过；[验证记录](evidence/02-course-catalog.md)。
+- [03 执行过程与运行控制](issues/03-observable-bounded-runs.md)：异步 QuickJS 桥接、可信事件、源码映射、流式与单请求取消、宿主粘性预算已经通过真实执行和浏览器验证；[契约与证据](evidence/03-observable-runs.md)。
 
 ## Fog
 

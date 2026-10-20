@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import Editor, { loader, type Monaco, type OnMount } from '@monaco-editor/react';
 import { Button } from '@/components/ui/button';
+import type { SourceLocation } from '@/lib/execution/types';
 
 type AmdRequire = { (modules: string[], ready: () => void, failed: (error: unknown) => void): void; config: (config: unknown) => void };
 type EditorWindow = Window & { require?: AmdRequire; monaco?: Monaco; MonacoEnvironment?: { getWorker: (id: string, label: string) => Promise<Worker> } };
@@ -35,13 +36,20 @@ async function loadEditor(): Promise<Monaco> {
   return host.monaco!;
 }
 
-export function CodeEditor({ code, onChange, declarations, onReady }: { code: string; onChange: (code: string) => void; declarations?: string; onReady: (ready: boolean) => void }) {
+export function CodeEditor({ code, onChange, declarations, onReady, highlight }: { code: string; onChange: (code: string) => void; declarations?: string; onReady: (ready: boolean) => void; highlight?: SourceLocation | null }) {
   const [status, setStatus] = useState<'loading' | 'loaded' | 'ready' | 'failed'>('loading');
   const [attempt, setAttempt] = useState(0);
   const [diagnostics, setDiagnostics] = useState('类型诊断加载中');
   const monacoRef = useRef<Monaco | null>(null);
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
   const languageFailed = useRef(false);
+  const decorations = useRef<string[]>([]);
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    decorations.current = editor.deltaDecorations(decorations.current, highlight ? [{ range: { startLineNumber: highlight.line, startColumn: 1, endLineNumber: highlight.line, endColumn: 1 }, options: { isWholeLine: true, className: "execution-source-line" } }] : []);
+    if (highlight) { editor.revealLineInCenter(highlight.line); editor.getDomNode()?.scrollIntoView({ block: 'center' }); }
+  }, [highlight, code]);
   const readyRef = useRef(onReady);
   useEffect(() => { readyRef.current = onReady; }, [onReady]);
   useEffect(() => {

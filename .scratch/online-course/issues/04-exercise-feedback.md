@@ -1,6 +1,6 @@
 # 04: 检查练习并获取分层帮助
 
-Status: ready-for-agent
+Status: claimed
 
 **What to build:** 学习者运行检查后得到明确结果，失败时查看原因、逐步展开提示和参考实现，并能重新运行确认修复。
 

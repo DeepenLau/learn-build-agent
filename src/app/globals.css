@@ -359,3 +359,9 @@ a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visibl
 .draft-controls pre { white-space: pre; overflow-x: auto; max-height: 240px; padding: 12px; background: var(--muted); font-size: 11px; }
 .draft-controls summary { cursor: pointer; }
 .draft-controls h3 { font-size: 12px; margin-top: 12px; }
+.trace-event { border: 1px solid var(--border); border-radius: 6px; padding: 11px 12px; margin: 8px 0; background: var(--background); }
+.trace-event summary { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; }
+.trace-number { border: 1px solid var(--border); border-radius: 50%; min-width: 22px; text-align: center; color: var(--course-green); font-family: var(--font-geist-mono); }
+.trace-duration { margin-left: auto; font-size: 10px; font-weight: 400; color: var(--muted-foreground); }
+.source-note { color: var(--muted-foreground); font-size: 11px; }
+.execution-source-line { background: rgb(86 161 114 / 25%); border-left: 2px solid #8bc6a7; }

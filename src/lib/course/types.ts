@@ -1,7 +1,18 @@
-import type { ExecutionBudget } from '../execution/types';
+import type { ExecutionBudget, Simulation, TraceEvent } from '../execution/types';
 
 export interface LessonSection { title: string; paragraphs: string[]; code?: string }
-export interface ExerciseCheck { id: string; label: string; data?: unknown; expected: unknown }
+export interface EventRequirement {
+  kind: TraceEvent['kind'];
+  label?: string;
+  input?: unknown;
+  output?: unknown;
+  inputItems?: unknown[];
+  min?: number;
+  max?: number;
+}
+export interface ExerciseCheck { id: string; label: string; data?: unknown; expected: unknown; simulation?: Simulation; events?: EventRequirement[] }
+export interface QualityExample { answer: string; assessment: string }
+export interface ModelQuality { criteria: string[]; examples: QualityExample[] }
 export interface Exercise {
   version: string;
   starter: string;
@@ -15,6 +26,8 @@ export interface Exercise {
   checksVersion: string;
   budget: ExecutionBudget;
   sampleOutput: string;
+  simulation?: Simulation;
+  modelQuality?: ModelQuality;
 }
 export interface Lesson {
   id: string;

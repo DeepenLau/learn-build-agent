@@ -1,59 +1,243 @@
-import { getQuickJS, newQuickJSWASMModule, newVariant, RELEASE_SYNC } from 'quickjs-emscripten';
+import { getQuickJS, newQuickJSWASMModule, newVariant, RELEASE_SYNC, type QuickJSDeferredPromise } from 'quickjs-emscripten';
+import { TraceMap, originalPositionFor } from '@jridgewell/trace-mapping';
 import ts from 'typescript';
-import type { SandboxRequest, SandboxResult } from './types';
+import type { ExecutionOptions, ModelRequest, ModelResponse, SandboxRequest, SandboxResult, SourceLocation, TraceEvent } from './types';
 
 const browserEngine = typeof window === 'undefined' && typeof self !== 'undefined';
 let engine: ReturnType<typeof getQuickJS>;
+const bounded = (value: number | undefined, fallback: number, maximum: number) => Number.isFinite(value) && value! > 0 ? Math.min(Math.floor(value!), maximum) : fallback;
+const bytes = (text: string) => new TextEncoder().encode(text).length;
+const serialize = (value: unknown) => JSON.stringify(value) ?? 'null';
 
-/** Executes only inside QuickJS. No browser/Node handles are passed to guest code. */
-export async function executeSandbox(request: SandboxRequest): Promise<SandboxResult> {
+export async function executeSandbox(request: SandboxRequest, options: ExecutionOptions = {}): Promise<SandboxResult> {
   const started = Date.now();
-  const logs: string[] = [];
-  let limited = false;
-  const finish = (result: Omit<SandboxResult, 'logs' | 'elapsedMs'>): SandboxResult => ({ ...result, logs, elapsedMs: Date.now() - started });
+  const runId = request.runId ?? crypto.randomUUID();
+  const logs: string[] = [], events: TraceEvent[] = [];
+  const budget = { timeMs: bounded(request.budget?.timeMs, 1500, 15000), outputChars: bounded(request.budget?.outputChars, 8000, 32000), memoryBytes: bounded(request.budget?.memoryBytes, 16 * 1024 * 1024, 32 * 1024 * 1024), maxSteps: bounded(request.budget?.maxSteps, 24, 64), maxRequests: bounded(request.budget?.maxRequests, 8, 16), maxOutputTokens: bounded(request.budget?.maxOutputTokens, 4000, 16000) };
+  const deadline = started + budget.timeMs;
+  const controller = new AbortController();
+  let failureSource: SourceLocation | undefined;
+  let alive = true, limited = '', outputChars = 0, outputTokens = 0, steps = 0, requests = 0, outputText = '';
+  const abort = () => controller.abort();
+  options.signal?.addEventListener('abort', abort, { once: true });
+  if (options.signal?.aborted) abort();
+  const finish = (result: Omit<SandboxResult, 'logs' | 'elapsedMs'>): SandboxResult => ({ ...result, logs, events, outputText, elapsedMs: Date.now() - started });
+  function ensureActive() {
+    if (!alive || controller.signal.aborted) throw new Error('已主动停止');
+    if (Date.now() >= deadline && !limited) limited = '总运行时间已达到上限';
+    if (limited) throw new Error(limited);
+  }
+  function limit(message: string): never { limited ||= message; throw new Error(limited); }
+  function charge(text: string) {
+    if (outputChars + text.length > budget.outputChars) limit('输出字符数已达到上限');
+    outputChars += text.length;
+  }
+  function emit(event: Omit<TraceEvent, 'runId' | 'sequence' | 'id' | 'elapsedMs'>) {
+    if (!alive) return;
+    if (events.length >= 511 && event.kind !== 'error') limit('执行事件数量已达到上限');
+    if (events.length >= 512) { limited ||= '执行事件数量已达到上限'; return; }
+    const sequence = events.length + 1;
+    const item = { ...event, runId, sequence, id: `${runId}:${sequence}`, elapsedMs: Date.now() - started };
+    events.push(item); options.onEvent?.(item);
+  }
+  function reserve(model = false) {
+    ensureActive();
+    if (steps >= budget.maxSteps) limit('执行步数已达到上限');
+    if (model && requests >= budget.maxRequests) limit('模型请求次数已达到上限');
+    steps++; if (model) requests++;
+  }
+  async function delay(ms = 30, signal = controller.signal) {
+    if (signal.aborted) throw new Error('请求已停止');
+    ensureActive();
+    await new Promise<void>((resolve, reject) => {
+      const stop = () => { clearTimeout(timer); reject(new Error('已主动停止')); };
+      const timer = setTimeout(() => { signal.removeEventListener('abort', stop); resolve(); }, Math.min(Math.max(ms, 0), 1000));
+      signal.addEventListener('abort', stop, { once: true });
+    });
+    ensureActive();
+  }
   if (request.code.length > 100_000) return finish({ status: 'limited', error: '代码超过 100 KB 上限' });
   engine ??= browserEngine ? newQuickJSWASMModule(newVariant(RELEASE_SYNC, { wasmLocation: '/runtime/quickjs.wasm' })) : getQuickJS();
   const QuickJS = await engine;
   const runtime = QuickJS.newRuntime();
-  const deadline = Date.now() + Math.min(request.budget?.timeMs ?? 1500, 5000);
-  const outputLimit = Math.min(request.budget?.outputChars ?? 8000, 32000);
-  runtime.setMemoryLimit(Math.min(request.budget?.memoryBytes ?? 16 * 1024 * 1024, 32 * 1024 * 1024));
-  runtime.setMaxStackSize(512 * 1024);
-  runtime.setInterruptHandler(() => limited || Date.now() >= deadline);
+  runtime.setMemoryLimit(budget.memoryBytes); runtime.setMaxStackSize(512 * 1024);
+  runtime.setInterruptHandler(() => !!limited || controller.signal.aborted || Date.now() >= deadline);
   const vm = runtime.newContext();
-  let outputChars = 0;
+  const pending = new Set<QuickJSDeferredPromise>();
+  const streams = new Map<string, { queue: string[]; done: boolean; response?: ModelResponse; error?: Error; closed: boolean; controller: AbortController }>();
+  const compiled = ts.transpileModule(request.code, { fileName: 'lesson.ts', compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None, sourceMap: true, inlineSources: true }, reportDiagnostics: true });
+  const mapping = compiled.sourceMapText ? new TraceMap(compiled.sourceMapText) : undefined;
+  function source(stack: unknown): SourceLocation | undefined {
+    if (typeof stack !== 'string' || !mapping) return;
+    const match = /\(lesson\.js:(\d+):(\d+)\)/.exec(stack);
+    if (!match) return;
+    const line = Number(match[1]) - 1;
+    if (line < 1) return;
+    const position = originalPositionFor(mapping, { line, column: Number(match[2]) - 1 });
+    if (position.line && position.line <= request.code.split('\n').length) return { line: position.line, column: (position.column ?? 0) + 1 };
+  }
+  function validateModel(value: unknown): ModelRequest {
+    if (!value || typeof value !== 'object') throw new Error('invalid_request：需要 input 字段');
+    const input = value as ModelRequest;
+    if (!(typeof input.input === 'string' && input.input.trim() || Array.isArray(input.input) && input.input.length)) throw new Error('invalid_request：input 不能为空');
+    if (serialize(value).length > 16000) throw new Error('invalid_request：请求过大');
+    if (input.max_output_tokens !== undefined && (!Number.isInteger(input.max_output_tokens) || input.max_output_tokens <= 0)) throw new Error('invalid_request：max_output_tokens 必须为正整数');
+    return input;
+  }
+  async function model(value: unknown, location: SourceLocation | undefined, onDelta?: (text: string) => void, signal = controller.signal): Promise<ModelResponse> {
+    const input = validateModel(value);
+    reserve(true);
+    const index = requests - 1, callId = `${runId}:model:${requests}`, callStart = Date.now();
+    const plan = request.simulation?.modelResponses[index];
+    emit({ kind: 'model-request', label: '模型请求', callId, input, source: location });
+    let generated = 0;
+    const delta = (text: string) => {
+      if (signal.aborted) throw new Error('请求已停止');
+      ensureActive();
+      const count = bytes(text);
+      if (outputTokens + count > budget.maxOutputTokens || generated + count > (input.max_output_tokens ?? budget.maxOutputTokens)) limit('模型输出 Token 预算已达到上限（UTF-8 字节保守估算）');
+      charge(text); generated += count; outputTokens += count;
+      emit({ kind: 'text-delta', label: '流式片段', callId, output: text, source: location }); outputText += text; onDelta?.(text);
+    };
+    try {
+      let response: ModelResponse;
+      if (request.mode === 'real') {
+        if (!options.model) throw new Error('真实模型未配置');
+        response = await options.model(input, { signal, onDelta: delta });
+      } else {
+        if (!plan) throw new Error('模拟响应已用完；请检查循环结束条件');
+        const chunks = plan.deltas ?? [];
+        for (let i = 0; i < chunks.length; i++) {
+          await delay(plan.delayMs, signal);
+          if (plan.error && plan.failAfterChunks === i) throw new Error(plan.error);
+          delta(chunks[i]);
+        }
+        await delay(plan.delayMs, signal);
+        if (plan.error) throw new Error(plan.error);
+        response = plan.response ?? { output_text: chunks.join(''), output: [] };
+      }
+      if (signal.aborted) throw new Error('请求已停止');
+      ensureActive();
+      if (serialize(response).length > budget.outputChars) limit('模型响应大小已达到上限');
+      const usage = response.usage?.output_tokens;
+      const totalTokens = Number.isInteger(usage) && usage! >= 0 ? usage! : bytes(response.output.length ? serialize(response.output) : response.output_text);
+      const extraTokens = Math.max(0, totalTokens - generated);
+      if (outputTokens + extraTokens > budget.maxOutputTokens || generated + extraTokens > (input.max_output_tokens ?? budget.maxOutputTokens)) limit('模型输出 Token 预算已达到上限');
+      outputTokens += extraTokens;
+      if (generated === 0) charge(serialize(response));
+      emit({ kind: 'model-response', label: '模型返回', callId, output: response, durationMs: Date.now() - callStart, source: location });
+      return response;
+    } catch (error) {
+      if (alive) emit({ kind: 'error', label: signal.aborted ? '模型请求已停止' : '模型请求失败', callId, error: request.mode === 'real' ? '真实模型请求失败或已停止' : String(error instanceof Error ? error.message : error).slice(0, 500), durationMs: Date.now() - callStart, source: location });
+      throw request.mode === 'real' ? new Error('真实模型请求失败或已停止') : error;
+    }
+  }
+  async function tool(value: unknown, location?: SourceLocation) {
+    if (!Array.isArray(value) || typeof value[0] !== 'string') throw new Error('invalid_tool：工具名无效');
+    const [name, args, suppliedCallId] = value;
+    const tools = request.simulation?.tools;
+    const preset = tools && Object.hasOwn(tools, name) ? tools[name] : undefined;
+    if (!preset) throw new Error(`unknown_tool：本课未开放 ${name.slice(0, 80)}`);
+    reserve();
+    const callId = typeof suppliedCallId === 'string' ? suppliedCallId.slice(0, 120) : `${runId}:tool:${steps}`;
+    const operationId = `${runId}:tool:${steps}`;
+    const callStart = Date.now(); emit({ operationId, kind: 'tool-call', label: name, callId, input: args, source: location });
+    try {
+      await delay(preset.delayMs);
+      let value: unknown;
+      if (preset.kind === 'error') throw new Error(preset.error ?? 'data_unavailable');
+      if (preset.kind === 'echo') value = args;
+      if (preset.kind === 'constant') value = preset.value;
+      if (preset.kind === 'query-sales' || preset.kind === 'sum-sales') {
+        if (!args || typeof args !== 'object' || Array.isArray(args)) throw new Error('validation_error：查询条件需要对象');
+        const filters = args as Record<string, unknown>;
+        if (filters.month !== undefined && (typeof filters.month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(filters.month))) throw new Error('validation_error：month 需要 YYYY-MM');
+        if (Object.keys(filters).some(key => !['month','region','channel','product'].includes(key))) throw new Error('validation_error：未知筛选字段');
+        const rows = (Array.isArray(request.data) ? request.data : []).filter(row => Object.entries(filters).every(([key, value]) => value === undefined || row[key] === value));
+        value = preset.kind === 'query-sales' ? rows : { amountCents: rows.reduce((sum, row) => sum + Number(row.amountCents ?? 0), 0), rowIds: rows.map(row=>row.id), filters, dataset: 'course-sales-v1', unit: '分' };
+      }
+      ensureActive(); charge(serialize(value));
+      emit({ operationId, kind: 'tool-result', label: `${name} 返回`, callId, output: value, durationMs: Date.now() - callStart, source: location }); return value;
+    } catch (error) {
+      emit({ operationId, kind: 'error', label: `${name} 失败`, callId, error: String(error instanceof Error ? error.message : error).slice(0,500), durationMs: Date.now() - callStart, source: location }); throw error;
+    }
+  }
+  async function dispatch(operation: string, value: unknown, location?: SourceLocation): Promise<unknown> {
+    ensureActive();
+    if (operation === 'model') return model(value, location);
+    if (operation === 'tool') return tool(value, location);
+    if (operation === 'stream-open') {
+      const id = `${runId}:stream:${streams.size + 1}`;
+      const stream: { queue: string[]; done: boolean; response?: ModelResponse; error?: Error; closed: boolean; controller: AbortController } = { queue: [], done: false, closed: false, controller: new AbortController() };
+      const abortStream = () => stream.controller.abort();
+      controller.signal.addEventListener('abort', abortStream, {once:true});
+      streams.set(id, stream);
+      void model(value, location, text => { if (stream.closed) throw new Error('流已主动关闭'); if(stream.queue.length >= 128) limit('未消费的流式片段已达到上限'); stream.queue.push(text); },stream.controller.signal).then(response=>{stream.response=response;stream.done=true;},error=>{stream.error=error instanceof Error ? error : new Error('流失败');stream.done=true;}).finally(()=>controller.signal.removeEventListener('abort',abortStream));
+      return id;
+    }
+    const stream = streams.get(String(value));
+    if (!stream) throw new Error('无效流标识');
+    if (operation === 'stream-close') { stream.closed = true; stream.controller.abort(); stream.queue.length = 0; return null; }
+    if (operation === 'stream-next') {
+      while (!stream.queue.length && !stream.done) await delay(5);
+      if (stream.queue.length) return { done: false, value: stream.queue.shift() };
+      if (stream.error) throw stream.error;
+      return { done: true, response: stream.response };
+    }
+    throw new Error('本课未开放此能力');
+  }
   try {
-    const log = vm.newFunction('log', (...args) => {
-      const line = args.map(arg => { const value = vm.dump(arg); return typeof value === 'string' ? value : JSON.stringify(value); }).join(' ');
-      outputChars += line.length;
-      if (outputChars > outputLimit || logs.length >= 200) { limited = true; throw new Error('输出超过本课上限'); }
-      logs.push(line);
-    });
-    const consoleObject = vm.newObject();
-    vm.setProp(consoleObject, 'log', log);
-    vm.setProp(consoleObject, 'error', log);
-    vm.setProp(vm.global, 'console', consoleObject);
-    log.dispose(); consoleObject.dispose();
-    const data = JSON.stringify(request.data ?? null);
-    vm.unwrapResult(vm.evalCode(`globalThis.course = { data: ${data} };`)).dispose();
-    const compiled = ts.transpileModule(request.code, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None }, reportDiagnostics: true });
     const syntaxError = compiled.diagnostics?.find(d => d.category === ts.DiagnosticCategory.Error && d.code !== 1108);
     if (syntaxError) throw new Error(ts.flattenDiagnosticMessageText(syntaxError.messageText, '\n'));
+    const log = vm.newFunction('log', (...args) => {
+      ensureActive(); const text = args.map(arg => { const value = vm.dump(arg); return typeof value === 'string' ? value : serialize(value); }).join(' ');
+      charge(text); if (logs.length >= 200) limit('日志条数已达到上限');
+      emit({ kind: 'log', label: '控制台输出', output: text }); logs.push(text);
+    });
+    const consoleObject = vm.newObject(); vm.setProp(consoleObject,'log',log); vm.setProp(consoleObject,'error',log); vm.setProp(vm.global,'console',consoleObject); log.dispose(); consoleObject.dispose();
+    const bridge = vm.newFunction('__courseDispatch', (op, payload, stack) => {
+      ensureActive();
+      if (pending.size >= 8) limit('同时等待的操作已达到上限');
+      const operation = vm.getString(op), text = vm.getString(payload);
+      if (text.length > 16000) throw new Error('请求参数超过 16 KB');
+      const value = JSON.parse(text), location = source(vm.getString(stack));
+      const deferred = vm.newPromise(); pending.add(deferred);
+      void dispatch(operation,value,location).then(value => {
+        if (!alive || controller.signal.aborted || limited) return;
+        const handle = vm.unwrapResult(vm.evalCode(`(${serialize(value)})`, 'host-result.js'));
+        deferred.resolve(handle); handle.dispose();
+      }, error => {
+        if (!alive) return;
+        const handle = vm.newError(String(error instanceof Error ? error.message : error).slice(0,500));
+        deferred.reject(handle); handle.dispose();
+      }).catch(()=>{ if(alive) limited ||= '桥接结果超过执行内存预算'; }).finally(()=>{pending.delete(deferred);deferred.dispose();});
+      return deferred.handle;
+    });
+    vm.setProp(vm.global,'__courseDispatch',bridge); bridge.dispose();
+    vm.unwrapResult(vm.evalCode(`(() => { const dispatch = globalThis.__courseDispatch; delete globalThis.__courseDispatch; const ErrorClass = Error; const stringify = JSON.stringify; const invoke = (op, value) => dispatch(op, stringify(value), new ErrorClass().stack); globalThis.course = { data: ${serialize(request.data ?? null)}, mode: ${serialize(request.mode ?? 'simulated')} ${request.simulation || options.model ? `,model: request => invoke('model', request), tool: (name,args,callId) => invoke('tool',[name,args,callId]), stream: async function*(request) { const id = await invoke('stream-open',request); try { for (;;) { const chunk = await invoke('stream-next', id); if(chunk.done) return chunk.response; yield chunk.value; } } finally { try { await invoke('stream-close',id); } catch {} } }` : ''} }; })()`, 'bootstrap.js')).dispose();
     const promise = vm.unwrapResult(vm.evalCode(`(async () => {\n${compiled.outputText}\n})()`, 'lesson.js'));
     try {
-      while (runtime.hasPendingJob()) runtime.executePendingJobs().unwrap();
-      const state = vm.getPromiseState(promise);
-      if (state.type === 'pending') throw new Error('等待未完成的异步操作；本课仅提供预置能力');
-      const result = vm.unwrapResult(state);
-      try {
-        const value = vm.dump(result);
-        if (JSON.stringify(value)?.length > outputLimit) return finish({ status: 'limited', error: '返回结果超过本课输出上限' });
-        return finish({ status: 'completed', value });
-      } finally { result.dispose(); }
+      for (;;) {
+        ensureActive();
+        if (runtime.hasPendingJob()) { const jobs = runtime.executePendingJobs(32); if (jobs.error) { const message=serialize(jobs.error.context.dump(jobs.error));jobs.error.dispose();throw new Error(message); } }
+        const state = vm.getPromiseState(promise);
+        if (state.type === 'rejected') { const error = vm.dump(state.error);failureSource=source(error?.stack);state.error.dispose();throw new Error(typeof error?.message === 'string' ? error.message : serialize(error)); }
+        if (state.type === 'fulfilled') {
+          try { const value=vm.dump(state.value);charge(serialize(value));ensureActive();emit({kind:'final',label:'最终返回',output:value});return finish({status:'completed',value}); } finally { state.value.dispose(); }
+        }
+        await new Promise(resolve=>setTimeout(resolve,0));
+      }
     } finally { promise.dispose(); }
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    const overBudget = limited || message.length > outputLimit || Date.now() >= deadline || /out of memory|stack overflow/i.test(message);
-    return finish({ status: overBudget ? 'limited' : 'failed', error: (overBudget ? `已达到执行预算：${message}` : message).slice(0, outputLimit) });
-  } finally { vm.dispose(); runtime.dispose(); }
+    const message = String(error instanceof Error ? error.message : error);
+    if (!limited && (Date.now() >= deadline || message.length > budget.outputChars || /out of memory|stack overflow/i.test(message))) limited = '执行时间、内存或输出预算已达到上限';
+    const reason = (limited || (controller.signal.aborted ? '已主动停止' : message)).slice(0,budget.outputChars);
+    failureSource ??= events.findLast(event=>event.kind==='error' && event.source)?.source;
+    emit({kind:'error',label:'执行结束',error:reason,source:failureSource});
+    return finish({status:controller.signal.aborted?'stopped':limited?'limited':'failed',error:reason,errorKind:'execution',source:failureSource});
+  } finally {
+    alive=false; controller.abort(); options.signal?.removeEventListener('abort',abort);
+    for(const deferred of pending) deferred.dispose();
+    pending.clear(); streams.clear(); vm.dispose(); runtime.dispose();
+  }
 }
