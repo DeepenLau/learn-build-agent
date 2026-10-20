@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { LearningProgressProvider } from "@/components/course/learning-progress";
+import { ModelProvider } from "@/components/course/model-settings";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,7 +33,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               event.stopImmediatePropagation();
             }
           }, true);
-        `}</Script><LearningProgressProvider>{children}</LearningProgressProvider></body>
+        `}</Script>
+        <LearningProgressProvider><ModelProvider>{children}</ModelProvider></LearningProgressProvider>
+      </body>
     </html>
   );
 }

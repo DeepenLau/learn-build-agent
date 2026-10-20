@@ -15,6 +15,8 @@
 
 - [05 学习记录与草稿版本](issues/05-learning-records-and-draft-versions.md)：每课自动保存、共享 64 分母手动进度、失败导航保护、白名单导出和可取回原稿的原子迁移已实现；真实配额/损坏/旧版本等浏览器流程通过，双可编辑课时与刷新弹窗的待补验范围见[验证记录](evidence/05-learning-records.md)。
 
+- [06 真实模型接入](issues/06-real-model-providers.md)：0.10／0.11、内存配置与固定 Responses 代理已交付；真实 SDK 的两家可控传输、48项行为测试、8组浏览器流程和1440／390深浅截图通过。真实联网因无合法凭据逐家保留未验证，[证据](evidence/06-real-model-providers.md)。
+
 ## Fog
 
 - 其余任务和整体验收按图继续；目标尺寸截图需在最终验收补齐。

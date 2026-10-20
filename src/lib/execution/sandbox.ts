@@ -1,3 +1,4 @@
+import { ModelError, modelErrorCode } from '../models/config';
 import { getQuickJS, newQuickJSWASMModule, newVariant, RELEASE_SYNC, type QuickJSDeferredPromise } from 'quickjs-emscripten';
 import { TraceMap, originalPositionFor } from '@jridgewell/trace-mapping';
 import ts from 'typescript';
@@ -87,6 +88,11 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   async function model(value: unknown, location: SourceLocation | undefined, onDelta?: (text: string) => void, signal = controller.signal): Promise<ModelResponse> {
     const input = validateModel(value);
     reserve(true);
+    if (request.mode === 'real') {
+      const remaining = budget.maxOutputTokens - outputTokens;
+      if (remaining <= 0) limit('模型输出 Token 预算已达到上限');
+      input.max_output_tokens = Math.min(input.max_output_tokens ?? 1024, remaining);
+    }
     const index = requests - 1, callId = `${runId}:model:${requests}`, callStart = Date.now();
     const plan = request.simulation?.modelResponses[index];
     emit({ kind: 'model-request', label: '模型请求', callId, input, source: location });
@@ -128,8 +134,9 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       emit({ kind: 'model-response', label: '模型返回', callId, output: response, durationMs: Date.now() - callStart, source: location });
       return response;
     } catch (error) {
-      if (alive) emit({ kind: 'error', label: signal.aborted ? '模型请求已停止' : '模型请求失败', callId, error: request.mode === 'real' ? '真实模型请求失败或已停止' : String(error instanceof Error ? error.message : error).slice(0, 500), durationMs: Date.now() - callStart, source: location });
-      throw request.mode === 'real' ? new Error('真实模型请求失败或已停止') : error;
+      if (request.mode === 'real' && error instanceof ModelError && error.code === 'budget') limited ||= error.message;
+      if (alive) emit({ kind: 'error', label: signal.aborted ? '模型请求已停止' : '模型请求失败', callId, error: request.mode === 'real' ? new ModelError(modelErrorCode(error)).message : String(error instanceof Error ? error.message : error).slice(0, 500), durationMs: Date.now() - callStart, source: location });
+      throw request.mode === 'real' ? new ModelError(modelErrorCode(error)) : error;
     }
   }
   async function tool(value: unknown, location?: SourceLocation) {

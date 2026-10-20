@@ -365,3 +365,24 @@ a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visibl
 .draft-controls pre { white-space: pre; overflow-x: auto; max-height: 240px; padding: 12px; background: var(--muted); font-size: 11px; }
 .draft-controls summary { cursor: pointer; }
 .draft-controls h3 { font-size: 12px; margin-top: 12px; }
+
+.model-dialog { max-width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 24px; }
+.model-dialog [data-slot="dialog-title"] { line-height: 1.6; }
+.optional-label { color: var(--muted-foreground); font-size: 12px; font-weight: 400; }
+.model-field { display: grid; gap: 7px; font-size: 12px; margin-bottom: 15px; }
+.model-field input, .model-field select, .model-mode-control select, .model-current select { border: 1px solid var(--border); border-radius: 6px; background: var(--background); color: var(--foreground); padding: 9px 10px; width: 100%; min-width: 0; }
+.model-field input[readonly] { color: var(--muted-foreground); background: var(--muted); }
+.model-field [aria-invalid="true"] { border-color: var(--destructive); }
+.field-error { color: var(--destructive); font-size: 12px; }
+.model-note, .model-privacy { color: var(--muted-foreground); font-size: 12px; line-height: 1.8; margin: 12px 0; }
+.model-privacy { display: flex; align-items: start; gap: 8px; padding: 12px; border-radius: 6px; background: var(--muted); }
+.model-privacy svg { flex-shrink: 0; margin-top: 3px; }
+.model-dialog [data-slot="dialog-footer"] { margin: 20px 0 0; padding: 0; background: transparent; border: 0; }
+.model-current { border-top: 1px solid var(--border); padding-top: 14px; font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; }
+.model-current label { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.model-current select { width: auto; }
+.model-mode-control { padding: 12px 20px; border-bottom: 1px solid var(--border); display: grid; gap: 7px; font-size: 11px; }
+.model-mode-control label { display: flex; gap: 12px; align-items: center; }
+.model-mode-control select { width: auto; padding: 5px 8px; font-size: 12px; }
+.model-mode-control span, .model-mode-control small { color: var(--muted-foreground); overflow-wrap: anywhere; }
+@media (max-width: 899px) { .model-settings-trigger span { display: none; } .model-settings-trigger { width: 32px; } .model-dialog { padding: 20px; } .model-field input,.model-field select { font-size: 16px; } .header-actions { gap: 5px; } }
