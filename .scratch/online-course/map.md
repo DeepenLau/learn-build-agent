@@ -27,6 +27,8 @@
 
 - [11 错误处理与调试](issues/11-error-handling-lessons.md)：4.1～4.14十四节正式内容和54条规则已交付，实际宿主取消/预算保持终态；4.13两阶段修复和4.14保留部分结果正确终止通过浏览器闭环；[逐课证据及试学边界](evidence/11-error-handling-lessons.md)。
 
+- [06 流式整链跟进](issues/06-real-model-providers.md)：最终验收发现 `course.stream` 缺省发送普通请求。已在可信入口强制流式；两家8项SDK整链回归、尊重请求标志的8组浏览器回归通过。同步第11任务后123测试、64课128份语义、lint/build通过；[更正后的证据](evidence/06-real-model-providers.md)。
+
 ## Fog
 
 - 其余任务和整体验收按图继续；目标尺寸截图需在最终验收补齐。
