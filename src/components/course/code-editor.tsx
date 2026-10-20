@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import Editor, { loader, type Monaco, type OnMount } from '@monaco-editor/react';
 import { Button } from '@/components/ui/button';
 import type { SourceLocation } from '@/lib/execution/types';
@@ -39,6 +40,7 @@ async function loadEditor(): Promise<Monaco> {
 export function CodeEditor({ code, onChange, declarations, onReady, highlight }: { code: string; onChange: (code: string) => void; declarations?: string; onReady: (ready: boolean) => void; highlight?: SourceLocation | null }) {
   const [status, setStatus] = useState<'loading' | 'loaded' | 'ready' | 'failed'>('loading');
   const [attempt, setAttempt] = useState(0);
+  const [generation, setGeneration] = useState(0);
   const [diagnostics, setDiagnostics] = useState('类型诊断加载中');
   const monacoRef = useRef<Monaco | null>(null);
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
@@ -56,6 +58,10 @@ export function CodeEditor({ code, onChange, declarations, onReady, highlight }:
     let active = true;
     const languageError = () => { languageFailed.current = true; setDiagnostics('语言服务 Worker 失败，类型诊断不可用'); };
     window.addEventListener('course-language-worker-error', languageError);
+    // Unmount before Activity hides the route: the React Monaco wrapper otherwise restores disposed editor effects.
+    const beforeNavigation = () => flushSync(() => { setStatus('loading'); readyRef.current(false); });
+    window.addEventListener('course-before-navigation', beforeNavigation);
+    window.addEventListener('popstate', beforeNavigation, true);
     const timeout = setTimeout(() => { if (active) { setStatus('failed'); readyRef.current(false); } }, 15000);
     loadEditor().then(monaco => {
       if (!active) return;
@@ -65,9 +71,11 @@ export function CodeEditor({ code, onChange, declarations, onReady, highlight }:
       monaco.typescript.typescriptDefaults.setDiagnosticsOptions({ diagnosticCodesToIgnore: [1108, 1375, 1378] });
       monaco.typescript.typescriptDefaults.setExtraLibs(declarations ? [{ content: declarations, filePath: 'file:///course.d.ts' }] : []);
       monacoRef.current = monaco;
+      // Activity restores effects while retaining state; recreate the disposed Monaco instance.
+      setGeneration(value => value + 1);
       setStatus('loaded');
     }).catch(() => { if (active) { setStatus('failed'); readyRef.current(false); } });
-    return () => { window.removeEventListener('course-language-worker-error', languageError); active = false; clearTimeout(timeout); readyRef.current(false); };
+    return () => { window.removeEventListener('course-before-navigation', beforeNavigation); window.removeEventListener('popstate', beforeNavigation, true); window.removeEventListener('course-language-worker-error', languageError); active = false; clearTimeout(timeout); editorRef.current = null; decorations.current = []; readyRef.current(false); setStatus('loading'); };
   }, [attempt, declarations]);
   async function verifyLanguageService(retry = false) {
     languageFailed.current = false;
@@ -84,7 +92,7 @@ export function CodeEditor({ code, onChange, declarations, onReady, highlight }:
   }
   return <div className="editor-frame">
     <div className="editor-state" role="status">{status === 'ready' ? '编辑器可用' : status === 'failed' ? '编辑器加载失败，正文仍可阅读' : '编辑器加载中…'}</div>
-    {status === 'failed' ? <div className="editor-loading"><p>请检查网络后重试。</p><Button onClick={() => { setStatus('loading'); setAttempt(n => n + 1); }}>重试编辑器</Button></div> : status === 'loading' ? <div className="editor-loading">正在加载本地编辑器资源…</div> : <Editor height="360px" language="typescript" theme="vs-dark" value={code} onChange={value => onChange(value ?? '')} onMount={(editor, monaco) => { editorRef.current = editor; monacoRef.current = monaco; setStatus('ready'); readyRef.current(true); void verifyLanguageService(); }} onValidate={markers => { if (status === 'ready' && !languageFailed.current) setDiagnostics(markers.filter(m => m.severity === 8).length ? `发现 ${markers.filter(m => m.severity === 8).length} 处类型或语法问题` : 'TypeScript 类型诊断可用'); }} options={{ minimap: { enabled: false }, fontSize: 13, lineHeight: 23, scrollBeyondLastLine: false, padding: { top: 18 }, automaticLayout: true, ariaLabel: 'TypeScript 练习代码', tabSize: 2 }} />}
+    {status === 'failed' ? <div className="editor-loading"><p>请检查网络后重试。</p><Button onClick={() => { setStatus('loading'); setAttempt(n => n + 1); }}>重试编辑器</Button></div> : status === 'loading' ? <div className="editor-loading">正在加载本地编辑器资源…</div> : <Editor key={generation} height="360px" language="typescript" theme="vs-dark" value={code} onChange={value => onChange(value ?? '')} onMount={(editor, monaco) => { editorRef.current = editor; monacoRef.current = monaco; setStatus('ready'); readyRef.current(true); void verifyLanguageService(); }} onValidate={markers => { if (status === 'ready' && !languageFailed.current) setDiagnostics(markers.filter(m => m.severity === 8).length ? `发现 ${markers.filter(m => m.severity === 8).length} 处类型或语法问题` : 'TypeScript 类型诊断可用'); }} options={{ minimap: { enabled: false }, fontSize: 13, lineHeight: 23, scrollBeyondLastLine: false, padding: { top: 18 }, automaticLayout: true, ariaLabel: 'TypeScript 练习代码', tabSize: 2 }} />}
     {status === 'ready' && <div className="editor-state">{diagnostics}{diagnostics.includes('失败') && <Button variant="ghost" onClick={() => void verifyLanguageService(true)}>重试语言服务</Button>}</div>}
   </div>;
 }
