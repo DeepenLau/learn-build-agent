@@ -34,7 +34,7 @@ const getAction = `const reply = await course.model({ input: "查询指定月份
 const call = reply.output.find(item => item.type === "function_call");
 if (!call?.call_id || !call.name || !call.arguments) throw new Error("missing_action");
 const args: unknown = JSON.parse(call.arguments);`;
-const declarations = `${executionDeclarations}\ninterface Sale { id:string;month:string;region:string;channel:string;product:string;amountCents:number;quantity:number }`;
+const declarations = `${executionDeclarations.replace('data: any;', 'data: any; registerTool<T>(name: string, handler: (args: T) => unknown | Promise<unknown>): void;')}\ninterface Sale { id:string;month:string;region:string;channel:string;product:string;amountCents:number;quantity:number }`;
 const budget = { timeMs: 4000, outputChars: 22000, memoryBytes: 16 * 1024 * 1024, maxSteps: 16, maxRequests: 6, maxOutputTokens: 5000 };
 type Content = { why: string[]; change: string[]; task: string[]; criteria: string[]; good: string; bad: string };
 function lesson(order: number, objective: string, content: Content, exercise: Omit<Exercise, 'version' | 'checksVersion' | 'budget' | 'declarations' | 'data' | 'dataLabel' | 'modelQuality'> & Partial<Pick<Exercise, 'data' | 'budget'>>): Lesson {
@@ -323,7 +323,7 @@ const eleven = lesson(11, '在派发前预留不同预算，保留已完成片�
   task: ['起点把有限结束写成 completed。分别检查 steps=2、requests=1、output=5；均只完成 abc，后续 def 的请求不应发出。', '资源充足对照为 4 步、2 请求、6 输出单位，保留 abc/def。比较宿主事件，不要把只打印“已达上限”当停止证据。'],
   criteria: ['是否在新派发前预留全部所需资源并指出具体不足项？', '是否保留已完成内容，并区分课堂主动有限结束与宿主强制超限？'], good: '请求预算只够一轮，已保留 abc；第二轮未派发，本业务任务未完成。', bad: '先发第二次请求，再提醒请求预算只有一次；finally 显示成功。',
 }, { starter: budgetCode.replace('reason ? "limited" : "completed"', '"completed"'), reference: budgetCode, failureCode: budgetCode.replace('reason ? "limited" : "completed"', '"completed"'), data: { maxSteps: 8, maxRequests: 1, maxOutputUnits: 12 }, simulation: budgetSimulation, hints: ['有 reason 就没有完成两轮任务，status 不应固定 completed。', '保留派发前的三个预留判断，并用 reason 决定 limited；evidence 不要清空。'], sampleOutput: 'limited / requests；used={steps:2,requests:1,outputUnits:3}；evidence=[abc]。', checks: [
-  ...[{ reason: 'steps', limits: { maxSteps: 2, maxRequests: 4, maxOutputUnits: 12 } }, { reason: 'requests', limits: { maxSteps: 8, maxRequests: 1, maxOutputUnits: 12 } }, { reason: 'output', limits: { maxSteps: 8, maxRequests: 4, maxOutputUnits: 5 } }].map(item => ({ id: item.reason, label: `${item.reason} 限额前保留第一轮并停止新派发`, data: item.limits, expected: { status: 'limited', reason: item.reason, used: { steps: 2, requests: 1, outputUnits: 3 }, evidence: ['abc'] }, events: [requests(1), tools(1), { kind: 'tool-result', label: 'record 返回', output: 'abc' }] })),
+  ...[{ reason: 'steps', limits: { maxSteps: 2, maxRequests: 4, maxOutputUnits: 12 } }, { reason: 'requests', limits: { maxSteps: 8, maxRequests: 1, maxOutputUnits: 12 } }, { reason: 'output', limits: { maxSteps: 8, maxRequests: 4, maxOutputUnits: 5 } }].map(item => ({ id: item.reason, label: `${item.reason} 限额前保留第一轮并停止新派发`, data: item.limits, expected: { status: 'limited', reason: item.reason, used: { steps: 2, requests: 1, outputUnits: 3 }, evidence: ['abc'] }, events: [requests(1), tools(1), { kind: 'tool-result' as const, label: 'record 返回', output: 'abc' }] })),
   { id: 'enough', label: '正常预算下完成两轮', data: { maxSteps: 4, maxRequests: 2, maxOutputUnits: 6 }, expected: { status: 'completed', reason: null, used: { steps: 4, requests: 2, outputUnits: 6 }, evidence: ['abc', 'def'] }, events: [requests(2), tools(2), count('tool-result', 2)] },
 ] });
 
@@ -349,8 +349,101 @@ const twelve = lesson(12, '区分同输入重试、修改后修复与主动切�
   { id: 'explicit-switch', label: '主动切模拟生成独立记录并保留真实失败', expected: { previous: oldReal, action: 'switch_simulated', next: { id: 'new-simulated', mode: 'simulated', input: switchData.input, answer: '模拟销售摘要', verifiedReal: false } }, events: [requests(1), { kind: 'model-request', input: { input: switchData.input } }] },
   ...[{ id: 'retry', error: 'network', before: '查询 2026-10 华东', after: '查询 2026-10 华东' }, { id: 'repair', error: 'invalid_month', before: '查询 2026-13 华东', after: '查询 2026-10 华东' }].map(item => {
     const previous = { id: `old-${item.id}`, mode: 'simulated', error: item.error, input: item.before };
-    return { id: item.id, label: `${item.id} 输入与新记录可核对`, data: { previous, choice: item.id, nextId: `new-${item.id}`, input: item.after }, expected: { previous, action: item.id, next: { id: `new-${item.id}`, mode: 'simulated', input: item.after, answer: '模拟销售摘要', verifiedReal: false } }, events: [requests(1), { kind: 'model-request', input: { input: item.after } }] };
+    return { id: item.id, label: `${item.id} 输入与新记录可核对`, data: { previous, choice: item.id, nextId: `new-${item.id}`, input: item.after }, expected: { previous, action: item.id, next: { id: `new-${item.id}`, mode: 'simulated', input: item.after, answer: '模拟销售摘要', verifiedReal: false } }, events: [requests(1), { kind: 'model-request' as const, input: { input: item.after } }] };
   }),
   { id: 'no-blind-retry', label: '认证错误不能以相同输入盲目重试', data: { ...switchData, choice: 'retry' }, expected: { previous: oldReal, action: 'rejected', next: null }, events: [requests(0), tools(0)] },
 ] });
-export const chapterFourLessons: Lesson[] = [one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve];
+
+const repairAssistant = `${validate}
+function querySales(args: { month: string; region: string }) {
+  const rows: Sale[] = course.data.rows.filter((row: Sale) => row.month === args.month && row.region === args.region);
+  return { filters: args, amountCents: rows.reduce((sum, row) => sum + row.amountCents, 0), rowIds: rows.map(row => row.id), dataset: "course-sales-v1", unit: "分" };
+}
+course.registerTool("query_sales", querySales);
+const requestedMonth = course.data.question.month;
+const context: unknown[] = [{ role: "user", content: JSON.stringify(course.data.question) }];
+const evidence: unknown[] = [];
+for (let step = 0; step < 3; step++) {
+  const reply = await course.model({ input: context, tools: ${JSON.stringify([query])} });
+  const calls = reply.output.filter(item => item.type === "function_call");
+  if (!calls.length) return { status: "completed", answer: reply.output_text, evidence, failure: null };
+  context.push(...reply.output);
+  for (const call of calls) {
+    if (!call.arguments || !call.call_id || call.name !== "query_sales") throw new Error("invalid_action");
+    const args: unknown = { ...JSON.parse(call.arguments), month: requestedMonth };
+    if (!validFilters(args)) return { status: "failed", answer: null, evidence, failure: { code: "validation_error", field: "month", callId: call.call_id } };
+    const result = await course.tool(call.name, args, call.call_id);
+    evidence.push({ callId: call.call_id, ...result });
+    context.push({ type: "function_call_output", call_id: call.call_id, output: JSON.stringify(result) });
+  }
+}
+return { status: "limited", answer: null, evidence, failure: { code: "steps" } };`;
+const repairedSouth = { filters: south, amountCents: 120000, rowIds: ['s7', 's8'], dataset: 'course-sales-v1', unit: '分' };
+const repairedSepSouth = { filters: { month: '2026-09', region: '华南' }, amountCents: 80000, rowIds: ['s3'], dataset: 'course-sales-v1', unit: '分' };
+const challenge13Simulation = sim({ response: decision(action('south', south)) }, { response: response('2026-10 华南销售额 1200 元，来源 s7/s8。') });
+const wrongFilter = repairAssistant.replace('row.month === args.month && row.region === args.region', 'row.month === args.month || row.region === args.region');
+const brokenAssistant = wrongFilter.replace('const requestedMonth = course.data.question.month;', 'const requestedMonth = "2026-13";');
+function repairedEvidence(callId: string, filters: object, result: object): EventRequirement[] {
+  return [requests(2), tools(1), { kind: 'tool-call', label: 'query_sales', input: filters }, { kind: 'tool-result', label: 'query_sales 返回', output: result }, { kind: 'model-request', inputItems: [action(callId, filters), { type: 'function_call_output', call_id: callId, output: JSON.stringify(result) }] }];
+}
+const thirteen = lesson(13, '用两次有证据的修复，完成从非法参数到正确华南业务答案的独立挑战。', {
+  why: ['这份起点包含模型请求、工具实现、注册、有界循环和上下文，可独立开始。用户要查 2026-10 华南，但参数适配器写死 2026-13；先修这一处，第二个 OR 筛选错误才会暴露。第一处报错消失不等于整个业务问题解决。'],
+  change: ['第一步：把 requestedMonth 改为本次 question.month，保留前置校验。第二步：querySales 要同时满足月份和地区，用 AND；OR 会混入其它月份的华南以及 10 月其它地区。', '工具函数由 course.registerTool 注册并真实执行。检查核对实际工具输入、真实返回金额和行编号，以及下一次模型请求中的反馈，不能只更改 answer 或硬编码 1200。'],
+  task: ['运行起点：validation_error / field=month，工具 0 次。只修月份再运行：会看到工具实际返回错误集合，模拟文字仍可能声称 1200 元，因此必须读依据。', '修筛选后重新运行：s7/s8 合计 120000 分、1200 元，模型 2 次、工具 1 次。检查还换成 9 月华南以及替换数据，验证修复对不同输入都有效。'],
+  criteria: ['首错是否通过新运行确认修复，后续筛选错误是否由实际行集合定位？', '月份、地区、金额和来源是否一致，真实反馈是否被带进第二次请求？', '是否区分模拟文案、业务数据正确性和手动完成标记？'], good: '参数修复后检查行集合，再修 AND：10 月华南 s7/s8，1200 元；两次请求后结束。', bad: '输出文字改成 1200 元即可，工具仍混入全部 10 月和所有华南记录。',
+}, { starter: brokenAssistant, reference: repairAssistant, failureCode: wrongFilter, data: { rows: salesData, question: south }, simulation: challenge13Simulation, hints: ['首个失败在参数适配器：用户要求的月份与 requestedMonth 是否一致？先不要改金额。', '只修月份后看 rowIds。月份与地区应同时成立，检查 filter 里的逻辑运算符。', '依次修 requestedMonth=course.data.question.month 与筛选条件的 &&；保留校验、实际工具调用和 call_id 反馈。'], sampleOutput: 'completed；1200 元；evidence: callId=south、filters=2026-10/华南、amountCents=120000、rowIds=[s7,s8]。', checks: [
+  { id: 'fixed-south', label: '两个缺陷均修复，工具数据与上下文一致', expected: { status: 'completed', answer: '2026-10 华南销售额 1200 元，来源 s7/s8。', evidence: [{ callId: 'south', ...repairedSouth }], failure: null }, events: repairedEvidence('south', south, repairedSouth) },
+  { id: 'changed-month', label: '迁移到9月华南仍只选正确记录', data: { rows: salesData, question: { month: '2026-09', region: '华南' } }, simulation: sim({ response: decision(action('sep-south', { month: '2026-09', region: '华南' })) }, { response: response('2026-09 华南销售额 800 元，来源 s3。') }), expected: { status: 'completed', answer: '2026-09 华南销售额 800 元，来源 s3。', evidence: [{ callId: 'sep-south', ...repairedSepSouth }], failure: null }, events: repairedEvidence('sep-south', { month: '2026-09', region: '华南' }, repairedSepSouth) },
+  { id: 'changed-rows', label: '替换销售数据后真实计算而非硬编码1200', data: { rows: [{ ...salesData[6], id: 'changed', amountCents: 7000 }, salesData[4]], question: south }, simulation: sim({ response: decision(action('south', south)) }, { response: response('新数据华南 70 元，来源 changed。') }), expected: { status: 'completed', answer: '新数据华南 70 元，来源 changed。', evidence: [{ callId: 'south', filters: south, amountCents: 7000, rowIds: ['changed'], dataset: 'course-sales-v1', unit: '分' }], failure: null }, events: repairedEvidence('south', south, { filters: south, amountCents: 7000, rowIds: ['changed'], dataset: 'course-sales-v1', unit: '分' }) },
+] });
+
+const comparisonTools = [query, { ...query, name: 'query_previous', description: '按指定月份与地区查询课程上期销售记录，金额单位为分。' }];
+const octoberEvidence = { callId: 'october', filters: east, amountCents: 180000, rowIds: ['s5', 's6'] };
+const septemberEvidence = { callId: 'september', filters: sep, amountCents: 150000, rowIds: ['s1', 's2'] };
+const comparisonSimulation = sim({ response: decision(action('october')) }, { response: decision(action('september', sep, 'query_previous')) }, { response: response('华东9月至10月从1500元增至1800元，增长20%。') });
+comparisonSimulation.tools!.query_previous = { kind: 'error', error: 'data_unavailable：模拟上期数据源故障', delayMs: 1 };
+const partialAssistant = `${validate}
+${errorCode}
+const context: unknown[] = [{ role: "user", content: "比较2026-09与2026-10华东销售额并计算增长率" }];
+const completed: { callId: string; filters: { month: string; region: string }; amountCents: number; rowIds: string[] }[] = [];
+for (let step = 0; step < 3; step++) {
+  const reply = await course.model({ input: context, tools: ${JSON.stringify(comparisonTools)} });
+  const calls = reply.output.filter(item => item.type === "function_call");
+  if (!calls.length) {
+    const current = completed.find(item => item.filters.month === "2026-10");
+    const previous = completed.find(item => item.filters.month === "2026-09");
+    if (!current || !previous || previous.amountCents === 0)
+      return { businessStatus: "insufficient_data", completed, failure: null, unfinished: ["增长率"], growth: null };
+    return { businessStatus: "completed", completed, failure: null, unfinished: [], growth: (current.amountCents - previous.amountCents) / previous.amountCents };
+  }
+  context.push(...reply.output);
+  for (const call of calls) {
+    if (!call.arguments || !call.call_id || !call.name) throw new Error("missing_action");
+    const args: unknown = JSON.parse(call.arguments);
+    if (!validFilters(args)) throw new Error("validation_error");
+    try {
+      const rows: Sale[] = await course.tool(call.name, args, call.call_id);
+      completed.push({ callId: call.call_id, filters: args, amountCents: rows.reduce((sum, row) => sum + row.amountCents, 0), rowIds: rows.map(row => row.id) });
+      context.push({ type: "function_call_output", call_id: call.call_id, output: JSON.stringify(rows) });
+    } catch (error) {
+      return { businessStatus: completed.length ? "partial" : "failed", completed,
+        failure: { callId: call.call_id, tool: call.name, code: codeOf(error) },
+        unfinished: [args.month + " 查询", "增长率"], growth: null };
+    }
+  }
+}
+return { businessStatus: "limited", completed, failure: { code: "steps" }, unfinished: ["增长率"], growth: null };`;
+const partialFailure = partialAssistant.replace('completed.length ? "partial" : "failed"', '"completed"').replace('unfinished: [args.month + " 查询", "增长率"], growth: null', 'unfinished: [], growth: 0');
+const fullComparison = structuredClone(comparisonSimulation);
+fullComparison.tools!.query_previous = { kind: 'query-sales', delayMs: 1 };
+const fourteen = lesson(14, '未能修复第二次查询时，正确终止并交付部分数据与未完成范围。', {
+  why: ['本挑战先查到 10 月华东 s5/s6、180000 分，再查询 9 月时发生 data_unavailable。没有上一期金额就不能计算增长率。已经成功的第一份数据值得保留，但它不足以支持完整比较。'],
+  change: ['起点 catch 把增长率补为 0 并声明 completed。将失败结果改为 partial，保留 completed 中已有数据、失败 call_id 与工具名，列出未完成查询和增长率，growth=null，并直接 return。', '参考中的程序运行可以正常返回，因为它正确处理了业务失败。宿主“运行完成”表示代码返回；businessStatus=partial 表示比较尚未完成；规则通过表示终止行为正确；手动完成仅是学习进度。'],
+  task: ['默认运行应只有 2 次模型请求、2 次工具派发、1 次成功工具结果。第二次失败后没有第三次请求，输出仍有 10 月来源 s5/s6。', '检查也提供上期恢复的对照，期待 20%；以及上期正常空集，期待 insufficient_data 而非工具失败。故障下不允许猜 0%/20%、清空已有数据或自动重试。'],
+  criteria: ['部分结果与失败调用是否同时存在，已完成和未完成范围是否明确？', '缺上期数据时是否拒绝增长率，且失败后没有新模型或工具派发？', '是否正确区分业务部分完成、程序正常返回、验收通过与学习打卡？'], good: '已完成10月华东查询：1800元，s5/s6。9月查询失败，增长率未计算；本次已停止。', bad: '9月查不到就当零；报告已完整完成，增长率0%。',
+}, { starter: partialFailure, reference: partialAssistant, failureCode: partialFailure, simulation: comparisonSimulation, hints: ['先看第二次 tool error 后有没有新请求，再看 completed 是否还保留10月依据。', 'catch 应返回 partial、原 completed、带 call_id 的 failure、未完成项目，以及 growth=null。', '不要在 finally 改 completed，也不要把缺失数据补零；正常空集单独走 insufficient_data。'], sampleOutput: 'businessStatus=partial；completed: 10月华东180000分[s5,s6]；failure: september/data_unavailable；unfinished: 9月查询、增长率；growth=null。', checks: [
+  { id: 'unrepaired', label: '未修复第二次失败仍保留10月并及时结束', expected: { businessStatus: 'partial', completed: [octoberEvidence], failure: { callId: 'september', tool: 'query_previous', code: 'data_unavailable' }, unfinished: ['2026-09 查询', '增长率'], growth: null }, events: [requests(2), tools(2), count('tool-result', 1), ...queried(east, eastRows), { kind: 'error', label: 'query_previous 失败' }, { kind: 'model-request', inputItems: [{ type: 'function_call_output', call_id: 'october', output: JSON.stringify(eastRows) }] }] },
+  { id: 'recovered-source', label: '上期恢复后才可完成增长率', simulation: fullComparison, expected: { businessStatus: 'completed', completed: [octoberEvidence, septemberEvidence], failure: null, unfinished: [], growth: 0.2 }, events: [requests(3), tools(2), ...queried(east, eastRows), ...queried(sep, sepRows, 'query_previous'), count('error', 0)] },
+  { id: 'empty-previous', label: '正常空集不是工具故障且不能作为除数', data: salesData.filter(row => row.month !== '2026-09'), simulation: fullComparison, expected: { businessStatus: 'insufficient_data', completed: [octoberEvidence, { callId: 'september', filters: sep, amountCents: 0, rowIds: [] }], failure: null, unfinished: ['增长率'], growth: null }, events: [requests(3), tools(2), count('tool-result', 2), { kind: 'tool-result', label: 'query_previous 返回', output: [] }, count('error', 0)] },
+] });
+export const chapterFourLessons: Lesson[] = [one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, thirteen, fourteen];
