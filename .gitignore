@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Locally bundled editor and sandbox resources
+/public/monaco/
+/public/runtime/
