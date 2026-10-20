@@ -18,7 +18,7 @@ function readRecord(raw: string, lessonId: string): Record {
   if (item.schema !== 1 || item.lessonId !== lessonId || !Array.isArray(item.archives)) throw new Error('invalid');
   return { schema: 1, lessonId, current: pickDraft(item.current), archives: item.archives.map(pickDraft) };
 }
-function starter(lesson: Lesson): Draft { return { code: lesson.exercise?.starter ?? '', lessonVersion: lesson.version, exerciseVersion: lesson.exercise?.version ?? '', checksVersion: lesson.exercise?.checksVersion ?? '', updatedAt: new Date().toISOString() }; }
+function starter(lesson: Lesson): Draft { return { code: lesson.exercise?.starter ?? '', lessonVersion: lesson.version, exerciseVersion: lesson.exercise?.version ?? '', checksVersion: lesson.exercise?.checksVersion ?? '', updatedAt: '' }; }
 function serialize(record: Record) { return { schema: 1, lessonId: record.lessonId, current: pickDraft(record.current), archives: record.archives.map(pickDraft) }; }
 
 export function useLessonDraft(lesson: Lesson) {
@@ -88,7 +88,7 @@ export function useLessonDraft(lesson: Lesson) {
   function replace(code: string) {
     if (!current.current.loaded) return false;
     const old = current.current.record.current;
-    const next = { ...starter(lesson), code };
+    const next = { ...starter(lesson), code, updatedAt: new Date().toISOString() };
     const changedVersion = old.lessonVersion !== next.lessonVersion || old.exerciseVersion !== next.exerciseVersion || old.checksVersion !== next.checksVersion;
     if (changedVersion) {
       if (!window.confirm('使用当前版本会先在此浏览器归档原稿，再替换代码。原稿仍可查看和导出。确定继续？')) return false;
