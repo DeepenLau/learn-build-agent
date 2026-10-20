@@ -10,9 +10,21 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Package management
 
-- 使用 `package.json` 中 `packageManager` 指定的 pnpm，依赖变更同步更新 `pnpm-lock.yaml`。
+- 使用 `package.json` 声明的 Node.js 和 pnpm 版本，依赖变更同步更新 `pnpm-lock.yaml`。
 - 项目脚本使用 `pnpm <script>`；已安装工具使用 `pnpm exec <command>`，临时工具使用 `pnpm dlx <package>`。
+
+## UI and styling
+
+- 基础组件优先复用 `src/components/ui`；新增组件使用 `pnpm exec shadcn add <component>`，遵循 `components.json`。当前组件基于 Base UI，组合方式按其 API 处理。
+- 界面样式优先使用 `src/app/globals.css` 中的语义变量；图标使用 Lucide，类名合并复用现有 `cn`。
+- 主题默认跟随系统深色模式，保留 Geist 字体变量映射。通过 shadcn CLI 更新后，复核主题行为和字体映射。
+
+## Build and validation
+
+- 调整 CSS 构建或打包方式前，检查 `next.config.ts` 中的 `@tailwindcss/turbopack` 规则，并验证相应样式。
+- 全局样式依赖 `shadcn/tailwind.css`；调整 `shadcn` 依赖时，一并检查这项构建引用。
 - 代码、依赖或构建配置变更后，运行 `pnpm lint` 和 `pnpm build`。
+- 纯文档变更只检查格式与引用。
 
 ## Agent skills
 
