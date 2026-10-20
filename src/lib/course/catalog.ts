@@ -1,4 +1,5 @@
 import data from './catalog-data.json';
+import { chapterThreeLessons } from './chapter-three';
 import { chapterZeroLessons } from './chapter-zero';
 import { chapterTwoLessons } from './chapter-two';
 import { openAILesson, deepSeekLesson } from './provider-lessons';
@@ -22,6 +23,7 @@ export interface Chapter { id: string; title: string; lessons: CatalogEntry[] }
 
 // Add delivered content here; the catalog never infers publication from chapter number.
 export const publishedLessons: Record<string, Lesson> = {
+  ...Object.fromEntries(chapterThreeLessons.map(lesson => [lesson.id, lesson])),
   [firstLesson.id]: firstLesson,
   [openAILesson.id]: openAILesson,
   [deepSeekLesson.id]: deepSeekLesson,

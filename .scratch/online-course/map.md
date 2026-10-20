@@ -23,6 +23,8 @@
 
 - [09 函数工具课程](issues/09-function-tool-lessons.md)：第2章13节已发布；学生callback和正式Zod在QuickJS内真实执行，可信检查核对实际工具与模型回传。58条规则、81项集成测试、真实Monaco及两个挑战的浏览器流程通过；[验证与负担记录](evidence/09-function-tool-lessons.md)。
 
+- [10 会话与上下文](issues/10-context-lessons.md)：3.1～3.12十二节正式内容和29项规则已交付；上下文、配对、预算与摘要均显式可编辑。3.11有限窗口连续查询与3.12坏摘要修复经过真实浏览器闭环，能拒绝最后金额正确但真实请求错误的实现；[逐课证据与验证边界](evidence/10-context-lessons.md)。
+
 ## Fog
 
 - 其余任务和整体验收按图继续；目标尺寸截图需在最终验收补齐。
