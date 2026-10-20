@@ -2,6 +2,7 @@ import { ModelError, modelErrorCode } from '../models/config';
 import { getQuickJS, newQuickJSWASMModule, newVariant, RELEASE_SYNC, type QuickJSDeferredPromise } from 'quickjs-emscripten';
 import { TraceMap, originalPositionFor } from '@jridgewell/trace-mapping';
 import ts from 'typescript';
+import { zodSource } from './generated/zod-source';
 import type { ExecutionOptions, ModelRequest, ModelResponse, SandboxRequest, SandboxResult, SourceLocation, TraceEvent } from './types';
 
 const browserEngine = typeof window === 'undefined' && typeof self !== 'undefined';
@@ -66,6 +67,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   const vm = runtime.newContext();
   const pending = new Set<QuickJSDeferredPromise>();
   const streams = new Map<string, { queue: string[]; done: boolean; response?: ModelResponse; error?: Error; closed: boolean; controller: AbortController }>();
+  const guestCalls = new Map<string, { name: string; callId: string; started: number; source?: SourceLocation }>();
   const compiled = ts.transpileModule(request.code, { fileName: 'lesson.ts', compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None, sourceMap: true, inlineSources: true }, reportDiagnostics: true });
   const mapping = compiled.sourceMapText ? new TraceMap(compiled.sourceMapText) : undefined;
   function source(stack: unknown): SourceLocation | undefined {
@@ -173,6 +175,26 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     ensureActive();
     if (operation === 'model') return model(value, location);
     if (operation === 'tool') return tool(value, location);
+    if (operation === 'guest-tool-start') {
+      if (!Array.isArray(value) || typeof value[0] !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(value[0])) throw new Error('invalid_tool：工具名无效');
+      reserve();
+      const [name, args, suppliedCallId] = value;
+      const operationId = `${runId}:tool:${steps}`;
+      const callId = typeof suppliedCallId === 'string' ? suppliedCallId.slice(0, 120) : operationId;
+      guestCalls.set(operationId, { name, callId, started: Date.now(), source: location });
+      emit({ kind: 'tool-call', label: name, operationId, callId, input: args, source: location });
+      return operationId;
+    }
+    if (operation === 'guest-tool-end') {
+      if (!Array.isArray(value)) throw new Error('invalid_tool：无效工具结果');
+      const [operationId, success, result] = value;
+      const call = guestCalls.get(operationId);
+      if (!call) throw new Error('invalid_tool：没有匹配的工具调用');
+      guestCalls.delete(operationId);
+      charge(serialize(result));
+      emit({ kind: success ? 'tool-result' : 'error', label: `${call.name} ${success ? '返回' : '失败'}`, operationId, callId: call.callId, ...(success ? { output: result } : { error: String(result).slice(0, 500) }), durationMs: Date.now() - call.started, source: call.source });
+      return null;
+    }
     if (operation === 'stream-open') {
       const id = `${runId}:stream:${streams.size + 1}`;
       const stream: { queue: string[]; done: boolean; response?: ModelResponse; error?: Error; closed: boolean; controller: AbortController } = { queue: [], done: false, closed: false, controller: new AbortController() };
@@ -221,7 +243,39 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       return deferred.handle;
     });
     vm.setProp(vm.global,'__courseDispatch',bridge); bridge.dispose();
-    vm.unwrapResult(vm.evalCode(`(() => { const dispatch = globalThis.__courseDispatch; delete globalThis.__courseDispatch; const ErrorClass = Error; const stringify = JSON.stringify; const invoke = (op, value) => dispatch(op, stringify(value), new ErrorClass().stack); globalThis.course = { data: ${serialize(request.data ?? null)}, mode: ${serialize(request.mode ?? 'simulated')} ${request.simulation || options.model ? `,model: request => invoke('model', request), tool: (name,args,callId) => invoke('tool',[name,args,callId]), stream: async function*(request) { const id = await invoke('stream-open',request); try { for (;;) { const chunk = await invoke('stream-next', id); if(chunk.done) return chunk.response; yield chunk.value; } } finally { try { await invoke('stream-close',id); } catch {} } }` : ''} }; })()`, 'bootstrap.js')).dispose();
+    vm.unwrapResult(vm.evalCode(zodSource, 'zod-preset.js')).dispose();
+    vm.unwrapResult(vm.evalCode(`(() => {
+      const dispatch = globalThis.__courseDispatch;
+      delete globalThis.__courseDispatch;
+      const ErrorClass = Error, stringify = JSON.stringify;
+      const invoke = (op, value) => dispatch(op, stringify(value), new ErrorClass().stack);
+      const registry = Object.create(null);
+      globalThis.course = {
+        z: globalThis.__courseZod,
+        data: ${serialize(request.data ?? null)}, mode: ${serialize(request.mode ?? 'simulated')},
+        registerTool(name, handler) {
+          if (typeof name !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(name) || ['constructor','prototype','__proto__'].includes(name) || typeof handler !== 'function') throw new ErrorClass('invalid_tool：注册需要合法名称与函数');
+          if (registry[name]) throw new ErrorClass('duplicate_tool：工具已注册');
+          if (Object.keys(registry).length >= 32) throw new ErrorClass('工具注册数已达到上限');
+          registry[name] = handler;
+        },
+        async tool(name, args, callId) {
+          const handler = registry[name];
+          if (!handler) return invoke('tool', [name,args,callId]);
+          const operationId = await invoke('guest-tool-start', [name,args,callId]);
+          let value;
+          try { value = await handler(args); }
+          catch (error) {
+            await invoke('guest-tool-end', [operationId,false,String(error && error.message || error)]);
+            throw error;
+          }
+          await invoke('guest-tool-end', [operationId,true,value]);
+          return value;
+        }
+        ${request.simulation || options.model ? `,model: request => invoke('model', request), stream: async function*(request) { const id = await invoke('stream-open',request); try { for (;;) { const chunk = await invoke('stream-next', id); if(chunk.done) return chunk.response; yield chunk.value; } } finally { try { await invoke('stream-close',id); } catch {} } }` : ''}
+      };
+      delete globalThis.__courseZod;
+    })()`, 'bootstrap.js')).dispose();
     const promise = vm.unwrapResult(vm.evalCode(`(async () => {\n${compiled.outputText}\n})()`, 'lesson.js'));
     try {
       for (;;) {

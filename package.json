@@ -12,7 +12,8 @@
     "start": "next start",
     "lint": "eslint",
     "prepare:runtime": "node scripts/prepare-runtime.mjs",
-    "test": "tsx --test tests/*.test.ts"
+    "prepare:zod": "node scripts/prepare-zod.mjs",
+    "test": "pnpm prepare:zod && tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -28,7 +29,8 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "shadcn": "^4.22.1",
-    "tw-animate-css": "^1.4.0"
+    "tw-animate-css": "^1.4.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",

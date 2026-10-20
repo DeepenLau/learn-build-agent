@@ -1,5 +1,6 @@
 import data from './catalog-data.json';
 import { chapterZeroLessons } from './chapter-zero';
+import { chapterTwoLessons } from './chapter-two';
 import { openAILesson, deepSeekLesson } from './provider-lessons';
 import { firstLesson } from './first-lesson';
 import { chapterOneLessons } from './chapter-one';
@@ -24,8 +25,7 @@ export const publishedLessons: Record<string, Lesson> = {
   [firstLesson.id]: firstLesson,
   [openAILesson.id]: openAILesson,
   [deepSeekLesson.id]: deepSeekLesson,
-  ...Object.fromEntries(chapterZeroLessons.map(lesson => [lesson.id, lesson])),
-  ...Object.fromEntries(chapterOneLessons.map(lesson => [lesson.id, lesson])),
+  ...Object.fromEntries([...chapterZeroLessons, ...chapterOneLessons, ...chapterTwoLessons].map(lesson => [lesson.id, lesson])),
 };
 export const chapters: Chapter[] = data.map(chapter => ({
   id: chapter.id,

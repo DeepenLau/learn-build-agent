@@ -46,6 +46,9 @@ export async function runExerciseChecks(exercise: Exercise, code: string, option
         const matches = (result.events ?? []).filter(event => event.kind === requirement.kind && (requirement.label === undefined || event.label === requirement.label) && matchesFields(event.input, requirement.input) && matchesFields(event.output, requirement.output) && (!requirement.inputItems || requirement.inputItems.every(item => {
           const input = event.input as { input?: unknown } | undefined;
           return Array.isArray(input?.input) && input.input.some(actual => matchesFields(actual, item));
+        })) && (!requirement.inputTools || requirement.inputTools.every(tool => {
+          const input = event.input as { tools?: unknown } | undefined;
+          return Array.isArray(input?.tools) && input.tools.some(actual => matchesFields(normalizeSchemaSets(actual), normalizeSchemaSets(tool)));
         })));
         return matches.length < (requirement.min ?? 1) || matches.length > (requirement.max ?? Infinity);
       });
@@ -61,6 +64,16 @@ export async function runExerciseChecks(exercise: Exercise, code: string, option
     }
   }
   return { ...report, status: report.rows.every(row => row.passed) ? 'passed' : 'failed' };
+}
+
+// JSON Schema required/enum are sets; other arrays (including trace inputs) remain ordered.
+function normalizeSchemaSets(value: unknown, key = ''): unknown {
+  if (Array.isArray(value)) {
+    const items = value.map(item => normalizeSchemaSets(item));
+    return key === 'required' || key === 'enum' ? items.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))) : items;
+  }
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value).map(([name, child]) => [name, normalizeSchemaSets(child, name)]));
 }
 
 export async function checkExercise(exercise: Exercise, code: string, execute?: CheckOptions['execute']): Promise<CheckResult[]> {
@@ -81,5 +94,16 @@ function matchesFields(actual: unknown, expected: unknown): boolean {
   if (expected === undefined) return true;
   if (!expected || typeof expected !== 'object' || Array.isArray(expected)) return sameValue(actual, expected);
   if (!actual || typeof actual !== 'object' || Array.isArray(actual)) return false;
-  return Object.entries(expected).every(([key, value]) => Object.hasOwn(actual, key) && matchesFields((actual as Record<string, unknown>)[key], value));
+  return Object.entries(expected).every(([key, value]) => Object.hasOwn(actual, key) && (
+    key === 'output' && (expected as { type?: string }).type === 'function_call_output'
+      ? sameToolOutput((actual as Record<string, unknown>)[key], value)
+      : matchesFields((actual as Record<string, unknown>)[key], value)
+  ));
+}
+
+function sameToolOutput(actual: unknown, expected: unknown): boolean {
+  if (typeof actual === 'string' && typeof expected === 'string') {
+    try { return sameValue(JSON.parse(actual), JSON.parse(expected)); } catch { /* Plain text is still compared literally. */ }
+  }
+  return sameValue(actual, expected);
 }
