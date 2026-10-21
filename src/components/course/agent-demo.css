@@ -100,7 +100,11 @@
 @keyframes demo-spin { to { transform: rotate(360deg); } }
 @container (max-width: 460px) {
   .demo-messages { padding: 12px 18px 24px; }
-  .demo-welcome { margin-top: 24px; }
+  .demo-welcome { margin: 24px auto; }
+  .demo-welcome-icon { width: 42px; height: 42px; margin-bottom: 20px; }
+  .demo-tasks { margin-top: 22px; }
+  .demo-task { padding: 15px 0; }
+  .demo-welcome .demo-welcome-note { margin-top: 14px; }
   .demo-welcome h2 { font-size: 24px; }
   .demo-welcome > p, .demo-answer { font-size: 14px; }
   .demo-top { padding: 14px 18px 10px; }
@@ -120,7 +124,7 @@
 }
 @media (max-width: 899px) {
   .has-agent-demo.showing-agent-demo { display: flex; flex-direction: column; height: calc(100dvh - 107px); min-height: 480px; overflow: hidden; }
-  .showing-agent-demo .practice-heading { padding: 12px 18px; }
+  .showing-agent-demo .practice-heading { display: none; }
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .agent-demo { --demo-warning: #e2bd80; --demo-warning-soft: #302a1e; } }
 :root[data-theme="dark"] .agent-demo { --demo-warning: #e2bd80; --demo-warning-soft: #302a1e; }

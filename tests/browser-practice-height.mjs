@@ -43,8 +43,11 @@ export async function checkPracticeHeight(page, baseURL) {
     const preference = await page.evaluate(() => localStorage.getItem('agent-lab:practice-heights:v1'));
     assert.equal(JSON.parse(preference).length, 2);
     await page.reload();
-  await page.click('[aria-label="实践内容"] button:text-is("练习代码")');
-    await page.waitForFunction(() => document.querySelector('.monaco-editor')?.getBoundingClientRect().height > 50);
+    await page.click('[aria-label="实践内容"] button:text-is("练习代码")');
+    await page.waitForFunction(expected => {
+      const heights = [...document.querySelectorAll('.practice-panels > [data-panel]')].map(panel => panel.getBoundingClientRect().height);
+      return heights.length === 2 && Math.abs(heights[0] / (heights[0] + heights[1]) * 100 - expected) < .2;
+    }, JSON.parse(preference)[0]);
     const restored = await sizes(); restored.heights.forEach((height, index) => assert.ok(Math.abs(height - keyboard.heights[index]) < 2));
     await page.click('loc=css:.course-sidebar a[href="/lessons/0.3"]');
     await page.waitForFunction(expected => {

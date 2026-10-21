@@ -122,7 +122,7 @@ export function LessonWorkspace({ lesson, chapterContext, footer }: { lesson: Le
       {hasDemo && <TabButtons label="实践内容" values={['成品体验', '练习代码', '课程数据']} selected={codeTab} onSelect={setCodeTab} />}
       {hasDemo && <div className="agent-demo-view" hidden={!demoActive}><AgentDemo lesson={lesson} onViewCode={() => setCodeTab('练习代码')} /></div>}
       <div className="practice-exercise-area" hidden={demoActive}>
-      <PracticePanels lessonId={lesson.id} editor={<>
+      <PracticePanels lessonId={lesson.id} active={!demoActive} editor={<>
       {!hasDemo && <TabButtons label="代码与课时数据" values={exercise.data === undefined ? ['练习代码'] : ['练习代码', exercise.dataLabel ?? '课时数据']} selected={codeTab} onSelect={setCodeTab} />}
       <div className="practice-code-viewport" hidden={codeTab !== '练习代码'}>{!draft.loaded ? <div className="editor-loading">正在读回本课草稿…</div> : desktop ? <CodeEditor code={code} onChange={editCode} declarations={exercise.declarations} onReady={setReady} highlight={(checkStale ? null : checkLocation) ?? (location?.code === code ? location.source : null)} /> : <><div className="mobile-note">手机可阅读代码与示例结果。请在电脑上编辑和实践。</div><pre className="readonly-code">{code}</pre></>}</div>
       {exercise.data !== undefined && codeTab !== '练习代码' && <div className="data-preview"><p>只读预览 · 与执行器使用同一份课时数据</p><pre>{JSON.stringify(exercise.data, null, 2)}</pre></div>}

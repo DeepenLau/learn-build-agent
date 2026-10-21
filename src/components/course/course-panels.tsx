@@ -18,10 +18,11 @@ const groupSettings = {
   practice: { roles: ['editor', 'results'], count: 2, storageKey: practiceLayoutKey, orientation: 'vertical' },
 } as const;
 
-function SavedPanels({ lessonId, kind, directoryCollapsed = false, children }: { lessonId: string; kind: keyof typeof groupSettings; directoryCollapsed?: boolean; children: ReactNode }) {
+function SavedPanels({ lessonId, kind, directoryCollapsed = false, active = true, children }: { lessonId: string; kind: keyof typeof groupSettings; directoryCollapsed?: boolean; active?: boolean; children: ReactNode }) {
   const desktop = useSyncExternalStore(subscribe, isDesktop, serverDesktop);
   const group = useGroupRef();
   const restored = useRef(false);
+  const pendingRestore = useRef<(() => void) | null>(null);
   const preferredSizes = useRef<number[]>(kind === 'course' ? [16, 38, 46] : [60, 40]);
   const { roles, count, storageKey, orientation } = groupSettings[kind];
   const ids = roles.map(role => `${lessonId}-${role}`);
@@ -38,23 +39,30 @@ function SavedPanels({ lessonId, kind, directoryCollapsed = false, children }: {
     try { localStorage.setItem(storageKey, JSON.stringify(sizes)); } catch { /* Resizing still works for this visit. */ }
   }
   useEffect(() => {
-    if (!desktop) return;
+    restored.current = false;
+    if (!desktop || !active) return;
     try {
       const sizes = parsePanelSizes(localStorage.getItem(storageKey), count);
       if (sizes) preferredSizes.current = sizes;
     } catch { /* Layout preferences are optional; unavailable storage must not block the lesson. */ }
     const sizes = preferredSizes.current;
     const visibleSizes = directoryCollapsed ? [0, sizes[1] / (100 - sizes[0]) * 100, sizes[2] / (100 - sizes[0]) * 100] : sizes;
-    restored.current = false;
-    // Apply after the panels have registered their new constraints and separator width.
-    const frame = requestAnimationFrame(() => {
+    let frame = 0;
+    // Hidden groups defer their first layout; restore only after visible measurements exist.
+    const restore = () => {
+      const layout = group.current?.getLayout();
+      if (!layout || roles.some(role => !Number.isFinite(layout[`${lessonId}-${role}`]))) return;
+      restored.current = true;
+      pendingRestore.current = null;
       group.current?.setLayout(Object.fromEntries(
         roles.map((role, index) => [`${lessonId}-${role}`, visibleSizes[index]]),
       ));
-      restored.current = true;
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [desktop, lessonId, group, roles, count, storageKey, directoryCollapsed]);
+    };
+    const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(restore); };
+    pendingRestore.current = schedule;
+    schedule();
+    return () => { cancelAnimationFrame(frame); pendingRestore.current = null; };
+  }, [desktop, lessonId, group, roles, count, storageKey, directoryCollapsed, active]);
   return <ResizablePanelGroup
     id={`${kind}-panels-${lessonId}`}
     className={`${kind}-panels`}
@@ -63,7 +71,9 @@ function SavedPanels({ lessonId, kind, directoryCollapsed = false, children }: {
     groupRef={group}
     resizeTargetMinimumSize={{ fine: 12, coarse: 24 }}
     onLayoutChanged={(layout, meta) => {
-      if (!desktop || !restored.current || !meta.isUserInteraction) return;
+      if (!desktop || !active) return;
+      if (!restored.current) { pendingRestore.current?.(); return; }
+      if (!meta.isUserInteraction) return;
       saveLayout(meta.requestedLayout ?? layout);
     }}
     onDoubleClick={event => {
@@ -81,9 +91,9 @@ export function CoursePanels({ lessonId, directoryCollapsed = false, children }:
   return <SavedPanels lessonId={lessonId} kind="course" directoryCollapsed={directoryCollapsed}>{children}</SavedPanels>;
 }
 
-export function PracticePanels({ lessonId, editor, results }: { lessonId: string; editor: ReactNode; results: ReactNode }) {
+export function PracticePanels({ lessonId, editor, results, active = true }: { lessonId: string; editor: ReactNode; results: ReactNode; active?: boolean }) {
   const desktop = useSyncExternalStore(subscribe, isDesktop, serverDesktop);
-  return <SavedPanels lessonId={lessonId} kind="practice">
+  return <SavedPanels lessonId={lessonId} kind="practice" active={active}>
     <ResizablePanel id={`${lessonId}-editor`} className="practice-editor-pane" defaultSize="60%" minSize={desktop ? 240 : 0} style={{ overflow: 'hidden' }}>
       {editor}
     </ResizablePanel>
