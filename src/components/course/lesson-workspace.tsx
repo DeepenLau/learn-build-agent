@@ -112,8 +112,8 @@ export function LessonWorkspace({ lesson, chapterContext, footer }: { lesson: Le
       <div className="lesson-footer"><LessonCompletion lessonId={lesson.id} />{footer}</div>
     </article>
     </CoursePanel>
-    {exercise && <><CourseResizeHandle label="调整正文与练习宽度" /><CoursePanel id={`${lesson.id}-practice`} kind="practice" hiddenOnMobile={mobileTab !== '代码与结果'}>
-    <section className={cn('practice-panel', hasDemo && 'has-agent-demo', demoActive && 'showing-agent-demo', mobileTab !== '代码与结果' && 'mobile-hidden')} aria-label="代码与结果">
+    {exercise && <><CourseResizeHandle label="调整正文与练习宽度" /><CoursePanel id={`${lesson.id}-practice`} kind="practice" hiddenOnMobile={mobileTab !== practiceTab}>
+    <section className={cn('practice-panel', hasDemo && 'has-agent-demo', demoActive && 'showing-agent-demo', mobileTab !== practiceTab && 'mobile-hidden')} aria-label="代码与结果">
       <div className="practice-settings">
       <div className="practice-heading"><span><Terminal size={16} /> 在线实践</span><span className="mode-badge">{exercise.simulation ? '模拟检查与真实验证分别记录' : '模拟数据 · 无模型调用'}</span></div>
       {!demoActive && exercise.simulation && desktop && <ModelModeControl />}

@@ -153,3 +153,22 @@ test('ambiguous duplicate model call identifiers are rejected before mixing thei
   assert.equal(session.getSnapshot().turns[0].status, 'failed');
   assert.equal(session.getSnapshot().turns[0].facts.length, 1);
 });
+
+test('a report request in the conversation opens approval but never exports without a separate approval action', async () => {
+  const session = new DemoSession(salesData, executeSandbox);
+  assert.equal(await session.send('生成报告'), false);
+  await session.send('比较华东 9 月与 10 月的销售额');
+  assert.equal(await session.send('整理成报告'), true);
+  const report = session.getSnapshot().report!;
+  assert.equal(report.status, 'pending');
+  assert.equal(session.reportFile(report.id), null);
+  assert.equal(await session.send('生成报告并发给客户'), false);
+  assert.equal(session.getSnapshot().report?.id, report.id);
+});
+
+test('ambiguous cross-year or mixed date formats are rejected rather than changing a requested year', async () => {
+  const session = new DemoSession(salesData, executeSandbox);
+  assert.equal(await session.send('比较华东 2026 年 9 月与 2025 年 10 月的销售额'), false);
+  assert.equal(await session.send('查询华东 2026-09 和 2025 年 10 月销售额'), false);
+  assert.deepEqual(session.getSnapshot().turns, []);
+});

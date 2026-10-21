@@ -49,3 +49,28 @@ export async function checkAgentDemo(page, baseURL, outputDirectory, round) {
   assert.equal(await page.evaluate(()=>[...document.querySelectorAll('.demo-trace-list pre')].filter(n=>n.textContent.includes('"month": "2026-10"')&&n.textContent.includes('"input": {')).length),1);
   return {round,query:true,followup:true,trace:true,approval:true,download:path,editorPreserved:true,recovery:true};
 }
+
+export async function checkDemoMobile(page, baseURL) {
+  await page.cdp('Emulation.setDeviceMetricsOverride', {width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await page.goto(`${baseURL}/lessons/0.1`);
+  await page.waitForFunction(() => document.querySelector('[aria-label="实践内容"] button[aria-selected="true"]')?.textContent === '成品体验');
+  assert.ok(await page.evaluate(() => document.querySelector('.agent-demo').getClientRects().length > 0), '0.1 mobile opens a visible experience');
+  await page.click('.agent-demo .start-query');
+  await page.waitForFunction(() => document.querySelector('.demo-turn')?.dataset.status === 'completed', undefined, {timeout:20000});
+  await page.click('.agent-demo .make-report');
+  await page.waitForSelector('.approve-export');
+  assert.ok(await page.evaluate(() => { const r=document.querySelector('.approve-export').getBoundingClientRect(); return r.height>0 && r.bottom<=innerHeight+1; }), 'approval stays in the viewport');
+  const center=await page.evaluate(()=>{const r=document.querySelector('.demo-messages').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};});
+  await page.mouse.move(center.x,center.y); await page.mouse.wheel(0,600);
+  assert.ok(await page.evaluate(()=>document.querySelector('.demo-report-approval').getBoundingClientRect().bottom<=document.querySelector('.demo-messages').getBoundingClientRect().bottom+1));
+  await page.click('[aria-label="实践内容"] button:text-is("练习代码")');
+  await page.waitForSelector('.readonly-code');
+  assert.equal(await page.evaluate(()=>document.querySelector('.run-toolbar')),null);
+  await page.click('button[role="tab"]:text-is("讲解")');
+  assert.ok(await page.evaluate(()=>document.querySelector('.lesson-article').getClientRects().length));
+  await page.click('button[role="tab"]:text-is("在线实践")');
+  await page.click('[aria-label="实践内容"] button:text-is("成品体验")');
+  assert.ok(await page.evaluate(()=>document.querySelector('.demo-report').getClientRects().length));
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  return {mobileExperienceVisible:true,approvalVisible:true,reportScrollable:true,codeReadonly:true,readingSwitchPreservesConversation:true};
+}

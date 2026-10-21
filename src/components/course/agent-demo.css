@@ -49,7 +49,7 @@
 .demo-trace small { font-size: 12px; }
 .demo-trace-list { display: grid; gap: 14px; padding-top: 16px; }
 .demo-trace-list summary > svg { color: var(--course-green); }
-.demo-trace-list pre, .demo-error pre { max-height: 250px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.7 var(--font-geist-mono); padding: 12px; background: var(--muted); margin-top: 10px; }
+.demo-trace-list pre, .demo-error pre { color: var(--foreground); max-height: 250px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.7 var(--font-geist-mono); padding: 12px; background: var(--muted); margin-top: 10px; }
 .demo-course-links, .demo-next-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 22px; }
 .demo-course-links a, .demo-next-actions > a, .demo-report-approval > a { font-size: 12px; color: var(--course-green); text-decoration: underline; text-underline-offset: 4px; }
 .demo-model-answer { line-height: 1.9; }

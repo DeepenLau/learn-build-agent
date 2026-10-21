@@ -14,6 +14,10 @@ const firstQuestion = '比较华东 9 月与 10 月的销售额';
 function FactsTable({ facts }: { facts: SalesFact[] }) {
   return <table className="demo-table"><thead><tr><th>月份</th><th>销售额</th><th>来源记录</th></tr></thead><tbody>{facts.map(fact => <tr key={fact.month}><td>{fact.month}</td><td>{fact.sourceIds.length ? `${money(fact.amountCents)} 元` : '无匹配记录'}</td><td>{fact.sourceIds.join(' / ') || '—'}</td></tr>)}</tbody></table>;
 }
+function recoveryHint(turn: DemoTurn) {
+  const months = turn.plan.months.filter(month => !turn.facts.some(fact => fact.month === month));
+  return months.length ? `待补查：${months.join('、')} · ${turn.plan.region}。恢复时保留已有结果。` : '所需查询均已完成。继续后重新获取模型答复。';
+}
 function Evidence({ turn }: { turn: DemoTurn }) {
   const rows = turn.facts.flatMap(fact => fact.rows);
   return <>
@@ -56,9 +60,11 @@ export function AgentDemo({ lesson, onViewCode }: { lesson: Lesson; onViewCode: 
   }, [latest?.id, latest?.status, report?.id]);
 
   async function send(question = input, failureDemo = false) {
+    const before = session.getSnapshot();
     const pending = session.send(question, { ...models.capture(lesson), failureDemo });
     // Accepted input is visible in the new turn immediately; unsupported input stays editable.
-    if (session.getSnapshot().turns.at(-1)?.question === question && session.getSnapshot().turns.at(-1)?.status === 'running') setInput('');
+    const after = session.getSnapshot();
+    if (after.turns.length > before.turns.length || after.report?.id !== before.report?.id) setInput('');
     setDownloadError('');
     await pending;
   }
@@ -81,7 +87,7 @@ export function AgentDemo({ lesson, onViewCode }: { lesson: Lesson; onViewCode: 
         {turn.recovered && turn.status === 'completed' && <p className="demo-recovered"><CheckCircle2 size={15} />已从中断处继续，已有查询结果保持不变。</p>}
         {turn.status === 'completed' && <p className="demo-answer">{turn.answer}</p>}
         {turn.facts.length > 0 && <FactsTable facts={turn.facts} />}
-        {turn.status !== 'running' && turn.status !== 'completed' && <div className="demo-error"><h3><CircleAlert size={17} />{turn.status === 'stopped' ? '本次任务已停止' : turn.status === 'limited' ? '已达到本次运行上限' : '查询尚未完成'}</h3><p>{turn.failureDemo && !turn.recovered ? '这是课程注入的查询中断。已完成的结果保留在上方，继续后只补查缺失月份。' : '已取得的数据和查询条件仍保留。可以继续本次任务，或开始新对话。'}</p><details><summary>查看错误信息</summary><pre>{turn.error}</pre></details></div>}
+        {turn.status !== 'running' && turn.status !== 'completed' && <div className="demo-error"><h3><CircleAlert size={17} />{turn.status === 'stopped' ? '本次任务已停止' : turn.status === 'limited' ? '已达到本次运行上限' : '查询尚未完成'}</h3><p>{turn.failureDemo && !turn.recovered ? '这是课程注入的查询中断。已完成的结果保留在上方，继续后只补查缺失月份。' : '已取得的数据和查询条件仍保留。可以继续本次任务，或开始新对话。'}</p><p className="demo-recovery-position">{recoveryHint(turn)}</p><details><summary>查看错误信息</summary><pre>{turn.error}</pre></details></div>}
         {turn.status === 'completed' && <p className="demo-boundary">查询限定 {turn.plan.region}、全部渠道；结果来自课程样例，不推断未来增长。</p>}
         {turn.mode === 'real' && turn.modelAnswer && <details className="demo-model-answer"><summary>查看模型答复（请与查询结果核对）</summary><p>{turn.modelAnswer}</p></details>}
         <Evidence turn={turn} />

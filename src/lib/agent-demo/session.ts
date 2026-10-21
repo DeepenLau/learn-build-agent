@@ -44,7 +44,7 @@ export class DemoSession {
     const title = `${turn.plan.region}销售${turn.facts.length > 1 ? '对比' : '查询'}报告`;
     const content = `# ${title}\n\n数据：课程模拟销售记录 · 全部渠道\n\n| 月份 | 销售额（元） | 来源 |\n| --- | ---: | --- |\n${turn.facts.map(fact => `| ${fact.month} | ${money(fact.amountCents)} | ${fact.sourceIds.join('、')} |`).join('\n')}\n\n${turn.answer}\n\n数据来源：${turn.facts.flatMap(fact => fact.sourceIds).join('、')}\n\n结果仅说明课程样例，不推断未来增长。\n`;
     const report: DemoReport = { id: crypto.randomUUID(), turnId: turn.id, title, fileName: `${title}.md`, content, status: 'pending' };
-    this.state = { ...this.state, report }; this.publish();
+    this.state = { ...this.state, notice: '', report }; this.publish();
     return { ...report };
   }
   rejectReport(id: string) {
@@ -74,6 +74,10 @@ export class DemoSession {
     if (this.active) return false;
     if ((options.mode === 'real' && !options.model) || (options.mode === 'real' && options.failureDemo)) {
       this.state = { ...this.state, notice: '真实调用需要有效模型配置；故障体验仅在模拟模式提供。' }; this.publish(); return false;
+    }
+    if (/^(?:请)?(?:整理成报告|生成报告|生成一份报告|导出报告|把结果整理成报告)[。？?]?$/.test(question.trim())) {
+      if (this.requestReport()) return true;
+      this.state = { ...this.state, notice: '请先完成一次有数据依据的查询，再整理报告。' }; this.publish(); return false;
     }
     const plan = resolveDemoQuestion(question, this.state.turns.at(-1)?.plan);
     if (!plan) {
