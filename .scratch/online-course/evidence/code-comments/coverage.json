@@ -1,0 +1,1410 @@
+[
+  {
+    "id": "0.1",
+    "starterLines": 32,
+    "comments": [
+      {
+        "line": 3,
+        "text": "// 先直接运行。第二次只改上面的问题，下面的程序暂时不用修改。"
+      },
+      {
+        "line": 13,
+        "text": "// 这里保存问题和每次返回，下一轮模型才能接着已有结果工作。"
+      },
+      {
+        "line": 15,
+        "text": "// 最多继续三轮，避免一直查询却没有答案。"
+      },
+      {
+        "line": 26,
+        "text": "// 模型只提出调用请求；程序在这里真正执行查询。"
+      },
+      {
+        "line": 28,
+        "text": "// 把工具结果连同原调用编号交回模型，让它据此回答。"
+      }
+    ],
+    "referenceComments": 5,
+    "changed": true
+  },
+  {
+    "id": "0.2",
+    "starterLines": 2,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 逐条判断执行方式：谁决定下一步，以及行动结果是否交回模型。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "0.3",
+    "starterLines": 6,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// course.data 是「本课输入」中已经准备好的查询结果。"
+      },
+      {
+        "line": 5,
+        "text": "// 返回对象用于显示和检查；金额已经是元，留意它是否读取了输入。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "0.4",
+    "starterLines": 8,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 从这里发起一次请求；当前模式决定响应来自模拟还是模型服务。"
+      },
+      {
+        "line": 4,
+        "text": "// 检查标签是否来自本次运行，不能把模拟结果写成真实验证。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "0.5",
+    "starterLines": 9,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// 请求和异常分支已提供，本课先检查怎样读取这次响应。"
+      }
+    ],
+    "referenceComments": 1,
+    "changed": true
+  },
+  {
+    "id": "0.6",
+    "starterLines": 14,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 两次请求共用这份事实，方便只比较回答格式的变化。"
+      },
+      {
+        "line": 8,
+        "text": "// 本课修改第二次的表达要求，输入事实保持一致。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "0.7",
+    "starterLines": 9,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// Token 数由课程样本提供，不使用字符长度代替真实分词计数。"
+      },
+      {
+        "line": 3,
+        "text": "// 这里计算剩余空间，输入和安全余量也需要占用窗口。"
+      },
+      {
+        "line": 7,
+        "text": "// 从这里发起一次请求；当前模式决定响应来自模拟还是模型服务。"
+      }
+    ],
+    "referenceComments": 3,
+    "changed": true
+  },
+  {
+    "id": "0.8",
+    "starterLines": 23,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// 这份缓冲区跨片段保留文本，停止或出错后仍可查看。"
+      },
+      {
+        "line": 9,
+        "text": "// 收到的是新增片段，检查上面的赋值是否保留了前面的文字。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "0.9",
+    "starterLines": 15,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// JSON 能解析还不够，这个函数负责检查实际字段。"
+      },
+      {
+        "line": 8,
+        "text": "// 从这里发起一次请求；当前模式决定响应来自模拟还是模型服务。"
+      },
+      {
+        "line": 10,
+        "text": "// 先把外部文本解析为未知值，通过字段检查后再使用。"
+      }
+    ],
+    "referenceComments": 3,
+    "changed": true
+  },
+  {
+    "id": "0.10",
+    "starterLines": 9,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// Key 和模型在页面上配置；练习代码只发送问题和回答要求。"
+      },
+      {
+        "line": 7,
+        "text": "// 在输出区核对文字，同时确认本次供应商、模型和运行模式。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "0.11",
+    "starterLines": 13,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 逐段累积本次回答，前面收到的文字要保留。"
+      },
+      {
+        "line": 8,
+        "text": "// 每次得到的是新增内容，流完整结束后再使用最终文本。"
+      },
+      {
+        "line": 11,
+        "text": "// 在输出区核对文字，同时确认本次供应商、模型和运行模式。"
+      }
+    ],
+    "referenceComments": 3,
+    "changed": true
+  },
+  {
+    "id": "0.12",
+    "starterLines": 4,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 先运行，观察错误位置和请求是否已经发出。"
+      },
+      {
+        "line": 2,
+        "text": "// 从这里发起一次请求；当前模式决定响应来自模拟还是模型服务。"
+      }
+    ],
+    "referenceComments": 1,
+    "changed": true
+  },
+  {
+    "id": "0.13",
+    "starterLines": 34,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// JSON 能解析还不够，这个函数负责检查实际字段。"
+      },
+      {
+        "line": 13,
+        "text": "// 把本次业务事实发给模型；本课只改地区和表达要求，校验已提供。"
+      },
+      {
+        "line": 15,
+        "text": "// 从这里发起一次请求；当前模式决定响应来自模拟还是模型服务。"
+      },
+      {
+        "line": 27,
+        "text": "// 来源要和输入事实对应，非空数组本身不能证明答案有依据。"
+      }
+    ],
+    "referenceComments": 4,
+    "changed": true
+  },
+  {
+    "id": "1.1",
+    "starterLines": 43,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这是给模型看的工具说明，工具函数本身已由课程提供。"
+      },
+      {
+        "line": 28,
+        "text": "// 这份上下文保留用户问题；后续请求还需要带上执行结果。"
+      },
+      {
+        "line": 31,
+        "text": "// 工具调用在 output 中，不能只读取展示用的 output_text。"
+      },
+      {
+        "line": 36,
+        "text": "// 结果使用原调用编号，模型才能知道它对应哪一次查询。"
+      }
+    ],
+    "referenceComments": 4,
+    "changed": true
+  },
+  {
+    "id": "1.2",
+    "starterLines": 19,
+    "comments": [
+      {
+        "line": 3,
+        "text": "// 业务状态描述任务是否成功，和网页是否正常返回分别判断。"
+      },
+      {
+        "line": 16,
+        "text": "// 核对业务状态与错误是否一致，程序返回不等于查询成功。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "1.3",
+    "starterLines": 31,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这是给模型看的工具说明，工具函数本身已由课程提供。"
+      },
+      {
+        "line": 28,
+        "text": "// 这份上下文保留用户问题；后续请求还需要带上执行结果。"
+      }
+    ],
+    "referenceComments": 3,
+    "changed": true
+  },
+  {
+    "id": "1.4",
+    "starterLines": 34,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这是给模型看的工具说明，工具函数本身已由课程提供。"
+      },
+      {
+        "line": 28,
+        "text": "// 这份上下文保留用户问题；后续请求还需要带上执行结果。"
+      },
+      {
+        "line": 31,
+        "text": "// 先判断是否还有工具要执行，再判断有没有可交付的文本。"
+      }
+    ],
+    "referenceComments": 3,
+    "changed": true
+  },
+  {
+    "id": "1.5",
+    "starterLines": 41,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这是给模型看的工具说明，工具函数本身已由课程提供。"
+      },
+      {
+        "line": 28,
+        "text": "// 这份上下文保留用户问题；后续请求还需要带上执行结果。"
+      },
+      {
+        "line": 31,
+        "text": "// 工具调用在 output 中，不能只读取展示用的 output_text。"
+      }
+    ],
+    "referenceComments": 3,
+    "changed": true
+  },
+  {
+    "id": "1.6",
+    "starterLines": 40,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这是给模型看的工具说明，工具函数本身已由课程提供。"
+      },
+      {
+        "line": 28,
+        "text": "// 这份上下文保留用户问题；后续请求还需要带上执行结果。"
+      },
+      {
+        "line": 31,
+        "text": "// 工具调用在 output 中，不能只读取展示用的 output_text。"
+      },
+      {
+        "line": 36,
+        "text": "// 结果使用原调用编号，模型才能知道它对应哪一次查询。"
+      }
+    ],
+    "referenceComments": 4,
+    "changed": true
+  },
+  {
+    "id": "1.7",
+    "starterLines": 51,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这是给模型看的工具说明，工具函数本身已由课程提供。"
+      },
+      {
+        "line": 28,
+        "text": "// 这份上下文保留用户问题；后续请求还需要带上执行结果。"
+      },
+      {
+        "line": 30,
+        "text": "// 循环上限已提供；本课还要检查得到答案时能否立即结束。"
+      },
+      {
+        "line": 36,
+        "text": "// 调用项和最终文本走不同分支，先处理尚未执行的调用。"
+      },
+      {
+        "line": 47,
+        "text": "// 这份结果沿用原调用编号，下一轮才能与查询对应。"
+      }
+    ],
+    "referenceComments": 5,
+    "changed": true
+  },
+  {
+    "id": "1.8",
+    "starterLines": 58,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这是给模型看的工具说明，工具函数本身已由课程提供。"
+      },
+      {
+        "line": 28,
+        "text": "// 这份上下文保留用户问题；后续请求还需要带上执行结果。"
+      },
+      {
+        "line": 30,
+        "text": "// 循环上限已提供；本课还要检查得到答案时能否立即结束。"
+      },
+      {
+        "line": 32,
+        "text": "// 请求额度在发送之前检查，失败的尝试同样占用额度。"
+      },
+      {
+        "line": 37,
+        "text": "// 在派发之前判断；修改这个变量不能修改宿主的上限。"
+      },
+      {
+        "line": 44,
+        "text": "// 调用项和最终文本走不同分支，先处理尚未执行的调用。"
+      },
+      {
+        "line": 54,
+        "text": "// 这份结果沿用原调用编号，下一轮才能与查询对应。"
+      }
+    ],
+    "referenceComments": 7,
+    "changed": true
+  },
+  {
+    "id": "1.9",
+    "starterLines": 58,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这是给模型看的工具说明，工具函数本身已由课程提供。"
+      },
+      {
+        "line": 28,
+        "text": "// 这份上下文保留用户问题；后续请求还需要带上执行结果。"
+      },
+      {
+        "line": 32,
+        "text": "// 保存已经取得的结果，停止后仍能说明哪些工作完成了。"
+      },
+      {
+        "line": 36,
+        "text": "// 课堂控制样例，在两轮之间读取；不是网页停止按钮的信号 API。"
+      },
+      {
+        "line": 44,
+        "text": "// 调用项和最终文本走不同分支，先处理尚未执行的调用。"
+      },
+      {
+        "line": 54,
+        "text": "// 这份结果沿用原调用编号，下一轮才能与查询对应。"
+      }
+    ],
+    "referenceComments": 6,
+    "changed": true
+  },
+  {
+    "id": "1.10",
+    "starterLines": 58,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这是给模型看的工具说明，工具函数本身已由课程提供。"
+      },
+      {
+        "line": 28,
+        "text": "// 这份上下文保留用户问题；后续请求还需要带上执行结果。"
+      },
+      {
+        "line": 32,
+        "text": "// 应用日志用于解释过程，还要与网页记录的实际调用对照。"
+      },
+      {
+        "line": 41,
+        "text": "// 调用项和最终文本走不同分支，先处理尚未执行的调用。"
+      },
+      {
+        "line": 54,
+        "text": "// 这份结果沿用原调用编号，下一轮才能与查询对应。"
+      }
+    ],
+    "referenceComments": 5,
+    "changed": true
+  },
+  {
+    "id": "1.11",
+    "starterLines": 55,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这是给模型看的工具说明，工具函数本身已由课程提供。"
+      },
+      {
+        "line": 28,
+        "text": "// 这份上下文保留用户问题；后续请求还需要带上执行结果。"
+      },
+      {
+        "line": 34,
+        "text": "// 调用项和最终文本走不同分支，先处理尚未执行的调用。"
+      },
+      {
+        "line": 37,
+        "text": "// 按月份取证据，不能把调用先后顺序当作比较期间。"
+      },
+      {
+        "line": 51,
+        "text": "// 这份结果沿用原调用编号，下一轮才能与查询对应。"
+      }
+    ],
+    "referenceComments": 5,
+    "changed": true
+  },
+  {
+    "id": "1.12",
+    "starterLines": 60,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这是给模型看的工具说明，工具函数本身已由课程提供。"
+      },
+      {
+        "line": 28,
+        "text": "// 这份上下文保留用户问题；后续请求还需要带上执行结果。"
+      },
+      {
+        "line": 31,
+        "text": "// 这里记录哪些结果已加入上下文，用于诊断重复查询。"
+      },
+      {
+        "line": 35,
+        "text": "// 请求额度在发送之前检查，失败的尝试同样占用额度。"
+      },
+      {
+        "line": 40,
+        "text": "// 调用项和最终文本走不同分支，先处理尚未执行的调用。"
+      },
+      {
+        "line": 49,
+        "text": "// 本课筛选值都是字符串，按字段名排序可排除 JSON 键顺序差异。"
+      },
+      {
+        "line": 56,
+        "text": "// 这份结果沿用原调用编号，下一轮才能与查询对应。"
+      },
+      {
+        "line": 57,
+        "text": "// 故障：工具已执行，但结果没有进入下一轮上下文。"
+      }
+    ],
+    "referenceComments": 7,
+    "changed": true
+  },
+  {
+    "id": "2.1",
+    "starterLines": 40,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这份说明传给模型；同名函数还需要注册后才能执行。"
+      },
+      {
+        "line": 29,
+        "text": "// 查询只读取课程记录，返回行与合计应来自同一批数据。"
+      },
+      {
+        "line": 36,
+        "text": "// 这里读取调用请求；参数检查完成之前还没有执行工具。"
+      }
+    ],
+    "referenceComments": 3,
+    "changed": true
+  },
+  {
+    "id": "2.2",
+    "starterLines": 13,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 先约定输入与返回结构，本课关注空结果是否仍有完整字段。"
+      },
+      {
+        "line": 5,
+        "text": "// 筛选结果决定金额和来源，检查这些计算是否使用了同一批行。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "2.3",
+    "starterLines": 40,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这份说明传给模型；同名函数还需要注册后才能执行。"
+      },
+      {
+        "line": 27,
+        "text": "// 查询只读取课程记录，返回行与合计应来自同一批数据。"
+      },
+      {
+        "line": 34,
+        "text": "// 这里读取调用请求；参数检查完成之前还没有执行工具。"
+      },
+      {
+        "line": 37,
+        "text": "// 这里是执行前防线；JSON Schema 本身不会执行函数或替代校验。"
+      }
+    ],
+    "referenceComments": 4,
+    "changed": true
+  },
+  {
+    "id": "2.4",
+    "starterLines": 20,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// course.z 已提供 Zod 的 v3 兼容 API，无需在练习中安装依赖。"
+      },
+      {
+        "line": 3,
+        "text": "// 先声明参数允许的格式，执行工具前再用这份规则检查。"
+      },
+      {
+        "line": 9,
+        "text": "// 查询只读取课程记录，返回行与合计应来自同一批数据。"
+      },
+      {
+        "line": 15,
+        "text": "// 校验通过才使用 parsed.data；失败时返回字段位置。"
+      }
+    ],
+    "referenceComments": 4,
+    "changed": true
+  },
+  {
+    "id": "2.5",
+    "starterLines": 29,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// course.z 已提供 Zod 的 v3 兼容 API，无需在练习中安装依赖。"
+      },
+      {
+        "line": 3,
+        "text": "// 先声明参数允许的格式，执行工具前再用这份规则检查。"
+      },
+      {
+        "line": 9,
+        "text": "// 查询只读取课程记录，返回行与合计应来自同一批数据。"
+      },
+      {
+        "line": 14,
+        "text": "// 注册表只列允许调用的函数，不能用默认工具代替未知名称。"
+      },
+      {
+        "line": 19,
+        "text": "// 保留本次请求的名称，交给注册表判断是否允许执行。"
+      },
+      {
+        "line": 23,
+        "text": "// 校验通过才使用 parsed.data；失败时返回字段位置。"
+      }
+    ],
+    "referenceComments": 6,
+    "changed": true
+  },
+  {
+    "id": "2.6",
+    "starterLines": 26,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// course.z 已提供 Zod 的 v3 兼容 API，无需在练习中安装依赖。"
+      },
+      {
+        "line": 3,
+        "text": "// 先声明参数允许的格式，执行工具前再用这份规则检查。"
+      },
+      {
+        "line": 10,
+        "text": "// 本课修改筛选条件：月份、地区与渠道要共同限定同一批行。"
+      },
+      {
+        "line": 12,
+        "text": "// 筛选结果决定金额和来源，检查这些计算是否使用了同一批行。"
+      },
+      {
+        "line": 21,
+        "text": "// 校验通过才使用 parsed.data；失败时返回字段位置。"
+      }
+    ],
+    "referenceComments": 5,
+    "changed": true
+  },
+  {
+    "id": "2.7",
+    "starterLines": 30,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// course.z 已提供 Zod 的 v3 兼容 API，无需在练习中安装依赖。"
+      },
+      {
+        "line": 3,
+        "text": "// 先声明参数允许的格式，执行工具前再用这份规则检查。"
+      },
+      {
+        "line": 8,
+        "text": "// 先限定月份再分组，记录条数和售出件数分别累计。"
+      },
+      {
+        "line": 10,
+        "text": "// 筛选结果决定金额和来源，检查这些计算是否使用了同一批行。"
+      },
+      {
+        "line": 14,
+        "text": "// 每条记录只累加到自己的地区；留意条数与数量的单位。"
+      },
+      {
+        "line": 25,
+        "text": "// 校验通过才使用 parsed.data；失败时返回字段位置。"
+      }
+    ],
+    "referenceComments": 6,
+    "changed": true
+  },
+  {
+    "id": "2.8",
+    "starterLines": 25,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// course.z 已提供 Zod 的 v3 兼容 API，无需在练习中安装依赖。"
+      },
+      {
+        "line": 3,
+        "text": "// 先声明参数允许的格式，执行工具前再用这份规则检查。"
+      },
+      {
+        "line": 9,
+        "text": "// 查询只读取课程记录，返回行与合计应来自同一批数据。"
+      },
+      {
+        "line": 16,
+        "text": "// 校验通过才使用 parsed.data；失败时返回字段位置。"
+      }
+    ],
+    "referenceComments": 4,
+    "changed": true
+  },
+  {
+    "id": "2.9",
+    "starterLines": 67,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这份说明传给模型；同名函数还需要注册后才能执行。"
+      },
+      {
+        "line": 30,
+        "text": "// course.z 已提供 Zod 的 v3 兼容 API，无需在练习中安装依赖。"
+      },
+      {
+        "line": 31,
+        "text": "// 先声明参数允许的格式，执行工具前再用这份规则检查。"
+      },
+      {
+        "line": 37,
+        "text": "// 查询只读取课程记录，返回行与合计应来自同一批数据。"
+      },
+      {
+        "line": 43,
+        "text": "// 取得模型建议后，仍需检查工具名、参数和调用编号。"
+      },
+      {
+        "line": 46,
+        "text": "// 收集每次调用的结果，包含成功数据或明确的失败原因。"
+      }
+    ],
+    "referenceComments": 6,
+    "changed": true
+  },
+  {
+    "id": "2.10",
+    "starterLines": 68,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这份说明传给模型；同名函数还需要注册后才能执行。"
+      },
+      {
+        "line": 30,
+        "text": "// course.z 已提供 Zod 的 v3 兼容 API，无需在练习中安装依赖。"
+      },
+      {
+        "line": 31,
+        "text": "// 先声明参数允许的格式，执行工具前再用这份规则检查。"
+      },
+      {
+        "line": 37,
+        "text": "// 查询只读取课程记录，返回行与合计应来自同一批数据。"
+      },
+      {
+        "line": 44,
+        "text": "// 取得模型建议后，仍需检查工具名、参数和调用编号。"
+      },
+      {
+        "line": 47,
+        "text": "// 收集每次调用的结果，包含成功数据或明确的失败原因。"
+      }
+    ],
+    "referenceComments": 6,
+    "changed": true
+  },
+  {
+    "id": "2.11",
+    "starterLines": 67,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这份说明传给模型；同名函数还需要注册后才能执行。"
+      },
+      {
+        "line": 30,
+        "text": "// course.z 已提供 Zod 的 v3 兼容 API，无需在练习中安装依赖。"
+      },
+      {
+        "line": 31,
+        "text": "// 先声明参数允许的格式，执行工具前再用这份规则检查。"
+      },
+      {
+        "line": 38,
+        "text": "// 筛选结果决定金额和来源，检查这些计算是否使用了同一批行。"
+      },
+      {
+        "line": 43,
+        "text": "// 取得模型建议后，仍需检查工具名、参数和调用编号。"
+      },
+      {
+        "line": 46,
+        "text": "// 收集每次调用的结果，包含成功数据或明确的失败原因。"
+      }
+    ],
+    "referenceComments": 6,
+    "changed": true
+  },
+  {
+    "id": "2.12",
+    "starterLines": 70,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这份说明传给模型；同名函数还需要注册后才能执行。"
+      },
+      {
+        "line": 30,
+        "text": "// course.z 已提供 Zod 的 v3 兼容 API，无需在练习中安装依赖。"
+      },
+      {
+        "line": 31,
+        "text": "// 先声明参数允许的格式，执行工具前再用这份规则检查。"
+      },
+      {
+        "line": 38,
+        "text": "// TODO：筛选月份，按地区累计金额、条数和来源，再按金额排序。"
+      },
+      {
+        "line": 42,
+        "text": "// 完整的有界循环已经给出；新工具仍由你定义、校验、注册和计算。"
+      },
+      {
+        "line": 44,
+        "text": "// 收集每次调用的结果，包含成功数据或明确的失败原因。"
+      },
+      {
+        "line": 66,
+        "text": "// 每份结果都带原调用编号，整轮处理完再继续请求。"
+      }
+    ],
+    "referenceComments": 7,
+    "changed": true
+  },
+  {
+    "id": "2.13",
+    "starterLines": 80,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这份说明传给模型；同名函数还需要注册后才能执行。"
+      },
+      {
+        "line": 30,
+        "text": "// course.z 已提供 Zod 的 v3 兼容 API，无需在练习中安装依赖。"
+      },
+      {
+        "line": 31,
+        "text": "// 先声明参数允许的格式，执行工具前再用这份规则检查。"
+      },
+      {
+        "line": 37,
+        "text": "// 按地区分别累计，来源编号也归入对应的地区。"
+      },
+      {
+        "line": 54,
+        "text": "// 收集每次调用的结果，包含成功数据或明确的失败原因。"
+      },
+      {
+        "line": 76,
+        "text": "// 每份结果都带原调用编号，整轮处理完再继续请求。"
+      }
+    ],
+    "referenceComments": 6,
+    "changed": true
+  },
+  {
+    "id": "3.1",
+    "starterLines": 6,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 每次运行从自己的状态开始；会话和用户偏好另行保留。"
+      },
+      {
+        "line": 4,
+        "text": "// 仅显式传入的偏好示例；本课没有长期存储服务。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "3.2",
+    "starterLines": 9,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这份数组用于下一次请求，检查是否保存了需要的历史项目。"
+      },
+      {
+        "line": 5,
+        "text": "// 追加追问前，检查上一轮模型输出是否已经保存。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "3.3",
+    "starterLines": 12,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// turns 在加入历史时就是完整轮次，裁剪也以轮次为单位。"
+      },
+      {
+        "line": 6,
+        "text": "// 调用和结果按 call_id 对应，裁剪历史时也要保留这一对。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "3.4",
+    "starterLines": 11,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// 展示文字与回传历史分开处理，历史里可能还有非文本项目。"
+      },
+      {
+        "line": 4,
+        "text": "// 这份数组用于下一次请求，检查是否保存了需要的历史项目。"
+      },
+      {
+        "line": 6,
+        "text": "// 找出调用并保留原始输出项；不把整份 output 变成一条文本。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "3.5",
+    "starterLines": 18,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 追问沿用已确认的条件；缺少起点时先请用户补充。"
+      },
+      {
+        "line": 7,
+        "text": "// 以对话中的月份往前推，额外处理一月跨年的情况。"
+      },
+      {
+        "line": 10,
+        "text": "// 检查查询是否保留地区和渠道，不能只移动了月份却扩大范围。"
+      }
+    ],
+    "referenceComments": 3,
+    "changed": true
+  },
+  {
+    "id": "3.6",
+    "starterLines": 16,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// tokens 是课堂给定的计数样本，不是任意文本的精确 tokenizer。"
+      },
+      {
+        "line": 4,
+        "text": "// 历史只能使用扣除必要内容后剩下的空间。"
+      },
+      {
+        "line": 8,
+        "text": "// 先放最近的完整轮次，放不下时停止，保持调用与结果配对。"
+      }
+    ],
+    "referenceComments": 3,
+    "changed": true
+  },
+  {
+    "id": "3.7",
+    "starterLines": 13,
+    "comments": [
+      {
+        "line": 3,
+        "text": "// 长描述模拟业务工具附带的冗余展示字段，不改变原销售记录。"
+      },
+      {
+        "line": 5,
+        "text": "// 缩短工具内容时，核对条件、金额、来源和单位有没有丢失。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "3.8",
+    "starterLines": 8,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// 以整轮为单位保留历史；零轮需要单独处理。"
+      },
+      {
+        "line": 4,
+        "text": "// 这里只移出本次请求，不会删除已经发生的执行记录。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "3.9",
+    "starterLines": 12,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 旧摘要保存已确认的条件，新查询要继续沿用这些条件。"
+      },
+      {
+        "line": 5,
+        "text": "// 同月的新证据替换旧事实，其他已确认事实继续保留。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "3.10",
+    "starterLines": 12,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 这些字段是核对清单；检查是否覆盖了原始依据中的必要信息。"
+      },
+      {
+        "line": 6,
+        "text": "// 以独立保存的依据为准，不能让摘要自己证明自己正确。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "3.11",
+    "starterLines": 44,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// 后续追问都要保留这些条件，特别是地区、渠道与金额单位。"
+      },
+      {
+        "line": 10,
+        "text": "// 课堂用序列化后的字符数估算空间，不代表供应商的精确 Token 数。"
+      },
+      {
+        "line": 28,
+        "text": "// 这一轮保留问题、调用与结果；长描述是否需要回传要单独判断。"
+      },
+      {
+        "line": 38,
+        "text": "// 较早轮次进摘要；最近一轮保留完整调用链，不再重复它的摘要。"
+      },
+      {
+        "line": 42,
+        "text": "// 差额和增长率使用同一组已核对事实，零基期不计算百分比。"
+      }
+    ],
+    "referenceComments": 5,
+    "changed": true
+  },
+  {
+    "id": "3.12",
+    "starterLines": 23,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// 这是供核对的旧运行样本，不会自动读取浏览器里上一次的结果。"
+      },
+      {
+        "line": 9,
+        "text": "// 先按原始条件重新取得依据，不能只在错误金额旁补上 online。"
+      },
+      {
+        "line": 13,
+        "text": "// 修复后的摘要还要用于后续查询，不能只改最后显示的文字。"
+      }
+    ],
+    "referenceComments": 3,
+    "changed": true
+  },
+  {
+    "id": "4.1",
+    "starterLines": 27,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 参数检查已提供，后面的调用仍要在检查通过后才能发出。"
+      },
+      {
+        "line": 12,
+        "text": "// 解析只得到一个值，接下来还要检查月份和地区。"
+      },
+      {
+        "line": 25,
+        "text": "// 按发生顺序找首错，后面的失败可能只是它带来的结果。"
+      }
+    ],
+    "referenceComments": 3,
+    "changed": true
+  },
+  {
+    "id": "4.2",
+    "starterLines": 33,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// 课程错误通过 message 的安全前缀分类，不提供 error.code。"
+      },
+      {
+        "line": 6,
+        "text": "// 参数检查已提供，后面的调用仍要在检查通过后才能发出。"
+      },
+      {
+        "line": 18,
+        "text": "// 解析只得到一个值，接下来还要检查月份和地区。"
+      },
+      {
+        "line": 22,
+        "text": "// 参数检查通过才查询；模型/工具异常均由外层边界分类。"
+      },
+      {
+        "line": 29,
+        "text": "// 按原因选择下一步；配置错误和暂时性故障需要不同处理。"
+      }
+    ],
+    "referenceComments": 5,
+    "changed": true
+  },
+  {
+    "id": "4.3",
+    "starterLines": 17,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// 课程错误通过 message 的安全前缀分类，不提供 error.code。"
+      },
+      {
+        "line": 10,
+        "text": "// 提示对应实际错误类型，失败后本课不自动重试。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "4.4",
+    "starterLines": 15,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// 课程错误通过 message 的安全前缀分类，不提供 error.code。"
+      },
+      {
+        "line": 11,
+        "text": "// 等待之后还要留出请求时间，本课只建议手动重跑。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "4.5",
+    "starterLines": 18,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// 课程错误通过 message 的安全前缀分类，不提供 error.code。"
+      },
+      {
+        "line": 9,
+        "text": "// 网络、超时和用户取消分别提示，不能把停止意图当成断网。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "4.6",
+    "starterLines": 15,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// 课程错误通过 message 的安全前缀分类，不提供 error.code。"
+      },
+      {
+        "line": 5,
+        "text": "// 缓冲区放在 try 外，中断后也能读取已经收到的内容。"
+      },
+      {
+        "line": 13,
+        "text": "// 这里处理未完成的流，检查部分文字是否保留、是否仍被标成最终答案。"
+      }
+    ],
+    "referenceComments": 3,
+    "changed": true
+  },
+  {
+    "id": "4.7",
+    "starterLines": 14,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// 先区分 JSON 语法错误，再检查解析后的字段。"
+      },
+      {
+        "line": 8,
+        "text": "// 对象通过初步检查后，还要检查金额类型与来源数组。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "4.8",
+    "starterLines": 18,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 参数检查已提供，后面的调用仍要在检查通过后才能发出。"
+      },
+      {
+        "line": 12,
+        "text": "// 解析只得到一个值，接下来还要检查月份和地区。"
+      },
+      {
+        "line": 14,
+        "text": "// 本课检查这道校验与实际工具调用的先后顺序。"
+      }
+    ],
+    "referenceComments": 3,
+    "changed": true
+  },
+  {
+    "id": "4.9",
+    "starterLines": 13,
+    "comments": [
+      {
+        "line": 4,
+        "text": "// 解析只得到一个值，接下来还要检查月份和地区。"
+      },
+      {
+        "line": 11,
+        "text": "// 工具失败时没有取得可用金额，保留调用编号和明确的失败原因。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "4.10",
+    "starterLines": 33,
+    "comments": [
+      {
+        "line": 2,
+        "text": "// 课程错误通过 message 的安全前缀分类，不提供 error.code。"
+      },
+      {
+        "line": 5,
+        "text": "// 参数检查已提供，后面的调用仍要在检查通过后才能发出。"
+      },
+      {
+        "line": 22,
+        "text": "// 反馈保留原调用编号；查询成功和失败都要说明对应的是哪次请求。"
+      },
+      {
+        "line": 24,
+        "text": "// 只观察一次修订建议；本课不建立自动纠错循环。"
+      }
+    ],
+    "referenceComments": 4,
+    "changed": true
+  },
+  {
+    "id": "4.11",
+    "starterLines": 19,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 课堂额度与网页执行器上限分别存在，这里先主动预留资源。"
+      },
+      {
+        "line": 4,
+        "text": "// 保存已完成回合的结果，预算用尽时也要保留。"
+      },
+      {
+        "line": 8,
+        "text": "// 一个课堂回合需要模型和记录工具两步；固定样本输出预留 3 单位。"
+      }
+    ],
+    "referenceComments": 3,
+    "changed": true
+  },
+  {
+    "id": "4.12",
+    "starterLines": 13,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 旧结果用于对照；新的运行不能继承旧的成功或模式标签。"
+      },
+      {
+        "line": 4,
+        "text": "// 先确认选择符合失败原因，再决定是否发起新请求。"
+      }
+    ],
+    "referenceComments": 2,
+    "changed": true
+  },
+  {
+    "id": "4.13",
+    "starterLines": 34,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 参数检查已提供，后面的调用仍要在检查通过后才能发出。"
+      },
+      {
+        "line": 9,
+        "text": "// 这里执行实际筛选，检查月份和地区是否共同限定了返回行。"
+      },
+      {
+        "line": 15,
+        "text": "// 先对照本次问题的月份，修复后再继续检查实际筛选结果。"
+      },
+      {
+        "line": 30,
+        "text": "// 反馈保留原调用编号；查询成功和失败都要说明对应的是哪次请求。"
+      }
+    ],
+    "referenceComments": 4,
+    "changed": true
+  },
+  {
+    "id": "4.14",
+    "starterLines": 44,
+    "comments": [
+      {
+        "line": 1,
+        "text": "// 参数检查已提供，后面的调用仍要在检查通过后才能发出。"
+      },
+      {
+        "line": 10,
+        "text": "// 课程错误通过 message 的安全前缀分类，不提供 error.code。"
+      },
+      {
+        "line": 14,
+        "text": "// 已经查到的月份单独保留，后续查询失败也不应清空。"
+      },
+      {
+        "line": 21,
+        "text": "// 比较需要两个月的依据；缺少基期时不能补一个增长率。"
+      },
+      {
+        "line": 35,
+        "text": "// 反馈保留原调用编号；查询成功和失败都要说明对应的是哪次请求。"
+      }
+    ],
+    "referenceComments": 5,
+    "changed": true
+  }
+]

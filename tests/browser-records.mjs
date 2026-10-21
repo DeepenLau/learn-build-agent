@@ -83,7 +83,7 @@ export async function checkMigration(page) {
   await page.evaluate(() => localStorage.removeItem('course05:quota'));
   await page.click('loc=role:button[name="保留原稿并使用新起点"]'); await page.acceptDialog();
   await page.waitForFunction(() => !document.querySelector('.draft-version'));
-  assert.match(await page.evaluate(() => monaco.editor.getModels()[0].getValue()), /sales\[0\].amount/);
+  assert.match(await page.evaluate(() => monaco.editor.getModels()[0].getValue()), /amountYuan: 0/);
   assert.match(await page.evaluate(() => document.querySelector('.exercise-feedback').textContent), /结果过期/);
   await page.reload(); await page.waitForFunction(() => document.querySelector('.editor-state')?.textContent === '编辑器可用');
   assert.match(await page.evaluate(() => document.querySelector('.draft-archives').textContent), /已归档原稿（1）/);
@@ -108,7 +108,7 @@ export async function checkReplacements(page) {
   await page.click('loc=role:button[name="恢复起点"]'); await page.acceptDialog();
   await page.waitForFunction(() => document.querySelector('.draft-toolbar')?.textContent.includes('已保存'));
   await page.reload(); await page.waitForFunction(() => document.querySelector('.editor-state')?.textContent === '编辑器可用');
-  assert.match(await page.evaluate(() => monaco.editor.getModels()[0].getValue()), /sales\[0\].amount/);
+  assert.match(await page.evaluate(() => monaco.editor.getModels()[0].getValue()), /amountYuan: 0/);
   await page.evaluate(() => monaco.editor.getModels()[0].setValue('// reference cancel draft\nreturn 519;'));
   await page.click('loc=role:button[name="查看参考实现"]');
   assert.match(await page.evaluate(() => monaco.editor.getModels()[0].getValue()), /return 519/);
@@ -117,7 +117,7 @@ export async function checkReplacements(page) {
   await page.click('loc=role:button[name="应用参考实现"]'); await page.acceptDialog();
   await page.waitForFunction(() => document.querySelector('.draft-toolbar')?.textContent.includes('已保存'));
   await page.reload(); await page.waitForFunction(() => document.querySelector('.editor-state')?.textContent === '编辑器可用');
-  assert.match(await page.evaluate(() => monaco.editor.getModels()[0].getValue()), /sales.reduce/);
+  assert.match(await page.evaluate(() => monaco.editor.getModels()[0].getValue()), /amountYuan: result.amountYuan/);
   assert.match(await page.evaluate(() => document.querySelector('.draft-archives').textContent), /已归档原稿（1）/);
   return 'reset/reference cancel retain code; confirmed replacements alone persist through reload and keep archives';
 }

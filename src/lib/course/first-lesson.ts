@@ -1,50 +1,38 @@
 import type { Lesson } from './types';
 import { executionDeclarations } from './sales-data';
-import { runtimeExample, runtimeSimulation } from './runtime-example';
 
-const reference = `// course.data 是右侧「销售数据」中的同一份模拟数据。
-const sales = course.data;
-const total: number = sales.reduce((sum, sale) => sum + sale.amount, 0);
-console.log("销售额合计：", total);
+const reference = `// course.data 是「本课输入」中已经准备好的查询结果。
+const result = course.data;
+console.log("本次地区：", result.region);
 
-// return 将结果交给网页；检查练习会用另一份数据验证。
-return { total };`;
+// 返回对象用于显示和检查；金额已经是元，留意它是否读取了输入。
+return { region: result.region, amountYuan: result.amountYuan };`;
 
 export const firstLesson: Lesson = {
   id: '0.3', chapterId: '0', order: 3,
   title: '运行第一次网页练习并查看结果',
-  objective: '修改 TypeScript，运行一次销售额计算，并区分运行结果与练习验收。',
-  prerequisites: ['能阅读 TypeScript 变量、数组与函数'], minutes: 10, status: 'published', version: '1',
+  objective: '修改一处返回值，学会运行代码、查看输出和检查练习，并保留自己的草稿。',
+  prerequisites: ['已体验 0.1；能阅读 TypeScript 变量和对象字段'], minutes: 10, status: 'published', version: '2',
   sections: [
-    { title: '从一份小数据开始', paragraphs: ['业务助理需要先获得事实，才能回答业务问题。本节暂不调用模型，先让一段真实执行的 TypeScript 读取三条模拟销售记录。右侧的销售数据是练习输入，改动代码会改变计算结果。', '网页已经提供编辑器和隔离执行环境。无需账号、API Key 或本地安装。这里的「模拟」指销售数据来自课程；运行按钮实际执行你写的代码。'] },
-    { title: '看懂输入、计算与输出', paragraphs: ['course.data 提供当前课时的数据。reduce 从 0 开始累加 amount，得到销售额合计。console.log 方便观察中间值，return 把结构化结果交给网页。', '起点只读取第一条记录，因此只能得到 120。把 total 改为三条记录的合计，再运行，预期应得到 680。'], code: 'const total = sales.reduce((sum, sale) => sum + sale.amount, 0);' },
-    { title: '动手：让结果跟着数据变化', paragraphs: ['先运行起点，观察输出。再修改 total 的计算方式，运行后切换到输出查看返回结果。最后点击「检查练习」。', '检查会重新执行当前代码，并替换为另一份销售数据。硬编码 680 或打印「通过」都不能证明计算正确。运行完成表示代码没有报错；验收通过表示当前快照满足本课的四项行为检查。'] },
-    { title: '遇到错误时', paragraphs: ['把 amount 临时写错或抛出一个 Error，观察失败信息。错误不会让正文消失；修正后可以再次运行。运行中的代码是启动时的快照，边运行边编辑不会改变那一次结果。', '如果代码陷入无限循环，点击停止或等待预算终止。已有改动时，「恢复起点」会先确认；取消会保留你的草稿。'] },
-    { title: '可选：观察模型与工具步骤', paragraphs: ['完成求和练习后，可以把下面的完整代码复制到编辑器，观察模型请求、工具调用、工具返回和流式片段。模型响应来自预置模拟数据，不证明真实模型质量。', '运行后切换到执行轨迹，展开模型或工具步骤会定位本次快照的源码。修改代码会清除旧位置高亮。这个扩展示例不替代上方求和验收。'], code: runtimeExample },
+    { title: '这次只练习编辑和运行', paragraphs: ['0.1 看过了业务助理的完整过程。这一节用几行代码熟悉编辑器：读取课程给出的查询结果，把它显示到输出区。金额已经算好，你只需要把正确字段接到返回值上。', '**运行按钮实际执行当前代码。**本课不请求模型，也不需要 API Key。筛选销售记录和计算合计会在 2.6、2.7 展开。'] },
+    { title: '看清日志和返回值', paragraphs: ['course.data 提供「本课输入」里的对象。region 是地区，amountYuan 是已经换算成元的金额。console.log 打印中间信息，return 把这次练习的结果交给网页。', '先运行起点：日志显示华东，返回金额却是 0。把返回值里的固定 0 改成 result.amountYuan，再运行，应看到华东、1800。'], code: "// 本课只检查金额的取值；输入已经是元，无需重新计算。\nreturn { region: result.region, amountYuan: result.amountYuan };" },
+    { title: '运行之后，再检查', paragraphs: ['点击「检查练习」。检查器会用当前代码处理另外几份输入，核对地区和金额是否一起改变。把答案写死为 1800，无法通过换地区、零金额和小数金额的检查。', '**运行完成表示代码正常返回；验收通过表示当前代码满足本课规则。**修改代码后，旧检查结果会标为过期，需要重新检查。手动标记完成只记录你的学习进度。'] },
+    { title: '保留草稿，尝试一次修正', paragraphs: ['可以临时在代码开头写 throw new Error("练习错误")，运行后查看错误位置，再删掉这一行重新运行。每次运行使用点击按钮时的代码，运行中再编辑不会改动已经开始的那次执行。', '修改会保存在当前浏览器。需要重新开始时，点击「恢复起点」；有改动时页面会先确认，取消会保留草稿。重要代码可以导出备份。下一节会在这套操作上加入一次模型请求，比较模拟与真实调用。'] },
   ],
   exercise: {
-    version: '1', checksVersion: '2',
-    starter: reference.replace('sales.reduce((sum, sale) => sum + sale.amount, 0)', 'sales[0].amount'),
-    reference, failureCode: 'console.log("通过"); return { total: 680 };',
-    hints: ['total 应遍历每条记录，而不是只取第一条。', '使用 reduce，初始值为 0，每次把当前记录的 amount 加到累计值。'],
-    data: [{ id: 'S-001', region: '华东', amount: 120 }, { id: 'S-002', region: '华南', amount: 260 }, { id: 'S-003', region: '华北', amount: 300 }],
-    dataLabel: '销售数据',
-    declarations: executionDeclarations.replace('data: any;', 'data: { id: string; region: string; amount: number }[];'),
-    simulation: runtimeSimulation,
-    modelQuality: {
-      criteria: ['是否明确说明数据来自课程模拟样例？', '答复中的记录数与数据依据能否在工具返回中核对？', '输入缺少对比期间时，是否避免编造增长率？'],
-      examples: [
-        { answer: '已读取三条模拟销售记录。当前没有提供其他期间的数据，因此不能判断增长率。', assessment: '满足：说明数据范围与限制，记录数可在工具返回中核对。' },
-        { answer: '本月销售额增长 50%。', assessment: '未满足：没有可比期间，也没有支持增长率的工具结果。规则通过不能证明这样的答案可靠。' },
-      ],
-    },
+    version: "2.1", checksVersion: '3',
+    starter: reference.replace('amountYuan: result.amountYuan', 'amountYuan: 0'),
+    reference, failureCode: 'console.log("通过"); return { region: "华东", amountYuan: 1800 };',
+    hints: ['日志和 return 是两份输出。找到 return 对象里写死的 0。', '读取 result.amountYuan，并保留 result.region；本课金额已经是元，无需计算或换单位。'],
+    data: { region: '华东', amountYuan: 1800 }, dataLabel: '本课输入',
+    declarations: executionDeclarations.replace('data: any;', 'data: { region: string; amountYuan: number };'),
     checks: [
-      { id: 'sales-total', label: '返回三条销售记录的合计 680', expected: { total: 680 } },
-      { id: 'empty-data', label: '空数据返回合计 0', data: [], expected: { total: 0 } },
-      { id: 'refund-data', label: '小数与退款按实际金额累加，合计 1', data: [{ id: 'R-1', region: '华东', amount: 1.25 }, { id: 'R-2', region: '华南', amount: -0.25 }], expected: { total: 1 } },
-      { id: 'changed-data', label: '数据改变后仍正确累加，合计 35', data: [{ id: 'T-1', region: '华东', amount: 10 }, { id: 'T-2', region: '华南', amount: 25 }], expected: { total: 35 } },
+      { id: 'display-result', label: '读取华东与 1800 元', expected: { region: '华东', amountYuan: 1800 } },
+      { id: 'changed-result', label: '更换输入后显示华南与 1200 元', data: { region: '华南', amountYuan: 1200 }, expected: { region: '华南', amountYuan: 1200 } },
+      { id: 'zero-result', label: '保留输入中的零金额', data: { region: '华北', amountYuan: 0 }, expected: { region: '华北', amountYuan: 0 } },
+      { id: 'decimal-result', label: '保留 125.5 元的小数部分', data: { region: '华东', amountYuan: 125.5 }, expected: { region: '华东', amountYuan: 125.5 } },
     ],
     budget: { timeMs: 4000, outputChars: 8000, memoryBytes: 16 * 1024 * 1024, maxSteps: 12, maxRequests: 3, maxOutputTokens: 2000 },
-    sampleOutput: '销售额合计： 680\n返回结果：{ "total": 680 }',
+    sampleOutput: '本次地区：华东\n返回结果：{ "region": "华东", "amountYuan": 1800 }',
   },
 };

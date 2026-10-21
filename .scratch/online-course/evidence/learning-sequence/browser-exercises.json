@@ -1,0 +1,27 @@
+[
+  {
+    "id": "0.3",
+    "starterOutput": "运行完成模拟响应／数据 · 60b8248f · 165 ms本次地区： 华东返回结果{\n  \"region\": \"华东\",\n  \"amountYuan\": 0\n}",
+    "referencePassed": 4
+  },
+  {
+    "id": "0.4",
+    "starterOutput": "运行完成模拟响应／数据 · 61c1b993 · 184 ms（没有控制台输出）返回结果{\n  \"mode\": \"real\",\n  \"text\": \"1800 元\",\n  \"verification\": \"code-only\"\n}",
+    "referencePassed": 2
+  },
+  {
+    "id": "0.12",
+    "starterOutput": "运行失败模拟响应／数据 · aff6d9e2 · 88 ms（没有控制台输出）invalid_request：input 不能为空",
+    "referencePassed": 2
+  },
+  {
+    "id": "0.13",
+    "starterOutput": "运行完成模拟响应／数据 · 21ef7b4f · 172 ms（没有控制台输出）返回结果{\n  \"error\": \"evidence_mismatch\"\n}",
+    "referencePassed": 6
+  },
+  {
+    "id": "1.1",
+    "starterOutput": "运行完成模拟响应／数据 · 73b1b70e · 405 ms（没有控制台输出）返回结果{\n  \"observation\": \"2026-10 华东销售额是多少？\",\n  \"decision\": \"query_sales\",\n  \"action\": {\n    \"rowIds\": [\n      \"s5\",\n      \"s6\"\n    ],\n    \"amountCents\": 180000\n  },\n  \"feedback\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"2026-10 华东销售额是多少？\"\n    },\n    {\n      \"type\": \"function_call\",\n      \"call_id\": \"call_east\",\n      \"name\": \"query_sales\",\n      \"arguments\": \"{\\\"month\\\":\\\"2026-10\\\",\\\"region\\\":\\\"华东\\\"}\"\n    },\n    {\n      \"type\": \"function_call_output\",\n      \"call_id\": \"call_east\",\n      \"output\": \"[{\\\"id\\\":\\\"s5\\\",\\\"month\\\":\\\"2026-10\\\",\\\"region\\\":\\\"华东\\\",\\\"channel\\\":\\\"online\\\",\\\"product\\\":\\\"A\\\",\\\"amountCents\\\":120000,\\\"quantity\\\":12},{\\\"id\\\":\\\"s6\\\",\\\"month\\\":\\\"2026-10\\\",\\\"region\\\":\\\"华东\\\",\\\"channel\\\":\\\"offline\\\",\\\"product\\\":\\\"B\\\",\\\"amountCents\\\":60000,\\\"quantity\\\":6}]\"\n    }\n  ]\n}",
+    "referencePassed": 2
+  }
+]

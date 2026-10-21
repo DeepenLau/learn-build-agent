@@ -1,0 +1,110 @@
+[
+  {
+    "file": "page-light-1494x1312.png",
+    "state": null,
+    "size": "1494x1312",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 运行一个预置的业务助理，观察它怎样查数」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "page-dark-1494x1312.png",
+    "state": null,
+    "size": "1494x1312",
+    "zoom": 1,
+    "group": "dark",
+    "animationWaitMs": 59,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 运行一个预置的业务助理，观察它怎样查数」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "page-light-390x844.png",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 运行一个预置的业务助理，观察它怎样查数」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "page-dark-390x844.png",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "dark",
+    "animationWaitMs": 50,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 运行一个预置的业务助理，观察它怎样查数」（3px）"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "touchDrag": true,
+  "mobileTouchScroll": true,
+  "shortViewport": {
+    "heights": [
+      240,
+      160
+    ],
+    "monacoHeight": 98,
+    "overflow": false
+  },
+  "corruptStorageHeights": [
+    393.9765625,
+    262.6484375
+  ],
+  "unavailableStorageStillResizes": true
+}

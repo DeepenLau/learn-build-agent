@@ -19,7 +19,7 @@ export async function checkChapterZero(page, baseUrl, lessons, challengeOnly = f
   await page.click('loc=role:button[name="运行代码"]'); await idle();
   assert.match(await read(), /invalid_request.*input/s);
   await edit(lessons['0.12'].reference); assert.match(await check(), /^通过/);
-  record('0.12: actual starter error is visible, and repaired reference passes all four checks');
+  record('0.12: actual starter error is visible, and repaired reference passes both input checks');
 
   await visit('0.8');
   await edit(lessons['0.8'].reference);

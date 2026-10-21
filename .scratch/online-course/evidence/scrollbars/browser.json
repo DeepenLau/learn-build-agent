@@ -1,0 +1,30 @@
+{
+  "idle": {
+    "width": "thin",
+    "color": "oklch(0.555999 0.0000140074 none / 0.75) rgba(0, 0, 0, 0)"
+  },
+  "hover": {
+    "width": "thin",
+    "color": "lab(48.496 0 0) rgba(0, 0, 0, 0)"
+  },
+  "dark": {
+    "width": "thin",
+    "color": "lab(66.128 -0.0000298023 0.0000119209) rgba(0, 0, 0, 0)"
+  },
+  "forced": {
+    "width": "auto",
+    "color": "auto"
+  },
+  "touch": {
+    "width": "auto",
+    "color": "auto"
+  },
+  "directory": {
+    "scrollTop": 360,
+    "overflow": false
+  },
+  "evidence": [
+    "Native directory wheel scrolling passed 3 times; hover increases contrast without horizontal overflow.",
+    "Theme tokens adapt in dark mode; forced colors and touch retain native scrollbars."
+  ]
+}

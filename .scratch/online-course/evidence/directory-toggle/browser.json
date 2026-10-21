@@ -1,0 +1,23 @@
+{
+  "expanded": [
+    285.1953125,
+    499.1015625,
+    641.703125
+  ],
+  "collapsed": [
+    0,
+    626.9375,
+    806.0625
+  ],
+  "adjusted": [
+    0,
+    698.5859375,
+    734.4140625
+  ],
+  "evidence": [
+    "collapse shares space proportionally; keyboard expansion restores widths, editor identity and directory search",
+    "collapsed layout remains resizable; reload and client navigation preserve collapse and proportions",
+    "mobile drawer and code tab remain usable; desktop collapse survives a breakpoint round trip",
+    "overview uses the same persistent directory toggle"
+  ]
+}

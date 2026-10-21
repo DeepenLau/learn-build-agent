@@ -1,0 +1,491 @@
+[
+  {
+    "file": "0-light-1494x1312.png",
+    "target": "http://127.0.0.1:4315/lessons/0.3",
+    "name": "0",
+    "state": null,
+    "size": "1494x1312",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 修改一处返回值，学会运行代码、查看输出」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "0-dark-1494x1312.png",
+    "target": "http://127.0.0.1:4315/lessons/0.3",
+    "name": "0",
+    "state": null,
+    "size": "1494x1312",
+    "zoom": 1,
+    "group": "dark",
+    "animationWaitMs": 42,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 修改一处返回值，学会运行代码、查看输出」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "0-light-390x844.png",
+    "target": "http://127.0.0.1:4315/lessons/0.3",
+    "name": "0",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 修改一处返回值，学会运行代码、查看输出」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "0-dark-390x844.png",
+    "target": "http://127.0.0.1:4315/lessons/0.3",
+    "name": "0",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "dark",
+    "animationWaitMs": 25,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 修改一处返回值，学会运行代码、查看输出」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "4-light-1494x1312.png",
+    "target": "http://127.0.0.1:4315/lessons/4.1",
+    "name": "4",
+    "state": null,
+    "size": "1494x1312",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 4 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 从最早的错误和当时的输入查起，分清最初」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "4-dark-1494x1312.png",
+    "target": "http://127.0.0.1:4315/lessons/4.1",
+    "name": "4",
+    "state": null,
+    "size": "1494x1312",
+    "zoom": 1,
+    "group": "dark",
+    "animationWaitMs": 44,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 4 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 从最早的错误和当时的输入查起，分清最初」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "4-light-390x844.png",
+    "target": "http://127.0.0.1:4315/lessons/4.1",
+    "name": "4",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 4 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 从最早的错误和当时的输入查起，分清最初」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "4-dark-390x844.png",
+    "target": "http://127.0.0.1:4315/lessons/4.1",
+    "name": "4",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "dark",
+    "animationWaitMs": 43,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 4 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 从最早的错误和当时的输入查起，分清最初」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "6-light-1494x1312.png",
+    "target": "http://127.0.0.1:4315/lessons/6.1",
+    "name": "6",
+    "state": null,
+    "size": "1494x1312",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 6 章 · MCP 与外部工具接入」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 从第 2 章的本地函数调用出发，画出 」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "6-dark-1494x1312.png",
+    "target": "http://127.0.0.1:4315/lessons/6.1",
+    "name": "6",
+    "state": null,
+    "size": "1494x1312",
+    "zoom": 1,
+    "group": "dark",
+    "animationWaitMs": 26,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 6 章 · MCP 与外部工具接入」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 从第 2 章的本地函数调用出发，画出 」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "6-light-390x844.png",
+    "target": "http://127.0.0.1:4315/lessons/6.1",
+    "name": "6",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 6 章 · MCP 与外部工具接入」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 从第 2 章的本地函数调用出发，画出 」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "6-dark-390x844.png",
+    "target": "http://127.0.0.1:4315/lessons/6.1",
+    "name": "6",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "dark",
+    "animationWaitMs": 27,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 6 章 · MCP 与外部工具接入」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 从第 2 章的本地函数调用出发，画出 」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "sheet.png",
+    "width": 7904,
+    "height": 924,
+    "columns": 12,
+    "items": [
+      {
+        "naturalWidth": 1494,
+        "naturalHeight": 1312,
+        "width": 640,
+        "height": 562,
+        "labelHeight": 32,
+        "x": 24,
+        "y": 24,
+        "label": "0 · light-1494x1312",
+        "labelY": 594
+      },
+      {
+        "naturalWidth": 1494,
+        "naturalHeight": 1312,
+        "width": 640,
+        "height": 562,
+        "labelHeight": 32,
+        "x": 680,
+        "y": 24,
+        "label": "0 · dark-1494x1312",
+        "labelY": 594
+      },
+      {
+        "naturalWidth": 390,
+        "naturalHeight": 844,
+        "width": 390,
+        "height": 844,
+        "labelHeight": 32,
+        "x": 1461,
+        "y": 24,
+        "label": "0 · light-390x844",
+        "labelY": 876
+      },
+      {
+        "naturalWidth": 390,
+        "naturalHeight": 844,
+        "width": 390,
+        "height": 844,
+        "labelHeight": 32,
+        "x": 2117,
+        "y": 24,
+        "label": "0 · dark-390x844",
+        "labelY": 876
+      },
+      {
+        "naturalWidth": 1494,
+        "naturalHeight": 1312,
+        "width": 640,
+        "height": 562,
+        "labelHeight": 32,
+        "x": 2648,
+        "y": 24,
+        "label": "4 · light-1494x1312",
+        "labelY": 594
+      },
+      {
+        "naturalWidth": 1494,
+        "naturalHeight": 1312,
+        "width": 640,
+        "height": 562,
+        "labelHeight": 32,
+        "x": 3304,
+        "y": 24,
+        "label": "4 · dark-1494x1312",
+        "labelY": 594
+      },
+      {
+        "naturalWidth": 390,
+        "naturalHeight": 844,
+        "width": 390,
+        "height": 844,
+        "labelHeight": 32,
+        "x": 4085,
+        "y": 24,
+        "label": "4 · light-390x844",
+        "labelY": 876
+      },
+      {
+        "naturalWidth": 390,
+        "naturalHeight": 844,
+        "width": 390,
+        "height": 844,
+        "labelHeight": 32,
+        "x": 4741,
+        "y": 24,
+        "label": "4 · dark-390x844",
+        "labelY": 876
+      },
+      {
+        "naturalWidth": 1494,
+        "naturalHeight": 1312,
+        "width": 640,
+        "height": 562,
+        "labelHeight": 32,
+        "x": 5272,
+        "y": 24,
+        "label": "6 · light-1494x1312",
+        "labelY": 594
+      },
+      {
+        "naturalWidth": 1494,
+        "naturalHeight": 1312,
+        "width": 640,
+        "height": 562,
+        "labelHeight": 32,
+        "x": 5928,
+        "y": 24,
+        "label": "6 · dark-1494x1312",
+        "labelY": 594
+      },
+      {
+        "naturalWidth": 390,
+        "naturalHeight": 844,
+        "width": 390,
+        "height": 844,
+        "labelHeight": 32,
+        "x": 6709,
+        "y": 24,
+        "label": "6 · light-390x844",
+        "labelY": 876
+      },
+      {
+        "naturalWidth": 390,
+        "naturalHeight": 844,
+        "width": 390,
+        "height": 844,
+        "labelHeight": 32,
+        "x": 7365,
+        "y": 24,
+        "label": "6 · dark-390x844",
+        "labelY": 876
+      }
+    ],
+    "issues": []
+  }
+]

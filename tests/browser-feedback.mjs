@@ -26,15 +26,15 @@ export async function runFeedbackChecks(page, url) {
   await page.click('loc=role:button[name="应用参考实现"]'); await page.acceptDialog(); assert.equal(await code(), reference);
   assert.match(await check(), /^通过/); assert.equal(await page.evaluate(() => [...document.querySelectorAll('.check-row strong')].filter(el => el.textContent.startsWith('✓')).length), 4);
   record('preview preserves draft; cancel preserves draft; confirmed application passes all four checks');
-  assert.ok(await page.evaluate(() => document.querySelector('.model-quality')?.textContent.includes('真实调用后')));
+  assert.equal(await page.evaluate(() => document.querySelector('.model-quality')), null);
   const meta = await page.evaluate(() => document.querySelector('.result-meta').textContent);
-  assert.match(meta, /课时 0.3 v1.*练习 v1.*规则 v2/);
+  assert.match(meta, /课时 0.3 v2.*练习 v2\.1.*规则 v3/);
   await edit(reference + '\n// edited'); assert.match(await read(), /结果过期/);
   await edit(reference); assert.match(await read(), /结果过期/);
   assert.match(await check(), /^通过/); assert.notEqual(await page.evaluate(() => document.querySelector('.result-meta').textContent), meta);
   record('every edit expires checks even after reverting; recheck has its own id and frozen versions');
-  await edit('console.log("通过"); return { total:680 };'); assert.match(await check(), /^未通过/);
-  record('printed success and hardcoded result fail alternate, empty and refund inputs');
+  await edit('console.log("通过"); return { region:"华东", amountYuan:1800 };'); assert.match(await check(), /^未通过/);
+  record('printed success and hardcoded result fail changed-region, zero and decimal inputs');
   await edit('const value = 1;\nthrow new Error("定位错误");'); assert.match(await check(), /^未通过/);
   await page.click('loc=css:.check-row button >> nth=0');
   await page.waitForFunction(() => !!document.querySelector('.execution-source-line'));
@@ -73,7 +73,7 @@ export async function runFeedbackRecoveryChecks(page, reference) {
   try { assert.match(await check(), /检查异常/); } finally { await page.evaluate(() => { window.Worker = window.__feedbackNativeWorker; delete window.__feedbackNativeWorker; }); }
   assert.match(await check(), /^通过/); record('unavailable Worker resource is check exception; retry recovers');
   await page.click('loc=role:button[name="恢复起点"]'); await page.dismissDialog(); assert.equal(await code(), reference);
-  await page.click('loc=role:button[name="恢复起点"]'); await page.acceptDialog(); assert.match(await code(), /sales\[0\]/); assert.match(await read(), /结果过期/);
+  await page.click('loc=role:button[name="恢复起点"]'); await page.acceptDialog(); assert.match(await code(), /amountYuan: 0/); assert.match(await read(), /结果过期/);
   record('reset cancel preserves draft; confirmation expires prior pass');
   await page.click('loc=role:tab[name="验收"]'); await page.press('loc=role:tab[name="验收"]','Home');
   assert.equal(await page.evaluate(() => document.activeElement.textContent), '执行轨迹');
@@ -86,7 +86,7 @@ export async function runFeedbackRecoveryChecks(page, reference) {
   // Ego automatic scrolling can time out in mobile emulation; keep the native click after scrolling.
   await page.evaluate(() => [...document.querySelectorAll('button')].find(button => button.textContent === '查看参考实现').scrollIntoView({block:'center'}));
   await page.click('loc=role:button[name="查看参考实现"]');
-  assert.ok(await page.evaluate(() => document.querySelector('.reference-preview pre').textContent.includes('reduce')));
+  assert.ok(await page.evaluate(() => document.querySelector('.reference-preview pre').textContent.includes('result.amountYuan')));
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('button')].filter(el => /应用参考实现|检查练习|运行代码|恢复起点/.test(el.textContent + el.getAttribute('aria-label'))).length), 0);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.evaluate(() => document.querySelector('.mobile-switch').scrollIntoView({block:'center'}));

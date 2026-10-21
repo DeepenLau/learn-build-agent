@@ -9,13 +9,13 @@ await page.waitForFunction(() => document.querySelector('.editor-state')?.textCo
 const evidence=[];
 async function setCode(code) { await page.evaluate(code => monaco.editor.getModels()[0].setValue(code),code); }
 async function run() { await page.click('loc=role:button[name="运行代码"]'); await page.waitForFunction(() => document.querySelector('.run-toolbar button')?.textContent.includes('运行代码'),undefined,{timeout:12000}); return page.evaluate(()=>document.querySelector('.result-content').textContent); }
-assert.match(await run(),/"total": 120/); evidence.push('starter executes and returns120');
-await setCode('const total: number = course.data.reduce((sum, sale) => sum + sale.amount, 0); console.log(total); return { total };');
-assert.match(await run(),/"total": 680/); evidence.push('edited TypeScript executes and returns680');
+assert.match(await run(),/"amountYuan": 0/); evidence.push('starter reads the region but returns a fixed zero');
+await setCode('const result = course.data; console.log(result.region); return { region: result.region, amountYuan: result.amountYuan };');
+assert.match(await run(),/"amountYuan": 1800/); evidence.push('edited TypeScript reads the supplied 1800 yuan result');
 await page.click('loc=role:button[name="检查练习"]');
 await page.waitForFunction(() => document.querySelector('.run-toolbar button')?.textContent.includes('运行代码'),undefined,{timeout:15000});
-assert.match(await page.evaluate(()=>document.querySelector('.result-content').textContent),/通过.*合计 680.*合计 35/s); evidence.push('trusted check passes both original and alternate data');
-await setCode('console.log("通过"); return { total:680 };');
+assert.match(await page.evaluate(()=>document.querySelector('.result-content').textContent),/通过.*1800 元.*1200 元/s); evidence.push('trusted check passes both original and alternate data');
+await setCode('console.log("通过"); return { region:"华东", amountYuan:1800 };');
 assert.match(await page.evaluate(()=>document.querySelector('.result-content').textContent),/结果过期/);
 await page.click('loc=role:button[name="检查练习"]');
 await page.waitForFunction(() => document.querySelector('.run-toolbar button')?.textContent.includes('运行代码'),undefined,{timeout:15000});
@@ -28,11 +28,11 @@ await setCode('while(true) {}'); assert.match(await run(),/已达到上限/); ev
 await setCode('while(true) {}'); await page.click('loc=role:button[name="运行代码"]'); await page.click('loc=role:button[name="停止运行"]'); await page.waitForFunction(()=>document.querySelector('.result-title')?.textContent==='已停止'); evidence.push('host stop terminates execution');
 await setCode('return 42'); assert.match(await run(),/42/); evidence.push('execution works after timeout and stop');
 await page.click('loc=role:button[name="恢复起点"]'); await page.dismissDialog(); assert.equal(await page.evaluate(()=>monaco.editor.getModels()[0].getValue()),'return 42');
-await page.click('loc=role:button[name="恢复起点"]'); await page.acceptDialog(); assert.match(await page.evaluate(()=>monaco.editor.getModels()[0].getValue()),/sales\[0\]/); evidence.push('reset cancel preserves draft, confirm restores starter');
+await page.click('loc=role:button[name="恢复起点"]'); await page.acceptDialog(); assert.match(await page.evaluate(()=>monaco.editor.getModels()[0].getValue()),/amountYuan: 0/); evidence.push('reset cancel preserves draft, confirm restores starter');
 await setCode('const bad: number = "wrong"; return bad;');
 await page.waitForFunction(()=>monaco.editor.getModelMarkers({}).some(m=>m.code==='2322'),undefined,{timeout:10000}); evidence.push('actual TypeScript worker reports type mismatch2322');
-await page.click('loc=role:tab[name="销售数据"]'); const dataText=await page.evaluate(()=>document.querySelector('.data-preview').textContent); assert.match(dataText,/120[\s\S]*260[\s\S]*300/); evidence.push('readonly data preview matches actual sum680');
-await page.press('loc=role:tab[name="销售数据"]','ArrowLeft'); assert.equal(await page.evaluate(()=>document.activeElement.textContent),'练习代码'); evidence.push('tabs keyboard navigation');
+await page.click('loc=role:tab[name="本课输入"]'); const dataText=await page.evaluate(()=>document.querySelector('.data-preview').textContent); assert.match(dataText,/华东[\s\S]*1800/); evidence.push('readonly preview matches the prepared result');
+await page.press('loc=role:tab[name="本课输入"]','ArrowLeft'); assert.equal(await page.evaluate(()=>document.activeElement.textContent),'练习代码'); evidence.push('tabs keyboard navigation');
 await page.cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:'dark'}]});
 assert.equal(await page.evaluate(()=>matchMedia('(prefers-color-scheme: dark)').matches), true); assert.notEqual(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor), 'rgb(255, 255, 255)'); evidence.push('system dark theme applied');
 await page.cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});

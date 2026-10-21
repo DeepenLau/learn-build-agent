@@ -15,24 +15,30 @@ export const querySchema = {
 };
 export const queryDefinition = {type:'function',name:'query_sales',description:'只读查询课程销售记录；month为YYYY-MM，region可选；金额单位为分，不支持修改订单或退款。',parameters:querySchema,strict:false};
 export const regionDefinition = {type:'function',name:'sales_by_region',description:'按月份汇总课程数据中的各地区销售额，返回按金额降序排列的分组、记录ID和筛选条件；单位为分。',parameters:querySchema,strict:false};
-export const queryDefinitionCode = `const definition = ${JSON.stringify(queryDefinition,null,2)};`;
-export const regionDefinitionCode = `const definition = ${JSON.stringify(regionDefinition,null,2)};`;
+export const queryDefinitionCode = `// 这份说明传给模型；同名函数还需要注册后才能执行。
+const definition = ${JSON.stringify(queryDefinition,null,2)};`;
+export const regionDefinitionCode = `// 这份说明传给模型；同名函数还需要注册后才能执行。
+const definition = ${JSON.stringify(regionDefinition,null,2)};`;
 export const schemaCode = `const z = course.z;
-// 预置的是锁定 Zod 包的 v3 兼容 API，校验在隔离环境内真实执行。
+// course.z 已提供 Zod 的 v3 兼容 API，无需在练习中安装依赖。
+// 先声明参数允许的格式，执行工具前再用这份规则检查。
 const Query = z.object({
   month: z.string().regex(/^\\d{4}-(0[1-9]|1[0-2])$/),
   region: z.enum(["华东", "华南", "华北"]).optional(),
 }).strict();
 type QueryInput = ReturnType<typeof Query.parse>;`;
-export const validationCode = `const parsed = Query.safeParse(course.data.args);
+export const validationCode = `// 校验通过才使用 parsed.data；失败时返回字段位置。
+const parsed = Query.safeParse(course.data.args);
 if (!parsed.success) {
   return { ok: false, code: "invalid_arguments", fields: parsed.error.issues.map(issue => issue.path.join(".") || "$") };
 }`;
-export const queryHandlerCode = `function querySales(args: {month:string;region?:string}) {
+export const queryHandlerCode = `// 查询只读取课程记录，返回行与合计应来自同一批数据。
+function querySales(args: {month:string;region?:string}) {
   const rows = course.data.rows.filter(row => row.month === args.month && (args.region === undefined || row.region === args.region));
   return { ok: true, rows, totalCents: rows.reduce((sum, row) => sum + row.amountCents, 0) };
 }`;
-export const aggregateHandlerCode = `function salesByRegion(args: QueryInput) {
+export const aggregateHandlerCode = `// 按地区分别累计，来源编号也归入对应的地区。
+function salesByRegion(args: QueryInput) {
   if (course.data.readError) throw new Error("read_failed");
   const selected = course.data.rows.filter(row => row.month === args.month && (args.region === undefined || row.region === args.region));
   const grouped = new Map<string, {region:string;amountCents:number;count:number;rowIds:string[]}>();
@@ -80,15 +86,56 @@ export const modelEvidence = (calls:FunctionCall[], results:unknown[], toolName?
   }),
 ];
 export const codeSections = (principle:LessonSection, change:LessonSection, exercise:LessonSection, observe:LessonSection):LessonSection[] => [principle,change,exercise,observe];
+const lessonPrerequisites = [
+  [
+    "已完成 1.3、1.5、1.6，能读取调用并回传结果"
+  ],
+  [
+    "理解 2.1 的工具名称与函数对应关系"
+  ],
+  [
+    "理解 2.2 的输入字段与返回结构"
+  ],
+  [
+    "理解 2.3 的参数说明，以及 0.9 的运行时字段检查"
+  ],
+  [
+    "已完成 2.1、2.4，能注册一个函数并校验参数"
+  ],
+  [
+    "已完成 2.4、2.5；能阅读 TypeScript 数组筛选"
+  ],
+  [
+    "已完成 2.6 的筛选；能阅读 Map 和数值累加"
+  ],
+  [
+    "理解 2.2 的成功返回结构和 2.6 的无匹配结果"
+  ],
+  [
+    "能按 1.6 回传工具结果；已完成 2.4、2.8 的校验和错误处理"
+  ],
+  [
+    "已完成 2.9，能逐项配对；理解 2.8 的失败结果"
+  ],
+  [
+    "已完成 2.6、2.7、2.9，能汇总并回传查询结果"
+  ],
+  [
+    "已完成 1.7、2.4～2.7、2.9～2.11；起点已提供完整循环"
+  ],
+  [
+    "已完成 2.4、2.8 和 2.12；能区分校验失败与无匹配记录"
+  ]
+];
 export function lesson(order:number,title:string,objective:string,sections:LessonSection[],exercise:Partial<Exercise> & Pick<Exercise,'reference'|'starter'|'failureCode'|'hints'|'checks'|'sampleOutput'>):Lesson {
-  return {id:`2.${order}`,chapterId:'2',order,title,objective,prerequisites:order===1?['能阅读 TypeScript 函数与数组操作','理解 function_call 是调用请求，不等于函数已执行']:order>=12?['能编写筛选、聚合和 Zod 校验','理解有界循环与 call_id 配对；本节提供完整循环起点']:[`已完成 2.${order-1}，或掌握对应工具能力`],minutes:10,status:'published',version:'1',sections,
-    exercise:{version:'1',checksVersion:'1',declarations:toolDeclarations,data:input(),dataLabel:'课程销售记录与本次查询',budget:{timeMs:5000,outputChars:28000,memoryBytes:24*1024*1024,maxSteps:12,maxRequests:4,maxOutputTokens:4000},...exercise}};
+  return {id:`2.${order}`,chapterId:'2',order,title,objective,prerequisites:lessonPrerequisites[order-1],minutes:order>=12?20:10,status:'published',version:'1',sections,
+    exercise:{version:"1.1",checksVersion:'1',declarations:toolDeclarations,data:input(),dataLabel:'课程销售记录与本次查询',budget:{timeMs:5000,outputChars:28000,memoryBytes:24*1024*1024,maxSteps:12,maxRequests:4,maxOutputTokens:4000},...exercise}};
 }
 export function queryChecks(name='query_sales'):ExerciseCheck[] {
   return [
-    {id:'normal',label:'10月华东两条记录，合计180000分',expected:east,events:toolEvents(name,east)},
-    {id:'changed',label:'替换记录后合计900分，来源为t1和t2',data:input(undefined,{rows:changedRows}),expected:changedEast,events:toolEvents(name,changedEast)},
-    {id:'empty',label:'合法12月查询返回成功空集',data:input({month:'2026-12',region:'华东'}),expected:empty,events:toolEvents(name,empty)},
+    {id:'normal',label:"10 月华东两条记录，合计 180000 分",expected:east,events:toolEvents(name,east)},
+    {id:'changed',label:"替换记录后合计 900 分，来源为 t1 和 t2",data:input(undefined,{rows:changedRows}),expected:changedEast,events:toolEvents(name,changedEast)},
+    {id:'empty',label:"合法 12 月查询返回成功空集",data:input({month:'2026-12',region:'华东'}),expected:empty,events:toolEvents(name,empty)},
   ];
 }
 export const provenanceQuality:ModelQuality = {
@@ -98,8 +145,10 @@ export const provenanceQuality:ModelQuality = {
 
 /** The complete source is displayed in each exercise; shared strings do not hide learner logic. */
 export function modelRoundCode(toolName:string) {
-  return `const response = await course.model({input:"按查询条件读取课程销售数据：" + JSON.stringify(course.data.args),tools:[definition]});
+  return `// 取得模型建议后，仍需检查工具名、参数和调用编号。
+const response = await course.model({input:"按查询条件读取课程销售数据：" + JSON.stringify(course.data.args),tools:[definition]});
 const outputs: {type:string;call_id:string;output:string}[] = [];
+// 收集每次调用的结果，包含成功数据或明确的失败原因。
 const results: {callId:string;result:unknown}[] = [];
 for (const item of response.output) {
   if (item.type !== "function_call") continue;
@@ -123,6 +172,7 @@ const final = await course.model({input:[...response.output,...outputs],tools:[d
 return {answer:final.output_text,results};`;
 }
 export const boundedRegionLoop = `const conversationItems: unknown[] = [{role:"user",content:"查询各地区销售情况，条件：" + JSON.stringify(course.data.args)}];
+// 收集每次调用的结果，包含成功数据或明确的失败原因。
 const results: {callId:string;result:unknown}[] = [];
 for (let step = 0; step < 4; step++) {
   const response = await course.model({input:conversationItems,tools:[definition]});
@@ -144,6 +194,7 @@ for (let step = 0; step < 4; step++) {
       }
     }
     results.push({callId:item.call_id,result});
+    // 每份结果都带原调用编号，整轮处理完再继续请求。
     conversationItems.push({type:"function_call_output",call_id:item.call_id,output:JSON.stringify(result)});
   }
 }

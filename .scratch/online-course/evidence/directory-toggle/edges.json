@@ -1,0 +1,8 @@
+{
+  "evidence": [
+    "Earlier round: collapse and expansion preserve active execution; stop retains output. Screenshot timeout occurred after these assertions passed.",
+    "Remaining horizontal pointer and vertical keyboard resizing work with the directory collapsed.",
+    "900px desktop has no horizontal overflow in either state.",
+    "Invalid saved state defaults to expanded; storage-write failure leaves both toggle directions usable."
+  ]
+}

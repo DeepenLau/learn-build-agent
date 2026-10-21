@@ -3,6 +3,7 @@ import { getQuickJS, newQuickJSWASMModule, newVariant, RELEASE_SYNC, type QuickJ
 import { TraceMap, originalPositionFor } from '@jridgewell/trace-mapping';
 import ts from 'typescript';
 import { zodSource } from './generated/zod-source';
+import { simulateIntro } from './intro-simulation';
 import type { ExecutionOptions, ModelRequest, ModelResponse, SandboxRequest, SandboxResult, SourceLocation, TraceEvent } from './types';
 
 const browserEngine = typeof window === 'undefined' && typeof self !== 'undefined';
@@ -113,16 +114,19 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
         if (!options.model) throw new Error('真实模型未配置');
         response = await options.model(input, { signal, onDelta: delta });
       } else {
-        if (!plan) throw new Error('模拟响应已用完；请检查循环结束条件');
-        const chunks = plan.deltas ?? [];
+        const simulated = request.simulation?.modelPreset === 'sales-intro'
+          ? { response: simulateIntro(input), delayMs: 30 }
+          : plan;
+        if (!simulated) throw new Error('模拟响应已用完；请检查循环结束条件');
+        const chunks = simulated.deltas ?? [];
         for (let i = 0; i < chunks.length; i++) {
-          await delay(plan.delayMs, signal);
-          if (plan.error && plan.failAfterChunks === i) throw new Error(plan.error);
+          await delay(simulated.delayMs, signal);
+          if (simulated.error && simulated.failAfterChunks === i) throw new Error(simulated.error);
           delta(chunks[i]);
         }
-        await delay(plan.delayMs, signal);
-        if (plan.error) throw new Error(plan.error);
-        response = plan.response ?? { output_text: chunks.join(''), output: [] };
+        await delay(simulated.delayMs, signal);
+        if (simulated.error) throw new Error(simulated.error);
+        response = simulated.response ?? { output_text: chunks.join(''), output: [] };
       }
       if (signal.aborted) throw new Error('请求已停止');
       ensureActive();

@@ -1,0 +1,83 @@
+[
+  {
+    "file": "page-expanded.png",
+    "state": null,
+    "size": "1494x1000",
+    "zoom": 1,
+    "group": "expanded",
+    "animationWaitMs": 33,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 修改一处返回值，学会运行代码、查看输出」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "page-collapsed.png",
+    "state": null,
+    "size": "1494x1000",
+    "zoom": 1,
+    "group": "collapsed",
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 修改一处返回值，学会运行代码、查看输出」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "page-dark.png",
+    "state": null,
+    "size": "1494x1000",
+    "zoom": 1,
+    "group": "dark",
+    "animationWaitMs": 37,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 修改一处返回值，学会运行代码、查看输出」（3px）"
+        ]
+      }
+    ]
+  }
+]

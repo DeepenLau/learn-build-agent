@@ -1,0 +1,70 @@
+{
+  "before": {
+    "heights": [
+      360.84375,
+      240.5625
+    ],
+    "widths": [
+      228.15625,
+      541.8828125,
+      655.9609375
+    ],
+    "monaco": 218
+  },
+  "down": {
+    "heights": [
+      430.7734375,
+      170.6328125
+    ],
+    "widths": [
+      228.15625,
+      541.8828125,
+      655.9609375
+    ],
+    "monaco": 288
+  },
+  "up": {
+    "heights": [
+      340.8671875,
+      260.5390625
+    ],
+    "widths": [
+      228.15625,
+      541.8828125,
+      655.9609375
+    ],
+    "monaco": 198
+  },
+  "restored": {
+    "heights": [
+      310.796875,
+      290.609375
+    ],
+    "widths": [
+      228.15625,
+      541.8828125,
+      655.9609375
+    ],
+    "monaco": 168
+  },
+  "reset": {
+    "heights": [
+      393.9765625,
+      262.6484375
+    ],
+    "widths": [
+      228.15625,
+      541.8828125,
+      655.9609375
+    ],
+    "monaco": 354
+  },
+  "evidence": [
+    "vertical pointer resize changes editor and results in opposite directions, without replacing Monaco or changing outer widths",
+    "up/down keys adjust heights; reload and another lesson restore the saved proportion",
+    "minimum heights keep both regions usable; double-click resets height without saving over width preferences",
+    "mobile stays read-only and scrollable with no resize bars; desktop height preferences survive the breakpoint",
+    "long output scrolls inside the result region; switching to data preview and back preserves the editor",
+    "vertical resizing does not interrupt active execution and the stop control still works"
+  ]
+}

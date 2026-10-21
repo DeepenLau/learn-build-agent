@@ -1,0 +1,40 @@
+{
+  "initial": [
+    228.15625,
+    541.8828125,
+    655.9609375
+  ],
+  "left": [
+    328.1640625,
+    441.875,
+    655.9609375
+  ],
+  "right": [
+    328.1640625,
+    341.8671875,
+    755.96875
+  ],
+  "keyboard": [
+    328.1640625,
+    413.171875,
+    684.6640625
+  ],
+  "restored": [
+    328.1640625,
+    413.171875,
+    684.6640625
+  ],
+  "reset": [
+    228.15625,
+    541.8828125,
+    655.9609375
+  ],
+  "evidence": [
+    "both pointer dividers resize adjacent panes; editor/model identity, code and reading position remain",
+    "keyboard resize persists and reload restores all three widths",
+    "client navigation preserves width preferences with unique panel ids",
+    "keyboard limits keep every pane usable; double-click resets widths",
+    "mobile reading/code tabs and footer work without overflow; desktop preferences survive the breakpoint",
+    "resizing keeps an active execution alive; stop still retains its output"
+  ]
+}

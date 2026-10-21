@@ -183,11 +183,13 @@
 .lesson-objective { background: var(--course-green-soft); border-left: 3px solid var(--course-green); padding: 15px 18px; margin: 26px 0 12px; border-radius: 0 6px 6px 0; font-size: 13px; line-height: 1.8; }
 .lesson-objective strong { color: var(--course-green); }
 .lesson-objective p { margin-top: 4px; }
-.prerequisite { font-size: 11px; color: var(--muted-foreground); }
+.prerequisite { font-size: 13px; line-height: 1.7; color: var(--muted-foreground); }
 .lesson-article section { margin-top: 30px; font-size: 13px; line-height: 1.9; }
 .lesson-article h2 { display: flex; gap: 10px; align-items: center; font-size: 17px; font-weight: 600; margin-bottom: 12px; }
 .lesson-article h2 > span { font-family: var(--font-geist-mono); font-size: 11px; color: var(--course-green); }
 .lesson-article section p + p { margin-top: 12px; }
+.lesson-keypoint { color: var(--course-green); background: var(--course-green-soft); font-weight: 600; border-radius: 3px; padding: .08em .16em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.lesson-keypoint-start { white-space: nowrap; }
 .lesson-article pre, .reference-preview pre { margin: 14px 0; background: var(--muted); padding: 14px; border: 1px solid var(--border); border-radius: 6px; }
 .lesson-article ul { padding-left: 20px; list-style: disc; }
 .lesson-article details { margin: 20px 0; padding: 13px; border: 1px solid var(--border); border-radius: 6px; }
@@ -269,6 +271,7 @@ a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visibl
 .directory-chapter a[aria-current="page"] { color: var(--course-green); background: var(--course-green-soft); border-left-color: var(--course-green); font-weight: 600; }
 .directory-chapter a:hover, .overview-chapter a:hover { background: var(--course-green-soft); }
 .directory-chapter small { display: block; font-size: 10px; color: var(--muted-foreground); font-weight: 400; }
+.directory-chapter a:is([aria-current="page"], :hover) .lesson-number, .directory-chapter a:is([aria-current="page"], :hover) small { color: inherit; }
 .directory-note { font-size: 10px; line-height: 1.7; color: var(--muted-foreground); padding: 24px 7px 8px; }
 .mobile-directory-trigger { display: none; }
 .course-drawer { max-width: 340px; width: calc(100% - 38px) !important; }
@@ -400,3 +403,82 @@ a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visibl
   .result-content { padding: 16px 20px; }
 }
 .mobile-lesson-footer { padding: 0 24px 40px; }
+
+/* Keep native scrolling and system accessibility settings; style only course scroll regions. */
+@media (pointer: fine) and (forced-colors: none) {
+  :is(.course-sidebar, .course-directory, .lesson-article, .practice-panel, .practice-settings, .data-preview, .result-content, .model-dialog, pre) {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color 180ms ease-out;
+  }
+  :is(.course-sidebar, .course-directory, .lesson-article, .practice-panel, .practice-settings, .data-preview, .result-content, .model-dialog, pre):is(:hover, [data-scrolling="true"]) {
+    scrollbar-color: var(--muted-foreground) transparent;
+  }
+}
+
+/* The three resizable panels share one axis; their contents scroll independently. */
+.course-layout-resizable { display: block; height: calc(100dvh - 64px); min-height: 0; }
+.course-app[data-directory-collapsed="true"] .course-sidebar { display: none; }
+.course-app[data-directory-collapsed="true"] > .course-layout:not(.course-layout-resizable) { grid-template-columns: minmax(0, 1fr); }
+.course-resize-handle[hidden] { display: none; }
+.course-panels .course-pane-content { height: 100%; min-width: 0; min-height: 0; overscroll-behavior: contain; }
+.course-panels .course-sidebar { position: static; height: auto; min-height: 100%; overflow: visible; border-right: 0; }
+.course-panels .practice-panel { border-left: 0; }
+.course-resize-handle {
+  width: 7px;
+  background: var(--background);
+  border-inline: 1px solid var(--border);
+  cursor: col-resize;
+  touch-action: none;
+  transition: background-color 120ms;
+  z-index: 2;
+}
+.course-resize-handle::after { width: 12px; }
+.course-resize-handle::before {
+  content: "";
+  width: 2px;
+  height: 28px;
+  border-radius: 2px;
+  background: var(--muted-foreground);
+  opacity: .45;
+}
+.course-resize-handle:hover,
+.course-resize-handle:focus-visible,
+.course-resize-handle[data-separator="active"] { background: var(--course-green-soft); }
+.course-resize-handle:hover::before,
+.course-resize-handle:focus-visible::before,
+.course-resize-handle[data-separator="active"]::before { background: var(--course-green); opacity: 1; }
+.course-resize-handle:focus-visible { outline: 2px solid var(--course-green); outline-offset: -2px; }
+.course-resize-handle[aria-orientation="horizontal"] { width: 100%; height: 7px; border-inline: 0; border-block: 1px solid var(--border); cursor: row-resize; }
+.course-resize-handle[aria-orientation="horizontal"]::before { width: 28px; height: 2px; }
+.course-resize-handle[aria-orientation="horizontal"]::after { width: 100%; height: 12px; left: 0; top: 50%; bottom: auto; transform: translateY(-50%); }
+.practice-panels, .practice-editor-pane, .practice-results-pane { touch-action: auto !important; }
+@media (min-width: 900px) {
+  .course-panels .course-sidebar,
+  .course-panels .lesson-article,
+  .course-panels .practice-panel { height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .course-panels .practice-panel { display: flex; flex-direction: column; }
+  .practice-settings { flex: 0 1 auto; min-height: 44px; max-height: 35%; overflow-y: auto; }
+  .practice-panels { flex: 1 0 407px; min-height: 407px; }
+  .practice-editor-pane, .practice-results-pane { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .practice-editor-pane > .course-tabs, .practice-editor-pane > .run-toolbar, .practice-editor-pane > .run-hint,
+  .practice-results-pane > .course-tabs { flex-shrink: 0; }
+  .practice-code-viewport:not([hidden]) { flex: 1; min-height: 0; }
+  .practice-code-viewport .editor-frame { display: flex; flex-direction: column; height: 100%; }
+  .editor-surface { flex: 1; min-height: 0; }
+  .editor-frame > .editor-state { flex-shrink: 0; }
+  .practice-code-viewport .editor-loading { height: 100%; min-height: 0; }
+  .practice-editor-pane > .data-preview, .practice-results-pane > .result-content { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+}
+@media (max-width: 899px) {
+  .desktop-directory-trigger { display: none; }
+  .course-layout-resizable { height: auto; }
+  /* Keep one mounted workspace across breakpoints; only the desktop axis resizes. */
+  .course-panels, .practice-panels { display: block !important; height: auto !important; overflow: visible !important; }
+  .course-panels, .course-pane-content { touch-action: auto !important; }
+  .course-panels > [data-panel], .practice-panels > [data-panel] { display: block !important; width: 100% !important; max-height: none !important; }
+  .course-panels .course-pane-content, .practice-editor-pane, .practice-results-pane { height: auto; max-height: none !important; overflow: visible !important; }
+  .course-panels > [data-course-pane="directory"],
+  .course-panels > [data-mobile-hidden="true"],
+  .course-resize-handle { display: none !important; }
+}

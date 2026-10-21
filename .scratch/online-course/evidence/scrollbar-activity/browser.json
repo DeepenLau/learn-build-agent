@@ -1,0 +1,26 @@
+[
+  {
+    "evidence": [
+      ".course-sidebar: idle hidden, hover visible, scroll visible outside hover, independent timeout, unchanged content width",
+      ".lesson-article: idle hidden, hover visible, scroll visible outside hover, independent timeout, unchanged content width",
+      ".result-content: idle hidden, hover visible, scroll visible outside hover, independent timeout, unchanged content width",
+      "keyboard scrolling reveals the article scrollbar and it hides after scrolling stops"
+    ]
+  },
+  {
+    "evidence": [
+      ".course-sidebar: idle hidden, hover visible, scroll visible outside hover, independent timeout, unchanged content width",
+      ".lesson-article: idle hidden, hover visible, scroll visible outside hover, independent timeout, unchanged content width",
+      ".result-content: idle hidden, hover visible, scroll visible outside hover, independent timeout, unchanged content width",
+      "keyboard scrolling reveals the article scrollbar and it hides after scrolling stops"
+    ]
+  },
+  {
+    "evidence": [
+      ".course-sidebar: idle hidden, hover visible, scroll visible outside hover, independent timeout, unchanged content width",
+      ".lesson-article: idle hidden, hover visible, scroll visible outside hover, independent timeout, unchanged content width",
+      ".result-content: idle hidden, hover visible, scroll visible outside hover, independent timeout, unchanged content width",
+      "keyboard scrolling reveals the article scrollbar and it hides after scrolling stops"
+    ]
+  }
+]

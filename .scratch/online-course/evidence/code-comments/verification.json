@@ -1,0 +1,13 @@
+{
+  "publishedLessons": 64,
+  "annotatedStarters": 64,
+  "annotatedReferences": 64,
+  "sameCompiledPrograms": 192,
+  "rulesAndDataUnchanged": true,
+  "exerciseRevisionAdded": ".1",
+  "lessonAndCheckVersionsUnchanged": true,
+  "unitTestsPassed": 132,
+  "semanticProgramsPassed": 128,
+  "lint": "passed",
+  "build": "passed"
+}

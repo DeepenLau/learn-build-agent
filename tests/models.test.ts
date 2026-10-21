@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { handleModelRequest } from '../src/lib/models/server';
 
-const envelope = (provider = 'openai') => ({lessonId:'0.3', provider, model:provider === 'openai'?'gpt-6-luna':'deepseek-flash', apiKey:'test-credential-sentinel', request:{input:'销售合计是多少？',max_output_tokens:100}});
+const envelope = (provider = 'openai') => ({lessonId:'0.10', provider, model:provider === 'openai'?'gpt-6-luna':'deepseek-flash', apiKey:'test-credential-sentinel', request:{input:'销售合计是多少？',max_output_tokens:100}});
 const incoming = (body: unknown) => new Request('http://localhost/api/model', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
 for (const provider of ['openai','deepseek']) test(`${provider}: real SDK uses only fixed Responses endpoint and never retries authentication failure`, async () => {
   let calls=0;

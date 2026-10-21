@@ -1,0 +1,11 @@
+[
+  "actual model/tool/result/final trace and run/check exclusion",
+  "source map maps erased multiline TypeScript to actual line4",
+  "editing expires source highlight and marks prior results",
+  "rerun establishes new source mapping",
+  "stop retains partial stream and stops subsequent chunks",
+  "new run ignores prior stream events",
+  "failure preserves earlier stream and trace",
+  "CPU timeout retains prior logs",
+  "dark theme and mobile readonly results remain available"
+]

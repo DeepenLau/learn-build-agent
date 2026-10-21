@@ -28,6 +28,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Agent skills
 
+### Course content
+
+- 新增、修改或审核任何面向学习者的课程文字时，必须使用 [humanizer:humanizer](/Users/deepen/.agents/skills/humanizer/SKILL.md) 审读并修改，包括目录目标、正文、前置知识、练习说明、提示、验收文案和参考讲解。交付前通读全文，确认表述自然、含义准确，代码、数据、接口名称和引用保持一致。
+- 按“先运行和观察，再拆解和实现”安排学习。练习只要求已讲解的知识；提前出现的代码要标明哪些已提供、本课只改哪里，以及后续在哪一课展开。前置知识指向具体能力或课时，必修课不依赖选修配置。
+- 重点高亮用于关键判断和操作，保留必要的术语解释、数据依据与模拟边界；正文与起点、提示、验收保持一致。
+
 ### Issue tracker
 
 任务使用本地 Markdown 管理。创建、读取或更新任务前，阅读 `docs/agents/issue-tracker.md`。

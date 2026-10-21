@@ -27,6 +27,6 @@ export interface FunctionCall { type: 'function_call'; call_id: string; name: st
 export interface ModelResponse { output_text: string; output: (FunctionCall | { type: string; [key: string]: unknown })[]; usage?: { output_tokens: number } }
 export interface SimulatedResponse { response?: ModelResponse; deltas?: string[]; error?: string; failAfterChunks?: number; delayMs?: number }
 export interface ToolPreset { kind: 'query-sales' | 'sum-sales' | 'echo' | 'constant' | 'error'; value?: unknown; error?: string; delayMs?: number }
-export interface Simulation { modelResponses: SimulatedResponse[]; tools?: Record<string, ToolPreset> }
+export interface Simulation { modelResponses: SimulatedResponse[]; modelPreset?: 'sales-intro'; tools?: Record<string, ToolPreset> }
 export type ModelHandler = (request: ModelRequest, context: { signal: AbortSignal; onDelta: (text: string) => void }) => Promise<ModelResponse>;
 export interface ExecutionOptions { signal?: AbortSignal; onEvent?: (event: TraceEvent) => void; model?: ModelHandler }

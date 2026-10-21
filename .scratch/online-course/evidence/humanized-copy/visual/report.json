@@ -1,0 +1,251 @@
+[
+  {
+    "file": "0-light-1616x1312.png",
+    "target": "http://127.0.0.1:4315/lessons/0.1",
+    "name": "0",
+    "state": null,
+    "size": "1616x1312",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 32,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 把销售问题问清楚，并给出包含月份、地区」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "0-light-390x844.png",
+    "target": "http://127.0.0.1:4315/lessons/0.1",
+    "name": "0",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 把销售问题问清楚，并给出包含月份、地区」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "3-light-1616x1312.png",
+    "target": "http://127.0.0.1:4315/lessons/3.6",
+    "name": "3",
+    "state": null,
+    "size": "1616x1312",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 3 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 先给指令、当前问题、摘要、输出和安全余」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "3-light-390x844.png",
+    "target": "http://127.0.0.1:4315/lessons/3.6",
+    "name": "3",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 3 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 先给指令、当前问题、摘要、输出和安全余」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "16-light-1616x1312.png",
+    "target": "http://127.0.0.1:4315/lessons/16.10",
+    "name": "16",
+    "state": null,
+    "size": "1616x1312",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 16 章 · 完整项目交付与公开复盘」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 用没有见过的销售数据和模拟故障，独立完」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "16-light-390x844.png",
+    "target": "http://127.0.0.1:4315/lessons/16.10",
+    "name": "16",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 16 章 · 完整项目交付与公开复盘」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 用没有见过的销售数据和模拟故障，独立完」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "sheet.png",
+    "width": 3968,
+    "height": 924,
+    "columns": 6,
+    "items": [
+      {
+        "naturalWidth": 1616,
+        "naturalHeight": 1312,
+        "width": 640,
+        "height": 520,
+        "labelHeight": 32,
+        "x": 24,
+        "y": 24,
+        "label": "0 · light-1616x1312",
+        "labelY": 552
+      },
+      {
+        "naturalWidth": 390,
+        "naturalHeight": 844,
+        "width": 390,
+        "height": 844,
+        "labelHeight": 32,
+        "x": 805,
+        "y": 24,
+        "label": "0 · light-390x844",
+        "labelY": 876
+      },
+      {
+        "naturalWidth": 1616,
+        "naturalHeight": 1312,
+        "width": 640,
+        "height": 520,
+        "labelHeight": 32,
+        "x": 1336,
+        "y": 24,
+        "label": "3 · light-1616x1312",
+        "labelY": 552
+      },
+      {
+        "naturalWidth": 390,
+        "naturalHeight": 844,
+        "width": 390,
+        "height": 844,
+        "labelHeight": 32,
+        "x": 2117,
+        "y": 24,
+        "label": "3 · light-390x844",
+        "labelY": 876
+      },
+      {
+        "naturalWidth": 1616,
+        "naturalHeight": 1312,
+        "width": 640,
+        "height": 520,
+        "labelHeight": 32,
+        "x": 2648,
+        "y": 24,
+        "label": "16 · light-1616x1312",
+        "labelY": 552
+      },
+      {
+        "naturalWidth": 390,
+        "naturalHeight": 844,
+        "width": 390,
+        "height": 844,
+        "labelHeight": 32,
+        "x": 3429,
+        "y": 24,
+        "label": "16 · light-390x844",
+        "labelY": 876
+      }
+    ],
+    "issues": []
+  }
+]

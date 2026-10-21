@@ -40,7 +40,7 @@ export const chapters: Chapter[] = data.map(chapter => ({
       ...entry, optionalLabel: entry.optional ? (chapter.id === '0' ? '选做' : '选修') : undefined, chapterId: chapter.id, order: index + 1,
       objective: published?.objective ?? entry.objective,
       minutes: published?.minutes ?? 10,
-      prerequisites: published?.prerequisites ?? (chapter.id === '0' ? ['已掌握 TypeScript 变量、函数与异步调用'] : [`已完成第 ${Number(chapter.id) - 1} 章，或具备对应实践能力`, '能阅读并修改 TypeScript']),
+      prerequisites: published?.prerequisites ?? ('prerequisites' in entry ? entry.prerequisites : ['能阅读并修改 TypeScript']),
       status: published?.status === 'published' && published.sections.length > 0 ? 'published' : 'coming-soon',
     };
   }),

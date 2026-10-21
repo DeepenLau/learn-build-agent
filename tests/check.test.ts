@@ -6,7 +6,7 @@ import { firstLesson } from '../src/lib/course/first-lesson';
 test('trusted lesson checks execute alternate data and cannot be forged by printing success', async () => {
   const reference = await checkExercise(firstLesson.exercise!, firstLesson.exercise!.reference);
   assert.ok(reference.every(result => result.passed));
-  const forged = await checkExercise(firstLesson.exercise!, 'console.log("通过"); return { total: 680 };');
+  const forged = await checkExercise(firstLesson.exercise!, firstLesson.exercise!.failureCode);
   assert.ok(forged.some(result => !result.passed));
 });
 
@@ -37,7 +37,7 @@ test('stopped and unavailable checks retain completed rows without granting a pa
   const { runExerciseChecks } = await import('../src/lib/execution/check');
   const exercise = firstLesson.exercise!;
   let count = 0;
-  const stopped = await runExerciseChecks(exercise, exercise.reference, { execute: async () => ++count === 1 ? { status: 'completed', value: { total: 680 }, logs: [], elapsedMs: 0 } : { status: 'stopped', logs: [], elapsedMs: 0 } });
+  const stopped = await runExerciseChecks(exercise, exercise.reference, { execute: async () => ++count === 1 ? { status: 'completed', value: exercise.checks[0].expected, logs: [], elapsedMs: 0 } : { status: 'stopped', logs: [], elapsedMs: 0 } });
   assert.equal(stopped.status, 'stopped');
   assert.equal(stopped.rows[0].state, 'passed');
   assert.equal(stopped.rows[1].passed, false);

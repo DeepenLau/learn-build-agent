@@ -1,0 +1,331 @@
+[
+  {
+    "file": "0-light-1494x1312.png",
+    "target": "http://127.0.0.1:4315/lessons/0.1",
+    "name": "0",
+    "state": null,
+    "size": "1494x1312",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 16,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 运行一个预置的业务助理，观察它怎样查数」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "0-dark-1494x1312.png",
+    "target": "http://127.0.0.1:4315/lessons/0.1",
+    "name": "0",
+    "state": null,
+    "size": "1494x1312",
+    "zoom": 1,
+    "group": "dark",
+    "animationWaitMs": 45,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 运行一个预置的业务助理，观察它怎样查数」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "0-light-390x844.png",
+    "target": "http://127.0.0.1:4315/lessons/0.1",
+    "name": "0",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 运行一个预置的业务助理，观察它怎样查数」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "0-dark-390x844.png",
+    "target": "http://127.0.0.1:4315/lessons/0.1",
+    "name": "0",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "dark",
+    "animationWaitMs": 34,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 运行一个预置的业务助理，观察它怎样查数」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "5-light-1494x1312.png",
+    "target": "http://127.0.0.1:4315/lessons/5.1",
+    "name": "5",
+    "state": null,
+    "size": "1494x1312",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 5 章 · 工作流与持久化执行」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 沿用 1.2 的运行状态，把报告任务分」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "5-dark-1494x1312.png",
+    "target": "http://127.0.0.1:4315/lessons/5.1",
+    "name": "5",
+    "state": null,
+    "size": "1494x1312",
+    "zoom": 1,
+    "group": "dark",
+    "animationWaitMs": 43,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 5 章 · 工作流与持久化执行」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 沿用 1.2 的运行状态，把报告任务分」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "5-light-390x844.png",
+    "target": "http://127.0.0.1:4315/lessons/5.1",
+    "name": "5",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "light",
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 5 章 · 工作流与持久化执行」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 沿用 1.2 的运行状态，把报告任务分」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "5-dark-390x844.png",
+    "target": "http://127.0.0.1:4315/lessons/5.1",
+    "name": "5",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "dark",
+    "animationWaitMs": 45,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 5 章 · 工作流与持久化执行」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 沿用 1.2 的运行状态，把报告任务分」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "sheet.png",
+    "width": 5280,
+    "height": 924,
+    "columns": 8,
+    "items": [
+      {
+        "naturalWidth": 1494,
+        "naturalHeight": 1312,
+        "width": 640,
+        "height": 562,
+        "labelHeight": 32,
+        "x": 24,
+        "y": 24,
+        "label": "0 · light-1494x1312",
+        "labelY": 594
+      },
+      {
+        "naturalWidth": 1494,
+        "naturalHeight": 1312,
+        "width": 640,
+        "height": 562,
+        "labelHeight": 32,
+        "x": 680,
+        "y": 24,
+        "label": "0 · dark-1494x1312",
+        "labelY": 594
+      },
+      {
+        "naturalWidth": 390,
+        "naturalHeight": 844,
+        "width": 390,
+        "height": 844,
+        "labelHeight": 32,
+        "x": 1461,
+        "y": 24,
+        "label": "0 · light-390x844",
+        "labelY": 876
+      },
+      {
+        "naturalWidth": 390,
+        "naturalHeight": 844,
+        "width": 390,
+        "height": 844,
+        "labelHeight": 32,
+        "x": 2117,
+        "y": 24,
+        "label": "0 · dark-390x844",
+        "labelY": 876
+      },
+      {
+        "naturalWidth": 1494,
+        "naturalHeight": 1312,
+        "width": 640,
+        "height": 562,
+        "labelHeight": 32,
+        "x": 2648,
+        "y": 24,
+        "label": "5 · light-1494x1312",
+        "labelY": 594
+      },
+      {
+        "naturalWidth": 1494,
+        "naturalHeight": 1312,
+        "width": 640,
+        "height": 562,
+        "labelHeight": 32,
+        "x": 3304,
+        "y": 24,
+        "label": "5 · dark-1494x1312",
+        "labelY": 594
+      },
+      {
+        "naturalWidth": 390,
+        "naturalHeight": 844,
+        "width": 390,
+        "height": 844,
+        "labelHeight": 32,
+        "x": 4085,
+        "y": 24,
+        "label": "5 · light-390x844",
+        "labelY": 876
+      },
+      {
+        "naturalWidth": 390,
+        "naturalHeight": 844,
+        "width": 390,
+        "height": 844,
+        "labelHeight": 32,
+        "x": 4741,
+        "y": 24,
+        "label": "5 · dark-390x844",
+        "labelY": 876
+      }
+    ],
+    "issues": []
+  }
+]
