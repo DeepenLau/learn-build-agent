@@ -4,6 +4,7 @@ export async function runRuntimeChecks(page, baseURL) {
   const results=[];
   await page.cdp('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false});
   await page.goto(`${baseURL}/lessons/0.1`);
+  await page.click('[aria-label="实践内容"] button:text-is("练习代码")');
   await page.waitForFunction(()=>document.querySelector('.editor-state')?.textContent==='编辑器可用',undefined,{timeout:20000});
   const code=`interface Erased {\n  text: string;\n}\nconst response = await course.model({input:"2026-10 华东销售额是多少？",tools:[{type:"function",name:"query_sales"}]});\nconst results=[];\nfor(const call of response.output) { const value = await course.tool(call.name, JSON.parse(call.arguments), call.call_id); results.push({type:"function_call_output",call_id:call.call_id,output:JSON.stringify(value)}); }\nconst answer = await course.model({input:[{role:"user",content:"2026-10 华东销售额是多少？"},...response.output,...results]});\nreturn answer.output_text;`;
   const setCode=async value=>page.evaluate(value=>monaco.editor.getModels()[0].setValue(value),value);

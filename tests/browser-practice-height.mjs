@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 export async function checkPracticeHeight(page, baseURL) {
   await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await page.goto(`${baseURL}/lessons/0.1`);
+  await page.click('[aria-label="实践内容"] button:text-is("练习代码")');
   await page.waitForFunction(() => document.querySelector('.monaco-editor')?.getBoundingClientRect().height > 50);
   const original = await page.evaluate(() => ({ width: localStorage.getItem('agent-lab:panel-widths:v1'), height: localStorage.getItem('agent-lab:practice-heights:v1'), draft: localStorage.getItem('agent-lab:draft:v1:0.1'), providerDraft: localStorage.getItem('agent-lab:draft:v1:0.10'), code: monaco.editor.getModels()[0].getValue() }));
   let providerCode;
@@ -41,7 +42,9 @@ export async function checkPracticeHeight(page, baseURL) {
     const keyboard = await sizes(); assert.ok(keyboard.heights[0] < up.heights[0]);
     const preference = await page.evaluate(() => localStorage.getItem('agent-lab:practice-heights:v1'));
     assert.equal(JSON.parse(preference).length, 2);
-    await page.reload(); await page.waitForFunction(() => document.querySelector('.monaco-editor')?.getBoundingClientRect().height > 50);
+    await page.reload();
+  await page.click('[aria-label="实践内容"] button:text-is("练习代码")');
+    await page.waitForFunction(() => document.querySelector('.monaco-editor')?.getBoundingClientRect().height > 50);
     const restored = await sizes(); restored.heights.forEach((height, index) => assert.ok(Math.abs(height - keyboard.heights[index]) < 2));
     await page.click('loc=css:.course-sidebar a[href="/lessons/0.3"]');
     await page.waitForFunction(expected => {
@@ -79,13 +82,14 @@ export async function checkPracticeHeight(page, baseURL) {
     record('mobile stays read-only and scrollable with no resize bars; desktop height preferences survive the breakpoint');
 
     await page.goto(`${baseURL}/lessons/0.1`);
+  await page.click('[aria-label="实践内容"] button:text-is("练习代码")');
     await page.waitForFunction(() => document.querySelector('.monaco-editor')?.getBoundingClientRect().height > 50);
     await page.evaluate(() => monaco.editor.getModels()[0].setValue('for (let i=0;i<80;i++) console.log("result row",i); return {done:true};'));
     await page.press('loc=role:button[name="运行代码"]', 'Enter');
     await page.waitForFunction(() => document.querySelector('.result-title')?.textContent === '运行完成');
     const resultScroll = await page.evaluate(() => { const result = document.querySelector('.result-content'); const editorTop = document.querySelector('.editor-frame').getBoundingClientRect().top; result.scrollTop = 300; return { top: result.scrollTop, editorTop, afterTop: document.querySelector('.editor-frame').getBoundingClientRect().top }; });
     assert.ok(resultScroll.top > 100); assert.equal(resultScroll.editorTop, resultScroll.afterTop);
-    await page.click('loc=role:tab[name="课程已备好的销售记录"]');
+    await page.click('loc=role:tab[name="课程数据"]');
     assert.ok(await page.evaluate(() => document.querySelector('.data-preview').clientHeight < document.querySelector('.practice-editor-pane').clientHeight));
     await page.click('loc=role:tab[name="练习代码"]');
     await page.waitForFunction(() => document.querySelector('.monaco-editor')?.getBoundingClientRect().height > 50);

@@ -16,6 +16,7 @@ import { runExerciseChecks } from '@/lib/execution/check';
 import { ExerciseFeedback, ExerciseHelp, type CheckSession } from './exercise-feedback';
 import { cn } from '@/lib/utils';
 import { CoursePanel, CourseResizeHandle, PracticePanels } from './course-panels';
+import { AgentDemo } from './agent-demo';
 
 export function TabButtons({ label, values, selected, onSelect }: { label: string; values: string[]; selected: string; onSelect: (value: string) => void }) {
   function key(event: KeyboardEvent<HTMLDivElement>) {
@@ -31,14 +32,17 @@ export function TabButtons({ label, values, selected, onSelect }: { label: strin
 
 export function LessonWorkspace({ lesson, chapterContext, footer }: { lesson: Lesson; chapterContext?: ReactNode; footer?: ReactNode }) {
   const exercise = lesson.exercise;
+  const hasDemo = lesson.id === '0.1';
+  const practiceTab = hasDemo ? '在线实践' : '代码与结果';
   const models = useModelSettings();
   const draft = useLessonDraft(lesson);
   const code = draft.code;
   useRememberLesson(lesson.id);
   const [ready, setReady] = useState(false);
   const [desktop, setDesktop] = useState(false);
-  const [mobileTab, setMobileTab] = useState('讲解');
-  const [codeTab, setCodeTab] = useState('练习代码');
+  const [mobileTab, setMobileTab] = useState(hasDemo ? '在线实践' : '讲解');
+  const [codeTab, setCodeTab] = useState(hasDemo ? '成品体验' : '练习代码');
+  const demoActive = hasDemo && codeTab === '成品体验';
   const [resultTab, setResultTab] = useState('输出');
   const [busy, setBusy] = useState<ExecutionSnapshot | null>(null);
   const [result, setResult] = useState<ExecutionResult | null>(null);
@@ -94,7 +98,7 @@ export function LessonWorkspace({ lesson, chapterContext, footer }: { lesson: Le
     finally { if (active.current === context) { active.current = null; setBusy(null); } }
   }
   return <>
-    <div className="mobile-switch"><TabButtons label="课时阅读视图" values={['讲解', '代码与结果']} selected={mobileTab} onSelect={setMobileTab} /></div>
+    <div className="mobile-switch"><TabButtons label="课时阅读视图" values={['讲解', practiceTab]} selected={mobileTab} onSelect={setMobileTab} /></div>
     <CoursePanel id={`${lesson.id}-lesson`} kind="lesson" hiddenOnMobile={mobileTab !== '讲解'}>
     <article className={cn('lesson-article', mobileTab !== '讲解' && 'mobile-hidden')} id="course-content" tabIndex={-1}>
       <div className="eyebrow">第 {lesson.chapterId} 章</div>
@@ -109,14 +113,17 @@ export function LessonWorkspace({ lesson, chapterContext, footer }: { lesson: Le
     </article>
     </CoursePanel>
     {exercise && <><CourseResizeHandle label="调整正文与练习宽度" /><CoursePanel id={`${lesson.id}-practice`} kind="practice" hiddenOnMobile={mobileTab !== '代码与结果'}>
-    <section className={cn('practice-panel', mobileTab !== '代码与结果' && 'mobile-hidden')} aria-label="代码与结果">
+    <section className={cn('practice-panel', hasDemo && 'has-agent-demo', demoActive && 'showing-agent-demo', mobileTab !== '代码与结果' && 'mobile-hidden')} aria-label="代码与结果">
       <div className="practice-settings">
       <div className="practice-heading"><span><Terminal size={16} /> 在线实践</span><span className="mode-badge">{exercise.simulation ? '模拟检查与真实验证分别记录' : '模拟数据 · 无模型调用'}</span></div>
-      {exercise.simulation && desktop && <ModelModeControl />}
-      <DraftControls draft={draft} lesson={lesson} desktop={desktop} onMigrate={() => replace(exercise.starter)} />
+      {!demoActive && exercise.simulation && desktop && <ModelModeControl />}
+      {!demoActive && <DraftControls draft={draft} lesson={lesson} desktop={desktop} onMigrate={() => replace(exercise.starter)} />}
       </div>
+      {hasDemo && <TabButtons label="实践内容" values={['成品体验', '练习代码', '课程数据']} selected={codeTab} onSelect={setCodeTab} />}
+      {hasDemo && <div className="agent-demo-view" hidden={!demoActive}><AgentDemo lesson={lesson} onViewCode={() => setCodeTab('练习代码')} /></div>}
+      <div className="practice-exercise-area" hidden={demoActive}>
       <PracticePanels lessonId={lesson.id} editor={<>
-      <TabButtons label="代码与课时数据" values={exercise.data === undefined ? ['练习代码'] : ['练习代码', exercise.dataLabel ?? '课时数据']} selected={codeTab} onSelect={setCodeTab} />
+      {!hasDemo && <TabButtons label="代码与课时数据" values={exercise.data === undefined ? ['练习代码'] : ['练习代码', exercise.dataLabel ?? '课时数据']} selected={codeTab} onSelect={setCodeTab} />}
       <div className="practice-code-viewport" hidden={codeTab !== '练习代码'}>{!draft.loaded ? <div className="editor-loading">正在读回本课草稿…</div> : desktop ? <CodeEditor code={code} onChange={editCode} declarations={exercise.declarations} onReady={setReady} highlight={(checkStale ? null : checkLocation) ?? (location?.code === code ? location.source : null)} /> : <><div className="mobile-note">手机可阅读代码与示例结果。请在电脑上编辑和实践。</div><pre className="readonly-code">{code}</pre></>}</div>
       {exercise.data !== undefined && codeTab !== '练习代码' && <div className="data-preview"><p>只读预览 · 与执行器使用同一份课时数据</p><pre>{JSON.stringify(exercise.data, null, 2)}</pre></div>}
       {desktop ? <>
@@ -131,8 +138,9 @@ export function LessonWorkspace({ lesson, chapterContext, footer }: { lesson: Le
           {resultTab === '验收' ? <ExerciseFeedback session={check} stale={checkStale} onLocate={source => { setCodeTab('练习代码'); setCheckLocation(source); }} /> : <RunResults result={result} running={busy?.purpose === 'run' ? busy : null} events={liveEvents} code={code} view={resultTab === '执行轨迹' ? '执行轨迹' : '输出'} onLocate={source => { setCheckLocation(null); setCodeTab('练习代码'); setLocation({ code: (busy?.purpose === 'run' ? busy : result?.snapshot)?.code ?? '', source }); }} />}
         </div>
       </> : <div className="result-content"><h2>示例结果</h2><p>以下为参考实现的示例，不代表手机执行结果。</p><pre>{exercise.sampleOutput}</pre></div>} />
+    </div>
     </section>
-    {!desktop && mobileTab === '代码与结果' && <div className="mobile-lesson-footer"><LessonCompletion lessonId={lesson.id} />{footer}</div>}
+    {!desktop && mobileTab === practiceTab && <div className="mobile-lesson-footer"><LessonCompletion lessonId={lesson.id} />{footer}</div>}
     </CoursePanel></>}
   </>;
 }

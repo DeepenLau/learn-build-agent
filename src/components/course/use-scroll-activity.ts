@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type UIEvent } from 'react';
 
-const scrollRegions = '.course-sidebar, .course-directory, .lesson-article, .practice-panel, .practice-settings, .data-preview, .result-content, .model-dialog, pre';
+const scrollRegions = '.course-sidebar, .course-directory, .lesson-article, .practice-panel, .practice-settings, .data-preview, .result-content, .model-dialog, .demo-messages, pre';
 
 export function useScrollActivity() {
   const timers = useRef(new Map<HTMLElement, ReturnType<typeof setTimeout>>());

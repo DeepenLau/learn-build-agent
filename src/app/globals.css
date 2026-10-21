@@ -1,3 +1,4 @@
+@import "../components/course/agent-demo.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -411,12 +412,12 @@ a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visibl
 
 /* Keep native scrolling and system accessibility settings; style only course scroll regions. */
 @media (pointer: fine) and (forced-colors: none) {
-  :is(.course-sidebar, .course-directory, .lesson-article, .practice-panel, .practice-settings, .data-preview, .result-content, .model-dialog, pre) {
+  :is(.course-sidebar, .course-directory, .lesson-article, .practice-panel, .practice-settings, .data-preview, .result-content, .model-dialog, .demo-messages, pre) {
     scrollbar-width: thin;
     scrollbar-color: transparent transparent;
     transition: scrollbar-color 180ms ease-out;
   }
-  :is(.course-sidebar, .course-directory, .lesson-article, .practice-panel, .practice-settings, .data-preview, .result-content, .model-dialog, pre):is(:hover, [data-scrolling="true"]) {
+  :is(.course-sidebar, .course-directory, .lesson-article, .practice-panel, .practice-settings, .data-preview, .result-content, .model-dialog, .demo-messages, pre):is(:hover, [data-scrolling="true"]) {
     scrollbar-color: var(--muted-foreground) transparent;
   }
 }

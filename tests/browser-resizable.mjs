@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 export async function checkResizableLayout(page, baseURL) {
   await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 960, deviceScaleFactor: 1, mobile: false });
   await page.goto(`${baseURL}/lessons/0.1`);
+  await page.click('[aria-label="实践内容"] button:text-is("练习代码")');
   await page.waitForFunction(() => document.querySelector('.editor-state')?.textContent === '编辑器可用');
   const original = await page.evaluate(() => ({ layout: localStorage.getItem('agent-lab:panel-widths:v1'), draft: localStorage.getItem('agent-lab:draft:v1:0.1'), providerDraft: localStorage.getItem('agent-lab:draft:v1:0.10'), code: monaco.editor.getModels()[0].getValue() }));
   let providerCode;
@@ -47,6 +48,7 @@ export async function checkResizableLayout(page, baseURL) {
     const saved = await page.evaluate(() => localStorage.getItem('agent-lab:panel-widths:v1'));
     assert.equal(JSON.parse(saved).length, 3);
     await page.reload();
+  await page.click('[aria-label="实践内容"] button:text-is("练习代码")');
     await page.waitForFunction(() => document.querySelector('.editor-state')?.textContent === '编辑器可用');
     const restored = await widths();
     restored.forEach((w, i) => assert.ok(Math.abs(w - keyboard[i]) < 2));
