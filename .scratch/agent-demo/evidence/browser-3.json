@@ -1,0 +1,10 @@
+{
+  "round": 3,
+  "query": true,
+  "followup": true,
+  "trace": true,
+  "approval": true,
+  "download": "/Users/deepen/workspace/learn-build-agent/.scratch/agent-demo/evidence/report-3.md",
+  "editorPreserved": true,
+  "recovery": true
+}

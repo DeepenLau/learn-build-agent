@@ -1,0 +1,8 @@
+{
+  "mobileExperienceVisible": true,
+  "approvalVisible": true,
+  "reportScrollable": true,
+  "codeReadonly": true,
+  "readingSwitchPreservesConversation": true,
+  "reportRequestedByKeyboard": true
+}

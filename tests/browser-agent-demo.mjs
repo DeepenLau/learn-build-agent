@@ -57,7 +57,8 @@ export async function checkDemoMobile(page, baseURL) {
   assert.ok(await page.evaluate(() => document.querySelector('.agent-demo').getClientRects().length > 0), '0.1 mobile opens a visible experience');
   await page.click('.agent-demo .start-query');
   await page.waitForFunction(() => document.querySelector('.demo-turn')?.dataset.status === 'completed', undefined, {timeout:20000});
-  await page.click('.agent-demo .make-report');
+  await page.fill('textarea[aria-label="向业务助理提问"]', '整理成报告');
+  await page.press('textarea[aria-label="向业务助理提问"]', 'Enter');
   await page.waitForSelector('.approve-export');
   assert.ok(await page.evaluate(() => { const r=document.querySelector('.approve-export').getBoundingClientRect(); return r.height>0 && r.bottom<=innerHeight+1; }), 'approval stays in the viewport');
   const center=await page.evaluate(()=>{const r=document.querySelector('.demo-messages').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};});

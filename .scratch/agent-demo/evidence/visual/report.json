@@ -1,0 +1,150 @@
+[
+  {
+    "file": "page-welcome-1440x1000.png",
+    "state": null,
+    "size": "1440x1000",
+    "zoom": 1,
+    "group": "welcome",
+    "animationWaitMs": 86,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 先体验业务助理如何完成任务，再运行查询」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "page-answer-1440x1000.png",
+    "state": null,
+    "size": "1440x1000",
+    "zoom": 1,
+    "group": "answer",
+    "animationWaitMs": 181,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 先体验业务助理如何完成任务，再运行查询」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "page-approval-1440x1000.png",
+    "state": null,
+    "size": "1440x1000",
+    "zoom": 1,
+    "group": "approval",
+    "animationWaitMs": 182,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 先体验业务助理如何完成任务，再运行查询」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "page-failure-1440x1000.png",
+    "state": null,
+    "size": "1440x1000",
+    "zoom": 1,
+    "group": "failure",
+    "animationWaitMs": 210,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "eyebrow",
+        "label": "标题上方的眉标",
+        "count": 1,
+        "examples": [
+          "div.eyebrow「第 0 章」"
+        ]
+      },
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.lesson-objective「本节目标 先体验业务助理如何完成任务，再运行查询」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "page-welcome-390x844.png",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "welcome",
+    "animationWaitMs": 114,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "page-answer-390x844.png",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "answer",
+    "animationWaitMs": 110,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "page-approval-390x844.png",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "approval",
+    "animationWaitMs": 183,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "page-failure-390x844.png",
+    "state": null,
+    "size": "390x844",
+    "zoom": 1,
+    "group": "failure",
+    "animationWaitMs": 204,
+    "issues": [],
+    "lint": []
+  }
+]
