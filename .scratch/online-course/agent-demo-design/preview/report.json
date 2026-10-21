@@ -1,0 +1,21 @@
+[
+  {
+    "file": "page.png",
+    "state": null,
+    "size": "1440x1000",
+    "zoom": 1,
+    "animationWaitMs": 33,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "div.directory-item.current「0.1 认识课程目标与业务助理项目 已上线 · 」（2px）",
+          "div.goal「本节目标 体验业务助理怎样完成一次任务，再查看它」（3px）"
+        ]
+      }
+    ]
+  }
+]

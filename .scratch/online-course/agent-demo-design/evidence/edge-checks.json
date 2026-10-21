@@ -1,0 +1,24 @@
+{
+  "stoppedRetainsPartial": true,
+  "equivalent200PercentLayout": {
+    "overflow": false,
+    "button": {
+      "x": 575,
+      "y": 442.203125,
+      "width": 125,
+      "height": 43.796875,
+      "top": 442.203125,
+      "right": 700,
+      "bottom": 486,
+      "left": 575
+    },
+    "width": 720,
+    "height": 500
+  },
+  "reducedMotionAndSystemDark": {
+    "transition": "0s",
+    "background": "rgb(23, 27, 24)",
+    "color": "rgb(237, 241, 237)",
+    "overflow": false
+  }
+}

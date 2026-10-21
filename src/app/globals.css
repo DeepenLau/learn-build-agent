@@ -194,6 +194,9 @@
 .lesson-article ul { padding-left: 20px; list-style: disc; }
 .lesson-article details { margin: 20px 0; padding: 13px; border: 1px solid var(--border); border-radius: 6px; }
 .lesson-article summary { cursor: pointer; font-weight: 500; }
+.chapter-progression { font-size: 13px; line-height: 1.9; }
+.chapter-progression p + p { margin-top: 10px; }
+.chapter-context .chapter-progression { margin-top: 12px; }
 .practice-panel { min-width: 0; border-left: 1px solid var(--border); background: var(--sidebar); }
 .practice-heading { display: flex; align-items: center; justify-content: space-between; padding: 20px; font-size: 12px; }
 .practice-heading > span:first-child { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; }
@@ -296,6 +299,7 @@ a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visibl
 .overview-chapter:last-child { border-bottom: 1px solid var(--border); }
 .overview-chapter summary { padding: 22px 0; gap: 20px; }
 .overview-chapter .chapter-title { flex: 1; }
+.overview-chapter > .chapter-progression { padding: 0 0 20px 42px; }
 .chapter-title strong { font-size: 16px; font-weight: 600; }
 .chapter-title small { display: block; font-size: 11px; color: var(--muted-foreground); margin-top: 6px; }
 .chapter-count, .chapter-publication { font-size: 11px; white-space: nowrap; color: var(--muted-foreground); }
@@ -345,6 +349,7 @@ a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visibl
   .chapter-count { margin-left: 31px; }
   .chapter-publication { flex: 1; }
   .overview-chapter ul { grid-template-columns: 1fr; padding: 0 0 20px 20px; gap: 3px; }
+  .overview-chapter > .chapter-progression { padding-left: 20px; }
   .overview-chapter a { font-size: 13px; }
   .coming-soon-lesson { padding: 28px 24px 50px; }
   .lesson-navigation { gap: 14px; margin-top: 32px; }

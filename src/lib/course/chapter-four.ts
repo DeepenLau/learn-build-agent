@@ -513,4 +513,8 @@ const fourteen = lesson(14, "第二次查询无法修复时结束运行，保留
   { id: 'recovered-source', label: '上期恢复后才可完成增长率', simulation: fullComparison, expected: { businessStatus: 'completed', completed: [octoberEvidence, septemberEvidence], failure: null, unfinished: [], growth: 0.2 }, events: [requests(3), tools(2), ...queried(east, eastRows), ...queried(sep, sepRows, 'query_previous'), count('error', 0)] },
   { id: 'empty-previous', label: '正常空集不是工具故障且不能作为除数', data: salesData.filter(row => row.month !== '2026-09'), simulation: fullComparison, expected: { businessStatus: 'insufficient_data', completed: [octoberEvidence, { callId: 'september', filters: sep, amountCents: 0, rowIds: [] }], failure: null, unfinished: ['增长率'], growth: null }, events: [requests(3), tools(2), count('tool-result', 2), { kind: 'tool-result', label: 'query_previous 返回', output: [] }, count('error', 0)] },
 ] });
+fourteen.sections.push({ title: '基础篇完成后，业务助理还会怎样扩展', paragraphs: [
+  '第 0～4 章已经练过模型调用、查询工具、连续追问和错误处理。现在可以用来源记录核对答案，也能说明一次任务为什么没有完成。这是整套业务助理的问答基础。',
+  '**保留失败记录之后，第 5 章会继续保存任务的执行位置，让中断的任务能够恢复。**它会提供报告步骤和样例内容，先练习检查点与恢复；报告生成、审批与交付将在后续逐步串联。第 5 章目前尚未上线，可以先查看章节目标。',
+] });
 export const chapterFourLessons: Lesson[] = [one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, thirteen, fourteen];

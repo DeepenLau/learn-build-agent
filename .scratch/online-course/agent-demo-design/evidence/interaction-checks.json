@@ -1,0 +1,38 @@
+[
+  {
+    "round": 1,
+    "query": true,
+    "followup": true,
+    "sources": true,
+    "reportApproval": true,
+    "decline": true,
+    "download": "/Users/deepen/workspace/learn-build-agent/.scratch/online-course/agent-demo-design/evidence/download-report-1.md",
+    "tabsPreserveResult": true,
+    "restore": true,
+    "unsupportedInputPreserved": true
+  },
+  {
+    "round": 2,
+    "query": true,
+    "followup": true,
+    "sources": true,
+    "reportApproval": true,
+    "decline": true,
+    "download": "/Users/deepen/workspace/learn-build-agent/.scratch/online-course/agent-demo-design/evidence/download-report-2.md",
+    "tabsPreserveResult": true,
+    "restore": true,
+    "unsupportedInputPreserved": true
+  },
+  {
+    "round": 3,
+    "query": true,
+    "followup": true,
+    "sources": true,
+    "reportApproval": true,
+    "decline": true,
+    "download": "/Users/deepen/workspace/learn-build-agent/.scratch/online-course/agent-demo-design/evidence/download-report-3.md",
+    "tabsPreserveResult": true,
+    "restore": true,
+    "unsupportedInputPreserved": true
+  }
+]

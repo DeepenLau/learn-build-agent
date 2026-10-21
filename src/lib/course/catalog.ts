@@ -20,7 +20,12 @@ export interface CatalogEntry {
   prerequisites: string[];
   status: Lesson['status'];
 }
-export interface Chapter { id: string; title: string; lessons: CatalogEntry[] }
+export interface Chapter {
+  id: string;
+  title: string;
+  progression: { adds: string; buildsOn: string; next: string };
+  lessons: CatalogEntry[];
+}
 
 // Add delivered content here; the catalog never infers publication from chapter number.
 export const publishedLessons: Record<string, Lesson> = {
@@ -34,6 +39,7 @@ export const publishedLessons: Record<string, Lesson> = {
 export const chapters: Chapter[] = data.map(chapter => ({
   id: chapter.id,
   title: chapter.title,
+  progression: chapter.progression,
   lessons: chapter.lessons.map((entry, index) => {
     const published = publishedLessons[entry.id];
     return {

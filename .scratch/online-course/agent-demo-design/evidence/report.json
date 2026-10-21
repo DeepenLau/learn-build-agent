@@ -1,0 +1,352 @@
+[
+  {
+    "file": "welcome-1440x1000.png",
+    "state": "welcome",
+    "size": "1440x1000",
+    "zoom": 1,
+    "animationWaitMs": 47,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "div.directory-item.current「0.1 认识课程目标与业务助理项目 已上线 · 」（2px）",
+          "div.goal「本节目标 体验业务助理怎样完成一次任务，再查看它」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "answer-1440x1000.png",
+    "state": "answer",
+    "size": "1440x1000",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "div.directory-item.current「0.1 认识课程目标与业务助理项目 已上线 · 」（2px）",
+          "div.goal「本节目标 体验业务助理怎样完成一次任务，再查看它」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "approval-1440x1000.png",
+    "state": "approval",
+    "size": "1440x1000",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "div.directory-item.current「0.1 认识课程目标与业务助理项目 已上线 · 」（2px）",
+          "div.goal「本节目标 体验业务助理怎样完成一次任务，再查看它」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "failure-1440x1000.png",
+    "state": "failure",
+    "size": "1440x1000",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "div.directory-item.current「0.1 认识课程目标与业务助理项目 已上线 · 」（2px）",
+          "div.goal「本节目标 体验业务助理怎样完成一次任务，再查看它」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "done-1440x1000.png",
+    "state": "done",
+    "size": "1440x1000",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "div.directory-item.current「0.1 认识课程目标与业务助理项目 已上线 · 」（2px）",
+          "div.goal「本节目标 体验业务助理怎样完成一次任务，再查看它」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "welcome-390x844.png",
+    "state": "welcome",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 58,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "answer-390x844.png",
+    "state": "answer",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "approval-390x844.png",
+    "state": "approval",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "failure-390x844.png",
+    "state": "failure",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "done-390x844.png",
+    "state": "done",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "welcome-1440x1000-@2x.png",
+    "state": "welcome",
+    "size": "1440x1000",
+    "zoom": 2,
+    "animationWaitMs": 72,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "div.directory-item.current「0.1 认识课程目标与业务助理项目 已上线 · 」（2px）",
+          "div.goal「本节目标 体验业务助理怎样完成一次任务，再查看它」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "welcome-390x844-@2x.png",
+    "state": "welcome",
+    "size": "390x844",
+    "zoom": 2,
+    "animationWaitMs": 57,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "motion-probe-query",
+    "state": "welcome",
+    "size": "1440x1000",
+    "zoom": 1,
+    "group": "query",
+    "motion": {
+      "load": {
+        "elements": 1,
+        "loops": 0,
+        "maxMove": 7,
+        "maxSize": 0,
+        "maxOpacity": 0.87,
+        "top": [
+          {
+            "el": "div.welcome",
+            "move": 7,
+            "size": 0,
+            "opacity": 0.87,
+            "loop": false,
+            "sources": [
+              "css:arrive"
+            ]
+          }
+        ]
+      },
+      "steps": {
+        "elements": 4,
+        "loops": 0,
+        "maxMove": 874,
+        "maxSize": 1.805,
+        "maxOpacity": 0.76,
+        "top": [
+          {
+            "el": "div.running.state-content",
+            "move": 865,
+            "size": 1,
+            "opacity": 0.76,
+            "loop": false,
+            "sources": [
+              "js:style",
+              "css:arrive"
+            ]
+          },
+          {
+            "el": "svg",
+            "move": 874,
+            "size": 1,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "css:spin"
+            ]
+          },
+          {
+            "el": "div.conversation",
+            "move": 6,
+            "size": 1.805,
+            "opacity": 0.76,
+            "loop": false,
+            "sources": [
+              "js:style",
+              "css:arrive"
+            ]
+          },
+          {
+            "el": "div.assistant-response.state-content",
+            "move": 6,
+            "size": 0,
+            "opacity": 0.76,
+            "loop": false,
+            "sources": [
+              "js:style",
+              "css:arrive"
+            ]
+          }
+        ]
+      },
+      "hero": {
+        "elements": 0,
+        "loops": 0,
+        "maxMove": 0,
+        "maxSize": 0,
+        "maxOpacity": 0,
+        "top": [],
+        "layers": 0
+      },
+      "scroll": {
+        "elements": 0,
+        "loops": 0,
+        "maxMove": 0,
+        "maxSize": 0,
+        "maxOpacity": 0,
+        "top": [],
+        "scrollable": false
+      }
+    },
+    "issues": []
+  },
+  {
+    "file": "motion-entry-end.jpg",
+    "state": "welcome",
+    "size": "1440x1000",
+    "zoom": 1,
+    "group": "entry",
+    "issues": [
+      "录屏：没装 ffmpeg，只留了 motion-entry-start/mid/end.jpg 三帧"
+    ],
+    "frames": {
+      "start": {
+        "file": "motion-entry-start.jpg",
+        "source": "Page.screencastFrame",
+        "timeMs": 111
+      },
+      "mid": {
+        "file": "motion-entry-mid.jpg",
+        "source": "Page.screencastFrame",
+        "timeMs": 326
+      },
+      "end": {
+        "file": "motion-entry-end.jpg",
+        "source": "Page.captureScreenshot",
+        "timeMs": 1757
+      }
+    },
+    "sampling": {
+      "mode": "entry"
+    },
+    "durationMs": 1757,
+    "consistency": {
+      "status": "matched",
+      "reference": "motion-entry-end.jpg",
+      "different": false,
+      "changedPixels": 0,
+      "maxTilePixels": 0,
+      "pixelRatio": 0
+    },
+    "failed": true
+  },
+  {
+    "file": "motion-query-end.jpg",
+    "state": "welcome",
+    "size": "1440x1000",
+    "zoom": 1,
+    "group": "query",
+    "issues": [
+      "录屏：没装 ffmpeg，只留了 motion-query-start/mid/end.jpg 三帧"
+    ],
+    "frames": {
+      "start": {
+        "file": "motion-query-start.jpg",
+        "source": "Page.captureScreenshot",
+        "timeMs": 560
+      },
+      "mid": {
+        "file": "motion-query-mid.jpg",
+        "source": "Page.screencastFrame",
+        "timeMs": 1232
+      },
+      "end": {
+        "file": "motion-query-end.jpg",
+        "source": "Page.captureScreenshot",
+        "timeMs": 2909
+      }
+    },
+    "sampling": {
+      "mode": "action",
+      "step": 1,
+      "action": "click",
+      "raw": "click .start-query"
+    },
+    "durationMs": 2909,
+    "consistency": {
+      "status": "matched",
+      "reference": "motion-query-end.jpg",
+      "different": false,
+      "changedPixels": 0,
+      "maxTilePixels": 0,
+      "pixelRatio": 0
+    },
+    "failed": true
+  }
+]

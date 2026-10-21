@@ -117,7 +117,7 @@ return {
 };`;
 const observationFailure = observationReference.replace('await course.tool(action.name, JSON.parse(action.arguments), action.call_id)', '[]');
 const one = lesson(1, "运行一轮已经写好的查询，把用户问题、模型建议、工具结果和回传内容对应起来。", [
-  { title: '一个问题为什么需要四个阶段', paragraphs: ["用户问“2026-10 华东销售额是多少”时，程序只收到了问题，还没有查到数据。模型可能建议调用 query_sales，但**提出查询建议，不等于已经拿到数据库结果**。程序执行工具后，才会得到 s5、s6；把结果放进上下文，下一轮才能用上。", "本节先运行完整起点，把 observation、decision、action、feedback 四份内容对应起来，不要求自己补工具调用。工具描述、执行和结果回传都已写好；1.3～1.6 会逐步拆开。模拟替代模型输出，查询仍会实际执行。"] },
+  { title: '一个问题为什么需要四个阶段', paragraphs: ["用户问“2026-10 华东销售额是多少”时，程序只收到了问题，还没有查到数据。模型可能建议调用 query_sales，但**提出查询建议，不等于已经拿到查询结果**。程序执行工具后，才会得到 s5、s6；把结果放进上下文，下一轮才能用上。", "本节先运行完整起点，把 observation、decision、action、feedback 四份内容对应起来，不要求自己补工具调用。工具描述、执行和结果回传都已写好；1.3～1.6 会逐步拆开。模拟替代模型输出，查询仍会实际执行。"] },
   { title: "观察结果怎样进入下一轮输入", paragraphs: ["运行后展开 feedback，找到用户问题、模型的调用请求和工具结果。**call_id 用来说明这份结果对应哪一次调用，不是商品编号。**现在先确认三者能对应起来，1.6 再练习回传代码。"], code: "context.push(...response.output);\n// 结果使用原调用编号，模型才能知道它对应哪一次查询。\ncontext.push({ type: \"function_call_output\", call_id: action.call_id, output: JSON.stringify(rows) });" },
   { title: "动手核对四个阶段", paragraphs: ["直接运行起点，展开模型返回，确认其中的 function_call 是查询请求。再看 action 与 feedback：默认应有 s5、s6，合计 180000 分，用户问题也仍在。暂时不需要修改 tools 或 rows 的计算。", '检查练习会换成华南决策，期待 s7、s8 与 120000 分。完成条件是请求 1 次、工具执行 1 次、反馈含原调用及实际结果；把“已查询”打印到控制台不能替代这些行为。'] },
   { title: '本轮结束后还缺什么', paragraphs: ["这一轮只准备好供模型继续使用的信息，还没有生成最终业务回答。1.2 先分清运行状态，1.3～1.5 再分别读取决策和执行工具，1.6 才发送带反馈的第二次请求。"] },
@@ -582,7 +582,7 @@ const twelve = lesson(12, "重现重复查询，检查工具结果有没有回�
   { title: '从重复的参数查起', paragraphs: ['本节默认模拟模型连续三次要求查询同一份华东数据，故意制造异常循环。起点还遗漏了结果回传。先运行，看到三次实际工具调用，再检查后续模型请求是否含 function_call_output，不能只凭工具名字重复判断。', "query_sales 先查 9 月、再查 10 月，是合理的连续查询。判断是否重复时，**要比较工具名和按字段名排序后的参数**，因为 JSON 字段顺序不同不代表条件不同。本课参数只有一层，值都是字符串，按字段名排序后比较即可。"] },
   { title: '修复反馈，再判断是否仍然重复', paragraphs: ["每次工具成功后，把 function_call_output 放回上下文，并记入 feedbackIds。相同参数再次出现时，查看 repeats：false 表示前一次结果还没带进后续请求，true 表示已经带上。即使是 true，也只能确认结果已发送，无法证明模型已经理解或采用。", "默认模拟响应会一直提出重复查询，所以补好反馈后，运行仍会在三次请求的上限内结束。这用来检查重复无法消除时，程序能否安全停止。另一个正常响应样例会检查两轮问答；真实模型是否重复，需要实际调用才能判断。"], code: "// 结果使用原调用编号，模型才能知道它对应哪一次查询。\ncontext.push({ type: \"function_call_output\", call_id: action.call_id, output: JSON.stringify(rows) });\nfeedbackIds.add(action.call_id);" },
   { title: '动手跑三个情境', paragraphs: ['先运行起点，确认 repeats 中 feedbackIncluded 为 false。补回反馈后重新运行，默认仍为 limited / model_requests，但三个已完成查询都保留，两个重复诊断变为 true。不要为了得到绿色状态而删除证据或把 limited 改成 completed。', '检查练习另提供正常最终答复，以及同工具不同参数的合法连续查询。前者应 2 次模型、1 次工具完成；后者应保留华东和华南两份证据，repeats 为空。所有分支必须在请求预算内结束。'] },
-  { title: '从重现到终止的验收标准', paragraphs: ["检查器会读取后续请求，确认原 function_call 和带正确 call_id 的结果同时存在。只往 feedbackIds 添加编号，或只打印“已反馈”，并没有真正传回数据。rows、金额和来源仍须来自实际执行的预置查询。", "本章遇到**反馈已经完整、模型仍重复查询的情况，会停止运行并保留结果**，不自动增加预算或无限重试。后续进阶课程会介绍重试和更复杂的恢复方法。即使修改后的代码失控，执行器也有自己的限制；本平台结束运行，仍不代表外部服务立即停止计算。"] },
+  { title: '从重现到终止的验收标准', paragraphs: ["检查器会读取后续请求，确认原 function_call 和带正确 call_id 的结果同时存在。只往 feedbackIds 添加编号，或只打印“已反馈”，并没有真正传回数据。rows、金额和来源仍须来自实际执行的预置查询。", "本章遇到**反馈已经完整、模型仍重复查询的情况，会停止运行并保留结果**，不自动增加预算或无限重试。第 12 章会展开有限重试与自动修复。即使修改后的代码失控，执行器也有自己的限制；本平台结束运行，仍不代表外部服务立即停止计算。", "本章把模型请求、预置查询和结果反馈连成了循环。接下来的第 2 章会自己编写查询工具，检查参数、筛选记录并汇总金额，让循环能够使用新的业务能力。"] },
 ], {
   starter: repeatFailure, reference: repeatReference, failureCode: repeatFailure,
   hints: ['展开第二个模型请求，寻找与 repeat1 对应的 function_call_output；只看控制台不足以判断反馈是否发出。', "工具成功后追加带原 call_id 的结果，并记入 feedbackIds，保留三次请求上限。判断重复时要比较参数，避免把不同地区的查询算成同一次操作。"],

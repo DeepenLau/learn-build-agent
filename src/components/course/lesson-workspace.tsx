@@ -29,7 +29,7 @@ export function TabButtons({ label, values, selected, onSelect }: { label: strin
 }
 
 
-export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: ReactNode }) {
+export function LessonWorkspace({ lesson, chapterContext, footer }: { lesson: Lesson; chapterContext?: ReactNode; footer?: ReactNode }) {
   const exercise = lesson.exercise;
   const models = useModelSettings();
   const draft = useLessonDraft(lesson);
@@ -102,6 +102,7 @@ export function LessonWorkspace({ lesson, footer }: { lesson: Lesson; footer?: R
       <div className="lesson-meta"><span><Clock3 size={14} />约 {lesson.minutes} 分钟</span><span><BookOpen size={14} />{lesson.status === 'published' ? '已上线' : '待上线'}</span></div>
       <div className="lesson-objective"><strong>本节目标</strong><p>{lesson.objective}</p></div>
       <p className="prerequisite">前置知识：{lesson.prerequisites.join('、') || '无'}</p>
+      {chapterContext}
       {lesson.sections.map((section, index) => <section key={section.title}><h2><span>{String(index + 1).padStart(2, '0')}</span>{section.title}</h2>{section.paragraphs.map(p => <p key={p}>{p.split(/(\*\*[^*]+\*\*)/g).map((part, index) => part.startsWith('**') && part.endsWith('**') ? <strong className="lesson-keypoint" key={index}><span className="lesson-keypoint-start">{part.slice(2, -2).slice(0, 3)}</span>{part.slice(2, -2).slice(3)}</strong> : part)}</p>)}{section.code && <pre><code>{section.code}</code></pre>}</section>)}
       {exercise && <ExerciseHelp exercise={exercise} desktop={desktop} preview={preview} onPreview={() => setPreview(!preview)} onApply={() => replace(exercise.reference)} />}
       <div className="lesson-footer"><LessonCompletion lessonId={lesson.id} />{footer}</div>

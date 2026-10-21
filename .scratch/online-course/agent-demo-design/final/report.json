@@ -1,0 +1,142 @@
+[
+  {
+    "file": "welcome-1440x1000.png",
+    "state": "welcome",
+    "size": "1440x1000",
+    "zoom": 1,
+    "animationWaitMs": 47,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "div.directory-item.current「0.1 认识课程目标与业务助理项目 已上线 · 」（2px）",
+          "div.goal「本节目标 先体验业务助理如何完成任务，再看实现，」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "answer-1440x1000.png",
+    "state": "answer",
+    "size": "1440x1000",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "div.directory-item.current「0.1 认识课程目标与业务助理项目 已上线 · 」（2px）",
+          "div.goal「本节目标 先体验业务助理如何完成任务，再看实现，」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "approval-1440x1000.png",
+    "state": "approval",
+    "size": "1440x1000",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "div.directory-item.current「0.1 认识课程目标与业务助理项目 已上线 · 」（2px）",
+          "div.goal「本节目标 先体验业务助理如何完成任务，再看实现，」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "failure-1440x1000.png",
+    "state": "failure",
+    "size": "1440x1000",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "div.directory-item.current「0.1 认识课程目标与业务助理项目 已上线 · 」（2px）",
+          "div.goal「本节目标 先体验业务助理如何完成任务，再看实现，」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "done-1440x1000.png",
+    "state": "done",
+    "size": "1440x1000",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "div.directory-item.current「0.1 认识课程目标与业务助理项目 已上线 · 」（2px）",
+          "div.goal「本节目标 先体验业务助理如何完成任务，再看实现，」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "welcome-390x844.png",
+    "state": "welcome",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 55,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "answer-390x844.png",
+    "state": "answer",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "approval-390x844.png",
+    "state": "approval",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "failure-390x844.png",
+    "state": "failure",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "done-390x844.png",
+    "state": "done",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  }
+]

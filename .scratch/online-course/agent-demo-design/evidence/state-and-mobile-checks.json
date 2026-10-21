@@ -1,0 +1,39 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "query": true,
+      "followup": true,
+      "approval": true,
+      "decline": true,
+      "recovery": true
+    },
+    {
+      "round": 2,
+      "query": true,
+      "followup": true,
+      "approval": true,
+      "decline": true,
+      "recovery": true
+    },
+    {
+      "round": 3,
+      "query": true,
+      "followup": true,
+      "approval": true,
+      "decline": true,
+      "recovery": true
+    }
+  ],
+  "mobile": {
+    "width": 390,
+    "height": 844,
+    "overflow": false,
+    "footerTop": 713.0078125,
+    "footerBottom": 844,
+    "approvalTop": 532.84375,
+    "approvalBottom": 688.2265625,
+    "messagesBottom": 713.0078125,
+    "text": "等待你的批准\n\n将这份报告导出为 Markdown 文件，仅下载到你的设备，不发送给其他人。\n\n第 11 章 · 人工审批"
+  }
+}

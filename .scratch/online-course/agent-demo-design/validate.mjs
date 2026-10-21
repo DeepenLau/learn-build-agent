@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+// The caller provides one ego-browser Page and owns its TaskSpace.
+export async function validateDemo(page, baseURL, outputDirectory, round) {
+  await page.cdp('Emulation.setDeviceMetricsOverride', {width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+  await page.goto(baseURL);
+  await page.waitForSelector('.start-query');
+  await page.click('.start-query');
+  await page.waitForSelector('.make-report');
+  assert.match(await page.evaluate(() => document.querySelector('.assistant-response').innerText), /1,800 元.*300 元.*20%/s);
+  await page.click('.sources summary');
+  assert.match(await page.evaluate(() => document.querySelector('.source-list').innerText), /s1.*s2.*s5.*s6/s);
+  await page.click('.trace summary');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.trace-row').length), 3);
+  await page.click('.ask-follow');
+  await page.waitForSelector('.make-report');
+  assert.match(await page.evaluate(() => document.querySelector('.assistant-response').innerText), /华南.*1,200 元.*400 元.*50%/s);
+  await page.click('.make-report');
+  await page.waitForSelector('.approve-export');
+  assert.match(await page.evaluate(() => document.querySelector('.report').innerText), /华南销售对比报告.*s3、s7、s8/s);
+  await page.click('.decline-export');
+  await page.waitForSelector('.make-report');
+  await page.click('.make-report');
+  const downloading = page.waitForEvent('download', {timeout:10000});
+  await page.click('.approve-export');
+  const download = await downloading;
+  const file = `${outputDirectory}/download-report-${round}.md`;
+  await download.saveAs(file);
+  assert.match(await readFile(file,'utf8'), /华南销售对比报告.*2026-09：800 元.*2026-10：1200 元.*50%.*s3、s7、s8/s);
+  await page.waitForSelector('.inspect-code');
+  await page.click('.inspect-code');
+  await page.waitForSelector('.code-editor');
+  await page.press('[role=tab][aria-selected=true]', 'ArrowRight');
+  await page.waitForSelector('.data-pane');
+  await page.press('[role=tab][aria-selected=true]', 'ArrowRight');
+  await page.waitForSelector('.inspect-code');
+  assert.match(await page.evaluate(() => document.querySelector('.report h3').innerText), /华南/);
+  await page.click('button[aria-label="开始新对话"]');
+  await page.click('.start-failure');
+  await page.waitForSelector('.resume-query');
+  assert.match(await page.evaluate(() => [...document.querySelectorAll('.assistant-response')].find(n=>n.getClientRects().length).innerText), /1,800.*9 月查询中断/s);
+  await page.click('.resume-query');
+  await page.waitForSelector('.make-report');
+  assert.match(await page.evaluate(() => document.querySelector('.status-recovered').innerText), /10 月结果保持不变/);
+  assert.match(await page.evaluate(() => document.querySelector('.assistant-response').innerText), /1,800 元.*300 元.*20%/s);
+  await page.fill('textarea[aria-label="向业务助理提问"]','一个不支持的问题');
+  await page.click('button[aria-label="发送问题"]');
+  assert.equal(await page.evaluate(() => document.querySelector('textarea').value), '一个不支持的问题');
+  assert.match(await page.evaluate(() => document.querySelector('.toast').innerText), /模拟模式可体验/);
+  return {round,query:true,followup:true,sources:true,reportApproval:true,decline:true,download:file,tabsPreserveResult:true,restore:true,unsupportedInputPreserved:true};
+}
