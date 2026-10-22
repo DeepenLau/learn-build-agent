@@ -28,7 +28,7 @@
 | S2 | 查询工具与 Agent 循环 |
 | S3 | 连续追问、上下文与偏好 |
 | S4 | 模型报告与人工审批 |
-| S5 | 持久化任务恢复 |
+| S5 | 持久化任务恢复；[六课及源码引用](../../src/lib/project-course/task-lessons.ts)、[行为检查](../../src/lib/project-course/task-checks.ts)、[刷新与进程重启验证](issues/17-durable-task-recovery.md) |
 | S6 | MCP 与外部工具 |
 | S7 | 受限数据分析；[已交付课时与源码引用](../../src/lib/project-course/analysis-lessons.ts)、[行为检查](../../src/lib/project-course/analysis-checks.ts)、[验证范围](issues/20-bounded-analysis-and-failures.md) |
 | S8 | 纠错、容错与成本控制 |
