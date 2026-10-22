@@ -1,0 +1,20 @@
+✔ editable code receives only safe structured model failure fields and a monotonic resource allowance (52.000417ms)
+✔ three matching temporary failures stop with safe evidence and a fresh sandbox cannot restart the task retry chain (580.206125ms)
+✖ handoff retains verified facts when the final model request fails and ignores private error prose (269.081459ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1221.797875
+
+✖ failing tests:
+
+test at tests/project-retry.test.ts:24:1
+✖ handoff retains verified facts when the final model request fails and ignores private error prose (269.081459ms)
+  TypeError: Cannot read properties of undefined (reading 'amountCents')
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-22/learn-build-agent/tests/project-retry.test.ts:28:149)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)

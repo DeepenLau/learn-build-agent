@@ -1,0 +1,133 @@
+{
+  "scope": "Final artifact generated through the same public export function after browser visual access was refused; no new browser navigation or screenshot. Real Node execution and process restart.",
+  "archive": "/tmp/project-course-22-final.tar",
+  "bytes": 800256,
+  "sha256": "e1205ed9ba6119c5ef40d823832d17828e505e82ffa1df46061a42099082c314",
+  "sourceDigest": "bfa71887879b122d1ffcdc6653941e7c2141b1a265d175851e446e4b69ea53b3",
+  "files": 36,
+  "changedFromPriorBrowserDownload": [
+    "project/src/retry-run.ts"
+  ],
+  "sourceFilesByteExact": true,
+  "processIds": [
+    56590,
+    56668
+  ],
+  "task": {
+    "retry": {
+      "schema": 1,
+      "status": "handoff",
+      "firstError": {
+        "code": "network"
+      },
+      "toolAttempts": [
+        {
+          "name": "query_sales",
+          "callId": "query_1_e4bc34e0",
+          "status": "succeeded",
+          "failure": null
+        }
+      ],
+      "used": {
+        "timeMs": 580,
+        "outputChars": 171,
+        "maxOutputTokens": 343,
+        "maxRequests": 4,
+        "maxSteps": 19,
+        "maxAnalysisAttempts": 0
+      },
+      "attempts": [
+        {
+          "number": 1,
+          "stage": "query",
+          "operation": "model",
+          "status": "succeeded",
+          "failure": null
+        },
+        {
+          "number": 2,
+          "stage": "query",
+          "operation": "model",
+          "status": "failed",
+          "failure": {
+            "code": "network"
+          },
+          "waitMs": 100
+        },
+        {
+          "number": 3,
+          "stage": "query",
+          "operation": "model",
+          "status": "failed",
+          "failure": {
+            "code": "network"
+          },
+          "waitMs": 200
+        },
+        {
+          "number": 4,
+          "stage": "query",
+          "operation": "model",
+          "status": "failed",
+          "failure": {
+            "code": "network"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 120000,
+          "rowIds": [
+            "s5"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "handoff": {
+        "taskId": "final-22-task",
+        "question": "2026-10华东线上销售额",
+        "firstError": {
+          "code": "network"
+        },
+        "lastPosition": "query",
+        "unfinished": [
+          "完成查询并核对答复"
+        ],
+        "effects": [],
+        "reason": "同类失败已达三次",
+        "costUncertain": false
+      }
+    },
+    "schema": 1,
+    "id": "final-22-task",
+    "project": {
+      "projectId": "business-assistant",
+      "version": "task-durable-v1",
+      "sourceDigest": "bfa71887879b122d1ffcdc6653941e7c2141b1a265d175851e446e4b69ea53b3"
+    },
+    "runtime": {
+      "mode": "simulated",
+      "model": null
+    },
+    "question": "2026-10华东线上销售额",
+    "createdAt": 1792693492286,
+    "updatedAt": 1792693492591,
+    "position": "query",
+    "facts": [],
+    "report": null,
+    "approval": null
+  },
+  "restoredEvents": [
+    "final"
+  ],
+  "physicalRecordUnchanged": true,
+  "recordSha256": "089b5ee6fa8176e1cfc423e983f38adee49195771aa75f039228b9a2fb228629",
+  "matchesFinalBuildByteForByte": true
+}

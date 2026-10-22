@@ -1,0 +1,14 @@
+✔ three matching temporary failures stop with safe evidence and a fresh sandbox cannot restart the task retry chain (606.459ms)
+✔ moving to another model helper does not reset matching failures and preserves the first error (612.61ms)
+✔ saved request consumption blocks the report phase and checkpoint failure cannot dispatch the unrecorded intent (591.421584ms)
+✔ analysis still executes and repairs only its original fragment twice under the parent allowance (583.154375ms)
+✔ a persisted task missing its retry ledger is rejected without dispatch or overwriting the record (519.097584ms)
+✔ catching an exhausted helper and calling the same or a new session cannot dispatch a fourth request (441.869417ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3690.623333

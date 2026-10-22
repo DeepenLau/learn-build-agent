@@ -29,7 +29,8 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   const logs: string[] = [], events: TraceEvent[] = [];
   let savedConversation: ConversationSnapshot | undefined;
   const budget = { timeMs: bounded(request.budget?.timeMs, 1500, 15000), outputChars: bounded(request.budget?.outputChars, 8000, 32000), memoryBytes: bounded(request.budget?.memoryBytes, 16 * 1024 * 1024, 32 * 1024 * 1024), maxSteps: bounded(request.budget?.maxSteps, 24, 64), maxRequests: bounded(request.budget?.maxRequests, 8, 16), maxOutputTokens: bounded(request.budget?.maxOutputTokens, 4000, 16000) };
-  const deadline = started + budget.timeMs;
+  let deadline = started + budget.timeMs;
+  let maxAnalysisAttempts = 2;
   const controller = new AbortController();
   let failureSource: SourceLocation | undefined;
   let alive = true, limited = '', outputChars = 0, outputTokens = 0, steps = 0, requests = 0, outputText = '';
@@ -119,7 +120,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   async function model(value: unknown, location: SourceLocation | undefined, onDelta?: (text: string) => void, signal = controller.signal): Promise<ModelResponse> {
     const input = validateModel(value);
     reserve(true);
-    if (request.mode === 'real') {
+    {
       const remaining = budget.maxOutputTokens - outputTokens;
       if (remaining <= 0) limit('模型输出 Token 预算已达到上限');
       input.max_output_tokens = Math.min(input.max_output_tokens ?? 1024, remaining);
@@ -169,7 +170,8 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       if (generated === 0) charge(serialize(response));
       emit({ kind: 'model-response', label: '模型返回', callId, output: response, durationMs: Date.now() - callStart, source: location });
       return response;
-    } catch (error) {
+    } catch (caught) {
+      const error=caught instanceof ModelError?new ModelError(modelErrorCode(caught),modelErrorTiming(caught)):caught;
       if (request.mode === 'real' && error instanceof ModelError && error.code === 'budget') limited ||= error.message;
       if (alive) emit({ kind: 'error', label: signal.aborted ? '模型请求已停止' : '模型请求失败', callId, error: request.mode === 'real' ? new ModelError(modelErrorCode(error), modelErrorTiming(error)).message : String(error instanceof Error ? error.message : error).slice(0, 500), durationMs: Date.now() - callStart, source: location });
       throw request.mode === 'real' ? new ModelError(modelErrorCode(error), modelErrorTiming(error)) : error;
@@ -211,6 +213,20 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       reserve();const action=operation.slice(5);if(!options.task||options.mcpQuery||options.analysisOnly||!['context','lock','load','save','list'].includes(action))throw new Error('task_unavailable');
       return options.task(action as import('../project-course/task-types').TaskOperation,value);
     }
+    if(operation==='resources' && request.project && !options.mcpQuery && !options.analysisOnly){
+      const used={timeMs:Date.now()-started,outputChars,maxOutputTokens:outputTokens,maxRequests:requests,maxSteps:steps,maxAnalysisAttempts:analysisAttempts};
+      if(value!==null){
+        if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('invalid_resources');
+        for(const [key,amount] of Object.entries(value)){
+          if(!Object.hasOwn(used,key)||typeof amount!=='number'||!Number.isSafeInteger(amount)||amount<0)throw new Error('invalid_resources');
+        }
+        const caps=value as Partial<typeof used>;
+        if(caps.timeMs!==undefined)deadline=Math.min(deadline,Date.now()+caps.timeMs);
+        for(const key of ['outputChars','maxOutputTokens','maxRequests','maxSteps'] as const)if(caps[key]!==undefined)budget[key]=Math.min(budget[key],used[key]+caps[key]!);
+        if(caps.maxAnalysisAttempts!==undefined)maxAnalysisAttempts=Math.min(maxAnalysisAttempts,analysisAttempts+caps.maxAnalysisAttempts);
+      }
+      return {used,remaining:{timeMs:Math.max(0,deadline-Date.now()),outputChars:Math.max(0,budget.outputChars-outputChars),maxOutputTokens:Math.max(0,budget.maxOutputTokens-outputTokens),maxRequests:Math.max(0,budget.maxRequests-requests),maxSteps:Math.max(0,budget.maxSteps-steps),maxAnalysisAttempts:Math.max(0,maxAnalysisAttempts-analysisAttempts)}};
+    }
     if(operation==='wait' && request.project && !options.mcpQuery){
       if(typeof value!=='number'||!Number.isSafeInteger(value)||value<0||value>15000)throw new Error('invalid_wait：等待毫秒数必须是0到15000的整数');
       reserve();
@@ -224,7 +240,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       const envelope = value as { operationId?: string; request?: unknown } | null;
       const call = envelope?.operationId ? guestCalls.get(envelope.operationId) : undefined;
       if (!request.project || options.mcpQuery || options.analysisOnly || !call) throw new Error('analysis_scope：分析能力只在当前工具调用内有效');
-      if (activeAnalysis || analysisAttempts >= 2) limit('分析并发或尝试次数已达到上限');
+      if (activeAnalysis || analysisAttempts >= maxAnalysisAttempts) limit('分析并发或尝试次数已达到上限');
       reserve();
       const id = `${runId}:analysis:${++analysisAttempts}`;
       activeAnalysis = (async () => {
@@ -364,6 +380,13 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       }, error => {
         if (!alive) return;
         const handle = vm.newError(String(error instanceof Error ? error.message : error).slice(0,500));
+        if(error instanceof ModelError){
+          for(const [key,value] of Object.entries({code:error.code,...modelErrorTiming(error)})){
+            if(value===undefined)continue;
+            const field=typeof value==='number'?vm.newNumber(value):vm.newString(value);
+            vm.setProp(handle,key,field);field.dispose();
+          }
+        }
         deferred.reject(handle); handle.dispose();
       }).catch(()=>{ if(alive) limited ||= '桥接结果超过执行内存预算'; }).finally(()=>{pending.delete(deferred);deferred.dispose();});
       return deferred.handle;
@@ -398,7 +421,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
         ${request.project ? `hasData: ${Object.hasOwn(request, 'input') && Object.hasOwn(request, 'data')},` : ''}
         ${options.report ? `report: { context: () => invoke('report:context', null), load: id => invoke('report:load', {id}), save: (id,revision,state) => invoke('report:save', {id,revision,state}), deliver: (id,revision) => invoke('report:deliver', {id,revision}) },` : ''}
         ${options.task && !options.mcpQuery && !options.analysisOnly ? `task:{context:()=>invoke('task:context',null),lock:id=>invoke('task:lock',{id}),load:id=>invoke('task:load',{id}),save:(id,revision,state)=>invoke('task:save',{id,revision,state}),list:()=>invoke('task:list',null)},` : ''}
-        ${request.project && !options.mcpQuery ? `wait: ms => invoke('wait', ms),` : ''}
+        ${request.project && !options.mcpQuery ? `wait: ms => invoke('wait', ms), resources: limits => invoke('resources', limits ?? null),` : ''}
         ${options.preference ? `preference:{context:()=>invoke('preference:context',null),load:()=>invoke('preference:load',null),save:(revision,state)=>invoke('preference:save',{revision,state})},` : ''}
         registerTool(name, handler) {
           if (typeof name !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(name) || ['constructor','prototype','__proto__'].includes(name) || typeof handler !== 'function') throw new ErrorClass('invalid_tool：注册需要合法名称与函数');

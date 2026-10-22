@@ -1,0 +1,30 @@
+✖ editable code receives only safe structured model failure fields and a monotonic resource allowance (92.629ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 503.852792
+
+✖ failing tests:
+
+test at tests/project-retry.test.ts:7:1
+✖ editable code receives only safe structured model failure fields and a monotonic resource allowance (92.629ms)
+  AssertionError [ERR_ASSERTION]: not a function
+  + actual - expected
+
+  + 'failed'
+  - 'completed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-22/learn-build-agent/tests/project-retry.test.ts:9:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

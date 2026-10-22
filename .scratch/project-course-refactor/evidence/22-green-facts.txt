@@ -1,0 +1,11 @@
+✔ editable code receives only safe structured model failure fields and a monotonic resource allowance (46.86675ms)
+✔ three matching temporary failures stop with safe evidence and a fresh sandbox cannot restart the task retry chain (565.005458ms)
+✔ handoff retains verified facts when the final model request fails and ignores private error prose (283.605208ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1205.281167

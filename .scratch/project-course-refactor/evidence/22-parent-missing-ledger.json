@@ -1,0 +1,15 @@
+{
+  "before": {
+    "status": "completed",
+    "retry": "handoff",
+    "attempts": 3
+  },
+  "after": {
+    "status": "completed",
+    "position": "report",
+    "retry": "ready",
+    "modelRequests": 2,
+    "attempts": 2
+  },
+  "scope": "Public executeSandbox and TaskStore, then remove the required retry field from persisted task JSON; no source change."
+}

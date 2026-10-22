@@ -1,0 +1,10 @@
+✔ each retry lesson checks its actual current multi-file project under the public UI budget (19641.697166ms)
+✔ analysis still executes and repairs only its original fragment twice under the parent allowance (580.868542ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20762.072959

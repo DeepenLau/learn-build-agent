@@ -1,0 +1,18 @@
+✔ a project request uses the existing SDK gateway with a server-owned budget (6.64125ms)
+✔ project SDK response retains supported usage fields (stream=false) (0.986416ms)
+✔ project SDK response retains supported usage fields (stream=true) (1.192417ms)
+✔ rate-limit waiting information survives the SDK and host without an automatic retry (1.001416ms)
+✔ supported response items preserve status, phase and refusal context for continuation (0.649625ms)
+✔ model failure lesson verifies the actual boundary failure and never accepts a swallowed failure (277.261708ms)
+✔ untrusted project target or caller budget never reaches the provider (0.286667ms)
+✔ untrusted project target or caller budget never reaches the provider (0.13025ms)
+✔ untrusted project target or caller budget never reaches the provider (0.095375ms)
+✔ missing usage stays unknown and malformed counts fail safely (1.736792ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 757.257

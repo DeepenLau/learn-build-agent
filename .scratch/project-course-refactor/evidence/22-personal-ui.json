@@ -1,0 +1,225 @@
+{
+  "before": {
+    "approval": null,
+    "createdAt": 1792692006500,
+    "facts": [],
+    "id": "93bf144a-bc1c-40e6-b57a-8339816f7ada",
+    "position": "query",
+    "project": {
+      "projectId": "business-assistant",
+      "sourceDigest": "8bcd4d3bf8aa8c7b42d97b6f1d985ec6f4d20c25ab537e5c7aaec3007bf22b16",
+      "version": "task-durable-v1"
+    },
+    "question": "2026-10华东线上销售额",
+    "report": null,
+    "retry": {
+      "attempts": [
+        {
+          "failure": null,
+          "number": 1,
+          "operation": "model",
+          "stage": "query",
+          "status": "succeeded"
+        },
+        {
+          "failure": {
+            "code": "network"
+          },
+          "number": 2,
+          "operation": "model",
+          "stage": "query",
+          "status": "failed",
+          "waitMs": 100
+        },
+        {
+          "failure": {
+            "code": "network"
+          },
+          "number": 3,
+          "operation": "model",
+          "stage": "query",
+          "status": "failed",
+          "waitMs": 200
+        },
+        {
+          "failure": {
+            "code": "network"
+          },
+          "number": 4,
+          "operation": "model",
+          "stage": "query",
+          "status": "failed"
+        }
+      ],
+      "facts": [
+        {
+          "amountCents": 120000,
+          "dataset": "course-sales-v1",
+          "filters": {
+            "channel": "online",
+            "month": "2026-10",
+            "region": "华东"
+          },
+          "rowIds": [
+            "s5"
+          ],
+          "status": "found",
+          "unit": "分"
+        }
+      ],
+      "firstError": {
+        "code": "network"
+      },
+      "handoff": {
+        "costUncertain": false,
+        "effects": [],
+        "firstError": {
+          "code": "network"
+        },
+        "lastPosition": "query",
+        "question": "2026-10华东线上销售额",
+        "reason": "同类失败已达三次",
+        "taskId": "93bf144a-bc1c-40e6-b57a-8339816f7ada",
+        "unfinished": [
+          "完成查询并核对答复"
+        ]
+      },
+      "schema": 1,
+      "status": "handoff",
+      "toolAttempts": [
+        {
+          "callId": "query_1_e4bc34e0",
+          "failure": null,
+          "name": "query_sales",
+          "status": "succeeded"
+        }
+      ],
+      "used": {
+        "maxAnalysisAttempts": 0,
+        "maxOutputTokens": 343,
+        "maxRequests": 4,
+        "maxSteps": 19,
+        "outputChars": 171,
+        "timeMs": 848
+      }
+    },
+    "runtime": {
+      "mode": "simulated",
+      "model": null
+    },
+    "schema": 1,
+    "updatedAt": 1792692007080
+  },
+  "afterReload": {
+    "approval": null,
+    "createdAt": 1792692006500,
+    "facts": [],
+    "id": "93bf144a-bc1c-40e6-b57a-8339816f7ada",
+    "position": "query",
+    "project": {
+      "projectId": "business-assistant",
+      "sourceDigest": "8bcd4d3bf8aa8c7b42d97b6f1d985ec6f4d20c25ab537e5c7aaec3007bf22b16",
+      "version": "task-durable-v1"
+    },
+    "question": "2026-10华东线上销售额",
+    "report": null,
+    "retry": {
+      "attempts": [
+        {
+          "failure": null,
+          "number": 1,
+          "operation": "model",
+          "stage": "query",
+          "status": "succeeded"
+        },
+        {
+          "failure": {
+            "code": "network"
+          },
+          "number": 2,
+          "operation": "model",
+          "stage": "query",
+          "status": "failed",
+          "waitMs": 100
+        },
+        {
+          "failure": {
+            "code": "network"
+          },
+          "number": 3,
+          "operation": "model",
+          "stage": "query",
+          "status": "failed",
+          "waitMs": 200
+        },
+        {
+          "failure": {
+            "code": "network"
+          },
+          "number": 4,
+          "operation": "model",
+          "stage": "query",
+          "status": "failed"
+        }
+      ],
+      "facts": [
+        {
+          "amountCents": 120000,
+          "dataset": "course-sales-v1",
+          "filters": {
+            "channel": "online",
+            "month": "2026-10",
+            "region": "华东"
+          },
+          "rowIds": [
+            "s5"
+          ],
+          "status": "found",
+          "unit": "分"
+        }
+      ],
+      "firstError": {
+        "code": "network"
+      },
+      "handoff": {
+        "costUncertain": false,
+        "effects": [],
+        "firstError": {
+          "code": "network"
+        },
+        "lastPosition": "query",
+        "question": "2026-10华东线上销售额",
+        "reason": "同类失败已达三次",
+        "taskId": "93bf144a-bc1c-40e6-b57a-8339816f7ada",
+        "unfinished": [
+          "完成查询并核对答复"
+        ]
+      },
+      "schema": 1,
+      "status": "handoff",
+      "toolAttempts": [
+        {
+          "callId": "query_1_e4bc34e0",
+          "failure": null,
+          "name": "query_sales",
+          "status": "succeeded"
+        }
+      ],
+      "used": {
+        "maxAnalysisAttempts": 0,
+        "maxOutputTokens": 343,
+        "maxRequests": 4,
+        "maxSteps": 19,
+        "outputChars": 171,
+        "timeMs": 848
+      }
+    },
+    "runtime": {
+      "mode": "simulated",
+      "model": null
+    },
+    "schema": 1,
+    "updatedAt": 1792692007080
+  },
+  "checks": "我的工程 · task-durable-v1 · 修订 16 · 已保存代码与运行结果下次运行模拟响应真实调用（先配置）无需 Key · 可先用模拟练习切换只影响下次运行；规则检查始终使用模拟响应。配置不会发起请求。运行当前工程会使用所选模式；课程行为检查始终模拟，不验证供应商质量。下载当前工程当前文件src/main.tssrc/greeting.tssrc/contracts.tssrc/prompt.tssrc/model.tssrc/budget.tssrc/answer.tssrc/sales-data.tssrc/tool-contract.tssrc/query-sales.tssrc/tools.tssrc/grounded-answer.tssrc/decision.tssrc/agent.tssrc/limits.tssrc/sales-query-contract.tssrc/sales-query.tssrc/report.tssrc/report-contract.tssrc/report-approval.tssrc/task-progress.tssrc/task-snapshot.tssrc/task-approval.tssrc/task-contract.tssrc/task-run.tssrc/analysis-contract.tssrc/analysis-tool.tssrc/analysis-run.tssrc/analysis-regressions.tssrc/analysis-review.tssrc/analysis-repair-contract.tssrc/analysis-patch.tssrc/analysis-repair-tool.tssrc/retry-contract.tssrc/retry-policy.tssrc/retry-run.ts模拟重试场景正常请求网络持续失败有查询事实后断线仅报告请求断线权限拒绝每次限流建议等待 1150 ms建议等待等于剩余预算建议等待超过剩余预算限流未给出等待时间故障绑定当前请求类型；重试仍实际等待并执行同一工程。编辑器可用12345678910import {registerAnalysis} from './analysis-repair-tool';import { runTaskCommand } from './task-run';import { runReportCommand } from './report-approval';import type { Adapters } from './contracts';import { instructions } from './prompt';import { registerSales } from './tools';import { generateReport } from './report';export async function run(input: unknown, adapters: Adapters) {  if(typeof input!=='string'){if(input && typeof input==='object' && 'question' in input && typeof input.question==='string')input={...input,question:personalQuestion(input.question)};registerSales(adapters);registerAnalysis(adapters);if(input&&typeof input==='object'&&'action' in input&&typeof input.action==='string'&&input.action.startsWith('task-'))return runTaskCommand(input,adapters,instructions);return runReportCommand(input,adapters,instructions);}TypeScript 类型诊断可用输入运行工程运行结果业务任务检查点任务记录保存执行位置与已有事实。工程检查点保存代码；偏好和对话各自保留。刷新后先读取任务，继续时由当前 TypeScript 核心检查版本、配置和授权。开始任务刷新任务列表任务记录b3163660-6c5c-435f-8ff9-ea751ee1c5a3 · 修订 12873f2438-755b-4b1d-af47-1435052b5c50 · 修订 1293bf144a-bc1c-40e6-b57a-8339816f7ada · 修订 13读取任务检查点继续一个阶段最多继续两个阶段为此任务重新请求审批核心返回位置：query · 原运行模式：simulated任务 JSON 与已保存事实{\n  \"retry\": {\n    \"schema\": 1,\n    \"status\": \"handoff\",\n    \"firstError\": {\n      \"code\": \"network\"\n    },\n    \"toolAttempts\": [\n      {\n        \"name\": \"query_sales\",\n        \"callId\": \"query_1_e4bc34e0\",\n        \"status\": \"succeeded\",\n        \"failure\": null\n      }\n    ],\n    \"used\": {\n      \"timeMs\": 848,\n      \"outputChars\": 171,\n      \"maxOutputTokens\": 343,\n      \"maxRequests\": 4,\n      \"maxSteps\": 19,\n      \"maxAnalysisAttempts\": 0\n    },\n    \"attempts\": [\n      {\n        \"number\": 1,\n        \"stage\": \"query\",\n        \"operation\": \"model\",\n        \"status\": \"succeeded\",\n        \"failure\": null\n      },\n      {\n        \"number\": 2,\n        \"stage\": \"query\",\n        \"operation\": \"model\",\n        \"status\": \"failed\",\n        \"failure\": {\n          \"code\": \"network\"\n        },\n        \"waitMs\": 100\n      },\n      {\n        \"number\": 3,\n        \"stage\": \"query\",\n        \"operation\": \"model\",\n        \"status\": \"failed\",\n        \"failure\": {\n          \"code\": \"network\"\n        },\n        \"waitMs\": 200\n      },\n      {\n        \"number\": 4,\n        \"stage\": \"query\",\n        \"operation\": \"model\",\n        \"status\": \"failed\",\n        \"failure\": {\n          \"code\": \"network\"\n        }\n      }\n    ],\n    \"facts\": [\n      {\n        \"status\": \"found\",\n        \"amountCents\": 120000,\n        \"rowIds\": [\n          \"s5\"\n        ],\n        \"filters\": {\n          \"month\": \"2026-10\",\n          \"region\": \"华东\",\n          \"channel\": \"online\"\n        },\n        \"dataset\": \"course-sales-v1\",\n        \"unit\": \"分\"\n      }\n    ],\n    \"handoff\": {\n      \"taskId\": \"93bf144a-bc1c-40e6-b57a-8339816f7ada\",\n      \"question\": \"2026-10华东线上销售额\",\n      \"firstError\": {\n        \"code\": \"network\"\n      },\n      \"lastPosition\": \"query\",\n      \"unfinished\": [\n        \"完成查询并核对答复\"\n      ],\n      \"effects\": [],\n      \"reason\": \"同类失败已达三次\",\n      \"costUncertain\": false\n    }\n  },\n  \"schema\": 1,\n  \"id\": \"93bf144a-bc1c-40e6-b57a-8339816f7ada\",\n  \"project\": {\n    \"projectId\": \"business-assistant\",\n    \"version\": \"task-durable-v1\",\n    \"sourceDigest\": \"8bcd4d3bf8aa8c7b42d97b6f1d985ec6f4d20c25ab537e5c7aaec3007bf22b16\"\n  },\n  \"runtime\": {\n    \"mode\": \"simulated\",\n    \"model\": null\n  },\n  \"question\": \"2026-10华东线上销售额\",\n  \"createdAt\": 1792692006500,\n  \"updatedAt\": 1792692007080,\n  \"position\": \"query\",\n  \"facts\": [],\n  \"report\": null,\n  \"approval\": null\n}自动执行已交接：同类失败已达三次。原任务、全部尝试、首错、事实与未完成项保存在下方任务 JSON；继续不会重新开始这条自动链。网页刷新与独立包的新进程分别恢复各自任务。下载工程不携带任务、密钥或批准；批准不跨宿主继承。报告预览与审批先核对正文、事实与来源，再批准当前版本。交付范围仅为本机一个 JSON 文件，不发送给外部收件人。报告记录与工程草稿、对话分开保存。生成待审批报告运行完成{\n  \"task\": {\n    \"retry\": {\n      \"schema\": 1,\n      \"status\": \"handoff\",\n      \"firstError\": {\n        \"code\": \"network\"\n      },\n      \"toolAttempts\": [\n        {\n          \"name\": \"query_sales\",\n          \"callId\": \"query_1_e4bc34e0\",\n          \"status\": \"succeeded\",\n          \"failure\": null\n        }\n      ],\n      \"used\": {\n        \"timeMs\": 848,\n        \"outputChars\": 171,\n        \"maxOutputTokens\": 343,\n        \"maxRequests\": 4,\n        \"maxSteps\": 19,\n        \"maxAnalysisAttempts\": 0\n      },\n      \"attempts\": [\n        {\n          \"number\": 1,\n          \"stage\": \"query\",\n          \"operation\": \"model\",\n          \"status\": \"succeeded\",\n          \"failure\": null\n        },\n        {\n          \"number\": 2,\n          \"stage\": \"query\",\n          \"operation\": \"model\",\n          \"status\": \"failed\",\n          \"failure\": {\n            \"code\": \"network\"\n          },\n          \"waitMs\": 100\n        },\n        {\n          \"number\": 3,\n          \"stage\": \"query\",\n          \"operation\": \"model\",\n          \"status\": \"failed\",\n          \"failure\": {\n            \"code\": \"network\"\n          },\n          \"waitMs\": 200\n        },\n        {\n          \"number\": 4,\n          \"stage\": \"query\",\n          \"operation\": \"model\",\n          \"status\": \"failed\",\n          \"failure\": {\n            \"code\": \"network\"\n          }\n        }\n      ],\n      \"facts\": [\n        {\n          \"status\": \"found\",\n          \"amountCents\": 120000,\n          \"rowIds\": [\n            \"s5\"\n          ],\n          \"filters\": {\n            \"month\": \"2026-10\",\n            \"region\": \"华东\",\n            \"channel\": \"online\"\n          },\n          \"dataset\": \"course-sales-v1\",\n          \"unit\": \"分\"\n        }\n      ],\n      \"handoff\": {\n        \"taskId\": \"93bf144a-bc1c-40e6-b57a-8339816f7ada\",\n        \"question\": \"2026-10华东线上销售额\",\n        \"firstError\": {\n          \"code\": \"network\"\n        },\n        \"lastPosition\": \"query\",\n        \"unfinished\": [\n          \"完成查询并核对答复\"\n        ],\n        \"effects\": [],\n        \"reason\": \"同类失败已达三次\",\n        \"costUncertain\": false\n      }\n    },\n    \"schema\": 1,\n    \"id\": \"93bf144a-bc1c-40e6-b57a-8339816f7ada\",\n    \"project\": {\n      \"projectId\": \"business-assistant\",\n      \"version\": \"task-durable-v1\",\n      \"sourceDigest\": \"8bcd4d3bf8aa8c7b42d97b6f1d985ec6f4d20c25ab537e5c7aaec3007bf22b16\"\n    },\n    \"runtime\": {\n      \"mode\": \"simulated\",\n      \"model\": null\n    },\n    \"question\": \"2026-10华东线上销售额\",\n    \"createdAt\": 1792692006500,\n    \"updatedAt\": 1792692007080,\n    \"position\": \"query\",\n    \"facts\": [],\n    \"report\": null,\n    \"approval\": null\n  },\n  \"revision\": 13,\n  \"persisted\": true\n}本次模拟响应 · 运行输入：{\"action\":\"task-resume\",\"id\":\"93bf144a-bc1c-40e6-b57a-8339816f7ada\",\"steps\":1} · 场景：normal执行轨迹 · e14100fd-0d6e-476c-a866-8f538c75d4031. 最终返回{\n  \"task\": {\n    \"retry\": {\n      \"schema\": 1,\n      \"status\": \"handoff\",\n      \"firstError\": {\n        \"code\": \"network\"\n      },\n      \"toolAttempts\": [\n        {\n          \"name\": \"query_sales\",\n          \"callId\": \"query_1_e4bc34e0\",\n          \"status\": \"succeeded\",\n          \"failure\": null\n        }\n      ],\n      \"used\": {\n        \"timeMs\": 848,\n        \"outputChars\": 171,\n        \"maxOutputTokens\": 343,\n        \"maxRequests\": 4,\n        \"maxSteps\": 19,\n        \"maxAnalysisAttempts\": 0\n      },\n      \"attempts\": [\n        {\n          \"number\": 1,\n          \"stage\": \"query\",\n          \"operation\": \"model\",\n          \"status\": \"succeeded\",\n          \"failure\": null\n        },\n        {\n          \"number\": 2,\n          \"stage\": \"query\",\n          \"operation\": \"model\",\n          \"status\": \"failed\",\n          \"failure\": {\n            \"code\": \"network\"\n          },\n          \"waitMs\": 100\n        },\n        {\n          \"number\": 3,\n          \"stage\": \"query\",\n          \"operation\": \"model\",\n          \"status\": \"failed\",\n          \"failure\": {\n            \"code\": \"network\"\n          },\n          \"waitMs\": 200\n        },\n        {\n          \"number\": 4,\n          \"stage\": \"query\",\n          \"operation\": \"model\",\n          \"status\": \"failed\",\n          \"failure\": {\n            \"code\": \"network\"\n          }\n        }\n      ],\n      \"facts\": [\n        {\n          \"status\": \"found\",\n          \"amountCents\": 120000,\n          \"rowIds\": [\n            \"s5\"\n          ],\n          \"filters\": {\n            \"month\": \"2026-10\",\n            \"region\": \"华东\",\n            \"channel\": \"online\"\n          },\n          \"dataset\": \"course-sales-v1\",\n          \"unit\": \"分\"\n        }\n      ],\n      \"handoff\": {\n        \"taskId\": \"93bf144a-bc1c-40e6-b57a-8339816f7ada\",\n        \"question\": \"2026-10华东线上销售额\",\n        \"firstError\": {\n          \"code\": \"network\"\n        },\n        \"lastPosition\": \"query\",\n        \"unfinished\": [\n          \"完成查询并核对答复\"\n        ],\n        \"effects\": [],\n        \"reason\": \"同类失败已达三次\",\n        \"costUncertain\": false\n      }\n    },\n    \"schema\": 1,\n    \"id\": \"93bf144a-bc1c-40e6-b57a-8339816f7ada\",\n    \"project\": {\n      \"projectId\": \"business-assistant\",\n      \"version\": \"task-durable-v1\",\n      \"sourceDigest\": \"8bcd4d3bf8aa8c7b42d97b6f1d985ec6f4d20c25ab537e5c7aaec3007bf22b16\"\n    },\n    \"runtime\": {\n      \"mode\": \"simulated\",\n      \"model\": null\n    },\n    \"question\": \"2026-10华东线上销售额\",\n    \"createdAt\": 1792692006500,\n    \"updatedAt\": 1792692007080,\n    \"position\": \"query\",\n    \"facts\": [],\n    \"report\": null,\n    \"approval\": null\n  },\n  \"revision\": 13,\n  \"persisted\": true\n}"
+}
