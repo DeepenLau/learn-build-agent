@@ -5,7 +5,7 @@ import type { DemoPlan, Sale, SalesFact } from './session';
 export const demoBudget: ExecutionBudget = { timeMs: 15000, outputChars: 32000, memoryBytes: 24 * 1024 * 1024, maxSteps: 12, maxRequests: 4, maxOutputTokens: 3000 };
 
 // The experience executes the same query function taught in chapter 2 inside the course sandbox.
-const program = `${schemaCode}
+export const demoProgram = `${schemaCode}
 ${queryHandlerCode}
 const plan = course.data.plan;
 const facts = [...course.data.savedFacts];
@@ -44,7 +44,7 @@ throw new Error("demo_request_limit");`;
 
 export function demoRequest(question: string, plan: DemoPlan, rows: Sale[], savedFacts: SalesFact[] = [], failMonth?: string): SandboxRequest {
   return {
-    code: program, data: { question, plan, rows, savedFacts, failMonth }, budget: demoBudget,
+    code: demoProgram, data: { question, plan, rows, savedFacts, failMonth }, budget: demoBudget,
     simulation: { modelResponses: [
       { response: { output_text: '', output: [...plan.months].reverse().filter(month => !savedFacts.some(fact => fact.month === month)).map((month, index) => ({ type: 'function_call', name: 'query_sales', call_id: `demo-query-${index}`, arguments: JSON.stringify({ month, region: plan.region }) })) } },
       { response: { output_text: '已查询课程销售数据，请核对金额与来源。', output: [] } },

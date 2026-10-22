@@ -40,6 +40,64 @@ for (const provider of ['openai','deepseek']) test(`${provider}: ordinary respon
 });
 
 const sse = (events: unknown[]) => new Response(events.map(e=>`data: ${JSON.stringify(e)}\n\n`).join(''),{headers:{'content-type':'text/event-stream'}});
+for (const stream of [false, true]) test(`deepseek: live reasoning metadata permits tool execution and plaintext continuation (stream=${stream})`, async () => {
+  // Matches the observed field structure; all content and IDs are synthetic.
+  const reasoning = { type:'reasoning', id:'rs_deepseek', status:'completed', content:[{type:'reasoning_text',text:'先查询两个指定月份。'}], summary:[], encrypted_content:'synthetic-provider-reasoning-metadata' };
+  const upstream = { status:'completed', output:[reasoning, ...output], usage:{output_tokens:12} };
+  const response = await handleModelRequest(incoming({...envelope('deepseek'), request:{input:'比较华东 9 月与 10 月的销售额',max_output_tokens:100,stream}}), async () => stream ? sse([{type:'response.completed',response:upstream}]) : Response.json(upstream));
+  const payload = stream ? JSON.parse((await response.text()).trim()) : await response.json();
+  assert.equal(response.status,200,JSON.stringify(payload));
+  if(stream) assert.equal(payload.type,'result',JSON.stringify(payload));
+  const value = stream ? payload.response : payload;
+  const expectedReasoning = {type:'reasoning',id:'rs_deepseek',summary:[],content:reasoning.content};
+  assert.deepEqual(value.output,[expectedReasoning,...output]);
+  const followup = await handleModelRequest(incoming({...envelope('deepseek'),request:{input:[{role:'user',content:'比较销售额'},...value.output,{type:'function_call_output',call_id:'call_sales',output:'1800'}],max_output_tokens:100}}),async(_url,init)=>{
+    const input = JSON.parse(String(init?.body)).input;
+    assert.deepEqual(input[1],expectedReasoning);
+    assert.equal(input.at(-1).call_id,'call_sales');
+    return Response.json({status:'completed',output:[{type:'message',id:'msg_deepseek',status:'completed',phase:'final_answer',role:'assistant',content:[{type:'output_text',text:'已核对销售额。',annotations:[],logprobs:[]}]}],usage:{output_tokens:5}});
+  });
+  assert.equal(followup.status,200);
+  assert.equal((await followup.json()).output_text,'已核对销售额。');
+});
+for(const phase of ['commentary','final_answer']) test(`DeepSeek output message phase ${phase} permits stateless continuation`,async()=>{
+  const message = {type:'message',id:'msg_deepseek',status:'completed',phase,role:'assistant',content:[{type:'output_text',text:'已核对销售额。',annotations:[],logprobs:[]}]};
+  for(const stream of [false,true]) {
+    const upstream = {status:'completed',output:[message],usage:{output_tokens:5}};
+    const response = await handleModelRequest(incoming({...envelope('deepseek'),request:{input:'核对销售额',max_output_tokens:100,stream}}),async()=>stream?sse([{type:'response.completed',response:upstream}]):Response.json(upstream));
+    const payload = stream?JSON.parse((await response.text()).trim()):await response.json();
+    assert.equal(response.status,200,JSON.stringify(payload));
+    if(stream)assert.equal(payload.type,'result',JSON.stringify(payload));
+    const value = stream?payload.response:payload;
+    assert.equal(value.output_text,'已核对销售额。');
+    assert.equal(value.output[0].phase,undefined);
+    const next = await handleModelRequest(incoming({...envelope('deepseek'),request:{input:[...value.output,{role:'user',content:'继续'}],max_output_tokens:100}}),async(_url,init)=>{
+      assert.deepEqual(JSON.parse(String(init?.body)).input[0],value.output[0]);
+      return Response.json(upstream);
+    });
+    assert.equal(next.status,200);
+  }
+});
+test('DeepSeek response compatibility still rejects encrypted-only or malformed reasoning and unknown fields', async () => {
+  const reasoning = {type:'reasoning',summary:[],encrypted_content:'synthetic-metadata'};
+  for(const item of [reasoning, {...reasoning,content:[]}, {...reasoning,content:[{type:'unknown',text:'x'}]}, {...reasoning,content:[{type:'reasoning_text',text:'x'}],unexpected:true}]) {
+    const response = await handleModelRequest(incoming(envelope('deepseek')),async()=>Response.json({status:'completed',output:[item],usage:{output_tokens:1}}));
+    assert.equal(response.status,502);
+    assert.equal((await response.json()).error.code,'response_format');
+  }
+});
+test('DeepSeek output adaptation does not accept unknown phases or expand allowed request metadata',async()=>{
+  const message = {type:'message',role:'assistant',phase:'unknown',content:'x'};
+  const response = await handleModelRequest(incoming(envelope('deepseek')),async()=>Response.json({status:'completed',output:[message],usage:{output_tokens:1}}));
+  assert.equal(response.status,502);
+  assert.equal((await response.json()).error.code,'response_format');
+  for(const item of [{...message,phase:'final_answer'}, {type:'reasoning',content:[{type:'reasoning_text',text:'x'}],encrypted_content:'opaque'}]) {
+    let calls=0;
+    const rejected = await handleModelRequest(incoming({...envelope('deepseek'),request:{input:[item],max_output_tokens:100}}),async()=>{calls++;throw new Error('unreachable');});
+    assert.equal(rejected.status,400);
+    assert.equal(calls,0);
+  }
+});
 for (const provider of ['openai','deepseek']) test(`${provider}: streaming forwards deltas and requires a successful terminal event`, async () => {
   for(const terminal of ['completed','incomplete','failed','EOF']) {
     const events: unknown[]=[{type:'response.output_text.delta',delta:'部分输出'}];

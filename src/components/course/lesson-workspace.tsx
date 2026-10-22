@@ -17,6 +17,8 @@ import { ExerciseFeedback, ExerciseHelp, type CheckSession } from './exercise-fe
 import { cn } from '@/lib/utils';
 import { CoursePanel, CourseResizeHandle, PracticePanels } from './course-panels';
 import { AgentDemo } from './agent-demo';
+import { AgentDemoSource } from './agent-demo-source';
+import type { DemoSource } from '@/lib/agent-demo/sources';
 
 export function TabButtons({ label, values, selected, onSelect }: { label: string; values: string[]; selected: string; onSelect: (value: string) => void }) {
   function key(event: KeyboardEvent<HTMLDivElement>) {
@@ -30,7 +32,7 @@ export function TabButtons({ label, values, selected, onSelect }: { label: strin
 }
 
 
-export function LessonWorkspace({ lesson, chapterContext, footer }: { lesson: Lesson; chapterContext?: ReactNode; footer?: ReactNode }) {
+export function LessonWorkspace({ lesson, demoSources, chapterContext, footer }: { lesson: Lesson; demoSources?: DemoSource[]; chapterContext?: ReactNode; footer?: ReactNode }) {
   const exercise = lesson.exercise;
   const hasDemo = lesson.id === '0.1';
   const practiceTab = hasDemo ? '在线实践' : '代码与结果';
@@ -43,6 +45,8 @@ export function LessonWorkspace({ lesson, chapterContext, footer }: { lesson: Le
   const [mobileTab, setMobileTab] = useState(hasDemo ? '在线实践' : '讲解');
   const [codeTab, setCodeTab] = useState(hasDemo ? '成品体验' : '练习代码');
   const demoActive = hasDemo && codeTab === '成品体验';
+  const sourceActive = hasDemo && codeTab === '成品代码';
+  const practiceActive = !demoActive && !sourceActive;
   const [resultTab, setResultTab] = useState('输出');
   const [busy, setBusy] = useState<ExecutionSnapshot | null>(null);
   const [result, setResult] = useState<ExecutionResult | null>(null);
@@ -113,16 +117,17 @@ export function LessonWorkspace({ lesson, chapterContext, footer }: { lesson: Le
     </article>
     </CoursePanel>
     {exercise && <><CourseResizeHandle label="调整正文与练习宽度" /><CoursePanel id={`${lesson.id}-practice`} kind="practice" hiddenOnMobile={mobileTab !== practiceTab}>
-    <section className={cn('practice-panel', hasDemo && 'has-agent-demo', demoActive && 'showing-agent-demo', mobileTab !== practiceTab && 'mobile-hidden')} aria-label="代码与结果">
+    <section className={cn('practice-panel', hasDemo && 'has-agent-demo', demoActive && 'showing-agent-demo', sourceActive && 'showing-demo-source', mobileTab !== practiceTab && 'mobile-hidden')} aria-label="代码与结果">
       <div className="practice-settings">
       <div className="practice-heading"><span><Terminal size={16} /> 在线实践</span><span className="mode-badge">{exercise.simulation ? '模拟检查与真实验证分别记录' : '模拟数据 · 无模型调用'}</span></div>
-      {!demoActive && exercise.simulation && desktop && <ModelModeControl />}
-      {!demoActive && <DraftControls draft={draft} lesson={lesson} desktop={desktop} onMigrate={() => replace(exercise.starter)} />}
+      {practiceActive && exercise.simulation && desktop && <ModelModeControl />}
+      {practiceActive && <DraftControls draft={draft} lesson={lesson} desktop={desktop} onMigrate={() => replace(exercise.starter)} />}
       </div>
-      {hasDemo && <TabButtons label="实践内容" values={['成品体验', '练习代码', '课程数据']} selected={codeTab} onSelect={setCodeTab} />}
-      {hasDemo && <div className="agent-demo-view" hidden={!demoActive}><AgentDemo lesson={lesson} onViewCode={() => setCodeTab('练习代码')} /></div>}
-      <div className="practice-exercise-area" hidden={demoActive}>
-      <PracticePanels lessonId={lesson.id} active={!demoActive} editor={<>
+      {hasDemo && <TabButtons label="实践内容" values={['成品体验', '成品代码', '练习代码', '课程数据']} selected={codeTab} onSelect={setCodeTab} />}
+      {hasDemo && <div className="agent-demo-view" hidden={!demoActive}><AgentDemo lesson={lesson} onViewCode={() => setCodeTab('成品代码')} /></div>}
+      {hasDemo && demoSources?.length ? <div className="agent-demo-source-view" hidden={!sourceActive}><AgentDemoSource sources={demoSources} /></div> : null}
+      <div className="practice-exercise-area" hidden={!practiceActive}>
+      <PracticePanels lessonId={lesson.id} active={practiceActive} editor={<>
       {!hasDemo && <TabButtons label="代码与课时数据" values={exercise.data === undefined ? ['练习代码'] : ['练习代码', exercise.dataLabel ?? '课时数据']} selected={codeTab} onSelect={setCodeTab} />}
       <div className="practice-code-viewport" hidden={codeTab !== '练习代码'}>{!draft.loaded ? <div className="editor-loading">正在读回本课草稿…</div> : desktop ? <CodeEditor code={code} onChange={editCode} declarations={exercise.declarations} onReady={setReady} highlight={(checkStale ? null : checkLocation) ?? (location?.code === code ? location.source : null)} /> : <><div className="mobile-note">手机可阅读代码与示例结果。请在电脑上编辑和实践。</div><pre className="readonly-code">{code}</pre></>}</div>
       {exercise.data !== undefined && codeTab !== '练习代码' && <div className="data-preview"><p>只读预览 · 与执行器使用同一份课时数据</p><pre>{JSON.stringify(exercise.data, null, 2)}</pre></div>}

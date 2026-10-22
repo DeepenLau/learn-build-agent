@@ -1,0 +1,16 @@
+# 27: 最终成品收敛到完整参考工程
+
+Status: ready-for-agent
+
+**Parent:** [新课程实施规格](../spec.md)
+
+**What to build:** 学习者在入口体验最后阶段的同一参考工程，并能沿各阶段版本找到每项能力的来源。
+
+**Blocked by:** [07: 新工程的可选真实模型调用](07-optional-real-models.md)；[14: 上下文预算、裁剪与摘要纠偏](14-context-budget-and-summary.md)；[23: 查询缓存、并发限制与去重](23-query-cache-and-concurrency.md)；[24: 基础熔断、替代工具与部分交付](24-circuit-breaker-and-fallback.md)；[25: 恶意外部内容下完成合法报告](25-hostile-content-challenge.md)；[26: 工程评测与版本比较](26-evaluation-and-version-comparison.md)
+
+原草案编号：32。
+
+- [ ] 整合全部主线能力进入可运行阶段序列；每个阶段仍有前后版本、导读、检查和挑战。
+- [ ] 最终成品、阶段参考和我的工程共用核心与预置界面，只切换工程版本。
+- [ ] 移除新主线对独立演示循环、固定问法和模板业务结论的依赖；保留归档所需旧实现。
+- [ ] 用追问偏好、报告、持久恢复、MCP、分析和纠错的组合任务验证整合，不能只验首页截图。

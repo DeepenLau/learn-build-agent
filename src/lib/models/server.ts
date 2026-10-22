@@ -88,7 +88,16 @@ function normalize(value: unknown, provider: 'openai'|'deepseek', apiKey: string
   if(response.status==='failed')throw new ModelError('upstream');
   if(response.status!=='completed'||!Array.isArray(response.output)||response.output.length>64)throw new ModelError('response_format');
   if(JSON.stringify(response.output).length>32_000)throw new ModelError('budget');
-  const output=response.output.map(item=>{try{return validateItem(item,provider);}catch{throw new ModelError('response_format');}});
+  const output=response.output.map(item=>{
+    try {
+      const candidate={...record(item)};
+      // DeepSeek emits encrypted metadata but only accepts plaintext reasoning on continuation.
+      if(provider==='deepseek' && candidate.type==='reasoning' && typeof candidate.encrypted_content==='string' && Array.isArray(candidate.content) && candidate.content.length>0) delete candidate.encrypted_content;
+      // Drop output phase labels before validating the course's restricted continuation input.
+      if(provider==='deepseek' && candidate.type==='message' && (candidate.phase==='commentary' || candidate.phase==='final_answer')) delete candidate.phase;
+      return validateItem(candidate,provider);
+    }catch{throw new ModelError('response_format');}
+  });
   const output_text=output.filter(item=>item.type==='message').flatMap(item=>typeof item.content==='string'?[item.content]:(item.content as {text:string}[]).map(block=>block.text)).join('');
   const usage=record(response.usage??{}).output_tokens;
   if(usage!==undefined && (!Number.isInteger(usage)||Number(usage)<0))throw new ModelError('response_format');

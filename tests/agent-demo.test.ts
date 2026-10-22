@@ -3,6 +3,9 @@ import test from 'node:test';
 import { DemoSession } from '../src/lib/agent-demo/session';
 import { executeSandbox } from '../src/lib/execution/sandbox';
 import { salesData } from '../src/lib/course/sales-data';
+import { getLesson } from '../src/lib/course/catalog';
+import { createModelHandler } from '../src/lib/models/client';
+import { handleModelRequest } from '../src/lib/models/server';
 
 test('a learner compares actual sales and can inspect the tool evidence used for the answer', async () => {
   const session = new DemoSession(salesData, executeSandbox);
@@ -117,6 +120,36 @@ test('real mode uses the captured model, validates its tool requests and never f
   ] }) });
   assert.equal(invalid.getSnapshot().turns[0].status, 'failed');
   assert.equal(invalid.getSnapshot().turns[0].events.filter(event => event.kind === 'tool-call').length, 0);
+});
+
+test('DeepSeek reasoning metadata passes through SDK, proxy and sandbox to finish the actual sales comparison', async () => {
+  let requests = 0;
+  const model = createModelHandler({provider:'deepseek',model:'deepseek-flash',apiKey:'synthetic-deepseek-credential'},'0.1',getLesson('0.1')!.exercise!.budget,async(_url,init)=>{
+    return handleModelRequest(new Request('http://localhost/api/model',{method:'POST',headers:{'content-type':'application/json'},body:String(init!.body),signal:init!.signal}),async(url,options)=>{
+      assert.equal(String(url),'https://api.deepseek.com/responses');
+      requests++;
+      const input = JSON.parse(String(options!.body)).input;
+      if(requests===2) {
+        assert.ok(input.some((item: {type:string})=>item.type==='reasoning'));
+        assert.ok(input.every((item: Record<string,unknown>)=>item.encrypted_content===undefined));
+        const results = input.filter((item: {type:string})=>item.type==='function_call_output');
+        assert.deepEqual(results.map((item: {call_id:string;output:string})=>[item.call_id,JSON.parse(item.output).amountCents]),[['oct',180000],['sep',150000]]);
+      }
+      assert.ok(requests<=2);
+      return Response.json({status:'completed',output:[
+        {type:'reasoning',id:`reasoning_${requests}`,status:'completed',summary:[],content:[{type:'reasoning_text',text:'按指定月份核对查询结果。'}],encrypted_content:'synthetic-deepseek-metadata'},
+        ...(requests===1 ? ['2026-10','2026-09'].map((month,index)=>({type:'function_call',id:`fc_${index}`,status:'completed',call_id:index===0?'oct':'sep',name:'query_sales',arguments:JSON.stringify({month,region:'华东'})})) : [{type:'message',id:'msg_deepseek',status:'completed',phase:'final_answer',role:'assistant',content:[{type:'output_text',text:'10 月比 9 月增加 300 元，增幅 20%。',annotations:[],logprobs:[]}]}]),
+      ],usage:{output_tokens:50}});
+    });
+  });
+  const session = new DemoSession(salesData,executeSandbox);
+  await session.send('比较华东 9 月与 10 月的销售额',{mode:'real',model});
+  const turn = session.getSnapshot().turns[0];
+  assert.equal(turn.status,'completed',turn.error);
+  assert.equal(requests,2);
+  assert.deepEqual(turn.facts.map(fact=>[fact.amountCents,fact.sourceIds]),[[150000,['s1','s2']],[180000,['s5','s6']]]);
+  assert.match(turn.answer,/300 元.*20%/);
+  assert.doesNotMatch(JSON.stringify(turn),/synthetic-deepseek-credential|synthetic-deepseek-metadata/);
 });
 
 test('the guide rejects unsupported filters and mixed regions instead of silently widening the query', async () => {
