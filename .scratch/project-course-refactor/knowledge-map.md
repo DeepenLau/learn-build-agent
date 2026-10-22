@@ -30,7 +30,7 @@
 | S4 | 模型报告与人工审批 |
 | S5 | 持久化任务恢复 |
 | S6 | MCP 与外部工具 |
-| S7 | 受限数据分析 |
+| S7 | 受限数据分析；[已交付课时与源码引用](../../src/lib/project-course/analysis-lessons.ts)、[行为检查](../../src/lib/project-course/analysis-checks.ts)、[验证范围](issues/20-bounded-analysis-and-failures.md) |
 | S8 | 纠错、容错与成本控制 |
 | S9 | 轨迹、评测与回归 |
 | S10 | 独立交付与毕业挑战 |
