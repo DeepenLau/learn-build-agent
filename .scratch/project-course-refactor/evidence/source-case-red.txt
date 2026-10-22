@@ -19,10 +19,10 @@ test at tests/project-source-boundaries.test.ts:26:1
 ✖ project loading, execution and export agree at identity, file and legal size boundaries (42.387875ms)
   AssertionError [ERR_ASSERTION]: file case collision
   + actual - expected
-  
+
   + 'completed'
   - 'failed'
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-source-case/learn-build-agent/tests/project-source-boundaries.test.ts:29:12)
       at async Test.run (node:internal/test_runner/test:1313:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
@@ -38,10 +38,10 @@ test at tests/project-source-boundaries.test.ts:65:1
 ✖ the exported server validates the same files before starting a run (419.169167ms)
   AssertionError [ERR_ASSERTION]: file case collision
   + actual - expected
-  
+
   + 'completed'
   - 'failed'
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-source-case/learn-build-agent/tests/project-source-boundaries.test.ts:101:14)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1313:7)
@@ -57,9 +57,9 @@ test at tests/project-source-boundaries.test.ts:65:1
 test at tests/project-source-boundaries.test.ts:135:1
 ✖ case-conflicting provided files cannot replace or overwrite a saved project (0.243458ms)
   AssertionError [ERR_ASSERTION]: file case collision
-  
+
   true !== false
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-source-case/learn-build-agent/tests/project-source-boundaries.test.ts:142:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1306:25)
