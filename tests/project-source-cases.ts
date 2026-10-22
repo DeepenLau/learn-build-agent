@@ -21,6 +21,13 @@ export const sourceBoundaryCases: { name: string; project: ProjectSource; status
   { name: 'empty files', project: { ...project(), files: {} }, status: 'failed' },
   { name: '65 files', project: { ...project(), files: { [boundaryEntry]: boundarySource, ...Object.fromEntries(Array.from({ length: 64 }, (_, i) => [`src/file${i}.ts`, 'export {};'])) } }, status: 'failed' },
   ...['../outside.ts', '/outside.ts', 'https://example.com/main.ts', 'src/types.d.ts', 'src/' + 'x'.repeat(234) + '.ts', 'x'.repeat(98) + '.ts'].map(path => ({ name: `invalid path ${path}`, project: atPath(path), status: 'failed' as const })),
+  ...[
+    ['file case collision', 'src/I.ts', 'src/i.ts'],
+    ['directory case collision', 'src/Parts/value.ts', 'src/parts/value.ts'],
+    ['directory alias with distinct files', 'src/Parts/upper.ts', 'src/parts/lower.ts'],
+    ['entry directory case collision', 'src/other.ts', 'SRC/other.ts'],
+  ].map(([name, upper, lower]) => ({ name, project: { ...project(), files: { [boundaryEntry]: boundarySource, [upper]: 'export const value = "upper";', [lower]: 'export const value = "lower";' } }, status: 'failed' as const })),
+  { name: 'case-fold unique filenames', project: { ...project(), files: { [boundaryEntry]: boundarySource, 'src/I-upper.ts': 'export const value = "upper";', 'src/i-lower.ts': 'export const value = "lower";', 'src/Parts/value.ts': 'export const value = "part";', 'src/Parts/Other.ts': 'export const value = "other";' } }, status: 'completed' },
   { name: 'UTF-8 exact limit', project: project(padded(100000, true)), status: 'completed' },
   { name: 'ASCII exact limit', project: project(padded(100000, false)), status: 'completed' },
   { name: 'identity and version exact limit', project: { ...project(), id: 'a'.repeat(80), version: 'v'.repeat(80) }, status: 'completed' },

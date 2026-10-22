@@ -10,8 +10,17 @@ export function readProjectSource(value: unknown): ProjectSource {
   const entries = Object.entries(project.files);
   if (typeof project.entry !== 'string' || !entries.length || entries.length > 64 || !Object.hasOwn(project.files, project.entry)) throw new ProjectSourceError('工程入口或文件数无效');
   let size = 0;
+  const spellings = new Map<string, string>();
   for (const [path, code] of entries) {
     if (!/^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.ts$/.test(path) || path.endsWith('.d.ts') || path.length > 240 || typeof code !== 'string') throw new ProjectSourceError('工程文件路径或内容无效');
+    // Directory aliases also collapse on case-insensitive filesystems.
+    let prefix = '';
+    for (const part of path.split('/')) {
+      prefix = prefix ? `${prefix}/${part}` : part;
+      const key = prefix.toLowerCase(), previous = spellings.get(key);
+      if (previous !== undefined && previous !== prefix) throw new ProjectSourceError(`工程路径大小写冲突：${previous} 与 ${prefix}。请使用不同名称。`);
+      spellings.set(key, prefix);
+    }
     // Every accepted source path must also fit the exported USTAR archive.
     const archivePath = `project/${path}`;
     if (archivePath.length > 100 && archivePath.length - archivePath.lastIndexOf('/', 155) - 1 > 100) throw new ProjectSourceError('工程文件路径过长');

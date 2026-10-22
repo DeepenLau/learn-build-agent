@@ -130,3 +130,37 @@ test('legacy code keeps its character limit and ordinary runtime failures keep t
   assert.equal((await executeSandbox({ code: ' '.repeat(100001) })).status, 'limited');
   assert.equal((await executeSandbox({ project: project('export function run() { throw new Error("broken"); }') })).status, 'failed');
 });
+
+
+test('case-conflicting provided files cannot replace or overwrite a saved project', () => {
+  for (const item of sourceBoundaryCases.filter(item => item.status === 'failed' && (item.name.includes('case') || item.name === 'directory alias with distinct files'))) {
+    const records = new Map<string,string>();
+    const storage = { getItem:(key:string)=>records.get(key)??null, setItem:(key:string,value:string)=>{records.set(key,value);} };
+    const store = new ProjectDraftStore(()=>storage);
+    const initial = {lessonId:'source-case',stage:'S1',kind:'starter' as const,project:project()};
+    store.load(initial);const saved=storage.getItem(projectDraftKey);
+    assert.equal(store.addProvidedFiles(item.project),false,item.name);
+    assert.equal(storage.getItem(projectDraftKey),saved,item.name);
+    assert.equal(store.useReference({...initial,project:item.project}),false,item.name);
+    assert.equal(storage.getItem(projectDraftKey),saved,item.name);
+    const reopened=new ProjectDraftStore(()=>storage);reopened.load(initial);
+    assert.deepEqual(reopened.getSnapshot().record!.current.project,project(),item.name);
+  }
+});
+
+test('legal mixed-case names survive a real archive extraction with distinct imported values', async () => {
+  const original:ProjectSource={id:'business-assistant',version:'case-safe-v1',entry,files:{
+    [entry]:"import {value as upper} from './I-upper'; import {value as lower} from './i-lower'; import {value as part} from './Parts/value'; export function run(){return {upper,lower,part};}",
+    'src/I-upper.ts':"export const value='upper';",'src/i-lower.ts':"export const value='lower';",'src/Parts/value.ts':"export const value='part';",
+  }};
+  const expected={upper:'upper',lower:'lower',part:'part'};
+  assert.deepEqual((await executeSandbox({project:original})).value,expected);
+  const directory=await mkdtemp(join(tmpdir(),'project-source-case-safe-'));
+  try {
+    await writeFile(join(directory,'project.tar'),await createProjectArchive(original));execFileSync('tar',['-xf','project.tar'],{cwd:directory});
+    const manifest=JSON.parse(await readFile(join(directory,'project.json'),'utf8'));
+    const files=Object.fromEntries(await Promise.all(manifest.files.map(async(path:string)=>[path,await readFile(join(directory,'project',path),'utf8')])));
+    assert.deepEqual(files,original.files,'every physical source keeps its exact bytes and manifest spelling');
+    const result=await executeSandbox({project:readProjectSource({...manifest,files})});assert.equal(result.status,'completed',result.error);assert.deepEqual(result.value,expected);
+  } finally {await rm(directory,{recursive:true,force:true});}
+});
