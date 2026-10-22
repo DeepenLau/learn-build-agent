@@ -13,9 +13,9 @@
 test at tests/project-analysis-repair.test.ts:156:1
 ✖ all ECMAScript line terminators are rejected in both patch text fields before another analysis starts (276.732208ms)
   AssertionError [ERR_ASSERTION]: find: U+d
-  
+
   2 !== 1
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-21/learn-build-agent/tests/project-analysis-repair.test.ts:162:10)
       at async Test.run (node:internal/test_runner/test:1313:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {

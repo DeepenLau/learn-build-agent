@@ -13,9 +13,9 @@
 test at tests/project-analysis-repair-guide.test.ts:6:1
 ✖ repair course checks accept a real correction and retain actual bound before/after evidence after reload (4.014292ms)
   AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
-  
+
     assert.ok(lesson)
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-21/learn-build-agent/tests/project-analysis-repair-guide.test.ts:7:68)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1306:25)

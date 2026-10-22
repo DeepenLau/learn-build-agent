@@ -551,10 +551,10 @@ test at tests/project-guide.test.ts:10:3
 ✖ analysis-repair-patch has runnable preceding/reference versions and honest code references (745.5905ms)
   AssertionError [ERR_ASSERTION]: 输出字符数已达到上限
   + actual - expected
-  
+
   + 'limited'
   - 'completed'
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-21/learn-build-agent/tests/project-guide.test.ts:14:12)
       at async Test.run (node:internal/test_runner/test:1313:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
@@ -570,10 +570,10 @@ test at tests/project-guide.test.ts:10:3
 ✖ analysis-repair-review has runnable preceding/reference versions and honest code references (292.77525ms)
   AssertionError [ERR_ASSERTION]: 输出字符数已达到上限
   + actual - expected
-  
+
   + 'limited'
   - 'completed'
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-21/learn-build-agent/tests/project-guide.test.ts:12:12)
       at async Test.run (node:internal/test_runner/test:1313:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
@@ -589,10 +589,10 @@ test at tests/project-guide.test.ts:10:3
 ✖ analysis-repair-boundaries has runnable preceding/reference versions and honest code references (290.809958ms)
   AssertionError [ERR_ASSERTION]: 输出字符数已达到上限
   + actual - expected
-  
+
   + 'limited'
   - 'completed'
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-21/learn-build-agent/tests/project-guide.test.ts:12:12)
       at async Test.run (node:internal/test_runner/test:1313:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
@@ -608,10 +608,10 @@ test at tests/project-guide.test.ts:10:3
 ✖ analysis-repair-challenge has runnable preceding/reference versions and honest code references (293.619ms)
   AssertionError [ERR_ASSERTION]: 输出字符数已达到上限
   + actual - expected
-  
+
   + 'limited'
   - 'completed'
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-21/learn-build-agent/tests/project-guide.test.ts:12:12)
       at async Test.run (node:internal/test_runner/test:1313:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {

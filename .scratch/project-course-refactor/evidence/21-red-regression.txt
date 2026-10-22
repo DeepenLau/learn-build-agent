@@ -14,10 +14,10 @@ test at tests/project-analysis-repair.test.ts:36:1
 ✖ the same analysis attempt executes the supplied regression inputs and a repair cannot substitute those inputs (49.348375ms)
   AssertionError [ERR_ASSERTION]: analysis_input：需要受限 TS 片段和 JSON 文件名
   + actual - expected
-  
+
   + 'failed'
   - 'completed'
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-21/learn-build-agent/tests/project-analysis-repair.test.ts:49:9)
       at async Test.run (node:internal/test_runner/test:1313:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {

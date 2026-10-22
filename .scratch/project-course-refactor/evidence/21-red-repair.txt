@@ -13,9 +13,9 @@
 test at tests/project-analysis-repair.test.ts:22:1
 ✖ one bounded model patch reruns actual analysis while preserving original evidence and project source (142.4225ms)
   AssertionError [ERR_ASSERTION]: initial and repaired fragments must both actually execute
-  
+
   1 !== 2
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-21/learn-build-agent/tests/project-analysis-repair.test.ts:27:9)
       at async Test.run (node:internal/test_runner/test:1313:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
