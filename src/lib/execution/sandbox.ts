@@ -188,6 +188,11 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   }
   async function dispatch(operation: string, value: unknown, location?: SourceLocation): Promise<unknown> {
     ensureActive();
+    if (operation.startsWith('report:')) {
+      const action = operation.slice(7);
+      if (!options.report || !['context','load','save','deliver'].includes(action)) throw new Error('report_unavailable');
+      return options.report(action as import('../project-course/report-store').ReportOperation, value);
+    }
     if (operation === 'model') return model(value, location);
     if (operation === 'tool') return tool(value, location);
     if (operation === 'guest-tool-start') {
@@ -274,6 +279,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
         z: globalThis.__courseZod,
         data: ${serialize(request.data ?? null)}, mode: ${serialize(request.mode ?? 'simulated')},
         ${request.project ? `hasData: ${Object.hasOwn(request, 'input') && Object.hasOwn(request, 'data')},` : ''}
+        ${options.report ? `report: { context: () => invoke('report:context', null), load: id => invoke('report:load', {id}), save: (id,revision,state) => invoke('report:save', {id,revision,state}), deliver: (id,revision) => invoke('report:deliver', {id,revision}) },` : ''}
         registerTool(name, handler) {
           if (typeof name !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(name) || ['constructor','prototype','__proto__'].includes(name) || typeof handler !== 'function') throw new ErrorClass('invalid_tool：注册需要合法名称与函数');
           if (registry[name]) throw new ErrorClass('duplicate_tool：工具已注册');

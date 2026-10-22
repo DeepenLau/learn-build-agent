@@ -1,3 +1,4 @@
+import { simulateReport } from './report-simulation';
 import { simulateSalesQueryResponse, supportsSalesQuery } from './sales-query-simulation';
 import { simulateSalesResponse } from './sales-simulation';
 import { ModelError } from '../models/config';
@@ -6,6 +7,9 @@ import type { ModelHandler, ProjectScenario } from './types';
 // This echo scenario verifies request plumbing, not a language model's understanding.
 export async function simulateProjectModel(request: Parameters<ModelHandler>[0], context: Parameters<ModelHandler>[1], scenario: ProjectScenario = 'normal') {
   const { signal, onDelta } = context;
+  const report = simulateReport(request,scenario);
+  if(report) { if(signal.aborted)throw new Error('stopped'); if(request.stream) {onDelta(report.output_text.slice(0,20));onDelta(report.output_text.slice(20));} return report; }
+  if(scenario.startsWith('report-')) scenario='normal';
   if (scenario.startsWith('model-')) {
     if (signal.aborted) throw new ModelError('stopped');
     if (scenario === 'model-authentication') throw new ModelError('authentication');

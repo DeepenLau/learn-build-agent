@@ -29,6 +29,9 @@ import { ProjectModelScenario } from './project-model-scenario';
 import { projectModelBudget } from '@/lib/models/project';
 import type { ModelSource } from '@/lib/models/sources';
 import { ProjectModelSources } from './project-model-sources';
+import { ProjectReportControls } from './project-report-controls';
+import { browserReportStore } from '@/lib/project-course/report-browser';
+const reportIO = {list:()=>browserReportStore().list(), review:(...args:Parameters<ReturnType<typeof browserReportStore>['review']>)=>browserReportStore().review(...args)};
 
 function subscribe(callback: () => void) {
   const query = matchMedia('(min-width: 900px)');
@@ -77,14 +80,14 @@ export function ProjectWorkspace({ lesson, modelSources }: { lesson?: ProjectLes
     setFile(source.file); setLocation(source); setGuideLocation(null); setGuideMessage('');
   }
   const files = useMemo(() => Object.fromEntries(Object.entries(project.files).map(([path, content]) => [`file:///project/${project.id}/${path}`, content])), [project.id, project.files]);
-  async function run(reference?: ProjectSource) {
+  async function run(reference?: ProjectSource, command?: unknown) {
     if (active.current || batch.current || !draft.record) return;
     const modelRun = models.captureProject();
     const captured = { mode: modelRun.mode, model: modelRun.identity, id: crypto.randomUUID(), project: structuredClone(reference ?? project), revision, input, scenario: modelRun.mode === 'simulated' ? scenario : 'normal' as const, kind: reference ? 'reference' as const : 'current' as const };
     setResult(null); setEvents([]); setRunning(true); setSnapshot(captured); setLocation(null); setCheckSource(null); setGuideLocation(null); setGuideMessage('');
-    const execution = startExecution({ project: captured.project, runId: captured.id, input: captured.input, scenario: captured.scenario, budget: projectModelBudget, mode: captured.mode }, { model: modelRun.model, onEvent: event => setEvents(current => [...current, event]) });
+    const execution = startExecution({ project: captured.project, runId: captured.id, input: command ?? captured.input, scenario: captured.scenario, budget: projectModelBudget, mode: captured.mode }, { report:browserReportStore().handler(captured.project), model: modelRun.model, onEvent: event => setEvents(current => [...current, event]) });
     active.current = execution;
-    try { setResult(await execution.result); }
+    try { const outcome=await execution.result;setResult(outcome);if(command && outcome.status!=='completed')throw new Error(outcome.error??'report_failed');return outcome; }
     finally { active.current = null; setRunning(false); }
   }
   function openGuide(file: string, snippet: string) {
@@ -143,6 +146,7 @@ export function ProjectWorkspace({ lesson, modelSources }: { lesson?: ProjectLes
         {desktop && <ProjectRunControls input={input} onInput={setInput} running={running || checking} disabled={!ready} onRun={() => void run()} onStop={() => { batch.current?.abort(); active.current?.stop(); }} />}
       </>} results={<div className="result-content" aria-live="polite">
         <h2 className="font-semibold">运行结果</h2>
+        {desktop && project.files['src/report-approval.ts'] && <ProjectReportControls question={input} disabled={running||checking||!ready} io={reportIO} execute={command=>run(undefined,command)} />}
         {snapshot?.kind === 'reference' ? <p className="stale-result">参考工程的运行结果；你的工程未被替换。</p> : stale && <p className="stale-result">结果已过期：工程、输入或场景已修改，以下结果来自启动时的版本。</p>}
         {!desktop ? <><p>参考工程的示例结果，未在手机执行。</p><pre>{typeof lesson?.sampleOutput === 'string' ? lesson.sampleOutput : JSON.stringify(lesson?.sampleOutput ?? { message: '你好，学习者。' }, null, 2)}</pre></> : <>
           <ProjectRunOutput result={result} events={events} running={running}>

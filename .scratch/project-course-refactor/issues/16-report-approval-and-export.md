@@ -1,6 +1,6 @@
 # 16: 报告生成、核对、审批与导出
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 

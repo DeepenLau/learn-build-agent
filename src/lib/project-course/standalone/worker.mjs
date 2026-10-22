@@ -1,10 +1,11 @@
 import { executeSandbox, simulateProjectModel, ModelError, isModelErrorCode } from './runtime.mjs';
 
 process.once('message', async request => {
-  const pending = new Map();
+  const pending = new Map(),reportPending=new Map();
   let sequence = 0, active = true;
   const receive = message => {
     if (!active || message.runId !== request.runId) return;
+    if(message.type==='report-result'||message.type==='report-error'){const call=reportPending.get(message.rpcId);if(call){reportPending.delete(message.rpcId);message.type==='report-result'?call.resolve(message.value):call.reject(new Error(message.error));}return;}
     const call = pending.get(message.rpcId);
     if (!call) return;
     if (message.type === 'model-delta') { try { call.onDelta(message.text); } catch (error) { pending.delete(message.rpcId); call.reject(error); } }
@@ -14,6 +15,7 @@ process.once('message', async request => {
   process.on('message', receive);
   try {
     const result = await executeSandbox(request, {
+      report:(operation,args)=>new Promise((resolve,reject)=>{const rpcId=`${request.runId}:report:${++sequence}`;reportPending.set(rpcId,{resolve,reject});process.send({type:'report-call',runId:request.runId,rpcId,operation,args});}),
       simulatedModel: (input, context) => simulateProjectModel(input, context, request.scenario),
       onEvent: event => process.send({ type: 'event', event }),
       model: request.mode === 'real' ? (input, context) => new Promise((resolve, reject) => {
@@ -24,5 +26,5 @@ process.once('message', async request => {
       }) : undefined,
     });
     process.send({ type: 'result', result });
-  } finally { active = false; pending.clear(); process.removeListener('message', receive); }
+  } finally { active = false; pending.clear(); reportPending.clear(); process.removeListener('message', receive); }
 });

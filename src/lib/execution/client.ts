@@ -32,6 +32,11 @@ export function startExecution(request: SandboxRequest, options: ExecutionOption
       if (event.kind === 'text-delta' && typeof event.output === 'string') outputText += event.output;
       options.onEvent?.(event);
     } else if (data.type === 'result') end(data.result);
+    else if (data.type === 'report-call') {
+      const respond = (payload:object) => {if(!settled)worker.postMessage({...payload,runId,rpcId:data.rpcId});};
+      if(!options.report || !['context','load','save','deliver'].includes(data.operation)) respond({type:'report-error',error:'report_unavailable'});
+      else void options.report(data.operation,data.args).then(value=>respond({type:'report-result',value}),error=>respond({type:'report-error',error:String(error instanceof Error?error.message:error).slice(0,500)}));
+    }
     else if (data.type === 'model-cancel') modelCalls.get(data.rpcId)?.abort();
     else if (data.type === 'model-call') {
       const callController = new AbortController();
@@ -45,6 +50,6 @@ export function startExecution(request: SandboxRequest, options: ExecutionOption
   };
   worker.onerror = () => end({ status: 'failed', error: '执行器资源加载失败，请重试', errorKind: 'infrastructure', logs, elapsedMs: performance.now() - started });
   options.signal?.addEventListener('abort', stop, { once: true });
-  if (options.signal?.aborted) stop(); else worker.postMessage({ type: 'start', request: { ...request, runId } });
+  if (options.signal?.aborted) stop(); else worker.postMessage({ type: 'start', request: { ...request, runId }, reports:!!options.report });
   return { result, stop };
 }

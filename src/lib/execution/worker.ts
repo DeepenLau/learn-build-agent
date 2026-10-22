@@ -4,11 +4,13 @@ import { simulateProjectModel } from './project-simulation';
 import type { ModelResponse, SandboxRequest } from './types';
 
 const pending = new Map<string, { resolve: (value: ModelResponse) => void; reject: (error: Error) => void; onDelta: (text: string) => void }>();
+const reportPending = new Map<string,{resolve:(value:unknown)=>void;reject:(error:Error)=>void}>();
 let runId = '', sequence = 0, active = false;
 self.onmessage = async (event: MessageEvent) => {
   const message = event.data;
   if (message.type !== 'start') {
     if (!active || message.runId !== runId) return;
+    if(message.type==='report-result' || message.type==='report-error') {const call=reportPending.get(message.rpcId);if(call){reportPending.delete(message.rpcId);if(message.type==='report-result')call.resolve(message.value);else call.reject(new Error(message.error));}return;}
     const call = pending.get(message.rpcId);
     if (!call) return;
     if (message.type === 'model-delta') { try { call.onDelta(message.text); } catch { call.reject(new Error('模型输出预算耗尽')); pending.delete(message.rpcId); } }
@@ -20,6 +22,7 @@ self.onmessage = async (event: MessageEvent) => {
   runId = request.runId!; active = true;
   try {
     const result = await executeSandbox(request, {
+      report:message.reports?(operation,args)=>new Promise((resolve,reject)=>{const rpcId=`${runId}:report:${++sequence}`;reportPending.set(rpcId,{resolve,reject});self.postMessage({type:'report-call',runId,rpcId,operation,args});}):undefined,
       simulatedModel: request.project ? (modelRequest, context) => simulateProjectModel(modelRequest, context, request.scenario) : undefined,
       onEvent: trace => self.postMessage({ type: 'event', runId, event: trace }),
       model: request.mode === 'real' ? (request, context) => new Promise((resolve, reject) => {
@@ -31,5 +34,5 @@ self.onmessage = async (event: MessageEvent) => {
     });
     self.postMessage({ type: 'result', runId, result });
   } catch { self.postMessage({ type: 'result', runId, result: { status: 'failed', logs: [], error: '执行器加载失败，请重试', errorKind: 'infrastructure', elapsedMs: 0 } }); }
-  finally { active = false; pending.clear(); }
+  finally { active = false; pending.clear(); reportPending.clear(); }
 };

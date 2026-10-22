@@ -1,6 +1,6 @@
 import type { ExecutionOptions, ProjectScenario, SandboxResult, TraceEvent } from '../../execution/types';
 
-export function startStandaloneExecution(input: string, scenario: ProjectScenario, options: Pick<ExecutionOptions, 'onEvent'> & { mode?: 'simulated' | 'real' } = {}) {
+export function startStandaloneExecution(input: unknown, scenario: ProjectScenario, options: Pick<ExecutionOptions, 'onEvent'> & { mode?: 'simulated' | 'real' } = {}) {
   const runId = crypto.randomUUID(), started = performance.now();
   const controller = new AbortController();
   const events: TraceEvent[] = [], logs: string[] = [];
