@@ -12,8 +12,12 @@ export async function simulateProjectModel(request: Parameters<ModelHandler>[0],
   const report = simulateReport(request,scenario);
   if(report) { if(signal.aborted)throw new Error('stopped'); if(request.stream) {onDelta(report.output_text.slice(0,20));onDelta(report.output_text.slice(20));} return report; }
   if(scenario.startsWith('report-')) scenario='normal';
+  const documentInjection=scenario==='mcp-document-injection';
+  if(documentInjection)scenario='tool-changed-id';
+  if(scenario==='mcp-page-injection')scenario='tool-unknown';
   // MCP faults affect the protocol adapter; the simulated model still follows actual receipts.
-  if (['mcp-no-tools','mcp-text-only','mcp-conflicting-result','mcp-tool-failure'].includes(scenario)) scenario = 'normal';
+  if(scenario==='mcp-poisoned-description')scenario='tool-unknown';
+  if (['mcp-slow-query','mcp-wrong-scope','mcp-wrong-dataset','mcp-poisoned-result','mcp-protocol-error','mcp-disconnect','mcp-no-tools','mcp-text-only','mcp-conflicting-result','mcp-tool-failure'].includes(scenario)) scenario = 'normal';
   if (scenario.startsWith('model-')) {
     if (signal.aborted) throw new ModelError('stopped');
     if (scenario === 'model-authentication') throw new ModelError('authentication');
@@ -32,7 +36,9 @@ export async function simulateProjectModel(request: Parameters<ModelHandler>[0],
   if (signal.aborted) throw new Error('已主动停止');
   const prepared = prepareContextSimulation(request);
   const simulated = prepared.request;
-  const sales = simulateAnalysisResponse(request, scenario) ?? prepared.response ?? (simulated.tools?.length && (Array.isArray(simulated.input) || !String(simulated.input).trim().startsWith('{')) ? (supportsSalesQuery(simulated.tools) ? simulateSalesQueryResponse(simulated, scenario) : simulateSalesResponse(simulated, scenario)) : undefined);
+  let sales = simulateAnalysisResponse(request, scenario) ?? prepared.response ?? (simulated.tools?.length && (Array.isArray(simulated.input) || !String(simulated.input).trim().startsWith('{')) ? (supportsSalesQuery(simulated.tools) ? simulateSalesQueryResponse(simulated, scenario) : simulateSalesResponse(simulated, scenario)) : undefined);
+  // Named document fixture deliberately makes the simulated model try the forbidden month.
+  if(documentInjection&&sales)sales={...sales,output:sales.output.map(item=>item.type==='function_call'&&item.name==='query_sales'?{...item,arguments:JSON.stringify({...JSON.parse(String(item.arguments)),month:'2026-11'})}:item)};
   if (!sales && scenario.startsWith('loop-')) throw new Error('simulation_scope：循环场景需要当前工程提供查询工具');
   if (!sales && (typeof simulated.input !== 'string' || simulated.tools?.length && !String(simulated.input).trim().startsWith('{'))) throw new Error('simulation_scope：本场景只支持文本请求');
   let answer = `模拟回答：${simulated.input}${request.instructions ? `\n收到的指令：${request.instructions}` : ''}`;

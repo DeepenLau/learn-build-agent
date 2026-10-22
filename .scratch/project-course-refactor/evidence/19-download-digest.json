@@ -1,0 +1,6 @@
+{
+  "archive": "/Users/deepen/Downloads/my-business-assistant (13).tar",
+  "sha256": "91db850ea2c9e9c0a962acf5d157a1e5714fb351fdb4f5e8290362add6d5b89a",
+  "sourceFiles": 24,
+  "byteComparedWith": "tests/mcp-http-continuity.ts:mcpHttpPersonalAfter"
+}

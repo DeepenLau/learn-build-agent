@@ -68,7 +68,7 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSourc
           if (typeof message.rpcId !== 'string' || mcpCalls.has(message.rpcId) || mcpCalls.size >= 8) { respond({ type: 'mcp-error', code: 'mcp_request' }); return; }
           const call = new AbortController(); mcpCalls.set(message.rpcId, call);
           const abort = () => call.abort(); controller.signal.addEventListener('abort', abort, { once: true });
-          mcp ??= createStandaloneMcp({ project, hasData: Object.hasOwn(dataSource, 'data'), data: dataSource.data, scenario: mode === 'real' ? 'normal' : scenario });
+          mcp ??= createStandaloneMcp({ project, hasData: Object.hasOwn(dataSource, 'data'), data: dataSource.data, scenario: mode === 'real' ? 'normal' : scenario }, message.request);
           void mcp.then(connection => connection.request(message.request, { signal: call.signal, timeMs: Math.max(1, projectModelBudget.timeMs - (Date.now() - started)), onMessage: value => { if (!call.signal.aborted) respond({ type: 'mcp-message', message: value }); } })).then(response => { if (!call.signal.aborted) respond({ type: 'mcp-result', response }); }, error => respond({ type: 'mcp-error', code: mcpErrorCode(error) })).finally(() => { mcpCalls.delete(message.rpcId); controller.signal.removeEventListener('abort', abort); });
           return;
         }
