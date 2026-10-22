@@ -199,6 +199,12 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   }
   async function dispatch(operation: string, value: unknown, location?: SourceLocation): Promise<unknown> {
     ensureActive();
+    if (operation.startsWith('report:')) {
+      reserve();
+      const action = operation.slice(7);
+      if (!options.report || !['context','load','save','deliver'].includes(action)) throw new Error('report_unavailable');
+      return options.report(action as import('../project-course/report-store').ReportOperation, value);
+    }
     if (operation === 'session-load' || operation === 'session-save') {
       if (!request.conversation) throw new Error('session_error：本次未选择会话');
       reserve();
@@ -301,6 +307,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
         data: ${serialize(request.data ?? null)}, mode: ${serialize(request.mode ?? 'simulated')},
         ${request.project && options.mcp !== null && !options.mcpQuery ? `mcp: request => invoke('mcp', request),` : ''}
         ${request.project ? `hasData: ${Object.hasOwn(request, 'input') && Object.hasOwn(request, 'data')},` : ''}
+        ${options.report ? `report: { context: () => invoke('report:context', null), load: id => invoke('report:load', {id}), save: (id,revision,state) => invoke('report:save', {id,revision,state}), deliver: (id,revision) => invoke('report:deliver', {id,revision}) },` : ''}
         registerTool(name, handler) {
           if (typeof name !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(name) || ['constructor','prototype','__proto__'].includes(name) || typeof handler !== 'function') throw new ErrorClass('invalid_tool：注册需要合法名称与函数');
           if (registry[name]) throw new ErrorClass('duplicate_tool：工具已注册');

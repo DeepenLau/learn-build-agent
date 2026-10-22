@@ -1,0 +1,15 @@
+{
+  "sourceFiles": 20,
+  "downloadedArchive": "my-business-assistant (10).tar",
+  "exactSourceComparison": true,
+  "artifactUtf8Bytes": 2335,
+  "artifactSha256": "8d15a8dca3c47352fececab6b02fee801cffbcb5f2f2f4f316c15e1c545c3300",
+  "webAndStandaloneArtifactBytesEqual": true,
+  "personalSourceDigest": "5a34e3970b3398e40625c58476ab2abc01132515ff79f67d799122d260cf1296",
+  "browserDuplicateFileCount": 1,
+  "standaloneDuplicateFileCount": 1,
+  "finalLocalFile": "report-61f6b904f7431ff0a0bebff5.json",
+  "modelMode": "simulated",
+  "liveProviderCalls": false,
+  "localeFixPreservedObservedArtifactDigest": true
+}

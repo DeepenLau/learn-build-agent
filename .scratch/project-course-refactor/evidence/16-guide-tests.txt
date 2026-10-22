@@ -1,0 +1,29 @@
+✔ generate-sales-report has runnable preceding/reference versions and honest code references (672.702458ms)
+✔ generate-sales-report checks actual requests, tolerates equivalent code, and rejects fixed answers (2674.015708ms)
+✔ verify-report-facts has runnable preceding/reference versions and honest code references (559.696625ms)
+✔ verify-report-facts checks actual requests, tolerates equivalent code, and rejects fixed answers (5252.356125ms)
+✔ request-report-approval has runnable preceding/reference versions and honest code references (577.319583ms)
+✔ request-report-approval checks actual requests, tolerates equivalent code, and rejects fixed answers (6200.012458ms)
+✔ review-report-version has runnable preceding/reference versions and honest code references (576.662209ms)
+✔ review-report-version checks actual requests, tolerates equivalent code, and rejects fixed answers (6652.812167ms)
+✔ deliver-approved-report has runnable preceding/reference versions and honest code references (582.432791ms)
+✔ deliver-approved-report checks actual requests, tolerates equivalent code, and rejects fixed answers (7095.9715ms)
+✔ report core preserves the actual model body and validates its facts against executed queries (524.440708ms)
+✔ approval and delivery retain identity across fresh sandbox runs and repeated commands create one effect (778.721583ms)
+✔ report JSON, structure, amount, scope and provenance failures never produce a candidate (1745.79075ms)
+✔ rejected, revoked, cancelled and expired requests stop in the learner core before delivery IO (2016.935417ms)
+✔ changed source and edited parameters invalidate approval; a guest cannot manufacture a trusted grant (593.916959ms)
+✔ known not-started delivery can retry while unknown outcomes and renewed approval keep one effect identity (1186.784833ms)
+✔ an edited personal comparison project continues by adding files and wiring the existing entry and contracts (3389.445584ms)
+✔ a report keeps zero-baseline facts and rejects failed queries instead of making a completed comparison (817.308667ms)
+✔ personal question validation also applies to prepare commands before any model request (28.549625ms)
+✔ equivalent fact comparison passes, while removing the learner approval guard cannot rely on host denial (6666.221167ms)
+✔ recipient, scope and report-version edits cannot retain the previous trusted authorization (577.19175ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31382.360208

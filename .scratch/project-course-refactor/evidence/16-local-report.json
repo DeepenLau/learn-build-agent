@@ -1,0 +1,95 @@
+{
+  "report": {
+    "title": "销售事实报告",
+    "body": "以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。",
+    "facts": [
+      {
+        "status": "found",
+        "amountCents": 100000,
+        "rowIds": [
+          "s1"
+        ],
+        "filters": {
+          "month": "2026-09",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      },
+      {
+        "status": "found",
+        "amountCents": 120000,
+        "rowIds": [
+          "s5"
+        ],
+        "filters": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      },
+      {
+        "kind": "comparison",
+        "status": "ready",
+        "before": {
+          "status": "found",
+          "amountCents": 100000,
+          "rowIds": [
+            "s1"
+          ],
+          "filters": {
+            "month": "2026-09",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        },
+        "after": {
+          "status": "found",
+          "amountCents": 120000,
+          "rowIds": [
+            "s5"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        },
+        "deltaCents": 20000,
+        "growthRate": 0.2,
+        "reason": null,
+        "missingMonths": [],
+        "filters": {
+          "beforeMonth": "2026-09",
+          "afterMonth": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分",
+        "rowIds": [
+          "s1",
+          "s5"
+        ]
+      }
+    ]
+  },
+  "project": {
+    "projectId": "business-assistant",
+    "version": "sales-comparison-v1",
+    "sourceDigest": "5a34e3970b3398e40625c58476ab2abc01132515ff79f67d799122d260cf1296"
+  },
+  "parameters": {
+    "question": "比较2026-09和2026-10华东线上销售额",
+    "format": "json"
+  },
+  "recipient": "local-device",
+  "scope": "one-report-file"
+}
