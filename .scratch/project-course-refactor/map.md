@@ -10,6 +10,8 @@
 
 ## Decisions-so-far
 
+- 2026-10-22，[15: 跨会话偏好保存与纠正](issues/15-persistent-preferences.md)已完成：六课接入明确写入、来源与有效期、召回排序、预算和关联纠正；个人工程及 31 源文件实际下载一致，跨会话、刷新与新 Node 进程读回已有[验证记录](evidence/15-validation.md)。记忆仅进入模型 input，当前工具事实优先，报告偏好组合留待 27。
+
 - 2026-10-22，[19: MCP HTTP 连接、错误与权限边界](issues/19-mcp-http-and-failures.md)已完成：同源查询支持实际 Streamable HTTP 与 stdio，区分协议、工具、连接和中断状态；会话终止、权限范围、返回事实、进程及端口清理已有[验证记录](evidence/19-validation.md)。个人源码下载一致，36 组传输对照通过；模型仍为模拟，不声明远程服务或生产认证结论。
 
 - 2026-10-22，[14: 上下文预算、裁剪与摘要纠偏](issues/14-context-budget-and-summary.md)已完成：六课覆盖完整轮窗口、真实请求精简、程序核对的滚动事实摘要及漏渠道修复，保留 16 KB 边界和旧会话迁移；个人工程连续修改、仅摘要追问、刷新与独立进程已有[验证记录](evidence/14-validation.md)。
