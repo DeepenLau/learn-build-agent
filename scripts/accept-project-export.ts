@@ -8,9 +8,10 @@ import { minimalProject } from '../src/lib/project-course/minimal';
 import { executeSandbox } from '../src/lib/execution/sandbox';
 import { simulateProjectModel } from '../src/lib/execution/project-simulation';
 import { instructionProject } from '../src/lib/project-course/stage-one';
+import { streamingRecoveryProject } from '../src/lib/project-course/streaming';
 import type { ProjectSource } from '../src/lib/execution/types';
 
-async function accept(project: ProjectSource, file: string, changed: string, expected: unknown, editedExpected: unknown) {
+async function accept(project: ProjectSource, file: string, changed: string, expected: unknown, editedExpected: unknown, streaming = false) {
   const directory = await mkdtemp(join(tmpdir(), 'course-standalone-'));
   await writeFile(join(directory, 'project.tar'), await createProjectArchive(project));
   execFileSync('tar', ['-xf', 'project.tar'], { cwd: directory });
@@ -35,6 +36,8 @@ async function accept(project: ProjectSource, file: string, changed: string, exp
     await writeFile(join(directory, 'project', file), changed);
     const edited = await run('edited');
     assert.deepEqual(edited.value, editedExpected);
+    assert.notEqual(edited.projectSnapshot.sourceDigest, local.projectSnapshot.sourceDigest);
+    assert.equal(local.projectSnapshot.input, '开发者');
     const webpageEdited = await executeSandbox({ project: { ...project, files: { ...project.files, [file]: changed } }, data: '开发者' }, { simulatedModel: simulateProjectModel });
     assert.deepEqual(edited.value, webpageEdited.value);
     assert.equal((await fetch(url)).status, 200);
@@ -52,12 +55,46 @@ async function accept(project: ProjectSource, file: string, changed: string, exp
     await writeFile(join(directory, 'project', file), changed);
     await writeFile(join(directory, 'project', project.entry), project.files[project.entry]);
     assert.equal((await run('after-stop')).status, 'completed');
-    console.log(JSON.stringify({ directory, url, original: local.value, edited: edited.value, sharedRuntime: true, install: 'passed', originBoundary: 'passed' }, null, 2));
+    const streamEvidence = [];
+    if (streaming) for (const scenario of ['normal', 'stream-start-failure', 'stream-interrupted', 'stop']) {
+      const runId = `stream-${scenario}`;
+      const response = await fetch(`${url}/api/run`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/x-ndjson' }, body: JSON.stringify({ runId, input: '观察逐段输出与中断保留', scenario: scenario === 'stop' ? 'normal' : scenario }) });
+      assert.equal(response.status, 200);
+      const reader = response.body!.getReader(), decoder = new TextDecoder();
+      let buffer = '', deltas = 0, terminal: { status: string; outputText: string } | undefined;
+      const eventKinds: string[] = [];
+      for (;;) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        buffer += decoder.decode(chunk.value, { stream: true });
+        let boundary;
+        while ((boundary = buffer.indexOf('\n')) >= 0) {
+          const message = JSON.parse(buffer.slice(0, boundary)); buffer = buffer.slice(boundary + 1);
+          assert.equal(message.runId, runId);
+          if (message.type === 'event') {
+            assert.equal(terminal, undefined, 'no late event after the terminal result');
+            eventKinds.push(message.event.kind);
+            if (message.event.kind === 'text-delta') {
+              deltas++;
+              if (scenario === 'stop' && deltas === 1) await fetch(`${url}/api/stop`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ runId }) });
+            }
+          } else if (message.type === 'result') terminal = message.result;
+        }
+      }
+      assert.equal(terminal?.status, scenario === 'normal' ? 'completed' : scenario === 'stop' ? 'stopped' : 'failed');
+      if (scenario === 'stream-start-failure') assert.equal(deltas, 0);
+      if (scenario === 'stream-interrupted') assert.equal(deltas, 2);
+      if (scenario !== 'stream-start-failure') assert.ok(deltas > 0 && terminal!.outputText.length > 0);
+      if (scenario !== 'normal') assert.equal(eventKinds.includes('model-response') || eventKinds.includes('final'), false);
+      streamEvidence.push({ scenario, deltas, status: terminal!.status });
+    }
+    console.log(JSON.stringify({ directory, url, original: local.value, edited: edited.value, sharedRuntime: true, install: 'passed', originBoundary: 'passed', streamEvidence }, null, 2));
   } finally { if (server.exitCode === null && server.signalCode === null) { server.kill('SIGTERM'); await new Promise(resolve => server.once('exit', resolve)); } }
 }
 async function main() {
   const greeting = { ...minimalProject, files: { ...minimalProject.files, 'src/greeting.ts': `export function greet(name: string) { return '欢迎，' + name; }` } };
   await accept(greeting, 'src/greeting.ts', `export function greet(name: string) { return '已修改，' + name; }`, { message: '欢迎，开发者' }, { message: '已修改，开发者' });
   await accept(instructionProject, 'src/prompt.ts', `export const instructions = '只输出给定来源。';`, { answer: '模拟回答：开发者\n收到的指令：你是业务助理，只根据给定记录，用列表回答。' }, { answer: '模拟回答：开发者\n收到的指令：只输出给定来源。' });
+  await accept(streamingRecoveryProject, 'src/prompt.ts', `export const instructions = '只输出给定来源。';`, { answer: '模拟回答：开发者\n收到的指令：你是业务助理，只根据给定记录，用列表回答。' }, { answer: '模拟回答：开发者\n收到的指令：只输出给定来源。' }, true);
 }
 void main().catch(error => { console.error(error); process.exitCode = 1; });

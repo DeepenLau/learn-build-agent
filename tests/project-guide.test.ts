@@ -23,7 +23,7 @@ for (const lesson of projectLessons) {
   });
 
   test(`${lesson.id} checks actual requests, tolerates equivalent code, and rejects fixed answers`, async () => {
-    const execute = (request: Parameters<typeof executeSandbox>[0]) => executeSandbox(request, { simulatedModel: simulateProjectModel });
+    const execute = (request: Parameters<typeof executeSandbox>[0], options: Parameters<typeof executeSandbox>[1] = {}) => executeSandbox(request, { ...options, simulatedModel: (input, context) => simulateProjectModel(input, context, request.scenario) });
     assert.ok((await runGuideChecks(lesson, lesson.reference, execute)).every(row => row.passed));
     const equivalent = { ...lesson.reference, files: { ...lesson.reference.files, 'src/main.ts': lesson.reference.files['src/main.ts'].replaceAll('response', 'received') } };
     assert.ok((await runGuideChecks(lesson, equivalent, execute)).every(row => row.passed));

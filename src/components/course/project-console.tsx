@@ -14,12 +14,18 @@ export function ProjectRunControls({ input, onInput, onRun, onStop, running, dis
 
 export function ProjectRunOutput({ result, events, running, children }: { result: SandboxResult | null; events: TraceEvent[]; running: boolean; children?: ReactNode }) {
   const answer = result?.value && typeof result.value === 'object' && 'answer' in result.value && typeof result.value.answer === 'string' ? result.value.answer : undefined;
+  const deltas = events.filter(event => event.kind === 'text-delta');
+  const partial = deltas.map(event => String(event.output)).join('');
+  const streamComplete = deltas.length > 0 && result?.status === 'completed' && deltas.every(delta => events.some(event => event.kind === 'model-response' && event.callId === delta.callId));
   return <div className="project-run-output">
     <p>{running ? '运行中' : result ? { completed: '运行完成', failed: '运行失败', limited: '已达到上限', stopped: '已停止' }[result.status] : '尚未运行'}</p>
     {events.some(event => event.kind === 'log') && <pre>{events.filter(event => event.kind === 'log').map(event => String(event.output)).join('\n')}</pre>}
+    {partial && <div><h3>流式片段（{running ? '接收中' : streamComplete ? '已完整接收' : '已保留，未完成'}）</h3><pre className="stream-output" data-stream-state={running ? 'receiving' : streamComplete ? 'complete' : 'partial'}>{partial}</pre></div>}
+    {result?.status === 'completed' && partial && !streamComplete && <p>代码已结束，模型流未完成；这些片段不能作为完整回答。</p>}
     {answer !== undefined && <div className="project-answer"><h3>助理回答</h3><pre>{answer}</pre></div>}
     {result?.value !== undefined && (answer === undefined ? <pre>{JSON.stringify(result.value, null, 2)}</pre> : <details><summary>返回对象</summary><pre>{JSON.stringify(result.value, null, 2)}</pre></details>)}
     {result?.error && <p className="error-message">{result.error}</p>}
+    {result?.projectSnapshot && <p>运行快照：{result.projectSnapshot.version} · {result.projectSnapshot.sourceDigest.slice(0, 12)} · 输入：{result.projectSnapshot.input} · 场景：{result.projectSnapshot.scenario}</p>}
     {children}
   </div>;
 }

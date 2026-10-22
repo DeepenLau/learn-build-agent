@@ -1,10 +1,12 @@
-import type { SandboxRequest, SandboxResult } from '../execution/types';
+import type { ExecutionOptions, SandboxRequest, SandboxResult } from '../execution/types';
 import type { ProjectLesson } from './guide';
 import type { ProjectSource } from '../execution/types';
+import { runStreamingChecks } from './streaming-checks';
 
 export interface GuideCheck { label: string; passed: boolean; evidence: string }
-export async function runGuideChecks(lesson: ProjectLesson, project: ProjectSource, execute: (request: SandboxRequest) => Promise<SandboxResult>): Promise<GuideCheck[]> {
+export async function runGuideChecks(lesson: ProjectLesson, project: ProjectSource, execute: (request: SandboxRequest, options?: ExecutionOptions) => Promise<SandboxResult>): Promise<GuideCheck[]> {
   const captured = structuredClone(project);
+  if (lesson.check === 'streaming' || lesson.check === 'stream-errors') return runStreamingChecks(lesson, captured, execute);
   const rows: GuideCheck[] = [];
   for (const input of ['华南 2026-02：47000 分，来源 south-02。', '华北 2026-03：0 分，来源 north-03。']) {
     const result = await execute({ project: captured, data: input });

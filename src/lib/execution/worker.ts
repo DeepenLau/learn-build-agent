@@ -20,7 +20,7 @@ self.onmessage = async (event: MessageEvent) => {
   runId = request.runId!; active = true;
   try {
     const result = await executeSandbox(request, {
-      simulatedModel: request.project ? simulateProjectModel : undefined,
+      simulatedModel: request.project ? (input, context) => simulateProjectModel(input, context, request.scenario) : undefined,
       onEvent: trace => self.postMessage({ type: 'event', runId, event: trace }),
       model: request.mode === 'real' ? (request, context) => new Promise((resolve, reject) => {
         const rpcId = `${runId}:rpc:${++sequence}`;

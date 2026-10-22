@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/button';
 import { startExecution } from '@/lib/execution/client';
-import type { ProjectSource, SandboxResult, SourceLocation, TraceEvent } from '@/lib/execution/types';
+import type { ProjectScenario, ProjectSource, SandboxResult, SourceLocation, TraceEvent } from '@/lib/execution/types';
 import { minimalProject } from '@/lib/project-course/minimal';
 import { CodeEditor } from './code-editor';
 import { CoursePanel, CourseResizeHandle, PracticePanels } from './course-panels';
@@ -15,6 +15,7 @@ import { runGuideChecks, type GuideCheck } from '@/lib/project-course/guide-chec
 import { ProjectSourceSnapshot } from './project-source-snapshot';
 import { ProjectExport } from './project-export';
 import { ProjectRunControls, ProjectRunOutput } from './project-console';
+import { ProjectStreamScenario } from './project-stream-scenario';
 
 function subscribe(callback: () => void) {
   const query = matchMedia('(min-width: 900px)');
@@ -28,11 +29,12 @@ export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
   const [file, setFile] = useState(lesson?.starter.entry ?? minimalProject.entry);
   const [ready, setReady] = useState(false);
   const [input, setInput] = useState(lesson?.input ?? '学习者');
+  const [scenario, setScenario] = useState<ProjectScenario>('normal');
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<SandboxResult | null>(null);
   const [events, setEvents] = useState<TraceEvent[]>([]);
   const [revision, setRevision] = useState(0);
-  const [snapshot, setSnapshot] = useState<{ id: string; project: ProjectSource; revision: number; input: string; kind: 'current' | 'reference' } | null>(null);
+  const [snapshot, setSnapshot] = useState<{ id: string; project: ProjectSource; revision: number; input: string; scenario: ProjectScenario; kind: 'current' | 'reference' } | null>(null);
   const [location, setLocation] = useState<SourceLocation | null>(null);
   const [guideLocation, setGuideLocation] = useState<SourceLocation | null>(null);
   const [guideMessage, setGuideMessage] = useState('');
@@ -42,7 +44,7 @@ export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
   const active = useRef<ReturnType<typeof startExecution> | null>(null);
   const desktop = useSyncExternalStore(subscribe, () => matchMedia('(min-width: 900px)').matches, () => false);
   useEffect(() => () => active.current?.stop(), []);
-  const stale = !!snapshot && (snapshot.kind === 'reference' || snapshot.revision !== revision || snapshot.input !== input);
+  const stale = !!snapshot && (snapshot.kind === 'reference' || snapshot.revision !== revision || snapshot.input !== input || snapshot.scenario !== scenario);
   const snapshotCode = stale && location?.file ? snapshot?.project.files[location.file] : undefined;
   function locate(source: SourceLocation) {
     if (!source.file || !snapshot || !Object.hasOwn(snapshot.project.files, source.file)) return;
@@ -51,9 +53,9 @@ export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
   const files = Object.fromEntries(Object.entries(project.files).map(([path, content]) => [`file:///project/${project.id}/${path}`, content]));
   async function run(reference?: ProjectSource) {
     if (active.current) return;
-    const captured = { id: crypto.randomUUID(), project: structuredClone(reference ?? project), revision, input, kind: reference ? 'reference' as const : 'current' as const };
+    const captured = { id: crypto.randomUUID(), project: structuredClone(reference ?? project), revision, input, scenario, kind: reference ? 'reference' as const : 'current' as const };
     setResult(null); setEvents([]); setRunning(true); setSnapshot(captured); setLocation(null); setGuideLocation(null); setGuideMessage('');
-    const execution = startExecution({ project: captured.project, runId: captured.id, data: captured.input }, { onEvent: event => setEvents(current => [...current, event]) });
+    const execution = startExecution({ project: captured.project, runId: captured.id, data: captured.input, scenario: captured.scenario, budget: { timeMs: 5000 } }, { onEvent: event => setEvents(current => [...current, event]) });
     active.current = execution;
     try { setResult(await execution.result); }
     finally { active.current = null; setRunning(false); }
@@ -68,8 +70,8 @@ export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
     if (!lesson || active.current || checking) return;
     setChecking(true); setCheckedRevision(revision); setChecks(null);
     try {
-      const report = await runGuideChecks(lesson, project, async request => {
-        const execution = startExecution(request); active.current = execution;
+      const report = await runGuideChecks(lesson, project, async (request, options) => {
+        const execution = startExecution(request, options); active.current = execution;
         try { return await execution.result; } finally { active.current = null; }
       });
       setChecks(report);
@@ -85,6 +87,7 @@ export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
     <CoursePanel id={`${workspaceId}-practice`} kind="practice"><section className="practice-panel">
     <header className="practice-heading project-practice-heading"><p className="text-sm text-muted-foreground">我的工程 · {project.version}</p><h2>代码与运行结果</h2><p className="text-sm text-muted-foreground">模拟模型 · 无需 Key · 不验证真实模型质量</p><ProjectExport project={project} /></header>
     <label className="practice-settings flex items-center gap-3 px-4">当前文件<select className="rounded border bg-background px-3 py-2" aria-label="工程文件" value={file} onChange={event => { setFile(event.target.value); setLocation(null); setGuideLocation(null); setGuideMessage(''); }}>{Object.keys(project.files).map(path => <option key={path}>{path}</option>)}</select></label>
+    {lesson?.streaming && <div className="practice-settings px-4"><ProjectStreamScenario value={scenario} onChange={setScenario} /></div>}
     {guideMessage && <p role="status" className="px-4 text-sm text-muted-foreground">{guideMessage}</p>}
       <PracticePanels lessonId={workspaceId} editor={<>
         <div className="practice-code-viewport">{desktop ? snapshotCode !== undefined && location ? <ProjectSourceSnapshot code={snapshotCode} source={location} onReturn={() => setLocation(null)} /> : <CodeEditor highlight={guideLocation?.file === file ? guideLocation : location?.file === file && !stale ? location : null} code={project.files[file]} filePath={`file:///project/${project.id}/${file}`} files={files} onChange={code => { if (code === project.files[file]) return; setRevision(value => value + 1); setLocation(null); setGuideLocation(null); setGuideMessage(''); setProject(current => ({ ...current, files: { ...current.files, [file]: code } })); }} onReady={setReady} /> : <><p className="mobile-note">手机可阅读源码。请在电脑上编辑和运行。</p><pre className="readonly-code">{project.files[file]}</pre></>}</div>
@@ -94,7 +97,7 @@ export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
         {snapshot?.kind === 'reference' ? <p className="stale-result">参考工程的运行结果；你的工程未被替换。</p> : stale && <p className="stale-result">结果已过期：工程或输入已修改，以下结果来自启动时的版本。</p>}
         {!desktop ? <><p>参考工程的示例结果，未在手机执行。</p><pre>{lesson?.sampleOutput ?? JSON.stringify({ message: '你好，学习者。' }, null, 2)}</pre></> : <>
           <ProjectRunOutput result={result} events={events} running={running}>
-          {snapshot && <p className="text-sm text-muted-foreground">运行输入：{snapshot.input}</p>}
+          {snapshot && <p className="text-sm text-muted-foreground">运行输入：{snapshot.input} · 场景：{snapshot.scenario}</p>}
           {result?.source?.file && <Button variant="outline" onClick={() => locate(result.source!)}>定位错误：{result.source.file}:{result.source.line}:{result.source.column}</Button>}
           {events.length > 0 && <details open><summary>执行轨迹 · {snapshot?.id}</summary><ol className="space-y-2">{events.map(event => <li key={event.id} className="text-sm"><details><summary>{event.sequence}. {event.label}</summary>{event.input !== undefined && <pre>{JSON.stringify(event.input, null, 2)}</pre>}{event.output !== undefined && <pre>{JSON.stringify(event.output, null, 2)}</pre>}{event.error && <p>{event.error}</p>}</details>{event.source?.file && <Button variant="ghost" size="sm" onClick={() => locate(event.source!)}>定位 {event.source.file}:{event.source.line}:{event.source.column}</Button>}</li>)}</ol></details>}
           {location && !stale && <p role="status" className="text-sm text-muted-foreground">已定位 {location.file} 第 {location.line} 行，第 {location.column} 列。</p>}
