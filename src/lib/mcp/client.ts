@@ -7,6 +7,11 @@ import { McpBoundaryError, readMcpRequest } from './types';
 export function createMcpClient(transport: Transport, kind: McpTransportKind, dispose: () => Promise<void> = async () => { }, terminate?: () => Promise<boolean>): McpConnection {
     const client = new Client({ name: 'business-assistant', version: '1.0.0' }, { capabilities: {}, enforceStrictCapabilities: true });
     let connected = false, closed = false, ended = false, current: McpContext | undefined, closing: Promise<void> | undefined;
+    let transportFailure:unknown;
+    let selected:'stdio'|'http'|undefined;
+    let terminating=false;
+    // HTTP stream failure is otherwise only an onerror callback; end pending requests now.
+    client.onerror=error=>{if(closed||ended||terminating)return;transportFailure=error;void client.close();};
     client.onclose = () => { connected = false; ended = true; discovered.clear(); };
     const discovered = new Set<string>(), pending = new Map<string | number, McpContext>();
     const observed: Transport = {
@@ -41,6 +46,9 @@ export function createMcpClient(transport: Transport, kind: McpTransportKind, di
             const options = { signal: context.signal, timeout: Math.max(1, Math.min(context.timeMs ?? 5000, 5000)), maxTotalTimeout: 5000 };
             try {
                 if (request.method === 'initialize') {
+                    const target=request.transport??(kind==='http'?'http':'stdio');
+                    if(selected&&selected!==target||kind!=='memory'&&target!==kind)throw new McpBoundaryError('mcp_request');
+                    selected=target;
                     if (!connected) {
                         await client.connect(observed, options);
                         connected = true;
@@ -52,7 +60,12 @@ export function createMcpClient(transport: Transport, kind: McpTransportKind, di
                 }
                 if (!connected)
                     throw new McpBoundaryError('mcp_not_initialized');
-                if(request.method==='terminate') { if(!terminate)throw new McpBoundaryError('mcp_request');const terminated=await terminate();connected=false;discovered.clear();return {terminated,transport:kind}; }
+                if(request.method==='terminate') {
+                    if(selected!=='http'||!terminate)throw new McpBoundaryError('mcp_request');
+                    terminating=true;
+                    try{const terminated=await terminate();connected=false;discovered.clear();return {terminated,transport:kind};}
+                    finally{terminating=false;}
+                }
                 if (request.method === 'tools/list') {
                     const result = await client.listTools(undefined, options);
                     const tools = result.tools.filter(tool => tool.name === 'query_sales');
@@ -66,6 +79,7 @@ export function createMcpClient(transport: Transport, kind: McpTransportKind, di
                 return await client.callTool(request.params, undefined, options);
             }
             catch (error) {
+                if(error instanceof McpError && error.code===ErrorCode.ConnectionClosed && transportFailure instanceof McpBoundaryError)throw transportFailure;
                 if (error instanceof McpBoundaryError)
                     throw error;
                 if (context.signal.aborted)

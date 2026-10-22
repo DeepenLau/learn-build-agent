@@ -23,6 +23,8 @@ test('the exported current query uses real Streamable HTTP and explicitly termin
   assert.equal(result.value.initialized.transport,'http');assert.equal(result.value.result.structuredContent.amountCents,7100);
   assert.equal(result.value.terminated.terminated,true);assert.equal(result.value.closed.closed,true);
   assert.ok(result.events.some((event:{kind:string;output?:{transport?:string}})=>event.kind==='mcp-message'&&event.output?.transport==='http'));
+  const disconnected=await fetch(url+'/api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({runId:'http-disconnect',input:'probe',data:mcpProbeData,scenario:'mcp-disconnect'})}).then(value=>value.json());
+  assert.equal(disconnected.status,'failed');assert.match(disconnected.error,/mcp_connection/);assert.ok(disconnected.elapsedMs<3000,'connection loss must not wait for the request deadline');
  }finally{if(server.exitCode===null&&server.signalCode===null){server.kill('SIGTERM');await new Promise(resolve=>server.once('exit',resolve));}}
 });
 

@@ -11,7 +11,8 @@ export function createHttpMcpClient(endpoint:string,credential:string,dispose:()
     reconnectionOptions:{initialReconnectionDelay:1000,maxReconnectionDelay:1000,reconnectionDelayGrowFactor:1,maxRetries:0},
     fetch:async(input,init)=>{
       if(String(input)!==target.href)throw new McpBoundaryError('mcp_target');
-      const response=await fetch(input,{...init,redirect:'error'});
+      const response=await fetch(input,{...init,redirect:'manual'});
+      if(response.status>=300&&response.status<400){await response.body?.cancel();throw new McpBoundaryError('mcp_target');}
       if(init?.method==='DELETE')lastDeleteStatus=response.status;
       let bytes=0;
       const body=response.body?.pipeThrough(new TransformStream<Uint8Array,Uint8Array>({transform(chunk,controller){bytes+=chunk.byteLength;if(bytes>128000){controller.error(new McpBoundaryError('mcp_result'));return;}controller.enqueue(chunk);}}));
