@@ -1,0 +1,18 @@
+✔ filter-sales-channel has runnable preceding/reference versions and honest code references (645.7805ms)
+✔ filter-sales-channel checks actual requests, tolerates equivalent code, and rejects fixed answers (5947.384042ms)
+✔ aggregate-sales-regions has runnable preceding/reference versions and honest code references (549.563083ms)
+✔ aggregate-sales-regions checks actual requests, tolerates equivalent code, and rejects fixed answers (7944.132208ms)
+✔ compare-sales-months has runnable preceding/reference versions and honest code references (730.831917ms)
+✔ compare-sales-months checks actual requests, tolerates equivalent code, and rejects fixed answers (13175.996125ms)
+✔ sales-region-tool-challenge has runnable preceding/reference versions and honest code references (564.77525ms)
+✔ sales-region-tool-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (13565.063875ms)
+✔ debug-sales-query has runnable preceding/reference versions and honest code references (564.626791ms)
+✔ debug-sales-query checks actual requests, tolerates equivalent code, and rejects fixed answers (13152.681ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57208.908541

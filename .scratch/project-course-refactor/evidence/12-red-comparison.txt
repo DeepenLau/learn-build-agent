@@ -1,0 +1,81 @@
+✔ channel filtering intersects month and optional region and keeps matching sources (104.965625ms)
+✔ sales_by_region executes registered grouping with cents, row counts, quantities and sources (49.690833ms)
+✖ a comparison uses actual month-matched facts even when the model queries the later month first (54.621542ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 555.714791
+
+✖ failing tests:
+
+test at tests/project-sales-query.test.ts:51:1
+✖ a comparison uses actual month-matched facts even when the model queries the later month first (54.621542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   after: {
+  -     amountCents: 1000,
+  -     dataset: 'query-test-v2',
+  -     filters: {
+  -       channel: 'online',
+  -       month: '2026-10',
+  -       region: '华东'
+  -     },
+  -     rowIds: [
+  -       'a',
+  -       'b'
+  -     ],
+  -     status: 'found',
+  -     unit: '分'
+  -   },
+  -   before: {
+  -     amountCents: 800,
+  -     dataset: 'query-test-v2',
+  -     filters: {
+  -       channel: 'online',
+  -       month: '2026-09',
+  -       region: '华东'
+  -     },
+  -     rowIds: [
+  -       'f'
+  -     ],
+  -     status: 'found',
+  -     unit: '分'
+  -   },
+  -   dataset: 'query-test-v2',
+  -   deltaCents: 200,
+  -   filters: {
+  -     afterMonth: '2026-10',
+  -     beforeMonth: '2026-09',
+  -     channel: 'online',
+  -     region: '华东'
+  -   },
+  -   growthRate: 0.25,
+  -   kind: 'comparison',
+  -   missingMonths: [],
+  -   reason: null,
+  -   rowIds: [
+  -     'f',
+  -     'a',
+  -     'b'
+  -   ],
+  -   status: 'ready',
+  -   unit: '分'
+  - }
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-12/learn-build-agent/tests/project-sales-query.test.ts:58:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { kind: 'comparison', status: 'ready', deltaCents: 200, growthRate: 0.25, reason: null, missingMonths: [], filters: { beforeMonth: '2026-09', afterMonth: '2026-10', region: '华东', channel: 'online' }, dataset: 'query-test-v2', unit: '分', rowIds: [ 'f', 'a', 'b' ], before: { status: 'found', amountCents: 800, rowIds: [Array], filters: [Object], dataset: 'query-test-v2', unit: '分' }, after: { status: 'found', amountCents: 1000, rowIds: [Array], filters: [Object], dataset: 'query-test-v2', unit: '分' } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

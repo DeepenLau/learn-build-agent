@@ -1,3 +1,4 @@
+import { simulateSalesQueryResponse, supportsSalesQuery } from './sales-query-simulation';
 import { simulateSalesResponse } from './sales-simulation';
 import { ModelError } from '../models/config';
 import type { ModelHandler, ProjectScenario } from './types';
@@ -21,9 +22,9 @@ export async function simulateProjectModel(request: Parameters<ModelHandler>[0],
     if (scenario === 'model-rate-limit-unknown') throw new ModelError('rate_limit', { remainingMs: 5000 });
   }
 
-  if (!['normal', 'stream-start-failure', 'stream-interrupted', 'structured-alternate', 'structured-bad-json', 'structured-negative', 'structured-string', 'structured-missing', 'structured-decimal', 'structured-empty', 'structured-unsafe', 'loop-many-tools', 'loop-slow-final', 'loop-empty', 'loop-duplicate-id', 'loop-reused-id', 'loop-no-final', 'loop-reversed', 'loop-sequential', 'tool-changed-id', 'tool-unknown', 'tool-prototype', 'tool-bad-json', 'tool-missing-month', 'tool-bad-month', 'tool-bad-region', 'tool-extra-args', 'tool-wrong-fact', 'tool-bad-final'].includes(scenario)) throw new Error('simulation_scope：未知模拟场景');
+  if (!['normal', 'stream-start-failure', 'stream-interrupted', 'structured-alternate', 'structured-bad-json', 'structured-negative', 'structured-string', 'structured-missing', 'structured-decimal', 'structured-empty', 'structured-unsafe', 'loop-many-tools', 'query-invalid-channel', 'loop-slow-final', 'loop-empty', 'loop-duplicate-id', 'loop-reused-id', 'loop-no-final', 'loop-reversed', 'loop-sequential', 'tool-changed-id', 'tool-unknown', 'tool-prototype', 'tool-bad-json', 'tool-missing-month', 'tool-bad-month', 'tool-bad-region', 'tool-extra-args', 'tool-wrong-fact', 'tool-bad-final'].includes(scenario)) throw new Error('simulation_scope：未知模拟场景');
   if (signal.aborted) throw new Error('已主动停止');
-  const sales = request.tools?.length && (Array.isArray(request.input) || !String(request.input).trim().startsWith('{')) ? simulateSalesResponse(request, scenario) : undefined;
+  const sales = request.tools?.length && (Array.isArray(request.input) || !String(request.input).trim().startsWith('{')) ? (supportsSalesQuery(request.tools) ? simulateSalesQueryResponse(request, scenario) : simulateSalesResponse(request, scenario)) : undefined;
   if (!sales && scenario.startsWith('loop-')) throw new Error('simulation_scope：循环场景需要当前工程提供查询工具');
   if (!sales && (typeof request.input !== 'string' || request.tools?.length && !String(request.input).trim().startsWith('{'))) throw new Error('simulation_scope：本场景只支持文本请求');
   let answer = `模拟回答：${request.input}${request.instructions ? `\n收到的指令：${request.instructions}` : ''}`;

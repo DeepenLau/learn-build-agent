@@ -1,0 +1,203 @@
+{
+  "directory": "/tmp/course12-browser-export-x4DWya",
+  "exactFiles": [
+    "src/main.ts",
+    "src/greeting.ts",
+    "src/contracts.ts",
+    "src/prompt.ts",
+    "src/model.ts",
+    "src/budget.ts",
+    "src/answer.ts",
+    "src/sales-data.ts",
+    "src/tool-contract.ts",
+    "src/query-sales.ts",
+    "src/tools.ts",
+    "src/grounded-answer.ts",
+    "src/decision.ts",
+    "src/agent.ts",
+    "src/limits.ts",
+    "src/sales-query-contract.ts",
+    "src/sales-query.ts"
+  ],
+  "normal": {
+    "answer": "已根据查询事实组织说明，金额单位为分。",
+    "facts": [
+      {
+        "status": "found",
+        "amountCents": 100000,
+        "rowIds": [
+          "s1"
+        ],
+        "filters": {
+          "month": "2026-09",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      },
+      {
+        "status": "found",
+        "amountCents": 120000,
+        "rowIds": [
+          "s5"
+        ],
+        "filters": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      },
+      {
+        "kind": "comparison",
+        "status": "ready",
+        "before": {
+          "status": "found",
+          "amountCents": 100000,
+          "rowIds": [
+            "s1"
+          ],
+          "filters": {
+            "month": "2026-09",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        },
+        "after": {
+          "status": "found",
+          "amountCents": 120000,
+          "rowIds": [
+            "s5"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        },
+        "deltaCents": 20000,
+        "growthRate": 0.2,
+        "reason": null,
+        "missingMonths": [],
+        "filters": {
+          "beforeMonth": "2026-09",
+          "afterMonth": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分",
+        "rowIds": [
+          "s1",
+          "s5"
+        ]
+      }
+    ],
+    "errors": []
+  },
+  "splitRequests": 4,
+  "guard": "personal_input_guard",
+  "dataGuard": [
+    {
+      "callId": "query_1_e4bc34e0",
+      "code": "data_unavailable"
+    }
+  ],
+  "modelRequests": 3,
+  "toolEvents": [
+    {
+      "operationId": "personal-1:tool:2",
+      "callId": "query_1_f7c4c44a",
+      "value": {
+        "status": "found",
+        "amountCents": 100000,
+        "rowIds": [
+          "s1"
+        ],
+        "filters": {
+          "month": "2026-09",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      }
+    },
+    {
+      "operationId": "personal-1:tool:3",
+      "callId": "query_1_e4bc34e0",
+      "value": {
+        "status": "found",
+        "amountCents": 120000,
+        "rowIds": [
+          "s5"
+        ],
+        "filters": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      }
+    },
+    {
+      "operationId": "personal-1:tool:5",
+      "callId": "query_1_fe37c1f4",
+      "value": {
+        "kind": "comparison",
+        "before": {
+          "status": "found",
+          "amountCents": 100000,
+          "rowIds": [
+            "s1"
+          ],
+          "filters": {
+            "month": "2026-09",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        },
+        "after": {
+          "status": "found",
+          "amountCents": 120000,
+          "rowIds": [
+            "s5"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        },
+        "filters": {
+          "beforeMonth": "2026-09",
+          "afterMonth": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分",
+        "rowIds": [
+          "s1",
+          "s5"
+        ],
+        "missingMonths": [],
+        "status": "ready",
+        "deltaCents": 20000,
+        "growthRate": 0.2,
+        "reason": null
+      }
+    }
+  ]
+}
