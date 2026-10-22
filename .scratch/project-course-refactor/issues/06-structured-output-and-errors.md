@@ -1,6 +1,6 @@
 # 06: 结构化回答与首次错误定位
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 

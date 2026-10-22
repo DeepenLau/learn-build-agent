@@ -1,0 +1,13 @@
+{
+  "initialNegativeAccepted": true,
+  "schemaError": true,
+  "parseError": true,
+  "errorSource": "src/answer.ts",
+  "zero": true,
+  "dispatchBeforeBudget": false,
+  "zodDiagnostics": [],
+  "semanticErrorDetected": 2322,
+  "checks": 11,
+  "exportPath": "/tmp/project-course-06-browser.tar",
+  "editorInput": "Monaco public edit API; native typing not established by this check"
+}

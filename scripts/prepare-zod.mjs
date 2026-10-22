@@ -19,6 +19,7 @@ for (const file of (await readdir(root, { recursive: true })).filter(file => fil
   modules.push(`declare module "${name}" {\n${source}\n}`);
 }
 modules.push('declare module "zod/v3" { export * from "zod/v3/index"; }');
+modules.push('declare module "zod" { export * from "zod/v3/index"; export { default } from "zod/v3/index"; }');
 await mkdir('src/lib/execution/generated', { recursive: true });
 await writeFile('src/lib/execution/generated/zod-source.ts', `// Generated from the locked Zod package by prepare-zod.mjs.\nexport const zodSource = ${JSON.stringify(result.outputFiles[0].text)};\n`);
 await writeFile('src/lib/execution/generated/zod-declarations.ts', `// Generated from the locked Zod declarations by prepare-zod.mjs.\nexport const zodDeclarations = ${JSON.stringify(modules.join('\n'))};\n`);

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/button';
 import { startExecution } from '@/lib/execution/client';
 import type { ProjectSource, SandboxResult, SourceLocation, TraceEvent } from '@/lib/execution/types';
+import { zodDeclarations } from '@/lib/execution/generated/zod-declarations';
 import { minimalProject } from '@/lib/project-course/minimal';
 import { CodeEditor } from './code-editor';
 import { CoursePanel, CourseResizeHandle, PracticePanels } from './course-panels';
@@ -87,12 +88,12 @@ export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
     <label className="practice-settings flex items-center gap-3 px-4">当前文件<select className="rounded border bg-background px-3 py-2" aria-label="工程文件" value={file} onChange={event => { setFile(event.target.value); setLocation(null); setGuideLocation(null); setGuideMessage(''); }}>{Object.keys(project.files).map(path => <option key={path}>{path}</option>)}</select></label>
     {guideMessage && <p role="status" className="px-4 text-sm text-muted-foreground">{guideMessage}</p>}
       <PracticePanels lessonId={workspaceId} editor={<>
-        <div className="practice-code-viewport">{desktop ? snapshotCode !== undefined && location ? <ProjectSourceSnapshot code={snapshotCode} source={location} onReturn={() => setLocation(null)} /> : <CodeEditor highlight={guideLocation?.file === file ? guideLocation : location?.file === file && !stale ? location : null} code={project.files[file]} filePath={`file:///project/${project.id}/${file}`} files={files} onChange={code => { if (code === project.files[file]) return; setRevision(value => value + 1); setLocation(null); setGuideLocation(null); setGuideMessage(''); setProject(current => ({ ...current, files: { ...current.files, [file]: code } })); }} onReady={setReady} /> : <><p className="mobile-note">手机可阅读源码。请在电脑上编辑和运行。</p><pre className="readonly-code">{project.files[file]}</pre></>}</div>
+        <div className="practice-code-viewport">{desktop ? snapshotCode !== undefined && location ? <ProjectSourceSnapshot code={snapshotCode} source={location} onReturn={() => setLocation(null)} /> : <CodeEditor declarations={zodDeclarations} highlight={guideLocation?.file === file ? guideLocation : location?.file === file && !stale ? location : null} code={project.files[file]} filePath={`file:///project/${project.id}/${file}`} files={files} onChange={code => { if (code === project.files[file]) return; setRevision(value => value + 1); setLocation(null); setGuideLocation(null); setGuideMessage(''); setProject(current => ({ ...current, files: { ...current.files, [file]: code } })); }} onReady={setReady} /> : <><p className="mobile-note">手机可阅读源码。请在电脑上编辑和运行。</p><pre className="readonly-code">{project.files[file]}</pre></>}</div>
         {desktop && <ProjectRunControls input={input} onInput={setInput} running={running || checking} disabled={!ready} onRun={() => void run()} onStop={() => active.current?.stop()} />}
       </>} results={<div className="result-content" aria-live="polite">
         <h2 className="font-semibold">运行结果</h2>
         {snapshot?.kind === 'reference' ? <p className="stale-result">参考工程的运行结果；你的工程未被替换。</p> : stale && <p className="stale-result">结果已过期：工程或输入已修改，以下结果来自启动时的版本。</p>}
-        {!desktop ? <><p>参考工程的示例结果，未在手机执行。</p><pre>{lesson?.sampleOutput ?? JSON.stringify({ message: '你好，学习者。' }, null, 2)}</pre></> : <>
+        {!desktop ? <><p>参考工程的示例结果，未在手机执行。</p><pre>{typeof lesson?.sampleOutput === 'string' ? lesson.sampleOutput : JSON.stringify(lesson?.sampleOutput ?? { message: '你好，学习者。' }, null, 2)}</pre></> : <>
           <ProjectRunOutput result={result} events={events} running={running}>
           {snapshot && <p className="text-sm text-muted-foreground">运行输入：{snapshot.input}</p>}
           {result?.source?.file && <Button variant="outline" onClick={() => locate(result.source!)}>定位错误：{result.source.file}:{result.source.line}:{result.source.column}</Button>}

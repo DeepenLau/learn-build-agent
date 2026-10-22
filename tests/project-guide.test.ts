@@ -23,7 +23,7 @@ for (const lesson of projectLessons) {
   });
 
   test(`${lesson.id} checks actual requests, tolerates equivalent code, and rejects fixed answers`, async () => {
-    const execute = (request: Parameters<typeof executeSandbox>[0]) => executeSandbox(request, { simulatedModel: simulateProjectModel });
+    const execute = (request: Parameters<typeof executeSandbox>[0]) => executeSandbox(request, { simulatedModel: (modelRequest, context) => simulateProjectModel(modelRequest, context, request.scenario) });
     assert.ok((await runGuideChecks(lesson, lesson.reference, execute)).every(row => row.passed));
     const equivalent = { ...lesson.reference, files: { ...lesson.reference.files, 'src/main.ts': lesson.reference.files['src/main.ts'].replaceAll('response', 'received') } };
     assert.ok((await runGuideChecks(lesson, equivalent, execute)).every(row => row.passed));
@@ -31,3 +31,21 @@ for (const lesson of projectLessons) {
     assert.ok((await runGuideChecks(lesson, fixed, execute)).some(row => !row.passed));
   });
 }
+
+test('structured checks reject copied input and the injected number-rule fault, and never pass interrupted execution', async () => {
+  const lesson = projectLessons.find(item => item.id === 'structured-answer-challenge')!;
+  const execute = (request: Parameters<typeof executeSandbox>[0]) => executeSandbox(request, { simulatedModel: (modelRequest, context) => simulateProjectModel(modelRequest, context, request.scenario) });
+  const copyingInput = { ...lesson.reference, files: { ...lesson.reference.files,
+    'src/main.ts': lesson.reference.files['src/main.ts'].replace('parseAnswer(response.output_text)', 'parseAnswer(input)'),
+  } };
+  assert.ok((await runGuideChecks(lesson, copyingInput, execute)).some(row => !row.passed));
+  assert.ok((await runGuideChecks(lesson, lesson.starter, execute)).some(row => !row.passed));
+  for (const result of [
+    { status: 'stopped' as const, logs: [], elapsedMs: 0 },
+    { status: 'failed' as const, logs: [], elapsedMs: 0, errorKind: 'infrastructure' as const },
+  ]) {
+    const rows = await runGuideChecks(lesson, lesson.reference, async () => result);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].passed, false);
+  }
+});

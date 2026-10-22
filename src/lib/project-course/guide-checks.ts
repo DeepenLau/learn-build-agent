@@ -2,8 +2,11 @@ import type { SandboxRequest, SandboxResult } from '../execution/types';
 import type { ProjectLesson } from './guide';
 import type { ProjectSource } from '../execution/types';
 
+import { runStructuredChecks } from './structured-checks';
+
 export interface GuideCheck { label: string; passed: boolean; evidence: string }
 export async function runGuideChecks(lesson: ProjectLesson, project: ProjectSource, execute: (request: SandboxRequest) => Promise<SandboxResult>): Promise<GuideCheck[]> {
+  if (lesson.check === 'budget' || lesson.check === 'json' || lesson.check === 'fields') return runStructuredChecks(lesson, project, execute);
   const captured = structuredClone(project);
   const rows: GuideCheck[] = [];
   for (const input of ['华南 2026-02：47000 分，来源 south-02。', '华北 2026-03：0 分，来源 north-03。']) {

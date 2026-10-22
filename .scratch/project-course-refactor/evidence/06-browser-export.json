@@ -1,0 +1,15 @@
+{
+  "directory": "/tmp/course06-browser-11p5gdg8",
+  "download": "/tmp/project-course-06-browser.tar",
+  "installed": true,
+  "zero": {
+    "answer": {
+      "region": "华北",
+      "amountCents": 0,
+      "source": "north-zero"
+    }
+  },
+  "negative": "schema_error：字段不符合约定：amountCents",
+  "malformed": "parse_error：模型输出不是合法 JSON，请查看模型返回",
+  "sameBrowserEditedCode": true
+}

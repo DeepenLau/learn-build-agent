@@ -86,8 +86,8 @@ export function CodeEditor({ code, onChange, declarations, onReady, highlight, f
   useEffect(() => {
     const monaco = monacoRef.current;
     if (!monaco || !files || !filePath) return;
-    monaco.typescript.typescriptDefaults.setExtraLibs(Object.entries(files).filter(([path]) => path !== filePath).map(([path, content]) => ({ content, filePath: path })));
-  }, [files, filePath, generation]);
+    monaco.typescript.typescriptDefaults.setExtraLibs([...(declarations ? [{ content: declarations, filePath: 'file:///course.d.ts' }] : []), ...Object.entries(files).filter(([path]) => path !== filePath).map(([path, content]) => ({ content, filePath: path }))]);
+  }, [files, filePath, generation, declarations]);
   async function verifyLanguageService(retry = false) {
     languageFailed.current = false;
     if (retry && monacoRef.current) monacoRef.current.typescript.typescriptDefaults.setCompilerOptions({ ...monacoRef.current.typescript.typescriptDefaults.getCompilerOptions() });
