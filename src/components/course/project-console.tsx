@@ -40,7 +40,7 @@ export function ProjectRunOutput({ result, events, running, children }: { result
     <ProjectQueryActivity events={events} />
     {result?.error && <p className="error-message">{result.error}</p>}
     {result?.projectSnapshot && <p>运行快照：{result.projectSnapshot.mode === 'real' ? `真实模式 · ${result.projectSnapshot.model?.provider ?? '未配置'} / ${result.projectSnapshot.model?.model ?? '未配置'}` : '模拟响应'} · {result.projectSnapshot.version} · {result.projectSnapshot.sourceDigest.slice(0, 12)} · 输入：{typeof result.projectSnapshot.input==='string'?result.projectSnapshot.input:JSON.stringify(result.projectSnapshot.input)} · 场景：{result.projectSnapshot.scenario}</p>}
-    {mcpTransport && <details className="project-mcp-messages"><summary>MCP 协议消息</summary>{events.filter(event => event.kind === 'mcp-message').map(event => <pre key={event.id}>{JSON.stringify(event.output,null,2)}</pre>)}</details>}
+    {mcpTransport && <details className="project-mcp-messages"><summary>MCP 协议消息</summary><p>协议错误只展示可配对的请求标识和错误码；外部异常正文与附加诊断字段不写入记录。</p>{events.filter(event => event.kind === 'mcp-message').map(event => <pre key={event.id}>{JSON.stringify(event.output,null,2)}</pre>)}</details>}
     <ProjectAnalysisResults events={events} running={running} result={result} />
     {children}
   </div>;

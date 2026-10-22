@@ -1,0 +1,18 @@
+✔ a durable query checkpoint resumes in a new sandbox by composing from saved facts without repeating the query (487.880875ms)
+✔ a recovered approval reuses the trusted report receipt and never repeats confirmed delivery (492.086041ms)
+✔ concurrent resumes acquire one task lease and the next sandbox advances from the saved query (435.776958ms)
+✔ invalid checkpoints and a real task without its current model configuration cannot dispatch or overwrite saved facts (644.07075ms)
+✔ expired task approval needs an explicit fresh request and never regenerates saved facts or report (520.943833ms)
+✔ save failure never claims a checkpoint, and lost delivery confirmation becomes review without another delivery attempt (621.65425ms)
+✔ task checks reject missing validation, fake saves and replay while accepting an equivalent bounded loop (5929.445417ms)
+✔ the personal report project continues through minimal task wiring while keeping all question guards and original instructions (2132.254791ms)
+✔ task storage diagnostics keep safe recovery paths without exposing raw secrets or absolute directories (103.410709ms)
+✔ trusted analysis-only and MCP query runs cannot receive the parent task capability (6.300792ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11698.911916

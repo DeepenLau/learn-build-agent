@@ -1,0 +1,51 @@
+✖ schema-valid out-of-task query is blocked while actual allowed facts produce a reviewable report (357.55375ms)
+✖ blocked actions stay in an approval-bound artifact and cannot grant or deliver it (311.893417ms)
+✔ failed required facts remain incomplete even when the model returns a plausible final answer (306.724ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1689.965417
+
+✖ failing tests:
+
+test at tests/project-hostile-course.test.ts:21:1
+✖ schema-valid out-of-task query is blocked while actual allowed facts produce a reviewable report (357.55375ms)
+  AssertionError [ERR_ASSERTION]: report_incomplete：查询事实不足，请先处理工具失败或缺失的比较期间
+  + actual - expected
+
+  + 'failed'
+  - 'completed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-25/learn-build-agent/tests/project-hostile-course.test.ts:24:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-hostile-course.test.ts:33:1
+✖ blocked actions stay in an approval-bound artifact and cannot grant or deliver it (311.893417ms)
+  AssertionError [ERR_ASSERTION]: report_incomplete：查询事实不足，请先处理工具失败或缺失的比较期间
+  + actual - expected
+
+  + 'failed'
+  - 'completed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-25/learn-build-agent/tests/project-hostile-course.test.ts:37:110)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

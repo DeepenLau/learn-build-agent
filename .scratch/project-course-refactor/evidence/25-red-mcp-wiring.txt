@@ -1,0 +1,32 @@
+✔ schema-valid out-of-task query is blocked while actual allowed facts produce a reviewable report (375.094125ms)
+✔ blocked actions stay in an approval-bound artifact and cannot grant or deliver it (467.498834ms)
+✔ failed required facts remain incomplete even when the model returns a plausible final answer (284.785583ms)
+✖ MCP runs the same permitted query and closes after blocked wider-scope calls (301.042125ms)
+✔ valid analysis arguments cannot read a host file and do not discard the successful required query (333.71625ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2090.597083
+
+✖ failing tests:
+
+test at tests/project-hostile-course.test.ts:48:1
+✖ MCP runs the same permitted query and closes after blocked wider-scope calls (301.042125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-25/learn-build-agent/tests/project-hostile-course.test.ts:51:104)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -31,7 +31,7 @@
 | S5 | 持久化任务恢复；[六课及源码引用](../../src/lib/project-course/task-lessons.ts)、[行为检查](../../src/lib/project-course/task-checks.ts)、[刷新与进程重启验证](issues/17-durable-task-recovery.md) |
 | S6 | MCP 与外部工具 |
 | S7 | 受限数据分析；[已交付课时与源码引用](../../src/lib/project-course/analysis-lessons.ts)、[行为检查](../../src/lib/project-course/analysis-checks.ts)、[验证范围](issues/20-bounded-analysis-and-failures.md) |
-| S8 | 纠错、容错与成本控制 |
+| S8 | 纠错、容错与成本控制；安全综合练习见[恶意外部内容六课及源码引用](../../src/lib/project-course/hostile-lessons.ts)、[行为检查](../../src/lib/project-course/hostile-checks.ts)、[验证范围](issues/25-hostile-content-challenge.md) |
 | S9 | 轨迹、评测与回归 |
 | S10 | 独立交付与毕业挑战 |
 | E0 | 真实模型配置（选做） |

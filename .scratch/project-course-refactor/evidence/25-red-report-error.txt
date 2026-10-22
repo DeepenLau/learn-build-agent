@@ -1,0 +1,28 @@
+✖ a private report storage error cannot enter the learner result or trace (44.782667ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 413.702166
+
+✖ failing tests:
+
+test at tests/project-hostile-boundaries.test.ts:8:1
+✖ a private report storage error cannot enter the learner result or trace (44.782667ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(!JSON.stringify(result).includes(secret))
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-25/learn-build-agent/tests/project-hostile-boundaries.test.ts:14:46)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

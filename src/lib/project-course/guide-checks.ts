@@ -1,4 +1,5 @@
 import {runTaskChecks} from './task-checks';
+import { runHostileChecks } from './hostile-checks';
 import { runPreferenceChecks } from './preference-checks';
 import { runReportChecks } from './report-checks';
 import { runExerciseChecks, type CheckOptions, type ProjectCheckSource } from '../execution/check';
@@ -8,6 +9,7 @@ import { projectCheckPlan } from './check-cases';
 
 export function runProjectChecks(lesson: ProjectLesson, current: Pick<ProjectCheckSource, 'project' | 'revision'>, options: CheckOptions = {}) {
   if(lesson.check.startsWith('task-'))return runTaskChecks(lesson,current,options);
+  if(lesson.check.startsWith('hostile-'))return runHostileChecks(lesson,current,options);
   if(lesson.check.startsWith('preference-'))return runPreferenceChecks(lesson,current,options);
   if(lesson.check.startsWith('report-'))return runReportChecks(lesson,current,options);
   return runExerciseChecks(projectCheckPlan(lesson), { project: current.project, revision: current.revision, lessonId: lesson.id, lessonVersion: lesson.version, stage: lesson.stage }, options);

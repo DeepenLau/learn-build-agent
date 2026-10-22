@@ -9,6 +9,7 @@ export interface McpSource {
 export async function getMcpSources(includeHttp=false): Promise<McpSource[]> {
     'use cache';
     const files = [
+        {path:'src/lib/mcp/diagnostics.ts',title:'协议错误轨迹：保留配对与代码，省略异常详情'},
         { path: 'src/lib/mcp/client.ts', title: 'SDK Client：初始化、发现、调用与关闭' },
         { path: 'src/lib/mcp/server.ts', title: 'SDK Server：协议能力与工具注册' },
         { path: 'src/lib/project-course/standalone/mcp.ts', title: '固定 stdio 命令与环境边界' },
