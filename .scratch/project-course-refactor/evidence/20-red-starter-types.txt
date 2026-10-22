@@ -1,0 +1,9 @@
+analysis starter analysis-start-v1: 5 error(s)
+  src/analysis-tool.ts:2:10 TS2305 Module '"./sales-query-contract"' has no exported member 'analysisArgsSchema'.
+  src/analysis-tool.ts:2:30 TS2305 Module '"./sales-query-contract"' has no exported member 'analysisTool'.
+  src/analysis-tool.ts:9:44 TS2345 Argument of type '(args: any, context: any) => Promise<{ ok: boolean; code: any; analysisId: any; failure: any; fact?: undefined; artifact?: undefined; } | { ok: boolean; fact: { status: "found"; amountCents: number; rowIds: string[]; filters: { ...; }; dataset: string; unit: "分"; } | { ...; }; artifact: { ...; }; code?: undefined; a...' is not assignable to parameter of type '(args: any) => unknown'.
+  Target signature provides too few arguments. Expected 2 or more, but got 1.
+  src/analysis-tool.ts:9:51 TS7006 Parameter 'args' implicitly has an 'any' type.
+  src/analysis-tool.ts:9:57 TS7006 Parameter 'context' implicitly has an 'any' type.
+analysis reference analysis-checked-v1: 0 error(s)
+{"lessons":1,"variants":2,"uniqueSourceVersions":2,"errors":5}

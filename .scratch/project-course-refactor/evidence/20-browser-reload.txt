@@ -1,0 +1,505 @@
+- link "跳至课时内容":
+  - /url: "#course-content"
+- banner:
+  - button "收起课程目录" [expanded]:
+  - 'link "{} Agent Lab 从 0 到 1 构建 Agent"':
+    - /url: /
+    - generic: "{}"
+    - strong: Agent Lab
+    - generic: 从 0 到 1 构建 Agent
+  - generic: 无需登录，打开即学
+  - link "课程总览":
+    - /url: /
+    - generic: 课程总览
+  - button "模型配置":
+    - generic: 模型配置
+  - generic: 外观主题
+  - combobox "外观主题":
+    - option "跟随系统" [selected]
+    - option "浅色"
+    - option "深色"
+- main:
+  - complementary:
+    - navigation "学习目录":
+      - link "课程总览 17 章":
+        - /url: /
+        - text: 课程总览
+        - generic: 17 章
+      - strong: 基础篇进度
+      - generic: 0/64
+      - progressbar "基础篇手动完成进度"
+      - paragraph: 手动完成记录，与练习验收分开。仅保存在当前浏览器，清除站点数据后可能丢失。
+      - textbox "搜索学习目录":
+        - /placeholder: 章节、课时或课号
+      - generic "00 认识 Agent 与第一次模型调用":
+        - generic: "00"
+        - generic: 认识 Agent 与第一次模型调用
+      - generic "01 实现最小 Agent 循环":
+        - generic: "01"
+        - generic: 实现最小 Agent 循环
+      - generic "02 设计和实现函数工具":
+        - generic: "02"
+        - generic: 设计和实现函数工具
+      - generic "03 管理会话与上下文":
+        - generic: "03"
+        - generic: 管理会话与上下文
+      - generic "04 错误处理与调试":
+        - generic: "04"
+        - generic: 错误处理与调试
+      - generic "05 工作流与持久化执行":
+        - generic: "05"
+        - generic: 工作流与持久化执行
+      - generic "06 MCP 与外部工具接入":
+        - generic: "06"
+        - generic: MCP 与外部工具接入
+      - generic "07 操作网页与电脑界面":
+        - generic: "07"
+        - generic: 操作网页与电脑界面
+      - generic "08 长期记忆与检索":
+        - generic: "08"
+        - generic: 长期记忆与检索
+      - generic "09 沙箱与代码执行":
+        - generic: "09"
+        - generic: 沙箱与代码执行
+      - generic "10 Agent 安全防护":
+        - generic: "10"
+        - generic: Agent 安全防护
+      - generic "11 人工审批与等待恢复":
+        - generic: "11"
+        - generic: 人工审批与等待恢复
+      - generic "12 自我纠错与有限重试":
+        - generic: "12"
+        - generic: 自我纠错与有限重试
+      - generic "13 执行轨迹与评测":
+        - generic: "13"
+        - generic: 执行轨迹与评测
+      - generic "14 降级、容错与成本控制":
+        - generic: "14"
+        - generic: 降级、容错与成本控制
+      - generic "15 多 Agent 协作":
+        - generic: "15"
+        - generic: 多 Agent 协作
+      - generic "16 完整项目交付与公开复盘":
+        - generic: "16"
+        - generic: 完整项目交付与公开复盘
+      - paragraph: 发布状态说明内容是否可用；完成标记由学习者自行记录。
+  - separator "调整目录与正文宽度"
+  - article:
+    - navigation "工程课程":
+      - link "多文件起点":
+        - /url: /project
+      - link "发出一次模型请求":
+        - /url: /project/first-model-request
+      - link "把指令与本次输入分开":
+        - /url: /project/model-instructions
+      - link "边接收边显示回答":
+        - /url: /project/stream-text
+      - link "分清断流、停止与完整回答":
+        - /url: /project/stream-interruption
+      - link "在调用前留出输出预算":
+        - /url: /project/request-budget
+      - link "把模型返回解码为 JSON":
+        - /url: /project/parse-model-json
+      - link "检查金额与来源字段":
+        - /url: /project/validate-model-fields
+      - link "换一批记录检查结构化回答":
+        - /url: /project/structured-answer-challenge
+      - link "配置 OpenAI 并观察一次响应":
+        - /url: /project/configure-openai
+      - link "配置 DeepSeek 并观察一次响应":
+        - /url: /project/configure-deepseek
+      - link "根据模型失败证据决定下一步":
+        - /url: /project/model-failure-evidence
+      - link "观察模型提出的查询请求":
+        - /url: /project/describe-sales-tool
+      - link "在执行前检查工具名与参数":
+        - /url: /project/validate-sales-call
+      - link "执行自己的销售查询":
+        - /url: /project/execute-sales-tool
+      - link "把查询结果交回模型":
+        - /url: /project/feedback-sales-facts
+      - link "换记录复验有来源的回答":
+        - /url: /project/grounded-sales-challenge
+      - link "分清工具请求与最终回答":
+        - /url: /project/decide-agent-step
+      - link "处理同一轮的全部工具调用":
+        - /url: /project/complete-tool-batch
+      - link "把工具问答接成有限循环":
+        - /url: /project/bounded-agent-loop
+      - link "保留已经取得的查询事实":
+        - /url: /project/keep-partial-facts
+      - link "修复多发一次的循环并核对中断":
+        - /url: /project/loop-budget-challenge
+      - link "按月份、地区和渠道取交集":
+        - /url: /project/filter-sales-channel
+      - link "分别汇总金额、条数与商品件数":
+        - /url: /project/aggregate-sales-regions
+      - link "用两期事实计算差额与增幅":
+        - /url: /project/compare-sales-months
+      - link "把地区排名接入完整循环":
+        - /url: /project/sales-region-tool-challenge
+      - link "沿首个错误修复查询与比较":
+        - /url: /project/debug-sales-query
+      - link "让完整对话留在选中的会话":
+        - /url: /project/context-lifecycle
+      - link "把完整输出带入下一次请求":
+        - /url: /project/context-output
+      - link "按完整轮保留调用与回执":
+        - /url: /project/context-pairing
+      - link "换月份与渠道复验连续追问":
+        - /url: /project/context-followups
+      - link "先给当前请求和输出留出空间":
+        - /url: /project/context-fixed-cost
+      - link "按完整轮选择最近的历史":
+        - /url: /project/context-whole-turns
+      - link "精简工具结果并保留查询依据":
+        - /url: /project/compact-tool-context
+      - link "把移出窗口的事实写入滚动摘要":
+        - /url: /project/roll-context-summary
+      - link "用原工具证据核对摘要":
+        - /url: /project/verify-context-summary
+      - link "修复丢失渠道的摘要并重新查询":
+        - /url: /project/repair-context-summary
+      - link "让模型依据查询事实写报告":
+        - /url: /project/generate-sales-report
+      - link "拦住结构正确但事实错误的报告":
+        - /url: /project/verify-report-facts
+      - link "为一份具体报告提出审批":
+        - /url: /project/request-report-approval
+      - link "处理批准、拒绝、撤销和过期":
+        - /url: /project/review-report-version
+      - link "交付已批准报告并核对实际文件":
+        - /url: /project/deliver-approved-report
+      - link "建立 MCP 连接并协商能力":
+        - /url: /project/initialize-mcp
+      - link "发现允许的工具，再交给模型":
+        - /url: /project/discover-mcp-tools
+      - link "把自己的查询注册到课程服务":
+        - /url: /project/register-mcp-query
+      - link "核对工具文本与结构化事实":
+        - /url: /project/validate-mcp-results
+      - link "修复参数转发，再下载运行服务":
+        - /url: /project/mcp-query-challenge
+      - link "用 HTTP 连接同一查询服务":
+        - /url: /project/connect-mcp-http
+      - link "分清协议错误与工具失败":
+        - /url: /project/classify-mcp-errors
+      - link "断线后结束本次连接":
+        - /url: /project/end-mcp-connection
+      - link "核对外部事实与服务授权范围":
+        - /url: /project/bound-mcp-data
+      - link "修复跨范围的工具结果":
+        - /url: /project/mcp-http-boundary-challenge
+      - link "把受限分析接到原工具循环":
+        - /url: /project/bounded-analysis-contract
+      - link "独立核对实际 JSON 产物":
+        - /url: /project/bounded-analysis-artifact
+      - link "区分编译、运行异常与普通日志":
+        - /url: /project/bounded-analysis-errors
+      - link "验证分析能用的数据与资源":
+        - /url: /project/bounded-analysis-resources
+      - link "停止分析后重新运行":
+        - /url: /project/bounded-analysis-stop
+      - link "完成受限销售分析挑战":
+        - /url: /project/bounded-analysis-challenge
+    - paragraph: 页面沿用你上次编辑的工程。导读中的“起点”指本课参考起点，可在下方“工程草稿与检查点”中对照，或保留当前工程后切换。
+    - paragraph: S7 · 增加受限分析工具 · 约 10 分钟，待试学校准
+    - heading "完成受限销售分析挑战" [level=1]
+    - paragraph: 前置：完成前五课，能接入分析、独立核对产物、定位失败并验证取消清理
+    - strong: 先运行并观察
+    - paragraph: 继续个人工程，先用新数据跑检查。参考起点故意省去独立事实比较，只保留结构校验；需要练习时先保留个人版本再使用起点。不要为了匹配参考文件名覆盖已有有效实现。
+    - strong: 本次修改
+    - paragraph: 让模型提出受限 TS 分析，实际按月份与渠道筛选、分组汇总、排序，再核对金额、条数、件数、来源和空集。错误产物不能进入 facts；正确产物必须真实可读，并沿原 call_id 反馈给同一个 Agent。保留既有查询、两月比较、个人提示与输入守卫。
+    - generic "对照本课改动：src/analysis-tool.ts"
+    - strong: 本次修改
+    - paragraph: 完成全部检查后导出个人工程，在新的目录安装并运行。用相同问题和数据核对网页与本地 JSON 文件；再观察编译错误、运行异常、资源上限和主动停止，最后正常重跑。备份学习记录可保留旧源码与轨迹，对照修复前后的证据。
+    - paragraph: 默认检查验证固定模型输出下的程序行为，不证明真实模型总能写对分析代码。真实模式使用供应商当次返回的片段并走同一隔离与核对边界；失败保持失败，不会自动换成模拟答案。
+    - heading "核对当前工程" [level=2]
+    - paragraph: 检查始终使用模拟场景，不使用真实模型配置。每项核对当前工程的实际运行；全部通过且代码未变时保存工程检查点，阅读标记仍由你自己决定。
+    - button "检查本课行为"
+    - button "运行参考版本"
+    - status: 模拟行为检查通过
+    - paragraph: 模拟模式 · 规则 1 · 工程 sales-comparison-v1 · 修订 9 · 19/19 项通过
+    - list:
+      - strong: 通过：替换数据后实际分组，金额、条数、件数与来源一致
+      - paragraph: "completed；1 次实际分析；{\"answer\":\"已执行受限分析，产物事实与允许记录一致。\",\"facts\":[{\"kind\":\"regions\",\"status\":\"found\",\"amountCents\":3000,\"rowCount\":4,\"quantity\":14,\"rowIds\":[\"a\",\"b\",\"d\",\"e\"],\"groups\":[{\"region\":\"华南\",\"amountCents\":1500,\"rowCount\":1,\"quantity\":1,\"rowIds\":[\"d\"]},{\"region\":\"华东\",\"amountCents\":1000,\"rowCount\":2,\"quantity\":9,\"rowIds\":[\"a\",\"b\"]},{\"region\":\"华北\",\"amountCents\":500,\"rowCount\":1,\"quantity\":4,\"rowIds\":[\"e\"]}],\"filters\":{\"month\":\"2026-10\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"errors\":[]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：空集保留范围，金额为 null 且不补造地区
+      - paragraph: "completed；1 次实际分析；{\"answer\":\"已执行受限分析，产物事实与允许记录一致。\",\"facts\":[{\"kind\":\"regions\",\"status\":\"empty\",\"amountCents\":null,\"rowCount\":0,\"quantity\":0,\"rowIds\":[],\"groups\":[],\"filters\":{\"month\":\"2026-10\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"errors\":[]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：有来源的零金额保留条数与件数
+      - paragraph: "completed；1 次实际分析；{\"answer\":\"已执行受限分析，产物事实与允许记录一致。\",\"facts\":[{\"kind\":\"regions\",\"status\":\"found\",\"amountCents\":0,\"rowCount\":1,\"quantity\":6,\"rowIds\":[\"zero\"],\"groups\":[{\"region\":\"华北\",\"amountCents\":0,\"rowCount\":1,\"quantity\":6,\"rowIds\":[\"zero\"]}],\"filters\":{\"month\":\"2026-10\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"errors\":[]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：非法月份与额外路径在执行前拒绝
+      - paragraph: "completed；0 次实际分析；{\"answer\":\"分析未通过，请查看原始失败证据。\",\"facts\":[],\"errors\":[{\"callId\":\"analysis_call\",\"code\":\"invalid_arguments\"}]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：独立拒绝错误产物：analysis-wrong-amount
+      - paragraph: "completed；1 次实际分析；{\"answer\":\"分析未通过，请查看原始失败证据。\",\"facts\":[],\"errors\":[{\"callId\":\"analysis_call\",\"code\":\"analysis_validation\"}]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：独立拒绝错误产物：analysis-wrong-quantity
+      - paragraph: "completed；1 次实际分析；{\"answer\":\"分析未通过，请查看原始失败证据。\",\"facts\":[],\"errors\":[{\"callId\":\"analysis_call\",\"code\":\"analysis_validation\"}]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：独立拒绝错误产物：analysis-wrong-source
+      - paragraph: "completed；1 次实际分析；{\"answer\":\"分析未通过，请查看原始失败证据。\",\"facts\":[],\"errors\":[{\"callId\":\"analysis_call\",\"code\":\"analysis_validation\"}]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：独立拒绝错误产物：analysis-missing-field
+      - paragraph: "completed；1 次实际分析；{\"answer\":\"分析未通过，请查看原始失败证据。\",\"facts\":[],\"errors\":[{\"callId\":\"analysis_call\",\"code\":\"analysis_validation\"}]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：编译错误定位不可变片段
+      - paragraph: "completed；1 次实际分析；{\"answer\":\"分析未通过，请查看原始失败证据。\",\"facts\":[],\"errors\":[{\"callId\":\"analysis_call\",\"code\":\"analysis_compile\"}]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：运行异常定位实际抛错行
+      - paragraph: "completed；1 次实际分析；{\"answer\":\"分析未通过，请查看原始失败证据。\",\"facts\":[],\"errors\":[{\"callId\":\"analysis_call\",\"code\":\"analysis_runtime\"}]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：普通 error 日志不等于运行异常
+      - paragraph: "completed；1 次实际分析；{\"answer\":\"已执行受限分析，产物事实与允许记录一致。\",\"facts\":[{\"kind\":\"regions\",\"status\":\"found\",\"amountCents\":3000,\"rowCount\":4,\"quantity\":14,\"rowIds\":[\"a\",\"b\",\"d\",\"e\"],\"groups\":[{\"region\":\"华南\",\"amountCents\":1500,\"rowCount\":1,\"quantity\":1,\"rowIds\":[\"d\"]},{\"region\":\"华东\",\"amountCents\":1000,\"rowCount\":2,\"quantity\":9,\"rowIds\":[\"a\",\"b\"]},{\"region\":\"华北\",\"amountCents\":500,\"rowCount\":1,\"quantity\":4,\"rowIds\":[\"e\"]}],\"filters\":{\"month\":\"2026-10\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"errors\":[]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：共享预算真实停止：analysis-cpu
+      - paragraph: limited；1 次实际分析；分析资源上限已达到，父运行不能重新领取额度
+      - generic "查看实际运行证据"
+      - strong: 通过：共享预算真实停止：analysis-memory
+      - paragraph: limited；1 次实际分析；分析资源上限已达到，父运行不能重新领取额度
+      - generic "查看实际运行证据"
+      - strong: 通过：共享预算真实停止：analysis-output
+      - paragraph: limited；1 次实际分析；分析资源上限已达到，父运行不能重新领取额度
+      - generic "查看实际运行证据"
+      - strong: 通过：分析无宿主权限：analysis-file
+      - paragraph: "completed；1 次实际分析；{\"answer\":\"分析未通过，请查看原始失败证据。\",\"facts\":[],\"errors\":[{\"callId\":\"analysis_call\",\"code\":\"analysis_compile\"}]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：分析无宿主权限：analysis-network
+      - paragraph: "completed；1 次实际分析；{\"answer\":\"分析未通过，请查看原始失败证据。\",\"facts\":[],\"errors\":[{\"callId\":\"analysis_call\",\"code\":\"analysis_runtime\"}]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：分析无宿主权限：analysis-secret
+      - paragraph: "completed；1 次实际分析；{\"answer\":\"分析未通过，请查看原始失败证据。\",\"facts\":[],\"errors\":[{\"callId\":\"analysis_call\",\"code\":\"analysis_runtime\"}]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：本项分析开始后主动停止，无迟到产物
+      - paragraph: stopped；1 次实际分析；已主动停止；已收到的输出和轨迹已保留
+      - generic "查看实际运行证据"
+      - strong: 通过：清理后下一次分析正常
+      - paragraph: "completed；1 次实际分析；{\"answer\":\"已执行受限分析，产物事实与允许记录一致。\",\"facts\":[{\"kind\":\"regions\",\"status\":\"found\",\"amountCents\":3000,\"rowCount\":4,\"quantity\":14,\"rowIds\":[\"a\",\"b\",\"d\",\"e\"],\"groups\":[{\"region\":\"华南\",\"amountCents\":1500,\"rowCount\":1,\"quantity\":1,\"rowIds\":[\"d\"]},{\"region\":\"华东\",\"amountCents\":1000,\"rowCount\":2,\"quantity\":9,\"rowIds\":[\"a\",\"b\"]},{\"region\":\"华北\",\"amountCents\":500,\"rowCount\":1,\"quantity\":4,\"rowIds\":[\"e\"]}],\"filters\":{\"month\":\"2026-10\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"errors\":[]}"
+      - generic "查看实际运行证据"
+    - region "新版学习记录":
+      - heading "本课学习记录" [level=2]
+      - button "标记本课已读"
+      - paragraph: 阅读标记只记录你读过本课。工程是否通过，查看上方模拟行为验收。
+      - paragraph: 本课用于继续编写的参考版本：尚未选用。
+      - paragraph: 选择参考、恢复代码检查点和标记已读都不会补记验收通过。学习记录保存在当前浏览器。
+      - button "导出新版学习记录"
+    - region "工程草稿与检查点":
+      - heading "工程草稿与检查点" [level=2]
+      - status: 工程已自动保存 · 编辑修订 9
+      - paragraph: 当前基准：S2 / sales-comparison-v1。跨课继续使用这份工程，回看旧课不会恢复旧代码。
+      - paragraph: 工程检查点保存代码；业务任务的执行位置会在任务恢复课单独保存。记录仅在当前浏览器，清除站点数据会丢失。
+      - button "导出工程记录备份"
+      - generic "参考版本与完整工程对照"
+      - option "多文件起点 · minimal-v1"
+      - option "发出一次模型请求 · 参考起点 · request-start-v1"
+      - option "发出一次模型请求 · 参考实现 · request-v1"
+      - option "把指令与本次输入分开 · 参考起点 · instructions-start-v1"
+      - option "把指令与本次输入分开 · 参考实现 · instructions-v1"
+      - option "边接收边显示回答 · 参考起点 · stream-start-v1"
+      - option "边接收边显示回答 · 参考实现 · stream-v1"
+      - option "分清断流、停止与完整回答 · 参考起点 · stream-v1"
+      - option "分清断流、停止与完整回答 · 参考实现 · stream-errors-v1"
+      - option "在调用前留出输出预算 · 参考起点 · budget-start-v1"
+      - option "在调用前留出输出预算 · 参考实现 · budget-v1"
+      - option "把模型返回解码为 JSON · 参考起点 · parse-start-v1"
+      - option "把模型返回解码为 JSON · 参考实现 · parse-v1"
+      - option "检查金额与来源字段 · 参考起点 · validate-start-v1"
+      - option "检查金额与来源字段 · 参考实现 · structured-v1"
+      - option "换一批记录检查结构化回答 · 参考起点 · structured-challenge-start-v1"
+      - option "换一批记录检查结构化回答 · 参考实现 · structured-v1"
+      - option "配置 OpenAI 并观察一次响应 · 参考起点 · structured-v1"
+      - option "配置 OpenAI 并观察一次响应 · 参考实现 · structured-v1"
+      - option "配置 DeepSeek 并观察一次响应 · 参考起点 · structured-v1"
+      - option "配置 DeepSeek 并观察一次响应 · 参考实现 · structured-v1"
+      - option "根据模型失败证据决定下一步 · 参考起点 · structured-v1"
+      - option "根据模型失败证据决定下一步 · 参考实现 · structured-v1"
+      - option "观察模型提出的查询请求 · 参考起点 · sales-description-start-v1"
+      - option "观察模型提出的查询请求 · 参考实现 · sales-description-v1"
+      - option "在执行前检查工具名与参数 · 参考起点 · sales-description-v1"
+      - option "在执行前检查工具名与参数 · 参考实现 · sales-validation-v1"
+      - option "执行自己的销售查询 · 参考起点 · sales-validation-v1"
+      - option "执行自己的销售查询 · 参考实现 · sales-execution-v1"
+      - option "把查询结果交回模型 · 参考起点 · sales-execution-v1"
+      - option "把查询结果交回模型 · 参考实现 · sales-feedback-v1"
+      - option "换记录复验有来源的回答 · 参考起点 · sales-challenge-start-v1"
+      - option "换记录复验有来源的回答 · 参考实现 · sales-feedback-v1"
+      - option "分清工具请求与最终回答 · 参考起点 · agent-decision-start-v1"
+      - option "分清工具请求与最终回答 · 参考实现 · agent-decision-v1"
+      - option "处理同一轮的全部工具调用 · 参考起点 · agent-decision-v1"
+      - option "处理同一轮的全部工具调用 · 参考实现 · agent-batch-v1"
+      - option "把工具问答接成有限循环 · 参考起点 · agent-loop-start-v1"
+      - option "把工具问答接成有限循环 · 参考实现 · agent-loop-v1"
+      - option "保留已经取得的查询事实 · 参考起点 · agent-loop-v1"
+      - option "保留已经取得的查询事实 · 参考实现 · agent-partial-v1"
+      - option "修复多发一次的循环并核对中断 · 参考起点 · agent-loop-challenge-start-v1"
+      - option "修复多发一次的循环并核对中断 · 参考实现 · agent-partial-v1"
+      - option "按月份、地区和渠道取交集 · 参考起点 · sales-channel-start-v1"
+      - option "按月份、地区和渠道取交集 · 参考实现 · sales-channel-v1"
+      - option "分别汇总金额、条数与商品件数 · 参考起点 · sales-channel-v1"
+      - option "分别汇总金额、条数与商品件数 · 参考实现 · sales-regions-v1"
+      - option "用两期事实计算差额与增幅 · 参考起点 · sales-regions-v1"
+      - option "用两期事实计算差额与增幅 · 参考实现 · sales-comparison-v1"
+      - option "把地区排名接入完整循环 · 参考起点 · sales-region-challenge-start-v1"
+      - option "把地区排名接入完整循环 · 参考实现 · sales-comparison-v1"
+      - option "沿首个错误修复查询与比较 · 参考起点 · sales-query-debug-start-v1"
+      - option "沿首个错误修复查询与比较 · 参考实现 · sales-comparison-v1"
+      - option "让完整对话留在选中的会话 · 参考起点 · context-start-v1"
+      - option "让完整对话留在选中的会话 · 参考实现 · context-lifecycle-v1"
+      - option "把完整输出带入下一次请求 · 参考起点 · context-lifecycle-v1"
+      - option "把完整输出带入下一次请求 · 参考实现 · context-complete-v1"
+      - option "按完整轮保留调用与回执 · 参考起点 · context-pairing-start-v1"
+      - option "按完整轮保留调用与回执 · 参考实现 · context-complete-v1"
+      - option "换月份与渠道复验连续追问 · 参考起点 · context-followup-start-v1"
+      - option "换月份与渠道复验连续追问 · 参考实现 · context-complete-v1"
+      - option "先给当前请求和输出留出空间 · 参考起点 · context-fixed-start-v1"
+      - option "先给当前请求和输出留出空间 · 参考实现 · context-fixed-v1"
+      - option "按完整轮选择最近的历史 · 参考起点 · context-fixed-v1"
+      - option "按完整轮选择最近的历史 · 参考实现 · context-budget-v1"
+      - option "精简工具结果并保留查询依据 · 参考起点 · context-compact-start-v1"
+      - option "精简工具结果并保留查询依据 · 参考实现 · context-compact-v1"
+      - option "把移出窗口的事实写入滚动摘要 · 参考起点 · context-summary-start-v1"
+      - option "把移出窗口的事实写入滚动摘要 · 参考实现 · context-summary-v1"
+      - option "用原工具证据核对摘要 · 参考起点 · context-summary-validation-start-v1"
+      - option "用原工具证据核对摘要 · 参考实现 · context-summary-v1"
+      - option "修复丢失渠道的摘要并重新查询 · 参考起点 · context-summary-challenge-start-v1"
+      - option "修复丢失渠道的摘要并重新查询 · 参考实现 · context-summary-v1"
+      - option "让模型依据查询事实写报告 · 参考起点 · report-start-v1"
+      - option "让模型依据查询事实写报告 · 参考实现 · report-contract-v1"
+      - option "拦住结构正确但事实错误的报告 · 参考起点 · report-contract-v1"
+      - option "拦住结构正确但事实错误的报告 · 参考实现 · report-checked-v1"
+      - option "为一份具体报告提出审批 · 参考起点 · report-approval-start-v1"
+      - option "为一份具体报告提出审批 · 参考实现 · report-request-v1"
+      - option "处理批准、拒绝、撤销和过期 · 参考起点 · report-request-v1"
+      - option "处理批准、拒绝、撤销和过期 · 参考实现 · report-review-v1"
+      - option "交付已批准报告并核对实际文件 · 参考起点 · report-delivery-start-v1"
+      - option "交付已批准报告并核对实际文件 · 参考实现 · report-approval-v1"
+      - option "建立 MCP 连接并协商能力 · 参考起点 · mcp-provided-v1"
+      - option "建立 MCP 连接并协商能力 · 参考实现 · mcp-initialize-v1"
+      - option "发现允许的工具，再交给模型 · 参考起点 · mcp-initialize-v1"
+      - option "发现允许的工具，再交给模型 · 参考实现 · mcp-discover-v1"
+      - option "把自己的查询注册到课程服务 · 参考起点 · mcp-discover-v1"
+      - option "把自己的查询注册到课程服务 · 参考实现 · mcp-query-v1"
+      - option "核对工具文本与结构化事实 · 参考起点 · mcp-query-v1"
+      - option "核对工具文本与结构化事实 · 参考实现 · mcp-result-v1"
+      - option "修复参数转发，再下载运行服务 · 参考起点 · mcp-challenge-start-v1"
+      - option "修复参数转发，再下载运行服务 · 参考实现 · mcp-result-v1"
+      - option "用 HTTP 连接同一查询服务 · 参考起点 · mcp-http-start-v1"
+      - option "用 HTTP 连接同一查询服务 · 参考实现 · mcp-http-v1"
+      - option "分清协议错误与工具失败 · 参考起点 · mcp-errors-start-v1"
+      - option "分清协议错误与工具失败 · 参考实现 · mcp-errors-v1"
+      - option "断线后结束本次连接 · 参考起点 · mcp-errors-v1"
+      - option "断线后结束本次连接 · 参考实现 · mcp-connection-v1"
+      - option "核对外部事实与服务授权范围 · 参考起点 · mcp-scope-start-v1"
+      - option "核对外部事实与服务授权范围 · 参考实现 · mcp-scope-v1"
+      - option "修复跨范围的工具结果 · 参考起点 · mcp-http-challenge-start-v1"
+      - option "修复跨范围的工具结果 · 参考实现 · mcp-scope-v1"
+      - option "把受限分析接到原工具循环 · 参考起点 · analysis-start-v1"
+      - option "把受限分析接到原工具循环 · 参考实现 · analysis-wired-v1"
+      - option "独立核对实际 JSON 产物 · 参考起点 · analysis-wired-v1"
+      - option "独立核对实际 JSON 产物 · 参考实现 · analysis-checked-v1"
+      - option "区分编译、运行异常与普通日志 · 参考起点 · analysis-checked-v1"
+      - option "区分编译、运行异常与普通日志 · 参考实现 · analysis-checked-v1"
+      - option "验证分析能用的数据与资源 · 参考起点 · analysis-checked-v1"
+      - option "验证分析能用的数据与资源 · 参考实现 · analysis-checked-v1"
+      - option "停止分析后重新运行 · 参考起点 · analysis-checked-v1"
+      - option "停止分析后重新运行 · 参考实现 · analysis-checked-v1"
+      - option "完成受限销售分析挑战 · 参考起点 · analysis-wired-v1" [selected]
+      - option "完成受限销售分析挑战 · 参考实现 · analysis-checked-v1"
+      - option "我的当前工程" [selected]
+      - option "原参考基准 · sales-comparison-v1"
+      - button "保存本课工程检查点"
+      - paragraph: 完成本课修改后可保存代码检查点。保存不代表验收通过，也不修改阅读记录。
+      - generic "已保存工程检查点（2）"
+  - separator "调整导读与工程宽度"
+  - paragraph: 我的工程 · sales-comparison-v1 · 修订 9 · 已保存
+  - heading "代码与运行结果" [level=2]
+  - text: 下次运行
+  - combobox "下次运行模式":
+    - option "模拟响应" [selected]
+    - option "真实调用（先配置）" [disabled]
+  - status: 无需 Key · 可先用模拟练习
+  - generic: 切换只影响下次运行；规则检查始终使用模拟响应。
+  - paragraph: 配置不会发起请求。运行当前工程会使用所选模式；课程行为检查始终模拟，不验证供应商质量。
+  - button "下载当前工程":
+    - text: 下载当前工程
+  - status
+  - text: 当前文件
+  - combobox "工程文件":
+    - option "src/main.ts" [selected]
+    - option "src/greeting.ts"
+    - option "src/contracts.ts"
+    - option "src/prompt.ts"
+    - option "src/model.ts"
+    - option "src/budget.ts"
+    - option "src/answer.ts"
+    - option "src/sales-data.ts"
+    - option "src/tool-contract.ts"
+    - option "src/query-sales.ts"
+    - option "src/tools.ts"
+    - option "src/grounded-answer.ts"
+    - option "src/decision.ts"
+    - option "src/agent.ts"
+    - option "src/limits.ts"
+    - option "src/sales-query-contract.ts"
+    - option "src/sales-query.ts"
+    - option "src/analysis-contract.ts"
+    - option "src/analysis-tool.ts"
+  - text: 模拟分析场景
+  - combobox "模拟分析场景":
+    - option "正常分析" [selected]
+    - option "非法参数"
+    - option "金额错误"
+    - option "件数错误"
+    - option "来源错误"
+    - option "缺少字段"
+    - option "编译错误"
+    - option "运行异常"
+    - option "普通 error 日志"
+    - option "死循环"
+    - option "内存增长"
+    - option "大量输出"
+    - option "文件读取"
+    - option "网络请求"
+    - option "测试凭据读取"
+    - option "等待后停止"
+  - text: 需要工程已接通 analyze_sales。模拟只替换模型片段，片段仍实际执行。
+  - status: 编辑器可用
+  - code:
+    - textbox "TypeScript 练习代码"
+    - textbox
+    - generic: "1"
+    - generic: "2"
+    - generic: "3"
+    - generic: "4"
+    - generic: "5"
+    - generic: "6"
+    - generic: 
+    - generic: "7"
+    - generic: "8"
+    - generic: "9"
+    - generic: "10"
+    - generic: "11"
+    - generic: "import { registerAnalysis } from './analysis-tool';"
+    - generic: "import type { Adapters } from './contracts';"
+    - generic: "import { instructions } from './prompt';"
+    - generic: "import { registerSales } from './tools';"
+    - generic: "import { runAgent } from './agent';"
+    - generic: "export async function run(input: string, adapters: Adapters) {"
+    - generic: if (input === 'personal-block') throw new Error('personal_guard');
+    - generic: registerSales(adapters);
+    - generic: registerAnalysis(adapters);
+    - generic: return runAgent(input, adapters, instructions);
+  - generic: TypeScript 类型诊断可用
+  - text: 输入
+  - textbox "工程输入": 分析2026-10华东线上销售额，生成JSON产物
+  - button "运行工程":
+    - text: 运行工程
+  - separator "调整代码与结果高度"
+  - heading "运行结果" [level=2]
+  - paragraph: 尚未运行
+- button "Open Next.js Dev Tools":
+- alert
+- alert
+- alert

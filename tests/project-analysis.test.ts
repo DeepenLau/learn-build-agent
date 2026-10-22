@@ -30,6 +30,8 @@ test('a registered tool really executes TypeScript analysis and receives a reada
 });
 
 test('analysis receives a frozen task snapshot and no parent capabilities, including through the guest Function constructor', async () => {
+  let privilegedCalls = 0;
+  const forbidden = async () => { privilegedCalls++; throw new Error('unexpected parent capability'); };
   const code = `export function analyze(data: any, second: unknown) {
   let mutationBlocked = false;
   try { data.rows[0].amountCents = 999; } catch { mutationBlocked = true; }
@@ -37,8 +39,9 @@ test('analysis receives a frozen task snapshot and no parent capabilities, inclu
   return { mutationBlocked, amountCents: data.rows[0].amountCents, second: typeof second,
     capabilities: ['__projectAdapters','__courseDispatch','course','process','require','fetch','WebSocket','__projectZod'].map(name => [name, typeof root[name]]) };
 }`;
-  const result = await executeSandbox({ project, input: code, data, budget: { timeMs: 5000, outputChars: 32000 } });
+  const result = await executeSandbox({ project, input: code, data, budget: { timeMs: 5000, outputChars: 32000 } }, { preference: forbidden, report: forbidden, model: forbidden, mcp: forbidden });
   assert.equal(result.status, 'completed', result.error);
+  assert.equal(privilegedCalls, 0);
   const value = JSON.parse((result.value as { artifact: { content: string } }).artifact.content);
   assert.equal(value.mutationBlocked, true); assert.equal(value.amountCents, 29); assert.equal(value.second, 'undefined');
   assert.ok(value.capabilities.every((entry: string[]) => entry[1] === 'undefined'));
@@ -148,4 +151,20 @@ test('real file, network and synthetic credential attempts cannot cross the anal
     if (previous === undefined) delete process.env.COURSE_ANALYSIS_TEST_SECRET; else process.env.COURSE_ANALYSIS_TEST_SECRET = previous;
     await new Promise<void>(resolve => server.close(() => resolve())); await rm(directory, { recursive: true, force: true });
   }
+});
+
+test('analysis attempts share the parent ledger and catching a limit cannot publish a fallback final result', async () => {
+  const repeated={...project,files:{'main.ts':`export async function run(input, adapters) {
+    adapters.registerTool('analyze', async (_, context) => {
+      for (let attempt=0;attempt<3;attempt++) { try { await context.analyze({code:input,data:adapters.data,name:'sales-analysis.json'}); } catch {} }
+      return {pretend:'completed'};
+    });
+    try { return await adapters.tool('analyze',{},'bounded-attempts'); } catch { return {pretend:'recovered'}; }
+  }`}};
+  const result=await executeSandbox({project:repeated,input:'export function analyze() { return (; }',data,budget:{timeMs:5000,outputChars:32000}});
+  assert.equal(result.status,'limited',result.error);
+  assert.equal(result.events?.filter(e=>e.kind==='analysis-start').length,2);
+  assert.equal(result.events?.filter(e=>e.kind==='analysis-result').length,2);
+  assert.equal(result.events?.some(e=>e.kind==='final'),false);
+  assert.equal(result.value,undefined);
 });

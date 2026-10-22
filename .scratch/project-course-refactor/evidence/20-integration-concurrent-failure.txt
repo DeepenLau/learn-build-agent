@@ -1,0 +1,67 @@
+✔ executes edited TypeScript against supplied lesson data and returns actual output (155.453167ms)
+✔ guest has no page, storage, network, host process, or worker bridge capabilities (13.705334ms)
+✔ errors, infinite loops and excess output remain bounded and a later execution works (75.776083ms)
+✔ exception messages are bounded like normal output (7.235083ms)
+✔ the learner agent executes model-provided analysis and returns independently checked artifact facts to the same call (521.90325ms)
+✔ analysis groups permitted rows and independently distinguishes cents, row counts and item quantities (422.863333ms)
+✔ analysis refuses well-shaped invented money, quantities and source ids and reports ordinary stderr separately (1888.430667ms)
+✔ real mode sends SDK-produced code through the same analysis boundary and returns its actual receipt without simulation fallback (100.964834ms)
+✔ analysis challenge checks actual artifacts, keeps the whole plan, and persists source and failure evidence (9315.414708ms)
+✔ analysis lessons expose accurate source ranges and accept equivalent dispatch while rejecting fixed answers (1998.689292ms)
+✔ unfinished analysis keeps parent failure, cancellation and resource states distinct (14.078ms)
+✔ a registered tool really executes TypeScript analysis and receives a readable artifact under the original call id (183.875417ms)
+✔ analysis receives a frozen task snapshot and no parent capabilities, including through the guest Function constructor (102.4965ms)
+✔ compile and runtime failures retain the exact immutable analysis source instead of using the parent file location (244.65725ms)
+✖ CPU, promise jobs, memory and output are bounded by the parent run and a later run is clean (3614.028541ms)
+✔ stopping an active analysis releases it without a late artifact or a poisoned next run (82.465791ms)
+✔ analysis scope expires with its tool call and MCP query isolation never receives it (29.207833ms)
+✔ real file, network and synthetic credential attempts cannot cross the analysis boundary (129.969625ms)
+✔ one learner loop combines full conversation history with actual discovered MCP tools and fresh facts (1606.910167ms)
+✔ a project runs its current imported TypeScript module without a course global (211.488584ms)
+✔ project imports are confined to its own files and the preset dependency (142.824334ms)
+✔ projects keep host capabilities inaccessible and preserve cancellation and resource limits (216.902167ms)
+✔ project errors and actual adapter events locate the imported TypeScript source (54.390958ms)
+✔ a running project captures files and input before asynchronous startup (41.079333ms)
+✔ a blocked import points to its original module specifier without running guest code (9.07175ms)
+✔ project cancellation retains received output and ignores a late model response (38.519125ms)
+✔ project time, output and memory limits retain earlier evidence and a fresh run recovers (2651.267666ms)
+✔ project entry waits for imported module initialization before calling run (19.908083ms)
+✔ an imported module initialization error keeps its own source location (14.931167ms)
+✔ the exported current query uses real Streamable HTTP and explicitly terminates its session (7522.616792ms)
+✔ HTTP sessions are isolated and SDK close alone is distinct from DELETE termination (4380.112666ms)
+✔ renamed editable memory modules persist across real process/session changes and never copy rejected secrets to disk (11343.654167ms)
+✔ an explicit reusable preference is persisted with provenance and read in a fresh session runtime (392.833666ms)
+✔ credentials cannot enter values, keyword metadata or source identity and rejected writes leave storage untouched (404.608041ms)
+✔ keyword recall ranks relevant saved entries by match count and recency, and distinguishes expiry from no match (715.468708ms)
+✔ conflicting preferences are excluded until an explicit correction links and replaces all old values (1271.5885ms)
+✔ a deliberately retained past observation comes from executed tool facts and never stores the model paragraph or question (500.416ms)
+✔ retrieved memories enter model input as data, stay out of instructions/session history, and current tool facts replace old observations (723.986958ms)
+✔ optional recalled data cannot shrink the baseline output reserve (98.133ms)
+✔ reading malformed correction provenance or cross-key links rejects the stored record without rewriting it (117.957875ms)
+✔ lesson checks reject unbounded optional memory and the superseded-record challenge while accepting equivalent filtering (9091.331291ms)
+✔ a personal 13 project continues through the documented minimal memory wiring without replacing its guard, prompt, query or session (2531.08775ms)
+✔ actual saved memory and verified rolling summary share the existing input budget without entering saved turns (1316.926125ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 42
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18633.873792
+
+✖ failing tests:
+
+test at tests/project-analysis.test.ts:67:1
+✖ CPU, promise jobs, memory and output are bounded by the parent run and a later run is clean (3614.028541ms)
+  AssertionError [ERR_ASSERTION]: child cannot receive a fresh long deadline
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-20/learn-build-agent/tests/project-analysis.test.ts:78:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

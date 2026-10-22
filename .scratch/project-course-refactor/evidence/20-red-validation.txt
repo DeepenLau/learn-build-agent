@@ -1,0 +1,33 @@
+✔ the learner agent executes model-provided analysis and returns independently checked artifact facts to the same call (354.201ms)
+✔ analysis groups permitted rows and independently distinguishes cents, row counts and item quantities (304.343334ms)
+✖ analysis refuses well-shaped invented money, quantities and source ids and reports ordinary stderr separately (54.172959ms)
+✔ unfinished analysis keeps parent failure, cancellation and resource states distinct (5.964792ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1116.0095
+
+✖ failing tests:
+
+test at tests/project-analysis-course.test.ts:43:1
+✖ analysis refuses well-shaped invented money, quantities and source ids and reports ordinary stderr separately (54.172959ms)
+  AssertionError [ERR_ASSERTION]: stream_start_failed：simulation_scope：未知模拟场景
+  + actual - expected
+  
+  + 'failed'
+  - 'completed'
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-20/learn-build-agent/tests/project-analysis-course.test.ts:47:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

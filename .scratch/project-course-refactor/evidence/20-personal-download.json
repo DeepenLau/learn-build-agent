@@ -1,0 +1,46 @@
+{
+  "archive": "/Users/deepen/Downloads/my-business-assistant (16).tar",
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/course-analysis-personal-pfu0u424",
+  "files": 19,
+  "allSourceExact": true,
+  "guardPreserved": true,
+  "promptPreserved": true,
+  "dataPreserved": true,
+  "webArtifact": {
+    "path": "/Users/deepen/Downloads/sales-analysis.json",
+    "sha256": "347098ad2ca1d3878aa7b70297fc2d81df800d7d5482953ad0ccffd88ad58f6a",
+    "content": {
+      "kind": "regions",
+      "status": "found",
+      "amountCents": 121234,
+      "rowCount": 1,
+      "quantity": 13,
+      "groups": [
+        {
+          "region": "华东",
+          "amountCents": 121234,
+          "rowCount": 1,
+          "quantity": 13,
+          "rowIds": [
+            "personal-s5"
+          ]
+        }
+      ],
+      "rowIds": [
+        "personal-s5"
+      ],
+      "filters": {
+        "month": "2026-10",
+        "region": "华东",
+        "channel": "online"
+      },
+      "dataset": "course-sales-v1",
+      "unit": "分"
+    }
+  },
+  "localArtifact": {
+    "path": "/Users/deepen/Downloads/sales-analysis (1).json",
+    "sha256": "347098ad2ca1d3878aa7b70297fc2d81df800d7d5482953ad0ccffd88ad58f6a",
+    "identicalToWeb": true
+  }
+}

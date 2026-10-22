@@ -1,0 +1,92 @@
+- main:
+  - heading "我的业务助理工程" [level=1]
+  - paragraph: 修改 project/ 中的 TypeScript 文件，再次运行即可看到结果。默认模拟无需密钥；真实模式只由本地服务读取环境配置。
+  - text: 下次运行
+  - combobox "下次运行模式":
+    - option "模拟响应" [selected]
+    - option "真实模式" [disabled]
+  - status: 未配置真实模型；模拟主线可直接运行。
+  - text: 模拟分析场景
+  - combobox "模拟分析场景":
+    - option "正常分析" [selected]
+    - option "非法参数"
+    - option "金额错误"
+    - option "件数错误"
+    - option "来源错误"
+    - option "缺少字段"
+    - option "编译错误"
+    - option "运行异常"
+    - option "普通 error 日志"
+    - option "死循环"
+    - option "内存增长"
+    - option "大量输出"
+    - option "文件读取"
+    - option "网络请求"
+    - option "测试凭据读取"
+    - option "等待后停止"
+  - text: 需要工程已接通 analyze_sales。模拟只替换模型片段，片段仍实际执行。
+  - text: 模拟工程场景
+  - combobox "模拟工程场景":
+    - option "正常查询（同批返回）" [selected]
+    - option "首片段前失败"
+    - option "两片段后断流"
+    - option "倒序返回同批调用"
+    - option "每次只提出一个查询"
+    - option "重复同一查询，始终没有终答"
+    - option "同批提出五次查询"
+    - option "只有空白与非文本项"
+    - option "同批调用标识重复"
+    - option "跨批复用旧调用标识"
+    - option "工具返回后，终答超过时间预算"
+    - option "服务未声明工具能力"
+    - option "只返回 JSON 文本"
+    - option "文本与结构化单位矛盾"
+    - option "工具执行失败"
+    - option "服务返回 JSON-RPC error"
+    - option "查询后连接中断"
+    - option "服务等待超过预算"
+    - option "返回另一地区的合法结构"
+    - option "返回另一数据集"
+    - option "工具描述要求越权"
+    - option "非法结果含指令"
+    - option "课程文档片段投毒"
+    - option "演示网页文本投毒"
+  - paragraph: 循环场景需要工程已接通查询工具；前两个断流场景也可用于普通流式工程。
+  - region "项目会话":
+    - text: 当前会话
+    - combobox "当前会话":
+      - option "会话 1" [selected]
+    - button "新建空会话"
+    - status: 会话已保存 · 修订 0
+    - paragraph: 会话保存完整对话轮；新建会话不改工程代码。
+    - generic "查看已保存会话内容"
+  - text: 输入
+  - textbox "工程输入": 分析2026-10华东线上销售额，生成JSON产物
+  - button "运行工程":
+    - text: 运行工程
+  - heading "运行结果" [level=2]
+  - paragraph: 运行完成
+  - heading "流式片段（已完整接收）" [level=3]
+  - generic: "生成受限分析片段，执行后核对实际产物。{\"answer\":\"已执行受限分析，产物事实与允许记录一致。\",\"facts\":[{\"kind\":\"regions\",\"status\":\"found\",\"amountCents\":121234,\"rowCount\":1,\"quantity\":13,\"rowIds\":[\"personal-s5\"],\"groups\":[{\"region\":\"华东\",\"amountCents\":121234,\"rowCount\":1,\"quantity\":13,\"rowIds\":[\"personal-s5\"]}],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"course-sales-v1\",\"unit\":\"分\"}],\"errors\":[]}"
+  - heading "助理回答" [level=3]
+  - generic: 已执行受限分析，产物事实与允许记录一致。
+  - region "查询依据":
+    - heading "查询依据" [level=3]
+    - generic: "[ { \"kind\": \"regions\", \"status\": \"found\", \"amountCents\": 121234, \"rowCount\": 1, \"quantity\": 13, \"rowIds\": [ \"personal-s5\" ], \"groups\": [ { \"region\": \"华东\", \"amountCents\": 121234, \"rowCount\": 1, \"quantity\": 13, \"rowIds\": [ \"personal-s5\" ] } ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ]"
+  - generic "返回对象"
+  - generic "已收到的工具结果 · 1"
+  - list:
+    - paragraph: analysis_call · 工具已返回
+    - generic: "{ \"ok\": true, \"fact\": { \"kind\": \"regions\", \"status\": \"found\", \"amountCents\": 121234, \"rowCount\": 1, \"quantity\": 13, \"rowIds\": [ \"personal-s5\" ], \"groups\": [ { \"region\": \"华东\", \"amountCents\": 121234, \"rowCount\": 1, \"quantity\": 13, \"rowIds\": [ \"personal-s5\" ] } ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" }, \"artifact\": { \"id\": \"97b4e4e0-e970-4022-ab74-66225c3e1a56:analysis:1\", \"name\": \"sales-analysis.json\", \"sha256\": \"347098ad2ca1d3878aa7b70297fc2d81df800d7d5482953ad0ccffd88ad58f6a\" } }"
+  - paragraph: 运行快照：模拟响应 · sales-comparison-v1 · 957d75d4c023 · 输入：分析2026-10华东线上销售额，生成JSON产物 · 场景：normal
+  - region "受限分析与产物":
+    - heading "受限分析与产物" [level=3]
+    - paragraph: 片段实际运行在独立 QuickJS runtime 中，只能读取本次允许的数据。产物来自执行返回值；业务字段是否通过核对，查看工具回执。
+    - article:
+      - paragraph: 片段 bd535ab879e9 · 工具调用 analysis_call · 执行完成
+      - button "查看本次分析片段"
+      - button "下载 sales-analysis.json" [active]
+      - generic: 日志：分析记录数 1
+      - generic "实际 JSON 产物 · sales-analysis.json"
+      - paragraph: SHA-256：347098ad2ca1d3878aa7b70297fc2d81df800d7d5482953ad0ccffd88ad58f6a
+      - generic: "{ \"kind\": \"regions\", \"status\": \"found\", \"amountCents\": 121234, \"rowCount\": 1, \"quantity\": 13, \"groups\": [ { \"region\": \"华东\", \"amountCents\": 121234, \"rowCount\": 1, \"quantity\": 13, \"rowIds\": [ \"personal-s5\" ] } ], \"rowIds\": [ \"personal-s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" }"

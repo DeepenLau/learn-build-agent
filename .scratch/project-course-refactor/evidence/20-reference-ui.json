@@ -1,0 +1,59 @@
+{
+  "normal": {
+    "content": "{\n  \"kind\": \"regions\",\n  \"status\": \"found\",\n  \"amountCents\": 120000,\n  \"rowCount\": 1,\n  \"quantity\": 12,\n  \"groups\": [\n    {\n      \"region\": \"华东\",\n      \"amountCents\": 120000,\n      \"rowCount\": 1,\n      \"quantity\": 12,\n      \"rowIds\": [\n        \"s5\"\n      ]\n    }\n  ],\n  \"rowIds\": [\n    \"s5\"\n  ],\n  \"filters\": {\n    \"month\": \"2026-10\",\n    \"region\": \"华东\",\n    \"channel\": \"online\"\n  },\n  \"dataset\": \"course-sales-v1\",\n  \"unit\": \"分\"\n}\n",
+    "facts": "查询依据\n[\n  {\n    \"kind\": \"regions\",\n    \"status\": \"found\",\n    \"amountCents\": 120000,\n    \"rowCount\": 1,\n    \"quantity\": 12,\n    \"rowIds\": [\n      \"s5\"\n    ],\n    \"groups\": [\n      {\n        \"region\": \"华东\",\n        \"amountCents\": 120000,\n        \"rowCount\": 1,\n        \"quantity\": 12,\n        \"rowIds\": [\n          \"s5\"\n        ]\n      }\n    ],\n    \"filters\": {\n      \"month\": \"2026-10\",\n      \"region\": \"华东\",\n      \"channel\": \"online\"\n    },\n    \"dataset\": \"course-sales-v1\",\n    \"unit\": \"分\"\n  }\n]",
+    "overflow": false,
+    "panel": "受限分析与产物\n\n片段实际运行在独立 QuickJS runtime 中，只能读取本次允许的数据。产物来自执行返回值；业务字段是否通过核对，查看工具回执。\n\n片段 bd535ab879e9 · 工具调用 analysis_call · 执行完成\n\n查看本次分析片段\n下载 sales-analysis.json\n日志：分析记录数 1\n实际 JSON 产物 · sales-analysis.json\n\nSHA-256：82c8de6c999a9d21a09f272a2ea3b306b5e41554912fafaccce17aee25addf85\n\n{\n  \"kind\": \"regions\",\n  \"status\": \"found\",\n  \"amountCents\": 120000,\n  \"rowCount\": 1,\n  \"quantity\": 12,\n  \"groups\": [\n    {\n      \"region\": \"华东\",\n      \"amountCents\": 120000,\n      \"rowCount\": 1,\n      \"quantity\": 12,\n      \"rowIds\": [\n        \"s5\"\n      ]\n    }\n  ],\n  \"rowIds\": [\n    \"s5\"\n  ],\n  \"filters\": {\n    \"month\": \"2026-10\",\n    \"region\": \"华东\",\n    \"channel\": \"online\"\n  },\n  \"dataset\": \"course-sales-v1\",\n  \"unit\": \"分\"\n}\n",
+    "viewport": [
+      1440,
+      960
+    ]
+  },
+  "download": {
+    "path": "/Users/deepen/Downloads/sales-analysis (2).json",
+    "byteEqual": true,
+    "sha256": "82c8de6c999a9d21a09f272a2ea3b306b5e41554912fafaccce17aee25addf85"
+  },
+  "runtimeError": {
+    "buttons": [
+      "定位分析片段 analysis.ts:2:18"
+    ],
+    "file": "src/main.ts",
+    "panel": "受限分析与产物\n\n片段实际运行在独立 QuickJS runtime 中，只能读取本次允许的数据。产物来自执行返回值；业务字段是否通过核对，查看工具回执。\n\n片段 3ece68542b92 · 工具调用 analysis_call · 执行失败\n\n运行异常：analysis_calculation_failed\n\n定位分析片段 analysis.ts:2:18"
+  },
+  "location": {
+    "file": "src/main.ts",
+    "panel": "受限分析与产物\n\n片段实际运行在独立 QuickJS runtime 中，只能读取本次允许的数据。产物来自执行返回值；业务字段是否通过核对，查看工具回执。\n\n启动时的 analysis.ts · 第 2 行，第 18 列 · 只读\n\n返回分析结果\n\n这是本次分析的只读片段快照，不是当前工程文件；定位不会改动代码。\n\n1export function analyze(data) {\n2  throw new Error(\"analysis_calculation_failed\");\n3}",
+    "source": "启动时的 analysis.ts · 第 2 行，第 18 列 · 只读\n\n返回分析结果\n\n这是本次分析的只读片段快照，不是当前工程文件；定位不会改动代码。\n\n1export function analyze(data) {\n2  throw new Error(\"analysis_calculation_failed\");\n3}"
+  },
+  "stopped": {
+    "answer": false,
+    "downloads": [],
+    "panel": "受限分析与产物\n\n片段实际运行在独立 QuickJS runtime 中，只能读取本次允许的数据。产物来自执行返回值；业务字段是否通过核对，查看工具回执。\n\n片段 62742879c5e9 · 工具调用 analysis_call · 已停止\n\n本次分析未报告完成，没有可发布的迟到产物。\n\n查看本次分析片段",
+    "result": "运行结果\n\n已停止\n\n流式片段（已完整接收）\n生成受限分析片段，执行后核对实际产物。\n\n模型输出已收全，后续处理未完成。\n\n已主动停止；已收到的输出和轨迹已保留\n\n受限分析与产物\n\n片段实际运行在独立 QuickJS runtime 中，只能读取本次允许的数据。产物来自执行返回值；业务字段是否通过核对，查看工具回执。\n\n片段 62742879c5e9 · 工具调用 analysis_call · 已停止\n\n本次分析未报告完成，没有可发布的迟到产物。\n\n查看本次分析片段\n\n本次模拟响应 · 运行输入：分析2026-10华东线上销售额，生成JSON产物 · 场景：analysis-pending\n\n执行轨迹 · 6a91dced-cc5b-44d1-9502-176f393b32b1\n1. 模型"
+  },
+  "recovered": {
+    "download": true,
+    "facts": "查询依据\n[\n  {\n    \"kind\": \"regions\",\n    \"status\": \"found\",\n    \"amountCents\": 120000,\n    \"rowCount\": 1,\n    \"quantity\": 12,\n    \"rowIds\": [\n      \"s5\"\n    ],\n    \"groups\": [\n      {\n        \"region\": \"华东\",\n        \"amountCents\": 120000,\n        \"rowCount\": 1,\n        \"quantity\": 12,\n        \"rowIds\": [\n          \"s5\"\n        ]\n      }\n    ],\n    \"filters\": {\n      \"month\": \"2026-10\",\n      \"region\": \"华东\",\n      \"channel\": \"online\"\n    },\n    \"dataset\": \"course-sales-v1\",\n    \"unit\": \"分\"\n  }\n]"
+  },
+  "mobile": {
+    "checks": [
+      {
+        "disabled": true,
+        "text": "检查本课行为"
+      },
+      {
+        "disabled": true,
+        "text": "运行参考版本"
+      }
+    ],
+    "overflow": false,
+    "readonly": true,
+    "sample": true,
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "scope": "Reference UI after merge15; actual code execution and Blob download, model simulated; owner personal path separately."
+}
