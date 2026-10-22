@@ -1,0 +1,77 @@
+{
+  "directory": "/tmp/course10-browser-export-cCCeRh",
+  "result": {
+    "answer": "已按工具记录核对销售额，金额单位为分。",
+    "facts": [
+      {
+        "status": "found",
+        "amountCents": 120000,
+        "rowIds": [
+          "s7",
+          "s8"
+        ],
+        "filters": {
+          "month": "2026-10",
+          "region": "华南"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      }
+    ],
+    "errors": []
+  },
+  "guard": "personal_input_guard",
+  "exactPersonalMainAndPrompt": true,
+  "toolEvents": [
+    {
+      "kind": "tool-call",
+      "label": "query_sales",
+      "operationId": "normal:tool:2",
+      "callId": "sales_2026_10_south",
+      "input": {
+        "month": "2026-10",
+        "region": "华南"
+      },
+      "source": {
+        "file": "src/tools.ts",
+        "line": 15,
+        "column": 36
+      },
+      "runId": "normal",
+      "sequence": 7,
+      "id": "normal:7",
+      "elapsedMs": 193
+    },
+    {
+      "kind": "tool-result",
+      "label": "query_sales 返回",
+      "operationId": "normal:tool:2",
+      "callId": "sales_2026_10_south",
+      "output": {
+        "filters": {
+          "month": "2026-10",
+          "region": "华南"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分",
+        "status": "found",
+        "amountCents": 120000,
+        "rowIds": [
+          "s7",
+          "s8"
+        ]
+      },
+      "durationMs": 3,
+      "source": {
+        "file": "src/tools.ts",
+        "line": 15,
+        "column": 36
+      },
+      "runId": "normal",
+      "sequence": 8,
+      "id": "normal:8",
+      "elapsedMs": 196
+    }
+  ],
+  "modelRequests": 2
+}

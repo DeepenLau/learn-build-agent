@@ -20,7 +20,14 @@ function verify(result: SandboxResult, rule: BehaviorCheck, phase: ProjectLesson
   const sent = requests[0]?.input as ModelRequest | undefined;
   const call = response?.output.find(item => item.type === 'function_call');
   const callId = call?.call_id;
-  if (!sent || !call || sent.input !== rule.input || !sent.stream || !sent.tools?.some(tool => record(tool).name === 'query_sales')) return false;
+  if (!sent || !call || sent.input !== rule.input || !sent.stream) return false;
+  const tool = record(sent.tools?.find(tool => record(tool).name === 'query_sales'));
+  const parameters = record(tool.parameters), properties = record(parameters.properties);
+  const month = record(properties.month), region = record(properties.region);
+  if (tool.type !== 'function' || typeof tool.description !== 'string' || !tool.description.trim() || parameters.type !== 'object' || parameters.additionalProperties !== false || !Array.isArray(parameters.required) || !parameters.required.includes('month') || month.type !== 'string' || region.type !== 'string' || !same([...(Array.isArray(region.enum) ? region.enum : [])].sort(), ['华东', '华北', '华南'].sort())) return false;
+  try {
+    if (typeof month.pattern !== 'string' || !new RegExp(month.pattern).test('2026-01') || new RegExp(month.pattern).test('2026-13')) return false;
+  } catch { return false; }
   const deltas = events.filter(event => event.kind === 'text-delta' && event.callId === requests[0].callId);
   if (deltas.length < 2 || deltas.map(event => event.output).join('') !== response?.output_text) return false;
   if (phase === 'tool-description') return requests.length === 1 && same(record(result.value).decision, call) && !events.some(event => event.kind === 'tool-call');

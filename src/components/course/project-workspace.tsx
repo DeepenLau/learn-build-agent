@@ -81,7 +81,7 @@ export function ProjectWorkspace({ lesson, modelSources }: { lesson?: ProjectLes
     const modelRun = models.captureProject();
     const captured = { mode: modelRun.mode, model: modelRun.identity, id: crypto.randomUUID(), project: structuredClone(reference ?? project), revision, input, scenario: modelRun.mode === 'simulated' ? scenario : 'normal' as const, kind: reference ? 'reference' as const : 'current' as const };
     setResult(null); setEvents([]); setRunning(true); setSnapshot(captured); setLocation(null); setCheckSource(null); setGuideLocation(null); setGuideMessage('');
-    const execution = startExecution({ project: captured.project, runId: captured.id, data: captured.input, scenario: captured.scenario, budget: projectModelBudget, mode: captured.mode }, { model: modelRun.model, onEvent: event => setEvents(current => [...current, event]) });
+    const execution = startExecution({ project: captured.project, runId: captured.id, input: captured.input, scenario: captured.scenario, budget: projectModelBudget, mode: captured.mode }, { model: modelRun.model, onEvent: event => setEvents(current => [...current, event]) });
     active.current = execution;
     try { setResult(await execution.result); }
     finally { active.current = null; setRunning(false); }

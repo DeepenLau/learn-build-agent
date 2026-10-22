@@ -1,7 +1,6 @@
 import type { GuideBlock, ProjectLesson } from './guide';
 import type { ProjectSource } from '../execution/types';
-import { structuredAnswerProject } from './structured';
-import { describeToolProject, validateToolProject, executeToolProject, salesToolProject, salesChallengeStarter } from './sales-tools';
+import { describeToolStarter, describeToolProject, validateToolProject, executeToolProject, salesToolProject, salesChallengeStarter } from './sales-tools';
 
 const question = '2026-10 华东销售额是多少？';
 const call = { type: 'function_call', name: 'query_sales', call_id: 'sales_2026_10_east', arguments: '{"month":"2026-10","region":"华东"}' };
@@ -13,19 +12,19 @@ const common = { stage: 'S2', version: '1', checksVersion: '1', status: 'publish
 
 export const salesLessons: ProjectLesson[] = [
   {
-    ...common, id: 'describe-sales-tool', title: '观察模型提出的查询请求', order: 100,
+    ...common, id: 'describe-sales-tool', title: '观察模型提出的查询请求', order: 200,
     prerequisites: ['完成「换一批记录检查结构化回答」，能找到模型的完整 output'],
     legacyTopics: ['0.2', '1.1', '1.2', '1.3', '1.5', '1.6', '2.1', '2.2', '4.1', '10.1'],
-    starter: structuredAnswerProject, reference: describeToolProject, check: 'tool-description',
+    starter: describeToolStarter, reference: describeToolProject, check: 'tool-description',
     input: '{"region":"华东","amountCents":32000,"source":"row-01"}', sampleOutput: { region: '华东', amountCents: 32000, source: 'row-01' },
     blocks: [
       { kind: 'observe', text: '先运行上一课的 JSON 摘要，再展开模型返回的 output。它只有回答正文。接好本课代码后，把输入换成「2026-10 华东销售额是多少？」；你会看到 query_sales 的函数名、参数字符串和 call_id，工程返回 decision。此时还没有工具执行，不能把模型提出的金额当作查询结果。' },
       { kind: 'text', text: '模型负责提出查询，工具读取记录并计算，入口负责验证和派发。本例工具只读课程销售数据。描述说明用途，JSON Schema 描述 month、可选 region 和禁止额外字段；它帮助模型组织请求，实际执行许可仍由程序判断。销售数据不是实时业务数据。' },
       code(describeToolProject, 'src/tool-contract.ts'),
-      { kind: 'task', text: '点击「补入本课提供的文件」。已有文件不会覆盖：在 contracts.ts 把 ModelRequest.input 扩成 string | unknown[]，添加 tools，并补上数据与工具适配器声明，保留 stream、完整 output 和 usage。在 budget.ts 保留原有检查，把 tools 和数组历史也计入输入估计，并按参考设为 16384 窗口、2048 输出预算。下一次模型请求仍先经过 buildRequest。' },
+      { kind: 'task', text: '参考起点保留 S1 入口与摘要指令，另提供本阶段模块及可编译的接口、预算脚手架。继续自己的工程时，点击「补入本课提供的文件」。已有文件不会覆盖：在 contracts.ts 把 ModelRequest.input 扩成 string | unknown[]，添加 tools，并补上数据与工具适配器声明，保留 stream、完整 output 和 usage。在 budget.ts 保留原有检查，把 tools 和数组历史也计入输入估计，并按参考设为 16384 窗口、2048 输出预算。下一次模型请求仍先经过 buildRequest。' },
       code(describeToolProject, 'src/contracts.ts'), code(describeToolProject, 'src/budget.ts'),
       { kind: 'text', text: '工具参数、查询实现、分发和终答校验文件随本课一起提供，便于逐课运行；本课只使用 queryTool。querySchema 与 validateCall 下一课展开，查询函数在「执行自己的销售查询」使用，复杂筛选与两月比较在后续销售查询课继续实现。接口中的 registerTool、tool、hasData、data 也先供后面两课接线。' },
-      { kind: 'task', text: '在已有 main.ts 导入 queryTool，把它传给 buildRequest。保留你自己的输入处理、指令和 streamAnswer；收到响应后从完整 output 找 function_call。有调用时返回 decision；没有调用时继续使用上一课 parseAnswer。暂时只允许一个调用。对照参考入口逐处接线，不要覆盖自己的输入校验。' },
+      { kind: 'task', text: '在已有 main.ts 导入 queryTool，把它传给 buildRequest。保留你自己的输入处理、指令和 streamAnswer；收到响应后从完整 output 找 function_call。有调用时返回 decision；没有调用时，只有输入本身通过旧摘要规则才继续解析模型终答，销售问题缺少工具调用就失败。暂时只允许一个调用。对照参考入口逐处接线，不要覆盖自己的输入校验。' },
       code(describeToolProject, 'src/main.ts'),
       { kind: 'task', text: '更新已有 prompt.ts：保留你的角色规则，增加“销售问题先查询”的要求，并用本课终答字段替换旧的销售问题输出格式。直接输入摘要 JSON 的旧格式继续保留。下面的指令是可运行示例；模型选择工具的能力要在真实模型下另行观察。' },
       code(describeToolProject, 'src/prompt.ts'), { kind: 'diff', file: 'src/main.ts' },
@@ -34,7 +33,7 @@ export const salesLessons: ProjectLesson[] = [
     ],
   },
   {
-    ...common, id: 'validate-sales-call', title: '在执行前检查工具名与参数', order: 110,
+    ...common, id: 'validate-sales-call', title: '在执行前检查工具名与参数', order: 210,
     prerequisites: ['完成「观察模型提出的查询请求」，能区分参数字符串与解码后的值'], legacyTopics: ['2.3', '2.4', '2.8', '4.2', '4.8', '10.5', '10.8'],
     starter: describeToolProject, reference: validateToolProject, input: question, check: 'tool-validation', sampleOutput: { decision: { call, args: { month: '2026-10', region: '华东' } } }, sampleResult: { decision: { call, args: { month: '2026-10', region: '华东' } } },
     blocks: [
@@ -48,7 +47,7 @@ export const salesLessons: ProjectLesson[] = [
     ],
   },
   {
-    ...common, id: 'execute-sales-tool', title: '执行自己的销售查询', order: 120,
+    ...common, id: 'execute-sales-tool', title: '执行自己的销售查询', order: 220,
     prerequisites: ['完成「在执行前检查工具名与参数」，能读取 safeParse 的成功分支'], legacyTopics: ['2.5', '2.9', '2.11', '2.13', '13.1'],
     starter: validateToolProject, reference: executeToolProject, input: question, check: 'tool-execution', sampleOutput: { receipt }, sampleResult: { receipt },
     blocks: [
@@ -63,7 +62,7 @@ export const salesLessons: ProjectLesson[] = [
     ],
   },
   {
-    ...common, id: 'feedback-sales-facts', title: '把查询结果交回模型', order: 130,
+    ...common, id: 'feedback-sales-facts', title: '把查询结果交回模型', order: 230,
     prerequisites: ['完成「执行自己的销售查询」，能按 callId 找到一次工具结果'], legacyTopics: ['2.9', '4.9', '4.10', '13.2'],
     starter: executeToolProject, reference: salesToolProject, input: question, check: 'tool-feedback', sampleOutput: answer, sampleResult: answer,
     blocks: [
@@ -79,7 +78,7 @@ export const salesLessons: ProjectLesson[] = [
     ],
   },
   {
-    ...common, id: 'grounded-sales-challenge', title: '换记录复验有来源的回答', order: 140,
+    ...common, id: 'grounded-sales-challenge', title: '换记录复验有来源的回答', order: 240,
     prerequisites: ['完成「把查询结果交回模型」，能核对输入、工具轨迹与终答'], legacyTopics: ['2.11', '4.10', '13.1', '13.2'],
     starter: salesChallengeStarter, reference: salesToolProject, input: question, check: 'tool-feedback', sampleOutput: answer, sampleResult: answer,
     blocks: [

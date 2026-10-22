@@ -28,7 +28,7 @@ async function loadProject() {
   }
   return { id: manifest.id, version: manifest.version, entry: manifest.entry, files };
 }
-function runProject(input, runId, scenario, mode, onEvent, onSnapshot) {
+function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSource = {}) {
   return new Promise(resolveResult => {
     const started = Date.now(), events = [], logs = [];
     const controller = new AbortController(), modelCalls = new Map();
@@ -45,7 +45,7 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot) {
     active.set(runId, () => finish({ status: 'stopped', error: '已主动停止；已收到的内容已保留' }));
     void loadProject().then(project => {
       if (finished) return;
-      projectSnapshot = { id: runId, projectId: project.id, version: project.version, sourceDigest: createHash('sha256').update(JSON.stringify(project)).digest('hex'), input, scenario, mode, ...(mode === 'real' && config ? { model: { provider: config.provider, model: config.model } } : {}) };
+      projectSnapshot = { id: runId, projectId: project.id, version: project.version, sourceDigest: createHash('sha256').update(JSON.stringify(project)).digest('hex'), input, ...dataSource, scenario, mode, ...(mode === 'real' && config ? { model: { provider: config.provider, model: config.model } } : {}) };
       onSnapshot?.(projectSnapshot);
       if (mode === 'real' && !model) { finish({ status: 'failed', errorKind: 'execution', error: new ModelError('configuration').message }); return; }
       // A separate process also contains native loader failures during cancellation.
@@ -66,7 +66,7 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot) {
       });
       worker.on('error', () => finish({ status: 'failed', errorKind: 'infrastructure', error: '隔离执行器启动失败' }));
       worker.on('exit', () => { if (!finished) finish({ status: 'failed', errorKind: 'infrastructure', error: '隔离执行器意外退出' }); worker.removeAllListeners(); });
-      worker.send({ project, data: input, runId, scenario, mode, budget: projectModelBudget });
+      worker.send({ project, input, ...dataSource, runId, scenario, mode, budget: projectModelBudget });
     }).catch(() => finish({ status: 'failed', errorKind: 'execution', error: '工程文件无效，请检查 project.json 与 project/。' }));
   });
 }
@@ -90,7 +90,7 @@ const server = createServer(async (request, response) => {
     const write = message => { if (!response.destroyed) response.write(JSON.stringify({ ...message, runId: value.runId }) + '\n'); };
     if (streamed) { response.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store' }); response.flushHeaders(); }
     response.once('close', () => active.get(value.runId)?.());
-    const result = await runProject(value.input, value.runId, value.scenario ?? 'normal', value.mode ?? 'simulated', streamed ? event => write({ type: 'event', event }) : undefined, streamed ? snapshot => write({ type: 'snapshot', snapshot }) : undefined);
+    const result = await runProject(value.input, value.runId, value.scenario ?? 'normal', value.mode ?? 'simulated', streamed ? event => write({ type: 'event', event }) : undefined, streamed ? snapshot => write({ type: 'snapshot', snapshot }) : undefined, Object.hasOwn(value, 'data') ? { data: value.data } : {});
     if (response.destroyed) return;
     if (streamed) { write({ type: 'result', result }); response.end(); }
     else { response.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); response.end(JSON.stringify(result)); }

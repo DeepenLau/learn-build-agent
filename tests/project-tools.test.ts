@@ -16,7 +16,7 @@ test('project input and supplied data are distinct while both old calling forms 
 });
 
 import type { ModelHandler, ModelRequest, ModelResponse } from '../src/lib/execution/types';
-import { salesToolProject } from '../src/lib/project-course/sales-tools';
+import { describeToolStarter, salesToolProject } from '../src/lib/project-course/sales-tools';
 
 const object = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const model: ModelHandler = async (request, { onDelta }) => {
@@ -123,7 +123,7 @@ test('a personal S1 project continues by adding files and explicitly wiring exis
   const continued = structuredClone(structuredAnswerProject);
   continued.files['src/prompt.ts'] = "export const instructions = '保留我的简短语气。返回销售摘要 JSON。';\n";
   continued.files['src/main.ts'] = continued.files['src/main.ts'].replace('  const request =', "  input = input.trim();\n  if (input.startsWith('私密')) throw new Error('personal_input_guard');\n  const request =");
-  for (const [file, content] of Object.entries(salesToolProject.files)) if (!Object.hasOwn(continued.files, file)) continued.files[file] = content;
+  for (const [file, content] of Object.entries(describeToolStarter.files)) if (!Object.hasOwn(continued.files, file)) continued.files[file] = content;
   // The guide explicitly changes these existing interfaces; adding missing files alone cannot wire them.
   continued.files['src/contracts.ts'] = continued.files['src/contracts.ts']
     .replace('input: string;', 'input: string | unknown[];\n  tools?: unknown[];')
@@ -176,4 +176,24 @@ test('sales flow preserves stream failure and cancellation behavior before tool 
   const stopped = await executeSandbox({ project: salesToolProject, input: '2026-10 华南销售额是多少？' }, { simulatedModel: simulateProjectModel, signal: controller.signal, onEvent: event => { if (event.kind === 'text-delta') controller.abort(); } });
   assert.equal(stopped.status, 'stopped');
   assert.ok(stopped.outputText);
+});
+
+test('sales questions cannot complete with an unqueried S1-shaped answer', async () => {
+  const response = JSON.stringify({ region: '华南', amountCents: 120000, source: 'invented' });
+  const result = await executeSandbox({ project: salesToolProject, input: '2026-10 华南销售额是多少？' }, { simulatedModel: async (request, context) => { if (request.stream) context.onDelta(response); return { output_text: response, output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: response }] }] }; } });
+  assert.equal(result.status, 'failed');
+  assert.match(result.error!, /missing_tool/);
+});
+
+import { runExerciseChecks } from '../src/lib/execution/check';
+test('public check runner freezes input and data separately and keeps absent injection distinct', async () => {
+  const source = { project: salesToolProject, revision: 4, lessonId: 'feedback-sales-facts', lessonVersion: '1', stage: 'S2' };
+  const rules = { version: '1', checksVersion: '1', checks: [
+    { id: 'default', label: 'default', input: '2026-10 华南销售额是多少？', verify: (result: import('../src/lib/execution/types').SandboxResult) => ({ passed: object((object(result.value).facts as unknown[])[0]).amountCents === 120000, evidence: result.status }) },
+    { id: 'override', label: 'override', input: '2026-10 华南销售额是多少？', data: structuredClone(fixture), verify: (result: import('../src/lib/execution/types').SandboxResult) => ({ passed: object((object(result.value).facts as unknown[])[0]).amountCents === 12345, evidence: result.status }) },
+  ] };
+  let mutated = false;
+  const report = await runExerciseChecks(rules, source, { execute: (request, options) => executeSandbox(request, { ...options, simulatedModel: model }), onProgress: () => { if (!mutated) { mutated = true; rules.checks[0].input = 'later'; rules.checks[1].data!.rows[0].amountCents = 999999; } } });
+  assert.equal(report.status, 'passed', JSON.stringify(report.rows));
+  assert.equal(report.snapshot?.revision, 4);
 });

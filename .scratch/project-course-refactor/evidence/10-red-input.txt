@@ -1,0 +1,42 @@
+✖ project input and supplied data are distinct while both old calling forms remain intact (37.047375ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 285.568291
+
+✖ failing tests:
+
+test at tests/project-tools.test.ts:8:1
+✖ project input and supplied data are distinct while both old calling forms remain intact (37.047375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      data: {
+        rows: [
+          7
+        ]
+      },
+  +   input: {
+  +     rows: [
+  +       7
+  +     ]
+  +   }
+  -   injected: true,
+  -   input: 'question'
+    }
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-10/learn-build-agent/tests/project-tools.test.ts:12:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { input: { rows: [Array] }, data: { rows: [Array] } },
+    expected: { input: 'question', data: { rows: [Array] }, injected: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

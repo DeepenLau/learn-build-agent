@@ -1,0 +1,18 @@
+✔ describe-sales-tool has runnable preceding/reference versions and honest code references (1327.902584ms)
+✔ describe-sales-tool checks actual requests, tolerates equivalent code, and rejects fixed answers (437.574083ms)
+✔ validate-sales-call has runnable preceding/reference versions and honest code references (280.571083ms)
+✔ validate-sales-call checks actual requests, tolerates equivalent code, and rejects fixed answers (2696.861583ms)
+✔ execute-sales-tool has runnable preceding/reference versions and honest code references (282.429666ms)
+✔ execute-sales-tool checks actual requests, tolerates equivalent code, and rejects fixed answers (3984.183125ms)
+✔ feedback-sales-facts has runnable preceding/reference versions and honest code references (428.763208ms)
+✔ feedback-sales-facts checks actual requests, tolerates equivalent code, and rejects fixed answers (8400.947166ms)
+✔ grounded-sales-challenge has runnable preceding/reference versions and honest code references (562.350834ms)
+✔ grounded-sales-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (8383.384333ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27008.876791

@@ -25,6 +25,7 @@ export interface CheckOptions {
 
 /** Runs each fixture separately; printed messages and guest-declared statuses never grant a pass. */
 export async function runExerciseChecks(exercise: CheckPlan, source: string | ProjectCheckSource, options: CheckOptions = {}): Promise<CheckReport> {
+  const defaultHasData = Object.hasOwn(exercise, 'data');
   const frozen = { ...structuredClone({ version: exercise.version, checksVersion: exercise.checksVersion, data: exercise.data, budget: exercise.budget, simulation: exercise.simulation }), checks: exercise.checks.map(({ verify, ...rule }) => ({ ...structuredClone(rule), verify })) };
   const cancelled = () => options.signal?.aborted || options.isCancelled?.();
   const code = typeof source === 'string' ? source : '';
@@ -44,7 +45,7 @@ export async function runExerciseChecks(exercise: CheckPlan, source: string | Pr
       const controller = new AbortController();
       const signal = options.signal ? AbortSignal.any([options.signal, controller.signal]) : controller.signal;
       const runId = snapshot ? `${snapshot.id}:${rule.id}` : undefined;
-      const result = await execute({ ...(snapshot ? { project: snapshot.project, ...(Object.hasOwn(rule, 'input') ? { input: rule.input } : {}) } : { code }), data: rule.data === undefined ? frozen.data : rule.data, budget: frozen.budget, scenario: rule.scenario, simulation: rule.simulation ?? frozen.simulation, mode: 'simulated', runId }, { signal, onEvent: event => { if (rule.stopAfterDelta && event.kind === 'text-delta') controller.abort(); } });
+      const result = await execute({ ...(snapshot ? { project: snapshot.project, ...(Object.hasOwn(rule, 'input') ? { input: rule.input } : {}) } : { code }), ...(Object.hasOwn(rule, 'data') || defaultHasData ? { data: Object.hasOwn(rule, 'data') ? rule.data : frozen.data } : {}), budget: frozen.budget, scenario: rule.scenario, simulation: rule.simulation ?? frozen.simulation, mode: 'simulated', runId }, { signal, onEvent: event => { if (rule.stopAfterDelta && event.kind === 'text-delta') controller.abort(); } });
       const row = report.rows[index];
       row.actual = result.value;
       row.error = result.error;

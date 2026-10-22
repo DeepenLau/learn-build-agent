@@ -1,0 +1,18 @@
+✔ project input and supplied data are distinct while both old calling forms remain intact (58.164541ms)
+✔ a sales project executes its own query and returns sourced facts through the original call id (54.979833ms)
+✔ changed fixture, source ids, zero, empty and read failure retain different meanings (281.582083ms)
+✔ invalid names and arguments get same-id failure feedback before any tool executes (256.262042ms)
+✔ invalid call ids and ungrounded final facts never become a completed answer (95.925792ms)
+✔ a personal S1 project continues by adding files and explicitly wiring existing entry, contracts, budget and prompt (4150.259ms)
+✔ public tool checks accept equivalent summation and reject a plausible fixed total (8057.091458ms)
+✔ sales flow preserves stream failure and cancellation behavior before tool dispatch (201.67325ms)
+✔ sales questions cannot complete with an unqueried S1-shaped answer (20.594125ms)
+✔ public check runner freezes input and data separately and keeps absent injection distinct (66.140417ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13542.764875

@@ -14,6 +14,9 @@ export function ProjectRunControls({ input, onInput, onRun, onStop, running, dis
 
 export function ProjectRunOutput({ result, events, running, children }: { result: SandboxResult | null; events: TraceEvent[]; running: boolean; children?: ReactNode }) {
   const answer = result?.value && typeof result.value === 'object' && 'answer' in result.value && typeof result.value.answer === 'string' ? result.value.answer : undefined;
+  const value = result?.value && typeof result.value === 'object' ? result.value as Record<string, unknown> : undefined;
+  const facts = Array.isArray(value?.facts) ? value.facts : undefined;
+  const failures = Array.isArray(value?.errors) ? value.errors : undefined;
   const deltas = events.filter(event => event.kind === 'text-delta');
   const partial = deltas.map(event => String(event.output)).join('');
   const streamComplete = deltas.length > 0 && deltas.every(delta => events.some(event => event.kind === 'model-response' && event.callId === delta.callId));
@@ -24,6 +27,8 @@ export function ProjectRunOutput({ result, events, running, children }: { result
     {result && !running && streamComplete && result.status !== 'completed' && <p>模型输出已收全，后续处理未完成。</p>}
     {result?.status === 'completed' && partial && !streamComplete && <p>代码已结束，模型流未完成；这些片段不能作为完整回答。</p>}
     {answer !== undefined && <div className="project-answer"><h3>助理回答</h3><pre>{answer}</pre></div>}
+    {facts && <section aria-label="查询依据"><h3>查询依据</h3><pre>{JSON.stringify(facts, null, 2)}</pre></section>}
+    {!!failures?.length && <section aria-label="查询失败回执"><h3>查询失败回执</h3><pre>{JSON.stringify(failures, null, 2)}</pre></section>}
     {result?.value !== undefined && (answer === undefined ? <pre>{JSON.stringify(result.value, null, 2)}</pre> : <details><summary>返回对象</summary><pre>{JSON.stringify(result.value, null, 2)}</pre></details>)}
     {result?.error && <p className="error-message">{result.error}</p>}
     {result?.projectSnapshot && <p>运行快照：{result.projectSnapshot.mode === 'real' ? `真实模式 · ${result.projectSnapshot.model?.provider ?? '未配置'} / ${result.projectSnapshot.model?.model ?? '未配置'}` : '模拟响应'} · {result.projectSnapshot.version} · {result.projectSnapshot.sourceDigest.slice(0, 12)} · 输入：{result.projectSnapshot.input} · 场景：{result.projectSnapshot.scenario}</p>}

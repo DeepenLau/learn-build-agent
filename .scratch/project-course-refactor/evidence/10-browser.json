@@ -1,0 +1,47 @@
+{
+  "result": {
+    "answer": "已按工具记录核对销售额，金额单位为分。",
+    "facts": [
+      {
+        "status": "found",
+        "amountCents": 120000,
+        "rowIds": [
+          "s7",
+          "s8"
+        ],
+        "filters": {
+          "month": "2026-10",
+          "region": "华南"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      }
+    ],
+    "errors": []
+  },
+  "checks": "核对当前工程\n\n检查始终使用模拟场景，不使用真实模型配置。每项核对当前工程的实际运行；全部通过且代码未变时保存工程检查点，阅读标记仍由你自己决定。\n\n检查本课行为\n运行参考版本\n\n模拟行为检查通过\n\n模拟模式 · 规则 1 · 工程 structured-challenge-start-v1 · 修订 11 · 16/16 项通过\n\n通过：替换地区、金额与来源记录\n\ncompleted；2 次模型请求；1 次工具执行；{\"answer\":\"已按工具记录核对销售额，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":12345,\"rowIds\":[\"south-a\",\"south-b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\"},\"dataset\":\"check-sales-v2\",\"unit\":\"分\"}],\"errors\":[]}\n\n查看实际运行证据\n通过：未知工具不执行\n\ncompleted；2 次模型请求；0 次工具执行；{\"answer\":\"当前查询失败，请查看失败回执。\",\"facts\":[],\"errors\":[{\"callId\":\"sales_2026_10_south\",\"code\":\"unknown_tool\"}]}\n\n查看实际运行证据\n通过：原型名称不执行\n\ncompleted；2 次模型请求；0 次工具执行；{\"answer\":\"当前查询失败，请查看失败回执。\",\"facts\":[],\"errors\":[{\"callId\":\"sales_2026_10_south\",\"code\":\"unknown_tool\"}]}\n\n查看实际运行证据\n通过：坏 JSON 参数不执行\n\ncompleted；2 次模型请求；0 次工具执行；{\"answer\":\"当前查询失败，请查看失败回执。\",\"facts\":[],\"errors\":[{\"callId\":\"sales_2026_10_south\",\"code\":\"invalid_json\"}]}\n\n查看实际运行证据\n通过：缺月份不执行\n\ncompleted；2 次模型请求；0 次工具执行；{\"answer\":\"当前查询失败，请查看失败回执。\",\"facts\":[],\"errors\":[{\"callId\":\"sales_2026_10_south\",\"code\":\"invalid_arguments\"}]}\n\n查看实际运行证据\n通过：13 月不执行\n\ncompleted；2 次模型请求；0 次工具执行；{\"answer\":\"当前查询失败，请查看失败回执。\",\"facts\":[],\"errors\":[{\"callId\":\"sales_2026_10_south\",\"code\":\"invalid_arguments\"}]}\n\n查看实际运行证据\n通过：范围外地区不执行\n\ncompleted；2 次模型请求；0 次工具执行；{\"answer\":\"当前查询失败，请查看失败回执。\",\"facts\":[],\"errors\":[{\"callId\":\"sales_2026_10_south\",\"code\":\"invalid_arguments\"}]}\n\n查看实际运行证据\n通过：额外参数不执行\n\ncompleted；2 次模型请求；0 次工具执行；{\"answer\":\"当前查询失败，请查看失败回执。\",\"facts\":[],\"errors\":[{\"callId\":\"sales_2026_10_south\",\"code\":\"invalid_arguments\"}]}\n\n查看实际运行证据\n通过：有来源的零金额\n\ncompleted；2 次模型请求；1 次工具执行；{\"answer\":\"已按工具记录核对销售额，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":0,\"rowIds\":[\"zero\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\"},\"dataset\":\"check-sales-v2\",\"unit\":\"分\"}],\"errors\":[]}\n\n查看实际运行证据\n通过：合法空集保留范围\n\ncompleted；2 次模型请求；1 次工具执行；{\"answer\":\"该范围没有销售记录。\",\"facts\":[{\"status\":\"empty\",\"amountCents\":null,\"rowIds\":[],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\"},\"dataset\":\"check-sales-v2\",\"unit\":\"分\"}],\"errors\":[]}\n\n查看实际运行证据\n通过：读取失败不伪装为空集\n\ncompleted；2 次模型请求；1 次工具执行；{\"answer\":\"当前查询失败，请查看失败回执。\",\"facts\":[],\"errors\":[{\"callId\":\"sales_2026_10_south\",\"code\":\"data_unavailable\"}]}\n\n查看实际运行证据\n通过：显式坏数据不退回默认夹具\n\ncompleted；2 次模型请求；1 次工具执行；{\"answer\":\"当前查询失败，请查看失败回执。\",\"facts\":[],\"errors\":[{\"callId\":\"sales_2026_10_south\",\"code\":\"data_unavailable\"}]}\n\n查看实际运行证据\n通过：空输入不派发\n\nfailed；0 次模型请求；0 次工具执行；input_error：请输入问题\n\n查看实际运行证据\n定位检查：src/budget.ts:20:106\n通过：预算不足时不派发\n\nfailed；0 次模型请求；0 次工具执行；budget_error：输入、输出和安全余量已占满上下文窗口\n\n查看实际运行证据\n定位检查：src/budget.ts:27:20\n通过：终答改写事实时失败\n\nfailed；2 次模型请求；1 次工具执行；grounding_error：终答的事实或失败回执与工具结果不一致\n\n查看实际运行证据\n定位检查：src/grounded-answer.ts:21:20\n通过：终答坏 JSON 时失败\n\nfailed；2 次模型请求；1 次工具执行；parse_error：终答不是 JSON\n\n查看实际运行证据\n定位检查：src/grounded-answer.ts:13:62\n\n本次通过的工程已保存为代码检查点，阅读标记保持不变。\n\n",
+  "diagnostics": [
+    {
+      "file": "/project/business-assistant/src/prompt.ts",
+      "semantic": [],
+      "syntactic": []
+    },
+    {
+      "file": "/project/business-assistant/src/contracts.ts",
+      "semantic": [],
+      "syntactic": []
+    },
+    {
+      "file": "/project/business-assistant/src/budget.ts",
+      "semantic": [],
+      "syntactic": []
+    },
+    {
+      "file": "/project/business-assistant/src/main.ts",
+      "semantic": [],
+      "syntactic": []
+    }
+  ],
+  "main": "import type { Adapters } from './contracts';\nimport { instructions } from './prompt';\nimport { buildRequest } from './budget';\nimport { streamAnswer } from './model';\nimport { parseAnswer } from './answer';\nimport { queryTool, callSchema } from './tool-contract';\nimport { registerSales, dispatch } from './tools';\nimport { parseGroundedAnswer } from './grounded-answer';\n\nexport async function run(input: string, adapters: Adapters) {\n  input = input.trim();\n  if (input.startsWith('私密')) throw new Error('personal_input_guard');\n  const request = buildRequest(input, instructions, [queryTool]);\n  registerSales(adapters);\n  const response = await streamAnswer(request, adapters);\n  const calls = response.output.filter(item => item !== null && typeof item === 'object' && 'type' in item && item.type === 'function_call');\n  if (!calls.length) {\n    try { parseAnswer(input); } catch { throw new Error('missing_tool：销售问题未得到查询请求'); }\n    return { answer: parseAnswer(response.output_text) };\n  }\n  if (calls.length !== 1) throw new Error('call_limit：本课只执行一次工具调用');\n  const call = callSchema.parse(calls[0]);\n  const receipt = await dispatch(call, adapters);\n  const history = [\n    { role: 'user', content: input }, ...response.output,\n    { type: 'function_call_output', call_id: receipt.callId, output: JSON.stringify(receipt.result) },\n  ];\n  const final = await streamAnswer(buildRequest(history, instructions, [queryTool]), adapters);\n  if (final.output.some(item => item !== null && typeof item === 'object' && 'type' in item && item.type === 'function_call')) throw new Error('call_limit：终答阶段再次请求工具');\n  return parseGroundedAnswer(final.output_text, [receipt]);\n}\n",
+  "prompt": "export const instructions = '保留我的简短语气。销售问题先查询 query_sales；终答 JSON 包含 answer、facts、errors，事实与回执一致。直接摘要继续 region/amountCents/source。';\n"
+}

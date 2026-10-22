@@ -19,7 +19,8 @@
     "prepare:export": "node scripts/prepare-project-export.mjs",
     "accept:export": "pnpm prepare:export && tsx scripts/accept-project-export.ts",
     "accept:structured": "pnpm prepare:export && tsx scripts/accept-project-structured.ts",
-    "accept:models": "pnpm prepare:export && tsx scripts/accept-project-models.ts"
+    "accept:models": "pnpm prepare:export && tsx scripts/accept-project-models.ts",
+    "accept:tools": "pnpm prepare:export && tsx scripts/accept-project-tools.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

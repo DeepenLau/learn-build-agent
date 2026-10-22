@@ -1,0 +1,31 @@
+✔ project input and supplied data are distinct while both old calling forms remain intact (59.995292ms)
+✖ a sales project executes its own query and returns sourced facts through the original call id (27.85075ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 357.49975
+
+✖ failing tests:
+
+test at tests/project-tools.test.ts:41:1
+✖ a sales project executes its own query and returns sourced facts through the original call id (27.85075ms)
+  AssertionError [ERR_ASSERTION]: parse_error：模型输出不是合法 JSON，请查看模型返回
+  + actual - expected
+  
+  + 'failed'
+  - 'completed'
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-10/learn-build-agent/tests/project-tools.test.ts:43:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

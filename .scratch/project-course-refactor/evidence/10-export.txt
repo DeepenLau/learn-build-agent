@@ -1,0 +1,172 @@
+$ pnpm prepare:export && tsx scripts/accept-project-tools.ts
+$ node scripts/prepare-project-export.mjs
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +9
++++++++++
+Progress: resolved 9, reused 9, downloaded 0, added 9, done
+
+dependencies:
++ openai 7.39.0
++ quickjs-emscripten 0.32.0
++ typescript 5.9.3 (7.0.2 is available)
+
+Done in 611ms using pnpm v11.7.0
+{
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/course-tools-KTApvr",
+  "cases": [
+    {
+      "input": "2026-10 华南销售额是多少？",
+      "scenario": "normal",
+      "injected": false,
+      "status": "completed",
+      "value": {
+        "answer": "已按工具记录核对销售额，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 120000,
+            "rowIds": [
+              "s7",
+              "s8"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华南"
+            },
+            "dataset": "course-sales-v1",
+            "unit": "分"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "2026-10 华南销售额是多少？",
+      "scenario": "tool-changed-id",
+      "injected": true,
+      "status": "completed",
+      "value": {
+        "answer": "已按工具记录核对销售额，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 76543,
+            "rowIds": [
+              "changed-local"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华南"
+            },
+            "dataset": "local-override",
+            "unit": "分"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "2026-10 华南销售额是多少？",
+      "scenario": "normal",
+      "injected": true,
+      "status": "completed",
+      "value": {
+        "answer": "该范围没有销售记录。",
+        "facts": [
+          {
+            "status": "empty",
+            "amountCents": null,
+            "rowIds": [],
+            "filters": {
+              "month": "2026-10",
+              "region": "华南"
+            },
+            "dataset": "local-override",
+            "unit": "分"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "2026-10 华南销售额是多少？",
+      "scenario": "normal",
+      "injected": true,
+      "status": "completed",
+      "value": {
+        "answer": "当前查询失败，请查看失败回执。",
+        "facts": [],
+        "errors": [
+          {
+            "callId": "sales_2026_10_south",
+            "code": "data_unavailable"
+          }
+        ]
+      }
+    },
+    {
+      "input": "2026-10 华南销售额是多少？",
+      "scenario": "normal",
+      "injected": true,
+      "status": "completed",
+      "value": {
+        "answer": "当前查询失败，请查看失败回执。",
+        "facts": [],
+        "errors": [
+          {
+            "callId": "sales_2026_10_south",
+            "code": "data_unavailable"
+          }
+        ]
+      }
+    },
+    {
+      "input": "2026-10 华南销售额是多少？",
+      "scenario": "tool-prototype",
+      "injected": false,
+      "status": "completed",
+      "value": {
+        "answer": "当前查询失败，请查看失败回执。",
+        "facts": [],
+        "errors": [
+          {
+            "callId": "sales_2026_10_south",
+            "code": "unknown_tool"
+          }
+        ]
+      }
+    },
+    {
+      "input": "2026-10 华南销售额是多少？",
+      "scenario": "tool-extra-args",
+      "injected": false,
+      "status": "completed",
+      "value": {
+        "answer": "当前查询失败，请查看失败回执。",
+        "facts": [],
+        "errors": [
+          {
+            "callId": "sales_2026_10_south",
+            "code": "invalid_arguments"
+          }
+        ]
+      }
+    },
+    {
+      "input": "2026-10 华南销售额是多少？",
+      "scenario": "tool-wrong-fact",
+      "injected": false,
+      "status": "failed"
+    },
+    {
+      "input": "2026-10 华南销售额是多少？",
+      "scenario": "tool-bad-final",
+      "injected": false,
+      "status": "failed"
+    }
+  ],
+  "install": "passed",
+  "exactCoreFiles": true,
+  "editedFixtureChangesAnswer": true,
+  "liveProviders": false
+}
