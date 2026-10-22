@@ -56,6 +56,8 @@ export function summaryItem(summary: Summary) {
   return { type: 'message', role: 'assistant', content: JSON.stringify({ kind: 'context_summary', schema: 1, facts: checked.facts, anchor, needsRequery: true, certainty: 'historical', omitted: checked.omitted, unresolved: checked.unresolved }) };
 }
 export function readSummaryPrefix(prefix: unknown[]) {
+  const data = contextDataItems(prefix);
+  prefix = prefix.filter(item => !data.includes(item));
   if (!prefix.length) return emptySummary();
   if (prefix.length !== 1) throw new Error('summary_error：摘要数据项数量无效');
   const item = prefix[0] as { role?: string; content?: string };
@@ -63,6 +65,14 @@ export function readSummaryPrefix(prefix: unknown[]) {
   try { payload = JSON.parse(item.content ?? ''); } catch { throw new Error('summary_error：摘要数据项无法解码'); }
   if (item.role !== 'assistant' || payload.kind !== 'context_summary_source') throw new Error('summary_error：摘要必须保留为历史数据');
   return readSummary(payload.summary);
+}
+// The memory module validates its entries; this module preserves and budgets its data item.
+export function contextDataItems(prefix: unknown[]) {
+  return prefix.filter(value => {
+    const item = value as { type?: string; role?: string; content?: unknown } | null;
+    if (!item || item.type !== 'message' || item.role !== 'assistant' || typeof item.content !== 'string') return false;
+    try { return JSON.parse(item.content)?.kind === 'retrieved_memory'; } catch { return false; }
+  });
 }
 `;
 

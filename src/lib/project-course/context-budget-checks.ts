@@ -35,9 +35,10 @@ export function contextBudgetCheckPlan(lesson: ProjectLesson): CheckPlan {
     const req = request(result), facts = record(result.value).facts;
     return { passed: Array.isArray(facts) && record(facts[0]).amountCents === 17001 && result.events?.filter(event => event.kind === 'tool-call').length === 1 && !!req?.instructions && req.tools?.length === 3 && typeof req.max_output_tokens === 'number' && req.max_output_tokens > 0 && paired(inputItems(result)), evidence: evidence(result) };
   } });
-  checks.push({ id: 'fixed-overflow', label: '固定成本占满窗口时不派发', input: '中'.repeat(3600), conversation: 'overflow', expectedStatus: 'failed', verify: result => ({ passed: !!result.error?.includes('budget_error') && !result.events?.some(event => event.kind === 'model-request') && !result.conversation, evidence: evidence(result) }) });
+  checks.push({ id: 'fixed-overflow', label: '固定成本占满窗口时不派发', input: '中'.repeat(4800), conversation: 'overflow', expectedStatus: 'failed', verify: result => ({ passed: !!result.error?.includes('budget_error') && !result.events?.some(event => event.kind === 'model-request') && !result.conversation, evidence: evidence(result) }) });
+  if (lesson.check === 'context-fixed') checks.push({ id: 'current-only', label: '先预留当前轮，不带旧轮', input: '介绍当前能力', conversation: 'fixed', conversationState: { schema: 1, id: 'fixed', next: 1, turns: [oldTurn(0, 0)] }, verify: result => ({ passed: inputItems(result).filter(item => item.role === 'user').length === 1 && inputItems(result).at(-1)?.content === '介绍当前能力', evidence: evidence(result) }) });
   if (lesson.check === 'context-window') {
-    for (const [label, sizes, expected] of [['two', [400, 400, 400], 2], ['one', [1900, 1900, 1900], 1], ['zero', [100, 100, 4000], 0]] as const) {
+    for (const [label, sizes, expected] of [['two', [400, 400, 400], 2], ['one', [2700, 2700], 1], ['zero', [5700], 0]] as const) {
       checks.push({ id: label, label: `保留 ${expected} 个完整历史轮`, input: '介绍当前能力', conversation: label, conversationState: { schema: 1, id: label, next: 3, turns: sizes.map((size, index) => oldTurn(index, size)) }, verify: result => ({ passed: inputItems(result).filter(item => item.role === 'user').length === expected + 1 && paired(inputItems(result)) && inputItems(result).at(-1)?.content === '介绍当前能力', evidence: evidence(result) }) });
     }
   }

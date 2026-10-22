@@ -4,7 +4,7 @@ import { contextProject } from './context-project';
 import { contextBudgetSource, contextCompactSource } from './context-budget-source';
 
 export const contextBudgetProject: ProjectSource = { ...contextProject, version: 'context-budget-v1', files: { ...contextProject.files,
-  'src/context-policy.ts': 'export const contextPolicy = { contextWindow: 12000, maxOutputTokens: 2048, remainingOutputTokens: 2048, safetyMargin: 128, maxHistoryTurns: 2 };\n',
+  'src/context-policy.ts': 'export const contextPolicy = { contextWindow: 16384, maxOutputTokens: 2048, remainingOutputTokens: 2048, safetyMargin: 128, maxHistoryTurns: 2 };\n',
   'src/context-budget.ts': contextBudgetSource,
   'src/budget.ts': "export { buildBudgetedRequest as buildRequest } from './context-budget';\n",
 } };
@@ -13,12 +13,12 @@ export const contextCompactProject: ProjectSource = { ...contextBudgetProject, v
   'src/context-budget.ts': "import { compactItems } from './context-compact';\n" + contextBudgetSource.replace("const items = typeof input === 'string' ? [{ role: 'user', content: input }] : input;", "const items = compactItems(typeof input === 'string' ? [{ role: 'user', content: input }] : input);"),
 } };
 const summarizedBudget = contextCompactProject.files['src/context-budget.ts']
-  .replace("import { compactItems }", "import { mergeSummary, summaryItem, readSummaryPrefix } from './context-summary';\nimport { compactItems }")
+  .replace("import { compactItems }", "import { mergeSummary, summaryItem, readSummaryPrefix, contextDataItems } from './context-summary';\nimport { compactItems }")
   .replace("  const cost = (history: unknown[]) => estimateTokens({ input: [...prefix, ...history, ...current], instructions, tools });", `  const original = readSummaryPrefix(prefix);
   const assemble = (count: number) => {
     const dropped = previous.slice(0, previous.length - count).map((items, index) => ({ id: 'request-turn-' + index, items }));
     const summary = mergeSummary(original, dropped);
-    return [summaryItem(summary), ...(count ? previous.slice(-count).flat() : []), ...current];
+    return [...contextDataItems(prefix), summaryItem(summary), ...(count ? previous.slice(-count).flat() : []), ...current];
   };
   const cost = (count: number) => estimateTokens({ input: assemble(count), instructions, tools });`)
   .replace("cost([])", "cost(0)")

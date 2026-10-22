@@ -150,3 +150,19 @@ test('an accidental summary amount edit cannot also mutate its retained original
   assert.equal(result.status, 'failed'); assert.match(result.error!, /summary_error/);
   assert.ok(!result.events?.some(event => event.kind === 'model-request'));
 });
+
+test('retrieved memory remains input data, is charged with the summary, and never enters saved conversation turns', async () => {
+  const memory = { kind: 'retrieved_memory', entries: [{ id: 'preference-one', kind: 'style', key: 'tone', value: 'brief', source: 'explicit-user', createdAt: '2026-10-22T00:00:00Z', expiresAt: '2026-11-22T00:00:00Z' }] };
+  const withMemory = (value: unknown) => {
+    const project = structuredClone(contextSummaryProject);
+    project.files['src/main.ts'] = project.files['src/main.ts'].replace('items: historyFor(session)', `items: [${JSON.stringify({ type: 'message', role: 'assistant', content: JSON.stringify(value) })}, ...historyFor(session)]`);
+    return project;
+  };
+  const result = await executeSandbox({ project: withMemory(memory), input: '介绍当前能力', conversation: { id: 'memory-prefix', revision: 0, state: null } }, { simulatedModel: simulateProjectModel });
+  assert.equal(result.status, 'completed', result.error);
+  const request = result.events!.find(event => event.kind === 'model-request')!.input as ModelRequest;
+  assert.ok(JSON.stringify(request.input).includes('preference-one')); assert.ok(!request.instructions!.includes('preference-one'));
+  assert.ok(!JSON.stringify(result.conversation?.state).includes('preference-one'));
+  const oversized = await executeSandbox({ project: withMemory({ ...memory, entries: [{ ...memory.entries[0], value: '中'.repeat(5000) }] }), input: '介绍当前能力', conversation: { id: 'memory-prefix', revision: 0, state: null } }, { simulatedModel: simulateProjectModel });
+  assert.equal(oversized.status, 'failed'); assert.match(oversized.error!, /budget_error/); assert.ok(!oversized.events?.some(event => event.kind === 'model-request'));
+});

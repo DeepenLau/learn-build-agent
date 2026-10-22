@@ -1,0 +1,13 @@
+{
+  "personal": {
+    "projectId": "business-assistant",
+    "version": "sales-comparison-v1",
+    "sourceDigest": "5a34e3970b3398e40625c58476ab2abc01132515ff79f67d799122d260cf1296"
+  },
+  "reference": {
+    "projectId": "business-assistant",
+    "version": "report-approval-v1",
+    "sourceDigest": "d71f36831f53c49868346c0826a868dad7932b9322c943d2930359b6ed22a942"
+  },
+  "actualFileDigestUnchanged": true
+}

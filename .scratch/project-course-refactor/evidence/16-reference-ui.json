@@ -1,0 +1,27 @@
+{
+  "desktop": {
+    "overflow": false,
+    "report": "报告预览与审批\n\n先核对正文、事实与来源，再批准当前版本。交付范围仅为本机一个 JSON 文件，不发送给外部收件人。报告记录与工程草稿、对话分开保存。\n\n生成待审批报告报告记录\nd351a68f-f05b-4edc-a49c-e17f5e583845 · 版本 1\n\n审批状态：approved · 接收对象：local-device · 影响范围：one-report-file\n\n有效期至 2026/10/22 18:00:40 · 工程 report-approval-v1\n\n报告标识、参数与源码摘要\n待审批文件全文\n{\n  \"report\": {\n    \"title\": \"销售事实报告\",\n    \"body\": \"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\n    \"facts\": [\n      {\n        \"status\": \"found\",\n        \"amountCents\": 120000,\n        \"rowIds\": [\n          \"s5\"\n        ],\n        \"filters\": {\n          \"month\": \"2026-10\",\n          \"region\": \"华东\",\n          \"channel\": \"online\"\n        },\n        \"dataset\": \"course-sales-v1\",\n        \"unit\": \"分\"\n      }\n    ]\n  },\n  \"project\": {\n    \"projectId\": \"business-assistant\",\n    \"version\": \"report-approval-v1\",\n    \"sourceDigest\": \"d71f36831f53c49868346c0826a868dad7932b9322c943d2930359b6ed22a942\"\n  },\n  \"parameters\": {\n    \"question\": \"2026-10华东线上销售额\",\n    \"format\": \"json\"\n  },\n  \"recipient\": \"local-device\",\n  \"scope\": \"one-report-file\"\n}\n\n程序已核对事实字段。正文中的解释与表达仍需人工审读，不能据此宣称全文正确。\n\n批准当前版本\n拒绝当前版本\n撤销批准\n取消交付\n重新请求审批\n交付本机文件\n刷新报告记录\n\nrequested：已请求浏览器下载。页面无法证明文件已写入磁盘，请打开下载文件核对；重复交付不会再触发下载。 文件：report-ab1be1f58d047c730886e898.json",
+    "viewport": [
+      1440,
+      960
+    ]
+  },
+  "mobile": {
+    "buttons": [],
+    "overflow": false,
+    "readonly": true,
+    "sample": true,
+    "viewport": [
+      390,
+      845
+    ]
+  },
+  "unapprovedRejected": true,
+  "expiredRejected": true,
+  "actualDownload": "/Users/deepen/Downloads/report-ab1be1f58d047c730886e898.json",
+  "artifactExactlyMatches": true,
+  "repeatAfterReapprovalFiles": [
+    "report-ab1be1f58d047c730886e898.json"
+  ]
+}

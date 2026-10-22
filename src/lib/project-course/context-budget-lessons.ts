@@ -18,10 +18,10 @@ export const contextBudgetLessons: ProjectLesson[] = [
     blocks: [
       { kind: 'observe', text: '先在已有会话发一个明确查询，展开实际模型请求，找到 instructions、input、tools 和 max_output_tokens。然后把输入换成长文本。上一版只检查整个请求是否超限；现在先确定当前轮必须占多少空间，再决定能带多少历史。' },
       { kind: 'text', text: '上下文窗口同时容纳输入与输出。固定成本包括指令、当前问题及本轮已取得的工具项、工具 Schema、摘要和消息封装；输出上限与安全余量也要预留。Token 不是字符数。本工程沿用 UTF-8 字节的保守估算，方便在模拟中复验边界，不宣称它等于供应商分词器的 Token 数；真实响应中的 usage 另行观察。' },
-      { kind: 'task', text: '补入本课提供的 context-policy.ts 和 context-budget.ts。先保留自己的预算值，再将现有 budget.ts 的 buildRequest 接到 buildBudgetedRequest；agent.ts 仍在每次请求前调用它。本课的实现先不带旧轮，当前问题、固定规则和工具仍完整。下面的模块是已提供的计算与参数检查，本课重点看 cost、remaining 和 output 三处。' },
+      { kind: 'task', text: '补入本课提供的 context-policy.ts 和 context-budget.ts。先把原 budget.ts 私有 policy 的取值迁到 context-policy.ts，再将 buildRequest 接到 buildBudgetedRequest；参考窗口 16384、输出 2048、余量 128 与上一课相同，个人调整过的值先保留。agent.ts 仍在每次请求前调用它。本课的实现先不带旧轮，当前问题、固定规则和工具仍完整。下面的模块是已提供的计算与参数检查，本课重点看 cost、remaining 和 output 三处。' },
       code(contextFixedProject, 'src/context-policy.ts'), code(contextFixedProject, 'src/context-budget.ts'), code(contextFixedProject, 'src/budget.ts'),
       { kind: 'text', text: '输出上限取期望值、剩余输出额度和可用空间中的较小值。固定成本加安全余量已经占满窗口时，直接报 budget_error，模型请求数应为 0。缩短输出也救不了已经放不下的输入；执行器的时间、内存和总输出限制仍独立生效。' },
-      { kind: 'observe', text: '重新运行明确查询，再输入足够长的多字节文本。对照本次实际请求与失败轨迹：正常时固定要求没有被删，超限时没有模型请求。旧运行仍可用于对照，编辑后不能把旧成功当成当前通过。' }, { kind: 'check' },
+      { kind: 'observe', text: '重新运行明确查询，再输入足够长的多字节文本。对照本次实际请求与失败轨迹：正常时固定要求没有被删，超限时没有模型请求。结果区只显示本次运行。需要保留对照时，先检查本课行为并点击“导出新版学习记录”，保存包含本次源码与轨迹的备份；修改、重检后再导出一份。' }, { kind: 'check' },
     ],
   },
   {
@@ -31,7 +31,7 @@ export const contextBudgetLessons: ProjectLesson[] = [
       { kind: 'observe', text: '先在当前会话运行两个明确查询，再看下一请求。起点不带旧轮，因此只有当前问题。先确认这个基线，再加入窗口选择。' },
       { kind: 'task', text: '只修改 context-budget.ts 的 selected 部分：按用户问题把旧历史分成完整轮，先校验调用配对，从最近一轮开始逐轮加入；一轮放不下就停止。每次尝试都计算实际候选 input 的成本。maxHistoryTurns 限定最多带两轮，0 明确表示不带历史，不能直接用 slice(-0)。当前轮的工具调用和回执不能参与旧历史裁剪。' },
       code(contextBudgetProject, 'src/context-budget.ts'), { kind: 'diff', file: 'src/context-budget.ts' },
-      { kind: 'observe', text: '把 maxHistoryTurns 依次设成 2、1、0，观察实际模型请求中的旧用户问题数量。再恢复 2、缩小 contextWindow，观察是否因空间不足退到一轮或零轮。保留的每个 function_call_output 都应有同轮原调用；reasoning 和其它受支持供应商项跟随整轮保留。' },
+      { kind: 'observe', text: '把 maxHistoryTurns 依次设成 2、1、0，观察实际模型请求中的旧用户问题数量。再恢复 2、缩小 contextWindow，观察是否因空间不足退到一轮或零轮。运行检查前，先导出工程备份保留个人实验值，再恢复参考配置：窗口 16384、期望输出和剩余输出额度均为 2048、安全余量 128、maxHistoryTurns 为 2。保留的每个 function_call_output 都应有同轮原调用；reasoning 和其它受支持供应商项跟随整轮保留。' },
       { kind: 'text', text: '窗口选择只改变发送的历史，不删除原会话。没有历史且当前问题缺少月份时，模型可以先澄清；不能用程序猜出一个月份来掩盖裁剪影响。下一课精简冗余字段，滚动摘要课再保留移出窗口的事实。检查会用不同长度的完整轮验证 2、1、0 三种结果。' }, { kind: 'check' },
     ],
   },
@@ -75,7 +75,7 @@ export const contextBudgetLessons: ProjectLesson[] = [
     prerequisites: ['完成「用原工具证据核对摘要」和两月销售比较，能区分零基期与缺事实'], starter: contextSummaryChallengeStarter, reference: contextSummaryProject,
     blocks: [
       { kind: 'observe', text: '先用自己的工程做一次明确的线上查询，再把原始历史上限设为 0 并追问。正确摘要仍保留 online。故障起点在 summaryItem 删除了 anchor.channel，实际下一请求因此可能把线上扩大成全部渠道；先看请求里的锚点和实际 query_sales 参数，再看金额差异。' },
-      { kind: 'task', text: '只修 context-summary.ts 的摘要投影，保留完整查询范围，不能用一段固定答案遮住偏差。修复后恢复正常预算值，再重新运行旧问题；旧结果保留作对照，核对新的请求、筛选条件、金额与 rowIds 一起恢复。不要改原始数据来让错误金额凑巧正确。' },
+      { kind: 'task', text: '只修 context-summary.ts 的摘要投影，保留完整查询范围，不能用一段固定答案遮住偏差。修改前先检查本课行为，点击“导出新版学习记录”保存故障报告的源码与轨迹。修复后恢复参考预算、重新检查并再导出一份，对照两份备份中的请求、筛选条件、金额与 rowIds；结果区不会自动保存历次运行。不要改原始数据来让错误金额凑巧正确。' },
       code(contextSummaryProject, 'src/context-summary.ts', 'export function summaryItem', 'export function readSummaryPrefix'), { kind: 'diff', file: 'src/context-summary.ts' },
       { kind: 'observe', text: '检查会替换线上金额、加入很大的线下干扰，随后让旧月份金额发生更正，并比较两个月。零基期必须保留两期来源和 zero_base 原因，growthRate 为 null。换数据后仍应通过，硬编码金额、忽略渠道或拿旧摘要直接计算都会失败。' },
       { kind: 'task', text: '最后下载当前个人工程，在本地明确查询、追问、关闭服务再启动后继续。核对导出的仍是自己的预算、摘要模块和查询函数；网页行为检查与本地新进程恢复分别提供证据。真实模型理解与表达质量需要另行观察，模拟通过不代表供应商质量。' }, { kind: 'check' },

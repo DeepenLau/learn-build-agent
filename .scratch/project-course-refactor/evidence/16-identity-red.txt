@@ -1,0 +1,34 @@
+✖ report identity is independent of file insertion order and browser/Node locale (119.993167ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 232.545084
+
+✖ failing tests:
+
+test at tests/project-report-identity.test.ts:8:1
+✖ report identity is independent of file insertion order and browser/Node locale (119.993167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      projectId: 'identity-example',
+  +   sourceDigest: '6cf5f109d6e50038146f22edb488ae2e336715b21c7b1205cd9fac629aab7f70',
+  -   sourceDigest: '391067ad82c79cd6ede0fd7696792937bf2052836fdd17c009ee9531d28d513e',
+      version: 'v1'
+    }
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-16/learn-build-agent/tests/project-report-identity.test.ts:16:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { projectId: 'identity-example', version: 'v1', sourceDigest: '6cf5f109d6e50038146f22edb488ae2e336715b21c7b1205cd9fac629aab7f70' },
+    expected: { projectId: 'identity-example', version: 'v1', sourceDigest: '391067ad82c79cd6ede0fd7696792937bf2052836fdd17c009ee9531d28d513e' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

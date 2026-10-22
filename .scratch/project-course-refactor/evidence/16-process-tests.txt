@@ -1,0 +1,11 @@
+✔ an exported local query project persists completed conversation snapshots across a new process (1537.282416ms)
+✔ an exported actual MCP stdio project persists completed conversation snapshots across a new process (6746.967458ms)
+✔ exported report commands use the same core, persist approval and deduplicate concurrent delivery across server restarts (8258.985875ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8764.569708
