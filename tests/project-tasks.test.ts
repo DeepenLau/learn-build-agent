@@ -134,3 +134,10 @@ test('task storage diagnostics keep safe recovery paths without exposing raw sec
   assert.equal(result.status,'failed');assert.ok(result.error!.includes(expected));const visible=JSON.stringify(result);assert.ok(!visible.includes('sk-storage-fixture-secret'));assert.ok(!visible.includes('/private/tmp/customer-directory'));if(expected==='task_lock_unknown')assert.ok(result.error!.includes('.course-tasks/run-'+digest+'.lock'));
  }
 });
+
+test('trusted analysis-only and MCP query runs cannot receive the parent task capability',async()=>{
+ let calls=0;const task=async()=>{calls++;throw new Error('must not reach task storage');};
+ const analysis=await executeSandbox({project:{id:'task-analysis-scope',version:'v1',entry:'main.ts',files:{'main.ts':"export function analyze(){return {task:typeof (globalThis as any).__projectAdapters?.task};}"}},data:{},budget:{timeMs:5000}},{analysisOnly:true,task});assert.equal(analysis.status,'completed',analysis.error);assert.deepEqual(analysis.value,{task:'undefined'});
+ const project={id:'task-mcp-scope',version:'v1',entry:'main.ts',files:{'main.ts':'export function run(){return null;}', 'src/mcp-service.ts':"const adapters=(globalThis as any).__projectAdapters;export function createMcpTools(){return [{name:'probe',description:'probe',inputSchema:{type:'object'},execute:()=>({task:typeof adapters.task})}];}"}};
+ const mcp=await executeSandbox({project,input:{kind:'call',name:'probe',arguments:{}},budget:{timeMs:5000}},{mcpQuery:true,mcp:null,task});assert.equal(mcp.status,'completed',mcp.error);assert.deepEqual(mcp.value,{ok:true,value:{task:'undefined'}});assert.equal(calls,0);
+});
