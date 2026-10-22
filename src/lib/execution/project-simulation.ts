@@ -1,3 +1,4 @@
+import {simulateRetryFailure} from './retry-simulation';
 import { hostileScenarios,simulateHostileResponse } from './hostile-simulation';
 import { repairScenarios, simulateAnalysisRepairResponse } from './analysis-repair-simulation';
 import { analysisScenarios, simulateAnalysisResponse } from './analysis-simulation';
@@ -11,6 +12,7 @@ import type { ModelHandler, ProjectScenario } from './types';
 // This echo scenario verifies request plumbing, not a language model's understanding.
 export async function simulateProjectModel(request: Parameters<ModelHandler>[0], context: Parameters<ModelHandler>[1], scenario: ProjectScenario = 'normal') {
   const { signal, onDelta } = context;
+  if(simulateRetryFailure(request,scenario))scenario='normal';
   const report = simulateReport(request,scenario);
   if(report) { if(signal.aborted)throw new Error('stopped'); if(request.stream) {onDelta(report.output_text.slice(0,20));onDelta(report.output_text.slice(20));} return report; }
   if(scenario==='hostile-wrong-amount')scenario='normal';

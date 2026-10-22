@@ -1,0 +1,147 @@
+{
+  "scope": "Actual downloaded package; independent task state; real Node process restarted before these public API calls. This is execution evidence, not new browser visual QA.",
+  "directory": "/tmp/project-course-22-final-package",
+  "archive": "/Users/deepen/Downloads/my-business-assistant (24).tar",
+  "sourceDigest": "8bcd4d3bf8aa8c7b42d97b6f1d985ec6f4d20c25ab537e5c7aaec3007bf22b16",
+  "recordsSha256": "ac5425f1ebbce862098883472a327225e4a75ffae0e0eb76719e5cb854a97109",
+  "task": {
+    "retry": {
+      "schema": 1,
+      "status": "handoff",
+      "firstError": {
+        "code": "network"
+      },
+      "toolAttempts": [
+        {
+          "name": "query_sales",
+          "callId": "query_1_e4bc34e0",
+          "status": "succeeded",
+          "failure": null
+        }
+      ],
+      "used": {
+        "timeMs": 590,
+        "outputChars": 171,
+        "maxOutputTokens": 343,
+        "maxRequests": 4,
+        "maxSteps": 19,
+        "maxAnalysisAttempts": 0
+      },
+      "attempts": [
+        {
+          "number": 1,
+          "stage": "query",
+          "operation": "model",
+          "status": "succeeded",
+          "failure": null
+        },
+        {
+          "number": 2,
+          "stage": "query",
+          "operation": "model",
+          "status": "failed",
+          "failure": {
+            "code": "network"
+          },
+          "waitMs": 100
+        },
+        {
+          "number": 3,
+          "stage": "query",
+          "operation": "model",
+          "status": "failed",
+          "failure": {
+            "code": "network"
+          },
+          "waitMs": 200
+        },
+        {
+          "number": 4,
+          "stage": "query",
+          "operation": "model",
+          "status": "failed",
+          "failure": {
+            "code": "network"
+          }
+        }
+      ],
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 120000,
+          "rowIds": [
+            "s5"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "handoff": {
+        "taskId": "ebfa7132-dba8-4cab-b18c-715d3041c3d9",
+        "question": "2026-10华东线上销售额",
+        "firstError": {
+          "code": "network"
+        },
+        "lastPosition": "query",
+        "unfinished": [
+          "完成查询并核对答复"
+        ],
+        "effects": [],
+        "reason": "同类失败已达三次",
+        "costUncertain": false
+      }
+    },
+    "schema": 1,
+    "id": "ebfa7132-dba8-4cab-b18c-715d3041c3d9",
+    "project": {
+      "projectId": "business-assistant",
+      "version": "task-durable-v1",
+      "sourceDigest": "8bcd4d3bf8aa8c7b42d97b6f1d985ec6f4d20c25ab537e5c7aaec3007bf22b16"
+    },
+    "runtime": {
+      "mode": "simulated",
+      "model": null
+    },
+    "question": "2026-10华东线上销售额",
+    "createdAt": 1792692308592,
+    "updatedAt": 1792692308936,
+    "position": "query",
+    "facts": [],
+    "report": null,
+    "approval": null
+  },
+  "results": [
+    {
+      "action": "task-inspect",
+      "status": "completed",
+      "events": [
+        "final"
+      ],
+      "revision": 13
+    },
+    {
+      "action": "task-resume",
+      "status": "completed",
+      "events": [
+        "final"
+      ],
+      "revision": 13
+    },
+    {
+      "action": "task-resume",
+      "status": "completed",
+      "events": [
+        "final"
+      ],
+      "revision": 13
+    }
+  ],
+  "sameWebFacts": true,
+  "sameWebSource": true,
+  "unchangedPhysicalRecord": true
+}

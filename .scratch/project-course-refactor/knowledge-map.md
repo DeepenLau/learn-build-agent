@@ -304,17 +304,17 @@ E0 保持可跳过的真实配置选做；E1～E10 为同工程选修。Web 聊�
 | 原课号 | 原知识点 | 新版位置 | 保留的代码练习与验收 |
 | --- | --- | --- | --- |
 | 12.1 | 从结构化错误中提取可修复的信息 | S8 · 主线 | 从结构化错误的类型、位置和字段提取可修复信息，保留原始失败记录；练习把错误整理为模型可用的反馈，核对反馈没有丢失定位信息，也没有改写原始错误。 修复证据对应 `analysis-repair-evidence`；[课时与源码引用](../../src/lib/project-course/analysis-repair-lessons.ts)。 |
-| 12.2 | 决定重试原动作还是修改方案 | S8 · 主线 | 区分暂时性网络或限流故障与可稳定复现的分析代码错误；实现重试原动作或修改分析方案的分支，用相同代码持续报错和短暂服务失败验证选择依据。 分析代码修复分支对应 `analysis-repair-evidence`、`analysis-repair-patch`、`analysis-repair-boundaries`；[课时与源码引用](../../src/lib/project-course/analysis-repair-lessons.ts)。暂时故障重试由任务 22 交付。 |
+| 12.2 | 决定重试原动作还是修改方案 | S8 · 主线 | 区分暂时性网络或限流故障与可稳定复现的分析代码错误；实现重试原动作或修改分析方案的分支，用相同代码持续报错和短暂服务失败验证选择依据。 分析代码修复分支对应 `analysis-repair-evidence`、`analysis-repair-patch`、`analysis-repair-boundaries`；[课时与源码引用](../../src/lib/project-course/analysis-repair-lessons.ts)。暂时故障分支对应 `classify-retry-failure`；[重试课时与源码引用](../../src/lib/project-course/retry-lessons.ts)。 |
 | 12.3 | 用校验规则确认修复目标 | S7、S8 · 主线 | S7 为分析结果先确定字段、金额和数据依据等独立校验规则；S8 在修改分析片段前用这些规则写清修复目标，验证修复通过独立规则且没有破坏已正确的行为。 S8 对应 `analysis-repair-patch`、`analysis-repair-review` 与 `analysis-repair-challenge`；[行为检查](../../src/lib/project-course/analysis-repair-checks.ts)。 |
 | 12.4 | 让模型提出最小修复 | S8 · 主线 | 让模型针对本次任务的受限分析片段提出最小修改，程序限制可改范围并拒绝无关变更；用带有无关代码变化的候选修复验证范围检查，保留模型建议与程序批准执行的分工。 对应 `analysis-repair-patch` 与 `analysis-repair-challenge`；[课时与源码引用](../../src/lib/project-course/analysis-repair-lessons.ts)。 |
 | 12.5 | 在沙箱中重新执行并比较结果 | S7、S8 · 主线 | S7 提供受限分析的输入数据和运行边界；S8 在相同数据、权限和资源限制下重新执行修改后的片段，对照修复前后的输出与错误，确保重试没有放宽沙箱限制。 S8 对应 `analysis-repair-review`、`analysis-repair-boundaries` 与 `analysis-repair-challenge`；[行为检查](../../src/lib/project-course/analysis-repair-checks.ts)。 |
 | 12.6 | 加入独立的结果审查 | S8、S9 · 主线 | S8 用独立检查核验修改后的分析结果，验证模型自述“已修好”不会直接变成成功状态；S9 把修复后的事实正确性和已有行为回归纳入评测，保留审查规则与被审查实现的独立性。 S8 对应 `analysis-repair-review` 与 `analysis-repair-challenge`；[独立核对与回归检查](../../src/lib/project-course/analysis-repair-checks.ts)。 |
-| 12.7 | 为暂时性错误设置退避策略 | S8 · 主线 | 对允许重试的限流和网络故障设置有上限的退避等待；记录每次尝试及等待时间，将其计入总预算，并验证取消、达到上限或预算不足时不再启动请求。 |
-| 12.8 | 为重试设置幂等约束 | S5、S8 · 主线 | S5 保存操作标识和已完成结果；S8 用幂等键或结果记录约束重试，模拟执行成功但结果接收中断的情况，确认再次处理不会重复产生相同副作用，无法确认的结果进入人工核对。 |
-| 12.9 | 限制尝试次数并识别重复失败 | S8 · 主线 | 统计自动修复和重试次数，按错误特征识别重复失败；验证即使模型每次换一种说法，同一错误仍计入上限，到达限制后停止继续调用并保留成果。 |
-| 12.10 | 生成包含证据的人工接管信息 | S8 · 主线 | 生成供人工接管的记录，包含原任务、已尝试方案、失败证据、已核验结果和剩余问题；检查接管者能定位最后失败的位置，并知道哪些动作已发生或尚无法确认。 |
+| 12.7 | 为暂时性错误设置退避策略 | S8 · 主线 | 对允许重试的限流和网络故障设置有上限的退避等待；记录每次尝试及等待时间，将其计入总预算，并验证取消、达到上限或预算不足时不再启动请求。 对应 `wait-within-retry-budget` 与 `retry-handoff-challenge`；[课时与源码引用](../../src/lib/project-course/retry-lessons.ts)、[行为检查](../../src/lib/project-course/retry-checks.ts)。 |
+| 12.8 | 为重试设置幂等约束 | S5、S8 · 主线 | S5 保存操作标识和已完成结果；S8 用幂等键或结果记录约束重试，模拟执行成功但结果接收中断的情况，确认再次处理不会重复产生相同副作用，无法确认的结果进入人工核对。 S8 对应 `carry-retry-allowance` 与 `retry-handoff-challenge`；[行为检查](../../src/lib/project-course/retry-checks.ts)。 |
+| 12.9 | 限制尝试次数并识别重复失败 | S8 · 主线 | 统计自动修复和重试次数，按错误特征识别重复失败；验证即使模型每次换一种说法，同一错误仍计入上限，到达限制后停止继续调用并保留成果。 对应 `carry-retry-allowance` 与 `retry-handoff-challenge`；[课时与源码引用](../../src/lib/project-course/retry-lessons.ts)。 |
+| 12.10 | 生成包含证据的人工接管信息 | S8 · 主线 | 生成供人工接管的记录，包含原任务、已尝试方案、失败证据、已核验结果和剩余问题；检查接管者能定位最后失败的位置，并知道哪些动作已发生或尚无法确认。 对应 `handoff-verified-results` 与 `retry-handoff-challenge`；[课时与源码引用](../../src/lib/project-course/retry-lessons.ts)。 |
 | 12.11 | 阶段挑战：修复一次 TypeScript 分析错误 | S7、S8 · 主线 | S7 保留 TypeScript 销售分析片段和明确的输入输出边界；S8 完成定位错误、最小修改、受限重跑和独立数据验证的挑战。原有分析纠错知识全部保留在主线；仓库遍历、工程文件修改、任意终端执行和代码提交另属未来完整 coding agent 课程。 S8 对应 `analysis-repair-challenge`；[完整五课与源码引用](../../src/lib/project-course/analysis-repair-lessons.ts)、[验证范围](issues/21-verified-analysis-repair.md)。 |
-| 12.12 | 阶段挑战：三次失败后正确停止并交接 | S8 · 主线 | 注入连续三次相同失败，检查第三次后停止自动修复，不再消耗后续请求；交接信息必须包含三次尝试、原始错误、保留结果和未完成事项，不能只返回笼统失败提示。 |
+| 12.12 | 阶段挑战：三次失败后正确停止并交接 | S8 · 主线 | 注入连续三次相同失败，检查第三次后停止自动修复，不再消耗后续请求；交接信息必须包含三次尝试、原始错误、保留结果和未完成事项，不能只返回笼统失败提示。 对应 `retry-handoff-challenge`；[五课与源码引用](../../src/lib/project-course/retry-lessons.ts)、[跨进程验证范围](issues/22-bounded-retry-and-handoff.md)。 |
 
 ### 原第 13 章：执行轨迹与评测（13 课）
 

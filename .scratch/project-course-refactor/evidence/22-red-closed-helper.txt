@@ -1,0 +1,39 @@
+✖ catching an exhausted helper and calling the same or a new session cannot dispatch a fourth request (548.260666ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 990.013167
+
+✖ failing tests:
+
+test at tests/project-retry.test.ts:102:1
+✖ catching an exhausted helper and calling the same or a new session cannot dispatch a fourth request (548.260666ms)
+  AssertionError [ERR_ASSERTION]: [
+    {
+      "code": "custom",
+      "message": "交接状态或未完成尝试无效",
+      "path": [
+        "retry"
+      ]
+    }
+  ]
+  + actual - expected
+
+  + 'failed'
+  - 'completed'
+
+      at taskOf (/Users/deepen/.codex/worktrees/project-course-22/learn-build-agent/tests/project-retry.test.ts:17:41)
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-22/learn-build-agent/tests/project-retry.test.ts:104:252)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

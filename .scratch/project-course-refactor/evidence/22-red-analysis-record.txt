@@ -1,0 +1,18 @@
+✖ analysis still executes and repairs only its original fragment twice under the parent allowance (614.603959ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1018.763958
+
+✖ failing tests:
+
+test at tests/project-retry.test.ts:69:1
+✖ analysis still executes and repairs only its original fragment twice under the parent allowance (614.603959ms)
+  TypeError: Cannot read properties of undefined (reading 'length')
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-22/learn-build-agent/tests/project-retry.test.ts:71:238)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)

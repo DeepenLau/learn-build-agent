@@ -1,0 +1,18 @@
+✔ classify-retry-failure has runnable preceding/reference versions and honest code references (731.330417ms)
+✔ classify-retry-failure checks actual requests, tolerates equivalent code, and rejects fixed answers (1193.054292ms)
+✔ wait-within-retry-budget has runnable preceding/reference versions and honest code references (630.306583ms)
+✔ wait-within-retry-budget checks actual requests, tolerates equivalent code, and rejects fixed answers (8528.028291ms)
+✔ carry-retry-allowance has runnable preceding/reference versions and honest code references (640.909ms)
+✔ carry-retry-allowance checks actual requests, tolerates equivalent code, and rejects fixed answers (8922.604917ms)
+✔ handoff-verified-results has runnable preceding/reference versions and honest code references (619.579792ms)
+✔ handoff-verified-results checks actual requests, tolerates equivalent code, and rejects fixed answers (10695.8395ms)
+✔ retry-handoff-challenge has runnable preceding/reference versions and honest code references (639.375833ms)
+✔ retry-handoff-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (10770.1925ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43825.213083

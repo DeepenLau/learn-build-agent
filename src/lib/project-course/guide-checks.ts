@@ -1,3 +1,4 @@
+import {runRetryChecks} from './retry-checks';
 import {runTaskChecks} from './task-checks';
 import { runHostileChecks } from './hostile-checks';
 import { runPreferenceChecks } from './preference-checks';
@@ -8,6 +9,7 @@ import type { ProjectLesson } from './guide';
 import { projectCheckPlan } from './check-cases';
 
 export function runProjectChecks(lesson: ProjectLesson, current: Pick<ProjectCheckSource, 'project' | 'revision'>, options: CheckOptions = {}) {
+  if(lesson.check.startsWith('retry-'))return runRetryChecks(lesson,current,options);
   if(lesson.check.startsWith('task-'))return runTaskChecks(lesson,current,options);
   if(lesson.check.startsWith('hostile-'))return runHostileChecks(lesson,current,options);
   if(lesson.check.startsWith('preference-'))return runPreferenceChecks(lesson,current,options);

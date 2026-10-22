@@ -1,0 +1,11 @@
+✔ three matching temporary failures stop with safe evidence and a fresh sandbox cannot restart the task retry chain (620.464ms)
+✔ personal task and analysis wiring preserves guards, prompts and calculations while adding retries (5740.904208ms)
+✔ a persisted task missing its retry ledger is rejected without dispatch or overwriting the record (516.824042ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7350.629542

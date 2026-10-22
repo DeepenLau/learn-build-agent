@@ -1,0 +1,4 @@
+'use client';
+import type {ProjectScenario} from '../../lib/execution/types';
+const choices=[['normal','正常请求'],['retry-network','网络持续失败'],['retry-final-network','有查询事实后断线'],['retry-report-network','仅报告请求断线'],['retry-permission','权限拒绝'],['retry-wait','每次限流建议等待 1150 ms'],['retry-wait-equal','建议等待等于剩余预算'],['retry-wait-long','建议等待超过剩余预算'],['retry-wait-unknown','限流未给出等待时间']] as const;
+export function ProjectRetryScenario({value,onChange}:{value:ProjectScenario;onChange:(value:ProjectScenario)=>void}){return <label>模拟重试场景<select aria-label="模拟重试场景" value={value} onChange={event=>onChange(event.target.value as ProjectScenario)}>{choices.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select><span className="text-sm text-muted-foreground">故障绑定当前请求类型；重试仍实际等待并执行同一工程。</span></label>;}
