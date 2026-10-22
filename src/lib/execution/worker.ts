@@ -26,6 +26,7 @@ self.onmessage = async (event: MessageEvent) => {
   runId = request.runId!; active = true;
   try {
     const result = await executeSandbox(request, {
+      mcp:message.mcp===false?null:undefined,
       preference:message.preferences?(operation,args)=>new Promise((resolve,reject)=>{const rpcId=`${runId}:preference:${++sequence}`;preferencePending.set(rpcId,{resolve,reject});self.postMessage({type:'preference-call',runId,rpcId,operation,args});}):undefined,
       task:message.tasks?(operation,args)=>new Promise((resolve,reject)=>{const rpcId=`${runId}:task:${++sequence}`;taskPending.set(rpcId,{resolve,reject});self.postMessage({type:'task-call',runId,rpcId,operation,args});}):undefined,
       report:message.reports?(operation,args)=>new Promise((resolve,reject)=>{const rpcId=`${runId}:report:${++sequence}`;reportPending.set(rpcId,{resolve,reject});self.postMessage({type:'report-call',runId,rpcId,operation,args});}):undefined,

@@ -1,0 +1,9 @@
+✔ a completed answer with an extra query outside the frozen sample scope fails replay validation (813.280583ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1202.536417

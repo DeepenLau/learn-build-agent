@@ -1,0 +1,37 @@
+✔ evaluation guide reference: evaluation-trace (5885.088417ms)
+✔ evaluation guide reference: evaluation-samples (5740.552958ms)
+✔ evaluation guide reference: evaluation-rules (5774.991417ms)
+✔ evaluation guide reference: evaluation-replay (5742.086042ms)
+✔ evaluation guide reference: evaluation-regression (6089.162208ms)
+✔ evaluation guide reference: evaluation-rating (5816.117333ms)
+✔ evaluation guide reference: evaluation-comparison (6115.030375ms)
+✔ evaluation mobile example equals the actual default reference report (301.261292ms)
+✔ the comparison lesson rejects a meter that reports unknown usage and overlapping time as zero (6162.917333ms)
+✔ evaluation checks publish the whole plan before preparing fixtures and cancellation returns stopped (0.68475ms)
+✔ the comparison lesson catches a regression in the current normal report, not only defects in its grader (6095.801208ms)
+✔ the personal report project first wires one sample, then adds five without replacing its existing guard or prompt (77.185042ms)
+✔ one fixed editable evaluation plan runs both actual sources and rejects an identical answer without a real query (514.916291ms)
+✔ approval and duplicate delivery are checked against a separate real host ledger for each version and sample (1674.475375ms)
+✔ skipped, infrastructure and cancelled rows stay in the fixed plan instead of raising the apparent success rate (753.828208ms)
+✔ editable metrics use interval unions, preserve unknown usage and keep course scores separate from hard rules (27.424ms)
+✔ the same request and external data replay accept reordered and sequential tool batches (2259.436709ms)
+✔ saved failure evidence reopens with immutable sources and replays the failed source against the edited source (800.253541ms)
+✔ the full fixed suite distinguishes completed wrong reports and safe partial outcomes (4528.92675ms)
+✔ invalid editable rule output becomes a visible infrastructure row without breaking report rendering (690.046917ms)
+✔ evaluation history retains the fourth report and records larger than the former read limit after reconstruction (602.839375ms)
+✔ an unfinished measured operation is unknown rather than a zero-duration completion (31.301084ms)
+✔ replay after saving and reloading uses the original full plan even when its source generates dynamic labels (811.132375ms)
+✔ an empty stored evaluation record is preserved as malformed rather than reported as saved (0.130666ms)
+✔ a completed answer with an extra query outside the frozen sample scope fails replay validation (703.097416ms)
+✔ malformed candidate fact fields are business failures rather than crashing the evaluator (429.848333ms)
+✔ the exported package preserves selected source files and excludes unrelated private state (13.914125ms)
+✔ export rejects outside paths while allowing a broken draft to be rescued unchanged (1.271167ms)
+✔ export keeps an independently editable baseline under base without narrowing valid project paths (9.780792ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68381.668583

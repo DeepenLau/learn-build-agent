@@ -11,3 +11,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--bo
 .analysis-panel button { margin: .25rem; }
 .analysis-panel p { overflow-wrap: anywhere; }
 .analysis-source { max-height: 24rem; overflow: auto; }
+
+.evaluation-panel { border: 1px solid var(--border); border-radius: 6px; padding: 12px; overflow-wrap: anywhere; }
+.evaluation-panel select { max-width: 100%; }
+.evaluation-panel button { margin: 4px; }
+.evaluation-table { max-width: 100%; overflow-x: auto; }
+.evaluation-table table { width: 100%; border-collapse: collapse; }
+.evaluation-table th, .evaluation-table td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }

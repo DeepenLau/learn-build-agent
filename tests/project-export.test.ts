@@ -32,3 +32,11 @@ test('export rejects outside paths while allowing a broken draft to be rescued u
   const archive = await createProjectArchive({ ...minimalProject, files: { 'src/main.ts': source } });
   assert.ok(archive.includes(Buffer.from(source)));
 });
+
+test('export keeps an independently editable baseline under base without narrowing valid project paths',async()=>{
+ const baseline={...minimalProject,version:'baseline-v1',files:{...minimalProject.files,'src/greeting.ts':"export function greet(name:string){return '旧版'+name;}"}};
+ const archive=await createProjectArchive(minimalProject,baseline);
+ const directory=await mkdtemp(join(tmpdir(),'project-evaluation-base-'));
+ try{await writeFile(join(directory,'package.tar'),archive);execFileSync('tar',['-xf','package.tar'],{cwd:directory});assert.equal(await readFile(join(directory,'base/src/greeting.ts'),'utf8'),baseline.files['src/greeting.ts']);assert.equal(JSON.parse(await readFile(join(directory,'base.json'),'utf8')).version,'baseline-v1');}
+ finally{await rm(directory,{recursive:true,force:true});}
+});

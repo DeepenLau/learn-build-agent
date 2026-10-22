@@ -1,0 +1,11 @@
+✔ evaluation guide reference: evaluation-comparison (6271.006042ms)
+✔ the comparison lesson rejects a meter that reports unknown usage and overlapping time as zero (6104.253125ms)
+✔ evaluation checks publish the whole plan before preparing fixtures and cancellation returns stopped (0.579083ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12800.4965

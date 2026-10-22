@@ -1,0 +1,30 @@
+✖ replay after saving and reloading uses the original full plan even when its source generates dynamic labels (966.329625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1389.468709
+
+✖ failing tests:
+
+test at tests/project-evaluation.test.ts:123:1
+✖ replay after saving and reloading uses the original full plan even when its source generates dynamic labels (966.329625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + '3549da0e93c5e637c7d8ca91beb2c4213ed371ace08b750136055e3e19f9bb15'
+  - '59cf6a44634ccd732b888955e2690cd47e2ba9317e450c09e79092ba17509642'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-26/learn-build-agent/tests/project-evaluation.test.ts:126:86)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '3549da0e93c5e637c7d8ca91beb2c4213ed371ace08b750136055e3e19f9bb15',
+    expected: '59cf6a44634ccd732b888955e2690cd47e2ba9317e450c09e79092ba17509642',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

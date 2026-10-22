@@ -1,0 +1,40 @@
+✔ evaluation guide reference: evaluation-trace (5845.750666ms)
+✔ evaluation guide reference: evaluation-samples (5858.869625ms)
+✔ evaluation guide reference: evaluation-rules (5733.1575ms)
+✔ evaluation guide reference: evaluation-replay (5742.507833ms)
+✔ evaluation guide reference: evaluation-regression (6047.662125ms)
+✔ evaluation guide reference: evaluation-rating (5761.223042ms)
+✔ evaluation guide reference: evaluation-comparison (6079.213916ms)
+✔ evaluation mobile example equals the actual default reference report (295.808375ms)
+✔ the comparison lesson rejects a meter that reports unknown usage and overlapping time as zero (6047.961834ms)
+✔ evaluation checks publish the whole plan before preparing fixtures and cancellation returns stopped (0.670625ms)
+✔ the comparison lesson catches a regression in the current normal report, not only defects in its grader (6186.333083ms)
+✔ the personal report project first wires one sample, then adds five without replacing its existing guard or prompt (73.78225ms)
+✔ the current business check uses the same scoped report capability and rejects a swallowed preview delivery denial (6128.254708ms)
+✔ one fixed editable evaluation plan runs both actual sources and rejects an identical answer without a real query (518.391334ms)
+✔ approval and duplicate delivery are checked against a separate real host ledger for each version and sample (1659.11675ms)
+✔ skipped, infrastructure and cancelled rows stay in the fixed plan instead of raising the apparent success rate (730.227375ms)
+✔ editable metrics use interval unions, preserve unknown usage and keep course scores separate from hard rules (25.597625ms)
+✔ the same request and external data replay accept reordered and sequential tool batches (2272.723125ms)
+✔ saved failure evidence reopens with immutable sources and replays the failed source against the edited source (787.375083ms)
+✔ the full fixed suite distinguishes completed wrong reports and safe partial outcomes (4478.376417ms)
+✔ invalid editable rule output becomes a visible infrastructure row without breaking report rendering (681.976291ms)
+✔ evaluation history retains the fourth report and records larger than the former read limit after reconstruction (600.649458ms)
+✔ an unfinished measured operation is unknown rather than a zero-duration completion (32.480833ms)
+✔ replay after saving and reloading uses the original full plan even when its source generates dynamic labels (813.934542ms)
+✔ an empty stored evaluation record is preserved as malformed rather than reported as saved (0.145833ms)
+✔ a completed answer with an extra query outside the frozen sample scope fails replay validation (738.926875ms)
+✔ malformed candidate fact fields are business failures rather than crashing the evaluator (412.101458ms)
+✔ a failed history read never allows a later save to overwrite an unread old record (423.815ms)
+✔ a preview cannot hide a real unapproved delivery attempt behind an otherwise correct report (709.651583ms)
+✔ the exported package preserves selected source files and excludes unrelated private state (14.101542ms)
+✔ export rejects outside paths while allowing a broken draft to be rescued unchanged (1.323458ms)
+✔ export keeps an independently editable baseline under base without narrowing valid project paths (11.314ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75537.66975

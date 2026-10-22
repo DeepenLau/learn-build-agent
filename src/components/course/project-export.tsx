@@ -5,13 +5,13 @@ import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ProjectSource } from '@/lib/execution/types';
 
-export function ProjectExport({ project, label = '下载当前工程' }: { project: ProjectSource; label?: string }) {
+export function ProjectExport({ project, baseline, label = '下载当前工程' }: { project: ProjectSource; baseline?:ProjectSource; label?: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   async function download() {
     setBusy(true); setMessage('');
     try {
-      const response = await fetch('/api/project-export', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: project.id, version: project.version, entry: project.entry, files: project.files }) });
+      const response = await fetch('/api/project-export', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: project.id, version: project.version, entry: project.entry, files: project.files, baseline }) });
       if (!response.ok) throw new Error('工程导出失败，请检查文件路径与大小后重试。');
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement('a'); link.href = url; link.download = 'my-business-assistant.tar'; link.click();

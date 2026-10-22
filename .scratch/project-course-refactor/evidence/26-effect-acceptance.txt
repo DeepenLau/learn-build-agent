@@ -1,0 +1,11 @@
+✔ approval and duplicate delivery are checked against a separate real host ledger for each version and sample (1744.609666ms)
+✔ the full fixed suite distinguishes completed wrong reports and safe partial outcomes (4521.154916ms)
+✔ a preview cannot hide a real unapproved delivery attempt behind an otherwise correct report (734.4605ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7432.657125

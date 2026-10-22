@@ -1,0 +1,27 @@
+✖ the comparison lesson rejects a meter that reports unknown usage and overlapping time as zero (5394.733584ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5831.760708
+
+✖ failing tests:
+
+test at tests/project-evaluation-course.test.ts:18:1
+✖ the comparison lesson rejects a meter that reports unknown usage and overlapping time as zero (5394.733584ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+
+  'passed'
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-26/learn-build-agent/tests/project-evaluation-course.test.ts:21:74)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'passed',
+    expected: 'passed',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

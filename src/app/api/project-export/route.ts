@@ -10,10 +10,11 @@ export async function POST(request: Request) {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > 600_000) { await reader.cancel(); return Response.json({ error: '工程请求过大' }, { status: 413 }); }
+      if (size > 1_300_000) { await reader.cancel(); return Response.json({ error: '工程请求过大' }, { status: 413 }); }
       chunks.push(value);
     }
-    const archive = await createProjectArchive(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+    const value=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    const archive = await createProjectArchive(value,value.baseline??value);
     return new Response(new Uint8Array(archive), { headers: { 'content-type': 'application/x-tar', 'content-disposition': 'attachment; filename="my-business-assistant.tar"', 'cache-control': 'no-store' } });
   } catch { return Response.json({ error: '工程无法导出，请检查文件路径与大小。' }, { status: 400 }); }
 }

@@ -1,0 +1,46 @@
+✔ one fixed editable evaluation plan runs both actual sources and rejects an identical answer without a real query (540.300041ms)
+✔ approval and duplicate delivery are checked against a separate real host ledger for each version and sample (1569.9135ms)
+✔ skipped, infrastructure and cancelled rows stay in the fixed plan instead of raising the apparent success rate (698.682667ms)
+✖ editable metrics use interval unions, preserve unknown usage and keep course scores separate from hard rules (28.569542ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3294.120625
+
+✖ failing tests:
+
+test at tests/project-evaluation.test.ts:56:1
+✖ editable metrics use interval unions, preserve unknown usage and keep course scores separate from hard rules (28.569542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + undefined
+  - {
+  -   billedCost: null,
+  -   modelMs: 100,
+  -   requests: 2,
+  -   toolMs: 70,
+  -   usage: {
+  -     inputTokens: null,
+  -     outputTokens: null,
+  -     source: 'simulated',
+  -     totalTokens: null
+  -   },
+  -   waitMs: 10,
+  -   wallMs: 120
+  - }
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-26/learn-build-agent/tests/project-evaluation.test.ts:65:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { wallMs: 120, modelMs: 100, toolMs: 70, waitMs: 10, requests: 2, usage: { source: 'simulated', inputTokens: null, outputTokens: null, totalTokens: null }, billedCost: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

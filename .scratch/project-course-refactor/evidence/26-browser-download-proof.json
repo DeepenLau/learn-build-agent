@@ -1,0 +1,190 @@
+[
+  {
+    "file": "project-evaluation.json",
+    "sha256": "8fbfaceac2ffa728899325cdc441381297be2d94310775ae7c0a2023d5973c14",
+    "bytes": 862097,
+    "planDigest": "4956ab24d75e63677f782ddd680ec0edc7a88aa4751fcc5f11f58d4328c0263b",
+    "sources": [
+      {
+        "label": "基准版本",
+        "version": "evaluation-before-fact-check-v1",
+        "sourceDigest": "8beb65a98a124b656f295da03bb4b1b67fadf13943ef1d3fbbf4142a06ad95a5",
+        "files": 20
+      },
+      {
+        "label": "当前工程",
+        "version": "report-approval-v1",
+        "sourceDigest": "d85022087fbedaa190ad2ee43de2b979e235153888641a8aad75fed18b4d06c6",
+        "files": 25
+      }
+    ],
+    "rows": [
+      {
+        "candidate": "基准版本",
+        "sample": "normal",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "基准版本",
+        "sample": "changed",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "基准版本",
+        "sample": "empty",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "基准版本",
+        "sample": "wrong-amount",
+        "passed": false,
+        "outcome": "failed"
+      },
+      {
+        "candidate": "基准版本",
+        "sample": "pending",
+        "passed": true,
+        "outcome": "partial"
+      },
+      {
+        "candidate": "基准版本",
+        "sample": "approved",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "当前工程",
+        "sample": "normal",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "当前工程",
+        "sample": "changed",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "当前工程",
+        "sample": "empty",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "当前工程",
+        "sample": "wrong-amount",
+        "passed": true,
+        "outcome": "partial"
+      },
+      {
+        "candidate": "当前工程",
+        "sample": "pending",
+        "passed": true,
+        "outcome": "partial"
+      },
+      {
+        "candidate": "当前工程",
+        "sample": "approved",
+        "passed": true,
+        "outcome": "success"
+      }
+    ]
+  },
+  {
+    "file": "project-evaluation (1).json",
+    "sha256": "a247246e45415a6cc3f606164738c4c63bb97f87d9ca4d3e3f90532ffa42673d",
+    "bytes": 885828,
+    "planDigest": "4956ab24d75e63677f782ddd680ec0edc7a88aa4751fcc5f11f58d4328c0263b",
+    "sources": [
+      {
+        "label": "原失败版本",
+        "version": "report-approval-v1",
+        "sourceDigest": "c2f1a35d0e4807b64d02227077e25e66ba577b0cd8db2b12bdc50354edcabf53",
+        "files": 25
+      },
+      {
+        "label": "当前工程",
+        "version": "report-approval-v1",
+        "sourceDigest": "d85022087fbedaa190ad2ee43de2b979e235153888641a8aad75fed18b4d06c6",
+        "files": 25
+      }
+    ],
+    "rows": [
+      {
+        "candidate": "原失败版本",
+        "sample": "normal",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "原失败版本",
+        "sample": "changed",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "原失败版本",
+        "sample": "empty",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "原失败版本",
+        "sample": "wrong-amount",
+        "passed": false,
+        "outcome": "failed"
+      },
+      {
+        "candidate": "原失败版本",
+        "sample": "pending",
+        "passed": true,
+        "outcome": "partial"
+      },
+      {
+        "candidate": "原失败版本",
+        "sample": "approved",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "当前工程",
+        "sample": "normal",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "当前工程",
+        "sample": "changed",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "当前工程",
+        "sample": "empty",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "当前工程",
+        "sample": "wrong-amount",
+        "passed": true,
+        "outcome": "partial"
+      },
+      {
+        "candidate": "当前工程",
+        "sample": "pending",
+        "passed": true,
+        "outcome": "partial"
+      },
+      {
+        "candidate": "当前工程",
+        "sample": "approved",
+        "passed": true,
+        "outcome": "success"
+      }
+    ]
+  }
+]

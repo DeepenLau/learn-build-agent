@@ -20,12 +20,12 @@ process.once('message', async request => {
   process.on('message', receive);
   try {
     const result = await executeSandbox(request, {
-      preference:(operation,args)=>new Promise((resolve,reject)=>{const rpcId=`${request.runId}:preference:${++sequence}`;preferencePending.set(rpcId,{resolve,reject});process.send({type:'preference-call',runId:request.runId,rpcId,operation,args});}),
-      task:(operation,args)=>new Promise((resolve,reject)=>{const rpcId=`${request.runId}:task:${++sequence}`;taskPending.set(rpcId,{resolve,reject});process.send({type:'task-call',runId:request.runId,rpcId,operation,args});}),
-      report:(operation,args)=>new Promise((resolve,reject)=>{const rpcId=`${request.runId}:report:${++sequence}`;reportPending.set(rpcId,{resolve,reject});process.send({type:'report-call',runId:request.runId,rpcId,operation,args});}),
+      preference:request.evaluation?undefined:(operation,args)=>new Promise((resolve,reject)=>{const rpcId=`${request.runId}:preference:${++sequence}`;preferencePending.set(rpcId,{resolve,reject});process.send({type:'preference-call',runId:request.runId,rpcId,operation,args});}),
+      task:request.evaluation?undefined:(operation,args)=>new Promise((resolve,reject)=>{const rpcId=`${request.runId}:task:${++sequence}`;taskPending.set(rpcId,{resolve,reject});process.send({type:'task-call',runId:request.runId,rpcId,operation,args});}),
+      report:request.evaluation&&!request.evaluationReport?undefined:(operation,args)=>new Promise((resolve,reject)=>{const rpcId=`${request.runId}:report:${++sequence}`;reportPending.set(rpcId,{resolve,reject});process.send({type:'report-call',runId:request.runId,rpcId,operation,args});}),
       simulatedModel: (input, context) => simulateProjectModel(input, context, request.scenario),
       onEvent: event => process.send({ type: 'event', event }),
-      mcp: (input, context) => new Promise((resolve, reject) => {
+      mcp: request.evaluation?null:(input, context) => new Promise((resolve, reject) => {
         const rpcId = `${request.runId}:mcp:${++sequence}`;
         const abort = () => { pending.delete(rpcId); if (active && process.connected) process.send({ type: 'mcp-cancel', runId: request.runId, rpcId }); reject(new McpBoundaryError('mcp_stopped')); };
         pending.set(rpcId, { resolve, reject, onMessage: context.onMessage, cleanup: () => context.signal.removeEventListener('abort', abort) });

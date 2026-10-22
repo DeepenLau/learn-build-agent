@@ -1,0 +1,11 @@
+✔ evaluation guide reference: evaluation-trace (5802.166042ms)
+✔ evaluation guide reference: evaluation-samples (5641.5065ms)
+✔ evaluation guide reference: evaluation-rules (5750.416042ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17659.728334

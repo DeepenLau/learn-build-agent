@@ -1,0 +1,35 @@
+✖ approval and duplicate delivery are checked against a separate real host ledger for each version and sample (1713.119042ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1973.01325
+
+✖ failing tests:
+
+test at tests/project-evaluation.test.ts:21:1
+✖ approval and duplicate delivery are checked against a separate real host ledger for each version and sample (1713.119042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      true,
+      true,
+      true,
+  +   true
+  -   false
+    ]
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-26/learn-build-agent/tests/project-evaluation.test.ts:26:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ true, true, true, true ],
+    expected: [ true, true, true, false ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

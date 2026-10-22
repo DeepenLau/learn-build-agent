@@ -1,0 +1,9 @@
+✔ the personal report project first wires one sample, then adds five without replacing its existing guard or prompt (175.092584ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 544.651834

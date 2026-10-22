@@ -1,0 +1,20 @@
+✖ evaluation checks publish the whole plan before preparing fixtures and cancellation returns stopped (0.985458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 434.175416
+
+✖ failing tests:
+
+test at tests/project-evaluation-course.test.ts:24:1
+✖ evaluation checks publish the whole plan before preparing fixtures and cancellation returns stopped (0.985458ms)
+  Error: evaluation_plan_failed
+      at runProjectEvaluation (/Users/deepen/.codex/worktrees/project-course-26/learn-build-agent/src/lib/project-course/evaluation-engine.ts:44:192)
+      at async runEvaluationChecks (/Users/deepen/.codex/worktrees/project-course-26/learn-build-agent/src/lib/project-course/evaluation-checks.ts:9:17)
+      at async TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-26/learn-build-agent/tests/project-evaluation-course.test.ts:26:15)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)

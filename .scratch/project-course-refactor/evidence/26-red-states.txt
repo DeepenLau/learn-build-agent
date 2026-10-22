@@ -1,0 +1,28 @@
+✖ skipped, infrastructure and cancelled rows stay in the fixed plan instead of raising the apparent success rate (730.870667ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1100.256666
+
+✖ failing tests:
+
+test at tests/project-evaluation.test.ts:36:1
+✖ skipped, infrastructure and cancelled rows stay in the fixed plan instead of raising the apparent success rate (730.870667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  4 !== 2
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-26/learn-build-agent/tests/project-evaluation.test.ts:46:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

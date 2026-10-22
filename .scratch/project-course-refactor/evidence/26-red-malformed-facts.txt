@@ -1,0 +1,30 @@
+✖ malformed candidate fact fields are business failures rather than crashing the evaluator (535.190625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 939.211208
+
+✖ failing tests:
+
+test at tests/project-evaluation.test.ts:139:1
+✖ malformed candidate fact fields are business failures rather than crashing the evaluator (535.190625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'infrastructure'
+  - 'failed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-26/learn-build-agent/tests/project-evaluation.test.ts:141:220)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'infrastructure',
+    expected: 'failed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

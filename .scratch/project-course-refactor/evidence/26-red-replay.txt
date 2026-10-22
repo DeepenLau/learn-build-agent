@@ -1,0 +1,24 @@
+✔ one fixed editable evaluation plan runs both actual sources and rejects an identical answer without a real query (502.211875ms)
+✔ approval and duplicate delivery are checked against a separate real host ledger for each version and sample (1630.478208ms)
+✔ skipped, infrastructure and cancelled rows stay in the fixed plan instead of raising the apparent success rate (715.030625ms)
+✔ editable metrics use interval unions, preserve unknown usage and keep course scores separate from hard rules (32.629583ms)
+✖ the same request and external data replay accept reordered and sequential tool batches (26.284458ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3309.546458
+
+✖ failing tests:
+
+test at tests/project-evaluation.test.ts:71:1
+✖ the same request and external data replay accept reordered and sequential tool batches (26.284458ms)
+  Error: evaluation_sample
+      at readPlan (/Users/deepen/.codex/worktrees/project-course-26/learn-build-agent/src/lib/project-course/evaluation.ts:18:480)
+      at runProjectEvaluation (/Users/deepen/.codex/worktrees/project-course-26/learn-build-agent/src/lib/project-course/evaluation.ts:36:13)
+      at async TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-26/learn-build-agent/tests/project-evaluation.test.ts:76:15)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)

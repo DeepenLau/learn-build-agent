@@ -2,10 +2,10 @@ import { readProjectSource } from './source';
 import { exportAssets } from './generated/export-assets';
 
 
-export async function createProjectArchive(value: unknown): Promise<Buffer> {
-  const project = readProjectSource(value);
+export async function createProjectArchive(value: unknown, baselineValue:unknown=value): Promise<Buffer> {
+  const project = readProjectSource(value),baseline=readProjectSource(baselineValue);
   const manifest = { id: project.id, version: project.version, entry: project.entry, files: Object.keys(project.files) };
-  const files = { ...exportAssets, 'project.json': JSON.stringify(manifest, null, 2), ...Object.fromEntries(Object.entries(project.files).map(([path, code]) => [`project/${path}`, code])) };
+  const files = { ...exportAssets, 'base.json':JSON.stringify({id:baseline.id,version:baseline.version,entry:baseline.entry,files:Object.keys(baseline.files)},null,2),...Object.fromEntries(Object.entries(baseline.files).map(([path,code])=>[`base/${path}`,code])), 'project.json': JSON.stringify(manifest, null, 2), ...Object.fromEntries(Object.entries(project.files).map(([path, code]) => [`project/${path}`, code])) };
   const blocks: Buffer[] = [];
   for (const [path, content] of Object.entries(files)) {
     const body = Buffer.from(content), header = Buffer.alloc(512);

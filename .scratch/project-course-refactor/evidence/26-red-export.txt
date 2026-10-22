@@ -1,0 +1,27 @@
+✔ the exported package preserves selected source files and excludes unrelated private state (18.794416ms)
+✔ export rejects outside paths while allowing a broken draft to be rescued unchanged (1.2355ms)
+✖ export keeps an independently editable baseline under base without narrowing valid project paths (11.605125ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138.927292
+
+✖ failing tests:
+
+test at tests/project-export.test.ts:36:1
+✖ export keeps an independently editable baseline under base without narrowing valid project paths (11.605125ms)
+  Error: ENOENT: no such file or directory, open '/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/project-evaluation-base-shOAQh/base/src/greeting.ts'
+      at async open (node:internal/fs/promises:640:25)
+      at async readFile (node:internal/fs/promises:1287:14)
+      at async TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-26/learn-build-agent/tests/project-export.test.ts:40:132)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/project-evaluation-base-shOAQh/base/src/greeting.ts'
+  }

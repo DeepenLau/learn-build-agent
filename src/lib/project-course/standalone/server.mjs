@@ -1,3 +1,4 @@
+import {runProjectEvaluation,readEvaluationPlan} from './evaluation.mjs';
 import { createFileTaskStore } from './tasks.mjs';
 import { createFilePreferenceStore } from './preferences.mjs';
 import { createFileReportStore, reportIdentity } from './reports.mjs';
@@ -19,11 +20,11 @@ const preferences=createFilePreferenceStore(root);
 const tasks=createFileTaskStore(root);
 const conversations = createContextStore(root);
 const assets = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/styles.css': ['styles.css', 'text/css; charset=utf-8'] };
-async function loadProject() {
-  const manifest = JSON.parse(await readFile(resolve(root, 'project.json'), 'utf8'));
+async function loadProject(base=false) {
+  const manifest = JSON.parse(await readFile(resolve(root, base?'base.json':'project.json'), 'utf8'));
   if (!Array.isArray(manifest.files) || manifest.files.some(path => typeof path !== 'string') || new Set(manifest.files).size !== manifest.files.length) throw new Error('无效工程文件集合');
   const project = readProjectSource({ ...manifest, files: Object.fromEntries(manifest.files.map(path => [path, ''])) });
-  const directory = await realpath(resolve(root, 'project'));
+  const directory = await realpath(resolve(root, base?'base':'project'));
   for (const path of Object.keys(project.files)) {
     const actual = await realpath(resolve(directory, path));
     if (!actual.startsWith(directory + sep)) throw new Error('文件超出工程范围');
@@ -33,7 +34,7 @@ async function loadProject() {
   }
   return project;
 }
-function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSource = {}, conversation) {
+function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSource = {}, conversation, evaluation) {
   return new Promise(resolveResult => {
     const started = Date.now(), events = [], logs = [];
     const controller = new AbortController(), modelCalls = new Map(), mcpCalls = new Map();
@@ -42,44 +43,48 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSourc
     let worker, projectSnapshot, mcp, task, finishing, finished = false;
     const finish = result => {
       if (finished) return finishing;
-      finished = true; clearTimeout(timer); controller.abort();
+      finished = true; clearTimeout(timer); controller.abort(); evaluation?.signal?.removeEventListener('abort',stopEvaluation);
       if (worker) { worker.removeAllListeners('message'); worker.kill('SIGKILL'); }
-      finishing = Promise.resolve(mcp).then(connection => connection?.close()).catch(() => {}).then(async () => { try{await task?.close?.();}catch{result={...result,status:'failed',error:'task_cleanup：任务锁未能正常释放'};} active.delete(runId); resolveResult({ ...result, events, logs, projectSnapshot, outputText: events.filter(event => event.kind === 'text-delta').map(event => String(event.output)).join(''), elapsedMs: Date.now() - started }); });
+      finishing = Promise.resolve(mcp).then(connection => connection?.close()).catch(() => {}).then(async () => { try{await task?.close?.();}catch{result={...result,status:'failed',error:'task_cleanup：任务锁未能正常释放'};} if(!evaluation)active.delete(runId); resolveResult({ ...result, events, logs, projectSnapshot, outputText: events.filter(event => event.kind === 'text-delta').map(event => String(event.output)).join(''), elapsedMs: Date.now() - started }); });
       return finishing;
     };
     const timer = setTimeout(() => finish({ status: 'limited', error: '总运行时间已达到上限' }), 6500);
-    active.set(runId, () => finish({ status: 'stopped', error: '已主动停止；已收到的内容已保留' }));
-    void loadProject().then(async project => {
+    const stopEvaluation=()=>finish({status:'stopped',error:'评测已停止'});
+    if(!evaluation)active.set(runId, () => finish({ status: 'stopped', error: '已主动停止；已收到的内容已保留' }));
+    evaluation?.signal?.addEventListener('abort',stopEvaluation,{once:true});
+    if(evaluation?.signal?.aborted){stopEvaluation();return;}
+    void (evaluation?Promise.resolve(readProjectSource(evaluation.project)):loadProject()).then(async project => {
       if (finished) return;
       const sourceDigest=(await reportIdentity(project)).sourceDigest;
       if (finished) return;
       projectSnapshot = { id: runId, projectId: project.id, version: project.version, sourceDigest, input, ...dataSource, scenario, mode, ...(mode === 'real' && config ? { model: { provider: config.provider, model: config.model } } : {}) };
       onSnapshot?.(projectSnapshot);
-      task=tasks.handler(project,{mode,model:mode==='real'&&config?{provider:config.provider,model:config.model}:null,configured:mode==='simulated'||!!config});
+      if(!evaluation)task=tasks.handler(project,{mode,model:mode==='real'&&config?{provider:config.provider,model:config.model}:null,configured:mode==='simulated'||!!config});
       // A separate process also contains native loader failures during cancellation.
       worker = fork(new URL('./worker.mjs', import.meta.url), [], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'], env: {}, execArgv: ['--max-old-space-size=256'] });
       worker.on('message', message => {
         if (finished) return;
         if(message.type==='preference-call' && message.runId===runId){
           const respond=payload=>{if(!finished && worker.connected)worker.send({...payload,runId,rpcId:message.rpcId});};
-          if(!['context','load','save'].includes(message.operation))respond({type:'preference-error',error:'memory_operation'});
+          if(evaluation||!['context','load','save'].includes(message.operation))respond({type:'preference-error',error:'memory_operation'});
           else void preferences.handler(project.id,conversation?.id??'temporary')(message.operation,message.args).then(value=>respond({type:'preference-result',value}),error=>respond({type:'preference-error',error:String(error instanceof Error?error.message:error).slice(0,500)}));
           return;
         }
         if(message.type==='task-call' && message.runId===runId){
           const respond=payload=>{if(!finished && worker.connected)worker.send({...payload,runId,rpcId:message.rpcId});};
-          if(!['context','lock','load','save','list'].includes(message.operation))respond({type:'task-error',error:'task_operation'});
+          if(evaluation||!['context','lock','load','save','list'].includes(message.operation))respond({type:'task-error',error:'task_operation'});
           else void task(message.operation,message.args).then(value=>respond({type:'task-result',value}),error=>respond({type:'task-error',error:String(error instanceof Error?error.message:error).slice(0,500)}));
           return;
         }
         if(message.type==='report-call' && message.runId===runId){
           const respond=payload=>{if(!finished && worker.connected)worker.send({...payload,runId,rpcId:message.rpcId});};
           if(!['context','load','save','deliver'].includes(message.operation))respond({type:'report-error',error:'report_operation'});
-          else void reports.handler(project)(message.operation,message.args).then(value=>respond({type:'report-result',value}),error=>respond({type:'report-error',error:String(error instanceof Error?error.message:error).slice(0,500)}));
+          else void (evaluation?evaluation.report?evaluation.report(message.operation,message.args):Promise.reject(new Error('report_unavailable')):reports.handler(project)(message.operation,message.args)).then(value=>respond({type:'report-result',value}),error=>respond({type:'report-error',error:String(error instanceof Error?error.message:error).slice(0,500)}));
           return;
         }
         if (message.type === 'mcp-cancel' && message.runId === runId) { mcpCalls.get(message.rpcId)?.abort(); return; }
         if (message.type === 'mcp-call' && message.runId === runId) {
+          if(evaluation){worker.send({type:'mcp-error',code:'mcp_permission',runId,rpcId:message.rpcId});return;}
           const respond = payload => { if (!finished && worker.connected) worker.send({ ...payload, runId, rpcId: message.rpcId }); };
           if (typeof message.rpcId !== 'string' || mcpCalls.has(message.rpcId) || mcpCalls.size >= 8) { respond({ type: 'mcp-error', code: 'mcp_request' }); return; }
           const call = new AbortController(); mcpCalls.set(message.rpcId, call);
@@ -109,7 +114,7 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSourc
       });
       worker.on('error', () => finish({ status: 'failed', errorKind: 'infrastructure', error: '隔离执行器启动失败' }));
       worker.on('exit', () => { if (!finished) finish({ status: 'failed', errorKind: 'infrastructure', error: '隔离执行器意外退出' }); worker.removeAllListeners(); });
-      worker.send({ project, input, ...dataSource, conversation, runId, scenario, mode, budget: projectModelBudget });
+      worker.send({ project, input, ...dataSource, conversation, runId, scenario, mode, budget: projectModelBudget, evaluation:!!evaluation, evaluationReport:!!evaluation?.report });
     }).catch(error => finish({ status: error instanceof ProjectSourceLimitError ? 'limited' : 'failed', errorKind: 'execution', error: error instanceof ProjectSourceError ? error.message : '工程文件无效，请检查 project.json 与 project/。' }));
   });
 }
@@ -131,9 +136,9 @@ const server = createServer(async (request, response) => {
     }
     const asset = assets[request.url];
     if (request.method === 'GET' && asset) { response.writeHead(200, { 'content-type': asset[1], 'cache-control': 'no-store' }); response.end(await readFile(resolve(root, asset[0]))); return; }
-    if (request.method !== 'POST' || !['/api/run', '/api/stop', '/api/conversations','/api/reports/review'].includes(request.url) || request.headers['content-type'] !== 'application/json') { response.writeHead(404).end(); return; }
+    if (request.method !== 'POST' || !['/api/run', '/api/evaluate', '/api/stop', '/api/conversations','/api/reports/review'].includes(request.url) || request.headers['content-type'] !== 'application/json') { response.writeHead(404).end(); return; }
     const chunks = []; let size = 0;
-    for await (const chunk of request) { size += chunk.length; if (size > 16000) { response.writeHead(413).end(); return; } chunks.push(chunk); }
+    for await (const chunk of request) { size += chunk.length; if (size > (request.url==='/api/evaluate'?1300000:16000)) { response.writeHead(413).end(); return; } chunks.push(chunk); }
     const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     if (request.url === '/api/conversations') {
       conversations.load();
@@ -146,6 +151,21 @@ const server = createServer(async (request, response) => {
     if(request.url==='/api/reports/review'){const record=await reports.review(value.id,value.binding,value.decision);response.writeHead(200,{'content-type':'application/json','cache-control':'no-store'}).end(JSON.stringify(record));return;}
     if (typeof value.runId !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(value.runId)) { response.writeHead(400).end(); return; }
     if (request.url === '/api/stop') { await active.get(value.runId)?.(); response.writeHead(200).end('{}'); return; }
+    if(request.url==='/api/evaluate'){
+      if(active.has(value.runId)||active.size>=4){response.writeHead(409).end();return;}
+      const current=await loadProject(),baseline=value.replay?readProjectSource(value.replay.source):await loadProject(true),rules=value.replay?readProjectSource(value.replay.rules):current;
+      if(active.has(value.runId)||active.size>=4){response.writeHead(409).end();return;}
+      const controller=new AbortController();let ended;const done=new Promise(resolve=>{ended=resolve;});
+      active.set(value.runId,async()=>{controller.abort();await done;});response.once('close',()=>controller.abort());
+      response.writeHead(200,{'content-type':'application/x-ndjson; charset=utf-8','cache-control':'no-store'});response.flushHeaders();
+      const write=message=>{if(!response.destroyed)response.write(JSON.stringify(message)+'\n');};
+      try{
+        let sequence=0;
+        const result=await runProjectEvaluation({rules,frozenPlan:value.replay?readEvaluationPlan(value.replay.plan):undefined,candidates:[{label:value.replay?'原失败版本':'base 基准版本',project:baseline},{label:'当前工程',project:current}]},{signal:controller.signal,onProgress:report=>write({type:'progress',report}),execute:(request,options)=>runProject(request.input,`${value.runId}-${++sequence}`,request.scenario??'normal','simulated',undefined,undefined,Object.hasOwn(request,'data')?{data:request.data}:{},undefined,{project:request.project,signal:options?.signal,report:options?.report})});
+        write({type:'result',report:result});
+      }catch(error){write({type:'error',error:error instanceof Error?error.message:'评测执行器不可用'});}
+      finally{active.delete(value.runId);ended();response.end();}return;
+    }
     if ((typeof value.input !== 'string' && (!value.input || typeof value.input !== 'object' || Array.isArray(value.input))) || (value.mode !== undefined && !['simulated','real'].includes(value.mode)) || active.has(value.runId) || active.size >= 4) { response.writeHead(400).end(); return; }
     let conversation;
     if (value.conversationId !== undefined) {

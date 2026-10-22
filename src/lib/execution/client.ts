@@ -60,6 +60,6 @@ export function startExecution(request: SandboxRequest, options: ExecutionOption
   };
   worker.onerror = () => end({ status: 'failed', error: '执行器资源加载失败，请重试', errorKind: 'infrastructure', logs, elapsedMs: performance.now() - started });
   options.signal?.addEventListener('abort', stop, { once: true });
-  if (options.signal?.aborted) stop(); else worker.postMessage({ type: 'start', request: { ...request, runId }, reports:!!options.report, preferences:!!options.preference, tasks:!!options.task });
+  if (options.signal?.aborted) stop(); else worker.postMessage({ type: 'start', request: { ...request, runId }, mcp:options.mcp!==null, reports:!!options.report, preferences:!!options.preference, tasks:!!options.task });
   return { result, stop };
 }

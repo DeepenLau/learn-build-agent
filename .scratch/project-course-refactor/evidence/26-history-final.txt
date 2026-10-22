@@ -1,0 +1,12 @@
+✔ saved failure evidence reopens with immutable sources and replays the failed source against the edited source (900.760583ms)
+✔ evaluation history retains the fourth report and records larger than the former read limit after reconstruction (608.40825ms)
+✔ an empty stored evaluation record is preserved as malformed rather than reported as saved (0.125042ms)
+✔ a failed history read never allows a later save to overwrite an unread old record (425.047625ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2381.3655

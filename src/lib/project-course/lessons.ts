@@ -1,4 +1,5 @@
 import {retryLessons} from './retry-lessons';
+import {evaluationLessons} from './evaluation-lessons';
 import {taskLessons} from './task-lessons';
 import { hostileLessons } from './hostile-lessons';
 import { analysisRepairLessons } from './analysis-repair-lessons';
@@ -18,5 +19,5 @@ import { streamingLessons } from './streaming-lessons';
 import { structuredLessons } from './structured-lessons';
 import { modelLessons } from './model-lessons';
 
-export const projectLessons = [...retryLessons, ...taskLessons, ...hostileLessons, ...analysisRepairLessons, ...analysisLessons, ...queryCacheLessons, ...mcpHttpLessons, ...preferenceLessons, ...reportLessons, ...stageOneLessons, ...streamingLessons, ...structuredLessons, ...modelLessons, ...salesLessons, ...loopLessons, ...salesQueryLessons, ...contextLessons, ...contextBudgetLessons, ...mcpLessons].sort((a, b) => a.order - b.order);
+export const projectLessons = [...evaluationLessons, ...retryLessons, ...taskLessons, ...hostileLessons, ...analysisRepairLessons, ...analysisLessons, ...queryCacheLessons, ...mcpHttpLessons, ...preferenceLessons, ...reportLessons, ...stageOneLessons, ...streamingLessons, ...structuredLessons, ...modelLessons, ...salesLessons, ...loopLessons, ...salesQueryLessons, ...contextLessons, ...contextBudgetLessons, ...mcpLessons].sort((a, b) => a.order - b.order);
 export function getProjectLesson(id: string) { return projectLessons.find(lesson => lesson.id === id); }
