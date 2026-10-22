@@ -1,0 +1,13 @@
+{
+  "from": "stream-interruption:reference",
+  "currentProjectContinued": true,
+  "entryParameter": "question",
+  "customInstructionPreserved": "只使用给定事实，保留我的来源规则。",
+  "filesAdded": [
+    "src/budget.ts",
+    "src/answer.ts"
+  ],
+  "budgetThenDecodeThenSchema": true,
+  "streamingRetained": true,
+  "wholeReferenceReplacementAfterStart": false
+}

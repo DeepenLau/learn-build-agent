@@ -17,7 +17,7 @@ export const structuredLessons: ProjectLesson[] = [
       { kind: 'text', text: '本例把上下文窗口设为 2048，最多输出 512，另留 128 安全余量。输入估计包含本次 input、instructions 和这两个字段的 JSON 表示。相加达到 2048 时也拒绝派发，避免把窗口塞满。remainingOutputTokens 是本次练习的剩余输出预算，不是账号余额。' },
       { kind: 'task', text: '在 buildRequest 中拦截空输入、无效预算值和剩余输出不足，再比较输入估计、输出上限与安全余量的总和。在 main.ts 导入 buildRequest，把 streamAnswer 的请求参数改成 buildRequest(input, instructions)。保留你已有的输入处理、指令和流式收尾；不同函数名也按这个调用位置接入。' },
       { kind: 'code', version: 'reference', file: 'src/budget.ts', startLine: 20, endLine: 31 },
-      { kind: 'code', version: 'reference', file: 'src/main.ts', startLine: 5, endLine: 9 },
+      { kind: 'code', version: 'reference', file: 'src/main.ts', startLine: 1, endLine: 10 },
       { kind: 'diff', file: 'src/budget.ts' },
       { kind: 'diff', file: 'src/main.ts' },
       { kind: 'observe', text: '先用短输入运行，再清空输入、粘贴 700 个“数”，或把 remainingOutputTokens 改成 511。三种失败都应发生在模型请求前。点击错误位置，确认它指向本次运行的 budget.ts；恢复预算后再运行短输入。' },

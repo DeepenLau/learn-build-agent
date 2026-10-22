@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/button';
 import { startExecution } from '@/lib/execution/client';
 import type { ProjectScenario, ProjectSource, SandboxResult, SourceLocation, TraceEvent } from '@/lib/execution/types';
@@ -56,7 +56,7 @@ export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
     if (!source.file || !snapshot || !Object.hasOwn(snapshot.project.files, source.file)) return;
     setFile(source.file); setLocation(source); setGuideLocation(null); setGuideMessage('');
   }
-  const files = Object.fromEntries(Object.entries(project.files).map(([path, content]) => [`file:///project/${project.id}/${path}`, content]));
+  const files = useMemo(() => Object.fromEntries(Object.entries(project.files).map(([path, content]) => [`file:///project/${project.id}/${path}`, content])), [project.id, project.files]);
   async function run(reference?: ProjectSource) {
     if (active.current || !draft.record) return;
     const captured = { id: crypto.randomUUID(), project: structuredClone(reference ?? project), revision, input, scenario, kind: reference ? 'reference' as const : 'current' as const };

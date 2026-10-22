@@ -24,6 +24,7 @@ export async function checkStructuredProject(page, baseURL, exportPath) {
   await page.evaluate(source => monaco.editor.getModels().find(model => model.uri.toString().endsWith('/src/answer.ts')).setValue(source), source);
   const invalid = await run(negative, 'schema_error');
   assert.match(invalid, /amountCents/);
+  assert.equal(await page.evaluate(() => document.querySelector('.stream-output').dataset.streamState), 'complete');
   await page.click('loc=role:button[name*="定位错误：src/answer.ts:"]');
   await page.waitForFunction(() => document.querySelector('.result-content')?.textContent.includes('已定位 src/answer.ts'));
   assert.equal(await page.evaluate(() => document.querySelector('[aria-label="工程文件"]').value), 'src/answer.ts');
@@ -51,7 +52,7 @@ export async function checkStructuredProject(page, baseURL, exportPath) {
   const downloading = page.waitForEvent('download', { timeout: 15000 });
   await page.click('loc=role:button[name="下载当前工程"]');
   const download = await downloading; await download.saveAs(exportPath);
-  return { initialNegativeAccepted: true, schemaError: true, parseError: true, errorSource: 'src/answer.ts', zero: true, dispatchBeforeBudget: false, zodDiagnostics: diagnostics, semanticErrorDetected: 2322, checks: checks.length, exportPath, editorInput: 'Monaco public edit API; native typing not established by this check' };
+  return { initialNegativeAccepted: true, schemaError: true, parseError: true, errorSource: 'src/answer.ts', streamCompletedBeforeValidationFailure: true, zero: true, dispatchBeforeBudget: false, zodDiagnostics: diagnostics, semanticErrorDetected: 2322, checks: checks.length, exportPath, editorInput: 'Monaco public edit API; native typing not established by this check' };
 }
 
 export async function checkStructuredContinuation(page, baseURL) {

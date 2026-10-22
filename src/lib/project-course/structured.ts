@@ -1,5 +1,5 @@
 import type { ProjectSource } from '../execution/types';
-import { instructionProject } from './stage-one';
+import { streamingRecoveryProject } from './streaming';
 
 const budget = `import type { ModelRequest } from './contracts';
 
@@ -34,18 +34,19 @@ export function buildRequest(input: string, instructions: string): ModelRequest 
 `;
 
 export const requestBudgetStarter: ProjectSource = {
-  ...instructionProject, version: 'budget-start-v1',
-  files: { ...instructionProject.files, 'src/budget.ts': budget.slice(0, budget.indexOf('export function buildRequest')) + `export function buildRequest(input: string, instructions: string): ModelRequest {\n  return { input, instructions, max_output_tokens: policy.maxOutputTokens };\n}\n` },
+  ...streamingRecoveryProject, version: 'budget-start-v1',
+  files: { ...streamingRecoveryProject.files, 'src/budget.ts': budget.slice(0, budget.indexOf('export function buildRequest')) + `export function buildRequest(input: string, instructions: string): ModelRequest {\n  return { input, instructions, max_output_tokens: policy.maxOutputTokens };\n}\n` },
 };
 export const requestBudgetProject: ProjectSource = {
   ...requestBudgetStarter, version: 'budget-v1',
   files: { ...requestBudgetStarter.files, 'src/budget.ts': budget, 'src/main.ts': `import type { Adapters } from './contracts';
 import { instructions } from './prompt';
 import { buildRequest } from './budget';
+import { streamAnswer } from './model';
 
 export async function run(input: string, adapters: Adapters) {
   const request = buildRequest(input, instructions);
-  const response = await adapters.model(request);
+  const response = await streamAnswer(request, adapters);
   return { answer: response.output_text };
 }
 ` },
@@ -55,11 +56,12 @@ const structuredPrompt = `export const instructions = '返回销售摘要 JSON�
 const structuredMain = `import type { Adapters } from './contracts';
 import { instructions } from './prompt';
 import { buildRequest } from './budget';
+import { streamAnswer } from './model';
 import { parseAnswer } from './answer';
 
 export async function run(input: string, adapters: Adapters) {
   const request = buildRequest(input, instructions);
-  const response = await adapters.model(request);
+  const response = await streamAnswer(request, adapters);
   return { answer: parseAnswer(response.output_text) };
 }
 `;

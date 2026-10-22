@@ -1,6 +1,6 @@
 {
-  "directory": "/tmp/course06-browser-11p5gdg8",
-  "download": "/tmp/project-course-06-browser.tar",
+  "directory": "/tmp/course06-browser-final-s785ukv5",
+  "download": "/tmp/project-course-06-browser-final.tar",
   "installed": true,
   "zero": {
     "answer": {
@@ -9,6 +9,7 @@
       "source": "north-zero"
     }
   },
+  "streamedChunks": 5,
   "negative": "schema_error：字段不符合约定：amountCents",
   "malformed": "parse_error：模型输出不是合法 JSON，请查看模型返回",
   "sameBrowserEditedCode": true

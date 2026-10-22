@@ -7,7 +7,7 @@ import { createProjectArchive } from '../src/lib/project-course/export';
 import { structuredAnswerProject } from '../src/lib/project-course/structured';
 import { executeSandbox } from '../src/lib/execution/sandbox';
 import { simulateProjectModel } from '../src/lib/execution/project-simulation';
-import type { SandboxResult } from '../src/lib/execution/types';
+import type { ProjectScenario, SandboxResult } from '../src/lib/execution/types';
 
 async function main() {
   const directory = await mkdtemp(join(tmpdir(), 'course-structured-'));
@@ -15,7 +15,7 @@ async function main() {
   execFileSync('tar', ['-xf', 'project.tar'], { cwd: directory });
   const install = spawn('pnpm', ['install', '--ignore-scripts'], { cwd: directory, stdio: 'inherit' });
   assert.equal(await new Promise(resolve => install.once('exit', resolve)), 0);
-  const server = spawn(process.execPath, ['server.mjs'], { cwd: directory, env: { PORT: '0', PATH: process.env.PATH }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const server = spawn(process.execPath, ['server.mjs'], { cwd: directory, env: { NODE_ENV: 'test', PORT: '0', PATH: process.env.PATH }, stdio: ['ignore', 'pipe', 'pipe'] });
   server.stderr.on('data', chunk => process.stderr.write(chunk));
   try {
     const url = await new Promise<string>((resolve, reject) => {
@@ -24,13 +24,15 @@ async function main() {
       server.once('exit', code => { clearTimeout(timer); reject(new Error(`独立服务退出：${code}`)); });
     });
     let runs = 0;
-    const run = async (input: string): Promise<SandboxResult> => {
-      const response = await fetch(`${url}/api/run`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ runId: `structured-${++runs}`, input }) });
+    const run = async (input: string, scenario?: ProjectScenario): Promise<SandboxResult> => {
+      const response = await fetch(`${url}/api/run`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ runId: `structured-${++runs}`, input, scenario }) });
       assert.equal(response.status, 200); return response.json();
     };
-    const cases = [
+    const cases: { input: string; scenario?: ProjectScenario; expected?: unknown; error?: string }[] = [
       { input: '{"region":"华南","amountCents":47000,"source":"south-02"}', expected: { answer: { region: '华南', amountCents: 47000, source: 'south-02' } } },
       { input: '{"region":"华北","amountCents":0,"source":"north-zero"}', expected: { answer: { region: '华北', amountCents: 0, source: 'north-zero' } } },
+      { input: '{"region":"华南","amountCents":47000,"source":"south-02"}', scenario: 'structured-alternate', expected: { answer: { region: '东北', amountCents: 72000, source: 'response-72' } } },
+      { input: '{"region":"华南","amountCents":47000,"source":"south-02"}', scenario: 'structured-string', error: 'schema_error' },
       { input: '{"amountCents":', error: 'parse_error' },
       { input: '{"region":"华南","amountCents":-1,"source":"south-02"}', error: 'schema_error' },
       { input: '{"region":"华南","amountCents":"47000","source":"south-02"}', error: 'schema_error' },
@@ -39,8 +41,8 @@ async function main() {
       { input: '数'.repeat(700), error: 'budget_error' },
     ];
     for (const item of cases) {
-      const local = await run(item.input);
-      const browser = await executeSandbox({ project: structuredAnswerProject, data: item.input }, { simulatedModel: simulateProjectModel });
+      const local = await run(item.input, item.scenario);
+      const browser = await executeSandbox({ project: structuredAnswerProject, data: item.input, scenario: item.scenario }, { simulatedModel: (request, context) => simulateProjectModel(request, context, item.scenario) });
       assert.equal(local.status, browser.status, local.error);
       assert.deepEqual(local.value, browser.value);
       if (item.error) {

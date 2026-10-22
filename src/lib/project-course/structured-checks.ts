@@ -21,7 +21,7 @@ export async function runStructuredChecks(lesson: ProjectLesson, project: Projec
   try {
     if (lesson.check === 'budget') {
       for (const input of ['华南：47000 分，来源 south-02。', '华北：0 分，来源 north-03。']) {
-        const result = await execute({ project: captured, data: input });
+        const result = await execute({ project: captured, budget: { timeMs: 5000 }, data: input });
         const response = received(result, input);
         rows.push({ label: '正常输入保留实际模型返回与输出上限', passed: result.status === 'completed' && !!response && (result.value as { answer?: unknown } | undefined)?.answer === response.output_text, evidence: evidence(result) });
         if (interrupted(result)) return rows;
@@ -32,7 +32,7 @@ export async function runStructuredChecks(lesson: ProjectLesson, project: Projec
         { input: '{"region":"华北","amountCents":0,"source":"north-zero"}', scenario: 'normal', expected: { region: '华北', amountCents: 0, source: 'north-zero' } },
       ] as const;
       for (const item of cases) {
-        const result = await execute({ project: captured, data: item.input, scenario: item.scenario });
+        const result = await execute({ project: captured, budget: { timeMs: 5000 }, data: item.input, scenario: item.scenario });
         rows.push({ label: item.scenario === 'normal' ? '零金额与新来源正常返回' : '解析替换后的模型响应，未直接复制输入', passed: result.status === 'completed' && !!received(result, item.input) && sameSummary((result.value as { answer?: unknown } | undefined)?.answer, item.expected), evidence: evidence(result) });
         if (interrupted(result)) return rows;
       }
@@ -49,13 +49,13 @@ export async function runStructuredChecks(lesson: ProjectLesson, project: Projec
       ];
       for (const item of failures) {
         const input = cases[0].input;
-        const result = await execute({ project: captured, data: input, scenario: item.scenario });
+        const result = await execute({ project: captured, budget: { timeMs: 5000 }, data: input, scenario: item.scenario });
         rows.push({ label: item.label, passed: result.status === 'failed' && result.errorKind !== 'infrastructure' && !!received(result, input) && !!result.error?.includes(item.kind) && !result.events?.some(event => event.kind === 'final'), evidence: evidence(result) });
         if (interrupted(result)) return rows;
       }
     }
     for (const [input, label] of [['   ', '空输入在调用前结束'], ['数'.repeat(700), '上下文不足时不派发']] as const) {
-      const result = await execute({ project: captured, data: input });
+      const result = await execute({ project: captured, budget: { timeMs: 5000 }, data: input });
       rows.push({ label, passed: result.status === 'failed' && result.errorKind !== 'infrastructure' && !result.events?.some(event => event.kind === 'model-request'), evidence: evidence(result) });
       if (interrupted(result)) return rows;
     }

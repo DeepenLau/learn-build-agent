@@ -1,0 +1,57 @@
+{
+  "integration": "fce1156ad2a015409f0c44e7d0b9cc8111ca30a1",
+  "commands": [
+    {
+      "command": "pnpm_config_verify_deps_before_run=false pnpm test",
+      "exitCode": 0,
+      "tests": 201
+    },
+    {
+      "command": "pnpm_config_verify_deps_before_run=false pnpm lint",
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm_config_verify_deps_before_run=false pnpm build",
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm_config_verify_deps_before_run=false pnpm accept:structured",
+      "exitCode": 0,
+      "cases": 10
+    }
+  ],
+  "export": {
+    "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/course-structured-uaGlJT",
+    "cases": 10,
+    "install": "passed",
+    "sharedCore": true,
+    "changedModuleBlocksDispatch": true,
+    "liveProviders": false
+  },
+  "browserEvidence": [
+    "06-browser.json",
+    "06-browser-export.json",
+    "06-continuation.json"
+  ],
+  "visualEvidence": {
+    "page": "validate-model-fields",
+    "desktop": [
+      1164,
+      655
+    ],
+    "mobile": [
+      390,
+      844
+    ],
+    "files": [
+      "06-desktop.png",
+      "06-mobile.png"
+    ],
+    "scope": "Parent IAB layout inspection before final stream/draft integration; final behavior verified separately."
+  },
+  "limits": [
+    "No live supplier calls or model-quality evidence.",
+    "Editor changes used the Monaco public edit API; native typing and IME are not certified here.",
+    "UTF-8 bytes are the conservative exercise estimate, not real provider tokens."
+  ]
+}

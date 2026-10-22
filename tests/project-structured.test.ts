@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ProjectRunOutput } from '../src/components/course/project-console';
 import { simulateProjectModel } from '../src/lib/execution/project-simulation';
+import type { ModelHandler } from '../src/lib/execution/types';
 import { executeSandbox } from '../src/lib/execution/sandbox';
 import { requestBudgetProject, parsedAnswerProject, structuredAnswerProject } from '../src/lib/project-course/structured';
 
-const response = async () => ({ output_text: '已收到', output: [] });
+const reply = (text: string): ModelHandler => async (request, { onDelta }) => { if (request.stream) onDelta(text); return { output_text: text, output: [] }; };
+const response = reply('已收到');
 test('the current project refuses empty input and exhausted budgets before model dispatch', async () => {
   for (const input of ['x'.repeat(1800), '', '  ']) {
     const result = await executeSandbox({ project: requestBudgetProject, data: input }, { simulatedModel: response });
@@ -27,12 +32,12 @@ test('the current project refuses empty input and exhausted budgets before model
 
 test('JSON decoding uses the actual model response and locates malformed output separately', async () => {
   const result = await executeSandbox({ project: parsedAnswerProject, data: '任意给定事实' }, {
-    simulatedModel: async () => ({ output_text: '{"region":"华南","amountCents":47000,"source":"south-02"}', output: [] }),
+    simulatedModel: reply('{"region":"华南","amountCents":47000,"source":"south-02"}'),
   });
   assert.equal(result.status, 'completed', result.error);
   assert.deepEqual(result.value, { answer: { region: '华南', amountCents: 47000, source: 'south-02' } });
   const malformed = await executeSandbox({ project: parsedAnswerProject, data: '任意给定事实' }, {
-    simulatedModel: async () => ({ output_text: '{"amountCents":', output: [] }),
+    simulatedModel: reply('{"amountCents":'),
   });
   assert.equal(malformed.status, 'failed');
   assert.match(malformed.error ?? '', /parse_error/);
@@ -48,7 +53,7 @@ test('field validation accepts zero and changed records but rejects invalid JSON
     { region: '华北', amountCents: 0, source: 'north-zero' },
   ]) {
     const result = await executeSandbox({ project: structuredAnswerProject, data: '输入与返回不同，检查返回值' }, {
-      simulatedModel: async () => ({ output_text: JSON.stringify(value), output: [] }),
+      simulatedModel: reply(JSON.stringify(value)),
     });
     assert.equal(result.status, 'completed', result.error);
     assert.deepEqual(result.value, { answer: value });
@@ -63,7 +68,7 @@ test('field validation accepts zero and changed records but rejects invalid JSON
     null,
   ]) {
     const result = await executeSandbox({ project: structuredAnswerProject, data: '输入与返回不同，检查返回值' }, {
-      simulatedModel: async () => ({ output_text: JSON.stringify(value), output: [] }),
+      simulatedModel: reply(JSON.stringify(value)),
     });
     assert.equal(result.status, 'failed', JSON.stringify(value));
     assert.match(result.error ?? '', /schema_error/);
@@ -79,6 +84,8 @@ test('the structured scenario returns submitted JSON through the actual model bo
   const result = await executeSandbox({ project: structuredAnswerProject, data: input }, { simulatedModel: simulateProjectModel });
   assert.equal(result.status, 'completed', result.error);
   assert.deepEqual(result.value, { answer: { region: '华北', amountCents: 0, source: 'north-zero' } });
+  assert.equal((result.events?.find(event => event.kind === 'model-request')?.input as { stream?: boolean }).stream, true);
+  assert.ok((result.events?.filter(event => event.kind === 'text-delta').length ?? 0) > 1);
 });
 
 test('a full window is rejected using UTF-8 estimates while one spare unit permits dispatch', async () => {
@@ -93,4 +100,20 @@ test('a full window is rejected using UTF-8 estimates while one spare unit permi
       assert.equal(result.events?.filter(event => event.kind === 'model-request').length, spare);
     }
   }
+});
+
+
+test('the shared result UI distinguishes a completed stream with invalid JSON from a disconnected stream', async () => {
+  const decoded = await executeSandbox({ project: structuredAnswerProject, data: '{"amountCents":' }, { simulatedModel: simulateProjectModel });
+  assert.equal(decoded.status, 'failed');
+  assert.match(decoded.error ?? '', /parse_error/);
+  const html = renderToStaticMarkup(createElement(ProjectRunOutput, { result: decoded, events: decoded.events ?? [], running: false }));
+  assert.match(html, /data-stream-state="complete"/);
+  assert.match(html, /parse_error/);
+  const partial = await executeSandbox({ project: structuredAnswerProject, data: '{"region":"华东","amountCents":32000,"source":"row-01"}', scenario: 'stream-interrupted' }, {
+    simulatedModel: (request, context) => simulateProjectModel(request, context, 'stream-interrupted'),
+  });
+  assert.equal(partial.status, 'failed');
+  const interrupted = renderToStaticMarkup(createElement(ProjectRunOutput, { result: partial, events: partial.events ?? [], running: false }));
+  assert.match(interrupted, /data-stream-state="partial"/);
 });
