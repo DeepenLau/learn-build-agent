@@ -1,0 +1,30 @@
+✖ reading malformed correction provenance or cross-key links rejects the stored record without rewriting it (126.898166ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 632.172666
+
+✖ failing tests:
+
+test at tests/project-preferences.test.ts:108:1
+✖ reading malformed correction provenance or cross-key links rejects the stored record without rewriting it (126.898166ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'completed'
+  - 'failed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-15/learn-build-agent/tests/project-preferences.test.ts:117:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'completed',
+    expected: 'failed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

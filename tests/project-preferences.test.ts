@@ -140,3 +140,14 @@ test('a personal 13 project continues through the documented minimal memory wiri
  for(const input of ['内部密钥',{action:'remember-observation',question:'内部密钥'}]){const result=await run(input);assert.equal(result.status,'failed');assert.match(result.error!,/personal_guard/);assert.equal(result.events!.filter(event=>event.kind==='model-request').length,0);}
  const answer=await run('  2026-10华东线上销售额  ');assert.equal(answer.status,'completed',answer.error);assert.equal((answer.value as {facts:{amountCents:number}[]}).facts[0].amountCents,120000);assert.match((answer.events!.find(event=>event.kind==='model-request')!.input as ModelRequest).instructions!,/先写已确认的范围/);
 });
+
+test('actual saved memory and verified rolling summary share the existing input budget without entering saved turns',async()=>{
+ let database=emptyPreferenceDatabase();const store=new PreferenceStore({async transact(change){const draft=structuredClone(database),value=change(draft);database=draft;return structuredClone(value);}},()=>1000);
+ let state:unknown=null;
+ const run=(input:unknown)=>executeSandbox({project:correctedPreferenceProject,input,data:salesQueryCheckData,conversation:{id:'summary-and-memory',revision:0,state}},{preference:store.handler(correctedPreferenceProject.id,'summary-and-memory'),simulatedModel:simulateProjectModel});
+ const saved=await run({action:'remember',id:'summary-style',kind:'preference',key:'report_length',value:'brief',keywords:['销售'],explicit:true,reusable:true,ttlMs:60000});assert.equal(saved.status,'completed',saved.error);
+ let last;
+ for(let turn=0;turn<4;turn++){last=await run('2026-10华东线上销售额');assert.equal(last.status,'completed',last.error);state=last.conversation!.state;}
+ const first=last!.events!.find(event=>event.kind==='model-request')!.input as ModelRequest;
+ assert.match(JSON.stringify(first.input),/context_summary/);assert.match(JSON.stringify(first.input),/summary-style/);assert.equal(first.max_output_tokens,2048);assert.ok(!first.instructions!.includes('summary-style'));assert.ok(!JSON.stringify(state).includes('retrieved_memory'));assert.ok(!JSON.stringify(state).includes('summary-style'));
+});

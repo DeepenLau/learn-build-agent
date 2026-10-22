@@ -1,0 +1,20 @@
+✔ renamed editable memory modules persist across real process/session changes and never copy rejected secrets to disk (4840.402875ms)
+✔ an explicit reusable preference is persisted with provenance and read in a fresh session runtime (183.406833ms)
+✔ credentials cannot enter values, keyword metadata or source identity and rejected writes leave storage untouched (153.472542ms)
+✔ keyword recall ranks relevant saved entries by match count and recency, and distinguishes expiry from no match (254.577834ms)
+✔ conflicting preferences are excluded until an explicit correction links and replaces all old values (276.710375ms)
+✔ a deliberately retained past observation comes from executed tool facts and never stores the model paragraph or question (288.241ms)
+✔ retrieved memories enter model input as data, stay out of instructions/session history, and current tool facts replace old observations (626.995542ms)
+✔ optional recalled data cannot shrink the baseline output reserve (79.40575ms)
+✔ reading malformed correction provenance or cross-key links rejects the stored record without rewriting it (73.910917ms)
+✔ lesson checks reject unbounded optional memory and the superseded-record challenge while accepting equivalent filtering (6167.267583ms)
+✔ a personal 13 project continues through the documented minimal memory wiring without replacing its guard, prompt, query or session (2799.825333ms)
+✔ actual saved memory and verified rolling summary share the existing input budget without entering saved turns (1247.432708ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12579.9085

@@ -34,9 +34,10 @@ import { memoryItems, memoryInstructions } from './memory-context';
     if (input.action === 'correct-memory') return correctMemory(input, adapters);
   }
   if (typeof input !== 'string') return runMemoryCommand(input, adapters);
-  input = normalizeQuestion(input);`)
- .replace('  const answer = await runAgent', `  const memory = await recallMemory({ action: 'recall-memory', query: input }, adapters);
+  const question = normalizeQuestion(input);`)
+ .replace('  const answer = await runAgent', `  const memory = await recallMemory({ action: 'recall-memory', query: question }, adapters);
   console.log('记忆召回', {status:memory.status,candidateIds:memory.entries.map(entry=>entry.id),...(memory.error?{error:memory.error}:{})});
   const answer = await runAgent`)
+ .replace('runAgent(input, adapters', 'runAgent(question, adapters')
  .replace('instructions + personalStyle +', "instructions + personalStyle + memoryInstructions +")
  .replace('items: historyFor(session)', 'items: [...memoryItems(memory), ...historyFor(session)]');

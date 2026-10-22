@@ -1,0 +1,578 @@
+- link "跳至课时内容":
+  - /url: "#course-content"
+- banner:
+  - button "收起课程目录" [expanded]:
+  - 'link "{} Agent Lab 从 0 到 1 构建 Agent"':
+    - /url: /
+    - generic: "{}"
+    - strong: Agent Lab
+    - generic: 从 0 到 1 构建 Agent
+  - generic: 无需登录，打开即学
+  - link "课程总览":
+    - /url: /
+    - generic: 课程总览
+  - button "模型配置":
+    - generic: 模型配置
+  - generic: 外观主题
+  - combobox "外观主题":
+    - option "跟随系统" [selected]
+    - option "浅色"
+    - option "深色"
+- main:
+  - complementary:
+    - navigation "学习目录":
+      - link "课程总览 17 章":
+        - /url: /
+        - text: 课程总览
+        - generic: 17 章
+      - strong: 基础篇进度
+      - generic: 0/64
+      - progressbar "基础篇手动完成进度"
+      - paragraph: 手动完成记录，与练习验收分开。仅保存在当前浏览器，清除站点数据后可能丢失。
+      - textbox "搜索学习目录":
+        - /placeholder: 章节、课时或课号
+      - generic "00 认识 Agent 与第一次模型调用":
+        - generic: "00"
+        - generic: 认识 Agent 与第一次模型调用
+      - generic "01 实现最小 Agent 循环":
+        - generic: "01"
+        - generic: 实现最小 Agent 循环
+      - generic "02 设计和实现函数工具":
+        - generic: "02"
+        - generic: 设计和实现函数工具
+      - generic "03 管理会话与上下文":
+        - generic: "03"
+        - generic: 管理会话与上下文
+      - generic "04 错误处理与调试":
+        - generic: "04"
+        - generic: 错误处理与调试
+      - generic "05 工作流与持久化执行":
+        - generic: "05"
+        - generic: 工作流与持久化执行
+      - generic "06 MCP 与外部工具接入":
+        - generic: "06"
+        - generic: MCP 与外部工具接入
+      - generic "07 操作网页与电脑界面":
+        - generic: "07"
+        - generic: 操作网页与电脑界面
+      - generic "08 长期记忆与检索":
+        - generic: "08"
+        - generic: 长期记忆与检索
+      - generic "09 沙箱与代码执行":
+        - generic: "09"
+        - generic: 沙箱与代码执行
+      - generic "10 Agent 安全防护":
+        - generic: "10"
+        - generic: Agent 安全防护
+      - generic "11 人工审批与等待恢复":
+        - generic: "11"
+        - generic: 人工审批与等待恢复
+      - generic "12 自我纠错与有限重试":
+        - generic: "12"
+        - generic: 自我纠错与有限重试
+      - generic "13 执行轨迹与评测":
+        - generic: "13"
+        - generic: 执行轨迹与评测
+      - generic "14 降级、容错与成本控制":
+        - generic: "14"
+        - generic: 降级、容错与成本控制
+      - generic "15 多 Agent 协作":
+        - generic: "15"
+        - generic: 多 Agent 协作
+      - generic "16 完整项目交付与公开复盘":
+        - generic: "16"
+        - generic: 完整项目交付与公开复盘
+      - paragraph: 发布状态说明内容是否可用；完成标记由学习者自行记录。
+  - separator "调整目录与正文宽度"
+  - article:
+    - navigation "工程课程":
+      - link "多文件起点":
+        - /url: /project
+      - link "发出一次模型请求":
+        - /url: /project/first-model-request
+      - link "把指令与本次输入分开":
+        - /url: /project/model-instructions
+      - link "边接收边显示回答":
+        - /url: /project/stream-text
+      - link "分清断流、停止与完整回答":
+        - /url: /project/stream-interruption
+      - link "在调用前留出输出预算":
+        - /url: /project/request-budget
+      - link "把模型返回解码为 JSON":
+        - /url: /project/parse-model-json
+      - link "检查金额与来源字段":
+        - /url: /project/validate-model-fields
+      - link "换一批记录检查结构化回答":
+        - /url: /project/structured-answer-challenge
+      - link "配置 OpenAI 并观察一次响应":
+        - /url: /project/configure-openai
+      - link "配置 DeepSeek 并观察一次响应":
+        - /url: /project/configure-deepseek
+      - link "根据模型失败证据决定下一步":
+        - /url: /project/model-failure-evidence
+      - link "观察模型提出的查询请求":
+        - /url: /project/describe-sales-tool
+      - link "在执行前检查工具名与参数":
+        - /url: /project/validate-sales-call
+      - link "执行自己的销售查询":
+        - /url: /project/execute-sales-tool
+      - link "把查询结果交回模型":
+        - /url: /project/feedback-sales-facts
+      - link "换记录复验有来源的回答":
+        - /url: /project/grounded-sales-challenge
+      - link "分清工具请求与最终回答":
+        - /url: /project/decide-agent-step
+      - link "处理同一轮的全部工具调用":
+        - /url: /project/complete-tool-batch
+      - link "把工具问答接成有限循环":
+        - /url: /project/bounded-agent-loop
+      - link "保留已经取得的查询事实":
+        - /url: /project/keep-partial-facts
+      - link "修复多发一次的循环并核对中断":
+        - /url: /project/loop-budget-challenge
+      - link "按月份、地区和渠道取交集":
+        - /url: /project/filter-sales-channel
+      - link "分别汇总金额、条数与商品件数":
+        - /url: /project/aggregate-sales-regions
+      - link "用两期事实计算差额与增幅":
+        - /url: /project/compare-sales-months
+      - link "把地区排名接入完整循环":
+        - /url: /project/sales-region-tool-challenge
+      - link "沿首个错误修复查询与比较":
+        - /url: /project/debug-sales-query
+      - link "让完整对话留在选中的会话":
+        - /url: /project/context-lifecycle
+      - link "把完整输出带入下一次请求":
+        - /url: /project/context-output
+      - link "按完整轮保留调用与回执":
+        - /url: /project/context-pairing
+      - link "换月份与渠道复验连续追问":
+        - /url: /project/context-followups
+      - link "先给当前请求和输出留出空间":
+        - /url: /project/context-fixed-cost
+      - link "按完整轮选择最近的历史":
+        - /url: /project/context-whole-turns
+      - link "精简工具结果并保留查询依据":
+        - /url: /project/compact-tool-context
+      - link "把移出窗口的事实写入滚动摘要":
+        - /url: /project/roll-context-summary
+      - link "用原工具证据核对摘要":
+        - /url: /project/verify-context-summary
+      - link "修复丢失渠道的摘要并重新查询":
+        - /url: /project/repair-context-summary
+      - link "只保存明确值得复用的偏好":
+        - /url: /project/choose-persistent-preferences
+      - link "给记忆保留来源与有效期":
+        - /url: /project/record-memory-provenance
+      - link "按关键词召回并筛选记忆":
+        - /url: /project/recall-relevant-memories
+      - link "给可选记忆留出有限空间":
+        - /url: /project/budget-retrieved-memory
+      - link "关联旧值并保存偏好纠正":
+        - /url: /project/correct-persistent-preferences
+      - link "换会话与重启后复验记忆":
+        - /url: /project/persistent-preference-challenge
+      - link "让模型依据查询事实写报告":
+        - /url: /project/generate-sales-report
+      - link "拦住结构正确但事实错误的报告":
+        - /url: /project/verify-report-facts
+      - link "为一份具体报告提出审批":
+        - /url: /project/request-report-approval
+      - link "处理批准、拒绝、撤销和过期":
+        - /url: /project/review-report-version
+      - link "交付已批准报告并核对实际文件":
+        - /url: /project/deliver-approved-report
+      - link "建立 MCP 连接并协商能力":
+        - /url: /project/initialize-mcp
+      - link "发现允许的工具，再交给模型":
+        - /url: /project/discover-mcp-tools
+      - link "把自己的查询注册到课程服务":
+        - /url: /project/register-mcp-query
+      - link "核对工具文本与结构化事实":
+        - /url: /project/validate-mcp-results
+      - link "修复参数转发，再下载运行服务":
+        - /url: /project/mcp-query-challenge
+      - link "用 HTTP 连接同一查询服务":
+        - /url: /project/connect-mcp-http
+      - link "分清协议错误与工具失败":
+        - /url: /project/classify-mcp-errors
+      - link "断线后结束本次连接":
+        - /url: /project/end-mcp-connection
+      - link "核对外部事实与服务授权范围":
+        - /url: /project/bound-mcp-data
+      - link "修复跨范围的工具结果":
+        - /url: /project/mcp-http-boundary-challenge
+    - paragraph: 页面沿用你上次编辑的工程。导读中的“起点”指本课参考起点，可在下方“工程草稿与检查点”中对照，或保留当前工程后切换。
+    - paragraph: S3 · 连续追问与偏好 · 约 10 分钟，待试学校准
+    - heading "换会话与重启后复验记忆" [level=1]
+    - paragraph: 前置：完成写入、来源、关键词召回、预算与纠正；能读实际请求和本地文件
+    - strong: 先运行并观察
+    - paragraph: 用起点保存简短偏好，再在新会话纠正为详细，最后重新召回。检查会发现旧值又参与匹配，使正确的新值被当作冲突排除。查看保存记录与实际请求，区分“纠正没有保存”和“召回又读回了旧值”。
+    - strong: 本次修改
+    - paragraph: 修复 memory-recall.ts，使已经 superseded 的条目不参与默认检索，保留读取全部记忆时的追溯能力。不要删除历史来让检查通过，也不要把 conflict 改成 matched。用来源、时间和纠正关联说明为什么选择新值。
+    - generic "对照本课改动：src/memory-recall.ts"
+    - paragraph: 参考 · src/memory-recall.ts:1–28
+    - button "定位代码片段 src/memory-recall.ts 第 1 行":
+      - code: "import { z } from 'zod'; import type { Adapters } from './contracts'; import { memoryMeaning,memoryGroup,type MemoryEntry,type PreferenceAdapter } from './memory-contract'; import { readMemory } from './memory'; export interface MemoryRecall { status:'matched'|'no_match'|'expired'|'conflict'|'error'; entries:MemoryEntry[];expiredIds:string[];conflicts:string[];error?:string; } const normalized=(text:string)=>text.normalize('NFKC').toLowerCase(); const priority=(entry:MemoryEntry)=>entry.source.kind==='user-correction'?3:entry.source.kind==='explicit-user'?2:1; export async function recallMemory(input:unknown,adapters:Adapters & {preference?:PreferenceAdapter}):Promise<MemoryRecall> { const parsed=z.object({action:z.literal('recall-memory'),query:z.string().trim().min(1).max(1000)}).strict().safeParse(input); if(!parsed.success)return {status:'error',entries:[],expiredIds:[],conflicts:[],error:'memory_query'}; const {query}=parsed.data; if(!adapters.preference)return {status:'error',entries:[],expiredIds:[],conflicts:[],error:'memory_unavailable'}; try { const {state}=await readMemory(adapters.preference),{now}=await adapters.preference.context(); const relevant=state.entries.filter(entry=>!entry.supersededBy).map(entry=>({entry,score:new Set(entry.keywords.map(normalized).filter(word=>normalized(query).includes(word))).size})).filter(item=>item.score>0); const expiredIds=relevant.filter(item=>item.entry.expiresAt<=now).map(item=>item.entry.id); const active=relevant.filter(item=>item.entry.expiresAt>now); const conflicts=[...new Set(active.filter(item=>active.some(other=>memoryGroup(other.entry)===memoryGroup(item.entry)&&memoryMeaning(other.entry)!==memoryMeaning(item.entry))).map(item=>memoryGroup(item.entry)))]; const ranked=active.filter(item=>!conflicts.includes(memoryGroup(item.entry))).sort((a,b)=>b.score-a.score||priority(b.entry)-priority(a.entry)||b.entry.createdAt-a.entry.createdAt||(a.entry.id<b.entry.id?-1:a.entry.id>b.entry.id?1:0)); const entries=ranked.map(item=>item.entry); return {status:conflicts.length?'conflict':entries.length?'matched':expiredIds.length?'expired':'no_match',entries,expiredIds,conflicts}; } catch(error) { return {status:'error',entries:[],expiredIds:[],conflicts:[],error:error instanceof Error&&/^memory_(invalid|conflict|unavailable|storage_limit|store_busy|storage_lock)/.test(error.message)?error.message.split('：')[0]:'memory_storage_error'}; } }"
+    - generic "完整文件：src/memory-recall.ts"
+    - strong: 先运行并观察
+    - paragraph: 再换一批销售数据，核对旧观察和新工具事实的金额、范围、rowIds 与 dataset。保存行为必须有明确意愿，value、关键词、来源和纠正关联都不能夹带凭据。缩小上下文后检查实际 max_output_tokens；可选记忆不能挤掉输出预留。
+    - strong: 本次修改
+    - paragraph: 下载自己的当前工程，逐份核对 TypeScript 文件。网页新建会话并刷新，本地真正停止再启动进程，分别写入、纠正和读取。工程包只带源码与脚手架，不携带浏览器记忆、模型配置、会话或报告记录；本地需重新明确保存要用的信息。模块可按正常 import 重命名，可信存储能力不会因文件名变化而消失。
+    - generic "实际持久化和模拟的边界"
+    - heading "核对当前工程" [level=2]
+    - paragraph: 检查始终使用模拟场景，不使用真实模型配置。每项核对当前工程的实际运行；全部通过且代码未变时保存工程检查点，阅读标记仍由你自己决定。
+    - button "检查本课行为"
+    - button "运行参考版本"
+    - status: 模拟行为检查通过
+    - paragraph: 模拟模式 · 规则 1 · 工程 context-complete-v1 · 修订 8 · 26/26 项通过
+    - list:
+      - strong: 通过：明确选择的偏好真正写入存储
+      - paragraph: "completed；本次读取 1 次、保存 1 次；{\"memory\":{\"status\":\"stored\",\"entry\":{\"id\":\"saved-length\",\"keywords\":[\"销售\",\"报告\"],\"supersedes\":[],\"source\":{\"kind\":\"explicit-user\",\"sessionId\":\"first\",\"actionId\":\"saved-length\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"preference\",\"key\":\"report_length\",\"value\":\"brief\"},\"revision\":1}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：未明确选择的信息不保存
+      - paragraph: failed；本次读取 0 次、保存 0 次；memory_selection：只保存用户明确选择、值得复用且符合约定的偏好
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory.ts:20:53"
+      - strong: 通过：不值得复用的信息不保存
+      - paragraph: failed；本次读取 0 次、保存 0 次；memory_selection：只保存用户明确选择、值得复用且符合约定的偏好
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory.ts:20:53"
+      - strong: 通过：无效有效期不能保存
+      - paragraph: failed；本次读取 0 次、保存 0 次；memory_selection：只保存用户明确选择、值得复用且符合约定的偏好
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory.ts:20:53"
+      - strong: 通过：整段对话不自动入库
+      - paragraph: failed；本次读取 0 次、保存 0 次；memory_selection：只保存用户明确选择、值得复用且符合约定的偏好
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory.ts:20:53"
+      - strong: 通过：凭据不能进入偏好值
+      - paragraph: failed；本次读取 0 次、保存 0 次；memory_selection：只保存用户明确选择、值得复用且符合约定的偏好
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory.ts:20:53"
+      - strong: 通过：凭据不能借关键词写入
+      - paragraph: failed；本次读取 0 次、保存 0 次；memory_selection：只保存用户明确选择、值得复用且符合约定的偏好
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory.ts:20:53"
+      - strong: 通过：不接受夹带原文的来源对象
+      - paragraph: failed；本次读取 0 次、保存 0 次；memory_selection：只保存用户明确选择、值得复用且符合约定的偏好
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory.ts:20:53"
+      - strong: 通过：换会话后读取原来源与有效期
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"memory\":{\"status\":\"loaded\",\"entries\":[{\"id\":\"saved-length\",\"keywords\":[\"销售\",\"报告\"],\"supersedes\":[],\"source\":{\"kind\":\"explicit-user\",\"sessionId\":\"first\",\"actionId\":\"saved-length\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"preference\",\"key\":\"report_length\",\"value\":\"brief\"}],\"revision\":1}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：历史观察来自实际查询，只保存事实与必要来源
+      - paragraph: "completed；本次读取 1 次、保存 1 次；{\"memory\":{\"status\":\"stored\",\"entry\":{\"id\":\"old-observation\",\"keywords\":[\"华东\",\"销售\"],\"supersedes\":[],\"source\":{\"kind\":\"tool-observation\",\"sessionId\":\"first\",\"actionId\":\"old-observation\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"observation\",\"key\":\"[\\\"2026-10\\\",\\\"华东\\\",\\\"online\\\"]\",\"value\":{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}},\"revision\":2}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：保存独立的格式偏好
+      - paragraph: "completed；本次读取 1 次、保存 1 次；{\"memory\":{\"status\":\"stored\",\"entry\":{\"id\":\"saved-format\",\"keywords\":[\"报告\"],\"supersedes\":[],\"source\":{\"kind\":\"explicit-user\",\"sessionId\":\"first\",\"actionId\":\"saved-format\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"preference\",\"key\":\"report_format\",\"value\":\"bullets\"},\"revision\":3}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：按关键词相关性与来源排序，保留条目来源
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"memory\":{\"status\":\"matched\",\"entries\":[{\"id\":\"saved-length\",\"keywords\":[\"销售\",\"报告\"],\"supersedes\":[],\"source\":{\"kind\":\"explicit-user\",\"sessionId\":\"first\",\"actionId\":\"saved-length\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"preference\",\"key\":\"report_length\",\"value\":\"brief\"},{\"id\":\"saved-format\",\"keywords\":[\"报告\"],\"supersedes\":[],\"source\":{\"kind\":\"explicit-user\",\"sessionId\":\"first\",\"actionId\":\"saved-format\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"preference\",\"key\":\"report_format\",\"value\":\"bullets\"},{\"id\":\"old-observation\",\"keywords\":[\"华东\",\"销售\"],\"supersedes\":[],\"source\":{\"kind\":\"tool-observation\",\"sessionId\":\"first\",\"actionId\":\"old-observation\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"observation\",\"key\":\"[\\\"2026-10\\\",\\\"华东\\\",\\\"online\\\"]\",\"value\":{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}}],\"expiredIds\":[],\"conflicts\":[]}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：存储读取失败不能冒充没有匹配
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"memory\":{\"status\":\"error\",\"entries\":[],\"expiredIds\":[],\"conflicts\":[],\"error\":\"memory_storage_error\"}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：格式错误的条目不会静默丢弃或覆盖
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"memory\":{\"status\":\"error\",\"entries\":[],\"expiredIds\":[],\"conflicts\":[],\"error\":\"memory_invalid\"}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：没有相关关键词时不编造匹配
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"memory\":{\"status\":\"no_match\",\"entries\":[],\"expiredIds\":[],\"conflicts\":[]}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：旧观察进入数据区，当前工具事实仍优先
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"current-source\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"errors\":[]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：记录没有可选记忆时的输出预留
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-11\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"errors\":[]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：可选记忆不能缩小原本可用的输出预留
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-11\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"errors\":[]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：不同值保留为待澄清冲突
+      - paragraph: "completed；本次读取 1 次、保存 1 次；{\"memory\":{\"status\":\"stored\",\"entry\":{\"id\":\"conflicting-length\",\"keywords\":[\"销售\",\"报告\"],\"supersedes\":[],\"source\":{\"kind\":\"explicit-user\",\"sessionId\":\"first\",\"actionId\":\"conflicting-length\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"preference\",\"key\":\"report_length\",\"value\":\"detailed\"},\"revision\":4}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：冲突偏好不按最新时间猜测采用
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"memory\":{\"status\":\"conflict\",\"entries\":[{\"id\":\"saved-format\",\"keywords\":[\"报告\"],\"supersedes\":[],\"source\":{\"kind\":\"explicit-user\",\"sessionId\":\"first\",\"actionId\":\"saved-format\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"preference\",\"key\":\"report_format\",\"value\":\"bullets\"},{\"id\":\"old-observation\",\"keywords\":[\"华东\",\"销售\"],\"supersedes\":[],\"source\":{\"kind\":\"tool-observation\",\"sessionId\":\"first\",\"actionId\":\"old-observation\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"observation\",\"key\":\"[\\\"2026-10\\\",\\\"华东\\\",\\\"online\\\"]\",\"value\":{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}}],\"expiredIds\":[],\"conflicts\":[\"preference:report_length\"]}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：显式纠正关联全部旧值
+      - paragraph: "completed；本次读取 1 次、保存 1 次；{\"memory\":{\"status\":\"corrected\",\"entry\":{\"id\":\"corrected-length\",\"keywords\":[\"销售\",\"报告\",\"偏好\"],\"supersedes\":[\"saved-length\",\"conflicting-length\"],\"source\":{\"kind\":\"user-correction\",\"sessionId\":\"second\",\"actionId\":\"corrected-length\"},\"createdAt\":2000,\"expiresAt\":62000,\"kind\":\"preference\",\"key\":\"report_length\",\"value\":\"detailed\"},\"revision\":5}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：新会话默认只召回纠正后的值
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"memory\":{\"status\":\"matched\",\"entries\":[{\"id\":\"corrected-length\",\"keywords\":[\"销售\",\"报告\",\"偏好\"],\"supersedes\":[\"saved-length\",\"conflicting-length\"],\"source\":{\"kind\":\"user-correction\",\"sessionId\":\"second\",\"actionId\":\"corrected-length\"},\"createdAt\":2000,\"expiresAt\":62000,\"kind\":\"preference\",\"key\":\"report_length\",\"value\":\"detailed\"},{\"id\":\"saved-format\",\"keywords\":[\"报告\"],\"supersedes\":[],\"source\":{\"kind\":\"explicit-user\",\"sessionId\":\"first\",\"actionId\":\"saved-format\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"preference\",\"key\":\"report_format\",\"value\":\"bullets\"},{\"id\":\"old-observation\",\"keywords\":[\"华东\",\"销售\"],\"supersedes\":[],\"source\":{\"kind\":\"tool-observation\",\"sessionId\":\"first\",\"actionId\":\"old-observation\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"observation\",\"key\":\"[\\\"2026-10\\\",\\\"华东\\\",\\\"online\\\"]\",\"value\":{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}}],\"expiredIds\":[],\"conflicts\":[]}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：纠正后的值真正进入新会话模型请求
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"errors\":[]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：陈旧纠正请求不能覆盖新值
+      - paragraph: failed；本次读取 1 次、保存 0 次；memory_conflict：旧值已变化或仍有未确认的冲突，请重新读取
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory-correct.ts:15:306"
+      - strong: 通过：凭据不能写入纠正关联
+      - paragraph: failed；本次读取 0 次、保存 0 次；memory_selection：纠正需要明确的新值与旧条目标识
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory-correct.ts:10:38"
+      - strong: 通过：已过期与无匹配分开处理
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"memory\":{\"status\":\"expired\",\"entries\":[],\"expiredIds\":[\"old-observation\",\"saved-format\",\"corrected-length\"],\"conflicts\":[]}}"
+      - generic "查看实际运行证据"
+    - region "新版学习记录":
+      - heading "本课学习记录" [level=2]
+      - button "标记本课已读"
+      - paragraph: 阅读标记只记录你读过本课。工程是否通过，查看上方模拟行为验收。
+      - paragraph: 本课用于继续编写的参考版本：尚未选用。
+      - paragraph: 选择参考、恢复代码检查点和标记已读都不会补记验收通过。学习记录保存在当前浏览器。
+      - button "导出新版学习记录"
+    - region "工程草稿与检查点":
+      - heading "工程草稿与检查点" [level=2]
+      - status: 工程已自动保存 · 编辑修订 8
+      - paragraph: 当前基准：S3 / context-complete-v1。跨课继续使用这份工程，回看旧课不会恢复旧代码。
+      - paragraph: 工程检查点保存代码；业务任务的执行位置会在任务恢复课单独保存。记录仅在当前浏览器，清除站点数据会丢失。
+      - button "导出工程记录备份"
+      - generic "参考版本与完整工程对照"
+      - option "多文件起点 · minimal-v1"
+      - option "发出一次模型请求 · 参考起点 · request-start-v1"
+      - option "发出一次模型请求 · 参考实现 · request-v1"
+      - option "把指令与本次输入分开 · 参考起点 · instructions-start-v1"
+      - option "把指令与本次输入分开 · 参考实现 · instructions-v1"
+      - option "边接收边显示回答 · 参考起点 · stream-start-v1"
+      - option "边接收边显示回答 · 参考实现 · stream-v1"
+      - option "分清断流、停止与完整回答 · 参考起点 · stream-v1"
+      - option "分清断流、停止与完整回答 · 参考实现 · stream-errors-v1"
+      - option "在调用前留出输出预算 · 参考起点 · budget-start-v1"
+      - option "在调用前留出输出预算 · 参考实现 · budget-v1"
+      - option "把模型返回解码为 JSON · 参考起点 · parse-start-v1"
+      - option "把模型返回解码为 JSON · 参考实现 · parse-v1"
+      - option "检查金额与来源字段 · 参考起点 · validate-start-v1"
+      - option "检查金额与来源字段 · 参考实现 · structured-v1"
+      - option "换一批记录检查结构化回答 · 参考起点 · structured-challenge-start-v1"
+      - option "换一批记录检查结构化回答 · 参考实现 · structured-v1"
+      - option "配置 OpenAI 并观察一次响应 · 参考起点 · structured-v1"
+      - option "配置 OpenAI 并观察一次响应 · 参考实现 · structured-v1"
+      - option "配置 DeepSeek 并观察一次响应 · 参考起点 · structured-v1"
+      - option "配置 DeepSeek 并观察一次响应 · 参考实现 · structured-v1"
+      - option "根据模型失败证据决定下一步 · 参考起点 · structured-v1"
+      - option "根据模型失败证据决定下一步 · 参考实现 · structured-v1"
+      - option "观察模型提出的查询请求 · 参考起点 · sales-description-start-v1"
+      - option "观察模型提出的查询请求 · 参考实现 · sales-description-v1"
+      - option "在执行前检查工具名与参数 · 参考起点 · sales-description-v1"
+      - option "在执行前检查工具名与参数 · 参考实现 · sales-validation-v1"
+      - option "执行自己的销售查询 · 参考起点 · sales-validation-v1"
+      - option "执行自己的销售查询 · 参考实现 · sales-execution-v1"
+      - option "把查询结果交回模型 · 参考起点 · sales-execution-v1"
+      - option "把查询结果交回模型 · 参考实现 · sales-feedback-v1"
+      - option "换记录复验有来源的回答 · 参考起点 · sales-challenge-start-v1"
+      - option "换记录复验有来源的回答 · 参考实现 · sales-feedback-v1"
+      - option "分清工具请求与最终回答 · 参考起点 · agent-decision-start-v1"
+      - option "分清工具请求与最终回答 · 参考实现 · agent-decision-v1"
+      - option "处理同一轮的全部工具调用 · 参考起点 · agent-decision-v1"
+      - option "处理同一轮的全部工具调用 · 参考实现 · agent-batch-v1"
+      - option "把工具问答接成有限循环 · 参考起点 · agent-loop-start-v1"
+      - option "把工具问答接成有限循环 · 参考实现 · agent-loop-v1"
+      - option "保留已经取得的查询事实 · 参考起点 · agent-loop-v1"
+      - option "保留已经取得的查询事实 · 参考实现 · agent-partial-v1"
+      - option "修复多发一次的循环并核对中断 · 参考起点 · agent-loop-challenge-start-v1"
+      - option "修复多发一次的循环并核对中断 · 参考实现 · agent-partial-v1"
+      - option "按月份、地区和渠道取交集 · 参考起点 · sales-channel-start-v1"
+      - option "按月份、地区和渠道取交集 · 参考实现 · sales-channel-v1"
+      - option "分别汇总金额、条数与商品件数 · 参考起点 · sales-channel-v1"
+      - option "分别汇总金额、条数与商品件数 · 参考实现 · sales-regions-v1"
+      - option "用两期事实计算差额与增幅 · 参考起点 · sales-regions-v1"
+      - option "用两期事实计算差额与增幅 · 参考实现 · sales-comparison-v1"
+      - option "把地区排名接入完整循环 · 参考起点 · sales-region-challenge-start-v1"
+      - option "把地区排名接入完整循环 · 参考实现 · sales-comparison-v1"
+      - option "沿首个错误修复查询与比较 · 参考起点 · sales-query-debug-start-v1"
+      - option "沿首个错误修复查询与比较 · 参考实现 · sales-comparison-v1"
+      - option "让完整对话留在选中的会话 · 参考起点 · context-start-v1"
+      - option "让完整对话留在选中的会话 · 参考实现 · context-lifecycle-v1"
+      - option "把完整输出带入下一次请求 · 参考起点 · context-lifecycle-v1"
+      - option "把完整输出带入下一次请求 · 参考实现 · context-complete-v1"
+      - option "按完整轮保留调用与回执 · 参考起点 · context-pairing-start-v1"
+      - option "按完整轮保留调用与回执 · 参考实现 · context-complete-v1"
+      - option "换月份与渠道复验连续追问 · 参考起点 · context-followup-start-v1"
+      - option "换月份与渠道复验连续追问 · 参考实现 · context-complete-v1"
+      - option "先给当前请求和输出留出空间 · 参考起点 · context-fixed-start-v1"
+      - option "先给当前请求和输出留出空间 · 参考实现 · context-fixed-v1"
+      - option "按完整轮选择最近的历史 · 参考起点 · context-fixed-v1"
+      - option "按完整轮选择最近的历史 · 参考实现 · context-budget-v1"
+      - option "精简工具结果并保留查询依据 · 参考起点 · context-compact-start-v1"
+      - option "精简工具结果并保留查询依据 · 参考实现 · context-compact-v1"
+      - option "把移出窗口的事实写入滚动摘要 · 参考起点 · context-summary-start-v1"
+      - option "把移出窗口的事实写入滚动摘要 · 参考实现 · context-summary-v1"
+      - option "用原工具证据核对摘要 · 参考起点 · context-summary-validation-start-v1"
+      - option "用原工具证据核对摘要 · 参考实现 · context-summary-v1"
+      - option "修复丢失渠道的摘要并重新查询 · 参考起点 · context-summary-challenge-start-v1"
+      - option "修复丢失渠道的摘要并重新查询 · 参考实现 · context-summary-v1"
+      - option "只保存明确值得复用的偏好 · 参考起点 · preference-write-start-v1"
+      - option "只保存明确值得复用的偏好 · 参考实现 · preference-write-v1"
+      - option "给记忆保留来源与有效期 · 参考起点 · preference-observation-start-v1"
+      - option "给记忆保留来源与有效期 · 参考实现 · preference-observation-v1"
+      - option "按关键词召回并筛选记忆 · 参考起点 · preference-recall-start-v1"
+      - option "按关键词召回并筛选记忆 · 参考实现 · preference-recall-v1"
+      - option "给可选记忆留出有限空间 · 参考起点 · preference-context-start-v1"
+      - option "给可选记忆留出有限空间 · 参考实现 · preference-context-v1"
+      - option "关联旧值并保存偏好纠正 · 参考起点 · preference-correction-start-v1"
+      - option "关联旧值并保存偏好纠正 · 参考实现 · preference-corrected-v1"
+      - option "换会话与重启后复验记忆 · 参考起点 · preference-challenge-start-v1" [selected]
+      - option "换会话与重启后复验记忆 · 参考实现 · preference-corrected-v1"
+      - option "让模型依据查询事实写报告 · 参考起点 · report-start-v1"
+      - option "让模型依据查询事实写报告 · 参考实现 · report-contract-v1"
+      - option "拦住结构正确但事实错误的报告 · 参考起点 · report-contract-v1"
+      - option "拦住结构正确但事实错误的报告 · 参考实现 · report-checked-v1"
+      - option "为一份具体报告提出审批 · 参考起点 · report-approval-start-v1"
+      - option "为一份具体报告提出审批 · 参考实现 · report-request-v1"
+      - option "处理批准、拒绝、撤销和过期 · 参考起点 · report-request-v1"
+      - option "处理批准、拒绝、撤销和过期 · 参考实现 · report-review-v1"
+      - option "交付已批准报告并核对实际文件 · 参考起点 · report-delivery-start-v1"
+      - option "交付已批准报告并核对实际文件 · 参考实现 · report-approval-v1"
+      - option "建立 MCP 连接并协商能力 · 参考起点 · mcp-provided-v1"
+      - option "建立 MCP 连接并协商能力 · 参考实现 · mcp-initialize-v1"
+      - option "发现允许的工具，再交给模型 · 参考起点 · mcp-initialize-v1"
+      - option "发现允许的工具，再交给模型 · 参考实现 · mcp-discover-v1"
+      - option "把自己的查询注册到课程服务 · 参考起点 · mcp-discover-v1"
+      - option "把自己的查询注册到课程服务 · 参考实现 · mcp-query-v1"
+      - option "核对工具文本与结构化事实 · 参考起点 · mcp-query-v1"
+      - option "核对工具文本与结构化事实 · 参考实现 · mcp-result-v1"
+      - option "修复参数转发，再下载运行服务 · 参考起点 · mcp-challenge-start-v1"
+      - option "修复参数转发，再下载运行服务 · 参考实现 · mcp-result-v1"
+      - option "用 HTTP 连接同一查询服务 · 参考起点 · mcp-http-start-v1"
+      - option "用 HTTP 连接同一查询服务 · 参考实现 · mcp-http-v1"
+      - option "分清协议错误与工具失败 · 参考起点 · mcp-errors-start-v1"
+      - option "分清协议错误与工具失败 · 参考实现 · mcp-errors-v1"
+      - option "断线后结束本次连接 · 参考起点 · mcp-errors-v1"
+      - option "断线后结束本次连接 · 参考实现 · mcp-connection-v1"
+      - option "核对外部事实与服务授权范围 · 参考起点 · mcp-scope-start-v1"
+      - option "核对外部事实与服务授权范围 · 参考实现 · mcp-scope-v1"
+      - option "修复跨范围的工具结果 · 参考起点 · mcp-http-challenge-start-v1"
+      - option "修复跨范围的工具结果 · 参考实现 · mcp-scope-v1"
+      - option "我的当前工程" [selected]
+      - option "原参考基准 · context-complete-v1"
+      - button "保存本课工程检查点"
+      - paragraph: 完成本课修改后可保存代码检查点。保存不代表验收通过，也不修改阅读记录。
+      - generic "已保存工程检查点（2）"
+  - separator "调整导读与工程宽度"
+  - paragraph: 我的工程 · context-complete-v1 · 修订 8 · 已保存
+  - heading "代码与运行结果" [level=2]
+  - text: 下次运行
+  - combobox "下次运行模式":
+    - option "模拟响应" [selected]
+    - option "真实调用（先配置）" [disabled]
+  - status: 无需 Key · 可先用模拟练习
+  - generic: 切换只影响下次运行；规则检查始终使用模拟响应。
+  - paragraph: 配置不会发起请求。运行当前工程会使用所选模式；课程行为检查始终模拟，不验证供应商质量。
+  - button "下载当前工程":
+    - text: 下载当前工程
+  - status
+  - region "项目会话":
+    - text: 当前会话
+    - combobox "当前会话":
+      - option "会话 1"
+      - option "会话 2" [selected]
+    - button "新建空会话"
+    - status: 会话已保存 · 修订 0
+    - paragraph: 会话保存完整对话轮；新建会话不改工程代码。
+    - generic "查看已保存会话内容"
+  - text: 当前文件
+  - combobox "工程文件":
+    - option "src/main.ts" [selected]
+    - option "src/greeting.ts"
+    - option "src/contracts.ts"
+    - option "src/prompt.ts"
+    - option "src/model.ts"
+    - option "src/budget.ts"
+    - option "src/answer.ts"
+    - option "src/sales-data.ts"
+    - option "src/tool-contract.ts"
+    - option "src/query-sales.ts"
+    - option "src/tools.ts"
+    - option "src/grounded-answer.ts"
+    - option "src/decision.ts"
+    - option "src/agent.ts"
+    - option "src/limits.ts"
+    - option "src/sales-query-contract.ts"
+    - option "src/sales-query.ts"
+    - option "src/context-session.ts"
+    - option "src/context-prompt.ts"
+    - option "src/context-policy.ts"
+    - option "src/context-budget.ts"
+    - option "src/context-compact.ts"
+    - option "src/context-summary.ts"
+    - option "src/context-memory.ts"
+    - option "src/memory-contract.ts"
+    - option "src/memory.ts"
+    - option "src/memory-observation.ts"
+    - option "src/memory-recall.ts"
+    - option "src/memory-context.ts"
+    - option "src/memory-budget.ts"
+    - option "src/memory-correct.ts"
+  - text: 模拟场景
+  - combobox "模拟流式场景":
+    - option "正常结束" [selected]
+    - option "首片段前失败"
+    - option "两片段后断流"
+  - status: 编辑器可用
+  - code:
+    - textbox "TypeScript 练习代码"
+    - textbox
+    - generic: "1"
+    - generic: "2"
+    - generic: "3"
+    - generic: "4"
+    - generic: "5"
+    - generic: "6"
+    - generic: "7"
+    - generic: "8"
+    - generic: "import { runMemoryCommand } from './memory';"
+    - generic: "import { rememberObservation } from './memory-observation';"
+    - generic: "import { recallMemory } from './memory-recall';"
+    - generic: "import { correctMemory } from './memory-correct';"
+    - generic: "import { memoryItems, memoryInstructions } from './memory-context';"
+    - generic: "import type { Adapters } from './contracts';"
+    - generic: "import { instructions, personalStyle } from './prompt';"
+    - generic: "import { registerSales } from './tools';"
+  - generic: TypeScript 类型诊断可用
+  - text: 输入
+  - textbox "工程输入": 2026-10华东线上销售额
+  - button "运行工程":
+    - text: 运行工程
+  - separator "调整代码与结果高度"
+  - heading "运行结果" [level=2]
+  - region "跨会话偏好":
+    - heading "跨会话偏好" [level=3]
+    - paragraph: 这些按钮调用当前工程的记忆命令。普通问答不会自动保存偏好；记忆与会话、报告审批和任务检查点分开。
+    - text: 偏好键
+    - combobox "偏好键":
+      - option "报告长度" [selected]
+      - option "报告格式"
+      - option "回答语言"
+    - text: 偏好值
+    - combobox "偏好值":
+      - option "简短" [selected]
+      - option "详细"
+    - text: 有效期
+    - combobox "偏好有效期":
+      - option "1 分钟"
+      - option "7 天" [selected]
+      - option "30 天"
+    - text: 检索关键词
+    - textbox "记忆关键词": 销售,报告
+    - paragraph: 关键词用逗号分隔。不在关键词或来源中填写密钥、密码，也不粘贴整段对话。偏好值仅限上方列出的表达选项。
+    - checkbox "明确保存可复用信息"
+    - text: 这是我明确希望跨会话复用的信息
+    - button "保存偏好" [disabled]
+    - button "读取全部记忆"
+    - button "按当前问题召回"
+    - button "纠正这个偏好键" [disabled]
+    - generic "显式保存一次历史查询观察"
+    - paragraph: 纠正前先读取全部记忆；核心会关联该键的旧条目并拒绝遗漏的冲突。这里只显示最近一次记忆命令的结果。
+    - status: 核心返回：matched。换会话或刷新后读取，可核对是否实际保存。
+    - generic "preference · report_length · 2fc0d8ad-df6d-4053-9a39-88e108b0d7b3" [active]
+    - generic: "{ \"id\": \"2fc0d8ad-df6d-4053-9a39-88e108b0d7b3\", \"keywords\": [ \"销售\", \"报告\" ], \"supersedes\": [ \"cf64e6a9-20a6-4299-842c-b0ca4fe712d9\" ], \"source\": { \"kind\": \"user-correction\", \"sessionId\": \"e079b86f-d3de-4d8f-98d1-3fa77e289190\", \"actionId\": \"2fc0d8ad-df6d-4053-9a39-88e108b0d7b3\" }, \"createdAt\": 1792676671441, \"expiresAt\": 1793281471441, \"kind\": \"preference\", \"key\": \"report_length\", \"value\": \"detailed\" }"
+  - paragraph: 运行完成
+  - generic: "{ \"memory\": { \"status\": \"matched\", \"entries\": [ { \"id\": \"2fc0d8ad-df6d-4053-9a39-88e108b0d7b3\", \"keywords\": [ \"销售\", \"报告\" ], \"supersedes\": [ \"cf64e6a9-20a6-4299-842c-b0ca4fe712d9\" ], \"source\": { \"kind\": \"user-correction\", \"sessionId\": \"e079b86f-d3de-4d8f-98d1-3fa77e289190\", \"actionId\": \"2fc0d8ad-df6d-4053-9a39-88e108b0d7b3\" }, \"createdAt\": 1792676671441, \"expiresAt\": 1793281471441, \"kind\": \"preference\", \"key\": \"report_length\", \"value\": \"detailed\" } ], \"expiredIds\": [], \"conflicts\": [] } }"
+  - paragraph: "本次模拟响应 · 运行输入：{\"action\":\"recall-memory\",\"query\":\"2026-10华东线上销售额\"} · 场景：normal"
+  - generic "执行轨迹 · fc6d58cc-670d-451c-a844-76f6c3ee6f77"
+  - list:
+    - generic "1. 最终返回"
+- button "Open Next.js Dev Tools":
+- alert
+- alert
+- alert
