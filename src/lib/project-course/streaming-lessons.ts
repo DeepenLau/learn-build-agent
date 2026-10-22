@@ -5,7 +5,7 @@ const input = '华南 2026-02 销售额为 47000 分，来源 south-02。请根�
 const sampleOutput = `模拟回答：${input}\n收到的指令：你是业务助理，只根据给定记录，用列表回答。`;
 export const streamingLessons: ProjectLesson[] = [
   {
-    id: 'stream-text', title: '边接收边显示回答', order: 30, stage: 'S1', version: '1', status: 'published',
+    id: 'stream-text', title: '边接收边显示回答', order: 30, stage: 'S1', version: '1', checksVersion: '1', status: 'published',
     prerequisites: ['完成「把指令与本次输入分开」，能读取模型请求与返回'], legacyTopics: ['0.8'], streaming: true,
     starter: streamingStarter, reference: streamingProject, input, sampleOutput, check: 'streaming',
     blocks: [
@@ -30,7 +30,7 @@ export const streamingLessons: ProjectLesson[] = [
     ],
   },
   {
-    id: 'stream-interruption', title: '分清断流、停止与完整回答', order: 40, stage: 'S1', version: '1', status: 'published',
+    id: 'stream-interruption', title: '分清断流、停止与完整回答', order: 40, stage: 'S1', version: '1', checksVersion: '1', status: 'published',
     prerequisites: ['完成「边接收边显示回答」，能区分片段与完整响应'], legacyTopics: ['0.8', '4.5', '4.6'], streaming: true,
     starter: streamingProject, reference: streamingRecoveryProject, input, sampleOutput, check: 'stream-errors',
     blocks: [

@@ -15,7 +15,8 @@ test('one project draft continues through lessons and a new runtime reads the sa
   const storage = memoryStorage();
   storage.setItem('agent-lab:draft:v1:0.3', 'legacy original');
   const store = new ProjectDraftStore(() => storage);
-  store.load(first);
+  const server = store.getServerSnapshot(); store.load(first);
+  assert.equal(store.getServerSnapshot(), server); assert.equal(server.record, null);
   store.edit('src/greeting.ts', 'export function greet(name: string) { return "mine:" + name; }');
   store.load(second);
   assert.match(store.getSnapshot().record!.current.project.files['src/greeting.ts'], /mine:/);

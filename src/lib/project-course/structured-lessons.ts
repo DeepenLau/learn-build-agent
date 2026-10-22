@@ -5,7 +5,7 @@ const input = '{"region":"华东","amountCents":32000,"source":"row-01"}';
 const sample = { region: '华东', amountCents: 32000, source: 'row-01' };
 export const structuredLessons: ProjectLesson[] = [
   {
-    id: 'request-budget', title: '在调用前留出输出预算', order: 60, stage: 'S1', version: '1', status: 'published',
+    id: 'request-budget', title: '在调用前留出输出预算', order: 60, stage: 'S1', version: '1', checksVersion: '1', status: 'published',
     prerequisites: ['完成「分清断流、停止与完整回答」，能在轨迹中核对请求参数'], legacyTopics: ['0.5', '0.7', '4.2', '14.9'],
     starter: requestBudgetStarter, reference: requestBudgetProject, input: '华东本月销售额为 32000 分，来源 row-01。', check: 'budget',
     sampleOutput: '模拟回答：华东本月销售额为 32000 分，来源 row-01。\n收到的指令：你是业务助理，只根据给定记录，用列表回答。',
@@ -26,7 +26,7 @@ export const structuredLessons: ProjectLesson[] = [
     ],
   },
   {
-    id: 'parse-model-json', title: '把模型返回解码为 JSON', order: 70, stage: 'S1', version: '1', status: 'published',
+    id: 'parse-model-json', title: '把模型返回解码为 JSON', order: 70, stage: 'S1', version: '1', checksVersion: '1', status: 'published',
     prerequisites: ['完成「在调用前留出输出预算」，能从错误跳到运行快照'], legacyTopics: ['0.9', '0.12', '4.7'],
     starter: parseAnswerStarter, reference: parsedAnswerProject, input, check: 'json', sampleOutput: sample,
     blocks: [
@@ -45,7 +45,7 @@ export const structuredLessons: ProjectLesson[] = [
     ],
   },
   {
-    id: 'validate-model-fields', title: '检查金额与来源字段', order: 80, stage: 'S1', version: '1', status: 'published',
+    id: 'validate-model-fields', title: '检查金额与来源字段', order: 80, stage: 'S1', version: '1', checksVersion: '1', status: 'published',
     prerequisites: ['完成「把模型返回解码为 JSON」，能区分调用前错误和返回后的解码错误'], legacyTopics: ['0.9', '4.7'],
     starter: validateAnswerStarter, reference: structuredAnswerProject, input, check: 'fields', sampleOutput: sample,
     blocks: [
@@ -62,7 +62,7 @@ export const structuredLessons: ProjectLesson[] = [
     ],
   },
   {
-    id: 'structured-answer-challenge', title: '换一批记录检查结构化回答', order: 90, stage: 'S1', version: '1', status: 'published',
+    id: 'structured-answer-challenge', title: '换一批记录检查结构化回答', order: 90, stage: 'S1', version: '1', checksVersion: '1', status: 'published',
     prerequisites: ['完成预算、JSON 解码和字段校验三课；能从运行轨迹查找原始模型返回'], legacyTopics: ['0.12', '0.13', '4.2', '4.7', '14.9'],
     starter: structuredChallengeStarter, reference: structuredAnswerProject,
     input: '{"region":"西南","amountCents":67000,"source":"southwest-new"}', check: 'fields', sampleOutput: { region: '西南', amountCents: 67000, source: 'southwest-new' },

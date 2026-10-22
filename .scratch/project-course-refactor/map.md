@@ -10,6 +10,8 @@
 
 ## Decisions-so-far
 
+- 2026-10-22，[09: 工程级行为验收与独立学习进度](issues/09-project-checks-and-progress.md)已完成：统一工程检查保留完整计划与实际证据，取消、未执行和基础设施故障不算通过；阅读、参考使用、检查记录与检查点分别保存，编辑或规则更新会过期。浏览器流程及 hydration 修复见[验证记录](evidence/09-validation.json)。
+
 - 2026-10-22，[06: 结构化回答与首次错误定位](issues/06-structured-output-and-errors.md)已完成：累计工程保留流式能力，在模型派发前检查预算，区分 JSON 解析与字段校验错误；自定义前课工程可按导读连续完成，网页与实际下载包已有[验证记录](evidence/06-validation.json)。
 
 - [05 已完成](issues/05-streaming-and-stop.md)：共享模型 helper 保留完整响应，网页和独立包实际流式展示；四终态、迟到事件拒绝、运行快照及与 08 草稿整合通过验证。

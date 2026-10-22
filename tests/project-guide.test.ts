@@ -45,7 +45,7 @@ test('structured checks reject copied input and the injected number-rule fault, 
     { status: 'failed' as const, logs: [], elapsedMs: 0, errorKind: 'infrastructure' as const },
   ]) {
     const rows = await runGuideChecks(lesson, lesson.reference, async () => result);
-    assert.equal(rows.length, 1);
-    assert.equal(rows[0].passed, false);
+    assert.ok(rows.length > 1, 'unexecuted planned checks remain visible');
+    assert.ok(rows.every(row => !row.passed));
   }
 });
