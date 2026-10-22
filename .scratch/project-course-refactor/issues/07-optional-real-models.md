@@ -1,6 +1,6 @@
 # 07: 新工程的可选真实模型调用
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 

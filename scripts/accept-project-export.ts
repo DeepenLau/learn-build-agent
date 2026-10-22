@@ -17,7 +17,7 @@ async function accept(project: ProjectSource, file: string, changed: string, exp
   execFileSync('tar', ['-xf', 'project.tar'], { cwd: directory });
   const install = spawn('pnpm', ['install', '--ignore-scripts'], { cwd: directory, stdio: 'inherit' });
   assert.equal(await new Promise(resolve => install.on('exit', resolve)), 0, 'clean package installation');
-  const server = spawn(process.execPath, ['server.mjs'], { cwd: directory, env: { ...process.env, PORT: '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const server = spawn(process.execPath, ['server.mjs'], { cwd: directory, env: { NODE_ENV: 'test', PORT: '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
   server.stderr.on('data', chunk => process.stderr.write(chunk));
   try {
     const url = await new Promise<string>((resolveUrl, reject) => {

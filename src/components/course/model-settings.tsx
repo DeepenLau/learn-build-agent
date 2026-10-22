@@ -4,10 +4,11 @@ import { createContext, useContext, useRef, useState, type ReactNode } from 'rea
 import { Settings2, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { apiKeyValid, configValid, modelNameValid, providers, type ModelConfig, type Provider } from '@/lib/models/config';
+import { apiKeyValid, configValid, modelNameValid, providers, ModelError, type ModelConfig, type ModelTarget, type Provider } from '@/lib/models/config';
 import { createModelHandler } from '@/lib/models/client';
 import type { Lesson } from '@/lib/course/types';
-import type { ModelHandler } from '@/lib/execution/types';
+import { projectModelBudget, projectModelTarget } from '@/lib/models/project';
+import type { ExecutionBudget, ModelHandler } from '@/lib/execution/types';
 
 type Mode = 'simulated' | 'real';
 interface RunModel { mode: Mode; model?: ModelHandler; identity?: { provider: Provider; model: string } }
@@ -18,6 +19,7 @@ interface ModelContextValue {
   apply: (config: ModelConfig) => void;
   setMode: (mode: Mode) => void;
   capture: (lesson: Lesson) => RunModel;
+  captureProject: () => RunModel;
 }
 const ModelContext=createContext<ModelContextValue | null>(null);
 export function ModelProvider({children}:{children:ReactNode}) {
@@ -26,14 +28,18 @@ export function ModelProvider({children}:{children:ReactNode}) {
   const [verified,setVerified]=useState<string[]>([]);
   const revision=useRef(0);
   function apply(next:ModelConfig){setConfig({...next});setVerified([]);revision.current++;}
-  function capture(lesson:Lesson):RunModel {
-    if(mode!=='real'||!config||!lesson.exercise?.simulation)return {mode:'simulated'};
+  function captureTarget(target: string | ModelTarget, budget: Partial<ExecutionBudget>): RunModel {
+    if(mode!=='real')return {mode:'simulated'};
+    if(!config)return {mode:'real',model:async()=>{throw new ModelError('configuration');}};
     const capturedRevision=revision.current;
-    return {mode:'real',identity:{provider:config.provider,model:config.model},model:createModelHandler(config,lesson.id,lesson.exercise.budget,fetch,kind=>{
+    return {mode:'real',identity:{provider:config.provider,model:config.model},model:createModelHandler(config,target,budget,fetch,kind=>{
       if(revision.current===capturedRevision)setVerified(previous=>previous.includes(kind)?previous:[...previous,kind]);
     })};
   }
-  return <ModelContext.Provider value={{config,mode,verified,apply,setMode:next=>{if(next==='simulated'||config)setMode(next);},capture}}>{children}</ModelContext.Provider>;
+  function capture(lesson:Lesson):RunModel {
+    return lesson.exercise?.simulation ? captureTarget(lesson.id,lesson.exercise.budget) : {mode:'simulated'};
+  }
+  return <ModelContext.Provider value={{config,mode,verified,apply,setMode:next=>{if(next==='simulated'||config)setMode(next);},capture,captureProject:()=>captureTarget(projectModelTarget,projectModelBudget)}}>{children}</ModelContext.Provider>;
 }
 export function useModelSettings(){const value=useContext(ModelContext);if(!value)throw new Error('模型配置上下文缺失');return value;}
 export function ModelSettings() {

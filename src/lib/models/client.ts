@@ -1,9 +1,9 @@
 import type { ExecutionBudget, ModelHandler, ModelResponse } from '../execution/types';
-import { ModelError, configValid, isModelErrorCode, type ModelConfig } from './config';
+import { ModelError, configValid, isModelErrorCode, type ModelConfig, type ModelTarget } from './config';
 import { validateRequest } from './validation';
 
-export function createModelHandler(config: ModelConfig, lessonId: string, budget: Partial<ExecutionBudget>, transport: typeof fetch = fetch, onVerified?: (kind: string) => void): ModelHandler {
-  const captured={...config};
+export function createModelHandler(config: ModelConfig, target: string | ModelTarget, budget: Partial<ExecutionBudget>, transport: typeof fetch = fetch, onVerified?: (kind: string) => void): ModelHandler {
+  const captured={...config}, started=performance.now();
   let requests=0, remaining=Math.min(budget.maxOutputTokens??4000,16000), exhausted=false;
   return async (request,{signal,onDelta})=>{
     if(signal.aborted)throw new ModelError('stopped');
@@ -14,15 +14,16 @@ export function createModelHandler(config: ModelConfig, lessonId: string, budget
     // Reserve upfront, including concurrent calls. Failure retains its reservation.
     requests++;remaining-=maximum;
     let tokens=0;
+    const failure = (value: { code?: unknown; retryAfterMs?: number }) => new ModelError(isModelErrorCode(value.code) ? value.code : 'upstream', { retryAfterMs: value.retryAfterMs, remainingMs: Math.max(0, (budget.timeMs ?? 5000) - (performance.now() - started)) });
     try {
-      const response=await transport('/api/model',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lessonId,...captured,request:body}),signal,cache:'no-store'});
+      const response=await transport('/api/model',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...(typeof target === 'string' ? {lessonId:target} : target),...captured,request:body}),signal,cache:'no-store'});
       let result: ModelResponse | undefined;
       if(response.headers.get('content-type')?.includes('application/x-ndjson')) {
         const reader=response.body?.getReader();if(!reader)throw new ModelError('response_format');
         const decoder=new TextDecoder();let buffer='', bytes=0;
         const consume=(line:string)=>{
           const event=JSON.parse(line);
-          if(event.type==='error')throw new ModelError(isModelErrorCode(event.error?.code)?event.error.code:'upstream');
+          if(event.type==='error')throw failure(event.error ?? {});
           if(event.type==='delta' && typeof event.text==='string') { tokens+=new TextEncoder().encode(event.text).length; if(tokens>maximum){exhausted=true;throw new ModelError('budget');}onDelta(event.text); }
           else if(event.type==='result')result=event.response;
         };
@@ -31,7 +32,7 @@ export function createModelHandler(config: ModelConfig, lessonId: string, budget
         if(!result)throw new ModelError('stream_interrupted');
       }else{
         const value=await response.json();
-        if(!response.ok||value.error)throw new ModelError(isModelErrorCode(value.error?.code)?value.error.code:'upstream');
+        if(!response.ok||value.error)throw failure(value.error ?? {});
         result=value;
       }
       if(signal.aborted)throw new ModelError('stopped');

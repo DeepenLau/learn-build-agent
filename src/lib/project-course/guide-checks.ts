@@ -3,10 +3,12 @@ import type { ProjectLesson } from './guide';
 import type { ProjectSource } from '../execution/types';
 import { runStreamingChecks } from './streaming-checks';
 
+import { runModelChecks } from './model-checks';
 import { runStructuredChecks } from './structured-checks';
 
 export interface GuideCheck { label: string; passed: boolean; evidence: string }
 export async function runGuideChecks(lesson: ProjectLesson, project: ProjectSource, execute: (request: SandboxRequest, options?: ExecutionOptions) => Promise<SandboxResult>): Promise<GuideCheck[]> {
+  if (lesson.check === 'model-errors') return runModelChecks(lesson, project, execute);
   if (lesson.check === 'budget' || lesson.check === 'json' || lesson.check === 'fields') return runStructuredChecks(lesson, project, execute);
   const captured = structuredClone(project);
   if (lesson.check === 'streaming' || lesson.check === 'stream-errors') return runStreamingChecks(lesson, captured, execute);

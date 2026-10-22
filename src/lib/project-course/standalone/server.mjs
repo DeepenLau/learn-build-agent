@@ -4,8 +4,10 @@ import { readFile, realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, sep } from 'node:path';
 import { fork } from 'node:child_process';
+import { createStandaloneModel, readModelConfig, ModelError, modelErrorCode, modelErrorTiming, projectModelBudget } from './model.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
+export function createStandaloneServer({ environment = process.env, transport = fetch } = {}) {
 const active = new Map();
 const assets = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/styles.css': ['styles.css', 'text/css; charset=utf-8'] };
 async function loadProject() {
@@ -26,13 +28,16 @@ async function loadProject() {
   }
   return { id: manifest.id, version: manifest.version, entry: manifest.entry, files };
 }
-function runProject(input, runId, scenario, onEvent, onSnapshot) {
+function runProject(input, runId, scenario, mode, onEvent, onSnapshot) {
   return new Promise(resolveResult => {
     const started = Date.now(), events = [], logs = [];
+    const controller = new AbortController(), modelCalls = new Map();
+    const config = readModelConfig(environment);
+    const model = mode === 'real' && config ? createStandaloneModel(config, transport) : undefined;
     let worker, projectSnapshot, finished = false;
     const finish = result => {
       if (finished) return;
-      finished = true; clearTimeout(timer); active.delete(runId);
+      finished = true; clearTimeout(timer); active.delete(runId); controller.abort();
       if (worker) { worker.removeAllListeners('message'); worker.kill('SIGKILL'); }
       resolveResult({ ...result, events, logs, projectSnapshot, outputText: events.filter(event => event.kind === 'text-delta').map(event => String(event.output)).join(''), elapsedMs: Date.now() - started });
     };
@@ -40,18 +45,28 @@ function runProject(input, runId, scenario, onEvent, onSnapshot) {
     active.set(runId, () => finish({ status: 'stopped', error: '已主动停止；已收到的内容已保留' }));
     void loadProject().then(project => {
       if (finished) return;
-      projectSnapshot = { id: runId, projectId: project.id, version: project.version, sourceDigest: createHash('sha256').update(JSON.stringify(project)).digest('hex'), input, scenario };
+      projectSnapshot = { id: runId, projectId: project.id, version: project.version, sourceDigest: createHash('sha256').update(JSON.stringify(project)).digest('hex'), input, scenario, mode, ...(mode === 'real' && config ? { model: { provider: config.provider, model: config.model } } : {}) };
       onSnapshot?.(projectSnapshot);
+      if (mode === 'real' && !model) { finish({ status: 'failed', errorKind: 'execution', error: new ModelError('configuration').message }); return; }
       // A separate process also contains native loader failures during cancellation.
       worker = fork(new URL('./worker.mjs', import.meta.url), [], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'], env: {}, execArgv: ['--max-old-space-size=256'] });
       worker.on('message', message => {
         if (finished) return;
+        if (message.type === 'model-cancel' && message.runId === runId) { modelCalls.get(message.rpcId)?.abort(); return; }
+        if (message.type === 'model-call' && message.runId === runId) {
+          const respond = payload => { if (!finished && worker.connected) worker.send({ ...payload, runId, rpcId: message.rpcId }); };
+          if (!model || typeof message.rpcId !== 'string' || modelCalls.has(message.rpcId) || modelCalls.size >= 8) { respond({ type: 'model-error', code: 'invalid_request' }); return; }
+          const call = new AbortController(); modelCalls.set(message.rpcId, call);
+          const abort = () => call.abort(); controller.signal.addEventListener('abort', abort, { once: true });
+          void model(message.request, { signal: call.signal, onDelta: text => { if (!call.signal.aborted) respond({ type: 'model-delta', text }); } }).then(response => { if (!call.signal.aborted) respond({ type: 'model-result', response }); }, error => respond({ type: 'model-error', code: modelErrorCode(error), ...modelErrorTiming(error) })).finally(() => { modelCalls.delete(message.rpcId); controller.signal.removeEventListener('abort', abort); });
+          return;
+        }
         if (message.type === 'event') { events.push(message.event); onEvent?.(message.event); if (message.event.kind === 'log') logs.push(String(message.event.output)); }
         else if (message.type === 'result') finish(message.result);
       });
       worker.on('error', () => finish({ status: 'failed', errorKind: 'infrastructure', error: '隔离执行器启动失败' }));
       worker.on('exit', () => { if (!finished) finish({ status: 'failed', errorKind: 'infrastructure', error: '隔离执行器意外退出' }); worker.removeAllListeners(); });
-      worker.send({ project, data: input, runId, scenario, budget: { timeMs: 5000 } });
+      worker.send({ project, data: input, runId, scenario, mode, budget: projectModelBudget });
     }).catch(() => finish({ status: 'failed', errorKind: 'execution', error: '工程文件无效，请检查 project.json 与 project/。' }));
   });
 }
@@ -61,6 +76,7 @@ const server = createServer(async (request, response) => {
   const origin = request.headers.origin;
   if (!hosts.includes(request.headers.host) || (origin && !hosts.some(host => origin === `http://${host}`))) { response.writeHead(403).end(); return; }
   try {
+    if (request.method === 'GET' && request.url === '/api/model-config') { const config = readModelConfig(environment); response.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); response.end(JSON.stringify({ configured: !!config, ...(config ? { identity: { provider: config.provider, model: config.model } } : {}) })); return; }
     const asset = assets[request.url];
     if (request.method === 'GET' && asset) { response.writeHead(200, { 'content-type': asset[1], 'cache-control': 'no-store' }); response.end(await readFile(resolve(root, asset[0]))); return; }
     if (request.method !== 'POST' || !['/api/run', '/api/stop'].includes(request.url) || request.headers['content-type'] !== 'application/json') { response.writeHead(404).end(); return; }
@@ -69,17 +85,25 @@ const server = createServer(async (request, response) => {
     const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     if (typeof value.runId !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(value.runId)) { response.writeHead(400).end(); return; }
     if (request.url === '/api/stop') { active.get(value.runId)?.(); response.writeHead(200).end('{}'); return; }
-    if (typeof value.input !== 'string' || active.has(value.runId) || active.size >= 4) { response.writeHead(400).end(); return; }
+    if (typeof value.input !== 'string' || (value.mode !== undefined && !['simulated','real'].includes(value.mode)) || active.has(value.runId) || active.size >= 4) { response.writeHead(400).end(); return; }
     const streamed = request.headers.accept === 'application/x-ndjson';
     const write = message => { if (!response.destroyed) response.write(JSON.stringify({ ...message, runId: value.runId }) + '\n'); };
     if (streamed) { response.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store' }); response.flushHeaders(); }
     response.once('close', () => active.get(value.runId)?.());
-    const result = await runProject(value.input, value.runId, value.scenario ?? 'normal', streamed ? event => write({ type: 'event', event }) : undefined, streamed ? snapshot => write({ type: 'snapshot', snapshot }) : undefined);
+    const result = await runProject(value.input, value.runId, value.scenario ?? 'normal', value.mode ?? 'simulated', streamed ? event => write({ type: 'event', event }) : undefined, streamed ? snapshot => write({ type: 'snapshot', snapshot }) : undefined);
     if (response.destroyed) return;
     if (streamed) { write({ type: 'result', result }); response.end(); }
     else { response.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); response.end(JSON.stringify(result)); }
   } catch { if (!response.headersSent) response.writeHead(400); response.end('请求或工程文件无效，请检查 project.json 与 project/。'); }
 });
-server.listen(Number(process.env.PORT ?? 4102), '127.0.0.1', () => console.log(`工程已启动：http://127.0.0.1:${server.address().port}`));
-function shutdown() { for (const stop of active.values()) stop(); server.close(); }
-process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
+const close = server.close.bind(server);
+server.close = callback => { for (const stop of active.values()) stop(); return close(callback); };
+return server;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const server = createStandaloneServer();
+  server.listen(Number(process.env.PORT ?? 4102), '127.0.0.1', () => console.log(`工程已启动：http://127.0.0.1:${server.address().port}`));
+  const shutdown = () => server.close();
+  process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
+}

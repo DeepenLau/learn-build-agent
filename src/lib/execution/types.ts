@@ -1,9 +1,9 @@
 export type ExecutionStatus = 'completed' | 'failed' | 'limited' | 'stopped';
 export interface ExecutionBudget { timeMs: number; outputChars: number; memoryBytes: number; maxSteps?: number; maxRequests?: number; maxOutputTokens?: number }
 export interface ProjectSource { id: string; version: string; entry: string; files: Record<string, string> }
-export type ProjectScenario = 'normal' | 'stream-start-failure' | 'stream-interrupted' | 'structured-alternate' | 'structured-bad-json' | 'structured-negative' | 'structured-string' | 'structured-missing' | 'structured-decimal' | 'structured-empty' | 'structured-unsafe';
+export type ProjectScenario = 'normal' | 'stream-start-failure' | 'stream-interrupted' | 'structured-alternate' | 'structured-bad-json' | 'structured-negative' | 'structured-string' | 'structured-missing' | 'structured-decimal' | 'structured-empty' | 'structured-unsafe' | 'model-authentication' | 'model-permission' | 'model-balance' | 'model-rate-limit-wait' | 'model-rate-limit-exhausted' | 'model-rate-limit-long' | 'model-rate-limit-unknown' | 'model-timeout' | 'model-network' | 'model-response-format';
 export type SandboxRequest = ({ code: string; project?: never } | { project: ProjectSource; code?: never }) & { data?: unknown; scenario?: ProjectScenario; budget?: Partial<ExecutionBudget>; simulation?: Simulation; runId?: string; mode?: 'simulated' | 'real' };
-export interface SandboxResult { status: ExecutionStatus; logs: string[]; value?: unknown; error?: string; elapsedMs: number; events?: TraceEvent[]; outputText?: string; errorKind?: 'execution' | 'infrastructure'; source?: SourceLocation; projectSnapshot?: { id: string; projectId: string; version: string; sourceDigest: string; input: string; scenario: ProjectScenario } }
+export interface SandboxResult { status: ExecutionStatus; logs: string[]; value?: unknown; error?: string; elapsedMs: number; events?: TraceEvent[]; outputText?: string; errorKind?: 'execution' | 'infrastructure'; source?: SourceLocation; projectSnapshot?: { id: string; projectId: string; version: string; sourceDigest: string; input: string; scenario: ProjectScenario; mode?: 'simulated' | 'real'; model?: { provider: 'openai' | 'deepseek'; model: string } } }
 export interface ExecutionSnapshot { id: string; lessonId: string; lessonVersion: string; code: string; purpose: 'run' | 'check'; mode: 'simulated' | 'real'; model?: { provider: 'openai' | 'deepseek'; model: string } }
 export interface ExecutionResult extends SandboxResult { snapshot: ExecutionSnapshot }
 export interface CheckResult { id: string; label: string; passed: boolean; actual?: unknown; expected?: unknown; error?: string }
@@ -26,7 +26,8 @@ export interface TraceEvent {
 }
 export interface ModelRequest { input: string | unknown[]; instructions?: string; tools?: unknown[]; max_output_tokens?: number; stream?: boolean; model?: string }
 export interface FunctionCall { type: 'function_call'; call_id: string; name: string; arguments: string }
-export interface ModelResponse { output_text: string; output: (FunctionCall | { type: string; [key: string]: unknown })[]; usage?: { output_tokens: number } }
+export interface ModelUsage { input_tokens?: number; output_tokens?: number; total_tokens?: number; input_tokens_details?: { cached_tokens?: number; cache_write_tokens?: number }; output_tokens_details?: { reasoning_tokens?: number } }
+export interface ModelResponse { output_text: string; output: (FunctionCall | { type: string; [key: string]: unknown })[]; usage?: ModelUsage }
 export interface SimulatedResponse { response?: ModelResponse; deltas?: string[]; error?: string; failAfterChunks?: number; delayMs?: number }
 export interface ToolPreset { kind: 'query-sales' | 'sum-sales' | 'echo' | 'constant' | 'error'; value?: unknown; error?: string; delayMs?: number }
 export interface Simulation { modelResponses: SimulatedResponse[]; modelPreset?: 'sales-intro'; tools?: Record<string, ToolPreset> }

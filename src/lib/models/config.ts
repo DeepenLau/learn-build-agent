@@ -3,6 +3,7 @@ export const providers = {
   deepseek: { label: 'DeepSeek', baseURL: 'https://api.deepseek.com', defaultModel: 'deepseek-flash' },
 } as const;
 export type Provider = keyof typeof providers;
+export type ModelTarget = { lessonId: string; projectId?: never } | { projectId: 'business-assistant'; lessonId?: never };
 export interface ModelConfig { provider: Provider; apiKey: string; model: string }
 export const modelErrors = {
   configuration: '模型配置不完整，请填写供应商、密钥和模型名。',
@@ -23,8 +24,20 @@ export const modelErrors = {
   stopped: '模型请求已停止，已保留收到的内容。',
 } as const;
 export type ModelErrorCode = keyof typeof modelErrors;
+export interface ModelErrorTiming { retryAfterMs?: number; remainingMs?: number }
+function milliseconds(value: unknown) { return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER ? Math.ceil(value) : undefined; }
 export class ModelError extends Error {
-  constructor(public code: ModelErrorCode) { super(`${code}：${modelErrors[code]}`); this.name = 'ModelError'; }
+  public retryAfterMs?: number;
+  public remainingMs?: number;
+  constructor(public code: ModelErrorCode, timing: ModelErrorTiming = {}) {
+    const retryAfterMs = milliseconds(timing.retryAfterMs), remainingMs = milliseconds(timing.remainingMs);
+    const advice = code !== 'rate_limit' ? '' : retryAfterMs === undefined ? ' 供应商未给出等待时长；本次不自动重试。' : remainingMs !== undefined && retryAfterMs >= remainingMs ? ` 建议等待 ${retryAfterMs} ms，已达到本次剩余时间；本次运行结束。` : ` 建议至少等待 ${retryAfterMs} ms；本次不自动重试，等待后手动发起新运行。`;
+    super(`${code}：${modelErrors[code]}${advice}`); this.name = 'ModelError';
+    this.retryAfterMs = retryAfterMs; this.remainingMs = remainingMs;
+  }
+}
+export function modelErrorTiming(error: unknown): ModelErrorTiming {
+  return error instanceof ModelError ? { retryAfterMs: error.retryAfterMs, remainingMs: error.remainingMs } : {};
 }
 // Only known codes cross the Worker boundary; arbitrary exception messages never do.
 export function modelErrorCode(error: unknown): ModelErrorCode {

@@ -8,7 +8,7 @@ import type { GuideCheck } from '@/lib/project-course/guide-checks';
 export function ProjectGuide({ lesson, onLocate, onCheck, onReference, checks, checking, disabled, stale }: { lesson: ProjectLesson; onLocate: (file: string, snippet: string) => void; onCheck: () => void; onReference: () => void; checks: GuideCheck[] | null; checking: boolean; disabled: boolean; stale: boolean }) {
   return <>
     <p className="eyebrow">{lesson.stage} · 跑通最小助理 · 约 10 分钟，待试学校准</p>
-    <h1>{lesson.title}</h1>
+    <h1>{lesson.title}{lesson.optional && <span className="optional-label">选做</span>}</h1>
     {lesson.id === 'first-model-request' && <p><CourseLink href="/lessons/0.1">目标预览：旧版预置示例</CourseLink>。可先体验查询与报告；这个示例用于了解目标，不是当前工程的运行结果。</p>}
     <p className="prerequisite">前置：{lesson.prerequisites.join('；')}</p>
     {lesson.blocks.map((block, index) => {

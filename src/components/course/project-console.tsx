@@ -26,7 +26,7 @@ export function ProjectRunOutput({ result, events, running, children }: { result
     {answer !== undefined && <div className="project-answer"><h3>助理回答</h3><pre>{answer}</pre></div>}
     {result?.value !== undefined && (answer === undefined ? <pre>{JSON.stringify(result.value, null, 2)}</pre> : <details><summary>返回对象</summary><pre>{JSON.stringify(result.value, null, 2)}</pre></details>)}
     {result?.error && <p className="error-message">{result.error}</p>}
-    {result?.projectSnapshot && <p>运行快照：{result.projectSnapshot.version} · {result.projectSnapshot.sourceDigest.slice(0, 12)} · 输入：{result.projectSnapshot.input} · 场景：{result.projectSnapshot.scenario}</p>}
+    {result?.projectSnapshot && <p>运行快照：{result.projectSnapshot.mode === 'real' ? `真实模式 · ${result.projectSnapshot.model?.provider ?? '未配置'} / ${result.projectSnapshot.model?.model ?? '未配置'}` : '模拟响应'} · {result.projectSnapshot.version} · {result.projectSnapshot.sourceDigest.slice(0, 12)} · 输入：{result.projectSnapshot.input} · 场景：{result.projectSnapshot.scenario}</p>}
     {children}
   </div>;
 }
