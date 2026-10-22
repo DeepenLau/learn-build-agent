@@ -14,7 +14,7 @@ export const analysisLessons:ProjectLesson[]=[
   {...common,id:'bounded-analysis-contract',title:'把受限分析接到原工具循环',order:1000,check:'analysis-contract',starter:analysisStarter,reference:analysisWiredProject,
     prerequisites:['完成「沿首个错误修复查询与比较」，能按 call_id 回传工具结果，并区分金额、记录条数和商品件数'],legacyTopics:['2.2','2.4','9.1','9.2','9.3','10.1'],blocks:[
       {kind:'observe',text:'先用当前个人工程查询 2026-10 华东线上销售额，应得到 s5 的 120000 分。再运行本课参考：轨迹新增 analyze_sales、实际分析片段和可下载的 sales-analysis.json。默认模拟只提供模型的工具请求与代码，片段仍在独立 QuickJS runtime 中真实执行。'},
-      {kind:'text',text:'本课延续销售比较工程。隔离运行器由课程提供；普通 TypeScript 核心负责工具描述、参数规则、取数范围、注册和回执。后面的会话、偏好、报告、MCP 不属于本课前置，最终组合课再把这些能力接到同一工程。'},
+      {kind:'text',text:'本课延续销售比较工程。隔离运行器由课程提供；普通 TypeScript 核心负责工具描述、参数规则、取数范围、注册和回执。会话、偏好、报告、MCP 不作为本课必需前置，可从销售比较工程继续；最终组合课再把这些能力接到同一工程。'},
       {kind:'task',text:'点击“补入本课提供的文件”，只新增 analysis-contract.ts 和 analysis-tool.ts。它们已提供输入、结果类型与第一版处理函数；当前只检查产物字段，下一课补独立金额和来源核对。补文件不会覆盖旧文件，也不会自动接通入口。'},
       code(analysisWiredProject,'src/analysis-contract.ts'),
       {kind:'task',text:'在已有 agent.ts 把 salesTools 的 import 改为从 analysis-contract 导入 analysisTools as salesTools，把 dispatch 的 import 指向 analysis-tool。保留原循环、预算、完整模型输出和 call_id 配对。新 dispatch 遇到其它工具时委托原 tools.dispatch，已有查询和比较不用重写。'},
@@ -38,7 +38,7 @@ export const analysisLessons:ProjectLesson[]=[
     prerequisites:['完成「独立核对实际 JSON 产物」，能区分执行结果与业务核对结果'],legacyTopics:['9.6','12.5','12.11'],blocks:[
       {kind:'observe',text:'先分别选择编译错误、运行异常和普通 error 日志。编译错误不会进入 analyze；运行异常在第 2 行抛错；console.error 只是受输出预算约束的日志，正常返回仍可产生有效产物。'},
       {kind:'text',text:'片段契约是 export function analyze(data)，也可返回 Promise。编译阶段把 TypeScript 语法转换为 JavaScript 并检查允许的模块，不替代完整的 TypeScript 语义检查。宿主运行器固定只加载本次 analysis.ts，导入 node:fs、其它工程文件或 zod 都会失败。'},
-      {kind:'task',text:'打开“定位分析片段”，核对文件、行、列与本次 sourceDigest。这是运行时捕获的只读代码，不是当前工程文件。随后修改个人工程或切换场景，旧错误仍应指向原片段；不要据当前编辑器内容猜位置。保留这份源码、错误和数据范围，下一课的受控修复会使用它们。'},
+      {kind:'task',text:'打开“定位分析片段”，核对文件、行、列与本次 sourceDigest。这是运行时捕获的只读代码，不是当前工程文件。随后修改个人工程或切换场景，旧错误仍应指向原片段；不要据当前编辑器内容猜位置。保留这份源码、错误和数据范围，下一阶段的受控修复课会使用它们。'},
       code(analysisProject,'src/analysis-contract.ts','export interface AnalysisExecution','export const analysisReceiptSchema'),
       {kind:'text',text:'业务 analysis_validation 与运行器的 compile/runtime/resource/cancel 分开。失败回执保留原调用关系，模型可以说明失败，不能把部分日志写成成功结论。本阶段不自动修复代码，也不会修改仓库文件。'},
       {kind:'check'},

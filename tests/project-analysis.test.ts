@@ -50,7 +50,7 @@ test('compile and runtime failures retain the exact immutable analysis source in
     ['export function analyze(data: unknown) {\n  return (;\n}', 'compile', 2],
     ['export function analyze(data: unknown) {\n  throw new Error("broken analysis");\n}', 'runtime', 2],
   ] as const) {
-    const request = { project, input: code, data, budget: { timeMs: 5000, outputChars: 32000 } };
+    const request = { project, input: String(code), data, budget: { timeMs: 5000, outputChars: 32000 } };
     const running = executeSandbox(request); request.input = 'export function analyze() { return "newer code"; }';
     const result = await running;
     assert.equal(result.status, 'completed', result.error);
