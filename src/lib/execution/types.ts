@@ -1,4 +1,5 @@
 import type { AnalysisFailure } from '../analysis/types';
+import type { PreferenceHandler } from '../project-course/preference-store';
 import type { ReportHandler } from '../project-course/report-store';
 import type { McpHandler } from '../mcp/types';
 export type ExecutionStatus = 'completed' | 'failed' | 'limited' | 'stopped';
@@ -37,4 +38,4 @@ export interface SimulatedResponse { response?: ModelResponse; deltas?: string[]
 export interface ToolPreset { kind: 'query-sales' | 'sum-sales' | 'echo' | 'constant' | 'error'; value?: unknown; error?: string; delayMs?: number }
 export interface Simulation { modelResponses: SimulatedResponse[]; modelPreset?: 'sales-intro'; tools?: Record<string, ToolPreset> }
 export type ModelHandler = (request: ModelRequest, context: { signal: AbortSignal; onDelta: (text: string) => void }) => Promise<ModelResponse>;
-export interface ExecutionOptions { /** Internal data-only analysis mode; never copied from SandboxRequest. */ analysisOnly?: true; report?: ReportHandler; /** Trusted MCP worker entry; never accepted from SandboxRequest. */ mcpQuery?: true; mcp?: McpHandler | null; signal?: AbortSignal; onEvent?: (event: TraceEvent) => void; model?: ModelHandler; simulatedModel?: ModelHandler }
+export interface ExecutionOptions { /** Internal data-only analysis mode; never copied from SandboxRequest. */ analysisOnly?: true; preference?: PreferenceHandler; report?: ReportHandler; /** Trusted MCP worker entry; never accepted from SandboxRequest. */ mcpQuery?: true; mcp?: McpHandler | null; signal?: AbortSignal; onEvent?: (event: TraceEvent) => void; model?: ModelHandler; simulatedModel?: ModelHandler }

@@ -35,6 +35,8 @@ import { ProjectMcpScenario } from './project-mcp-scenario';
 import type { McpSource } from '@/lib/mcp/sources';
 import { ProjectModelSources } from './project-model-sources';
 import { ProjectAnalysisScenario } from './project-analysis-scenario';
+import { ProjectPreferences } from './project-preferences';
+import { browserPreferenceStore, temporaryPreferenceStore } from '@/lib/project-course/preference-browser';
 import { ProjectReportScenario } from './project-report-scenario';
 import { ProjectReportControls } from './project-report-controls';
 import { browserReportStore } from '@/lib/project-course/report-browser';
@@ -90,14 +92,14 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
     setFile(source.file); setLocation(source); setGuideLocation(null); setGuideMessage('');
   }
   const files = useMemo(() => Object.fromEntries(Object.entries(project.files).map(([path, content]) => [`file:///project/${project.id}/${path}`, content])), [project.id, project.files]);
-  async function run(reference?: ProjectSource, command?:unknown) {
-    if (active.current || batch.current || !draft.record || (!conversations.record && !command)) return;
-    const conversation = command ? undefined : reference ? { id: 'reference', revision: 0, state: null } : conversations.store.capture();
+  async function run(reference?: ProjectSource, command?:unknown, preferenceCommand=false) {
+    if (active.current || batch.current || !draft.record || (!conversations.record && (!command||preferenceCommand))) return;
+    const conversation = command&&!preferenceCommand ? undefined : reference ? { id: 'reference', revision: 0, state: null } : conversations.store.capture();
     setSessionNotice('');
     const modelRun = models.captureProject();
     const captured = { mode: modelRun.mode, model: modelRun.identity, id: crypto.randomUUID(), project: structuredClone(reference ?? project), revision, input, ...(command===undefined?{}:{command:structuredClone(command)}), scenario: modelRun.mode === 'simulated' ? scenario : 'normal' as const, kind: reference ? 'reference' as const : 'current' as const };
     setResult(null); setEvents([]); setRunning(true); setSnapshot(captured); setLocation(null); setCheckSource(null); setGuideLocation(null); setGuideMessage('');
-    const execution = startExecution({ project: captured.project, runId: captured.id, input: captured.command ?? captured.input, conversation, scenario: captured.scenario, budget: projectModelBudget, mode: captured.mode }, { report:browserReportStore().handler(captured.project), model: modelRun.model, onEvent: event => setEvents(current => [...current, event]) });
+    const execution = startExecution({ project: captured.project, runId: captured.id, input: captured.command ?? captured.input, conversation, scenario: captured.scenario, budget: projectModelBudget, mode: captured.mode }, { preference:(reference?temporaryPreferenceStore():browserPreferenceStore()).handler(captured.project.id,conversation?.id??'temporary'), report:browserReportStore().handler(captured.project), model: modelRun.model, onEvent: event => setEvents(current => [...current, event]) });
     active.current = execution;
     try {
       const completed = await execution.result;
@@ -170,8 +172,9 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
         {desktop && <ProjectRunControls input={input} onInput={setInput} running={running || checking} disabled={!ready || !conversations.record} onRun={() => void run()} onStop={() => { batch.current?.abort(); active.current?.stop(); }} />}
       </>} results={<div className="result-content" aria-live="polite">
         <h2 className="font-semibold">运行结果</h2>
+        {desktop && lesson?.check.startsWith('preference-') && <ProjectPreferences question={input} disabled={running||checking||!ready||!conversations.record} execute={command=>run(undefined,command,true)} />}
         {desktop && project.files['src/report-approval.ts'] && <ProjectReportControls question={input} disabled={running||checking||!ready} io={reportIO} execute={command=>run(undefined,command)} />}
-        {snapshot?.kind === 'reference' ? <p className="stale-result">参考工程使用独立临时会话，不读取或更新当前个人会话；你的工程文件未被替换。</p> : stale && <p className="stale-result">结果已过期：工程、输入或场景已修改，以下结果来自启动时的版本。</p>}
+        {snapshot?.kind === 'reference' ? <p className="stale-result">参考工程使用临时会话与临时偏好，不读取或更新个人记录；你的工程文件未被替换。</p> : stale && <p className="stale-result">结果已过期：工程、输入或场景已修改，以下结果来自启动时的版本。</p>}
         {!desktop ? <><p>参考工程的示例结果，未在手机执行。</p><pre>{typeof lesson?.sampleOutput === 'string' ? lesson.sampleOutput : JSON.stringify(lesson?.sampleOutput ?? { message: '你好，学习者。' }, null, 2)}</pre></> : <>
           <ProjectRunOutput result={result} events={events} running={running}>
           {snapshot && <p className="text-sm text-muted-foreground" data-run-mode={snapshot.mode}>本次{snapshot.mode === 'real' ? `真实模式 · ${snapshot.model?.provider ?? '未配置'} / ${snapshot.model?.model ?? '未配置'}` : '模拟响应'} · 运行输入：{snapshot.command===undefined?snapshot.input:JSON.stringify(snapshot.command)} · 场景：{snapshot.scenario}</p>}

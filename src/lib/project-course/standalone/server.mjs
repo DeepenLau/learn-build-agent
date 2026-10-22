@@ -1,3 +1,4 @@
+import { createFilePreferenceStore } from './preferences.mjs';
 import { createFileReportStore, reportIdentity } from './reports.mjs';
 import { createContextStore } from './context.mjs';
 import { createStandaloneMcp, mcpErrorCode } from './mcp.mjs';
@@ -13,6 +14,7 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 export function createStandaloneServer({ environment = process.env, transport = fetch } = {}) {
 const active = new Map();
 const reports=createFileReportStore(root);
+const preferences=createFilePreferenceStore(root);
 const conversations = createContextStore(root);
 const assets = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/styles.css': ['styles.css', 'text/css; charset=utf-8'] };
 async function loadProject() {
@@ -56,6 +58,12 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSourc
       worker = fork(new URL('./worker.mjs', import.meta.url), [], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'], env: {}, execArgv: ['--max-old-space-size=256'] });
       worker.on('message', message => {
         if (finished) return;
+        if(message.type==='preference-call' && message.runId===runId){
+          const respond=payload=>{if(!finished && worker.connected)worker.send({...payload,runId,rpcId:message.rpcId});};
+          if(!['context','load','save'].includes(message.operation))respond({type:'preference-error',error:'memory_operation'});
+          else void preferences.handler(project.id,conversation?.id??'temporary')(message.operation,message.args).then(value=>respond({type:'preference-result',value}),error=>respond({type:'preference-error',error:String(error instanceof Error?error.message:error).slice(0,500)}));
+          return;
+        }
         if(message.type==='report-call' && message.runId===runId){
           const respond=payload=>{if(!finished && worker.connected)worker.send({...payload,runId,rpcId:message.rpcId});};
           if(!['context','load','save','deliver'].includes(message.operation))respond({type:'report-error',error:'report_operation'});

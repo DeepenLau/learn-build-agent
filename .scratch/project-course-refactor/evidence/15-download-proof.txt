@@ -1,0 +1,4 @@
+All 31 TypeScript files in actual browser download exactly match the edited personal project and added provided helpers.
+Archive: my-business-assistant (15).tar
+Archive SHA256: b3505e0a3e157a4ee836b3c70f4d676e7465fc1ad81c60e5362d2cdefab28c89
+Final archive contains no preference/conversation/report private records.
