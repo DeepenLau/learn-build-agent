@@ -1,7 +1,7 @@
 import { cp, mkdir, readdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { build } from 'esbuild';
-import './prepare-zod.mjs';
+import './prepare-project-export.mjs';
 const require = createRequire(import.meta.url);
 await mkdir('public/runtime', { recursive: true });
 const quickRequire = createRequire(require.resolve('quickjs-emscripten'));

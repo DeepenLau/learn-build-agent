@@ -1,0 +1,7 @@
+:root { --background: #fafafa; --foreground: #202020; --border: #888; --destructive: #b83434; color-scheme: light dark; font-family: system-ui, sans-serif; background: var(--background); color: var(--foreground); }
+body { margin: 0; } main { max-width: 960px; margin: 48px auto; padding: 0 24px; } p { line-height: 1.7; } h1 { font-size: 26px; } h2 { font-size: 18px; }
+.project-run-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 24px 0; }
+.project-run-controls label { display: flex; align-items: center; gap: 10px; } input { font: inherit; padding: 10px; border: 1px solid var(--border); border-radius: 6px; }
+button { font: inherit; display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--border); border-radius: 6px; padding: 10px 16px; cursor: pointer; } button:disabled { opacity: .5; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--border); border-radius: 6px; padding: 16px; min-height: 1em; } .error-message { color: var(--destructive); }
+@media (prefers-color-scheme: dark) { :root { --background: #181818; --foreground: #eee; --destructive: #ff9f9f; } }

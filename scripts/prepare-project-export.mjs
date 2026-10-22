@@ -1,0 +1,13 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { build } from 'esbuild';
+import './prepare-zod.mjs';
+const require = createRequire(import.meta.url);
+const runtime = await build({ entryPoints: ['src/lib/execution/sandbox.ts'], bundle: true, platform: 'node', format: 'esm', write: false, minify: true, external: ['typescript', 'quickjs-emscripten'] });
+const client = await build({ entryPoints: ['src/lib/project-course/standalone/client.tsx'], bundle: true, platform: 'browser', format: 'esm', write: false, minify: true, define: { 'process.env.NODE_ENV': '"production"' } });
+const assets = { 'runtime.mjs': runtime.outputFiles[0].text, 'app.js': client.outputFiles[0].text };
+for (const name of ['server.mjs', 'worker.mjs', 'index.html', 'styles.css', 'README.md']) assets[name] = await readFile(`src/lib/project-course/standalone/${name}`, 'utf8');
+assets['package.json'] = JSON.stringify({ name: 'my-business-assistant', version: '1.0.0', private: true, type: 'module', packageManager: 'pnpm@11.7.0', engines: { node: '>=22.13.0' }, scripts: { start: 'node server.mjs' }, dependencies: { 'quickjs-emscripten': require('quickjs-emscripten/package.json').version, typescript: require('typescript/package.json').version } }, null, 2);
+assets['.env.example'] = '# 可选：PORT=4102 pnpm start\n# 本阶段不需要模型密钥。\n';
+await mkdir('src/lib/project-course/generated', { recursive: true });
+await writeFile('src/lib/project-course/generated/export-assets.ts', `export const exportAssets: Record<string, string> = ${JSON.stringify(assets)};\n`);
