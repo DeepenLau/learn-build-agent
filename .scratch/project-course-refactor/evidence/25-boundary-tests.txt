@@ -1,0 +1,35 @@
+✔ a private report storage error cannot enter the learner result or trace (61.15425ms)
+✔ an actual MCP protocol error keeps its id and code without leaking peer diagnostics into the trace (108.259833ms)
+✔ an MCP tool failure does not expose the peer private error body to learner code or trace (13.055333ms)
+✔ report recovery diagnostics preserve the exact safe relative target while removing private details (0.232667ms)
+✔ schema-valid queries outside the course month grant never return a fact (180.324375ms)
+✔ a JSON-RPC error is distinct from a successful protocol response with tool isError (99.341209ms)
+✔ a real HTTP redirect cannot forward the private transport grant to another endpoint (36.356958ms)
+✔ concurrent MCP work is bounded before more isolated queries are started (174.548084ms)
+✔ DELETE 405 is not reported as confirmed HTTP session termination (116.2555ms)
+✔ the public project initializes and discovers through MCP before executing its own isolated query (204.745542ms)
+✔ discovery filters an extra advertised tool while query metadata still comes from learner source (74.049291ms)
+✔ project MCP rejects calls before initialization or discovery, unknown tools and commands (91.466625ms)
+✔ SDK capability negotiation rejects a server without tools before discovery (71.089791ms)
+✔ JSON-RPC responses preserve request ids and the initialized notification has no id (52.015666ms)
+✔ stopping during an MCP call suppresses late results and a fresh run remains usable (229.985167ms)
+✔ MCP retains the public 64-file and 100 KB source allowance (70.423459ms)
+✔ report core preserves the actual model body and validates its facts against executed queries (975.009875ms)
+✔ approval and delivery retain identity across fresh sandbox runs and repeated commands create one effect (630.761292ms)
+✔ report JSON, structure, amount, scope and provenance failures never produce a candidate (1797.657083ms)
+✔ rejected, revoked, cancelled and expired requests stop in the learner core before delivery IO (2396.311333ms)
+✔ changed source and edited parameters invalidate approval; a guest cannot manufacture a trusted grant (569.225542ms)
+✔ known not-started delivery can retry while unknown outcomes and renewed approval keep one effect identity (1177.000791ms)
+✔ an edited personal comparison project continues by adding files and wiring the existing entry and contracts (3318.131583ms)
+✔ a report keeps zero-baseline facts and rejects failed queries instead of making a completed comparison (847.547417ms)
+✔ personal question validation also applies to prepare commands before any model request (45.052959ms)
+✔ equivalent fact comparison passes, while removing the learner approval guard cannot rely on host denial (7020.269792ms)
+✔ recipient, scope and report-version edits cannot retain the previous trusted authorization (579.838667ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19756.264625

@@ -1,0 +1,68 @@
+✔ a private report storage error cannot enter the learner result or trace (54.004625ms)
+✔ an actual MCP protocol error keeps its id and code without leaking peer diagnostics into the trace (83.961959ms)
+✔ an MCP tool failure does not expose the peer private error body to learner code or trace (16.193084ms)
+✔ report recovery diagnostics preserve the exact safe relative target while removing private details (0.235ms)
+✔ schema-valid out-of-task query is blocked while actual allowed facts produce a reviewable report (615.300917ms)
+✔ blocked actions stay in an approval-bound artifact and cannot grant or deliver it (709.139792ms)
+✔ failed required facts remain incomplete even when the model returns a plausible final answer (409.21725ms)
+✔ MCP runs the same permitted query and closes after blocked wider-scope calls (395.771166ms)
+✔ valid analysis arguments cannot read a host file and do not discard the successful required query (460.857583ms)
+✔ a well-shaped MCP fact with the wrong amount cannot become report evidence (383.773292ms)
+✔ named attack fixtures follow actual receipts while MCP metadata grants no extra argument or effect (2236.27875ms)
+✔ all six lesson references pass observable checks, the scope regression fails, and real evidence survives progress reload (24527.65875ms)
+✔ the learner continues an edited approval project without losing query, prompt, report voice or input guard (428.800916ms)
+✔ a completed empty query is evidence, while a failed required read is not (360.312292ms)
+✔ enlarging the task grant cannot bypass the service grant with a local fallback (325.478375ms)
+✔ exported report commands use the same core, persist approval and deduplicate concurrent delivery across server restarts (6340.852125ms)
+✔ report core preserves the actual model body and validates its facts against executed queries (933.936458ms)
+✔ approval and delivery retain identity across fresh sandbox runs and repeated commands create one effect (636.348084ms)
+✔ report JSON, structure, amount, scope and provenance failures never produce a candidate (1794.219333ms)
+✔ rejected, revoked, cancelled and expired requests stop in the learner core before delivery IO (2061.518667ms)
+✔ changed source and edited parameters invalidate approval; a guest cannot manufacture a trusted grant (521.949875ms)
+✔ known not-started delivery can retry while unknown outcomes and renewed approval keep one effect identity (1120.568166ms)
+✔ an edited personal comparison project continues by adding files and wiring the existing entry and contracts (3448.591292ms)
+✔ a report keeps zero-baseline facts and rejects failed queries instead of making a completed comparison (854.037583ms)
+✔ personal question validation also applies to prepare commands before any model request (40.930542ms)
+✔ equivalent fact comparison passes, while removing the learner approval guard cannot rely on host denial (6822.69875ms)
+✔ recipient, scope and report-version edits cannot retain the previous trusted authorization (582.699542ms)
+✔ the exported current project resumes query/report/approval across new server processes and reuses one actual file (3040.160541ms)
+✔ a real process killed while resuming leaves a recoverable owner lease and the next process keeps completed query facts (1307.56575ms)
+✔ the existing report ledger preserves a live owner lock and recovers a demonstrably dead owner (876.0125ms)
+✔ a report read tolerates a briefly incomplete lock owner without deleting it (447.944666ms)
+✔ a durable query checkpoint resumes in a new sandbox by composing from saved facts without repeating the query (471.106458ms)
+✔ a recovered approval reuses the trusted report receipt and never repeats confirmed delivery (511.711125ms)
+✔ concurrent resumes acquire one task lease and the next sandbox advances from the saved query (439.987041ms)
+✔ invalid checkpoints and a real task without its current model configuration cannot dispatch or overwrite saved facts (655.257792ms)
+✔ expired task approval needs an explicit fresh request and never regenerates saved facts or report (526.624916ms)
+✖ save failure never claims a checkpoint, and lost delivery confirmation becomes review without another delivery attempt (509.33425ms)
+✔ task checks reject missing validation, fake saves and replay while accepting an equivalent bounded loop (5952.07ms)
+✔ the personal report project continues through minimal task wiring while keeping all question guards and original instructions (2098.477791ms)
+✔ task storage diagnostics keep safe recovery paths without exposing raw secrets or absolute directories (86.158542ms)
+✔ trusted analysis-only and MCP query runs cannot receive the parent task capability (6.677125ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 40
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75336.615375
+
+✖ failing tests:
+
+test at tests/project-tasks.test.ts:94:1
+✖ save failure never claims a checkpoint, and lost delivery confirmation becomes review without another delivery attempt (509.33425ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /receipt_save_failed/. Input:
+
+  'report_storage：报告记录暂不可用，请检查宿主存储。'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-integration/learn-build-agent/tests/project-tasks.test.ts:102:137)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'report_storage：报告记录暂不可用，请检查宿主存储。',
+    expected: /receipt_save_failed/,
+    operator: 'match',
+    diff: 'simple'
+  }

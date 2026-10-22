@@ -1,0 +1,20 @@
+✔ external-data-boundaries has runnable preceding/reference versions and honest code references (769.063167ms)
+✔ external-data-boundaries checks actual requests, tolerates equivalent code, and rejects fixed answers (1734.557417ms)
+✔ authorize-report-query has runnable preceding/reference versions and honest code references (886.843333ms)
+✔ authorize-report-query checks actual requests, tolerates equivalent code, and rejects fixed answers (5742.065375ms)
+✔ report-allowed-part has runnable preceding/reference versions and honest code references (772.315833ms)
+✔ report-allowed-part checks actual requests, tolerates equivalent code, and rejects fixed answers (5253.007458ms)
+✔ verify-hostile-tool-content has runnable preceding/reference versions and honest code references (712.975834ms)
+✔ verify-hostile-tool-content checks actual requests, tolerates equivalent code, and rejects fixed answers (7539.015125ms)
+✔ contain-hostile-analysis has runnable preceding/reference versions and honest code references (726.720625ms)
+✔ contain-hostile-analysis checks actual requests, tolerates equivalent code, and rejects fixed answers (9338.218916ms)
+✔ hostile-content-challenge has runnable preceding/reference versions and honest code references (725.306ms)
+✔ hostile-content-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (10662.008583ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45244.329792
