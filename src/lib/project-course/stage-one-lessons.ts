@@ -4,7 +4,7 @@ import { firstModelStarter, firstModelProject, instructionStarter, instructionPr
 const input = '华东 2026-01 的销售额为 32000 分，来源 row-01。请概括这份记录。';
 export const stageOneLessons: ProjectLesson[] = [
   {
-    id: 'first-model-request', title: '发出一次模型请求', order: 10, stage: 'S1', version: '1', status: 'published',
+    id: 'first-model-request', title: '发出一次模型请求', order: 10, stage: 'S1', version: '1', checksVersion: '1', status: 'published',
     prerequisites: ['能读写 TypeScript 函数、对象与 async/await；能在工程中切换文件并运行'], legacyTopics: ['0.1', '0.2', '0.5', '16.1'],
     starter: firstModelStarter, reference: firstModelProject, input, sampleOutput: `模拟回答：${input}`, check: 'request',
     blocks: [
@@ -25,7 +25,7 @@ export const stageOneLessons: ProjectLesson[] = [
     ],
   },
   {
-    id: 'model-instructions', title: '把指令与本次输入分开', order: 20, stage: 'S1', version: '1', status: 'published',
+    id: 'model-instructions', title: '把指令与本次输入分开', order: 20, stage: 'S1', version: '1', checksVersion: '1', status: 'published',
     prerequisites: ['完成「发出一次模型请求」，能读取请求轨迹与 output_text'], legacyTopics: ['0.6'],
     starter: instructionStarter, reference: instructionProject, input, sampleOutput: `模拟回答：${input}\n收到的指令：你是业务助理，只根据给定记录，用列表回答。`, check: 'instructions',
     blocks: [

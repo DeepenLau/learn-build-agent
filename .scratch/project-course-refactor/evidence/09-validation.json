@@ -1,0 +1,60 @@
+{
+  "integration": "88605d9",
+  "commands": {
+    "pnpm lint": {
+      "exitCode": 0
+    },
+    "pnpm test": {
+      "exitCode": 0,
+      "passed": 209,
+      "failed": 0
+    },
+    "pnpm build": {
+      "exitCode": 0
+    }
+  },
+  "browser": {
+    "origin": "http://localhost:4109",
+    "checks": [
+      "reading, explicit reference use and actual checks persist as three independent facts",
+      "equivalent current code passes and creates one verified code checkpoint",
+      "edit and rule-only changes retain old report and mark it stale; source location opens its captured files",
+      "fixed answer and printed fake trace fail; no automatic checkpoint or legacy record mutation",
+      "editing during a successful check keeps its old report stale and creates no checkpoint for the new code",
+      "user Stop halts whole batch, retains completed/pending rows and creates no passing checkpoint",
+      "stopped report persists on refresh",
+      "an injected missing Worker resource returns a real loading error with all remaining checks pending",
+      "progress write failure preserves actual pass in memory and exported record; retry saves it",
+      "code checkpoint write failure is reported separately from the completed passing check"
+    ],
+    "faultBoundaries": [
+      "Missing Worker URL injected at construction produced actual local loading failure.",
+      "Progress and draft Storage.setItem failures were injected; quota exhaustion was not claimed."
+    ],
+    "ssr": [
+      "New document and reload keep read control usable.",
+      "Progress and draft stores now expose stable initial server snapshots."
+    ]
+  },
+  "download": {
+    "path": "/tmp/project-09-progress-backup.json",
+    "sha256": "da3776ec1c24359d95d77dabd6b93edc61024cdfdf21dcbc15384b60ffaab8fb",
+    "verified": "Actual pass, complete source snapshot, simulated mode and completed rows."
+  },
+  "visual": {
+    "reviewer": "Parent agent via CUA in-app browser",
+    "path": "/project/model-instructions",
+    "desktop": "Reading and reference use remain independent of passing checks.",
+    "mobile": "390x844: read enabled, checking disabled.",
+    "hydration": "Two fresh reload windows had no error or warning logs.",
+    "screenshots": [
+      "09-desktop.png",
+      "09-mobile.png"
+    ]
+  },
+  "unverified": [
+    "Live supplier and model-quality verification.",
+    "Screenshots outside the recorded page and viewports.",
+    "Later course stages."
+  ]
+}

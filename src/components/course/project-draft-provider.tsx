@@ -40,7 +40,7 @@ export function ProjectDraftProvider({ children }: { children: ReactNode }) {
 export function useProjectDraft(initial: ProjectBase) {
   const store = useContext(ProjectDraftContext);
   if (!store) throw new Error('工程草稿上下文缺失');
-  const state = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  const state = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
   useEffect(() => { store.load(initial); }, [store, initial]);
   return { ...state, store };
 }

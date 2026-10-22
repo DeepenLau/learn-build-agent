@@ -7,7 +7,7 @@ export type GuideBlock =
   | { kind: 'details'; title: string; text: string }
   | { kind: 'check' };
 export interface ProjectLesson {
-  id: string; title: string; order: number; stage: string; version: string; status: 'published';
+  id: string; title: string; order: number; stage: string; version: string; checksVersion: string; status: 'published';
   prerequisites: string[]; legacyTopics: string[];
   starter: ProjectSource; reference: ProjectSource; input: string; sampleOutput: string | Record<string, unknown>;
   streaming?: boolean;

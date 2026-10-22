@@ -9,6 +9,7 @@ import type { ProjectLesson } from '@/lib/project-course/guide';
 import type { ProjectBase } from '@/lib/project-course/drafts';
 import { downloadLearningFile } from './learning-progress';
 import { ProjectExport } from './project-export';
+import { useProjectProgress } from './project-progress';
 import type { useProjectDraft } from './project-draft-provider';
 
 type Draft = ReturnType<typeof useProjectDraft>;
@@ -22,6 +23,7 @@ function ProjectFiles({ project }: { project: ProjectSource }) {
 }
 
 export function ProjectDraftControls({ draft, lesson, editable, onSwitch }: { draft: Draft; lesson?: ProjectLesson; editable: boolean; onSwitch: () => void }) {
+  const progress = useProjectProgress();
   const [selected, setSelected] = useState(`${lesson?.id ?? 'minimal'}:starter`);
   const [compareBase, setCompareBase] = useState(false);
   const selectedReference = referenceVersions.find(item => `${item.lessonId}:${item.kind}` === selected) ?? referenceVersions[0];
@@ -45,6 +47,7 @@ export function ProjectDraftControls({ draft, lesson, editable, onSwitch }: { dr
     <p role="status">{draft.status === 'saved' ? '工程已自动保存' : draft.status === 'saving' ? '正在保存工程…' : '工程尚未保存'} · 编辑修订 {current.revision}</p>
     <p>当前基准：{current.base.stage} / {current.base.project.version}。跨课继续使用这份工程，回看旧课不会恢复旧代码。</p>
     <p>工程检查点保存代码；业务任务的执行位置会在任务恢复课单独保存。记录仅在当前浏览器，清除站点数据会丢失。</p>
+    {progress.error && <p role="alert">{progress.error}</p>}
     {draft.error && <div role="alert"><p>{draft.error}</p><Button variant="outline" onClick={draft.store.flush}>重试保存工程</Button></div>}
     <Button variant="outline" onClick={() => downloadLearningFile(saved, 'project-learning-record.json')}>导出工程记录备份</Button>
     {draft.originalRaw !== null && <Button variant="outline" onClick={original}>导出无法读取的原记录</Button>}
@@ -55,7 +58,7 @@ export function ProjectDraftControls({ draft, lesson, editable, onSwitch }: { dr
       <label className="block my-2">比较对象<select aria-label="比较对象" value={compareBase ? 'base' : 'current'} onChange={event => setCompareBase(event.target.value === 'base')}><option value="current">我的当前工程</option><option value="base">原参考基准 · {current.base.project.version}</option></select></label>
       <p>这里只查看参考。使用所选版本时，会先保存当前工程为检查点；不会补记阅读完成或验收通过。</p>
       {compareFiles.map(file => <details key={file}><summary>{file} · {compared.files[file] === selectedReference.project.files[file] ? '相同' : '有变化'}</summary><p>{compareBase ? `原参考基准 · ${compared.version}` : '我的当前文件'}</p><pre>{compared.files[file] ?? '当前工程没有此文件'}</pre><p>所选参考 · {selectedReference.project.version}</p><pre>{selectedReference.project.files[file] ?? '参考版本没有此文件'}</pre></details>)}
-      <Button disabled={!editable} onClick={() => { if (draft.store.useReference(selectedReference)) onSwitch(); }}>保留当前工程并使用所选参考</Button>
+      <Button disabled={!editable} onClick={() => { if (draft.store.useReference(selectedReference)) { progress.store.recordReference(selectedReference, draft.store.getSnapshot().record!.current.revision); onSwitch(); } }}>保留当前工程并使用所选参考</Button>
       <details><summary>查看原基准 · {current.base.project.version}</summary><ProjectFiles project={current.base.project} /><ProjectExport project={current.base.project} label="下载原基准工程" /></details>
     </details>
     <div className="my-3"><Button disabled={!editable} onClick={() => draft.store.saveCheckpoint(`${lesson?.title ?? '多文件起点'} · 工程检查点`, lesson?.id ?? 'minimal')}>保存本课工程检查点</Button><p>完成本课修改后可保存代码检查点。保存不代表验收通过，也不修改阅读记录。</p></div>

@@ -3,9 +3,10 @@
 import { Button } from '@/components/ui/button';
 import { CourseLink } from './course-link';
 import { referenceCode, type ProjectLesson } from '@/lib/project-course/guide';
-import type { GuideCheck } from '@/lib/project-course/guide-checks';
+import type { CheckReport, CheckRow } from '@/lib/execution/check';
+import { ProjectCheckResults } from './project-check-results';
 
-export function ProjectGuide({ lesson, onLocate, onCheck, onReference, checks, checking, disabled, stale }: { lesson: ProjectLesson; onLocate: (file: string, snippet: string) => void; onCheck: () => void; onReference: () => void; checks: GuideCheck[] | null; checking: boolean; disabled: boolean; stale: boolean }) {
+export function ProjectGuide({ lesson, onLocate, onCheck, onReference, checks, checking, disabled, stale, onCheckLocate }: { lesson: ProjectLesson; onLocate: (file: string, snippet: string) => void; onCheck: () => void; onReference: () => void; checks: CheckReport | null; checking: boolean; disabled: boolean; stale: boolean; onCheckLocate: (row: CheckRow) => void }) {
   return <>
     <p className="eyebrow">{lesson.stage} · 跑通最小助理 · 约 10 分钟，待试学校准</p>
     <h1>{lesson.title}</h1>
@@ -21,7 +22,7 @@ export function ProjectGuide({ lesson, onLocate, onCheck, onReference, checks, c
       }
       if (block.kind === 'diff') return <details key={index}><summary>对照本课改动：{block.file}</summary><p>修改前 · {lesson.starter.version}</p><pre>{lesson.starter.files[block.file] ?? '此文件尚未提供'}</pre><p>修改后 · {lesson.reference.version}</p><pre>{lesson.reference.files[block.file] ?? '此版本已移除此文件'}</pre></details>;
       if (block.kind === 'details') return <details key={index}><summary>{block.title}</summary><p>{block.text}</p></details>;
-      if (block.kind === 'check') return <section key={index}><h2>核对当前工程</h2><p>检查会替换输入并核对实际请求与响应；不会比较源码写法，也不会替你记录课程完成。</p><div className="flex flex-wrap gap-2"><Button disabled={disabled} onClick={onCheck}>{checking ? '检查中…' : '检查本课行为'}</Button><Button variant="outline" disabled={disabled} onClick={onReference}>运行参考版本</Button></div>{checks && <><p role="status">{stale ? '代码已修改，检查结果已过期。' : checks.every(row => row.passed) ? '本次模拟行为检查通过。' : '检查未通过，请根据证据修改后再试。'}</p><ul>{checks.map((row, i) => <li key={i}><strong>{row.passed ? '通过' : '未通过'}：{row.label}</strong><p>{row.evidence}</p></li>)}</ul></>}</section>;
+      if (block.kind === 'check') return <section key={index}><h2>核对当前工程</h2><p>检查始终使用模拟场景，不使用真实模型配置。每项核对当前工程的实际运行；全部通过且代码未变时保存工程检查点，阅读标记仍由你自己决定。</p><div className="flex flex-wrap gap-2"><Button disabled={disabled} onClick={onCheck}>{checking ? '检查中…' : '检查本课行为'}</Button><Button variant="outline" disabled={disabled} onClick={onReference}>运行参考版本</Button></div>{checks && <ProjectCheckResults report={checks} stale={stale} onLocate={onCheckLocate} />}</section>;
       return <section key={index}>{block.kind === 'observe' && <strong>先运行并观察</strong>}{block.kind === 'task' && <strong>本次修改</strong>}<p>{block.text}</p></section>;
     })}
   </>;

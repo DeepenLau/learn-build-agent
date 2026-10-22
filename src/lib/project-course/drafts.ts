@@ -37,12 +37,14 @@ function record(value: unknown): ProjectDraftRecord {
 }
 
 export class ProjectDraftStore {
-  private state: DraftState = { record: null, status: 'loading', error: null, originalRaw: null };
+  private readonly serverState: DraftState = { record: null, status: 'loading', error: null, originalRaw: null };
+  private state = this.serverState;
   private listeners = new Set<() => void>();
   private writable = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
   constructor(private storage: StorageAccess) {}
   getSnapshot = () => this.state;
+  getServerSnapshot = () => this.serverState;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   private publish(state: DraftState) { this.state = state; for (const listener of this.listeners) listener(); }
   load(initial: ProjectBase) {

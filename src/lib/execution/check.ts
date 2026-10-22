@@ -1,10 +1,14 @@
-import type { Exercise } from '../course/types';
-import type { CheckResult, SandboxRequest, SandboxResult } from './types';
+import type { Exercise, ExerciseCheck } from '../course/types';
+import type { CheckResult, ExecutionBudget, ExecutionOptions, ExecutionStatus, ProjectScenario, ProjectSource, SandboxRequest, SandboxResult, SourceLocation, TraceEvent } from './types';
 
 export type CheckStatus = 'checking' | 'passed' | 'failed' | 'stopped' | 'error';
-export interface CheckRow extends CheckResult { state: 'pending' | 'passed' | 'failed' | 'stopped' | 'error'; source?: { line: number; column: number } }
+export interface CheckRow extends CheckResult { state: 'pending' | 'passed' | 'failed' | 'stopped' | 'error'; source?: SourceLocation; evidence?: string; resultStatus?: ExecutionStatus; events?: TraceEvent[]; runId?: string }
+export interface ProjectCheckSource { lessonId: string; lessonVersion: string; stage: string; revision: number; project: ProjectSource }
+export interface BehaviorCheck extends Omit<ExerciseCheck, 'expected'> { expected?: unknown; expectedStatus?: ExecutionStatus; scenario?: ProjectScenario; stopAfterDelta?: boolean; verify?: (result: SandboxResult, rule: BehaviorCheck) => { passed: boolean; evidence: string } }
+export type CheckPlan = Pick<Exercise, 'version' | 'checksVersion'> & Partial<Pick<Exercise, 'data' | 'simulation'>> & { budget?: Partial<ExecutionBudget>; checks: BehaviorCheck[] };
 export interface CheckReport {
   code: string;
+  snapshot?: ProjectCheckSource & { id: string };
   exerciseVersion: string;
   checksVersion: string;
   mode: 'simulated';
@@ -12,33 +16,48 @@ export interface CheckReport {
   rows: CheckRow[];
   message?: string;
 }
-interface CheckOptions {
-  execute?: (request: SandboxRequest) => Promise<SandboxResult>;
+export interface CheckOptions {
+  execute?: (request: SandboxRequest, options?: ExecutionOptions) => Promise<SandboxResult>;
+  signal?: AbortSignal;
   isCancelled?: () => boolean;
   onProgress?: (report: CheckReport) => void;
 }
 
 /** Runs each fixture separately; printed messages and guest-declared statuses never grant a pass. */
-export async function runExerciseChecks(exercise: Exercise, code: string, options: CheckOptions = {}): Promise<CheckReport> {
-  const frozen = structuredClone(exercise);
-  const report: CheckReport = { code, exerciseVersion: frozen.version, checksVersion: frozen.checksVersion, mode: 'simulated', status: 'checking', rows: frozen.checks.map(rule => ({ id: rule.id, label: rule.label, expected: rule.expected, passed: false, state: 'pending' })) };
+export async function runExerciseChecks(exercise: CheckPlan, source: string | ProjectCheckSource, options: CheckOptions = {}): Promise<CheckReport> {
+  const frozen = { ...structuredClone({ version: exercise.version, checksVersion: exercise.checksVersion, data: exercise.data, budget: exercise.budget, simulation: exercise.simulation }), checks: exercise.checks.map(({ verify, ...rule }) => ({ ...structuredClone(rule), verify })) };
+  const cancelled = () => options.signal?.aborted || options.isCancelled?.();
+  const code = typeof source === 'string' ? source : '';
+  const snapshot = typeof source === 'string' ? undefined : { id: crypto.randomUUID(), lessonId: source.lessonId, lessonVersion: source.lessonVersion, stage: source.stage, revision: source.revision, project: { id: source.project.id, version: source.project.version, entry: source.project.entry, files: structuredClone(source.project.files) } };
+  const report: CheckReport = { code, ...(snapshot ? { snapshot } : {}), exerciseVersion: frozen.version, checksVersion: frozen.checksVersion, mode: 'simulated', status: 'checking', rows: frozen.checks.map(rule => ({ id: rule.id, label: rule.label, expected: rule.expected, passed: false, state: 'pending' })) };
   const progress = () => options.onProgress?.(structuredClone(report));
-  if (!frozen.checks.length) return { ...report, status: 'error', message: '本课尚未配置检查规则，不能判定通过。', rows: [{ id: 'missing-checks', label: '课时检查规则不可用', passed: false, state: 'error', error: '未配置检查规则，不能判定通过。' }] };
-  const execute = options.execute ?? (await import('./sandbox')).executeSandbox;
+  if (!frozen.checks.length || new Set(frozen.checks.map(rule => rule.id)).size !== frozen.checks.length) return { ...report, status: 'error', message: '本课尚未配置检查规则，不能判定通过。', rows: [{ id: 'missing-checks', label: '课时检查规则不可用', passed: false, state: 'error', error: '未配置检查规则，不能判定通过。' }] };
+  const execute = options.execute ?? (async (request: SandboxRequest, execution: ExecutionOptions = {}) => {
+    const { executeSandbox } = await import('./sandbox');
+    const { simulateProjectModel } = await import('./project-simulation');
+    return executeSandbox(request, { ...execution, ...(request.project ? { simulatedModel: (input, context) => simulateProjectModel(input, context, request.scenario) } : {}) });
+  });
   progress();
   for (const [index, rule] of frozen.checks.entries()) {
-    if (options.isCancelled?.()) return { ...report, status: 'stopped', message: '已停止检查；未完成的规则不算通过。' };
+    if (cancelled()) return { ...report, status: 'stopped', message: '已停止检查；未完成的规则不算通过。' };
     try {
-      const result = await execute({ code, data: rule.data === undefined ? frozen.data : rule.data, budget: frozen.budget, simulation: rule.simulation ?? frozen.simulation, mode: 'simulated' });
+      const controller = new AbortController();
+      const signal = options.signal ? AbortSignal.any([options.signal, controller.signal]) : controller.signal;
+      const runId = snapshot ? `${snapshot.id}:${rule.id}` : undefined;
+      const result = await execute({ ...(snapshot ? { project: snapshot.project } : { code }), data: rule.data === undefined ? frozen.data : rule.data, budget: frozen.budget, scenario: rule.scenario, simulation: rule.simulation ?? frozen.simulation, mode: 'simulated', runId }, { signal, onEvent: event => { if (rule.stopAfterDelta && event.kind === 'text-delta') controller.abort(); } });
       const row = report.rows[index];
       row.actual = result.value;
       row.error = result.error;
       row.source = result.source;
+      row.runId = runId ?? result.events?.[0]?.runId; row.resultStatus = result.status;
+      row.events = structuredClone(result.events ?? []);
+      row.evidence = `${result.status}：${result.error ?? JSON.stringify(result.value) ?? '没有返回值'}`;
+      if (cancelled()) { row.state = 'stopped'; return { ...report, status: 'stopped', message: '已停止检查；未完成的规则不算通过。' }; }
       if (result.errorKind === 'infrastructure') {
         row.state = 'error';
         return { ...report, status: 'error', message: '检查执行器不可用，请重试；未完成的规则不算通过。' };
       }
-      if (options.isCancelled?.() || result.status === 'stopped') {
+      if (result.status === 'stopped' && rule.expectedStatus !== 'stopped') {
         row.state = 'stopped';
         return { ...report, status: 'stopped', message: '已停止检查；未完成的规则不算通过。' };
       }
@@ -54,16 +73,20 @@ export async function runExerciseChecks(exercise: Exercise, code: string, option
       });
       if (unmet.length && !row.error) row.error = `未观察到要求的行为：${unmet.map(event => `${event.kind}${event.label ? `（${event.label}）` : ''}，匹配次数应为 ${event.min ?? 1}～${event.max ?? '不限'}`).join('；')}`;
       row.source ??= result.events?.find(event => unmet.some(requirement => requirement.kind === event.kind) && event.source)?.source;
-      row.passed = result.status === 'completed' && sameValue(result.value, rule.expected) && unmet.length === 0;
+      const assertion = rule.verify?.(result, rule);
+      if (assertion) row.evidence = assertion.evidence;
+      row.passed = result.status === (rule.expectedStatus ?? 'completed') && (assertion ? assertion.passed : sameValue(result.value, rule.expected)) && unmet.length === 0;
       row.state = row.passed ? 'passed' : 'failed';
+      if (!row.passed) row.source ??= result.events?.find(event => event.kind === 'model-request' && event.source)?.source;
       progress();
     } catch {
+      if (cancelled()) { report.rows[index].state = 'stopped'; return { ...report, status: 'stopped', message: '已停止检查；未完成的规则不算通过。' }; }
       report.rows[index].state = 'error';
       report.rows[index].error = '检查执行器未能完成，请重试。';
       return { ...report, status: 'error', message: '检查异常，无法判定；已有结果保留。' };
     }
   }
-  return { ...report, status: report.rows.every(row => row.passed) ? 'passed' : 'failed' };
+  return { ...report, status: cancelled() ? 'stopped' : report.rows.every(row => row.state === 'passed' && row.passed) ? 'passed' : 'failed' };
 }
 
 // JSON Schema required/enum are sets; other arrays (including trace inputs) remain ordered.
