@@ -1,0 +1,136 @@
+{
+  "origin": "http://localhost:4113",
+  "method": "Actual CUA Chrome locator/native keyboard/clipboard editing; no hidden editor or storage mutation",
+  "before": {
+    "projectVersion": "sales-comparison-v1",
+    "sourceRevision": 9,
+    "selectedConversation": "会话 3",
+    "conversationRevision": 7
+  },
+  "progression": [
+    {
+      "lesson": "context-fixed-cost",
+      "edit": "add provided policy/budget; wire existing budget export",
+      "sourceRevision": 11,
+      "checks": "3/3"
+    },
+    {
+      "lesson": "context-whole-turns",
+      "edit": "add whole-turn selection loop in current context-budget",
+      "sourceRevision": 12,
+      "checks": "5/5; observed 2,1,0 complete history turns"
+    },
+    {
+      "lesson": "compact-tool-context",
+      "edit": "add compact module and apply before request budgeting",
+      "sourceRevision": 14,
+      "checks": "3/3"
+    },
+    {
+      "lesson": "roll-context-summary",
+      "edit": "add summary/memory modules; change existing main import and budget assembly; append fixed summary explanation",
+      "sourceRevision": 18,
+      "oldConversationMigrated": {
+        "schema": 2,
+        "next": 9,
+        "turns": 8
+      },
+      "keptPersonalSource": [
+        "personal guard stays",
+        "我的门店助理",
+        "s2 amountCents 51001"
+      ]
+    },
+    {
+      "lesson": "roll-context-summary",
+      "edit": "experiment maxHistoryTurns0",
+      "sourceRevision": 19,
+      "actualFirstRequest": {
+        "items": [
+          "assistant context_summary",
+          "user 那上个月呢？"
+        ],
+        "anchor": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "offline"
+        },
+        "needsRequery": true,
+        "certainty": "historical",
+        "tools": 3,
+        "maxOutputTokens": 2048
+      },
+      "result": {
+        "amountCents": 51001,
+        "rowIds": [
+          "s2"
+        ]
+      }
+    },
+    {
+      "lesson": "repair-context-summary",
+      "edit": "delete anchor.channel deliberately",
+      "sourceRevision": 20,
+      "checks": "11/12; actual summary-followup917001 including offline noise; exported failure record"
+    },
+    {
+      "lesson": "repair-context-summary",
+      "edit": "remove faulty deletion; restore maxHistoryTurns2",
+      "sourceRevision": 22,
+      "checks": "12/12; actual summary-followup17001 online only; exported repaired record"
+    },
+    {
+      "lesson": "repair-context-summary",
+      "edit": "apply confirmed latest-query uncertainty fix",
+      "sourceRevision": 23,
+      "checks": "12/12; exported final record and source"
+    }
+  ],
+  "reload": "Source revision22 and schema2 personal conversation revision10 preserved; final safety edit changed source only; fixture checks never updated personal conversation",
+  "standaloneUI": {
+    "initialArchive": "14-personal-download.json (revision22)",
+    "freshInstall": "private directory, own package dependencies, exit0",
+    "questions": [
+      {
+        "input": "2026-10 华东线下销售额",
+        "amountCents": 60000,
+        "rows": [
+          "s6"
+        ]
+      },
+      {
+        "input": "那上个月呢？",
+        "amountCents": 51001,
+        "rows": [
+          "s2"
+        ]
+      },
+      {
+        "input": "2026-10 华东线下销售额",
+        "amountCents": 60000,
+        "rows": [
+          "s6"
+        ]
+      }
+    ],
+    "saved": {
+      "schema": 2,
+      "next": 3,
+      "summaryOctOffline": 60000
+    },
+    "publicSourceEdit": "maxHistoryTurns2→0",
+    "newProcess": "Verified own Node cwd, SIGTERM and new process; UI reload restored revision3",
+    "afterRestart": {
+      "input": "那上个月呢？",
+      "amountCents": 51001,
+      "rows": [
+        "s2"
+      ],
+      "revision": 4
+    },
+    "dataCorrection": "Edited only local project/src/sales-data.ts s2 51001→62003; same-month offline query returned62003; after two completed non-query turns summary retained October60000 and correctedSeptember62003",
+    "visual": "Actual CUA screenshot inspected; readable shared output and saved session, no overlap; parent course desktop/mobile files separately retained"
+  },
+  "finalArchive": "14-final-download.json (revision23): all24files equal public draft backup, includes uncertainty fix, no live conversation; fresh private install and5real local HTTP scenarios in14-personal-boundary.json",
+  "limits": "Models simulated for UI. Official SDK fixtures exercise real-mode transport shape without live credentials. Screenshot scope is the normal migration/follow-up path, before final uncertainty fix."
+}

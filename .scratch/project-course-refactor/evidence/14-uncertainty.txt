@@ -1,0 +1,33 @@
+✔ the actual request selects two, one or zero whole turns while retaining fixed inputs and reserved output (282.865625ms)
+✔ zero historical turns is explicit and fixed-cost overflow dispatches no model request (125.153375ms)
+✔ tool-result compaction changes the next actual request while preserving facts, pairing and saved original output (102.952ms)
+✔ a zero-turn window sends a verified historical fact summary and migrates the old conversation on success (70.170458ms)
+✔ a follow-up with no raw historical turns uses summary conditions to query fresh data (311.066459ms)
+✔ byte-limited conversation retention never replaces a newer summary fact with an older evicted turn (85.199917ms)
+✔ semantically wrong summaries fail before dispatch and repaired projection restores the scoped request (845.247625ms)
+✔ an accidental summary amount edit cannot also mutate its retained original evidence (35.987583ms)
+✔ retrieved memory remains input data, is charged with the summary, and never enters saved conversation turns (218.384167ms)
+✔ an unresolved latest query never falls back to an older summary scope, and a later explicit query restores the anchor (1622.351708ms)
+✔ context-complete-v1 openai SDK continuation retains supported history without persisting credentials (300.219666ms)
+✔ context-complete-v1 deepseek SDK continuation retains supported history without persisting credentials (124.106875ms)
+✔ context-summary-v1 openai SDK continuation retains supported history without persisting credentials (228.518042ms)
+✔ context-summary-v1 deepseek SDK continuation retains supported history without persisting credentials (240.799667ms)
+✔ a project captures one conversation separately from its question and fixture data (64.948125ms)
+✔ failed and stopped runs never publish a staged conversation write (26.878542ms)
+✔ the same learner core saves complete output and appends the next question exactly once (189.87725ms)
+✔ conversation identities stay strings and complete histories share one UTF-8 boundary (51.349458ms)
+✔ incomplete historical tool feedback is rejected before any model request (70.150542ms)
+✔ a simulated follow-up uses the saved month across a year boundary and a new conversation asks for an anchor (861.603709ms)
+✔ the existing public check plan can continue isolated fixture conversations without using the learner session (594.858792ms)
+✔ a process message before the final tool receipt does not complete a saved turn (30.920208ms)
+✔ a delayed-final fixture is triggered by the current tool receipt, not an old conversation receipt (471.287458ms)
+✔ comparison after a saved query obtains both current facts again before computing growth (696.78ms)
+✔ a personal query project continues through the documented session wiring without replacing its entry guards, prompt or data (659.917833ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4371.500125

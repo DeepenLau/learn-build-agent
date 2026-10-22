@@ -1,0 +1,20 @@
+✔ context-fixed-cost has runnable preceding/reference versions and honest code references (706.363667ms)
+✔ context-fixed-cost checks actual requests, tolerates equivalent code, and rejects fixed answers (1151.002959ms)
+✔ context-whole-turns has runnable preceding/reference versions and honest code references (608.072625ms)
+✔ context-whole-turns checks actual requests, tolerates equivalent code, and rejects fixed answers (1819.015ms)
+✔ compact-tool-context has runnable preceding/reference versions and honest code references (585.515666ms)
+✔ compact-tool-context checks actual requests, tolerates equivalent code, and rejects fixed answers (1083.278833ms)
+✔ roll-context-summary has runnable preceding/reference versions and honest code references (596.529917ms)
+✔ roll-context-summary checks actual requests, tolerates equivalent code, and rejects fixed answers (5433.622375ms)
+✔ verify-context-summary has runnable preceding/reference versions and honest code references (594.260833ms)
+✔ verify-context-summary checks actual requests, tolerates equivalent code, and rejects fixed answers (5731.653541ms)
+✔ repair-context-summary has runnable preceding/reference versions and honest code references (581.454417ms)
+✔ repair-context-summary checks actual requests, tolerates equivalent code, and rejects fixed answers (5314.908375ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24709.316375

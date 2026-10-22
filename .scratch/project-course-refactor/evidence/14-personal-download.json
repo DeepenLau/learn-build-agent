@@ -1,0 +1,66 @@
+{
+  "archive": "/Users/deepen/Downloads/my-business-assistant (11).tar",
+  "backup": "/Users/deepen/Downloads/project-learning-record (2).json",
+  "sha256": "ee13ee2857f6f2f37b8f77081c30c5a5885c158f6dc8dd44b195f169b55851c4",
+  "version": "sales-comparison-v1",
+  "revision": 22,
+  "files": 24,
+  "allSourceFilesEqual": true,
+  "personalGuardRoleAndDataPreserved": true,
+  "rawConversationIncluded": false,
+  "directory": "/private/tmp/project-course-14-personal-6_0phyep",
+  "comparison": {
+    "passed": {
+      "file": "/Users/deepen/Downloads/project-learning-progress (1).json",
+      "revision": 22,
+      "passed": 12,
+      "total": 12,
+      "followup": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 17001,
+            "rowIds": [
+              "aug-online"
+            ],
+            "filters": {
+              "month": "2026-08",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "summary-checks",
+            "unit": "分"
+          }
+        ],
+        "errors": []
+      }
+    },
+    "failed": {
+      "file": "/Users/deepen/Downloads/project-learning-progress.json",
+      "revision": 20,
+      "passed": 11,
+      "total": 12,
+      "followup": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 917001,
+            "rowIds": [
+              "aug-online",
+              "aug-offline"
+            ],
+            "filters": {
+              "month": "2026-08",
+              "region": "华东"
+            },
+            "dataset": "summary-checks",
+            "unit": "分"
+          }
+        ],
+        "errors": []
+      }
+    }
+  }
+}

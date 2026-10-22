@@ -1,0 +1,170 @@
+{
+  "directory": "/private/tmp/project-course-14-final-riqfly9g",
+  "configurationEdit": {
+    "file": "project/src/context-policy.ts",
+    "from": 2,
+    "to": 0
+  },
+  "results": [
+    {
+      "runId": "known",
+      "input": "2026-09 华东线上销售额",
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 11,
+            "rowIds": [
+              "sep-source"
+            ],
+            "filters": {
+              "month": "2026-09",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "personal-export-check",
+            "unit": "分"
+          }
+        ],
+        "errors": []
+      },
+      "toolCalls": 1,
+      "firstInput": [
+        {
+          "type": "message",
+          "role": "assistant",
+          "content": "{\"kind\":\"context_summary\",\"schema\":1,\"facts\":[],\"anchor\":null,\"needsRequery\":true,\"certainty\":\"historical\",\"omitted\":0,\"unresolved\":[]}"
+        },
+        {
+          "role": "user",
+          "content": "2026-09 华东线上销售额"
+        }
+      ]
+    },
+    {
+      "runId": "unavailable",
+      "input": "2026-10 华北线上销售额",
+      "status": "completed",
+      "value": {
+        "answer": "当前查询失败，请查看错误回执。",
+        "facts": [],
+        "errors": [
+          {
+            "callId": "query_1_367ed505",
+            "code": "data_unavailable"
+          }
+        ]
+      },
+      "toolCalls": 1,
+      "firstInput": [
+        {
+          "type": "message",
+          "role": "assistant",
+          "content": "{\"kind\":\"context_summary\",\"schema\":1,\"facts\":[{\"status\":\"found\",\"amountCents\":11,\"rowIds\":[\"sep-source\"],\"filters\":{\"month\":\"2026-09\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"personal-export-check\",\"unit\":\"分\"}],\"anchor\":{\"month\":\"2026-09\",\"region\":\"华东\",\"channel\":\"online\"},\"needsRequery\":true,\"certainty\":\"historical\",\"omitted\":0,\"unresolved\":[]}"
+        },
+        {
+          "role": "user",
+          "content": "2026-10 华北线上销售额"
+        }
+      ]
+    },
+    {
+      "runId": "uncertain",
+      "input": "那上个月呢？",
+      "status": "completed",
+      "value": {
+        "answer": "请先说明本次查询的年月；地区和渠道可以省略。",
+        "facts": [],
+        "errors": []
+      },
+      "toolCalls": 0,
+      "firstInput": [
+        {
+          "type": "message",
+          "role": "assistant",
+          "content": "{\"kind\":\"context_summary\",\"schema\":1,\"facts\":[{\"status\":\"found\",\"amountCents\":11,\"rowIds\":[\"sep-source\"],\"filters\":{\"month\":\"2026-09\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"personal-export-check\",\"unit\":\"分\"}],\"anchor\":null,\"needsRequery\":true,\"certainty\":\"historical\",\"omitted\":0,\"unresolved\":[\"data_unavailable\"]}"
+        },
+        {
+          "role": "user",
+          "content": "那上个月呢？"
+        }
+      ]
+    },
+    {
+      "runId": "explicit",
+      "input": "2026-10 华东线上销售额",
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 15,
+            "rowIds": [
+              "oct-source"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "personal-export-check",
+            "unit": "分"
+          }
+        ],
+        "errors": []
+      },
+      "toolCalls": 1,
+      "firstInput": [
+        {
+          "type": "message",
+          "role": "assistant",
+          "content": "{\"kind\":\"context_summary\",\"schema\":1,\"facts\":[{\"status\":\"found\",\"amountCents\":11,\"rowIds\":[\"sep-source\"],\"filters\":{\"month\":\"2026-09\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"personal-export-check\",\"unit\":\"分\"}],\"anchor\":null,\"needsRequery\":true,\"certainty\":\"historical\",\"omitted\":0,\"unresolved\":[\"data_unavailable\"]}"
+        },
+        {
+          "role": "user",
+          "content": "2026-10 华东线上销售额"
+        }
+      ]
+    },
+    {
+      "runId": "resumed",
+      "input": "那上个月呢？",
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 11,
+            "rowIds": [
+              "sep-source"
+            ],
+            "filters": {
+              "month": "2026-09",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "personal-export-check",
+            "unit": "分"
+          }
+        ],
+        "errors": []
+      },
+      "toolCalls": 1,
+      "firstInput": [
+        {
+          "type": "message",
+          "role": "assistant",
+          "content": "{\"kind\":\"context_summary\",\"schema\":1,\"facts\":[{\"status\":\"found\",\"amountCents\":11,\"rowIds\":[\"sep-source\"],\"filters\":{\"month\":\"2026-09\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"personal-export-check\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":15,\"rowIds\":[\"oct-source\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"personal-export-check\",\"unit\":\"分\"}],\"anchor\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"needsRequery\":true,\"certainty\":\"historical\",\"omitted\":0,\"unresolved\":[\"data_unavailable\"]}"
+        },
+        {
+          "role": "user",
+          "content": "那上个月呢？"
+        }
+      ]
+    }
+  ]
+}

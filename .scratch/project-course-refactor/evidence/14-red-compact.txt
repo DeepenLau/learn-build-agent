@@ -1,0 +1,37 @@
+✔ the actual request selects two, one or zero whole turns while retaining fixed inputs and reserved output (1072.769083ms)
+✔ zero historical turns is explicit and fixed-cost overflow dispatches no model request (442.881791ms)
+✖ tool-result compaction changes the next actual request while preserving facts, pairing and saved original output (624.546417ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3542.762417
+
+✖ failing tests:
+
+test at tests/project-context-budget.test.ts:53:1
+✖ tool-result compaction changes the next actual request while preserving facts, pairing and saved original output (624.546417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   displayExplanation: '重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明',
+      fact: {
+        amountCents: 42001,
+        dataset: 'compact-check',
+        filters: {
+          channel: 'online',
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-14/learn-build-agent/tests/project-context-budget.test.ts:59:61)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { ok: true, fact: { status: 'found', filters: [Object], amountCents: 42001, rowIds: [Array], dataset: 'compact-check', unit: '分' }, displayExplanation: '重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明重复展示说明' },
+    expected: { ok: true, fact: { status: 'found', filters: [Object], amountCents: 42001, rowIds: [Array], dataset: 'compact-check', unit: '分' } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
