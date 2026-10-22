@@ -1,9 +1,10 @@
+import {MCP_PERMISSION_CODE} from './scope';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import { McpError, ErrorCode } from '@modelcontextprotocol/sdk/types.js';
 import type { McpConnection, McpContext, McpTransportKind } from './types';
 import { McpBoundaryError, readMcpRequest } from './types';
-export function createMcpClient(transport: Transport, kind: McpTransportKind, dispose: () => Promise<void> = async () => { }): McpConnection {
+export function createMcpClient(transport: Transport, kind: McpTransportKind, dispose: () => Promise<void> = async () => { }, terminate?: () => Promise<boolean>): McpConnection {
     const client = new Client({ name: 'business-assistant', version: '1.0.0' }, { capabilities: {}, enforceStrictCapabilities: true });
     let connected = false, closed = false, ended = false, current: McpContext | undefined, closing: Promise<void> | undefined;
     client.onclose = () => { connected = false; ended = true; discovered.clear(); };
@@ -51,6 +52,7 @@ export function createMcpClient(transport: Transport, kind: McpTransportKind, di
                 }
                 if (!connected)
                     throw new McpBoundaryError('mcp_not_initialized');
+                if(request.method==='terminate') { if(!terminate)throw new McpBoundaryError('mcp_request');const terminated=await terminate();connected=false;discovered.clear();return {terminated,transport:kind}; }
                 if (request.method === 'tools/list') {
                     const result = await client.listTools(undefined, options);
                     const tools = result.tools.filter(tool => tool.name === 'query_sales');
@@ -68,7 +70,7 @@ export function createMcpClient(transport: Transport, kind: McpTransportKind, di
                     throw error;
                 if (context.signal.aborted)
                     throw new McpBoundaryError('mcp_stopped');
-                throw new McpBoundaryError(error instanceof McpError ? (error.code === ErrorCode.RequestTimeout ? 'mcp_timeout' : error.code === ErrorCode.ConnectionClosed ? 'mcp_connection' : 'mcp_request') : 'mcp_connection');
+                throw new McpBoundaryError(error instanceof McpError ? (error.code === ErrorCode.RequestTimeout ? 'mcp_timeout' : error.code === ErrorCode.ConnectionClosed ? 'mcp_connection' : error.code === MCP_PERMISSION_CODE ? 'mcp_permission' : 'mcp_protocol') : 'mcp_connection');
             }
         } };
 }

@@ -1,3 +1,4 @@
+import {assertQueryScope} from './scope';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { CallToolRequestSchema, ListToolsRequestSchema, McpError, ErrorCode } from '@modelcontextprotocol/sdk/types.js';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
@@ -27,8 +28,7 @@ export function createSalesMcpServer(query: McpQueryRunner, scenario: McpScenari
     });
     server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
         ready();
-        if (request.params.name !== 'query_sales')
-            throw new McpError(ErrorCode.InvalidParams, 'Tool is outside the allowed scope.');
+        assertQueryScope(request.params.name,request.params.arguments??{});
         if (scenario === 'mcp-tool-failure')
             return { isError: true, content: [{ type: 'text', text: JSON.stringify({ ok: false, code: 'data_unavailable' }) }] };
         const result = asRecord(await query({ kind: 'call', name: request.params.name, arguments: request.params.arguments ?? {} }, extra.signal));

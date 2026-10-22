@@ -1,4 +1,4 @@
-export type McpTransportKind = 'memory' | 'stdio';
+export type McpTransportKind = 'memory' | 'stdio' | 'http';
 export interface McpMessage {
     transport: McpTransportKind;
     direction: 'sent' | 'received';
@@ -15,11 +15,13 @@ export interface McpConnection {
     close: () => Promise<void>;
 }
 export type McpRequest = {
-    method: 'initialize';
+    method: 'initialize'; transport?: 'stdio' | 'http';
 } | {
     method: 'tools/list';
 } | {
     method: 'close';
+} | {
+    method: 'terminate';
 } | {
     method: 'tools/call';
     params: {
@@ -27,7 +29,7 @@ export type McpRequest = {
         arguments: Record<string, unknown>;
     };
 };
-const messages = { mcp_request: 'MCP 请求格式不符合约定。', mcp_not_initialized: '请先完成 MCP 初始化。', mcp_closed: 'MCP 连接已经关闭。', mcp_capability: '服务没有声明工具能力。', mcp_not_discovered: '请先发现允许的工具。', mcp_denied: '本服务只允许课程销售查询。', mcp_result: 'MCP 返回格式无效。', mcp_query: '查询模块未能完成，请检查源码或数据。', mcp_connection: 'MCP 连接失败或已中断。', mcp_timeout: 'MCP 请求超过等待预算。', mcp_stopped: 'MCP 请求已停止。' };
+const messages = { mcp_permission: '查询超出本次服务授权范围。', mcp_protocol: 'MCP 服务返回协议错误，请核对请求与响应。', mcp_target: 'MCP 目标不在允许范围。', mcp_termination: '未确认 HTTP 会话已终止。', mcp_request: 'MCP 请求格式不符合约定。', mcp_not_initialized: '请先完成 MCP 初始化。', mcp_closed: 'MCP 连接已经关闭。', mcp_capability: '服务没有声明工具能力。', mcp_not_discovered: '请先发现允许的工具。', mcp_denied: '本服务只允许课程销售查询。', mcp_result: 'MCP 返回格式无效。', mcp_query: '查询模块未能完成，请检查源码或数据。', mcp_connection: 'MCP 连接失败或已中断。', mcp_timeout: 'MCP 请求超过等待预算。', mcp_stopped: 'MCP 请求已停止。' };
 export type McpErrorCode = keyof typeof messages;
 export class McpBoundaryError extends Error {
     constructor(public code: McpErrorCode) { super(`${code}：${messages[code]}`); this.name = 'McpBoundaryError'; }
@@ -38,9 +40,11 @@ export function asRecord(value: unknown): Record<string, unknown> { if (!value |
     throw new McpBoundaryError('mcp_request'); return value as Record<string, unknown>; }
 export function readMcpRequest(value: unknown): McpRequest {
     const input = asRecord(value);
-    if (Object.keys(input).some(key => !['method', 'params'].includes(key)))
+    if (Object.keys(input).some(key => !['method', 'params', 'transport'].includes(key)))
         throw new McpBoundaryError('mcp_request');
-    if (input.method === 'initialize' || input.method === 'tools/list' || input.method === 'close') {
+    if (input.method === 'initialize') { if(input.params!==undefined||input.transport!==undefined&&!['stdio','http'].includes(String(input.transport)))throw new McpBoundaryError('mcp_request');return {method:'initialize',...(input.transport?{transport:input.transport as 'stdio'|'http'}:{})}; }
+    if(input.transport!==undefined)throw new McpBoundaryError('mcp_request');
+    if (input.method === 'tools/list' || input.method === 'close' || input.method === 'terminate') {
         if (input.params !== undefined)
             throw new McpBoundaryError('mcp_request');
         return { method: input.method };

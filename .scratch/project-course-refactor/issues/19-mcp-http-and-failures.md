@@ -1,6 +1,6 @@
 # 19: MCP HTTP 连接、错误与权限边界
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 
