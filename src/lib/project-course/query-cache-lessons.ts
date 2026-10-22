@@ -8,7 +8,7 @@ const code=(project:ProjectSource,file:string,from?:string,to?:string):GuideBloc
  return {kind:'code',version:'reference',file,startLine:start+1,endLine:end+1};
 };
 const sample={answer:'已根据查询事实组织说明，金额单位为分。',facts:[{status:'found',amountCents:180000,rowIds:['s5','s6'],filters:{month:'2026-10',region:'华东'},dataset:'course-sales-v1',unit:'分'}],errors:[]};
-const common={stage:'S8',version:'1',checksVersion:'1',status:'published' as const,queryCache:true,input:'2026-10 华东销售额',sampleOutput:sample,sampleResult:sample};
+const common={stage:'S8',version:'1',checksVersion:'2',status:'published' as const,queryCache:true,input:'2026-10 华东销售额',sampleOutput:sample,sampleResult:sample};
 const repeat='实验 {"queries":[{"month":"2026-10","region":"华东"},{"month":"2026-10","region":"华东"}]}';
 export const queryCacheLessons:ProjectLesson[]=[
  {...common,id:'cache-read-queries',title:'复用已经完成的只读查询',order:1300,check:'cache-key',starter:queryCacheProvided,reference:queryCacheProject,prerequisites:['完成「沿首个错误修复查询与比较」，能校验查询参数、事实和调用回执'],legacyTopics:['14.8'],blocks:[
@@ -56,7 +56,7 @@ export const queryCacheLessons:ProjectLesson[]=[
   {kind:'task',text:'增加按完整键索引的pending Map。把准备排队的Promise先放进去，再await；遇到同键请求时等待它，成功后以自己的callId复用结果。完成值与在途Promise分开保存，无论成功或失败，都在finally删除pending项。'},
   code(querySingleflightProject,'src/query-cache.ts','const running','} finally { pending.delete'),{kind:'diff',file:'src/query-cache.ts'},
   {kind:'text',text:'这叫single-flight：同键请求共享一次正在进行的工作。它不合并不同范围、版本或授权，也不合并报告交付等写操作。共享失败仍给每个调用一个失败回执，失败Promise必须移除，后续请求才能真正重试。'},
-  {kind:'observe',text:'核对实际读取1次、复用2次及三个不同callId。检查还会先让三个同键请求共同失败，再恢复同一来源的读取开关；下一次应发生新读取，而不是永远返回第一次失败。'}, {kind:'check'},
+  {kind:'observe',text:'核对实际读取1次、复用2次及三个不同callId。再用普通销售问题，选择“同条件的三个查询”场景：模拟模型提出三个独立callId，实际查询与复用仍由当前工程完成。检查还会先让三个同键请求共同失败，再恢复同一来源的读取开关；下一次应发生新读取，而不是永远返回第一次失败。'}, {kind:'check'},
  ]},
  {...common,id:'cancel-queued-queries',title:'取消等待中的查询并保留成果',order:1350,check:'cache-cancel',starter:querySingleflightProject,reference:queryCancelProject,prerequisites:['完成「合并同一个键的在途查询」，能清理成功与失败的Promise'],legacyTopics:['14.2'],blocks:[
   {kind:'observe',text:'运行下面的完整计划：同一个run先完成华东线上查询，再启动其它查询。cancelAfterMs让观察脚本在真实等待20ms后请求取消排队项。参考只拒绝尚未开始的工作，正在读取的两项可以完成；点击页面“停止运行”则结束整次任务，包括在途等待。'},

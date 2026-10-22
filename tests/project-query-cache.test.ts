@@ -107,3 +107,10 @@ test('an edited sales project continues through cache wiring while retaining its
  for(const project of [queryCachePersonalBefore,queryCachePersonalConnected,queryCachePersonalAfter]){const result=await executeSandbox({project,input:'2026-10 华东线上销售额',budget:{timeMs:4000,outputChars:24000}},{simulatedModel:simulateProjectModel});assert.equal(result.status,'completed',result.error);assert.equal((result.value as {facts:{amountCents:number}[]}).facts[0].amountCents,127000);const empty=await executeSandbox({project,input:'  '});assert.equal(empty.status,'failed');assert.match(empty.error!,/my_query_input_required/);}
  const {queryCacheLessons}=await import('../src/lib/project-course/query-cache-lessons');const {runProjectChecks}=await import('../src/lib/project-course/guide-checks');const report=await runProjectChecks(queryCacheLessons.at(-1)!,{project:queryCachePersonalAfter,revision:1});assert.equal(report.status,'passed',JSON.stringify(report.rows.filter(row=>row.state!=='passed')));
 });
+
+test('the ordinary model path also single-flights distinct calls for the same query',async()=>{
+ const {queryCancelProject}=await import('../src/lib/project-course/query-cache-projects');const {simulateProjectModel}=await import('../src/lib/execution/project-simulation');
+ const result=await executeSandbox({project:queryCancelProject,input:'2026-10 华东线上销售额',data:cacheData,scenario:'query-duplicate-requests',budget:{timeMs:4000,outputChars:24000}},{simulatedModel:(request,context)=>simulateProjectModel(request,context,'query-duplicate-requests')});
+ assert.equal(result.status,'completed',result.error);assert.deepEqual(readPeak(result.events!),{peak:1,reads:1,active:0});assert.equal(result.events!.filter(event=>event.kind==='tool-reuse').length,2);
+ const calls=result.events!.filter(event=>event.kind==='tool-call'&&event.label==='query_sales');assert.equal(new Set(calls.map(event=>event.callId)).size,3);assert.equal((result.value as {facts:{amountCents:number}[]}).facts[0].amountCents,7100);
+});

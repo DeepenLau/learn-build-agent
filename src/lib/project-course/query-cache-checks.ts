@@ -39,6 +39,7 @@ export function queryCacheCheckPlan(lesson:ProjectLesson):CheckPlan{
   add('partial-failure','一次读取失败后释放并发名额并保留其它事实',lab({parallel:[query,{...query,region:'华南'},{month:'2026-09'}]}),result=>sameValue(amounts(result),[7100,5000])&&sameValue(codes(result),['data_unavailable'])&&queryReadMetrics(result.events).reads===3&&queryReadMetrics(result.events).peak<=2&&queryReadMetrics(result.events).active===0,{data:{...queryCacheData,failRegion:'华南'}});
  }
  if(phase>=4){
+  add('model-duplicate','普通模型路径的重复请求也只读取一次','2026-10 华东线上销售额',result=>facts(result).every(fact=>fact.amountCents===7100)&&facts(result).length>0&&queryReadMetrics(result.events).reads===1&&queryReadMetrics(result.events).reused===2&&new Set(result.events?.filter(event=>event.kind==='tool-call'&&event.label==='query_sales').map(event=>event.callId)).size===3,{scenario:'query-duplicate-requests'});
   add('singleflight','相同键同时请求只实际读取一次',lab({parallel:[query,query,query]}),result=>sameValue(amounts(result),[7100,7100,7100])&&new Set(receipts(result).map(item=>item.callId)).size===3&&queryReadMetrics(result.events).reads===1&&queryReadMetrics(result.events).reused===2);
   add('failed-promise','失败不缓存，共享失败后可以重新查询',lab({steps:[{parallel:[query,query,query]},{source:{data:{...queryCacheData,readError:false}}},{query}]}),result=>sameValue(amounts(result),[7100])&&codes(result).length===3&&codes(result).every(code=>code==='data_unavailable')&&queryReadMetrics(result.events).reads===2&&queryReadMetrics(result.events).reused===0,{data:{...queryCacheData,readError:true}});
  }
