@@ -1,7 +1,8 @@
+import type { McpHandler } from '../mcp/types';
 export type ExecutionStatus = 'completed' | 'failed' | 'limited' | 'stopped';
 export interface ExecutionBudget { timeMs: number; outputChars: number; memoryBytes: number; maxSteps?: number; maxRequests?: number; maxOutputTokens?: number }
 export interface ProjectSource { id: string; version: string; entry: string; files: Record<string, string> }
-export type ProjectScenario = 'normal' | 'stream-start-failure' | 'stream-interrupted' | 'structured-alternate' | 'structured-bad-json' | 'structured-negative' | 'structured-string' | 'structured-missing' | 'structured-decimal' | 'structured-empty' | 'structured-unsafe' | 'loop-many-tools' | 'loop-slow-final' | 'loop-empty' | 'loop-duplicate-id' | 'loop-reused-id' | 'loop-no-final' | 'loop-reversed' | 'loop-sequential' | 'tool-changed-id' | 'tool-unknown' | 'tool-prototype' | 'tool-bad-json' | 'tool-missing-month' | 'tool-bad-month' | 'tool-bad-region' | 'tool-extra-args' | 'tool-wrong-fact' | 'tool-bad-final' | 'model-authentication' | 'model-permission' | 'model-balance' | 'model-rate-limit-wait' | 'model-rate-limit-exhausted' | 'model-rate-limit-long' | 'model-rate-limit-unknown' | 'model-timeout' | 'model-network' | 'model-response-format';
+export type ProjectScenario = 'mcp-no-tools' | 'mcp-text-only' | 'mcp-conflicting-result' | 'mcp-tool-failure' | 'normal' | 'stream-start-failure' | 'stream-interrupted' | 'structured-alternate' | 'structured-bad-json' | 'structured-negative' | 'structured-string' | 'structured-missing' | 'structured-decimal' | 'structured-empty' | 'structured-unsafe' | 'loop-many-tools' | 'loop-slow-final' | 'loop-empty' | 'loop-duplicate-id' | 'loop-reused-id' | 'loop-no-final' | 'loop-reversed' | 'loop-sequential' | 'tool-changed-id' | 'tool-unknown' | 'tool-prototype' | 'tool-bad-json' | 'tool-missing-month' | 'tool-bad-month' | 'tool-bad-region' | 'tool-extra-args' | 'tool-wrong-fact' | 'tool-bad-final' | 'model-authentication' | 'model-permission' | 'model-balance' | 'model-rate-limit-wait' | 'model-rate-limit-exhausted' | 'model-rate-limit-long' | 'model-rate-limit-unknown' | 'model-timeout' | 'model-network' | 'model-response-format';
 export type SandboxRequest = ({ code: string; project?: never; input?: never } | { project: ProjectSource; code?: never; input?: unknown }) & { data?: unknown; scenario?: ProjectScenario; budget?: Partial<ExecutionBudget>; simulation?: Simulation; runId?: string; mode?: 'simulated' | 'real' };
 export interface SandboxResult { status: ExecutionStatus; logs: string[]; value?: unknown; error?: string; elapsedMs: number; events?: TraceEvent[]; outputText?: string; errorKind?: 'execution' | 'infrastructure'; source?: SourceLocation; projectSnapshot?: { id: string; projectId: string; version: string; sourceDigest: string; input: string; data?: unknown; scenario: ProjectScenario; mode?: 'simulated' | 'real'; model?: { provider: 'openai' | 'deepseek'; model: string } } }
 export interface ExecutionSnapshot { id: string; lessonId: string; lessonVersion: string; code: string; purpose: 'run' | 'check'; mode: 'simulated' | 'real'; model?: { provider: 'openai' | 'deepseek'; model: string } }
@@ -13,7 +14,7 @@ export interface TraceEvent {
   runId: string;
   sequence: number;
   id: string;
-  kind: 'model-request' | 'model-response' | 'tool-call' | 'tool-result' | 'text-delta' | 'log' | 'final' | 'error';
+  kind: 'mcp-message' | 'mcp-state' | 'model-request' | 'model-response' | 'tool-call' | 'tool-result' | 'text-delta' | 'log' | 'final' | 'error';
   label: string;
   elapsedMs: number;
   durationMs?: number;
@@ -32,4 +33,4 @@ export interface SimulatedResponse { response?: ModelResponse; deltas?: string[]
 export interface ToolPreset { kind: 'query-sales' | 'sum-sales' | 'echo' | 'constant' | 'error'; value?: unknown; error?: string; delayMs?: number }
 export interface Simulation { modelResponses: SimulatedResponse[]; modelPreset?: 'sales-intro'; tools?: Record<string, ToolPreset> }
 export type ModelHandler = (request: ModelRequest, context: { signal: AbortSignal; onDelta: (text: string) => void }) => Promise<ModelResponse>;
-export interface ExecutionOptions { signal?: AbortSignal; onEvent?: (event: TraceEvent) => void; model?: ModelHandler; simulatedModel?: ModelHandler }
+export interface ExecutionOptions { mcp?: McpHandler | null; signal?: AbortSignal; onEvent?: (event: TraceEvent) => void; model?: ModelHandler; simulatedModel?: ModelHandler }

@@ -1,0 +1,129 @@
+import type { ProjectSource } from '../execution/types';
+import { resilientAgentProject } from './agent-loop';
+
+const service = `import { querySales, querySchema, queryTool, queryFactSchema } from './tools';
+import { salesFixture } from './sales-data';
+
+export function createMcpTools(context: { hasData: boolean; data: unknown }) {
+  const data = context.hasData ? context.data : salesFixture;
+  return [{
+    name: queryTool.name,
+    description: queryTool.description,
+    inputSchema: queryTool.parameters,
+    execute: (args: unknown) => queryFactSchema.parse(querySales(data, querySchema.parse(args))),
+  }];
+}
+`;
+const result = `import { z } from 'zod';
+import { queryFactSchema } from './tools';
+
+const envelope = z.object({
+  isError: z.boolean().optional(),
+  content: z.array(z.object({ type: z.string(), text: z.string().optional() }).passthrough()),
+  structuredContent: z.unknown().optional(),
+}).passthrough();
+
+export function parseMcpResult(value: unknown) {
+  let response: z.infer<typeof envelope>;
+  try { response = envelope.parse(value); } catch { throw new Error('invalid_result：MCP 返回结构无效'); }
+  if (response.isError) throw new Error('data_unavailable：MCP 工具执行失败');
+  if (response.structuredContent === undefined) throw new Error('invalid_result：缺少结构化事实');
+  const checked = queryFactSchema.safeParse(response.structuredContent);
+  if (!checked.success) throw new Error('invalid_result：结构化事实不符合约定');
+  return checked.data;
+}
+`;
+const validatedResult = result.slice(0, result.indexOf("  if (response.structuredContent === undefined)")) + `  const texts = response.content.filter(item => item.type === 'text');
+  if (texts.length !== 1 || typeof texts[0].text !== 'string') throw new Error('invalid_result：需要一段 JSON 事实文本');
+  let decoded: unknown;
+  try { decoded = JSON.parse(texts[0].text); } catch { throw new Error('invalid_result：事实文本不是 JSON'); }
+  const text = queryFactSchema.safeParse(decoded);
+  if (!text.success) throw new Error('invalid_result：事实文本不符合约定');
+  if (response.structuredContent === undefined) return text.data;
+  const structured = queryFactSchema.safeParse(response.structuredContent);
+  if (!structured.success) throw new Error('invalid_result：结构化事实不符合约定');
+  if (JSON.stringify(structured.data) !== JSON.stringify(text.data)) throw new Error('invalid_result：文本与结构化事实矛盾');
+  return structured.data;
+}
+`;
+const client = `import { z } from 'zod';
+import type { Adapters } from './contracts';
+import { parseMcpResult } from './mcp-result';
+
+const discoveredTool = z.object({
+  name: z.literal('query_sales'), description: z.string().min(1),
+  inputSchema: z.object({ type: z.literal('object') }).passthrough(),
+}).passthrough();
+
+export async function initializeMcp(adapters: Adapters) {
+  const connection = z.object({ transport: z.enum(['memory', 'stdio']), capabilities: z.object({ tools: z.object({}).passthrough() }) }).passthrough();
+  return connection.parse(await adapters.mcp({ method: 'initialize' }));
+}
+export async function discoverMcp(adapters: Adapters) {
+  const response = z.object({ tools: z.array(z.unknown()) }).parse(await adapters.mcp({ method: 'tools/list' }));
+  const allowed = response.tools.map(item => discoveredTool.safeParse(item)).filter(item => item.success).map(item => item.data!);
+  if (allowed.length !== 1) throw new Error('mcp_not_discovered：没有唯一的 query_sales');
+  return allowed.map(tool => ({ type: 'function', name: tool.name, description: tool.description, parameters: tool.inputSchema, strict: false }));
+}
+export async function queryMcp(adapters: Adapters, args: unknown) {
+  const value = await adapters.mcp({ method: 'tools/call', params: { name: 'query_sales', arguments: args } });
+  return parseMcpResult(value);
+}
+export async function closeMcp(adapters: Adapters) {
+  await adapters.mcp({ method: 'close' });
+}
+`;
+const base = resilientAgentProject;
+const toolExports = '\nexport { querySales, querySchema, queryTool };\nexport { factSchema as queryFactSchema };\nexport const salesTools = [queryTool];\n';
+const tools = base.files['src/tools.ts']
+  .replace('export function registerSales(adapters: Adapters)', 'export function registerSales(adapters: Adapters, queryExecutor?: (args: unknown) => Promise<unknown>)')
+  .replace('args => querySales(data, querySchema.parse(args))', 'async args => queryExecutor ? factSchema.parse(await queryExecutor(querySchema.parse(args))) : querySales(data, querySchema.parse(args))')
+  .replace("  } catch {\n    return { callId, result: { ok: false, code: 'data_unavailable' } };", "  } catch (error) {\n    const code = error instanceof Error && error.message.startsWith('invalid_result：') ? 'invalid_result' : 'data_unavailable';\n    return { callId, result: { ok: false, code } };")
+  + toolExports;
+const agent = base.files['src/agent.ts'].replace('instructions: string)', 'instructions: string, context?: { tools?: unknown[] })').replace('instructions, [queryTool]', 'instructions, context?.tools ?? [queryTool]');
+const files = { ...base.files, 'src/tools.ts': base.files['src/tools.ts'] + toolExports,
+  'src/contracts.ts': base.files['src/contracts.ts'].replace('export interface Adapters {','export interface Adapters {\n  mcp(request: unknown): Promise<unknown>;'),
+  'src/mcp-service.ts': service, 'src/mcp-client.ts': client, 'src/mcp-result.ts': result,
+  'src/mcp-mode.ts': "export const queryTransport: 'local' | 'mcp' = 'mcp';\n",
+};
+const initializedMain = `import type { Adapters } from './contracts';
+import { instructions } from './prompt';
+import { registerSales } from './tools';
+import { runAgent } from './agent';
+import { initializeMcp, closeMcp } from './mcp-client';
+
+export async function run(input: string, adapters: Adapters) {
+  try {
+    await initializeMcp(adapters);
+    registerSales(adapters);
+    return await runAgent(input, adapters, instructions);
+  } finally { await closeMcp(adapters); }
+}
+`;
+export const mcpStarter: ProjectSource = { ...base, version:'mcp-provided-v1', files:{...files,'src/main.ts':base.files['src/main.ts']} };
+export const mcpInitializeProject: ProjectSource = {...base,version:'mcp-initialize-v1',files:{...files,'src/main.ts':initializedMain}};
+export const mcpDiscoveryProject: ProjectSource = {...mcpInitializeProject,version:'mcp-discover-v1',files:{...files,'src/agent.ts':agent,'src/main.ts':initializedMain.replace('initializeMcp, closeMcp','initializeMcp, discoverMcp, closeMcp').replace('    registerSales(adapters);','    const tools = await discoverMcp(adapters);\n    registerSales(adapters);').replace('adapters, instructions);','adapters, instructions, { tools });')}};
+const queryMain = `import type { Adapters } from './contracts';
+import { instructions } from './prompt';
+import { registerSales, salesTools } from './tools';
+import { runAgent } from './agent';
+import { initializeMcp, discoverMcp, queryMcp, closeMcp } from './mcp-client';
+import { queryTransport } from './mcp-mode';
+
+export async function run(input: string, adapters: Adapters) {
+  if (queryTransport === 'local') {
+    registerSales(adapters);
+    return runAgent(input, adapters, instructions);
+  }
+  try {
+    await initializeMcp(adapters);
+    const discovered = await discoverMcp(adapters);
+    const tools = [...salesTools.filter(tool => tool.name !== 'query_sales'), ...discovered];
+    registerSales(adapters, args => queryMcp(adapters, args));
+    return await runAgent(input, adapters, instructions, { tools });
+  } finally { await closeMcp(adapters); }
+}
+`;
+export const mcpQueryProject: ProjectSource = {...mcpDiscoveryProject,version:'mcp-query-v1',files:{...files,'src/agent.ts':agent,'src/tools.ts':tools,'src/main.ts':queryMain}};
+export const mcpValidatedProject: ProjectSource = {...mcpQueryProject,version:'mcp-result-v1',files:{...mcpQueryProject.files,'src/mcp-result.ts':validatedResult}};
+export const mcpChallengeStarter: ProjectSource = {...mcpValidatedProject,version:'mcp-challenge-start-v1',files:{...mcpValidatedProject.files,'src/mcp-service.ts':service.replace('querySchema.parse(args)',"querySchema.parse({ month: querySchema.parse(args).month })")}};

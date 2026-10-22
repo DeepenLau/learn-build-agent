@@ -1,3 +1,4 @@
+import { mcpCheckPlan } from './mcp-checks';
 import { loopCheckPlan } from './loop-checks';
 import { salesCheckPlan } from './sales-checks';
 import type { BehaviorCheck, CheckPlan } from '../execution/check';
@@ -26,6 +27,7 @@ function sameSummary(value: unknown, expected: unknown) {
 }
 
 export function projectCheckPlan(lesson: ProjectLesson): CheckPlan {
+  if (lesson.check.startsWith('mcp-')) return mcpCheckPlan(lesson);
   if (lesson.check.startsWith('loop-')) return loopCheckPlan(lesson);
   if (lesson.check.startsWith('tool-')) return salesCheckPlan(lesson);
   if (lesson.check === 'model-errors') return { version: lesson.version, checksVersion: lesson.checksVersion, budget: { timeMs: 5000 }, checks: modelFailureChecks(lesson) };

@@ -5,6 +5,8 @@ import type { ModelHandler, ProjectScenario } from './types';
 // This echo scenario verifies request plumbing, not a language model's understanding.
 export async function simulateProjectModel(request: Parameters<ModelHandler>[0], context: Parameters<ModelHandler>[1], scenario: ProjectScenario = 'normal') {
   const { signal, onDelta } = context;
+  // MCP faults affect the protocol adapter; the simulated model still follows actual receipts.
+  if (['mcp-no-tools','mcp-text-only','mcp-conflicting-result','mcp-tool-failure'].includes(scenario)) scenario = 'normal';
   if (scenario.startsWith('model-')) {
     if (signal.aborted) throw new ModelError('stopped');
     if (scenario === 'model-authentication') throw new ModelError('authentication');

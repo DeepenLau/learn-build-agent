@@ -1,6 +1,6 @@
 # 18: 通过 MCP 完成同一销售查询
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 

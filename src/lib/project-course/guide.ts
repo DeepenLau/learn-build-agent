@@ -11,8 +11,8 @@ export interface ProjectLesson {
   prerequisites: string[]; legacyTopics: string[];
   starter: ProjectSource; reference: ProjectSource; input: string; sampleOutput: string | Record<string, unknown>;
   streaming?: boolean; optional?: boolean; modelErrors?: boolean;
-  sampleResult?: unknown;
-  check: 'loop-decision' | 'loop-batch' | 'loop-bounds' | 'loop-partial' | 'loop-challenge' | 'request' | 'instructions' | 'streaming' | 'stream-errors' | 'budget' | 'json' | 'fields' | 'tool-description' | 'tool-validation' | 'tool-execution' | 'tool-feedback' | 'model-errors'; blocks: GuideBlock[];
+  sampleResult?: unknown; mcp?: boolean;
+  check: 'mcp-initialize' | 'mcp-discovery' | 'mcp-query' | 'mcp-result' | 'mcp-challenge' | 'loop-decision' | 'loop-batch' | 'loop-bounds' | 'loop-partial' | 'loop-challenge' | 'request' | 'instructions' | 'streaming' | 'stream-errors' | 'budget' | 'json' | 'fields' | 'tool-description' | 'tool-validation' | 'tool-execution' | 'tool-feedback' | 'model-errors'; blocks: GuideBlock[];
 }
 
 export function referenceCode(lesson: ProjectLesson, block: Extract<GuideBlock, { kind: 'code' }>): string {
