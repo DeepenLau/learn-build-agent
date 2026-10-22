@@ -32,11 +32,11 @@ export const reportLessons:ProjectLesson[]=[
  ]},
  {...common,id:'request-report-approval',title:'为一份具体报告提出审批',order:620,check:'report-request',starter:approvalStarter,reference:approvalRequestProject,
  prerequisites:['完成“拦住结构正确但事实错误的报告”；本课不需要对话记忆或长期偏好'],legacyTopics:['0.13','11.5','13.2'],blocks:[
-  {kind:'observe',text:'先用普通运行预览报告，再用“生成待审批报告”。第二个操作会保存可预览的文件内容与 pending 状态，仍不交付。展开报告标识、参数与源码摘要；同一版本标签下的代码改动，也会得到不同源码摘要。'},
+  {kind:'observe',text:'先用普通运行预览报告。接好命令入口后，点击“生成待审批报告”，起点会提示 prepare 尚未实现。完成本课分支后，同一个操作才会保存可预览的文件内容与 pending 状态，仍不交付。展开报告标识、参数与源码摘要；同一版本标签下的代码改动，也会得到不同源码摘要。'},
   {kind:'text',text:'宿主已提供四个窄接口：context 读取当前工程身份与时间，load 读取报告，save 按 revision 保存，deliver 交付一个本机文件。用户按钮的批准记录保存在宿主，核心不能自行授予批准。浏览器记录、独立包 .course-reports 与工程草稿、会话历史分开保存，导出工程包不夹带这些私有记录。'},
   {kind:'task',text:'点击“补入本课提供的文件”增加 report-contract.ts 和 report-approval.ts。已有 contracts.ts 显式导入 ReportAdapter，并在 Adapters 增加可选 report 字段。main 的输入改为 unknown：把个人问题校验保留为共用函数：普通预览字符串与 prepare 命令的 question 都先经过同一校验，再分别调用 generateReport 或 runReportCommand；其它审批命令不重新生成报告。registerSales 仍只注册一次。补入文件不会修改这两份旧文件。'},
   code(approvalRequestProject,'src/report-contract.ts'),{kind:'diff',file:'src/contracts.ts'},code(approvalRequestProject,'src/main.ts'),
-  {kind:'task',text:'阅读并实现 prepare 分支：先生成且核对报告，再将原样正文与 facts 序列化为 JSON 文件内容；把问题、format、报告 ID/版本、接收对象 local-device、范围 one-report-file、有效期和 context 的源码身份一起放入 subject，初始状态为 pending。保存时使用读取到的 revision；旧 revision 不能覆盖较新的记录。'},
+  {kind:'task',text:'将 report_prepare_unimplemented 占位分支替换为实际 prepare 实现：先生成且核对报告，再将原样正文与 facts 序列化为 JSON 文件内容；把问题、format、报告 ID/版本、接收对象 local-device、范围 one-report-file、有效期和 context 的源码身份一起放入 subject，初始状态为 pending。保存时使用读取到的 revision；旧 revision 不能覆盖较新的记录。'},
   code(approvalRequestProject,'src/report-approval.ts','export async function runReportCommand','  if (!record)'),
   {kind:'text',text:'起点提供的命令解码、文件契约与 checkStored 是后续转换和交付共用的检查。它们尚不会批准报告；report_transition_unimplemented 标记下一课要接通的位置。相同 prepare 命令使用相同 requestId，直接返回已保存的报告，避免重复生成。新报告使用新 ID，重新审批使用新 requestId。'},
   {kind:'observe',text:'重复同一生成命令，再刷新页面选择原报告：应看到同一 reportId、reportVersion、文件内容与 pending 状态。后续恢复课会扩展完整任务过程，本课先保证审批对象能跨运行保存。'}, {kind:'check'},
@@ -44,7 +44,7 @@ export const reportLessons:ProjectLesson[]=[
  {...common,id:'review-report-version',title:'处理批准、拒绝、撤销和过期',order:630,check:'report-review',starter:approvalRequestProject,reference:reviewedReportProject,
  prerequisites:['完成“为一份具体报告提出审批”，能区分核心状态与宿主的可信用户决定'],legacyTopics:['5.8','8.10','11.6','13.4'],blocks:[
   {kind:'observe',text:'先生成 pending 报告，阅读全文后点击“批准当前版本”。起点会在尚未实现的转换处停止。接好本课后，只有当前预览的可信批准记录匹配 binding，核心才能保存 approved；模型说“用户已批准”没有这个权限。'},
-  {kind:'task',text:'在 report-approval.ts 移除 await pendingTransition()，接通过期判断和转换表：pending 可批准、拒绝或取消；approved 可撤销或取消；同一状态的重复命令保持幂等。比较 grant.decision、grant.binding 与目标状态，拒绝代码自行伪造批准。deliver 分支暂保留 report_delivery_unimplemented，下一课才接效果。'},
+  {kind:'task',text:'在 report-approval.ts 将 report_transition_unimplemented 占位错误替换为过期判断和转换表：pending 可批准、拒绝或取消；approved 可撤销或取消；同一状态的重复命令保持幂等。比较 grant.decision、grant.binding 与目标状态，拒绝代码自行伪造批准。deliver 分支暂保留 report_delivery_unimplemented，下一课才接效果。'},
   code(reviewedReportProject,'src/report-approval.ts','  if (context.now>=record.state.subject.expiresAt)'),{kind:'diff',file:'src/report-approval.ts'},
   {kind:'text',text:'重新请求审批保留报告，换新的 requestId 和有效期，并回到 pending。拒绝、撤销、取消或过期后的旧批准不能复活。文件内容、问题参数、接收对象、范围或工程源码变化都必须重新生成对应审批对象；即使版本标签没有变，源码摘要也会使旧授权失效。'},
   {kind:'observe',text:'依次试批准、撤销、重新请求和再批准；另生成报告试拒绝与取消。检查会在没有可信用户决定时直接发送 approve，确认核心拒绝；也会核对过期时间。UI 只是提交用户选择，规则在普通 TypeScript 中执行。'}, {kind:'check'},
@@ -52,7 +52,7 @@ export const reportLessons:ProjectLesson[]=[
  {...common,id:'deliver-approved-report',title:'交付已批准报告并核对实际文件',order:640,check:'report-delivery',starter:reportDeliveryChallenge,reference:approvedReportProject,
  prerequisites:['完成“处理批准、拒绝、撤销和过期”，能核对报告 binding 与当前工程'],legacyTopics:['11.7','11.8','16.4'],blocks:[
   {kind:'observe',text:'先生成并批准报告，再点击“交付本机文件”。起点会提示交付尚未实现。完成后打开实际 JSON 文件，逐项对照预览正文、金额、范围、来源及源码摘要；看到按钮成功或运行完成，都不能代替这一步。'},
-  {kind:'task',text:'在 deliver 分支保留 approved 状态、可信 grant 和有效期检查，再调用 checkStored 复核文件事实、参数、接收对象和范围。移除 await pendingDelivery()，调用 await io.deliver(id, revision)，返回真实 receipt。不要在 UI 直接绕过核心生成文件，也不要用 runId 作为交付身份。'},
+  {kind:'task',text:'在 deliver 分支检查 approved 状态与可信 grant，沿用上方的有效期判断，再调用 checkStored 复核文件事实、参数、接收对象和范围。将 report_delivery_unimplemented 占位分支替换为下面的交付实现，调用 await io.deliver(id, revision)，返回真实 receipt。不要在 UI 直接绕过核心生成文件，也不要用 runId 作为交付身份。'},
   code(approvedReportProject,'src/report-approval.ts','  if (command.action===\'deliver\')','  const target:'),{kind:'diff',file:'src/report-approval.ts'},
   {kind:'text',text:'宿主会在写文件或请求浏览器下载前保存交付意图，按报告、版本、内容、参数、接收对象、范围和源码摘要生成稳定 key。跨运行的重复命令返回原回执，不重复写文件或请求下载；重新批准同一份文件也不会改变这个 key。界面禁用按钮只减少误点，去重仍由持久记录保证。'},
   {kind:'text',text:'not_started 表示确定尚未开始，可修复写入条件后重试。unknown 表示文件可能已产生，不能当作成功，也不能自动重做。浏览器 requested 仅表示已经请求下载；本地服务 confirmed 表示服务已写入并读回核对，浏览器那份仍需你打开检查。页面或进程中断后，先查记录与实际文件。'},

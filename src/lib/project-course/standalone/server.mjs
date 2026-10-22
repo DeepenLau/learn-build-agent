@@ -47,7 +47,9 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSourc
     active.set(runId, () => finish({ status: 'stopped', error: '已主动停止；已收到的内容已保留' }));
     void loadProject().then(async project => {
       if (finished) return;
-      projectSnapshot = { id: runId, projectId: project.id, version: project.version, sourceDigest: (await reportIdentity(project)).sourceDigest, input, ...dataSource, scenario, mode, ...(mode === 'real' && config ? { model: { provider: config.provider, model: config.model } } : {}) };
+      const sourceDigest=(await reportIdentity(project)).sourceDigest;
+      if (finished) return;
+      projectSnapshot = { id: runId, projectId: project.id, version: project.version, sourceDigest, input, ...dataSource, scenario, mode, ...(mode === 'real' && config ? { model: { provider: config.provider, model: config.model } } : {}) };
       onSnapshot?.(projectSnapshot);
       if (mode === 'real' && !model) { finish({ status: 'failed', errorKind: 'execution', error: new ModelError('configuration').message }); return; }
       // A separate process also contains native loader failures during cancellation.

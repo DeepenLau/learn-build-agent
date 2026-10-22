@@ -20,7 +20,7 @@ const idPattern = /^[a-zA-Z0-9_-]{1,80}$/;
 export const emptyReportLedger = (): ReportLedger => ({ records: {}, effects: {} });
 const object = (value: unknown): Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const clone = <T>(value: T): T => structuredClone(value);
-const stable = (value: unknown): string => JSON.stringify(value && typeof value === 'object' ? Array.isArray(value) ? value.map(item => JSON.parse(stable(item))) : Object.fromEntries(Object.entries(value).sort(([a],[b])=>a.localeCompare(b)).map(([key,item])=>[key,JSON.parse(stable(item))])) : value);
+const stable = (value: unknown): string => JSON.stringify(value && typeof value === 'object' ? Array.isArray(value) ? value.map(item => JSON.parse(stable(item))) : Object.fromEntries(Object.entries(value).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([key,item])=>[key,JSON.parse(stable(item))])) : value);
 export async function reportDigest(value: unknown) { return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(stable(value))))).map(byte=>byte.toString(16).padStart(2,'0')).join(''); }
 export async function reportIdentity(project: ProjectSource): Promise<ReportIdentity> { return {projectId:project.id,version:project.version,sourceDigest:await reportDigest(project)}; }
 function id(value: unknown) { if (typeof value !== 'string' || !idPattern.test(value) || ['constructor','prototype','__proto__'].includes(value)) throw new Error('report_id'); return value; }

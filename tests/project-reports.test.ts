@@ -15,12 +15,14 @@ const reportModel: ModelHandler = async (request, context) => {
   return {output_text:text, output:[{type:'message',role:'assistant',content:[{type:'output_text',text}]}]};
 };
 test('report core preserves the actual model body and validates its facts against executed queries', async () => {
-  const result = await executeSandbox({project:reportPreviewProject, input:question, budget:{timeMs:5000}}, {simulatedModel:reportModel});
+  for(const mode of ['simulated','real'] as const) {
+  const result = await executeSandbox({project:reportPreviewProject, input:question, mode, budget:{timeMs:5000}}, mode==='real'?{model:reportModel}:{simulatedModel:reportModel});
   assert.equal(result.status,'completed',result.error);
   const report = (result.value as {report:{body:string;facts:{kind?:string;deltaCents?:number}[]}}).report;
   assert.equal(report.body,body);
   assert.equal(report.facts.find(f=>f.kind==='comparison')?.deltaCents,20000);
   assert.equal(result.events!.filter(e=>e.kind==='model-request').length,4);
+  }
 });
 
 import { approvedReportProject } from '../src/lib/project-course/report-projects';
