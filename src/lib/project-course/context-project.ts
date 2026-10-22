@@ -1,5 +1,5 @@
 import type { ProjectSource } from '../execution/types';
-import { resilientAgentProject } from './agent-loop';
+import { salesComparisonProject } from './sales-query-projects';
 
 const sessionSource = `import { z } from 'zod';
 import { callSchema } from './tool-contract';
@@ -92,9 +92,9 @@ export function withConversation(base: ProjectSource): ProjectSource {
     'src/main.ts': main,
   } };
 }
-export const contextProject = withConversation(resilientAgentProject);
+export const contextProject = withConversation(salesComparisonProject);
 export const contextLifecycleProject: ProjectSource = { ...contextProject, version: 'context-lifecycle-v1', files: { ...contextProject.files, 'src/main.ts': main.replace('items: historyFor(session)', 'items: []') } };
-export const contextStarter: ProjectSource = { ...resilientAgentProject, version: 'context-start-v1', files: { ...resilientAgentProject.files, 'src/context-session.ts': sessionSource, 'src/context-prompt.ts': contextPrompt } };
+export const contextStarter: ProjectSource = { ...salesComparisonProject, version: 'context-start-v1', files: { ...salesComparisonProject.files, 'src/context-session.ts': sessionSource, 'src/context-prompt.ts': contextPrompt } };
 export const contextPairingStarter: ProjectSource = { ...contextProject, version: 'context-pairing-start-v1', files: { ...contextProject.files,
   'src/context-session.ts': sessionSource.replace('return session.turns.slice(-3).flatMap(turn => turn.items);', "return session.turns.slice(-3).flatMap(turn => turn.items.filter(item => record(item).type !== 'function_call'));") } };
 export const contextFollowupStarter: ProjectSource = { ...contextProject, version: 'context-followup-start-v1', files: { ...contextProject.files,

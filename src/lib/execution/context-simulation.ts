@@ -14,7 +14,7 @@ export function prepareContextSimulation(request: ModelRequest): { request: Mode
   if (question.trim().startsWith('{')) return { request: { ...request, input: question } };
   const region = ['华东', '华南', '华北'].find(value => question.includes(value));
   const month = question.match(/\b\d{4}-(?:0[1-9]|1[0-2])\b/)?.[0];
-  if (question === '介绍当前能力' || month && (region || question.includes('全部地区'))) return { request: { ...request, input: current } };
+  if (question === '介绍当前能力' || month && !/那|同地区|同渠道/.test(question)) return { request: { ...request, input: current } };
   const channel = question.includes('线下') ? 'offline' : question.includes('线上') ? 'online' : undefined;
   if (!month && !region && !channel && !question.includes('上个月') && !question.includes('同月')) return { request: { ...request, input: current } };
   const previousStart = items.slice(0, latest).findLastIndex(item => item.role === 'user');

@@ -4,7 +4,7 @@ import { contextStarter, contextLifecycleProject, contextProject, contextPairing
 
 const code = (project: ProjectSource, file: string): GuideBlock => ({ kind: 'code', version: 'reference', file, startLine: 1, endLine: project.files[file].trimEnd().split('\n').length });
 const input = '2026-10 华东销售额是多少？';
-const sample = { answer: '已按工具记录核对销售额，金额单位为分。', facts: [{ status: 'found', amountCents: 180000, rowIds: ['s5', 's6'], filters: { month: '2026-10', region: '华东' }, dataset: 'course-sales-v1', unit: '分' }], errors: [] };
+const sample = { answer: '已根据查询事实组织说明，金额单位为分。', facts: [{ status: 'found', amountCents: 180000, rowIds: ['s5', 's6'], filters: { month: '2026-10', region: '华东' }, dataset: 'course-sales-v1', unit: '分' }], errors: [] };
 const common = { stage: 'S3', version: '1', checksVersion: '1', status: 'published' as const, streaming: true, input, sampleOutput: sample, sampleResult: sample };
 export const contextLessons: ProjectLesson[] = [
   {
@@ -22,7 +22,7 @@ export const contextLessons: ProjectLesson[] = [
       { kind: 'task', text: '在自己的 main 中导入 readSession、appendTurn，先读取选中会话，注册工具并调用原 runAgent；将已有 instructions 与 contextInstructions 合并，保留自己的角色规则，并明确缺月份时先澄清。本课先传 items: []，用 onTurn 接收完整轮；运行成功后 await session.save，再返回原答案结构。保留自己的输入整理、角色指令、查询注册和预算规则，按参考接这些位置即可。' },
       code(contextLifecycleProject, 'src/context-prompt.ts'), code(contextLifecycleProject, 'src/main.ts'), { kind: 'diff', file: 'src/main.ts' },
       { kind: 'observe', text: '明确查询两个不同月份，展开“查看已保存会话内容”：每次完整结束后修订增加，记录中有两个完整轮。新建空会话后内容为空；选回原会话仍能看到旧轮次，工程文件不变。这一版尚未发送旧历史，追问仍不能沿用锚点。' },
-      { kind: 'text', text: '网页把会话放在独立的本地记录中；下载工程由本地服务保存到 .project-conversations.json。每个会话最多 16 KB，最多 8 个会话。界面显示“仅在内存”时没有可靠保存，请导出备份。核心成功返回后宿主才提交；停止或失败只保留本次结果区的已有证据，不提交残缺轮。' },
+      { kind: 'text', text: '网页把会话放在独立的本地记录中；下载工程由本地服务保存到 .project-conversations.json。每个会话最多 16 KB，最多 8 个会话。界面显示“仅在内存”时没有可靠保存，请导出备份。核心成功返回后宿主才提交；停止或失败只保留本次结果区的已有证据，不提交残缺轮。下方行为检查使用独立模拟会话，不改你的个人会话。' },
       { kind: 'check' },
     ],
   },

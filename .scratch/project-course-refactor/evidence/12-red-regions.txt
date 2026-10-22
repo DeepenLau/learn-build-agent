@@ -1,0 +1,81 @@
+✔ channel filtering intersects month and optional region and keeps matching sources (113.667ms)
+✖ sales_by_region executes registered grouping with cents, row counts, quantities and sources (38.910792ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 517.2165
+
+✖ failing tests:
+
+test at tests/project-sales-query.test.ts:34:1
+✖ sales_by_region executes registered grouping with cents, row counts, quantities and sources (38.910792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     amountCents: 3000,
+  -     dataset: 'query-test-v2',
+  -     filters: {
+  -       channel: 'online',
+  -       month: '2026-10'
+  -     },
+  -     groups: [
+  -       {
+  -         amountCents: 1500,
+  -         quantity: 1,
+  -         region: '华南',
+  -         rowCount: 1,
+  -         rowIds: [
+  -           'd'
+  -         ]
+  -       },
+  -       {
+  -         amountCents: 1000,
+  -         quantity: 9,
+  -         region: '华东',
+  -         rowCount: 2,
+  -         rowIds: [
+  -           'a',
+  -           'b'
+  -         ]
+  -       },
+  -       {
+  -         amountCents: 500,
+  -         quantity: 4,
+  -         region: '华北',
+  -         rowCount: 1,
+  -         rowIds: [
+  -           'e'
+  -         ]
+  -       }
+  -     ],
+  -     kind: 'regions',
+  -     quantity: 14,
+  -     rowCount: 4,
+  -     rowIds: [
+  -       'a',
+  -       'b',
+  -       'd',
+  -       'e'
+  -     ],
+  -     status: 'found',
+  -     unit: '分'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-12/learn-build-agent/tests/project-sales-query.test.ts:43:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { kind: 'regions', status: 'found', amountCents: 3000, rowCount: 4, quantity: 14, rowIds: [Array], filters: [Object], dataset: 'query-test-v2', unit: '分', groups: [Array] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
