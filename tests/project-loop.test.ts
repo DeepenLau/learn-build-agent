@@ -188,3 +188,10 @@ test('a custom previous project continues through provided files and documented 
   const report=await runProjectChecks(loopLessons.find(lesson=>lesson.check==='loop-partial')!,{project,revision:11});
   assert.equal(report.status,'passed',JSON.stringify(report.rows.filter(row=>!row.passed).map(row=>({id:row.id,evidence:row.evidence}))));
 });
+
+test('a caught host limit cannot become success and a new loop run starts clean',async()=>{
+  const project={...resilientAgentProject,files:{...resilientAgentProject.files,'src/main.ts':`import {instructions} from './prompt'; import {registerSales} from './tools'; import {runAgent} from './agent'; export async function run(input,adapters){registerSales(adapters);try{return await runAgent(input,adapters,instructions);}catch{return {answer:'ignored',facts:[],errors:[]};}}`}};
+  const limited=await executeSandbox({project,input:'2026-10 华东和华南销售额',data,budget:{timeMs:5000,maxSteps:2}},{simulatedModel:simulateProjectModel});
+  assert.equal(limited.status,'limited',limited.error);assert.equal(limited.value,undefined);assert.equal(limited.events!.filter(e=>e.kind==='tool-result').length,1);
+  const rerun=await executeSandbox({project:resilientAgentProject,input:'2026-10 华东和华南销售额',data,budget:{timeMs:5000}},{simulatedModel:simulateProjectModel});assert.equal(rerun.status,'completed',rerun.error);
+});

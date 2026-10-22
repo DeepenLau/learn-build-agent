@@ -20,7 +20,8 @@
     "accept:export": "pnpm prepare:export && tsx scripts/accept-project-export.ts",
     "accept:structured": "pnpm prepare:export && tsx scripts/accept-project-structured.ts",
     "accept:models": "pnpm prepare:export && tsx scripts/accept-project-models.ts",
-    "accept:tools": "pnpm prepare:export && tsx scripts/accept-project-tools.ts"
+    "accept:tools": "pnpm prepare:export && tsx scripts/accept-project-tools.ts",
+    "accept:loop": "pnpm prepare:export && tsx scripts/accept-project-loop.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
