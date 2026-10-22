@@ -1,0 +1,32 @@
+✔ a real process killed while resuming leaves a recoverable owner lease and the next process keeps completed query facts (1423.085375ms)
+✔ the existing report ledger preserves a live owner lock and recovers a demonstrably dead owner (839.813625ms)
+✖ a report read tolerates a briefly incomplete lock owner without deleting it (452.344458ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3166.006417
+
+✖ failing tests:
+
+test at tests/project-tasks-storage.test.ts:32:1
+✖ a report read tolerates a briefly incomplete lock owner without deleting it (452.344458ms)
+  AssertionError [ERR_ASSERTION]: report_store_lock_unknown：无法确认锁所有者。先停止本目录所有服务，保留锁文件备份，再移走 /var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/course-owner-publish-Yx2kXk/.course-reports/lock 后启动。
+  + actual - expected
+
+  + 'failed'
+  - 'completed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-17/learn-build-agent/tests/project-tasks-storage.test.ts:39:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

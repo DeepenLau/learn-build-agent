@@ -1,0 +1,6 @@
+Web actual download = web approved preview = actual Node report file: 866 UTF-8 bytes
+SHA256: f9e69b04ffcaa45aacc09c329ad57bbf5d6bdfae44583009e530a10d7e442813
+Node file: report-e32e99e968a4e459dbb5b2e9.json
+Actual persisted task JSON equals UI complete state; facts 120000 / s5 / online / course-sales-v1.
+Private task files excluded from source archive; separate task IDs and approvals were created in each host.
+After another real process restart and repeated resume: revision 7, same confirmed receipt, exactly one report file. updatedAt records the latest successful save.

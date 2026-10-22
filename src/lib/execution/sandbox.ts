@@ -207,6 +207,10 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   }
   async function dispatch(operation: string, value: unknown, location?: SourceLocation): Promise<unknown> {
     ensureActive();
+    if(operation.startsWith('task:')) {
+      reserve();const action=operation.slice(5);if(!options.task||options.mcpQuery||options.analysisOnly||!['context','lock','load','save','list'].includes(action))throw new Error('task_unavailable');
+      return options.task(action as import('../project-course/task-types').TaskOperation,value);
+    }
     if(operation==='wait' && request.project && !options.mcpQuery){
       if(typeof value!=='number'||!Number.isSafeInteger(value)||value<0||value>15000)throw new Error('invalid_wait：等待毫秒数必须是0到15000的整数');
       reserve();
@@ -393,6 +397,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
         ${request.project && options.mcp !== null && !options.mcpQuery ? `mcp: request => invoke('mcp', request),` : ''}
         ${request.project ? `hasData: ${Object.hasOwn(request, 'input') && Object.hasOwn(request, 'data')},` : ''}
         ${options.report ? `report: { context: () => invoke('report:context', null), load: id => invoke('report:load', {id}), save: (id,revision,state) => invoke('report:save', {id,revision,state}), deliver: (id,revision) => invoke('report:deliver', {id,revision}) },` : ''}
+        ${options.task && !options.mcpQuery && !options.analysisOnly ? `task:{context:()=>invoke('task:context',null),lock:id=>invoke('task:lock',{id}),load:id=>invoke('task:load',{id}),save:(id,revision,state)=>invoke('task:save',{id,revision,state}),list:()=>invoke('task:list',null)},` : ''}
         ${request.project && !options.mcpQuery ? `wait: ms => invoke('wait', ms),` : ''}
         ${options.preference ? `preference:{context:()=>invoke('preference:context',null),load:()=>invoke('preference:load',null),save:(revision,state)=>invoke('preference:save',{revision,state})},` : ''}
         registerTool(name, handler) {
@@ -482,6 +487,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     analysisInvoke?.dispose();
     for(const deferred of pending) deferred.dispose();
     pending.clear(); streams.clear(); vm.dispose(); runtime.dispose();
+    await options.task?.close?.();
     if (ownedMcp) { try { await (await ownedMcp).close(); } catch {} }
   }
 }

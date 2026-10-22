@@ -1,0 +1,11 @@
+✔ a real process killed while resuming leaves a recoverable owner lease and the next process keeps completed query facts (1335.78775ms)
+✔ the existing report ledger preserves a live owner lock and recovers a demonstrably dead owner (905.580834ms)
+✔ a report read tolerates a briefly incomplete lock owner without deleting it (451.694375ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3103.16075

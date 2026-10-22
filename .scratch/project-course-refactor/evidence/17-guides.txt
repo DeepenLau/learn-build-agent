@@ -1,0 +1,20 @@
+✔ sequence-report-task has runnable preceding/reference versions and honest code references (654.754583ms)
+✔ sequence-report-task checks actual requests, tolerates equivalent code, and rejects fixed answers (1312.636625ms)
+✔ serialize-task-state has runnable preceding/reference versions and honest code references (572.211541ms)
+✔ serialize-task-state checks actual requests, tolerates equivalent code, and rejects fixed answers (2397.409584ms)
+✔ save-task-checkpoint has runnable preceding/reference versions and honest code references (583.718792ms)
+✔ save-task-checkpoint checks actual requests, tolerates equivalent code, and rejects fixed answers (1069.827375ms)
+✔ validate-task-resume has runnable preceding/reference versions and honest code references (584.05125ms)
+✔ validate-task-resume checks actual requests, tolerates equivalent code, and rejects fixed answers (1702.331375ms)
+✔ resume-report-approval has runnable preceding/reference versions and honest code references (584.453125ms)
+✔ resume-report-approval checks actual requests, tolerates equivalent code, and rejects fixed answers (2971.543875ms)
+✔ recover-task-without-replay has runnable preceding/reference versions and honest code references (591.173167ms)
+✔ recover-task-without-replay checks actual requests, tolerates equivalent code, and rejects fixed answers (4255.887333ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17883.107

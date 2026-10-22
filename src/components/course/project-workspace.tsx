@@ -1,4 +1,5 @@
 'use client';
+import {browserTaskStore,temporaryTaskStore} from '../../lib/project-course/task-browser';
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/button';
@@ -35,6 +36,7 @@ import { ProjectQueryScenario } from './project-query-scenario';
 import { ProjectMcpScenario } from './project-mcp-scenario';
 import type { McpSource } from '@/lib/mcp/sources';
 import { ProjectModelSources } from './project-model-sources';
+import {ProjectTasks,type TaskControlsIO} from './project-tasks';
 import { ProjectRepairScenario } from './project-repair-scenario';
 import { ProjectAnalysisScenario } from './project-analysis-scenario';
 import { ProjectPreferences } from './project-preferences';
@@ -60,6 +62,7 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
   const draft = useProjectDraft({ lessonId: lesson?.id ?? 'minimal', stage: lesson?.stage ?? 'S1', kind: 'starter', project: initial });
   const project = draft.record?.current.project ?? initial;
   const revision = draft.record?.current.revision ?? 0;
+  const taskIO=useMemo<TaskControlsIO>(()=>({list:()=>browserTaskStore().list(project.id),reports:reportIO}),[project.id]);
   const showConversations = lesson?.stage === 'S3' || conversations.record?.sessions.some(item => item.state !== null);
   const [selectedFile, setFile] = useState(initial.entry);
   const file = Object.hasOwn(project.files, selectedFile) ? selectedFile : project.entry;
@@ -101,7 +104,7 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
     const modelRun = models.captureProject();
     const captured = { mode: modelRun.mode, model: modelRun.identity, id: crypto.randomUUID(), project: structuredClone(reference ?? project), revision, input, ...(command===undefined?{}:{command:structuredClone(command)}), scenario: modelRun.mode === 'simulated' ? scenario : 'normal' as const, kind: reference ? 'reference' as const : 'current' as const };
     setResult(null); setEvents([]); setRunning(true); setSnapshot(captured); setLocation(null); setCheckSource(null); setGuideLocation(null); setGuideMessage('');
-    const execution = startExecution({ project: captured.project, runId: captured.id, input: captured.command ?? captured.input, conversation, scenario: captured.scenario, budget: projectModelBudget, mode: captured.mode }, { preference:(reference?temporaryPreferenceStore():browserPreferenceStore()).handler(captured.project.id,conversation?.id??'temporary'), report:browserReportStore().handler(captured.project), model: modelRun.model, onEvent: event => setEvents(current => [...current, event]) });
+    const execution = startExecution({ project: captured.project, runId: captured.id, input: captured.command ?? captured.input, conversation, scenario: captured.scenario, budget: projectModelBudget, mode: captured.mode }, { task:(reference?temporaryTaskStore():browserTaskStore()).handler(captured.project,{mode:captured.mode,model:captured.model??null,configured:captured.mode==='simulated'||!!captured.model}), preference:(reference?temporaryPreferenceStore():browserPreferenceStore()).handler(captured.project.id,conversation?.id??'temporary'), report:browserReportStore().handler(captured.project), model: modelRun.model, onEvent: event => setEvents(current => [...current, event]) });
     active.current = execution;
     try {
       const completed = await execution.result;
@@ -176,6 +179,7 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
         {desktop && <ProjectRunControls input={input} onInput={setInput} running={running || checking} disabled={!ready || !conversations.record} onRun={() => void run()} onStop={() => { batch.current?.abort(); active.current?.stop(); }} />}
       </>} results={<div className="result-content" aria-live="polite">
         <h2 className="font-semibold">运行结果</h2>
+        {desktop && lesson?.check.startsWith('task-') && <ProjectTasks question={input} disabled={running||checking||!ready} io={taskIO} execute={command=>run(undefined,command)} />}
         {desktop && lesson?.check.startsWith('preference-') && <ProjectPreferences question={input} disabled={running||checking||!ready||!conversations.record} execute={command=>run(undefined,command,true)} />}
         {desktop && project.files['src/report-approval.ts'] && <ProjectReportControls question={input} disabled={running||checking||!ready} io={reportIO} execute={command=>run(undefined,command)} />}
         {snapshot?.kind === 'reference' ? <p className="stale-result">参考工程使用临时会话与临时偏好，不读取或更新个人记录；你的工程文件未被替换。</p> : stale && <p className="stale-result">结果已过期：工程、输入或场景已修改，以下结果来自启动时的版本。</p>}

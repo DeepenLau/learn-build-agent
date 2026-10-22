@@ -1,0 +1,55 @@
+✔ a durable query checkpoint resumes in a new sandbox by composing from saved facts without repeating the query (487.350167ms)
+✔ a recovered approval reuses the trusted report receipt and never repeats confirmed delivery (499.848416ms)
+✔ concurrent resumes acquire one task lease and the next sandbox advances from the saved query (401.529834ms)
+✖ invalid checkpoints and a real task without its current model configuration cannot dispatch or overwrite saved facts (34.295542ms)
+✔ expired task approval needs an explicit fresh request and never regenerates saved facts or report (524.684166ms)
+✖ save failure never claims a checkpoint, and lost delivery confirmation becomes review without another delivery attempt (571.043375ms)
+✔ task checks reject missing validation, fake saves and replay while accepting an equivalent bounded loop (5975.821542ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 5
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8936.049
+
+✖ failing tests:
+
+test at tests/project-tasks.test.ts:60:1
+✖ invalid checkpoints and a real task without its current model configuration cannot dispatch or overwrite saved facts (34.295542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'completed'
+  - 'failed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-17/learn-build-agent/tests/project-tasks.test.ts:65:112)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'completed',
+    expected: 'failed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-tasks.test.ts:93:1
+✖ save failure never claims a checkpoint, and lost delivery confirmation becomes review without another delivery attempt (571.043375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'completed'
+  - 'failed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-17/learn-build-agent/tests/project-tasks.test.ts:103:281)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'completed',
+    expected: 'failed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

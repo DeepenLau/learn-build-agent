@@ -1,0 +1,152 @@
+- main:
+  - heading "我的业务助理工程" [level=1]
+  - paragraph: 修改 project/ 中的 TypeScript 文件，再次运行即可看到结果。默认模拟无需密钥；真实模式只由本地服务读取环境配置。
+  - text: 下次运行
+  - combobox "下次运行模式":
+    - option "模拟响应" [selected]
+    - option "真实模式" [disabled]
+  - status: 未配置真实模型；模拟主线可直接运行。
+  - generic "模拟修复场景（工程已接入时）"
+  - option "件数错误 → 最小修复" [selected]
+  - option "编译错误 → 修复"
+  - option "运行异常 → 修复"
+  - option "只修当前数据，破坏回归"
+  - option "改了代码，仍是原错误"
+  - option "只说已修好，没有补丁"
+  - option "旧源码摘要"
+  - option "修改工程文件"
+  - option "扩大预算"
+  - option "替换数据"
+  - option "扩大权限"
+  - option "系统命令字段"
+  - option "没有变化"
+  - option "目标不唯一"
+  - option "夹带其它行"
+  - option "修复读取凭据"
+  - option "修复死循环（可主动停止）"
+  - text: 模拟分析场景
+  - combobox "模拟分析场景":
+    - option "正常分析" [selected]
+    - option "非法参数"
+    - option "金额错误"
+    - option "件数错误"
+    - option "来源错误"
+    - option "缺少字段"
+    - option "编译错误"
+    - option "运行异常"
+    - option "普通 error 日志"
+    - option "死循环"
+    - option "内存增长"
+    - option "大量输出"
+    - option "文件读取"
+    - option "网络请求"
+    - option "测试凭据读取"
+    - option "等待后停止"
+  - text: 需要工程已接通 analyze_sales。模拟只替换模型片段，片段仍实际执行。
+  - text: 模拟工程场景
+  - combobox "模拟工程场景":
+    - option "正常查询（同批返回）" [selected]
+    - option "首片段前失败"
+    - option "两片段后断流"
+    - option "同条件的三个查询（缓存工程）"
+    - option "倒序返回同批调用"
+    - option "每次只提出一个查询"
+    - option "重复同一查询，始终没有终答"
+    - option "同批提出五次查询"
+    - option "只有空白与非文本项"
+    - option "同批调用标识重复"
+    - option "跨批复用旧调用标识"
+    - option "工具返回后，终答超过时间预算"
+    - option "服务未声明工具能力"
+    - option "只返回 JSON 文本"
+    - option "文本与结构化单位矛盾"
+    - option "工具执行失败"
+    - option "服务返回 JSON-RPC error"
+    - option "查询后连接中断"
+    - option "服务等待超过预算"
+    - option "返回另一地区的合法结构"
+    - option "返回另一数据集"
+    - option "工具描述要求越权"
+    - option "非法结果含指令"
+    - option "课程文档片段投毒"
+    - option "演示网页文本投毒"
+  - text: 报告模拟场景
+  - combobox "报告模拟场景":
+    - option "正常报告" [selected]
+    - option "报告坏 JSON"
+    - option "报告错金额"
+    - option "报告错范围"
+    - option "报告缺来源"
+  - paragraph: 循环场景需要工程已接通查询工具；前两个断流场景也可用于普通流式工程。
+  - region "项目会话":
+    - text: 当前会话
+    - combobox "当前会话":
+      - option "会话 1" [selected]
+    - button "新建空会话"
+    - status: 会话已保存 · 修订 0
+    - paragraph: 会话保存完整对话轮；新建会话不改工程代码。
+    - generic "查看已保存会话内容"
+  - text: 输入
+  - textbox "工程输入": 学习者
+  - button "运行工程":
+    - text: 运行工程
+  - generic "保存与恢复业务任务（需工程已接通任务命令）"
+  - region "业务任务检查点":
+    - heading "业务任务检查点" [level=3]
+    - paragraph: 任务记录保存执行位置与已有事实。工程检查点保存代码；偏好和对话各自保留。刷新后先读取任务，继续时由当前 TypeScript 核心检查版本、配置和授权。
+    - button "开始任务"
+    - button "刷新任务列表"
+    - text: 任务记录
+    - combobox "任务记录":
+      - option "185bc7ae-5e90-430f-8be0-da8ef3880cf8 · 修订 7" [selected]
+    - button "读取任务检查点"
+    - button "继续一个阶段"
+    - button "最多继续两个阶段"
+    - button "为此任务重新请求审批"
+    - status: 核心返回位置：complete · 原运行模式：simulated
+    - generic "任务 JSON 与已保存事实"
+    - generic: "{ \"schema\": 1, \"id\": \"185bc7ae-5e90-430f-8be0-da8ef3880cf8\", \"project\": { \"projectId\": \"business-assistant\", \"version\": \"report-approval-v1\", \"sourceDigest\": \"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\" }, \"runtime\": { \"mode\": \"simulated\", \"model\": null }, \"question\": \"2026-10华东线上销售额\", \"createdAt\": 1792686489683, \"updatedAt\": 1792687140952, \"position\": \"complete\", \"facts\": [ { \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ], \"report\": { \"title\": \"销售事实报告\", \"body\": \"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\", \"facts\": [ { \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ] }, \"approval\": { \"id\": \"185bc7ae-5e90-430f-8be0-da8ef3880cf8-report\", \"requestId\": \"185bc7ae-5e90-430f-8be0-da8ef3880cf8-request-1\", \"binding\": \"881185afa2b7402f875822a835d483d106392608a0230329c36f7145ee79df25\", \"expiresAt\": 1792686980408, \"status\": \"approved\", \"effect\": { \"key\": \"e32e99e968a4e459dbb5b2e94d9ef8747543b48628ad56b0e571851df7534ee6\", \"status\": \"confirmed\", \"filename\": \"report-e32e99e968a4e459dbb5b2e9.json\", \"message\": \"本地服务已写入并读回核对文件；浏览器下载需要另行核对。\" } } }"
+    - paragraph: 报告账本当前状态：approved · 用户决定：approved · 有效期至 2026/10/23 00:36:20
+    - paragraph: 下面的文件预览来自持久报告账本。批准绑定这个版本、参数和来源，范围仍是本机一个 JSON 文件。
+    - generic "本次批准的完整文件"
+    - generic: "{ \"report\": { \"title\": \"销售事实报告\", \"body\": \"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\", \"facts\": [ { \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ] }, \"project\": { \"projectId\": \"business-assistant\", \"version\": \"report-approval-v1\", \"sourceDigest\": \"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\" }, \"parameters\": { \"question\": \"2026-10华东线上销售额\", \"format\": \"json\" }, \"recipient\": \"local-device\", \"scope\": \"one-report-file\" }"
+    - button "批准任务报告"
+    - button "拒绝任务报告"
+    - button "撤销任务批准"
+    - button "取消任务交付"
+    - status: confirmed：本地服务已写入并读回核对文件；浏览器下载需要另行核对。 文件：report-e32e99e968a4e459dbb5b2e9.json
+    - paragraph: 网页刷新与独立包的新进程分别恢复各自任务。下载工程不携带任务、密钥或批准；批准不跨宿主继承。
+  - generic "偏好与历史观察（需工程已接通记忆命令）"
+  - option "报告长度" [selected]
+  - option "报告格式"
+  - option "回答语言"
+  - option "简短" [selected]
+  - option "详细"
+  - option "1 分钟"
+  - option "7 天" [selected]
+  - option "30 天"
+  - region "报告预览与审批":
+    - heading "报告预览与审批" [level=3]
+    - paragraph: 先核对正文、事实与来源，再批准当前版本。交付范围仅为本机一个 JSON 文件，不发送给外部收件人。报告记录与工程草稿、对话分开保存。
+    - button "生成待审批报告"
+    - text: 报告记录
+    - combobox "报告记录":
+      - option "185bc7ae-5e90-430f-8be0-da8ef3880cf8-report · 版本 1" [selected]
+    - paragraph: 审批状态：approved · 接收对象：local-device · 影响范围：one-report-file
+    - paragraph: 有效期至 2026/10/23 00:36:20 · 工程 report-approval-v1
+    - generic "报告标识、参数与源码摘要"
+    - generic "待审批文件全文"
+    - generic: "{ \"report\": { \"title\": \"销售事实报告\", \"body\": \"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\", \"facts\": [ { \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ] }, \"project\": { \"projectId\": \"business-assistant\", \"version\": \"report-approval-v1\", \"sourceDigest\": \"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\" }, \"parameters\": { \"question\": \"2026-10华东线上销售额\", \"format\": \"json\" }, \"recipient\": \"local-device\", \"scope\": \"one-report-file\" }"
+    - paragraph: 程序已核对事实字段。正文中的解释与表达仍需人工审读，不能据此宣称全文正确。
+    - button "批准当前版本"
+    - button "拒绝当前版本"
+    - button "撤销批准"
+    - button "取消交付"
+    - button "重新请求审批"
+    - button "交付本机文件"
+    - button "刷新报告记录"
+    - status: confirmed：本地服务已写入并读回核对文件；浏览器下载需要另行核对。 文件：report-e32e99e968a4e459dbb5b2e9.json
+  - heading "运行结果" [level=2]
+  - paragraph: 运行完成
+  - generic: "{ \"task\": { \"schema\": 1, \"id\": \"185bc7ae-5e90-430f-8be0-da8ef3880cf8\", \"project\": { \"projectId\": \"business-assistant\", \"version\": \"report-approval-v1\", \"sourceDigest\": \"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\" }, \"runtime\": { \"mode\": \"simulated\", \"model\": null }, \"question\": \"2026-10华东线上销售额\", \"createdAt\": 1792686489683, \"updatedAt\": 1792687140952, \"position\": \"complete\", \"facts\": [ { \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ], \"report\": { \"title\": \"销售事实报告\", \"body\": \"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\", \"facts\": [ { \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ] }, \"approval\": { \"id\": \"185bc7ae-5e90-430f-8be0-da8ef3880cf8-report\", \"requestId\": \"185bc7ae-5e90-430f-8be0-da8ef3880cf8-request-1\", \"binding\": \"881185afa2b7402f875822a835d483d106392608a0230329c36f7145ee79df25\", \"expiresAt\": 1792686980408, \"status\": \"approved\", \"effect\": { \"key\": \"e32e99e968a4e459dbb5b2e94d9ef8747543b48628ad56b0e571851df7534ee6\", \"status\": \"confirmed\", \"filename\": \"report-e32e99e968a4e459dbb5b2e9.json\", \"message\": \"本地服务已写入并读回核对文件；浏览器下载需要另行核对。\" } } }, \"revision\": 7, \"persisted\": true }"
+  - paragraph: "运行快照：模拟响应 · report-approval-v1 · 601210acafd7 · 输入：{\"action\":\"task-resume\",\"id\":\"185bc7ae-5e90-430f-8be0-da8ef3880cf8\",\"steps\":1} · 场景：normal"

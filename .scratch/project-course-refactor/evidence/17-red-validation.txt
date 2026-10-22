@@ -1,0 +1,33 @@
+✔ a durable query checkpoint resumes in a new sandbox by composing from saved facts without repeating the query (458.821334ms)
+✔ a recovered approval reuses the trusted report receipt and never repeats confirmed delivery (478.063041ms)
+✔ concurrent resumes acquire one task lease and the next sandbox advances from the saved query (404.1175ms)
+✖ invalid checkpoints and a real task without its current model configuration cannot dispatch or overwrite saved facts (501.692041ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2343.89
+
+✖ failing tests:
+
+test at tests/project-tasks.test.ts:60:1
+✖ invalid checkpoints and a real task without its current model configuration cannot dispatch or overwrite saved facts (501.692041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'completed'
+  - 'failed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-17/learn-build-agent/tests/project-tasks.test.ts:73:70)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'completed',
+    expected: 'failed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,33 @@
+{
+  "report": {
+    "title": "销售事实报告",
+    "body": "以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。",
+    "facts": [
+      {
+        "status": "found",
+        "amountCents": 120000,
+        "rowIds": [
+          "s5"
+        ],
+        "filters": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      }
+    ]
+  },
+  "project": {
+    "projectId": "business-assistant",
+    "version": "task-durable-v1",
+    "sourceDigest": "727c0a61ff9932d60552c9c3c07907080e0f488c17c2c1f1996664713f7a44af"
+  },
+  "parameters": {
+    "question": "2026-10华东线上销售额",
+    "format": "json"
+  },
+  "recipient": "local-device",
+  "scope": "one-report-file"
+}

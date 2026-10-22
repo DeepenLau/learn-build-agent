@@ -1,0 +1,5 @@
+Actual browser package: 25 TypeScript files byte-for-byte match the minimally continued personal project.
+Current UI base: business-assistant report-approval-v1
+Archive SHA256: 08d6a1326f24e9a4fa481b474adf6741e2177ed2e96bec439d34ac67e06fb5a2
+No private task, preference, report or conversation records in archive.
+Final recovery README present.

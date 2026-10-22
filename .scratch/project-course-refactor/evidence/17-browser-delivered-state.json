@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "0216951e-8fb3-4eff-96ca-73a0565c0aaa",
+  "project": {
+    "projectId": "business-assistant",
+    "version": "report-approval-v1",
+    "sourceDigest": "601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821"
+  },
+  "runtime": {
+    "mode": "simulated",
+    "model": null
+  },
+  "question": "2026-10华东线上销售额",
+  "createdAt": 1792684358615,
+  "updatedAt": 1792684487429,
+  "position": "needs-review",
+  "facts": [
+    {
+      "status": "found",
+      "amountCents": 120000,
+      "rowIds": [
+        "s5"
+      ],
+      "filters": {
+        "month": "2026-10",
+        "region": "华东",
+        "channel": "online"
+      },
+      "dataset": "course-sales-v1",
+      "unit": "分"
+    }
+  ],
+  "report": {
+    "title": "销售事实报告",
+    "body": "以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。",
+    "facts": [
+      {
+        "status": "found",
+        "amountCents": 120000,
+        "rowIds": [
+          "s5"
+        ],
+        "filters": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      }
+    ]
+  },
+  "approval": {
+    "id": "0216951e-8fb3-4eff-96ca-73a0565c0aaa-report",
+    "requestId": "0216951e-8fb3-4eff-96ca-73a0565c0aaa-request-1",
+    "binding": "2a6ee76608f052c59b7725f65597a31a0ce16351f26811054800a76acc2321a7",
+    "expiresAt": 1792684769797,
+    "status": "approved",
+    "effect": {
+      "key": "90d56615d01be40d06fff3e3f54698505673700b4eb1ea377150f3ed7096177c",
+      "status": "requested",
+      "filename": "report-90d56615d01be40d06fff3e3.json",
+      "message": "已请求浏览器下载。页面无法证明文件已写入磁盘，请打开下载文件核对；重复交付不会再触发下载。"
+    }
+  }
+}

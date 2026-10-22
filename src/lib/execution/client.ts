@@ -14,7 +14,7 @@ export function startExecution(request: SandboxRequest, options: ExecutionOption
     if (settled) return;
     settled = true; clearTimeout(timer); controller.abort(); worker.terminate();
     options.signal?.removeEventListener('abort', stop);
-    finish({ ...value, events: [...events], logs: [...logs], outputText });
+    void Promise.resolve().then(()=>options.task?.close?.()).then(()=>finish({ ...value, events: [...events], logs: [...logs], outputText }),()=>finish({...value,status:'failed',error:'task_cleanup：任务锁未能正常释放，请检查运行状态',events:[...events],logs:[...logs],outputText}));
   };
   const interrupted = (status: 'stopped' | 'limited', error: string): SandboxResult => ({ status, error, logs, events, outputText, elapsedMs: performance.now() - started });
   const stop = () => end(interrupted('stopped', '已主动停止；已收到的输出和轨迹已保留'));
@@ -37,6 +37,11 @@ export function startExecution(request: SandboxRequest, options: ExecutionOption
       if(!options.preference||!['context','load','save'].includes(data.operation))respond({type:'preference-error',error:'memory_unavailable'});
       else void options.preference(data.operation,data.args).then(value=>respond({type:'preference-result',value}),error=>respond({type:'preference-error',error:String(error instanceof Error?error.message:error).slice(0,500)}));
     }
+    else if(data.type==='task-call'){
+      const respond=(payload:object)=>{if(!settled)worker.postMessage({...payload,runId,rpcId:data.rpcId});};
+      if(!options.task||!['context','lock','load','save','list'].includes(data.operation))respond({type:'task-error',error:'task_unavailable'});
+      else void options.task(data.operation,data.args).then(value=>respond({type:'task-result',value}),error=>respond({type:'task-error',error:String(error instanceof Error?error.message:error).slice(0,500)}));
+    }
     else if (data.type === 'report-call') {
       const respond = (payload:object) => {if(!settled)worker.postMessage({...payload,runId,rpcId:data.rpcId});};
       if(!options.report || !['context','load','save','deliver'].includes(data.operation)) respond({type:'report-error',error:'report_unavailable'});
@@ -55,6 +60,6 @@ export function startExecution(request: SandboxRequest, options: ExecutionOption
   };
   worker.onerror = () => end({ status: 'failed', error: '执行器资源加载失败，请重试', errorKind: 'infrastructure', logs, elapsedMs: performance.now() - started });
   options.signal?.addEventListener('abort', stop, { once: true });
-  if (options.signal?.aborted) stop(); else worker.postMessage({ type: 'start', request: { ...request, runId }, reports:!!options.report, preferences:!!options.preference });
+  if (options.signal?.aborted) stop(); else worker.postMessage({ type: 'start', request: { ...request, runId }, reports:!!options.report, preferences:!!options.preference, tasks:!!options.task });
   return { result, stop };
 }
