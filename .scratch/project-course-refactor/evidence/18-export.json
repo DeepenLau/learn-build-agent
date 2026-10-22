@@ -1,0 +1,584 @@
+{
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/accept-mcp-ms3Hzu",
+  "archive": "/Users/deepen/Downloads/my-business-assistant (4).tar",
+  "sourceFiles": 21,
+  "sourceBytesEqual": true,
+  "cleanOfflineInstall": true,
+  "transport": "actual SDK stdio",
+  "cases": [
+    {
+      "input": "2026-10 华东线上销售额",
+      "scenario": "normal",
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 125000,
+            "rowIds": [
+              "s5"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "my-mcp-sales",
+            "unit": "分"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "2026-10 华东线上销售额",
+      "scenario": "loop-reversed",
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 125000,
+            "rowIds": [
+              "s5"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "my-mcp-sales",
+            "unit": "分"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "2026-10 华东线上销售额",
+      "scenario": "loop-sequential",
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 125000,
+            "rowIds": [
+              "s5"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "my-mcp-sales",
+            "unit": "分"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "2026-10 全部地区线上排名",
+      "scenario": "normal",
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "kind": "regions",
+            "status": "found",
+            "amountCents": 285000,
+            "rowCount": 3,
+            "quantity": 28,
+            "rowIds": [
+              "s5",
+              "s7",
+              "s9"
+            ],
+            "groups": [
+              {
+                "region": "华东",
+                "amountCents": 125000,
+                "rowCount": 1,
+                "quantity": 12,
+                "rowIds": [
+                  "s5"
+                ]
+              },
+              {
+                "region": "华南",
+                "amountCents": 90000,
+                "rowCount": 1,
+                "quantity": 9,
+                "rowIds": [
+                  "s7"
+                ]
+              },
+              {
+                "region": "华北",
+                "amountCents": 70000,
+                "rowCount": 1,
+                "quantity": 7,
+                "rowIds": [
+                  "s9"
+                ]
+              }
+            ],
+            "filters": {
+              "month": "2026-10",
+              "channel": "online"
+            },
+            "dataset": "my-mcp-sales",
+            "unit": "分"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "2026-10 全部地区线上排名",
+      "scenario": "loop-reversed",
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "kind": "regions",
+            "status": "found",
+            "amountCents": 285000,
+            "rowCount": 3,
+            "quantity": 28,
+            "rowIds": [
+              "s5",
+              "s7",
+              "s9"
+            ],
+            "groups": [
+              {
+                "region": "华东",
+                "amountCents": 125000,
+                "rowCount": 1,
+                "quantity": 12,
+                "rowIds": [
+                  "s5"
+                ]
+              },
+              {
+                "region": "华南",
+                "amountCents": 90000,
+                "rowCount": 1,
+                "quantity": 9,
+                "rowIds": [
+                  "s7"
+                ]
+              },
+              {
+                "region": "华北",
+                "amountCents": 70000,
+                "rowCount": 1,
+                "quantity": 7,
+                "rowIds": [
+                  "s9"
+                ]
+              }
+            ],
+            "filters": {
+              "month": "2026-10",
+              "channel": "online"
+            },
+            "dataset": "my-mcp-sales",
+            "unit": "分"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "2026-10 全部地区线上排名",
+      "scenario": "loop-sequential",
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "kind": "regions",
+            "status": "found",
+            "amountCents": 285000,
+            "rowCount": 3,
+            "quantity": 28,
+            "rowIds": [
+              "s5",
+              "s7",
+              "s9"
+            ],
+            "groups": [
+              {
+                "region": "华东",
+                "amountCents": 125000,
+                "rowCount": 1,
+                "quantity": 12,
+                "rowIds": [
+                  "s5"
+                ]
+              },
+              {
+                "region": "华南",
+                "amountCents": 90000,
+                "rowCount": 1,
+                "quantity": 9,
+                "rowIds": [
+                  "s7"
+                ]
+              },
+              {
+                "region": "华北",
+                "amountCents": 70000,
+                "rowCount": 1,
+                "quantity": 7,
+                "rowIds": [
+                  "s9"
+                ]
+              }
+            ],
+            "filters": {
+              "month": "2026-10",
+              "channel": "online"
+            },
+            "dataset": "my-mcp-sales",
+            "unit": "分"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "比较2026-09和2026-10华东线上销售额",
+      "scenario": "normal",
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 100000,
+            "rowIds": [
+              "s1"
+            ],
+            "filters": {
+              "month": "2026-09",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "my-mcp-sales",
+            "unit": "分"
+          },
+          {
+            "status": "found",
+            "amountCents": 125000,
+            "rowIds": [
+              "s5"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "my-mcp-sales",
+            "unit": "分"
+          },
+          {
+            "kind": "comparison",
+            "status": "ready",
+            "before": {
+              "status": "found",
+              "amountCents": 100000,
+              "rowIds": [
+                "s1"
+              ],
+              "filters": {
+                "month": "2026-09",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "my-mcp-sales",
+              "unit": "分"
+            },
+            "after": {
+              "status": "found",
+              "amountCents": 125000,
+              "rowIds": [
+                "s5"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "my-mcp-sales",
+              "unit": "分"
+            },
+            "deltaCents": 25000,
+            "growthRate": 0.25,
+            "reason": null,
+            "missingMonths": [],
+            "filters": {
+              "beforeMonth": "2026-09",
+              "afterMonth": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "my-mcp-sales",
+            "unit": "分",
+            "rowIds": [
+              "s1",
+              "s5"
+            ]
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "比较2026-09和2026-10华东线上销售额",
+      "scenario": "loop-reversed",
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 125000,
+            "rowIds": [
+              "s5"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "my-mcp-sales",
+            "unit": "分"
+          },
+          {
+            "status": "found",
+            "amountCents": 100000,
+            "rowIds": [
+              "s1"
+            ],
+            "filters": {
+              "month": "2026-09",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "my-mcp-sales",
+            "unit": "分"
+          },
+          {
+            "kind": "comparison",
+            "status": "ready",
+            "before": {
+              "status": "found",
+              "amountCents": 100000,
+              "rowIds": [
+                "s1"
+              ],
+              "filters": {
+                "month": "2026-09",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "my-mcp-sales",
+              "unit": "分"
+            },
+            "after": {
+              "status": "found",
+              "amountCents": 125000,
+              "rowIds": [
+                "s5"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "my-mcp-sales",
+              "unit": "分"
+            },
+            "deltaCents": 25000,
+            "growthRate": 0.25,
+            "reason": null,
+            "missingMonths": [],
+            "filters": {
+              "beforeMonth": "2026-09",
+              "afterMonth": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "my-mcp-sales",
+            "unit": "分",
+            "rowIds": [
+              "s1",
+              "s5"
+            ]
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "比较2026-09和2026-10华东线上销售额",
+      "scenario": "loop-sequential",
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 100000,
+            "rowIds": [
+              "s1"
+            ],
+            "filters": {
+              "month": "2026-09",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "my-mcp-sales",
+            "unit": "分"
+          },
+          {
+            "status": "found",
+            "amountCents": 125000,
+            "rowIds": [
+              "s5"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "my-mcp-sales",
+            "unit": "分"
+          },
+          {
+            "kind": "comparison",
+            "status": "ready",
+            "before": {
+              "status": "found",
+              "amountCents": 100000,
+              "rowIds": [
+                "s1"
+              ],
+              "filters": {
+                "month": "2026-09",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "my-mcp-sales",
+              "unit": "分"
+            },
+            "after": {
+              "status": "found",
+              "amountCents": 125000,
+              "rowIds": [
+                "s5"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "my-mcp-sales",
+              "unit": "分"
+            },
+            "deltaCents": 25000,
+            "growthRate": 0.25,
+            "reason": null,
+            "missingMonths": [],
+            "filters": {
+              "beforeMonth": "2026-09",
+              "afterMonth": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "my-mcp-sales",
+            "unit": "分",
+            "rowIds": [
+              "s1",
+              "s5"
+            ]
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "2026-10 华东线上销售额",
+      "scenario": "mcp-text-only",
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 125000,
+            "rowIds": [
+              "s5"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "my-mcp-sales",
+            "unit": "分"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "2026-10 华东线上销售额",
+      "scenario": "mcp-conflicting-result",
+      "status": "completed",
+      "value": {
+        "answer": "当前查询失败，请查看错误回执。",
+        "facts": [],
+        "errors": [
+          {
+            "callId": "query_1_e4bc34e0",
+            "code": "invalid_result"
+          }
+        ]
+      }
+    },
+    {
+      "input": "2026-10 华东线上销售额",
+      "scenario": "mcp-tool-failure",
+      "status": "completed",
+      "value": {
+        "answer": "当前查询失败，请查看错误回执。",
+        "facts": [],
+        "errors": [
+          {
+            "callId": "query_1_e4bc34e0",
+            "code": "data_unavailable"
+          }
+        ]
+      }
+    },
+    {
+      "input": "2026-10 华东线上销售额",
+      "scenario": "mcp-no-tools",
+      "status": "failed",
+      "error": "mcp_capability：服务没有声明工具能力。"
+    }
+  ],
+  "localAdapterEquivalent": true,
+  "editedImportedQuery": "same query guard changed MCP behavior; restored run matched",
+  "liveProviders": false
+}

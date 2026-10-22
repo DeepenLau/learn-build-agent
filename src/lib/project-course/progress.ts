@@ -1,5 +1,5 @@
 import { sameValue, type CheckReport, type CheckRow } from '../execution/check';
-import type { SourceLocation, TraceEvent } from '../execution/types';
+import { traceEventKinds, type SourceLocation, type TraceEvent } from '../execution/types';
 import type { ProjectBase, ProjectDraft } from './drafts';
 import type { ProjectLesson } from './guide';
 import { readProjectSource } from './source';
@@ -20,7 +20,7 @@ function location(value: unknown): SourceLocation | undefined {
 }
 function event(value: unknown): TraceEvent {
   const item = object(value);
-  if (!['model-request','model-response','tool-call','tool-result','text-delta','log','final','error'].includes(String(item.kind)) || typeof item.elapsedMs !== 'number' || !Number.isFinite(item.elapsedMs)) throw new Error('无效检查事件');
+  if (!traceEventKinds.some(kind => kind === item.kind) || typeof item.elapsedMs !== 'number' || !Number.isFinite(item.elapsedMs)) throw new Error('无效检查事件');
   return { id: text(item.id), runId: text(item.runId), sequence: integer(item.sequence), kind: item.kind as TraceEvent['kind'], label: text(item.label), elapsedMs: item.elapsedMs,
     ...(item.callId === undefined ? {} : { callId: text(item.callId) }), ...(item.operationId === undefined ? {} : { operationId: text(item.operationId) }),
     ...(item.input === undefined ? {} : { input: item.input }), ...(item.output === undefined ? {} : { output: item.output }), ...(item.error === undefined ? {} : { error: text(item.error) }),

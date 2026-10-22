@@ -11,8 +11,8 @@ export interface ProjectLesson {
   prerequisites: string[]; legacyTopics: string[];
   starter: ProjectSource; reference: ProjectSource; input: string; sampleOutput: string | Record<string, unknown>;
   streaming?: boolean; optional?: boolean; modelErrors?: boolean;
-  sampleResult?: unknown;
-  check: 'sales-filter' | 'sales-regions' | 'sales-comparison' | 'sales-tool-challenge' | 'sales-debug' | 'context-lifecycle' | 'context-output' | 'context-pairing' | 'context-followups' | 'loop-decision' | 'loop-batch' | 'loop-bounds' | 'loop-partial' | 'loop-challenge' | 'request' | 'instructions' | 'streaming' | 'stream-errors' | 'budget' | 'json' | 'fields' | 'tool-description' | 'tool-validation' | 'tool-execution' | 'tool-feedback' | 'model-errors'; blocks: GuideBlock[];
+  sampleResult?: unknown; mcp?: boolean;
+  check: 'mcp-initialize' | 'mcp-discovery' | 'mcp-query' | 'mcp-result' | 'mcp-challenge' | 'sales-filter' | 'sales-regions' | 'sales-comparison' | 'sales-tool-challenge' | 'sales-debug' | 'context-lifecycle' | 'context-output' | 'context-pairing' | 'context-followups' | 'loop-decision' | 'loop-batch' | 'loop-bounds' | 'loop-partial' | 'loop-challenge' | 'request' | 'instructions' | 'streaming' | 'stream-errors' | 'budget' | 'json' | 'fields' | 'tool-description' | 'tool-validation' | 'tool-execution' | 'tool-feedback' | 'model-errors'; blocks: GuideBlock[];
 }
 
 export function referenceCode(lesson: ProjectLesson, block: Extract<GuideBlock, { kind: 'code' }>): string {
