@@ -1,3 +1,7 @@
+import { mcpQueryEntry } from '../mcp/query-entry';
+import { mcpScenario } from '../mcp/types';
+import { createMemoryMcp } from '../mcp/memory';
+import type { McpConnection } from '../mcp/types';
 import { readProjectSource, ProjectSourceLimitError } from '../project-course/source';
 import { ModelError, modelErrorCode, modelErrorTiming } from '../models/config';
 import { getQuickJS, newQuickJSWASMModule, newVariant, RELEASE_SYNC, type QuickJSDeferredPromise, type QuickJSHandle } from 'quickjs-emscripten';
@@ -74,6 +78,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   const vm = runtime.newContext();
   const pending = new Set<QuickJSDeferredPromise>();
   const streams = new Map<string, { queue: string[]; done: boolean; response?: ModelResponse; error?: Error; closed: boolean; controller: AbortController }>();
+  let ownedMcp: Promise<McpConnection> | undefined;
   const guestCalls = new Map<string, { name: string; callId: string; started: number; source?: SourceLocation }>();
   const compiled = ts.transpileModule(request.code ?? '', { fileName: 'lesson.ts', compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None, sourceMap: true, inlineSources: true }, reportDiagnostics: true });
   const mapping = compiled.sourceMapText ? new TraceMap(compiled.sourceMapText) : undefined;
@@ -193,6 +198,13 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       if (!options.report || !['context','load','save','deliver'].includes(action)) throw new Error('report_unavailable');
       return options.report(action as import('../project-course/report-store').ReportOperation, value);
     }
+    if (operation === 'mcp' && request.project && options.mcp !== null) {
+      reserve();
+      if (!options.mcp) ownedMcp ??= createMemoryMcp({ project: request.project, hasData: Object.hasOwn(request, 'input') && Object.hasOwn(request, 'data'), data: request.data, scenario: mcpScenario(request.scenario, request.mode) }, executeSandbox);
+      const handler = options.mcp ?? (await ownedMcp!).request;
+      const result = await handler(value, { signal: controller.signal, timeMs: Math.max(1, deadline - Date.now()), onMessage: message => { if (alive && !controller.signal.aborted) emit({ kind: 'mcp-message', label: `MCP ${message.direction === 'sent' ? '发送' : '收到'}`, output: message, source: location }); } });
+      ensureActive(); emit({ kind: 'mcp-state', label: 'MCP 操作完成', input: value, output: result, source: location }); return result;
+    }
     if (operation === 'model') return model(value, location);
     if (operation === 'tool') return tool(value, location);
     if (operation === 'guest-tool-start') {
@@ -278,6 +290,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       globalThis.${request.project ? '__projectAdapters' : 'course'} = {
         z: globalThis.__courseZod,
         data: ${serialize(request.data ?? null)}, mode: ${serialize(request.mode ?? 'simulated')},
+        ${request.project && options.mcp !== null && !options.mcpQuery ? `mcp: request => invoke('mcp', request),` : ''}
         ${request.project ? `hasData: ${Object.hasOwn(request, 'input') && Object.hasOwn(request, 'data')},` : ''}
         ${options.report ? `report: { context: () => invoke('report:context', null), load: id => invoke('report:load', {id}), save: (id,revision,state) => invoke('report:save', {id,revision,state}), deliver: (id,revision) => invoke('report:deliver', {id,revision}) },` : ''}
         registerTool(name, handler) {
@@ -325,7 +338,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     }
     if (request.project) {
       // Settle module loading separately so a failed run cannot retain its import promise.
-      const loadedModule = vm.evalCode(`import { run } from ${serialize('./' + request.project.entry)}; globalThis.__projectRun = run;`, 'project-runner.js', { type: 'module' });
+      const loadedModule = vm.evalCode(options.mcpQuery ? mcpQueryEntry : `import { run } from ${serialize('./' + request.project.entry)}; globalThis.__projectRun = run;`, 'project-runner.js', { type: 'module' });
       if (loadedModule.error) {
         try { const error = vm.dump(loadedModule.error); failureSource = source(error?.stack); throw new Error(typeof error?.message === 'string' ? error.message : serialize(error)); }
         finally { loadedModule.error.dispose(); }
@@ -352,5 +365,6 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     alive=false; controller.abort(); options.signal?.removeEventListener('abort',abort);
     for(const deferred of pending) deferred.dispose();
     pending.clear(); streams.clear(); vm.dispose(); runtime.dispose();
+    if (ownedMcp) { try { await (await ownedMcp).close(); } catch {} }
   }
 }

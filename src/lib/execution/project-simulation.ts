@@ -10,6 +10,8 @@ export async function simulateProjectModel(request: Parameters<ModelHandler>[0],
   const report = simulateReport(request,scenario);
   if(report) { if(signal.aborted)throw new Error('stopped'); if(request.stream) {onDelta(report.output_text.slice(0,20));onDelta(report.output_text.slice(20));} return report; }
   if(scenario.startsWith('report-')) scenario='normal';
+  // MCP faults affect the protocol adapter; the simulated model still follows actual receipts.
+  if (['mcp-no-tools','mcp-text-only','mcp-conflicting-result','mcp-tool-failure'].includes(scenario)) scenario = 'normal';
   if (scenario.startsWith('model-')) {
     if (signal.aborted) throw new ModelError('stopped');
     if (scenario === 'model-authentication') throw new ModelError('authentication');

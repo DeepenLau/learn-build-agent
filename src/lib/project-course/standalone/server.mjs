@@ -1,4 +1,5 @@
 import { createFileReportStore } from './reports.mjs';
+import { createStandaloneMcp, mcpErrorCode } from './mcp.mjs';
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { readFile, realpath } from 'node:fs/promises';
@@ -30,15 +31,16 @@ async function loadProject() {
 function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSource = {}) {
   return new Promise(resolveResult => {
     const started = Date.now(), events = [], logs = [];
-    const controller = new AbortController(), modelCalls = new Map();
+    const controller = new AbortController(), modelCalls = new Map(), mcpCalls = new Map();
     const config = readModelConfig(environment);
     const model = mode === 'real' && config ? createStandaloneModel(config, transport) : undefined;
-    let worker, projectSnapshot, finished = false;
+    let worker, projectSnapshot, mcp, finishing, finished = false;
     const finish = result => {
-      if (finished) return;
-      finished = true; clearTimeout(timer); active.delete(runId); controller.abort();
+      if (finished) return finishing;
+      finished = true; clearTimeout(timer); controller.abort();
       if (worker) { worker.removeAllListeners('message'); worker.kill('SIGKILL'); }
-      resolveResult({ ...result, events, logs, projectSnapshot, outputText: events.filter(event => event.kind === 'text-delta').map(event => String(event.output)).join(''), elapsedMs: Date.now() - started });
+      finishing = Promise.resolve(mcp).then(connection => connection?.close()).catch(() => {}).then(() => { active.delete(runId); resolveResult({ ...result, events, logs, projectSnapshot, outputText: events.filter(event => event.kind === 'text-delta').map(event => String(event.output)).join(''), elapsedMs: Date.now() - started }); });
+      return finishing;
     };
     const timer = setTimeout(() => finish({ status: 'limited', error: '总运行时间已达到上限' }), 6500);
     active.set(runId, () => finish({ status: 'stopped', error: '已主动停止；已收到的内容已保留' }));
@@ -55,6 +57,16 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSourc
           const respond=payload=>{if(!finished && worker.connected)worker.send({...payload,runId,rpcId:message.rpcId});};
           if(!['context','load','save','deliver'].includes(message.operation))respond({type:'report-error',error:'report_operation'});
           else void reports.handler(project)(message.operation,message.args).then(value=>respond({type:'report-result',value}),error=>respond({type:'report-error',error:String(error instanceof Error?error.message:error).slice(0,500)}));
+          return;
+        }
+        if (message.type === 'mcp-cancel' && message.runId === runId) { mcpCalls.get(message.rpcId)?.abort(); return; }
+        if (message.type === 'mcp-call' && message.runId === runId) {
+          const respond = payload => { if (!finished && worker.connected) worker.send({ ...payload, runId, rpcId: message.rpcId }); };
+          if (typeof message.rpcId !== 'string' || mcpCalls.has(message.rpcId) || mcpCalls.size >= 8) { respond({ type: 'mcp-error', code: 'mcp_request' }); return; }
+          const call = new AbortController(); mcpCalls.set(message.rpcId, call);
+          const abort = () => call.abort(); controller.signal.addEventListener('abort', abort, { once: true });
+          mcp ??= createStandaloneMcp({ project, hasData: Object.hasOwn(dataSource, 'data'), data: dataSource.data, scenario: mode === 'real' ? 'normal' : scenario });
+          void mcp.then(connection => connection.request(message.request, { signal: call.signal, timeMs: Math.max(1, projectModelBudget.timeMs - (Date.now() - started)), onMessage: value => { if (!call.signal.aborted) respond({ type: 'mcp-message', message: value }); } })).then(response => { if (!call.signal.aborted) respond({ type: 'mcp-result', response }); }, error => respond({ type: 'mcp-error', code: mcpErrorCode(error) })).finally(() => { mcpCalls.delete(message.rpcId); controller.signal.removeEventListener('abort', abort); });
           return;
         }
         if (message.type === 'model-cancel' && message.runId === runId) { modelCalls.get(message.rpcId)?.abort(); return; }
@@ -92,7 +104,7 @@ const server = createServer(async (request, response) => {
     const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     if(request.url==='/api/reports/review'){const record=await reports.review(value.id,value.binding,value.decision);response.writeHead(200,{'content-type':'application/json','cache-control':'no-store'}).end(JSON.stringify(record));return;}
     if (typeof value.runId !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(value.runId)) { response.writeHead(400).end(); return; }
-    if (request.url === '/api/stop') { active.get(value.runId)?.(); response.writeHead(200).end('{}'); return; }
+    if (request.url === '/api/stop') { await active.get(value.runId)?.(); response.writeHead(200).end('{}'); return; }
     if ((typeof value.input !== 'string' && (!value.input || typeof value.input !== 'object' || Array.isArray(value.input))) || (value.mode !== undefined && !['simulated','real'].includes(value.mode)) || active.has(value.runId) || active.size >= 4) { response.writeHead(400).end(); return; }
     const streamed = request.headers.accept === 'application/x-ndjson';
     const write = message => { if (!response.destroyed) response.write(JSON.stringify({ ...message, runId: value.runId }) + '\n'); };

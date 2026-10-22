@@ -28,6 +28,9 @@ import { ProjectModelControls } from './project-model-controls';
 import { ProjectModelScenario } from './project-model-scenario';
 import { projectModelBudget } from '@/lib/models/project';
 import type { ModelSource } from '@/lib/models/sources';
+import { ProjectMcpSources } from './project-mcp-sources';
+import { ProjectMcpScenario } from './project-mcp-scenario';
+import type { McpSource } from '@/lib/mcp/sources';
 import { ProjectModelSources } from './project-model-sources';
 import { ProjectReportControls } from './project-report-controls';
 import { browserReportStore } from '@/lib/project-course/report-browser';
@@ -39,7 +42,7 @@ function subscribe(callback: () => void) {
   return () => query.removeEventListener('change', callback);
 }
 
-export function ProjectWorkspace({ lesson, modelSources }: { lesson?: ProjectLesson; modelSources?: ModelSource[] }) {
+export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?: ProjectLesson; modelSources?: ModelSource[]; mcpSources?: McpSource[] }) {
   const models = useModelSettings();
   const workspaceId = lesson ? `project-${lesson.id}` : 'project-minimal';
   const progress = useProjectProgress();
@@ -130,6 +133,7 @@ export function ProjectWorkspace({ lesson, modelSources }: { lesson?: ProjectLes
       <p className="text-sm text-muted-foreground">页面沿用你上次编辑的工程。导读中的“起点”指本课参考起点，可在下方“工程草稿与检查点”中对照，或保留当前工程后切换。</p>
       {lesson ? <ProjectGuide lesson={lesson} onLocate={openGuide} onCheck={() => void check()} onReference={() => void run(lesson.reference)} checks={checks} checking={checking} disabled={!desktop || !ready || running || checking} stale={checkStale} onCheckLocate={locateCheck} /> : <><h1>运行一个多文件工程</h1><p>先运行代码，观察输出。再打开 <code>src/greeting.ts</code>，把「你好」改成「欢迎」，重新运行。入口文件会导入你的修改。</p><section><p>界面和隔离执行器已经提供，本次只改问候函数。工程尚未调用模型；下一课会接通模型请求。</p></section></>}
       {modelSources && <ProjectModelSources sources={modelSources} />}
+      {mcpSources && <ProjectMcpSources sources={mcpSources} />}
       {checkpointMessage && <p role="status">{checkpointMessage}</p>}
       {lesson && <ProjectLearningRecord lesson={lesson} />}
       <ProjectDraftControls draft={draft} lesson={lesson} editable={desktop && !running && !checking} onSwitch={() => { setFile(draft.store.getSnapshot().record!.current.project.entry); setLocation(null); setGuideLocation(null); setGuideMessage(''); setLocalReport(null); setCheckSource(null); setCheckpointMessage(''); }} />
@@ -139,7 +143,8 @@ export function ProjectWorkspace({ lesson, modelSources }: { lesson?: ProjectLes
     <header className="practice-heading project-practice-heading"><p className="text-sm text-muted-foreground">我的工程 · {project.version} · 修订 {revision} · {draft.status === 'saved' ? '已保存' : draft.status === 'saving' ? '正在保存' : draft.status === 'loading' ? '读取中' : '未保存'}</p><h2>代码与运行结果</h2><ProjectModelControls /><ProjectExport project={project} /></header>
     <label className="practice-settings flex items-center gap-3 px-4">当前文件<select className="rounded border bg-background px-3 py-2" aria-label="工程文件" value={file} onChange={event => { setFile(event.target.value); setLocation(null); setGuideLocation(null); setCheckSource(null); setGuideMessage(''); }}>{Object.keys(project.files).map(path => <option key={path}>{path}</option>)}</select></label>
     {lesson?.modelErrors && models.mode === 'simulated' && <div className="practice-settings px-4"><ProjectModelScenario value={scenario} onChange={setScenario} /></div>}
-    {lesson?.streaming && !lesson?.modelErrors && models.mode === 'simulated' && <div className="practice-settings px-4">{(lesson.check.startsWith('loop-') || lesson.check.startsWith('sales-')) ? <ProjectLoopScenario value={scenario} onChange={setScenario} /> : <ProjectStreamScenario value={scenario} onChange={setScenario} />}</div>}
+    {lesson?.mcp && <p className="practice-settings px-4">网页 MCP：SDK 内存协议模拟。下载工程通过实际 stdio 服务运行同一查询。</p>}
+    {lesson?.streaming && !lesson?.modelErrors && models.mode === 'simulated' && <div className="practice-settings px-4">{lesson.mcp ? <ProjectMcpScenario value={scenario} onChange={setScenario} /> : (lesson.check.startsWith('loop-') || lesson.check.startsWith('sales-')) ? <ProjectLoopScenario value={scenario} onChange={setScenario} /> : <ProjectStreamScenario value={scenario} onChange={setScenario} />}</div>}
     {guideMessage && <p role="status" className="px-4 text-sm text-muted-foreground">{guideMessage}</p>}
       <PracticePanels lessonId={workspaceId} editor={<>
         <div className="practice-code-viewport">{!draft.record ? <p className="editor-loading">正在读取工程草稿…</p> : desktop ? checkSource ? <ProjectSourceSnapshot code={checkSource.project.files[checkSource.source.file!]} source={checkSource.source} onReturn={() => setCheckSource(null)} /> : snapshotCode !== undefined && location ? <ProjectSourceSnapshot code={snapshotCode} source={location} onReturn={() => setLocation(null)} /> : <CodeEditor declarations={zodDeclarations} highlight={guideLocation?.file === file ? guideLocation : location?.file === file && !stale ? location : null} code={project.files[file]} filePath={`file:///project/${project.id}/${file}`} files={files} onChange={code => { setLocation(null); setGuideLocation(null); setCheckSource(null); setGuideMessage(''); draft.store.edit(file, code); }} onReady={setReady} /> : <><p className="mobile-note">手机可阅读源码。请在电脑上编辑和运行。</p><pre className="readonly-code">{project.files[file]}</pre></>}</div>

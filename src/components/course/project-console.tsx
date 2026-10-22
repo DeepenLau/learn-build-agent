@@ -21,9 +21,11 @@ export function ProjectRunOutput({ result, events, running, children }: { result
   const partial = deltas.map(event => String(event.output)).join('');
   const requests = events.filter(event => event.kind === 'model-request');
   const toolResults = events.filter(event => event.kind === 'tool-result' || event.kind === 'error' && event.operationId);
+  const mcpTransport = events.filter(event => event.kind === 'mcp-message').map(event => (event.output as {transport?:string})?.transport).find(Boolean);
   const streamComplete = requests.every(request => events.some(event => event.kind === 'model-response' && event.callId === request.callId)) && deltas.length > 0 && deltas.every(delta => events.some(event => event.kind === 'model-response' && event.callId === delta.callId));
   return <div className="project-run-output">
     <p>{running ? '运行中' : result ? { completed: '运行完成', failed: '运行失败', limited: '已达到上限', stopped: '已停止' }[result.status] : '尚未运行'}</p>
+    {mcpTransport && <p className="project-mcp-transport">{mcpTransport === 'stdio' ? '实际 MCP stdio 服务' : '网页 MCP 协议模拟（SDK 内存连接）'} · 模型模式见运行快照</p>}
     {events.some(event => event.kind === 'log') && <pre>{events.filter(event => event.kind === 'log').map(event => String(event.output)).join('\n')}</pre>}
     {partial && <div><h3>流式片段（{streamComplete ? '已完整接收' : running ? '接收中' : '已保留，未完成'}）</h3><pre className="stream-output" data-stream-state={streamComplete ? 'complete' : running ? 'receiving' : 'partial'}>{partial}</pre></div>}
     {result && !running && streamComplete && result.status !== 'completed' && <p>模型输出已收全，后续处理未完成。</p>}
@@ -35,6 +37,7 @@ export function ProjectRunOutput({ result, events, running, children }: { result
     {toolResults.length > 0 && <details className="project-tool-results" open><summary>已收到的工具结果 · {toolResults.length}</summary><ol>{toolResults.map(event => <li key={event.id}><p>{event.callId} · {event.kind === 'tool-result' ? '查询成功' : '查询失败'}</p><pre>{event.kind === 'tool-result' ? JSON.stringify(event.output, null, 2) : event.error}</pre></li>)}</ol></details>}
     {result?.error && <p className="error-message">{result.error}</p>}
     {result?.projectSnapshot && <p>运行快照：{result.projectSnapshot.mode === 'real' ? `真实模式 · ${result.projectSnapshot.model?.provider ?? '未配置'} / ${result.projectSnapshot.model?.model ?? '未配置'}` : '模拟响应'} · {result.projectSnapshot.version} · {result.projectSnapshot.sourceDigest.slice(0, 12)} · 输入：{result.projectSnapshot.input} · 场景：{result.projectSnapshot.scenario}</p>}
+    {mcpTransport && <details className="project-mcp-messages"><summary>MCP 协议消息</summary>{events.filter(event => event.kind === 'mcp-message').map(event => <pre key={event.id}>{JSON.stringify(event.output,null,2)}</pre>)}</details>}
     {children}
   </div>;
 }
