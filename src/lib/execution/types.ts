@@ -7,7 +7,7 @@ export interface ExecutionSnapshot { id: string; lessonId: string; lessonVersion
 export interface ExecutionResult extends SandboxResult { snapshot: ExecutionSnapshot }
 export interface CheckResult { id: string; label: string; passed: boolean; actual?: unknown; expected?: unknown; error?: string }
 
-export interface SourceLocation { line: number; column: number }
+export interface SourceLocation { file?: string; line: number; column: number }
 export interface TraceEvent {
   runId: string;
   sequence: number;

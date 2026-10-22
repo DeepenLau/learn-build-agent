@@ -1,10 +1,10 @@
 import { ModelError, modelErrorCode } from '../models/config';
-import { getQuickJS, newQuickJSWASMModule, newVariant, RELEASE_SYNC, type QuickJSDeferredPromise } from 'quickjs-emscripten';
+import { getQuickJS, newQuickJSWASMModule, newVariant, RELEASE_SYNC, type QuickJSDeferredPromise, type QuickJSHandle } from 'quickjs-emscripten';
 import { TraceMap, originalPositionFor } from '@jridgewell/trace-mapping';
 import ts from 'typescript';
 import { zodSource } from './generated/zod-source';
 import { simulateIntro } from './intro-simulation';
-import { compileProject } from './project';
+import { compileProject, ProjectCompileError } from './project';
 import type { ExecutionOptions, ModelRequest, ModelResponse, SandboxRequest, SandboxResult, SourceLocation, TraceEvent } from './types';
 
 const browserEngine = typeof window === 'undefined' && typeof self !== 'undefined';
@@ -14,6 +14,7 @@ const bytes = (text: string) => new TextEncoder().encode(text).length;
 const serialize = (value: unknown) => JSON.stringify(value) ?? 'null';
 
 export async function executeSandbox(request: SandboxRequest, options: ExecutionOptions = {}): Promise<SandboxResult> {
+  request = structuredClone(request);
   const started = Date.now();
   const runId = request.runId ?? crypto.randomUUID();
   const logs: string[] = [], events: TraceEvent[] = [];
@@ -72,8 +73,11 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   const guestCalls = new Map<string, { name: string; callId: string; started: number; source?: SourceLocation }>();
   const compiled = ts.transpileModule(request.code ?? '', { fileName: 'lesson.ts', compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None, sourceMap: true, inlineSources: true }, reportDiagnostics: true });
   const mapping = compiled.sourceMapText ? new TraceMap(compiled.sourceMapText) : undefined;
+  let projectCompilation: ReturnType<typeof compileProject> | undefined;
   function source(stack: unknown): SourceLocation | undefined {
-    if (typeof stack !== 'string' || !mapping) return;
+    if (typeof stack !== 'string') return;
+    if (projectCompilation) return projectCompilation.source(stack);
+    if (!mapping) return;
     const match = /\(lesson\.js:(\d+):(\d+)\)/.exec(stack);
     if (!match) return;
     const line = Number(match[1]) - 1;
@@ -222,17 +226,18 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   }
   try {
     if (request.project) {
-      const project = compileProject(request.project);
-      runtime.setModuleLoader(project.load, project.resolve);
+      projectCompilation = compileProject(request.project);
+      runtime.setModuleLoader(projectCompilation.load, projectCompilation.resolve);
     }
     const syntaxError = compiled.diagnostics?.find(d => d.category === ts.DiagnosticCategory.Error && d.code !== 1108);
     if (syntaxError) throw new Error(ts.flattenDiagnosticMessageText(syntaxError.messageText, '\n'));
-    const log = vm.newFunction('log', (...args) => {
+    const log = vm.newFunction('log', (stack, ...args) => {
       ensureActive(); const text = args.map(arg => { const value = vm.dump(arg); return typeof value === 'string' ? value : serialize(value); }).join(' ');
       charge(text); if (logs.length >= 200) limit('日志条数已达到上限');
-      emit({ kind: 'log', label: '控制台输出', output: text }); logs.push(text);
+      emit({ kind: 'log', label: '控制台输出', output: text, source: source(vm.getString(stack)) }); logs.push(text);
     });
-    const consoleObject = vm.newObject(); vm.setProp(consoleObject,'log',log); vm.setProp(consoleObject,'error',log); vm.setProp(vm.global,'console',consoleObject); log.dispose(); consoleObject.dispose();
+    vm.setProp(vm.global, '__writeLog', log); log.dispose();
+    vm.unwrapResult(vm.evalCode(`(() => { const write = globalThis.__writeLog, ErrorClass = Error; delete globalThis.__writeLog; const log = (...args) => write(new ErrorClass().stack, ...args); globalThis.console = { log, error: log }; })()`, 'console.js')).dispose();
     const bridge = vm.newFunction('__courseDispatch', (op, payload, stack) => {
       ensureActive();
       if (pending.size >= 8) limit('同时等待的操作已达到上限');
@@ -286,22 +291,44 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       ${request.project ? 'globalThis.__projectZod = globalThis.__courseZod;' : ''}
       delete globalThis.__courseZod;
     })()`, 'bootstrap.js')).dispose();
-    const promise = vm.unwrapResult(vm.evalCode(request.project
-      ? `(async () => { const { run } = await import(${serialize('./' + request.project.entry)}); const adapters = globalThis.__projectAdapters; delete globalThis.__projectAdapters; return run(${serialize(request.data ?? null)}, adapters); })()`
-      : `(async () => {\n${compiled.outputText}\n})()`, request.project ? 'project-runner.js' : 'lesson.js'));
-    try {
+    async function settle(promise: QuickJSHandle): Promise<QuickJSHandle> {
       for (;;) {
         ensureActive();
-        if (runtime.hasPendingJob()) { const jobs = runtime.executePendingJobs(32); if (jobs.error) { const message=serialize(jobs.error.context.dump(jobs.error));jobs.error.dispose();throw new Error(message); } }
-        const state = vm.getPromiseState(promise);
-        if (state.type === 'rejected') { const error = vm.dump(state.error);failureSource=source(error?.stack);state.error.dispose();throw new Error(typeof error?.message === 'string' ? error.message : serialize(error)); }
-        if (state.type === 'fulfilled') {
-          try { const value=vm.dump(state.value);charge(serialize(value));ensureActive();emit({kind:'final',label:'最终返回',output:value});return finish({status:'completed',value}); } finally { state.value.dispose(); }
+        if (runtime.hasPendingJob()) {
+          const jobs = runtime.executePendingJobs(32);
+          if (jobs.error) {
+            try { const error = jobs.error.context.dump(jobs.error); failureSource = source(error?.stack); throw new Error(typeof error?.message === 'string' ? error.message : serialize(error)); }
+            finally { jobs.error.dispose(); }
+          }
         }
-        await new Promise(resolve=>setTimeout(resolve,0));
+        const state = vm.getPromiseState(promise);
+        if (state.type === 'rejected') {
+          try { const error = vm.dump(state.error); failureSource = source(error?.stack); throw new Error(typeof error?.message === 'string' ? error.message : serialize(error)); }
+          finally { state.error.dispose(); }
+        }
+        if (state.type === 'fulfilled') return state.notAPromise ? state.value.dup() : state.value;
+        await new Promise(resolve => setTimeout(resolve, 0));
       }
+    }
+    if (request.project) {
+      // Settle module loading separately so a failed run cannot retain its import promise.
+      const module = vm.evalCode(`import { run } from ${serialize('./' + request.project.entry)}; globalThis.__projectRun = run;`, 'project-runner.js', { type: 'module' });
+      if (module.error) {
+        try { const error = vm.dump(module.error); failureSource = source(error?.stack); throw new Error(typeof error?.message === 'string' ? error.message : serialize(error)); }
+        finally { module.error.dispose(); }
+      }
+      try { (await settle(module.value)).dispose(); } finally { module.value.dispose(); }
+    }
+    const promise = vm.unwrapResult(vm.evalCode(request.project
+      ? `(async () => { const run = globalThis.__projectRun; delete globalThis.__projectRun; const adapters = globalThis.__projectAdapters; delete globalThis.__projectAdapters; return run(${serialize(request.data ?? null)}, adapters); })()`
+      : `(async () => {\n${compiled.outputText}\n})()`, request.project ? 'project-runner.js' : 'lesson.js'));
+    try {
+      const result = await settle(promise);
+      try { const value = vm.dump(result); charge(serialize(value)); ensureActive(); emit({ kind: 'final', label: '最终返回', output: value }); return finish({ status: 'completed', value }); }
+      finally { result.dispose(); }
     } finally { promise.dispose(); }
   } catch (error) {
+    if (error instanceof ProjectCompileError) failureSource = error.source;
     const message = String(error instanceof Error ? error.message : error);
     if (!limited && (Date.now() >= deadline || message.length > budget.outputChars || /out of memory|stack overflow/i.test(message))) limited = '执行时间、内存或输出预算已达到上限';
     const reason = (limited || (controller.signal.aborted ? '已主动停止' : message)).slice(0,budget.outputChars);

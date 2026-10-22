@@ -1,6 +1,6 @@
 # 02: 跨文件错误定位与运行快照
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 
