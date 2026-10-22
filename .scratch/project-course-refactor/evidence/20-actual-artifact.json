@@ -1,0 +1,28 @@
+{
+  "kind": "regions",
+  "status": "found",
+  "amountCents": 120000,
+  "rowCount": 1,
+  "quantity": 12,
+  "groups": [
+    {
+      "region": "华东",
+      "amountCents": 120000,
+      "rowCount": 1,
+      "quantity": 12,
+      "rowIds": [
+        "s5"
+      ]
+    }
+  ],
+  "rowIds": [
+    "s5"
+  ],
+  "filters": {
+    "month": "2026-10",
+    "region": "华东",
+    "channel": "online"
+  },
+  "dataset": "course-sales-v1",
+  "unit": "分"
+}

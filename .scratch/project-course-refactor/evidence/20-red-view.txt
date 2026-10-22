@@ -1,0 +1,30 @@
+✖ unfinished analysis keeps parent failure, cancellation and resource states distinct (4.734917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 204.188083
+
+✖ failing tests:
+
+test at tests/project-analysis-view.test.ts:8:1
+✖ unfinished analysis keeps parent failure, cancellation and resource states distinct (4.734917ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /工具调用 call · 执行失败/. Input:
+  
+  '<div class="project-run-output"><p>运行失败</p><section aria-label="受限分析与产物" class="analysis-panel space-y-4"><h3>受限分析与产物</h3><p>片段实际运行在独立 QuickJS runtime 中，只能读取本次允许的数据。产物来自执行返回值；业务字段是否通过核对，查看工具回执。</p><article class="rounded border p-3 space-y-2"><p>片段 aaaaaaaaaaaa · 工具调用 call · 已达到上限</p><p>本次分析未报告完成，没有可发布的迟到产物。</p><div class="flex flex-wrap gap-2"><button type="button" tabindex="0" data-slot="button" class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2">查看本次分析片段</button></div></article></section></div>'
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-20/learn-build-agent/tests/project-analysis-view.test.ts:13:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<div class="project-run-output"><p>运行失败</p><section aria-label="受限分析与产物" class="analysis-panel space-y-4"><h3>受限分析与产物</h3><p>片段实际运行在独立 QuickJS runtime 中，只能读取本次允许的数据。产物来自执行返回值；业务字段是否通过核对，查看工具回执。</p><article class="rounded border p-3 space-y-2"><p>片段 aaaaaaaaaaaa · 工具调用 call · 已达到上限</p><p>本次分析未报告完成，没有可发布的迟到产物。</p><div class="flex flex-wrap gap-2"><button type="button" tabindex="0" data-slot="button" class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2">查看本次分析片段</button></div></article></section></div>',
+    expected: /工具调用 call · 执行失败/,
+    operator: 'match',
+    diff: 'simple'
+  }

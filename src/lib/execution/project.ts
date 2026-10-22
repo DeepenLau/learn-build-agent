@@ -7,7 +7,7 @@ export class ProjectCompileError extends Error {
   constructor(message: string, public source: SourceLocation) { super(message); }
 }
 
-export function compileProject(project: ProjectSource) {
+export function compileProject(project: ProjectSource, options: { presetZod?: boolean } = {}) {
   project = readProjectSource(project);
   const paths = Object.keys(project.files);
   const modules = new Map<string, string>();
@@ -24,7 +24,7 @@ export function compileProject(project: ProjectSource) {
     if (compiled.sourceMapText) mappings.set(path, new TraceMap(compiled.sourceMapText));
   }
   function resolve(base: string, imported: string) {
-    if (imported === 'zod') return imported;
+    if (imported === 'zod' && options.presetZod !== false) return imported;
     if (!imported.startsWith('./') && !imported.startsWith('../')) throw new Error(`未开放依赖：${imported}`);
     const parts = base.split('/').slice(0, -1);
     for (const part of imported.split('/')) {

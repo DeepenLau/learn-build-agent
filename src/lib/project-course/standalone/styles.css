@@ -5,3 +5,9 @@ body { margin: 0; } main { max-width: 960px; margin: 48px auto; padding: 0 24px;
 button { font: inherit; display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--border); border-radius: 6px; padding: 10px 16px; cursor: pointer; } button:disabled { opacity: .5; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--border); border-radius: 6px; padding: 16px; min-height: 1em; } .error-message { color: var(--destructive); }
 @media (prefers-color-scheme: dark) { :root { --background: #181818; --foreground: #eee; --destructive: #ff9f9f; } }
+
+.analysis-panel { margin-top: 1.5rem; }
+.analysis-panel article { border: 1px solid var(--border); padding: 1rem; margin-block: 1rem; }
+.analysis-panel button { margin: .25rem; }
+.analysis-panel p { overflow-wrap: anywhere; }
+.analysis-source { max-height: 24rem; overflow: auto; }

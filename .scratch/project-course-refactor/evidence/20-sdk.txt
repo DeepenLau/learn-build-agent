@@ -1,0 +1,12 @@
+✔ the learner agent executes model-provided analysis and returns independently checked artifact facts to the same call (345.923041ms)
+✔ analysis groups permitted rows and independently distinguishes cents, row counts and item quantities (314.975084ms)
+✔ analysis refuses well-shaped invented money, quantities and source ids and reports ordinary stderr separately (1566.744125ms)
+✔ real mode sends SDK-produced code through the same analysis boundary and returns its actual receipt without simulation fallback (77.525625ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2680.589209
