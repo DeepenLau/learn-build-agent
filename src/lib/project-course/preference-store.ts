@@ -7,8 +7,8 @@ export const emptyPreferenceDatabase=():PreferenceDatabase=>({schema:1,projects:
 export function readPreferenceDatabase(value:unknown):PreferenceDatabase {
  if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('memory_storage_invalid');
  const record=value as PreferenceDatabase;
- if(record.schema!==1||!record.projects||typeof record.projects!=='object'||Array.isArray(record.projects)||Object.keys(record.projects).length>8)throw new Error('memory_storage_invalid');
- for(const [key,envelope]of Object.entries(record.projects))if(!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(key)||['constructor','prototype','__proto__'].includes(key)||!envelope||!Number.isSafeInteger(envelope.revision)||envelope.revision<0||!Object.hasOwn(envelope,'state'))throw new Error('memory_storage_invalid');
+ if(Object.keys(record).some(key=>!['schema','projects'].includes(key))||record.schema!==1||!record.projects||typeof record.projects!=='object'||Array.isArray(record.projects)||Object.keys(record.projects).length>8)throw new Error('memory_storage_invalid');
+ for(const [key,envelope]of Object.entries(record.projects))if(!/^[a-zA-Z0-9-]{1,80}$/.test(key)||!envelope||Object.keys(envelope).some(key=>!['revision','state'].includes(key))||!Number.isSafeInteger(envelope.revision)||envelope.revision<0||!Object.hasOwn(envelope,'state'))throw new Error('memory_storage_invalid');
  if(JSON.stringify(record).length>120000)throw new Error('memory_storage_limit');
  return record;
 }
@@ -16,7 +16,7 @@ export function readPreferenceDatabase(value:unknown):PreferenceDatabase {
 export class PreferenceStore {
  constructor(private storage:PreferenceStorage,private now=()=>Date.now()){}
  handler(projectId:string,sessionId:string):PreferenceHandler {
-  if(!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(projectId)||['constructor','prototype','__proto__'].includes(projectId))throw new Error('memory_scope');
+  if(!/^[a-zA-Z0-9-]{1,80}$/.test(projectId))throw new Error('memory_scope');
   return async(operation,args)=>{
    if(operation==='context')return {now:this.now(),projectId,sessionId};
    return this.storage.transact(database=>{

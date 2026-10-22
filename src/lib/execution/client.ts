@@ -32,6 +32,11 @@ export function startExecution(request: SandboxRequest, options: ExecutionOption
       if (event.kind === 'text-delta' && typeof event.output === 'string') outputText += event.output;
       options.onEvent?.(event);
     } else if (data.type === 'result') end(data.result);
+    else if(data.type==='preference-call'){
+      const respond=(payload:object)=>{if(!settled)worker.postMessage({...payload,runId,rpcId:data.rpcId});};
+      if(!options.preference||!['context','load','save'].includes(data.operation))respond({type:'preference-error',error:'memory_unavailable'});
+      else void options.preference(data.operation,data.args).then(value=>respond({type:'preference-result',value}),error=>respond({type:'preference-error',error:String(error instanceof Error?error.message:error).slice(0,500)}));
+    }
     else if (data.type === 'report-call') {
       const respond = (payload:object) => {if(!settled)worker.postMessage({...payload,runId,rpcId:data.rpcId});};
       if(!options.report || !['context','load','save','deliver'].includes(data.operation)) respond({type:'report-error',error:'report_unavailable'});
@@ -50,6 +55,6 @@ export function startExecution(request: SandboxRequest, options: ExecutionOption
   };
   worker.onerror = () => end({ status: 'failed', error: '执行器资源加载失败，请重试', errorKind: 'infrastructure', logs, elapsedMs: performance.now() - started });
   options.signal?.addEventListener('abort', stop, { once: true });
-  if (options.signal?.aborted) stop(); else worker.postMessage({ type: 'start', request: { ...request, runId }, reports:!!options.report });
+  if (options.signal?.aborted) stop(); else worker.postMessage({ type: 'start', request: { ...request, runId }, reports:!!options.report, preferences:!!options.preference });
   return { result, stop };
 }

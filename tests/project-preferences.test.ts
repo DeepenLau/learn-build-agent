@@ -76,3 +76,67 @@ test('a deliberately retained past observation comes from executed tool facts an
  assert.equal(entry.kind,'observation');assert.equal(entry.value.amountCents,1000);assert.deepEqual(entry.value.rowIds,['a','b']);assert.equal(entry.value.dataset,'query-check-v2');assert.deepEqual(entry.source,{kind:'tool-observation',sessionId:'history-session',actionId:'old-sales'});
  const persisted=JSON.stringify(database);assert.ok(!persisted.includes('2026-10华东线上销售额'));assert.ok(!persisted.includes('已根据查询事实组织说明'));
 });
+
+import { preferenceContextProject } from '../src/lib/project-course/preference-projects';
+import type { ModelRequest } from '../src/lib/execution/types';
+test('retrieved memories enter model input as data, stay out of instructions/session history, and current tool facts replace old observations',async()=>{
+ let database=emptyPreferenceDatabase();const store=new PreferenceStore({async transact(change){const draft=structuredClone(database),result=change(draft);database=draft;return structuredClone(result);}},()=>1000);
+ const run=(input:unknown,data=salesQueryCheckData)=>executeSandbox({project:preferenceContextProject,input,data,conversation:{id:'new-session',revision:0,state:null},budget:{timeMs:5000,outputChars:32000}},{preference:store.handler(preferenceContextProject.id,'new-session'),simulatedModel:simulateProjectModel});
+ await run({action:'remember',id:'brief-for-sales',kind:'preference',key:'report_length',value:'brief',keywords:['销售'],explicit:true,reusable:true,ttlMs:60000});
+ await run({action:'remember-observation',id:'old-sales',question:'2026-10华东线上销售额',keywords:['销售','华东'],explicit:true,reusable:true,ttlMs:60000});
+ const changed={...salesQueryCheckData,rows:salesQueryCheckData.rows.map(row=>row.id==='a'?{...row,id:'new-source',amountCents:4700}:row)};
+ const result=await run('2026-10华东线上销售额',changed);assert.equal(result.status,'completed',result.error);
+ const requests=result.events!.filter(event=>event.kind==='model-request').map(event=>event.input as ModelRequest);
+ const first=JSON.stringify(requests[0].input);assert.ok(first.includes('retrieved_memory'));assert.ok(first.includes('brief-for-sales'));assert.ok(first.includes('old-sales'));assert.ok(!requests[0].instructions?.includes('brief-for-sales'));
+ const fact=(result.value as {facts:Record<string,unknown>[]} ).facts[0];assert.equal(fact.amountCents,5000);assert.deepEqual(fact.rowIds,['new-source','b']);
+ assert.ok(!JSON.stringify(result.conversation!.state).includes('retrieved_memory'));assert.ok(!JSON.stringify(result.conversation!.state).includes('brief-for-sales'));
+ const persisted=JSON.stringify(database);assert.ok(persisted.includes('"amountCents":1000'));assert.ok(!persisted.includes('new-source'),'normal queries never auto-save new facts');
+});
+
+test('optional recalled data cannot shrink the baseline output reserve',async()=>{
+ const project=structuredClone(preferenceContextProject);
+ project.files['src/context-policy.ts']='export const contextPolicy={contextWindow:2048,maxOutputTokens:1024,remainingOutputTokens:1024,safetyMargin:128,maxHistoryTurns:2};';
+ project.files['src/main.ts']=`import type { Adapters } from './contracts';import { buildRequest } from './memory-budget';import { streamAnswer } from './model';export async function run(input:unknown[],adapters:Adapters){const response=await streamAnswer(buildRequest(input,'basic',[]),adapters);return {answer:response.output_text};}`;
+ const entry={id:'entry',kind:'preference',key:'report_length',value:'brief',keywords:Array.from({length:8},(_,i)=>'A'.repeat(23)+i),source:{kind:'explicit-user',sessionId:'s'.repeat(80),actionId:'a'.repeat(80)},createdAt:1000,expiresAt:61000};
+ const current={role:'user',content:'销售'},message={type:'message',role:'assistant',content:JSON.stringify({kind:'retrieved_memory',entries:[entry]})};
+ const run=(input:unknown[])=>executeSandbox({project,input},{simulatedModel:async(request,context)=>{if(request.stream)context.onDelta('ok');return {output_text:'ok',output:[{type:'message',role:'assistant',content:'ok'}]};}});
+ const baseline=await run([current]),recalled=await run([message,current]);assert.equal(baseline.status,'completed',baseline.error);assert.equal(recalled.status,'completed',recalled.error);
+ const before=baseline.events!.find(e=>e.kind==='model-request')!.input as ModelRequest,after=recalled.events!.find(e=>e.kind==='model-request')!.input as ModelRequest;
+ assert.equal(before.max_output_tokens,1024);assert.equal(after.max_output_tokens,1024);assert.deepEqual(after.input,before.input,'the optional memory must be omitted instead of stealing output space');
+});
+
+test('reading malformed correction provenance or cross-key links rejects the stored record without rewriting it',async()=>{
+ const common={kind:'preference',keywords:['报告'],createdAt:1000,expiresAt:61000};
+ const old={...common,id:'a',key:'report_length',value:'brief',source:{kind:'explicit-user',sessionId:'s',actionId:'a'},supersedes:[],supersededBy:'b'};
+ for(const replacement of [
+  {...common,id:'b',key:'answer_language',value:'zh',source:{kind:'user-correction',sessionId:'s',actionId:'b'},supersedes:['a']},
+  {...common,id:'b',key:'report_length',value:'detailed',source:{kind:'explicit-user',sessionId:'s',actionId:'b'},supersedes:['a']},
+ ]){
+  const state={schema:1,entries:[old,replacement]},original=JSON.stringify(state);let writes=0;
+  const result=await executeSandbox({project:correctedPreferenceProject,input:{action:'list-memory'}},{preference:async(op)=>{if(op==='load')return {revision:2,state};if(op==='context')return {now:2000,sessionId:'s',projectId:correctedPreferenceProject.id};writes++;return null;}});
+  assert.equal(result.status,'failed');assert.match(result.error!,/memory_invalid/);assert.equal(writes,0);assert.equal(JSON.stringify(state),original);
+ }
+});
+
+import { projectLessons } from '../src/lib/project-course/lessons';
+import { runProjectChecks } from '../src/lib/project-course/guide-checks';
+test('lesson checks reject unbounded optional memory and the superseded-record challenge while accepting equivalent filtering',async()=>{
+ const budgetLesson=projectLessons.find(lesson=>lesson.id==='budget-retrieved-memory')!;
+ const unbounded=structuredClone(preferenceContextProject);unbounded.files['src/memory-budget.ts']="export { buildRequest } from './budget';\n";
+ const failed=await runProjectChecks(budgetLesson,{project:unbounded,revision:1});assert.equal(failed.status,'failed');assert.equal(failed.rows.find(row=>row.id==='budget-memory')?.passed,false);
+ const lesson=projectLessons.find(lesson=>lesson.id==='persistent-preference-challenge')!;
+ const broken=await runProjectChecks(lesson,{project:lesson.starter,revision:2});assert.equal(broken.status,'failed');assert.equal(broken.rows.find(row=>row.id==='corrected-recall')?.passed,false);
+ const equivalent=structuredClone(correctedPreferenceProject);equivalent.files['src/memory-recall.ts']=equivalent.files['src/memory-recall.ts'].replace('entry=>!entry.supersededBy','entry=>entry.supersededBy===undefined');
+ assert.equal((await runProjectChecks(lesson,{project:equivalent,revision:3})).status,'passed');
+});
+
+import { personalBeforeMemory, personalPreferenceProject } from './fixtures/preference-continuation';
+test('a personal 13 project continues through the documented minimal memory wiring without replacing its guard, prompt, query or session',async()=>{
+ for(const path of ['src/prompt.ts','src/budget.ts','src/context-session.ts','src/sales-query.ts','src/tools.ts']) assert.equal(personalPreferenceProject.files[path],personalBeforeMemory.files[path],path);
+ const lesson=projectLessons.find(lesson=>lesson.id==='persistent-preference-challenge')!;
+ const checked=await runProjectChecks(lesson,{project:personalPreferenceProject,revision:1});assert.equal(checked.status,'passed',JSON.stringify(checked.rows.filter(row=>!row.passed)));
+ let database=emptyPreferenceDatabase();const store=new PreferenceStore({async transact(change){const draft=structuredClone(database),value=change(draft);database=draft;return structuredClone(value);}},()=>1000);
+ const run=(input:unknown)=>executeSandbox({project:personalPreferenceProject,input},{preference:store.handler(personalPreferenceProject.id,'personal'),simulatedModel:simulateProjectModel});
+ for(const input of ['内部密钥',{action:'remember-observation',question:'内部密钥'}]){const result=await run(input);assert.equal(result.status,'failed');assert.match(result.error!,/personal_guard/);assert.equal(result.events!.filter(event=>event.kind==='model-request').length,0);}
+ const answer=await run('  2026-10华东线上销售额  ');assert.equal(answer.status,'completed',answer.error);assert.equal((answer.value as {facts:{amountCents:number}[]}).facts[0].amountCents,120000);assert.match((answer.events!.find(event=>event.kind==='model-request')!.input as ModelRequest).instructions!,/先写已确认的范围/);
+});
