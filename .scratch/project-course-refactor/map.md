@@ -10,6 +10,8 @@
 
 ## Decisions-so-far
 
+- 2026-10-22，[08: 工程草稿、检查点与版本切换](issues/08-draft-checkpoints-and-versions.md)已完成：同一工程跨课与刷新保留；切换版本前保存原稿，损坏或保存失败时保留内存编辑和导出入口。两课实际交互、下载内容及桌面/手机布局已有[证据](evidence/08-validation.json)；存储失败为边界注入。
+
 - [04 已完成](issues/04-first-model-code-guide.md)：两节模型调用小课以真实工程引用与行为检查组织，网页和独立包共享模拟适配器及运行界面；170 项回归与导出实跑通过，首课桌面/手机截图已核对。
 
 - 2026-10-22，[02: 跨文件错误定位与运行快照](issues/02-project-errors-and-snapshots.md)已完成：编译、运行错误及事件定位到实际源文件；运行后编辑显示过期并保留只读快照，取消和资源超限后可以重跑。浏览器证据见 [02-browser.json](evidence/02-browser.json)。
