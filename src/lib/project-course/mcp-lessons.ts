@@ -3,10 +3,10 @@ import type { ProjectSource } from '../execution/types';
 import {mcpStarter,mcpInitializeProject,mcpDiscoveryProject,mcpQueryProject,mcpValidatedProject,mcpChallengeStarter} from './mcp-projects';
 const code=(project:ProjectSource,file:string):GuideBlock=>({kind:'code',version:'reference',file,startLine:1,endLine:project.files[file].trimEnd().split('\n').length});
 const answer={answer:'已按工具记录核对销售额，金额单位为分。',facts:[{status:'found',amountCents:180000,rowIds:['s5','s6'],filters:{month:'2026-10',region:'华东'},dataset:'course-sales-v1',unit:'分'}],errors:[]};
-const common={stage:'S7',version:'1',checksVersion:'1',status:'published' as const,mcp:true,streaming:true,input:'2026-10 华东销售额',sampleOutput:answer,sampleResult:answer};
+const common={stage:'S6',version:'1',checksVersion:'1',status:'published' as const,mcp:true,streaming:true,input:'2026-10 华东销售额',sampleOutput:answer,sampleResult:answer};
 export const mcpLessons:ProjectLesson[]=[
   {...common,id:'initialize-mcp',title:'建立 MCP 连接并协商能力',order:700,check:'mcp-initialize',starter:mcpStarter,reference:mcpInitializeProject,
-    prerequisites:['完成「修正循环的派发边界」，能读懂查询参数、事实与完整工具回执'],legacyTopics:['6.1','6.2','6.3','6.4','6.5','10.1','10.3','10.5','10.6'],blocks:[
+    prerequisites:['完成「修复多发一次的循环并核对中断」，能读懂查询参数、事实与完整工具回执'],legacyTopics:['6.1','6.2','6.3','6.4','6.5','10.1','10.3','10.5','10.6'],blocks:[
       {kind:'observe',text:'先运行当前工程，记录华东 180000 分及 s5/s6 来源，再运行本课参考版本。答案暂时相同；参考轨迹多了 initialize 请求、同 id 的响应和没有 id 的 notifications/initialized。查询仍走本地函数。本课先把连接建立与业务查询分开观察。'},
       {kind:'text',text:'MCP 规定客户端如何发现和调用外部能力。助理程序是客户端；课程服务声明工具并执行你的查询函数。模型仍只提出工具请求，问答循环负责派发和反馈。这里使用内存销售夹具，不需要数据库，也无需真实模型配置。'},
       {kind:'text',text:'网页使用官方 SDK 的 InMemoryTransport，在同一 Worker 内运行两端，属于协议模拟。下载工程使用 Node SDK 的 StdioClientTransport 启动独立服务进程，通过标准输入输出传消息。两者都调用你当前源码中的查询函数。模型是否模拟与 MCP 是否真实 stdio 是两个独立维度。'},
