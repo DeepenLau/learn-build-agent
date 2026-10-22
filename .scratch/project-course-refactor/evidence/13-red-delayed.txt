@@ -1,0 +1,38 @@
+✔ a project captures one conversation separately from its question and fixture data (44.64625ms)
+✔ failed and stopped runs never publish a staged conversation write (22.686ms)
+✔ the same learner core saves complete output and appends the next question exactly once (134.820708ms)
+✔ conversation identities stay strings and complete histories share one UTF-8 boundary (32.178958ms)
+✔ incomplete historical tool feedback is rejected before any model request (32.298542ms)
+✔ a simulated follow-up uses the saved month across a year boundary and a new conversation asks for an anchor (732.016875ms)
+✔ the existing public check plan can continue isolated fixture conversations without using the learner session (581.641ms)
+✔ a process message before the final tool receipt does not complete a saved turn (37.215834ms)
+✖ a delayed-final fixture is triggered by the current tool receipt, not an old conversation receipt (1288.861084ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3252.271542
+
+✖ failing tests:
+
+test at tests/project-context.test.ts:165:1
+✖ a delayed-final fixture is triggered by the current tool receipt, not an old conversation receipt (1288.861084ms)
+  AssertionError [ERR_ASSERTION]: 总运行时间已达到上限
+  + actual - expected
+
+  + 'limited'
+  - 'stopped'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-13/learn-build-agent/tests/project-context.test.ts:173:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'limited',
+    expected: 'stopped',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

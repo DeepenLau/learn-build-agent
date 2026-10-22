@@ -1,0 +1,28 @@
+✖ MCP check protocol evidence survives saving and a new progress store (2495.750125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2643.116792
+
+✖ failing tests:
+
+test at tests/project-progress.test.ts:67:1
+✖ MCP check protocol evidence survives saving and a new progress store (2495.750125ms)
+  AssertionError [ERR_ASSERTION]: 新版学习记录保存失败，当前阅读标记和检查报告仍在页面，请导出备份。
+
+  false !== true
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-13/learn-build-agent/tests/project-progress.test.ts:75:27)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
