@@ -19,3 +19,11 @@ src/lib/execution/sandbox.ts
 - 首课截图由父代理在独立 IAB 中检查，保存在 [桌面](04-desktop.png) 和 [手机](04-mobile.png)。桌面三栏、编辑器、输入与运行区同屏；手机 390×844 阅读没有横向溢出。截图范围仅首课这两个视口，不代表全学习流程视觉验收。
 
 模型证据来自回显模拟器，没有调用真实供应商。自动草稿与跨课检查点由任务 08 完成；当前页面明确提示未自动保存。
+
+开发期导航补充：停止验收服务时发现 `instant-shell-url-data` 诊断，动态课时缺少 Suspense。按安装版本的 Next.js loading 约定添加 `loading.tsx`；Ego p6 双向导航后只有以下请求日志，没有该诊断。修复后 lint 与 build 分别 exit 0。
+
+```text
+GET /project/first-model-request 200 in 544ms
+GET /project/model-instructions 200 in 50ms
+GET /project/first-model-request 200 in 29ms
+```
