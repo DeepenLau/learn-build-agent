@@ -40,7 +40,7 @@ export const contextSummaryProject: ProjectSource = { ...contextCompactProject, 
 } };
 
 export const contextSummaryChallengeStarter: ProjectSource = { ...contextSummaryProject, version: 'context-summary-challenge-start-v1', files: { ...contextSummaryProject.files,
-  'src/context-summary.ts': contextSummarySource.replace("  const anchor = scopes.size === 1 ? [...scopes.values()][0] : null;", "  const anchor = scopes.size === 1 ? [...scopes.values()][0] : null;\n  if (anchor) delete anchor.channel;"),
+  'src/context-summary.ts': contextSummarySource.replace("  const anchor = !checked.latestUnresolved && scopes.size === 1 ? [...scopes.values()][0] : null;", "  const anchor = !checked.latestUnresolved && scopes.size === 1 ? [...scopes.values()][0] : null;\n  if (anchor) delete anchor.channel;"),
 } };
 
 const windowLoop = `  for (const turn of (policy.maxHistoryTurns ? previous.slice(-policy.maxHistoryTurns) : []).reverse()) {

@@ -30,7 +30,7 @@ export function prepareContextSimulation(request: ModelRequest): { request: Mode
     } catch { return []; }
   });
   // Summary is historical data only. The simulator uses its scope to issue a fresh query.
-  if (!anchors.length) {
+  if (!anchors.length && !previous.some(item => item.type === 'function_call_output')) {
     for (const item of items.slice(0, latest)) {
       if (item.role !== 'assistant' || typeof item.content !== 'string') continue;
       try {

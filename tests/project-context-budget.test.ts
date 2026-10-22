@@ -166,3 +166,23 @@ test('retrieved memory remains input data, is charged with the summary, and neve
   const oversized = await executeSandbox({ project: withMemory({ ...memory, entries: [{ ...memory.entries[0], value: '中'.repeat(5000) }] }), input: '介绍当前能力', conversation: { id: 'memory-prefix', revision: 0, state: null } }, { simulatedModel: simulateProjectModel });
   assert.equal(oversized.status, 'failed'); assert.match(oversized.error!, /budget_error/); assert.ok(!oversized.events?.some(event => event.kind === 'model-request'));
 });
+
+test('an unresolved latest query never falls back to an older summary scope, and a later explicit query restores the anchor', async () => {
+  const failedTurn = { id: 'turn-1', items: [
+    { role: 'user', content: '2026-10 华北线上销售额' },
+    { type: 'function_call', call_id: 'failed-query', name: 'query_sales', arguments: '{"month":"2026-10","region":"华北","channel":"online"}' },
+    { type: 'function_call_output', call_id: 'failed-query', output: '{"ok":false,"code":"data_unavailable"}' },
+    { type: 'message', role: 'assistant', content: '{"answer":"没有取得当前事实","facts":[],"errors":[{"callId":"failed-query","code":"data_unavailable"}]}' },
+  ] };
+  for (const count of [2, 0]) {
+    const project = structuredClone(contextSummaryProject);
+    project.files['src/context-policy.ts'] = project.files['src/context-policy.ts'].replace('maxHistoryTurns: 2', `maxHistoryTurns: ${count}`);
+    const result = await executeSandbox({ project, input: '那上个月呢？', conversation: { id: state.id, revision: 1, state: { schema: 2, id: state.id, next: 2, turns: [failedTurn], summary: validSummary } }, budget: { timeMs: 5000 } }, { simulatedModel: simulateProjectModel });
+    assert.equal(result.status, 'completed', result.error); assert.deepEqual((result.value as { facts: unknown[] }).facts, []);
+    assert.ok(!result.events?.some(event => event.kind === 'tool-call'));
+    const explicit = await executeSandbox({ project, input: '2026-10 华东线上销售额', conversation: { ...result.conversation!, revision: 2 }, budget: { timeMs: 5000 } }, { simulatedModel: simulateProjectModel });
+    assert.equal(explicit.status, 'completed', explicit.error);
+    const continued = await executeSandbox({ project, input: '那上个月呢？', conversation: { ...explicit.conversation!, revision: 3 }, budget: { timeMs: 5000 } }, { simulatedModel: simulateProjectModel });
+    assert.equal(continued.status, 'completed', continued.error); assert.deepEqual((continued.value as { facts: { rowIds: string[] }[] }).facts[0].rowIds, ['s1']);
+  }
+});

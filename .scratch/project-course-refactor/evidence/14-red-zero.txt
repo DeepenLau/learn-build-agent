@@ -1,0 +1,29 @@
+✔ the actual request selects two, one or zero whole turns while retaining fixed inputs and reserved output (215.501375ms)
+✖ zero historical turns is explicit and fixed-cost overflow dispatches no model request (68.70275ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 737.956708
+
+✖ failing tests:
+
+test at tests/project-context-budget.test.ts:28:1
+✖ zero historical turns is explicit and fixed-cost overflow dispatches no model request (68.70275ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  4 !== 1
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-14/learn-build-agent/tests/project-context-budget.test.ts:35:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -51,7 +51,7 @@ export const contextBudgetLessons: ProjectLesson[] = [
     prerequisites: ['完成「精简工具结果并保留查询依据」，能区分原始会话、发送窗口和当前事实'], starter: contextSummaryStarter, reference: contextSummaryProject,
     blocks: [
       { kind: 'observe', text: '先把历史上限设为 0，在旧会话中问“那上个月呢？”。没有锚点时会澄清。本课加入摘要后，再做同样观察：旧条件可以用于理解追问，当前金额仍必须由新工具查询取得。' },
-      { kind: 'text', text: '这里做的是程序核对的结构化事实摘要，不是模型生成的自然语言总结，也不额外调用模型。它从配对工具回执提取事实，保留原问题、调用条件和证据；相同查询范围用较新的事实更新，月份、地区和渠道都参与区分。摘要标明 historical 和 needsRequery，无法确认的工具失败单独保留，不改写成销售为零。' },
+      { kind: 'text', text: '这里做的是程序核对的结构化事实摘要，不是模型生成的自然语言总结，也不额外调用模型。它从配对工具回执提取事实，保留原问题、调用条件和证据；相同查询范围用较新的事实更新，月份、地区和渠道都参与区分。摘要标明 historical 和 needsRequery，无法确认的工具失败单独保留，不改写成销售为零。最近的查询未确认时，追问先澄清，不能回退到更早的成功范围；明确的新查询成功后再建立锚点。' },
       { kind: 'task', text: '补入 context-summary.ts 和 context-memory.ts。现有 main 只把 readSession、historyFor、appendTurn 的导入改为 context-memory，保留个人输入守卫、角色指令、工具注册和 runAgent。新模块兼容旧 schema 1，成功保存后写 schema 2；不改宿主 session 接口和 16 KB 上限。context-summary 提供提取与核对，下一课展开核对规则。' },
       code(contextSummaryProject, 'src/context-memory.ts'), { kind: 'diff', file: 'src/main.ts' },
       { kind: 'task', text: '在 context-budget.ts 按参考把 prefix 读成历史摘要；每次尝试保留几轮时，将移出窗口的整轮合入摘要，再对“摘要数据项＋保留轮＋当前轮”统一计费。实际请求只发送精简事实与不确定性标记，不把原始证据副本都塞进去。按参考补充 context-prompt.ts 的摘要说明；这些数据仍放在 input 的 assistant 历史项中，instructions 只放解释边界的固定规则。' },

@@ -1,0 +1,49 @@
+✔ the actual request selects two, one or zero whole turns while retaining fixed inputs and reserved output (224.752375ms)
+✔ zero historical turns is explicit and fixed-cost overflow dispatches no model request (79.420583ms)
+✔ tool-result compaction changes the next actual request while preserving facts, pairing and saved original output (39.673916ms)
+✔ a zero-turn window sends a verified historical fact summary and migrates the old conversation on success (45.042833ms)
+✖ a follow-up with no raw historical turns uses summary conditions to query fresh data (173.570875ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1028.121
+
+✖ failing tests:
+
+test at tests/project-context-budget.test.ts:83:1
+✖ a follow-up with no raw historical turns uses summary conditions to query fresh data (173.570875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   {
+  -     amountCents: 17001,
+  -     dataset: 'summary-followup',
+  -     filters: {
+  -       channel: 'online',
+  -       month: '2026-08',
+  -       region: '华东'
+  -     },
+  -     rowIds: [
+  -       'aug-online'
+  -     ],
+  -     status: 'found',
+  -     unit: '分'
+  -   }
+  - ]
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-14/learn-build-agent/tests/project-context-budget.test.ts:93:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { status: 'found', amountCents: 17001, rowIds: [Array], filters: [Object], dataset: 'summary-followup', unit: '分' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

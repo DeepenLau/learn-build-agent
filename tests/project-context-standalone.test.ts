@@ -95,6 +95,13 @@ test(`an exported ${label} project persists completed conversation snapshots acr
       const sent = continued.events.find((event: { kind: string }) => event.kind === 'model-request').input.input;
       assert.equal(sent.filter((item: { role?: string }) => item.role === 'user').length, 1);
       assert.ok(sent.some((item: { content?: string }) => item.content?.includes('context_summary')));
+      const failedQuery = await request('/api/run', { runId: 'unresolved-query', input: '2026-10 华北销售额', data: { dataset: 'unavailable', rows: [], readError: true }, conversationId: firstId });
+      assert.equal(failedQuery.status, 'completed', failedQuery.error); assert.deepEqual(failedQuery.value.facts, []);
+      await server.stop(); server = await start();
+      const uncertain = await request('/api/run', { runId: 'unresolved-after-restart', input: '那上个月呢？', conversationId: firstId });
+      assert.equal(uncertain.status, 'completed', uncertain.error); assert.deepEqual(uncertain.value.facts, []);
+      assert.ok(!uncertain.events.some((event: { kind: string }) => event.kind === 'tool-call'));
+
     }
     const archive = await createProjectArchive(renamed);
     assert.equal(archive.includes(Buffer.from(firstId)), false, 'live sessions never enter a new source package');
