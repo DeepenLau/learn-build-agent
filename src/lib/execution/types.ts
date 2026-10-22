@@ -1,6 +1,7 @@
 export type ExecutionStatus = 'completed' | 'failed' | 'limited' | 'stopped';
 export interface ExecutionBudget { timeMs: number; outputChars: number; memoryBytes: number; maxSteps?: number; maxRequests?: number; maxOutputTokens?: number }
-export interface SandboxRequest { code: string; data?: unknown; budget?: Partial<ExecutionBudget>; simulation?: Simulation; runId?: string; mode?: 'simulated' | 'real' }
+export interface ProjectSource { id: string; version: string; entry: string; files: Record<string, string> }
+export type SandboxRequest = ({ code: string; project?: never } | { project: ProjectSource; code?: never }) & { data?: unknown; budget?: Partial<ExecutionBudget>; simulation?: Simulation; runId?: string; mode?: 'simulated' | 'real' };
 export interface SandboxResult { status: ExecutionStatus; logs: string[]; value?: unknown; error?: string; elapsedMs: number; events?: TraceEvent[]; outputText?: string; errorKind?: 'execution' | 'infrastructure'; source?: SourceLocation }
 export interface ExecutionSnapshot { id: string; lessonId: string; lessonVersion: string; code: string; purpose: 'run' | 'check'; mode: 'simulated' | 'real'; model?: { provider: 'openai' | 'deepseek'; model: string } }
 export interface ExecutionResult extends SandboxResult { snapshot: ExecutionSnapshot }

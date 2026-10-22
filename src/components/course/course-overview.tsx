@@ -20,6 +20,7 @@ export function CourseOverview({ chapters }: { chapters: Chapter[] }) {
   const filtered = searchChapters(chapters, query);
   return <section className="course-overview">
     <div className="overview-heading"><div><h1>一步一步，构建你的 Agent。</h1><p>从第一次模型调用，逐步做出能查询、分析并交付报告的业务助理。<br />已掌握 TypeScript，就从这里开始。每节约 10 分钟，边学边写，在网页里验证。</p></div><dl className="course-stats"><div><dt>17</dt><dd>个章节</dd></div><div><dt>208</dt><dd>个课时</dd></div><div><dt>{published.length}</dt><dd>节已上线</dd></div></dl></div>
+    <p><Link href="/project" className="primary-link">体验多文件工程起点 <ArrowRight size={16} /></Link></p>
     <LearningProgress chapters={chapters} />
     {start && <div className="course-start"><div><p>从可独立开始的练习起点出发</p><strong>{start.id} {start.title}</strong></div><Link href={`/lessons/${start.id}`} className="primary-link">{previous ? '继续学习' : '开始学习'} <ArrowRight size={16} /></Link></div>}
     <div className="overview-section-heading"><h2>完整学习路径</h2><label className="catalog-search"><Search size={15} /><input aria-label="搜索完整课程" placeholder="查找章节、课时或课号" value={query} onChange={event => setQuery(event.target.value)} />{query && <Button variant="ghost" size="icon-sm" aria-label="清空课程搜索" onClick={() => setQuery('')}><X size={14} /></Button>}</label></div>

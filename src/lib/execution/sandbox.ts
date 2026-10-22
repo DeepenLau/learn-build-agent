@@ -4,6 +4,7 @@ import { TraceMap, originalPositionFor } from '@jridgewell/trace-mapping';
 import ts from 'typescript';
 import { zodSource } from './generated/zod-source';
 import { simulateIntro } from './intro-simulation';
+import { compileProject } from './project';
 import type { ExecutionOptions, ModelRequest, ModelResponse, SandboxRequest, SandboxResult, SourceLocation, TraceEvent } from './types';
 
 const browserEngine = typeof window === 'undefined' && typeof self !== 'undefined';
@@ -59,7 +60,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     });
     ensureActive();
   }
-  if (request.code.length > 100_000) return finish({ status: 'limited', error: '代码超过 100 KB 上限' });
+  if ((request.project ? Object.values(request.project.files ?? {}).join('') : request.code).length > 100_000) return finish({ status: 'limited', error: '代码超过 100 KB 上限' });
   engine ??= browserEngine ? newQuickJSWASMModule(newVariant(RELEASE_SYNC, { wasmLocation: '/runtime/quickjs.wasm' })) : getQuickJS();
   const QuickJS = await engine;
   const runtime = QuickJS.newRuntime();
@@ -69,7 +70,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   const pending = new Set<QuickJSDeferredPromise>();
   const streams = new Map<string, { queue: string[]; done: boolean; response?: ModelResponse; error?: Error; closed: boolean; controller: AbortController }>();
   const guestCalls = new Map<string, { name: string; callId: string; started: number; source?: SourceLocation }>();
-  const compiled = ts.transpileModule(request.code, { fileName: 'lesson.ts', compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None, sourceMap: true, inlineSources: true }, reportDiagnostics: true });
+  const compiled = ts.transpileModule(request.code ?? '', { fileName: 'lesson.ts', compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None, sourceMap: true, inlineSources: true }, reportDiagnostics: true });
   const mapping = compiled.sourceMapText ? new TraceMap(compiled.sourceMapText) : undefined;
   function source(stack: unknown): SourceLocation | undefined {
     if (typeof stack !== 'string' || !mapping) return;
@@ -78,7 +79,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     const line = Number(match[1]) - 1;
     if (line < 1) return;
     const position = originalPositionFor(mapping, { line, column: Number(match[2]) - 1 });
-    if (position.line && position.line <= request.code.split('\n').length) return { line: position.line, column: (position.column ?? 0) + 1 };
+    if (position.line && position.line <= (request.code ?? '').split('\n').length) return { line: position.line, column: (position.column ?? 0) + 1 };
   }
   function validateModel(value: unknown): ModelRequest {
     if (!value || typeof value !== 'object') throw new Error('invalid_request：需要 input 字段');
@@ -220,6 +221,10 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     throw new Error('本课未开放此能力');
   }
   try {
+    if (request.project) {
+      const project = compileProject(request.project);
+      runtime.setModuleLoader(project.load, project.resolve);
+    }
     const syntaxError = compiled.diagnostics?.find(d => d.category === ts.DiagnosticCategory.Error && d.code !== 1108);
     if (syntaxError) throw new Error(ts.flattenDiagnosticMessageText(syntaxError.messageText, '\n'));
     const log = vm.newFunction('log', (...args) => {
@@ -254,7 +259,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       const ErrorClass = Error, stringify = JSON.stringify;
       const invoke = (op, value) => dispatch(op, stringify(value), new ErrorClass().stack);
       const registry = Object.create(null);
-      globalThis.course = {
+      globalThis.${request.project ? '__projectAdapters' : 'course'} = {
         z: globalThis.__courseZod,
         data: ${serialize(request.data ?? null)}, mode: ${serialize(request.mode ?? 'simulated')},
         registerTool(name, handler) {
@@ -278,9 +283,12 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
         }
         ${request.simulation || options.model ? `,model: request => invoke('model', request), stream: async function*(request) { const id = await invoke('stream-open',request); try { for (;;) { const chunk = await invoke('stream-next', id); if(chunk.done) return chunk.response; yield chunk.value; } } finally { try { await invoke('stream-close',id); } catch {} } }` : ''}
       };
+      ${request.project ? 'globalThis.__projectZod = globalThis.__courseZod;' : ''}
       delete globalThis.__courseZod;
     })()`, 'bootstrap.js')).dispose();
-    const promise = vm.unwrapResult(vm.evalCode(`(async () => {\n${compiled.outputText}\n})()`, 'lesson.js'));
+    const promise = vm.unwrapResult(vm.evalCode(request.project
+      ? `(async () => { const { run } = await import(${serialize('./' + request.project.entry)}); const adapters = globalThis.__projectAdapters; delete globalThis.__projectAdapters; return run(${serialize(request.data ?? null)}, adapters); })()`
+      : `(async () => {\n${compiled.outputText}\n})()`, request.project ? 'project-runner.js' : 'lesson.js'));
     try {
       for (;;) {
         ensureActive();

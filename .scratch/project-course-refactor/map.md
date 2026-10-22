@@ -10,6 +10,8 @@
 
 ## Decisions-so-far
 
+- [01 已完成](issues/01-compatible-project-run.md)：新增兼容旧单脚本的多文件工程运行与 `/project` 编辑入口；同一 QuickJS 隔离边界执行当前模块，155 项回归及 lint/build 通过。
+
 - 已确认：同一业务助理成品工程贯穿课程，代码与运行结果成为讲解主线。见 [ADR 0004](../../docs/adr/0004-project-led-course.md)。
 - 已确认：减少重复、脱离当前代码的说明，保留理解本次改动所需的解释。
 - 沿用既有决定：面向能读写 TypeScript 的开发者；网页内开始学习；默认模拟，真实调用可选；密钥不进入学习者代码或持久化记录。
