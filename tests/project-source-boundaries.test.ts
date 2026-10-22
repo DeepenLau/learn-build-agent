@@ -40,20 +40,20 @@ test('project loading, execution and export agree at identity, file and legal si
   }
 });
 
-test('a rejected UTF-8 draft keeps the saved source and accepts an edit back to the exact limit', () => {
+test('a rejected UTF-8 draft keeps the saved source and accepts an edit back to the exact limit', async () => {
   const records = new Map<string, string>();
   const storage = { getItem: (key: string) => records.get(key) ?? null, setItem: (key: string, value: string) => { records.set(key, value); } };
   const store = new ProjectDraftStore(() => storage);
-  store.load({ lessonId: 'source-boundary', stage: 'S1', kind: 'starter', project: project() });
+  await store.load({ lessonId: 'source-boundary', stage: 'S1', kind: 'starter', project: project() });
   const before = storage.getItem(projectDraftKey);
   store.edit(entry, sourceBoundaryCases.find(item => item.name === 'UTF-8 over limit')!.project.files[entry]);
-  assert.equal(store.flush(), false);
+  assert.equal(await store.flush(), false);
   assert.equal(storage.getItem(projectDraftKey), before);
   const exact = sourceBoundaryCases.find(item => item.name === 'UTF-8 exact limit')!.project.files[entry];
   assert.equal(Buffer.byteLength(exact), 100000);
-  store.edit(entry, exact); assert.equal(store.flush(), true);
+  store.edit(entry, exact); assert.equal(await store.flush(), true);
   const reopened = new ProjectDraftStore(() => storage);
-  reopened.load({ lessonId: 'source-boundary', stage: 'S1', kind: 'starter', project: project() });
+  await reopened.load({ lessonId: 'source-boundary', stage: 'S1', kind: 'starter', project: project() });
   assert.equal(reopened.getSnapshot().record!.current.project.files[entry], exact);
 });
 
@@ -132,18 +132,18 @@ test('legacy code keeps its character limit and ordinary runtime failures keep t
 });
 
 
-test('case-conflicting provided files cannot replace or overwrite a saved project', () => {
+test('case-conflicting provided files cannot replace or overwrite a saved project', async () => {
   for (const item of sourceBoundaryCases.filter(item => item.status === 'failed' && (item.name.includes('case') || item.name === 'directory alias with distinct files'))) {
     const records = new Map<string,string>();
     const storage = { getItem:(key:string)=>records.get(key)??null, setItem:(key:string,value:string)=>{records.set(key,value);} };
     const store = new ProjectDraftStore(()=>storage);
     const initial = {lessonId:'source-case',stage:'S1',kind:'starter' as const,project:project()};
-    store.load(initial);const saved=storage.getItem(projectDraftKey);
-    assert.equal(store.addProvidedFiles(item.project),false,item.name);
+    await store.load(initial);const saved=storage.getItem(projectDraftKey);
+    assert.equal(await store.addProvidedFiles(item.project),false,item.name);
     assert.equal(storage.getItem(projectDraftKey),saved,item.name);
-    assert.equal(store.useReference({...initial,project:item.project}),false,item.name);
+    assert.equal(await store.useReference({...initial,project:item.project}),false,item.name);
     assert.equal(storage.getItem(projectDraftKey),saved,item.name);
-    const reopened=new ProjectDraftStore(()=>storage);reopened.load(initial);
+    const reopened=new ProjectDraftStore(()=>storage);await reopened.load(initial);
     assert.deepEqual(reopened.getSnapshot().record!.current.project,project(),item.name);
   }
 });

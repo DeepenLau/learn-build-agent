@@ -71,7 +71,7 @@ import { ProjectDraftStore } from '../src/lib/project-course/drafts';
 test('a modified previous project reaches streaming by adding the helper and wiring existing files without replacing its work', async () => {
   let saved: string | null = null;
   const store = new ProjectDraftStore(() => ({ getItem: () => saved, setItem: (_key, value) => { saved = value; } }));
-  store.load({ lessonId: 'model-instructions', stage: 'S1', kind: 'reference', project: instructionProject });
+  await store.load({ lessonId: 'model-instructions', stage: 'S1', kind: 'reference', project: instructionProject });
   const prompt = `export const instructions = '保留我上一课的指令，只列出来源。';`;
   const main = `import type { Adapters } from './contracts';
 import { instructions } from './prompt';
@@ -83,15 +83,15 @@ export async function run(input: string, adapters: Adapters) {
 }`;
   const contracts = instructionProject.files['src/contracts.ts'] + `\nexport type MyLabel = 'mine';\n`;
   store.edit('src/prompt.ts', prompt); store.edit('src/main.ts', main); store.edit('src/contracts.ts', contracts);
-  store.load({ lessonId: 'stream-text', stage: 'S1', kind: 'starter', project: streamingStarter });
-  assert.equal(store.addProvidedFiles(streamingStarter), true);
+  await store.load({ lessonId: 'stream-text', stage: 'S1', kind: 'starter', project: streamingStarter });
+  assert.equal(await store.addProvidedFiles(streamingStarter), true);
   const before = await executeSandbox({ project: store.getSnapshot().record!.current.project, data: '  我自己的问题  ' }, { simulatedModel: simulateProjectModel });
   assert.equal(before.status, 'completed');
   assert.equal(before.events?.some(event => event.kind === 'text-delta'), false);
   store.edit('src/main.ts', main.replace("import { instructions } from './prompt';", "import { instructions } from './prompt';\nimport { streamAnswer } from './model';").replace('await adapters.model({', 'await streamAnswer({').replace('max_output_tokens: 512 });', 'max_output_tokens: 512 }, adapters);'));
   store.edit('src/contracts.ts', contracts.replace('max_output_tokens: number;', 'max_output_tokens: number;\n  stream?: boolean;').replace('export interface ModelResponse { output_text: string }', 'export interface ModelResponse { output_text: string; output: unknown[]; usage?: { output_tokens: number } }').replace('model(request: ModelRequest): Promise<ModelResponse>;', 'model(request: ModelRequest): Promise<ModelResponse>;\n  stream(request: ModelRequest): AsyncIterator<string, ModelResponse>;'));
   store.edit('src/model.ts', streamingProject.files['src/model.ts']);
-  assert.equal(store.flush(), true);
+  assert.equal(await store.flush(), true);
   const project = store.getSnapshot().record!.current.project;
   const after = await executeSandbox({ project, data: '  我自己的问题  ', budget: { timeMs: 5000 } }, { simulatedModel: simulateProjectModel });
   assert.equal(after.status, 'completed', after.error);

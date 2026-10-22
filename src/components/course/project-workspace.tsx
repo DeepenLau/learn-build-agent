@@ -136,6 +136,7 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
     const controller = new AbortController(); batch.current = controller;
     setChecking(true); setLocalReport(null); setCheckpointMessage(''); setCheckSource(null);
     try {
+      await progress.store.load();
       const report = await runProjectChecks(lesson, current, {
         signal: controller.signal,
         onProgress: report => setLocalReport(report),
@@ -144,10 +145,10 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
           try { return await execution.result; } finally { active.current = null; }
         },
       });
-      setLocalReport(report); progress.store.recordCheck(report);
+      setLocalReport(report); await progress.store.recordCheck(report);
       const latest = draft.store.getSnapshot().record?.current;
       if (report.status === 'passed' && latest && projectCheckIsCurrent(report, lesson, latest)) {
-        const saved = draft.store.saveCheckpoint(`${lesson.title} · 通过规则 ${report.checksVersion}`, lesson.id);
+        const saved = await draft.store.saveCheckpoint(`${lesson.title} · 通过规则 ${report.checksVersion}`, lesson.id);
         setCheckpointMessage(saved ? '本次通过的工程已保存为代码检查点，阅读标记保持不变。' : '本次检查通过，但代码检查点保存失败；报告仍保留，请导出当前工程备份。');
       }
     } finally { if (batch.current === controller) { batch.current = null; setChecking(false); } }
@@ -156,7 +157,7 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
     <CoursePanel id={`${workspaceId}-lesson`} kind="lesson"><article className="lesson-article" id="course-content">
       <nav aria-label="工程课程" className="project-course-nav"><CourseLink href="/project">多文件起点</CourseLink>{projectLessons.map(item => <CourseLink key={item.id} href={`/project/${item.id}`} aria-current={lesson?.id === item.id ? 'page' : undefined}>{item.title}</CourseLink>)}</nav>
       <p className="text-sm text-muted-foreground">页面沿用你上次编辑的工程。导读中的“起点”指本课参考起点，可在下方“工程草稿与检查点”中对照，或保留当前工程后切换。</p>
-      {lesson ? <ProjectGuide lesson={lesson} onLocate={openGuide} onCheck={() => void check()} onReference={() => void run(lesson.reference)} checks={checks} checking={checking} disabled={!desktop || !ready || running || checking} stale={checkStale} onCheckLocate={locateCheck} /> : <><h1>运行一个多文件工程</h1><p>先运行代码，观察输出。再打开 <code>src/greeting.ts</code>，把「你好」改成「欢迎」，重新运行。入口文件会导入你的修改。</p><section><p>界面和隔离执行器已经提供，本次只改问候函数。工程尚未调用模型；下一课会接通模型请求。</p></section></>}
+      {lesson ? <ProjectGuide lesson={lesson} onLocate={openGuide} onCheck={() => void check()} onReference={() => void run(lesson.reference)} checks={checks} checking={checking} disabled={!desktop || !ready || !progress.loaded || running || checking} stale={checkStale} onCheckLocate={locateCheck} /> : <><h1>运行一个多文件工程</h1><p>先运行代码，观察输出。再打开 <code>src/greeting.ts</code>，把「你好」改成「欢迎」，重新运行。入口文件会导入你的修改。</p><section><p>界面和隔离执行器已经提供，本次只改问候函数。工程尚未调用模型；下一课会接通模型请求。</p></section></>}
       {modelSources && <ProjectModelSources sources={modelSources} />}
       {mcpSources && <ProjectMcpSources sources={mcpSources} http={lesson?.mcpHttp} />}
       {checkpointMessage && <p role="status">{checkpointMessage}</p>}

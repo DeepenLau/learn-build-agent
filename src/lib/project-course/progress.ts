@@ -1,3 +1,4 @@
+import type { RecordStorage } from './record-storage';
 import { sameValue, type CheckReport, type CheckRow } from '../execution/check';
 import { traceEventKinds, type SourceLocation, type TraceEvent } from '../execution/types';
 import type { ProjectBase, ProjectDraft } from './drafts';
@@ -7,7 +8,7 @@ import { readProjectSource } from './source';
 export const projectProgressKey = 'agent-lab:project-progress:v1';
 export interface ReferenceUse { lessonId: string; stage: string; kind: 'starter' | 'reference'; version: string; revision: number; usedAt: string }
 export interface ProjectProgress { schema: 1; readings: string[]; references: ReferenceUse[]; checks: Record<string, CheckReport> }
-interface ProgressState { record: ProjectProgress; loaded: boolean; error: string | null; originalRaw: string | null }
+interface ProgressState { hasMigrationBackup:boolean; status:'loading'|'saving'|'saved'|'failed'; record: ProjectProgress; loaded: boolean; error: string | null; originalRaw: string | null }
 const empty = (): ProjectProgress => ({ schema: 1, readings: [], references: [], checks: {} });
 function text(value: unknown): string { if (typeof value !== 'string') throw new Error('无效学习记录'); return value; }
 function integer(value: unknown): number { if (!Number.isSafeInteger(value) || Number(value) < 0) throw new Error('无效学习记录'); return Number(value); }
@@ -67,36 +68,64 @@ export function projectCheckIsCurrent(report: CheckReport | undefined, lesson: P
 }
 
 export class ProjectProgressStore {
-  private readonly serverState: ProgressState = { record: empty(), loaded: false, error: null, originalRaw: null };
+  private readonly serverState: ProgressState = { hasMigrationBackup:false, status:'loading', record: empty(), loaded: false, error: null, originalRaw: null };
   private state = this.serverState;
   private writable = false;
   private listeners = new Set<() => void>();
-  constructor(private storage: () => Pick<Storage, 'getItem' | 'setItem'>) {}
+  private loading?: Promise<void>;
+  private revision = 0;
+  private writes: Promise<void> = Promise.resolve();
+  private pending?: { revision:number; promise:Promise<boolean> };
+  constructor(private storage: () => RecordStorage) {}
   getSnapshot = () => this.state;
+  readMigrationBackup = async () => this.storage().getMigrationBackup?.(projectProgressKey) ?? null;
   getServerSnapshot = () => this.serverState;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   private publish(state: ProgressState) { this.state = state; for (const listener of this.listeners) listener(); }
-  load() {
+  load() { return this.loading ??= this.loadRecord(); }
+  private async loadRecord() {
     if (this.state.loaded) return;
-    let raw: string | null = null;
+    let raw: string | null = null, record = this.state.record;
     try {
-      raw = this.storage().getItem(projectProgressKey);
-      const record = raw === null ? empty() : readProgress(JSON.parse(raw)); this.writable = true;
-      this.publish({ record, loaded: true, error: null, originalRaw: null });
-    } catch { this.publish({ ...this.state, loaded: true, error: '新版学习记录无法读取，原记录未被覆盖。当前操作只保留在页面，请导出备份。', originalRaw: raw }); }
+      const storage = this.storage();
+      raw = await storage.getItem(projectProgressKey);
+      record = raw === null ? empty() : readProgress(JSON.parse(raw));
+      await storage.commitMigration?.(projectProgressKey,JSON.stringify(record));
+      const hasMigrationBackup=(await storage.getMigrationBackup?.(projectProgressKey))!=null;
+      this.writable = true;
+      this.publish({ hasMigrationBackup, record, loaded: true, status:'saved', error: null, originalRaw: null });
+    } catch {
+      let hasMigrationBackup=false;try{hasMigrationBackup=(await this.storage().getMigrationBackup?.(projectProgressKey))!=null;}catch{}
+      this.publish({ ...this.state, hasMigrationBackup, record, loaded: true, status:'failed', error: '新版学习记录无法读取或迁移，原记录未被覆盖。当前操作只保留在页面，请导出备份。', originalRaw: raw });
+    }
   }
+
   private update(record: ProjectProgress) {
-    if (!this.state.loaded) return false;
-    this.publish({ ...this.state, record: structuredClone(record) });
+    if (!this.state.loaded) return Promise.resolve(false);
+    this.revision++;
+    this.publish({ ...this.state, record: structuredClone(record), status:this.writable?'saving':'failed' });
     return this.retry();
   }
-  retry = () => {
-    if (!this.state.loaded || !this.writable) return false;
-    try {
-      const record = readProgress(this.state.record); this.storage().setItem(projectProgressKey, JSON.stringify(record));
-      this.publish({ ...this.state, record, error: null }); return true;
-    } catch { this.publish({ ...this.state, error: '新版学习记录保存失败，当前阅读标记和检查报告仍在页面，请导出备份。' }); return false; }
+  retry = (): Promise<boolean> => {
+    if (!this.state.loaded || !this.writable) return Promise.resolve(false);
+    const revision = this.revision;
+    if (this.pending?.revision === revision) return this.pending.promise;
+    this.publish({ ...this.state, status:'saving' });
+    const captured = structuredClone(this.state.record);
+    const promise = this.writes.then(async () => {
+      const record = readProgress(captured);
+      await this.storage().setItem(projectProgressKey, JSON.stringify(record));
+      if (revision === this.revision) this.publish({ ...this.state, record, status:'saved', error:null });
+      return true;
+    }).catch(() => {
+      if (revision === this.revision) this.publish({ ...this.state, status:'failed', error:'新版学习记录保存失败，当前阅读标记和检查报告仍在页面，请导出备份。' });
+      return false;
+    }).finally(() => { if (this.pending?.promise === promise) this.pending = undefined; });
+    this.pending = { revision, promise };
+    this.writes = promise.then(() => undefined);
+    return promise;
   };
+
   markRead(id: string, read: boolean) {
     const current = this.state.record;
     return this.update({ ...current, readings: read ? [...new Set([...current.readings, id])] : current.readings.filter(value => value !== id) });
@@ -107,7 +136,7 @@ export class ProjectProgressStore {
     return this.update({ ...this.state.record, references: [...references, use] });
   }
   recordCheck(report: CheckReport) {
-    if (!report.snapshot || report.status === 'checking') return false;
+    if (!report.snapshot || report.status === 'checking') return Promise.resolve(false);
     return this.update({ ...this.state.record, checks: { ...this.state.record.checks, [report.snapshot.lessonId]: report } });
   }
 }

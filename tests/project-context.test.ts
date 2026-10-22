@@ -197,8 +197,8 @@ test('a personal query project continues through the documented session wiring w
   personal.files['src/sales-data.ts'] = personal.files['src/sales-data.ts'].replace('"amountCents": 50000', '"amountCents": 51001');
   const memory = new Map<string, string>();
   const drafts = new ProjectDraftStore(() => ({ getItem: key => memory.get(key) ?? null, setItem: (key, value) => { memory.set(key, value); } }));
-  drafts.load({ lessonId: 'debug-sales-query', stage: 'S2', kind: 'starter', project: personal });
-  assert.equal(drafts.addProvidedFiles(contextStarter), true);
+  await drafts.load({ lessonId: 'debug-sales-query', stage: 'S2', kind: 'starter', project: personal });
+  assert.equal(await drafts.addProvidedFiles(contextStarter), true);
   assert.equal(drafts.getSnapshot().record!.current.project.files['src/main.ts'], personal.files['src/main.ts']);
   drafts.edit('src/contracts.ts', personal.files['src/contracts.ts'].replace('export interface Adapters {', 'export interface Adapters {\n  session?: { id: string; load(): Promise<unknown>; save(value: unknown): Promise<void> };'));
   // This preceding agent had no private loop edits; apply the displayed context delta while retaining the query stage's tools and limits.
@@ -207,7 +207,7 @@ test('a personal query project continues through the documented session wiring w
     .replace("import { runAgent } from './agent';", "import { runAgent } from './agent';\nimport { readSession, historyFor, appendTurn } from './context-session';\nimport { contextInstructions } from './context-prompt';")
     .replace('  registerSales(adapters);', "  const session = readSession(await adapters.session?.load() ?? null, adapters.session?.id ?? 'temporary');\n  registerSales(adapters);\n  let completed: unknown[] | undefined;")
     .replace('  return runAgent(prepared, adapters, instructions);', "  const answer = await runAgent(prepared, adapters, instructions + '\\n' + contextInstructions, { items: historyFor(session), onTurn: items => { completed = items; } });\n  if (!completed) throw new Error('incomplete turn');\n  await adapters.session?.save(appendTurn(session, completed));\n  return answer;");
-  drafts.edit('src/main.ts', entry); assert.equal(drafts.flush(), true);
+  drafts.edit('src/main.ts', entry); assert.equal(await drafts.flush(), true);
   const current = drafts.getSnapshot().record!.current.project;
   assert.equal(current.files['src/prompt.ts'], personal.files['src/prompt.ts']);
   assert.equal(current.files['src/sales-data.ts'], personal.files['src/sales-data.ts']);

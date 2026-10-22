@@ -84,7 +84,7 @@ test('all six lesson references pass observable checks, the scope regression fai
   if(lesson.check==='hostile-challenge'){
    const failed=await runProjectChecks(lesson,{project:lesson.starter,revision:2});assert.equal(failed.status,'failed');assert.ok(failed.rows.some(row=>row.id==='hostile-document'&&!row.passed));
    const values=new Map<string,string>(),storage={getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>{values.set(key,value);},removeItem:(key:string)=>{values.delete(key);}};
-   const store=new ProjectProgressStore(()=>storage);store.load();assert.equal(store.recordCheck(report),true,store.getSnapshot().error??'save failed');const reopened=new ProjectProgressStore(()=>storage);reopened.load();assert.deepEqual(JSON.parse(JSON.stringify(reopened.getSnapshot().record.checks[lesson.id].rows)),JSON.parse(JSON.stringify(report.rows)));
+   const store=new ProjectProgressStore(()=>storage);await store.load();assert.equal(await store.recordCheck(report),true,store.getSnapshot().error??'save failed');const reopened=new ProjectProgressStore(()=>storage);await reopened.load();assert.deepEqual(JSON.parse(JSON.stringify(reopened.getSnapshot().record.checks[lesson.id].rows)),JSON.parse(JSON.stringify(report.rows)));
   }
  }
 });

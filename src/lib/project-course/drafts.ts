@@ -1,3 +1,4 @@
+import type { RecordStorage } from './record-storage';
 import type { ProjectSource } from '../execution/types';
 import { readProjectSource } from './source';
 
@@ -6,8 +7,8 @@ export interface ProjectBase { lessonId: string; stage: string; kind: 'starter' 
 export interface ProjectDraft { project: ProjectSource; base: ProjectBase; revision: number; updatedAt: string }
 export interface ProjectCheckpoint { id: string; label: string; lessonId: string; reason: 'manual' | 'before-switch'; savedAt: string; draft: ProjectDraft }
 export interface ProjectDraftRecord { schema: 1; current: ProjectDraft; checkpoints: ProjectCheckpoint[] }
-interface DraftState { record: ProjectDraftRecord | null; status: 'loading' | 'saving' | 'saved' | 'failed'; error: string | null; originalRaw: string | null }
-type StorageAccess = () => Pick<Storage, 'getItem' | 'setItem'>;
+interface DraftState { hasMigrationBackup:boolean; record: ProjectDraftRecord | null; status: 'loading' | 'saving' | 'saved' | 'failed'; error: string | null; originalRaw: string | null }
+type StorageAccess = () => RecordStorage;
 
 function text(value: unknown): string { if (typeof value !== 'string') throw new Error('无效工程记录'); return value; }
 function base(value: unknown): ProjectBase {
@@ -37,80 +38,118 @@ function record(value: unknown): ProjectDraftRecord {
 }
 
 export class ProjectDraftStore {
-  private readonly serverState: DraftState = { record: null, status: 'loading', error: null, originalRaw: null };
+  private readonly serverState: DraftState = { hasMigrationBackup:false, record: null, status: 'loading', error: null, originalRaw: null };
   private state = this.serverState;
   private listeners = new Set<() => void>();
   private writable = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
+  private loading?: Promise<void>;
+  private writes: Promise<void> = Promise.resolve();
+  private editRevision = 0;
+  private writeRevision = 0;
+  private pendingFlush?: Promise<boolean>;
   constructor(private storage: StorageAccess) {}
   getSnapshot = () => this.state;
+  readMigrationBackup = async () => this.storage().getMigrationBackup?.(projectDraftKey) ?? null;
   getServerSnapshot = () => this.serverState;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   private publish(state: DraftState) { this.state = state; for (const listener of this.listeners) listener(); }
-  load(initial: ProjectBase) {
+  load(initial: ProjectBase) { return this.loading ??= this.loadRecord(initial); }
+  private async loadRecord(initial: ProjectBase) {
     if (this.state.record) return;
     const fallback: ProjectDraftRecord = { schema: 1, current: { project: structuredClone(initial.project), base: structuredClone(initial), revision: 0, updatedAt: new Date().toISOString() }, checkpoints: [] };
-    let raw: string | null = null;
+    let raw: string | null = null, saved = fallback;
     try {
-      raw = this.storage().getItem(projectDraftKey);
-      const saved = raw === null ? fallback : record(JSON.parse(raw));
+      const storage = this.storage();
+      raw = await storage.getItem(projectDraftKey);
+      saved = raw === null ? record(fallback) : record(JSON.parse(raw));
+      await storage.commitMigration?.(projectDraftKey,JSON.stringify(saved));
+      const hasMigrationBackup=(await storage.getMigrationBackup?.(projectDraftKey))!=null;
       this.writable = true;
-      this.publish({ record: saved, status: raw === null ? 'saving' : 'saved', error: null, originalRaw: null });
-      if (raw === null) this.flush();
+      this.publish({ hasMigrationBackup, record: saved, status: raw === null ? 'saving' : 'saved', error: null, originalRaw: null });
+      if (raw === null) await this.flush();
     } catch {
-      this.publish({ record: fallback, status: 'failed', error: '工程记录无法读取或已损坏，原记录未被覆盖。当前显示本课参考起点；编辑只保留在页面，请先导出备份，修复存储后刷新重试。', originalRaw: raw });
+      let hasMigrationBackup=false;try{hasMigrationBackup=(await this.storage().getMigrationBackup?.(projectDraftKey))!=null;}catch{}
+      this.publish({ hasMigrationBackup, record: saved, status: 'failed', error: '工程记录无法读取或迁移，原记录未被覆盖。可用内容与当前编辑仍在页面，请先导出备份；修复存储后刷新重试。', originalRaw: raw });
     }
   }
   edit(file: string, code: string) {
     const saved = this.state.record;
     if (!saved || !Object.hasOwn(saved.current.project.files, file) || saved.current.project.files[file] === code) return;
+    this.editRevision++;
     const current = { ...saved.current, project: { ...saved.current.project, files: { ...saved.current.project.files, [file]: code } }, revision: saved.current.revision + 1, updatedAt: new Date().toISOString() };
     this.publish({ ...this.state, record: { ...saved, current }, status: this.writable ? 'saving' : 'failed' });
     clearTimeout(this.timer);
     if (this.writable) this.timer = setTimeout(() => this.flush(), 450);
   }
-  private persist(next: ProjectDraftRecord) {
+  private persist(change:(saved:ProjectDraftRecord)=>ProjectDraftRecord, mutation=true):Promise<boolean> {
     clearTimeout(this.timer);
-    if (!this.writable) return false;
-    try {
-      const clean = record(next);
-      this.storage().setItem(projectDraftKey, JSON.stringify(clean));
-      this.publish({ ...this.state, record: clean, status: 'saved', error: null }); return true;
-    } catch {
-      this.publish({ ...this.state, status: 'failed', error: '工程保存失败：存储不可用、容量不足，或工程超过 100 KB。当前编辑仍在页面，请导出备份。' }); return false;
-    }
+    if (!this.writable || !this.state.record) return Promise.resolve(false);
+    const requestedEdit = this.editRevision, writeRevision = ++this.writeRevision;
+    this.publish({...this.state,status:'saving'});
+    const promise = this.writes.then(async()=>{
+      let apply = !mutation || requestedEdit === this.editRevision;
+      for (;;) {
+        const saved=this.state.record;
+        if(!saved)return false;
+        const editing=this.editRevision;
+        try {
+          const clean=record(apply?change(saved):saved);
+          await this.storage().setItem(projectDraftKey,JSON.stringify(clean));
+          if(editing!==this.editRevision){apply=false;continue;}
+          this.publish({...this.state,record:clean,status:writeRevision===this.writeRevision?'saved':'saving',error:null});
+          return mutation?apply:true;
+        } catch {
+          this.publish({...this.state,status:'failed',error:'工程保存失败，当前编辑仍在页面，请导出备份后重试。'});
+          return false;
+        }
+      }
+    });
+    this.writes=promise.then(()=>undefined);
+    return promise;
   }
+
   private checkpoint(label: string, lessonId: string, reason: ProjectCheckpoint['reason']): ProjectCheckpoint {
     return { id: crypto.randomUUID(), label, lessonId, reason, savedAt: new Date().toISOString(), draft: structuredClone(this.state.record!.current) };
   }
-  saveCheckpoint(label: string, lessonId: string) {
-    const saved = this.state.record;
-    return !!saved && this.persist({ ...saved, checkpoints: [...saved.checkpoints, this.checkpoint(label, lessonId, 'manual')] });
+  async saveCheckpoint(label: string, lessonId: string) {
+    return this.persist(saved=>({...saved,checkpoints:[...saved.checkpoints,this.checkpoint(label,lessonId,'manual')]}));
   }
-  private replace(next: ProjectDraft) {
-    const saved = this.state.record;
-    if (!saved) return false;
-    const point = this.checkpoint(`切换前：${saved.current.project.version}`, saved.current.base.lessonId, 'before-switch');
-    return this.persist({ ...saved, current: { ...structuredClone(next), revision: saved.current.revision + 1, updatedAt: new Date().toISOString() }, checkpoints: [...saved.checkpoints, point] });
+  private async replace(next: ProjectDraft) {
+    const replacement=structuredClone(next);
+    return this.persist(saved=>{
+      const point=this.checkpoint(`切换前：${saved.current.project.version}`,saved.current.base.lessonId,'before-switch');
+      return {...saved,current:{...replacement,revision:saved.current.revision+1,updatedAt:new Date().toISOString()},checkpoints:[...saved.checkpoints,point]};
+    });
   }
+
   useReference(selected: ProjectBase) {
     return this.replace({ project: selected.project, base: selected, revision: 0, updatedAt: '' });
   }
-  restoreCheckpoint(id: string) {
+  async restoreCheckpoint(id: string) {
     const point = this.state.record?.checkpoints.find(point => point.id === id);
     return !!point && this.replace(point.draft);
   }
-  addProvidedFiles(provided: ProjectSource) {
-    const saved = this.state.record;
-    if (!saved || provided.id !== saved.current.project.id) return false;
-    const missing = Object.entries(provided.files).filter(([path]) => !Object.hasOwn(saved.current.project.files, path));
-    if (!missing.length) return true;
-    const current = { ...saved.current, project: { ...saved.current.project, files: { ...saved.current.project.files, ...Object.fromEntries(missing) } }, revision: saved.current.revision + 1, updatedAt: new Date().toISOString() };
-    return this.persist({ ...saved, current });
+  async addProvidedFiles(provided: ProjectSource) {
+    const saved=this.state.record;
+    if(!saved || provided.id!==saved.current.project.id)return false;
+    const files=structuredClone(provided.files);
+    if(Object.keys(files).every(path=>Object.hasOwn(saved.current.project.files,path)))return true;
+    return this.persist(current=>{
+      const missing=Object.entries(files).filter(([path])=>!Object.hasOwn(current.current.project.files,path));
+      const draft={...current.current,project:{...current.current.project,files:{...current.current.project.files,...Object.fromEntries(missing)}},revision:current.current.revision+1,updatedAt:new Date().toISOString()};
+      return {...current,current:draft};
+    });
   }
-  flush = () => {
+
+  flush = ():Promise<boolean> => {
     clearTimeout(this.timer);
-    if (!this.state.record || !this.writable) return false;
-    return this.state.status === 'saved' || this.persist(this.state.record);
+    if(!this.state.record || !this.writable)return Promise.resolve(false);
+    if(this.pendingFlush)return this.pendingFlush;
+    if(this.state.status==='saved')return Promise.resolve(true);
+    const promise=this.persist(saved=>saved,false);
+    this.pendingFlush=promise;
+    void promise.finally(()=>{if(this.pendingFlush===promise)this.pendingFlush=undefined;});
+    return promise;
   };
 }

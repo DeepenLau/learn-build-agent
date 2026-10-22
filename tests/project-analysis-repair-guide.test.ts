@@ -8,8 +8,8 @@ test('repair course checks accept a real correction and retain actual bound befo
  const report=await runProjectChecks(lesson,{project:lesson.reference,revision:1});
  assert.equal(report.status,'passed',JSON.stringify(report.rows.filter(row=>!row.passed)));assert.ok(report.rows.length>=12);
  const storage=new Map<string,string>();const access=()=>({getItem:(key:string)=>storage.get(key)??null,setItem:(key:string,value:string)=>{storage.set(key,value);}});
- const store=new ProjectProgressStore(access);store.load();assert.equal(store.recordCheck(report),true,store.getSnapshot().error??'save');
- const restored=new ProjectProgressStore(access);restored.load();assert.equal(restored.getSnapshot().record.checks[lesson.id].status,'passed');
+ const store=new ProjectProgressStore(access);await store.load();assert.equal(await store.recordCheck(report),true,store.getSnapshot().error??'save');
+ const restored=new ProjectProgressStore(access);await restored.load();assert.equal(restored.getSnapshot().record.checks[lesson.id].status,'passed');
  assert.deepEqual(JSON.parse(JSON.stringify(restored.getSnapshot().record.checks[lesson.id].rows)),JSON.parse(JSON.stringify(report.rows)));
  assert.equal((await runProjectChecks(lesson,{project:lesson.starter,revision:2})).status,'failed');
  const equivalent={...lesson.reference,files:{...lesson.reference.files,'src/analysis-patch.ts':lesson.reference.files['src/analysis-patch.ts'].replaceAll('offset','position')}};

@@ -35,7 +35,7 @@ test('a failed operation cannot be reused and successful reuse events survive re
  const project=source(`export async function run(input,a){await a.wait(1);a.registerTool('read',()=>7100);const first=await a.toolReceipt('read',{},'one');return a.reuseToolResult(first.operationId,'two');}`);
  const report=await runExerciseChecks({version:'1',checksVersion:'1',checks:[{id:'reuse',label:'successful reuse',input:'read',verify:result=>({passed:result.value===7100,evidence:'7100'})}]},{project,revision:1,lessonId:'query-cache-capabilities',lessonVersion:'1',stage:'S8'});
  assert.equal(report.status,'passed');const records=new Map<string,string>(),storage={getItem:(key:string)=>records.get(key)??null,setItem:(key:string,value:string)=>{records.set(key,value);}};
- const progress=new ProjectProgressStore(()=>storage);progress.load();assert.equal(progress.recordCheck(report),true);const reopened=new ProjectProgressStore(()=>storage);reopened.load();assert.deepEqual(reopened.getSnapshot().record,progress.getSnapshot().record);
+ const progress=new ProjectProgressStore(()=>storage);await progress.load();assert.equal(await progress.recordCheck(report),true);const reopened=new ProjectProgressStore(()=>storage);await reopened.load();assert.deepEqual(reopened.getSnapshot().record,progress.getSnapshot().record);
  const events=JSON.stringify(reopened.getSnapshot().record);assert.match(events,/wait-start/);assert.match(events,/wait-end/);assert.match(events,/tool-reuse/);
 });
 

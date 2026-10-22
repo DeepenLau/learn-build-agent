@@ -16,8 +16,8 @@ test('analysis challenge checks actual artifacts, keeps the whole plan, and pers
   for (const kind of ['analysis-start','analysis-log','analysis-result']) assert.ok(events.some(event => event.kind === kind));
   const storage = new Map<string,string>();
   const access = () => ({getItem:(key:string)=>storage.get(key)??null,setItem:(key:string,value:string)=>{storage.set(key,value);}});
-  const progress = new ProjectProgressStore(access); progress.load(); assert.equal(progress.recordCheck(report), true, progress.getSnapshot().error ?? 'save');
-  const reloaded = new ProjectProgressStore(access); reloaded.load();
+  const progress = new ProjectProgressStore(access); await progress.load(); assert.equal(await progress.recordCheck(report), true, progress.getSnapshot().error ?? 'save');
+  const reloaded = new ProjectProgressStore(access); await reloaded.load();
   const restored = reloaded.getSnapshot().record.checks[lesson.id];
   assert.equal(restored.status,'passed');
   assert.deepEqual(JSON.parse(JSON.stringify(restored.rows.flatMap(row=>row.events??[]))),JSON.parse(JSON.stringify(events)));
