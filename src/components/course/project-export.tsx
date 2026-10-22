@@ -5,7 +5,7 @@ import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ProjectSource } from '@/lib/execution/types';
 
-export function ProjectExport({ project }: { project: ProjectSource }) {
+export function ProjectExport({ project, label = '下载当前工程' }: { project: ProjectSource; label?: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   async function download() {
@@ -16,9 +16,9 @@ export function ProjectExport({ project }: { project: ProjectSource }) {
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement('a'); link.href = url; link.download = 'my-business-assistant.tar'; link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setMessage('已导出当前工程。解压后按 README.md 安装并启动。');
+      setMessage(`已导出工程 ${project.version}。解压后按 README.md 安装并启动。`);
     } catch (error) { setMessage(error instanceof Error ? error.message : '导出失败，请重试。'); }
     finally { setBusy(false); }
   }
-  return <div><Button variant="outline" disabled={busy} onClick={() => void download()}><Download size={14} />{busy ? '导出中…' : '下载当前工程'}</Button><p className="text-sm text-muted-foreground" role="status">{message}</p></div>;
+  return <div><Button variant="outline" disabled={busy} onClick={() => void download()}><Download size={14} />{busy ? '导出中…' : label}</Button><p className="text-sm text-muted-foreground" role="status">{message}</p></div>;
 }

@@ -1,0 +1,86 @@
+{
+  "integration": "a4c795e",
+  "commands": {
+    "pnpm lint": {
+      "exitCode": 0
+    },
+    "pnpm test": {
+      "exitCode": 0,
+      "passed": 176,
+      "failed": 0
+    },
+    "pnpm build": {
+      "exitCode": 0
+    }
+  },
+  "publicStoreTests": "tests/project-drafts.test.ts (6 behaviors)",
+  "browser": {
+    "origin": "http://localhost:4108",
+    "script": "tests/browser-project-drafts.mjs",
+    "checks": [
+      "two real lessons retain latest edited files through navigation, back, reload and a fresh client",
+      "explicit scaffold addition preserves existing implementation",
+      "viewing references/checkpoints leaves current code intact; applying them archives current whole project atomically",
+      "actual run uses restored current modules; legacy draft/progress byte strings unchanged",
+      "injected Storage.setItem failure preserves disk and current memory, including cross-lesson navigation; failed archive cannot replace code",
+      "current unsaved tar and complete learning record download; save retry persists after recovery",
+      "simulated course update retains edited project and old baseline; full old/new reference comparison and old baseline export",
+      "malformed raw record remains unchanged; raw original and current salvage record export separately"
+    ],
+    "storageFailureBoundary": "Storage.setItem QuotaExceededError injected in browser; actual quota exhaustion not claimed"
+  },
+  "visual": {
+    "reviewer": "parent agent via CUA in-app browser",
+    "path": "/project/model-instructions",
+    "desktop": "draft controls, editor and results side by side without overlap; save checkpoint shows one point",
+    "mobileViewport": "390x844",
+    "mobile": "readonly editor; run reference, apply reference, save and restore disabled; checkpoint download enabled",
+    "screenshots": [
+      "08-desktop.png",
+      "08-mobile.png"
+    ]
+  },
+  "downloads": [
+    {
+      "kind": "restored",
+      "path": "/tmp/project-08-restored.tar",
+      "sha256": "4fd0dacac4cc575c8fe351ec2b8e5da6956333e92d09fe4978a766a0cd9602a3",
+      "actualContentChecked": true
+    },
+    {
+      "kind": "unsaved",
+      "path": "/tmp/project-08-memory.tar",
+      "sha256": "247bc179156ed1e0ffe6c0c3b3a6962b60b31105c6a33ac86ededb0e71633cae",
+      "actualContentChecked": true
+    },
+    {
+      "kind": "memory record",
+      "path": "/tmp/project-08-memory.json",
+      "sha256": "9a99992bbe0741b99c6d1c2419016083913b5ed95b43478024c7882101b7b652",
+      "actualContentChecked": true
+    },
+    {
+      "kind": "old baseline",
+      "path": "/tmp/project-08-old.tar",
+      "sha256": "d8694ca31bcc6abb36e4415c92e33b88385e7b2d98e8b8f4a6b2867349e94d0e",
+      "actualContentChecked": true
+    },
+    {
+      "kind": "raw malformed record",
+      "path": "/tmp/project-08-original.json",
+      "sha256": "6cebc4ac9f13dd6b816e992a1e879f996142f302eebf73d860cd6550bd7b4ef2",
+      "actualContentChecked": true
+    },
+    {
+      "kind": "salvage record",
+      "path": "/tmp/project-08-salvage.json",
+      "sha256": "efa658c31d5532f4aa0691a95a69782a11f5900bfc9d6a51477cac1fc6a8596e",
+      "actualContentChecked": true
+    }
+  ],
+  "unverified": [
+    "real model providers",
+    "real person learning duration",
+    "screenshot coverage beyond recorded page/viewports"
+  ]
+}
