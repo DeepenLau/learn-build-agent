@@ -5,12 +5,13 @@ import { locateReference, referenceCode } from '../src/lib/project-course/guide'
 import { runGuideChecks } from '../src/lib/project-course/guide-checks';
 import { executeSandbox } from '../src/lib/execution/sandbox';
 import { simulateProjectModel } from '../src/lib/execution/project-simulation';
+import { projectModelBudget } from '../src/lib/models/project';
 
 for (const lesson of projectLessons) {
   test(`${lesson.id} has runnable preceding/reference versions and honest code references`, async () => {
-    const starter = await executeSandbox({ project: lesson.starter, data: lesson.input }, { simulatedModel: simulateProjectModel });
+    const starter = await executeSandbox({ project: lesson.starter, data: lesson.input, budget: projectModelBudget }, { simulatedModel: simulateProjectModel });
     assert.equal(starter.status, 'completed', starter.error);
-    const reference = await executeSandbox({ project: lesson.reference, data: lesson.input }, { simulatedModel: simulateProjectModel });
+    const reference = await executeSandbox({ project: lesson.reference, data: lesson.input, budget: projectModelBudget }, { simulatedModel: simulateProjectModel });
     assert.equal(reference.status, 'completed', reference.error);
     assert.deepEqual(reference.value, lesson.sampleResult ?? { answer: lesson.sampleOutput });
     for (const block of lesson.blocks) if (block.kind === 'code') {

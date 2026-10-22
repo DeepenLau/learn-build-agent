@@ -1,3 +1,4 @@
+import { analysisRepairCheckPlan } from './analysis-repair-checks';
 import {queryCacheCheckPlan} from './query-cache-checks';
 import { analysisCheckPlan } from './analysis-checks';
 import {mcpHttpCheckPlan} from './mcp-http-checks';
@@ -33,6 +34,7 @@ function sameSummary(value: unknown, expected: unknown) {
 }
 
 export function projectCheckPlan(lesson: ProjectLesson): CheckPlan {
+  if (lesson.check.startsWith('repair-')) return analysisRepairCheckPlan(lesson);
   if(lesson.check.startsWith('cache-')) return queryCacheCheckPlan(lesson);
   if (lesson.check.startsWith('analysis-')) return analysisCheckPlan(lesson);
   if (lesson.check.startsWith('mcp-http-')) return mcpHttpCheckPlan(lesson);

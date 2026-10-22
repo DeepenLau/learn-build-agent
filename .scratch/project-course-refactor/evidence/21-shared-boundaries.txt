@@ -1,0 +1,22 @@
+✔ one bounded model patch reruns actual analysis while preserving original evidence and project source (137.306791ms)
+✔ the same analysis attempt executes the supplied regression inputs and a repair cannot substitute those inputs (28.903125ms)
+✔ stale, empty, ambiguous and out-of-scope patches cannot execute a second analysis or rewrite the project (541.235083ms)
+✔ a plausible fix that breaks an old correct case is rejected, while a different correct expression passes (152.273792ms)
+✔ data-derived exception text is retained locally but excluded from the model repair evidence (49.622833ms)
+✔ current and regression data share the original row, byte and execution budgets (428.371958ms)
+✔ a registered tool really executes TypeScript analysis and receives a readable artifact under the original call id (51.092625ms)
+✔ analysis receives a frozen task snapshot and no parent capabilities, including through the guest Function constructor (14.2885ms)
+✔ compile and runtime failures retain the exact immutable analysis source instead of using the parent file location (19.810959ms)
+✔ CPU, promise jobs, memory and output are bounded by the parent run and a later run is clean (2037.392084ms)
+✔ stopping an active analysis releases it without a late artifact or a poisoned next run (76.930959ms)
+✔ analysis scope expires with its tool call and MCP query isolation never receives it (25.37ms)
+✔ real file, network and synthetic credential attempts cannot cross the analysis boundary (98.402917ms)
+✔ analysis attempts share the parent ledger and catching a limit cannot publish a fallback final result (13.617666ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4461.226291

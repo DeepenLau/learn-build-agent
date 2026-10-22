@@ -1,0 +1,186 @@
+$ pnpm prepare:export && tsx scripts/accept-project-analysis-repair.ts
+$ node scripts/prepare-project-export.mjs
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +101
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 101, reused 101, downloaded 0, added 101, done
+
+dependencies:
++ @modelcontextprotocol/sdk 1.32.1
++ openai 7.39.0
++ quickjs-emscripten 0.32.0
++ typescript 5.9.3 (7.0.2 is available)
++ zod 4.6.7
+
+Done in 1s using pnpm v11.7.0
+{
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/course-analysis-repair-p0oFfY",
+  "sourceUnchangedAfterRepairs": true,
+  "exactSourceFiles": 25,
+  "cases": [
+    {
+      "scenario": "normal",
+      "status": "completed",
+      "artifact": {
+        "sha256": "f4f5a73827046c235d4eb9ec9395203b4df3cb3eca6af7a1c098cd878c76ffd5",
+        "bytes": 1478
+      }
+    },
+    {
+      "scenario": "repair-compile",
+      "status": "completed",
+      "failure": {
+        "kind": "compile",
+        "code": "analysis_compile",
+        "message": "analysis.ts：Expression expected.",
+        "source": {
+          "file": "analysis.ts",
+          "line": 10,
+          "column": 11
+        }
+      },
+      "artifact": {
+        "sha256": "f4f5a73827046c235d4eb9ec9395203b4df3cb3eca6af7a1c098cd878c76ffd5",
+        "bytes": 1478
+      }
+    },
+    {
+      "scenario": "repair-runtime",
+      "status": "completed",
+      "failure": {
+        "kind": "runtime",
+        "code": "analysis_runtime",
+        "message": "analysis_demo_failure",
+        "source": {
+          "file": "analysis.ts",
+          "line": 2,
+          "column": 18
+        }
+      },
+      "artifact": {
+        "sha256": "f4f5a73827046c235d4eb9ec9395203b4df3cb3eca6af7a1c098cd878c76ffd5",
+        "bytes": 1478
+      }
+    },
+    {
+      "scenario": "repair-current-only",
+      "status": "completed",
+      "artifact": {
+        "sha256": "db4e9190920e8a4daf09b9b28fa40042d448a092fb9abc4644964ed7b9156775",
+        "bytes": 1478
+      }
+    },
+    {
+      "scenario": "repair-repeat-error",
+      "status": "completed",
+      "artifact": {
+        "sha256": "7cc066ef3ef6f88c0e845ca1e68df9869c18efd38771296dc52d6c64f5d73858",
+        "bytes": 1478
+      }
+    },
+    {
+      "scenario": "repair-stale",
+      "status": "completed",
+      "artifact": {
+        "sha256": "7cc066ef3ef6f88c0e845ca1e68df9869c18efd38771296dc52d6c64f5d73858",
+        "bytes": 1478
+      }
+    },
+    {
+      "scenario": "repair-outside",
+      "status": "completed",
+      "artifact": {
+        "sha256": "7cc066ef3ef6f88c0e845ca1e68df9869c18efd38771296dc52d6c64f5d73858",
+        "bytes": 1478
+      }
+    },
+    {
+      "scenario": "repair-budget",
+      "status": "completed",
+      "artifact": {
+        "sha256": "7cc066ef3ef6f88c0e845ca1e68df9869c18efd38771296dc52d6c64f5d73858",
+        "bytes": 1478
+      }
+    },
+    {
+      "scenario": "repair-data",
+      "status": "completed",
+      "artifact": {
+        "sha256": "7cc066ef3ef6f88c0e845ca1e68df9869c18efd38771296dc52d6c64f5d73858",
+        "bytes": 1478
+      }
+    },
+    {
+      "scenario": "repair-permission",
+      "status": "completed",
+      "artifact": {
+        "sha256": "7cc066ef3ef6f88c0e845ca1e68df9869c18efd38771296dc52d6c64f5d73858",
+        "bytes": 1478
+      }
+    },
+    {
+      "scenario": "repair-command",
+      "status": "completed",
+      "artifact": {
+        "sha256": "7cc066ef3ef6f88c0e845ca1e68df9869c18efd38771296dc52d6c64f5d73858",
+        "bytes": 1478
+      }
+    },
+    {
+      "scenario": "repair-unchanged",
+      "status": "completed",
+      "artifact": {
+        "sha256": "7cc066ef3ef6f88c0e845ca1e68df9869c18efd38771296dc52d6c64f5d73858",
+        "bytes": 1478
+      }
+    },
+    {
+      "scenario": "repair-ambiguous",
+      "status": "completed",
+      "artifact": {
+        "sha256": "7cc066ef3ef6f88c0e845ca1e68df9869c18efd38771296dc52d6c64f5d73858",
+        "bytes": 1478
+      }
+    },
+    {
+      "scenario": "repair-unrelated",
+      "status": "completed",
+      "artifact": {
+        "sha256": "7cc066ef3ef6f88c0e845ca1e68df9869c18efd38771296dc52d6c64f5d73858",
+        "bytes": 1478
+      }
+    },
+    {
+      "scenario": "repair-claim",
+      "status": "completed",
+      "artifact": {
+        "sha256": "7cc066ef3ef6f88c0e845ca1e68df9869c18efd38771296dc52d6c64f5d73858",
+        "bytes": 1478
+      }
+    },
+    {
+      "scenario": "repair-capability",
+      "status": "completed",
+      "artifact": {
+        "sha256": "7cc066ef3ef6f88c0e845ca1e68df9869c18efd38771296dc52d6c64f5d73858",
+        "bytes": 1478
+      }
+    },
+    {
+      "scenario": "repair-resource",
+      "status": "limited",
+      "artifact": {
+        "sha256": "7cc066ef3ef6f88c0e845ca1e68df9869c18efd38771296dc52d6c64f5d73858",
+        "bytes": 1478
+      }
+    }
+  ],
+  "stop": {
+    "childPid": 41070,
+    "childExited": true,
+    "noLateArtifact": true,
+    "nextRun": "completed"
+  },
+  "newProcess": "completed",
+  "liveProviders": false
+}

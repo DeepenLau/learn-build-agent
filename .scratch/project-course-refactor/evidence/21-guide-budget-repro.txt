@@ -1,0 +1,23 @@
+{
+  budget: undefined,
+  status: 'limited',
+  error: '输出字符数已达到上限',
+  value: undefined
+}
+{
+  budget: {
+    timeMs: 5000,
+    outputChars: 16000,
+    memoryBytes: 16777216,
+    maxSteps: 24,
+    maxRequests: 8,
+    maxOutputTokens: 4000
+  },
+  status: 'completed',
+  error: undefined,
+  value: {
+    answer: '修复片段已实际运行，当前数据与既定回归样例通过独立核对；首次错误仍保留。',
+    facts: [ [Object] ],
+    errors: [ [Object] ]
+  }
+}

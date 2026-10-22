@@ -1,0 +1,14 @@
+✔ one bounded model patch reruns actual analysis while preserving original evidence and project source (130.399542ms)
+✔ the same analysis attempt executes the supplied regression inputs and a repair cannot substitute those inputs (78.482667ms)
+✔ stale, empty, ambiguous and out-of-scope patches cannot execute a second analysis or rewrite the project (517.695667ms)
+✔ a plausible fix that breaks an old correct case is rejected, while a different correct expression passes (162.043ms)
+✔ data-derived exception text is retained locally but excluded from the model repair evidence (48.606875ms)
+✔ current and regression data share the original row, byte and execution budgets (430.547042ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1744.690375

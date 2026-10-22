@@ -1,0 +1,188 @@
+{
+  "archive": "/Users/deepen/Downloads/my-business-assistant (19).tar",
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/course-repair-personal-83womf2n",
+  "files": 25,
+  "sourceExact": true,
+  "guardPromptDataPreserved": true,
+  "noTaskFragmentInProject": true,
+  "artifacts": {
+    "after": {
+      "path": "/Users/deepen/Downloads/sales-analysis (5).json",
+      "sha256": "fd76f7306277362dd45d65138a4d408a9780f8920c6869a2fb8f28f372e1497a",
+      "bytes": 1479,
+      "equalsPreview": true,
+      "content": {
+        "current": {
+          "kind": "regions",
+          "status": "found",
+          "amountCents": 121234,
+          "rowCount": 1,
+          "quantity": 13,
+          "groups": [
+            {
+              "region": "华东",
+              "amountCents": 121234,
+              "rowCount": 1,
+              "quantity": 13,
+              "rowIds": [
+                "personal-s5"
+              ]
+            }
+          ],
+          "rowIds": [
+            "personal-s5"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        },
+        "regressions": [
+          {
+            "kind": "regions",
+            "status": "empty",
+            "amountCents": null,
+            "rowCount": 0,
+            "quantity": 0,
+            "groups": [],
+            "rowIds": [],
+            "filters": {
+              "month": "2026-09",
+              "region": "华南",
+              "channel": "offline"
+            },
+            "dataset": "analysis-regression-empty-v1",
+            "unit": "分"
+          },
+          {
+            "kind": "regions",
+            "status": "found",
+            "amountCents": 0,
+            "rowCount": 1,
+            "quantity": 1,
+            "groups": [
+              {
+                "region": "华南",
+                "amountCents": 0,
+                "rowCount": 1,
+                "quantity": 1,
+                "rowIds": [
+                  "known-zero"
+                ]
+              }
+            ],
+            "rowIds": [
+              "known-zero"
+            ],
+            "filters": {
+              "month": "2026-09",
+              "region": "华南",
+              "channel": "online"
+            },
+            "dataset": "analysis-regression-zero-v1",
+            "unit": "分"
+          }
+        ]
+      }
+    },
+    "before": {
+      "path": "/Users/deepen/Downloads/sales-analysis (4).json",
+      "sha256": "bdf48179208bae5189deb3a740c544c2df6e2548b8fac47e64dc77326a49141d",
+      "bytes": 1478,
+      "equalsPreview": true,
+      "content": {
+        "current": {
+          "kind": "regions",
+          "status": "found",
+          "amountCents": 121234,
+          "rowCount": 1,
+          "quantity": 1,
+          "groups": [
+            {
+              "region": "华东",
+              "amountCents": 121234,
+              "rowCount": 1,
+              "quantity": 13,
+              "rowIds": [
+                "personal-s5"
+              ]
+            }
+          ],
+          "rowIds": [
+            "personal-s5"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        },
+        "regressions": [
+          {
+            "kind": "regions",
+            "status": "empty",
+            "amountCents": null,
+            "rowCount": 0,
+            "quantity": 0,
+            "groups": [],
+            "rowIds": [],
+            "filters": {
+              "month": "2026-09",
+              "region": "华南",
+              "channel": "offline"
+            },
+            "dataset": "analysis-regression-empty-v1",
+            "unit": "分"
+          },
+          {
+            "kind": "regions",
+            "status": "found",
+            "amountCents": 0,
+            "rowCount": 1,
+            "quantity": 1,
+            "groups": [
+              {
+                "region": "华南",
+                "amountCents": 0,
+                "rowCount": 1,
+                "quantity": 1,
+                "rowIds": [
+                  "known-zero"
+                ]
+              }
+            ],
+            "rowIds": [
+              "known-zero"
+            ],
+            "filters": {
+              "month": "2026-09",
+              "region": "华南",
+              "channel": "online"
+            },
+            "dataset": "analysis-regression-zero-v1",
+            "unit": "分"
+          }
+        ]
+      }
+    }
+  },
+  "localArtifacts": {
+    "after": {
+      "path": "/Users/deepen/Downloads/sales-analysis (7).json",
+      "sha256": "fd76f7306277362dd45d65138a4d408a9780f8920c6869a2fb8f28f372e1497a",
+      "bytes": 1479,
+      "sameBytesAsWeb": true
+    },
+    "before": {
+      "path": "/Users/deepen/Downloads/sales-analysis (6).json",
+      "sha256": "bdf48179208bae5189deb3a740c544c2df6e2548b8fac47e64dc77326a49141d",
+      "bytes": 1478,
+      "sameBytesAsWeb": true
+    }
+  }
+}
