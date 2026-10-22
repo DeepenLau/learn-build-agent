@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import { readProjectSource } from '../project-course/source';
 import { TraceMap, originalPositionFor } from '@jridgewell/trace-mapping';
 import type { ProjectSource, SourceLocation } from './types';
 
@@ -7,15 +8,12 @@ export class ProjectCompileError extends Error {
 }
 
 export function compileProject(project: ProjectSource) {
-  if (!project.id || !project.version || !project.files || typeof project.files !== 'object' || Array.isArray(project.files)) throw new Error('工程需要身份、版本和文件集合');
+  project = readProjectSource(project);
   const paths = Object.keys(project.files);
-  if (!paths.length || paths.length > 64) throw new Error('工程文件数需要在 1～64 之间');
   const modules = new Map<string, string>();
   const mappings = new Map<string, TraceMap>();
   for (const path of paths) {
-    if (!/^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.ts$/.test(path) || path.endsWith('.d.ts')) throw new Error(`无效工程路径：${path}`);
     const code = project.files[path];
-    if (typeof code !== 'string') throw new Error(`文件内容必须是文本：${path}`);
     const compiled = ts.transpileModule(code, { fileName: path, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, sourceMap: true, inlineSources: true }, reportDiagnostics: true });
     const error = compiled.diagnostics?.find(item => item.category === ts.DiagnosticCategory.Error);
     if (error) {
@@ -25,7 +23,6 @@ export function compileProject(project: ProjectSource) {
     modules.set(path, compiled.outputText);
     if (compiled.sourceMapText) mappings.set(path, new TraceMap(compiled.sourceMapText));
   }
-  if (!modules.has(project.entry)) throw new Error('工程入口不在文件集合中');
   function resolve(base: string, imported: string) {
     if (imported === 'zod') return imported;
     if (!imported.startsWith('./') && !imported.startsWith('../')) throw new Error(`未开放依赖：${imported}`);

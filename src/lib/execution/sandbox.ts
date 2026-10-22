@@ -1,3 +1,4 @@
+import { readProjectSource, ProjectSourceLimitError } from '../project-course/source';
 import { ModelError, modelErrorCode, modelErrorTiming } from '../models/config';
 import { getQuickJS, newQuickJSWASMModule, newVariant, RELEASE_SYNC, type QuickJSDeferredPromise, type QuickJSHandle } from 'quickjs-emscripten';
 import { TraceMap, originalPositionFor } from '@jridgewell/trace-mapping';
@@ -24,8 +25,6 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   let failureSource: SourceLocation | undefined;
   let alive = true, limited = '', outputChars = 0, outputTokens = 0, steps = 0, requests = 0, outputText = '';
   const abort = () => controller.abort();
-  options.signal?.addEventListener('abort', abort, { once: true });
-  if (options.signal?.aborted) abort();
   const finish = (result: Omit<SandboxResult, 'logs' | 'elapsedMs'>): SandboxResult => ({ ...result, logs, events, outputText, elapsedMs: Date.now() - started });
   function ensureActive() {
     if (!alive || controller.signal.aborted) throw new Error('已主动停止');
@@ -61,7 +60,12 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     });
     ensureActive();
   }
-  if ((request.project ? Object.values(request.project.files ?? {}).join('') : request.code).length > 100_000) return finish({ status: 'limited', error: '代码超过 100 KB 上限' });
+  if (request.project !== undefined) {
+    try { request.project = readProjectSource(request.project); }
+    catch (error) { return finish({ status: error instanceof ProjectSourceLimitError ? 'limited' : 'failed', error: error instanceof Error ? error.message : '工程格式无效', errorKind: 'execution' }); }
+  } else if (request.code.length > 100_000) return finish({ status: 'limited', error: '代码超过 100 KB 上限' });
+  options.signal?.addEventListener('abort', abort, { once: true });
+  if (options.signal?.aborted) abort();
   engine ??= browserEngine ? newQuickJSWASMModule(newVariant(RELEASE_SYNC, { wasmLocation: '/runtime/quickjs.wasm' })) : getQuickJS();
   const QuickJS = await engine;
   const runtime = QuickJS.newRuntime();
