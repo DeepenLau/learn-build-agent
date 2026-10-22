@@ -199,6 +199,10 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   }
   async function dispatch(operation: string, value: unknown, location?: SourceLocation): Promise<unknown> {
     ensureActive();
+    if(operation.startsWith('task:')) {
+      reserve();const action=operation.slice(5);if(!options.task||!['context','lock','load','save','list'].includes(action))throw new Error('task_unavailable');
+      return options.task(action as import('../project-course/task-types').TaskOperation,value);
+    }
     if(operation.startsWith('preference:')) {
       reserve();const action=operation.slice(11);
       if(!options.preference || !['context','load','save'].includes(action))throw new Error('memory_unavailable');
@@ -313,6 +317,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
         ${request.project && options.mcp !== null && !options.mcpQuery ? `mcp: request => invoke('mcp', request),` : ''}
         ${request.project ? `hasData: ${Object.hasOwn(request, 'input') && Object.hasOwn(request, 'data')},` : ''}
         ${options.report ? `report: { context: () => invoke('report:context', null), load: id => invoke('report:load', {id}), save: (id,revision,state) => invoke('report:save', {id,revision,state}), deliver: (id,revision) => invoke('report:deliver', {id,revision}) },` : ''}
+        ${options.task ? `task:{context:()=>invoke('task:context',null),lock:id=>invoke('task:lock',{id}),load:id=>invoke('task:load',{id}),save:(id,revision,state)=>invoke('task:save',{id,revision,state}),list:()=>invoke('task:list',null)},` : ''}
         ${options.preference ? `preference:{context:()=>invoke('preference:context',null),load:()=>invoke('preference:load',null),save:(revision,state)=>invoke('preference:save',{revision,state})},` : ''}
         registerTool(name, handler) {
           if (typeof name !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(name) || ['constructor','prototype','__proto__'].includes(name) || typeof handler !== 'function') throw new ErrorClass('invalid_tool：注册需要合法名称与函数');
@@ -383,6 +388,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     emit({kind:'error',label:'执行结束',error:reason,source:failureSource});
     return finish({status:controller.signal.aborted?'stopped':limited?'limited':'failed',error:reason,errorKind:'execution',source:failureSource});
   } finally {
+    await options.task?.close?.();
     alive=false; controller.abort(); options.signal?.removeEventListener('abort',abort);
     for(const deferred of pending) deferred.dispose();
     pending.clear(); streams.clear(); vm.dispose(); runtime.dispose();

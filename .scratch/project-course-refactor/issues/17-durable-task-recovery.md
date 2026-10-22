@@ -1,6 +1,6 @@
 # 17: 跨网页刷新与进程重启的任务恢复
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 
