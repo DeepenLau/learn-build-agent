@@ -30,4 +30,4 @@ export interface SimulatedResponse { response?: ModelResponse; deltas?: string[]
 export interface ToolPreset { kind: 'query-sales' | 'sum-sales' | 'echo' | 'constant' | 'error'; value?: unknown; error?: string; delayMs?: number }
 export interface Simulation { modelResponses: SimulatedResponse[]; modelPreset?: 'sales-intro'; tools?: Record<string, ToolPreset> }
 export type ModelHandler = (request: ModelRequest, context: { signal: AbortSignal; onDelta: (text: string) => void }) => Promise<ModelResponse>;
-export interface ExecutionOptions { signal?: AbortSignal; onEvent?: (event: TraceEvent) => void; model?: ModelHandler }
+export interface ExecutionOptions { signal?: AbortSignal; onEvent?: (event: TraceEvent) => void; model?: ModelHandler; simulatedModel?: ModelHandler }

@@ -19,7 +19,7 @@ function App() {
   async function stop() {
     await fetch('/api/stop', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ runId }) });
   }
-  return <main><h1>我的业务助理工程</h1><p>修改 project/ 中的 TypeScript 文件，再次运行即可看到结果。当前使用本地隔离执行器，无需模型密钥。</p><ProjectRunControls input={input} onInput={setInput} running={!!runId} onRun={() => void run()} onStop={() => void stop()} /><section aria-live="polite"><h2>运行结果</h2><ProjectRunOutput result={result} events={result?.events ?? []} running={!!runId} /></section></main>;
+  return <main><h1>我的业务助理工程</h1><p>修改 project/ 中的 TypeScript 文件，再次运行即可看到结果。当前使用本地隔离执行器与回显模拟模型，无需密钥；模拟结果不代表真实模型质量。</p><ProjectRunControls input={input} onInput={setInput} running={!!runId} onRun={() => void run()} onStop={() => void stop()} /><section aria-live="polite"><h2>运行结果</h2><ProjectRunOutput result={result} events={result?.events ?? []} running={!!runId} /></section></main>;
 }
 
 createRoot(document.getElementById('root')!).render(<App />);

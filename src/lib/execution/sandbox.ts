@@ -118,6 +118,8 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       if (request.mode === 'real') {
         if (!options.model) throw new Error('真实模型未配置');
         response = await options.model(input, { signal, onDelta: delta });
+      } else if (options.simulatedModel) {
+        response = await options.simulatedModel(input, { signal, onDelta: delta });
       } else {
         const simulated = request.simulation?.modelPreset === 'sales-intro'
           ? { response: simulateIntro(input), delayMs: 30 }
@@ -286,7 +288,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
           await invoke('guest-tool-end', [operationId,true,value]);
           return value;
         }
-        ${request.simulation || options.model ? `,model: request => invoke('model', request), stream: async function*(request) { const id = await invoke('stream-open',request); try { for (;;) { const chunk = await invoke('stream-next', id); if(chunk.done) return chunk.response; yield chunk.value; } } finally { try { await invoke('stream-close',id); } catch {} } }` : ''}
+        ${request.simulation || options.model || options.simulatedModel ? `,model: request => invoke('model', request), stream: async function*(request) { const id = await invoke('stream-open',request); try { for (;;) { const chunk = await invoke('stream-next', id); if(chunk.done) return chunk.response; yield chunk.value; } } finally { try { await invoke('stream-close',id); } catch {} } }` : ''}
       };
       ${request.project ? 'globalThis.__projectZod = globalThis.__courseZod;' : ''}
       delete globalThis.__courseZod;
@@ -312,12 +314,12 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     }
     if (request.project) {
       // Settle module loading separately so a failed run cannot retain its import promise.
-      const module = vm.evalCode(`import { run } from ${serialize('./' + request.project.entry)}; globalThis.__projectRun = run;`, 'project-runner.js', { type: 'module' });
-      if (module.error) {
-        try { const error = vm.dump(module.error); failureSource = source(error?.stack); throw new Error(typeof error?.message === 'string' ? error.message : serialize(error)); }
-        finally { module.error.dispose(); }
+      const loadedModule = vm.evalCode(`import { run } from ${serialize('./' + request.project.entry)}; globalThis.__projectRun = run;`, 'project-runner.js', { type: 'module' });
+      if (loadedModule.error) {
+        try { const error = vm.dump(loadedModule.error); failureSource = source(error?.stack); throw new Error(typeof error?.message === 'string' ? error.message : serialize(error)); }
+        finally { loadedModule.error.dispose(); }
       }
-      try { (await settle(module.value)).dispose(); } finally { module.value.dispose(); }
+      try { (await settle(loadedModule.value)).dispose(); } finally { loadedModule.value.dispose(); }
     }
     const promise = vm.unwrapResult(vm.evalCode(request.project
       ? `(async () => { const run = globalThis.__projectRun; delete globalThis.__projectRun; const adapters = globalThis.__projectAdapters; delete globalThis.__projectAdapters; return run(${serialize(request.data ?? null)}, adapters); })()`

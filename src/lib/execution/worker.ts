@@ -1,5 +1,6 @@
 import { ModelError, isModelErrorCode } from '../models/config';
 import { executeSandbox } from './sandbox';
+import { simulateProjectModel } from './project-simulation';
 import type { ModelResponse, SandboxRequest } from './types';
 
 const pending = new Map<string, { resolve: (value: ModelResponse) => void; reject: (error: Error) => void; onDelta: (text: string) => void }>();
@@ -19,6 +20,7 @@ self.onmessage = async (event: MessageEvent) => {
   runId = request.runId!; active = true;
   try {
     const result = await executeSandbox(request, {
+      simulatedModel: request.project ? simulateProjectModel : undefined,
       onEvent: trace => self.postMessage({ type: 'event', runId, event: trace }),
       model: request.mode === 'real' ? (request, context) => new Promise((resolve, reject) => {
         const rpcId = `${runId}:rpc:${++sequence}`;

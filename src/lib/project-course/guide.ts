@@ -1,0 +1,30 @@
+import type { ProjectSource, SourceLocation } from '../execution/types';
+
+export type GuideBlock =
+  | { kind: 'text' | 'observe' | 'task'; text: string }
+  | { kind: 'code'; version: 'starter' | 'reference'; file: string; startLine: number; endLine: number }
+  | { kind: 'diff'; file: string }
+  | { kind: 'details'; title: string; text: string }
+  | { kind: 'check' };
+export interface ProjectLesson {
+  id: string; title: string; order: number; stage: string; version: string; status: 'published';
+  prerequisites: string[]; legacyTopics: string[];
+  starter: ProjectSource; reference: ProjectSource; input: string; sampleOutput: string;
+  check: 'request' | 'instructions'; blocks: GuideBlock[];
+}
+
+export function referenceCode(lesson: ProjectLesson, block: Extract<GuideBlock, { kind: 'code' }>): string {
+  const code = lesson[block.version].files[block.file];
+  const lines = code?.split('\n');
+  if (!lines || block.startLine < 1 || block.endLine < block.startLine || block.endLine > lines.length) throw new Error(`失效的课程代码引用：${lesson.id}/${block.file}`);
+  return lines.slice(block.startLine - 1, block.endLine).join('\n');
+}
+
+export function locateReference(project: ProjectSource, file: string, snippet: string): SourceLocation | undefined {
+  const code = project.files[file];
+  if (!code || !snippet) return;
+  const offset = code.indexOf(snippet);
+  if (offset < 0 || code.indexOf(snippet, offset + 1) >= 0) return;
+  const before = code.slice(0, offset);
+  return { file, line: before.split('\n').length, column: offset - before.lastIndexOf('\n') };
+}
