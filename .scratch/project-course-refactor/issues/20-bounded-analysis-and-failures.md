@@ -1,6 +1,6 @@
 # 20: 受限分析执行与失败处理
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 

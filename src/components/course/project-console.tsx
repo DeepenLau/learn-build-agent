@@ -1,5 +1,6 @@
 'use client';
 
+import { ProjectAnalysisResults } from './project-analysis-results';
 import type { ReactNode } from 'react';
 import { Play, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -34,10 +35,11 @@ export function ProjectRunOutput({ result, events, running, children }: { result
     {facts && <section aria-label="查询依据"><h3>查询依据</h3><pre>{JSON.stringify(facts, null, 2)}</pre></section>}
     {!!failures?.length && <section aria-label="查询失败回执"><h3>查询失败回执</h3><pre>{JSON.stringify(failures, null, 2)}</pre></section>}
     {result?.value !== undefined && (answer === undefined ? <pre>{JSON.stringify(result.value, null, 2)}</pre> : <details><summary>返回对象</summary><pre>{JSON.stringify(result.value, null, 2)}</pre></details>)}
-    {toolResults.length > 0 && <details className="project-tool-results" open><summary>已收到的工具结果 · {toolResults.length}</summary><ol>{toolResults.map(event => <li key={event.id}><p>{event.callId} · {event.kind === 'tool-result' ? '查询成功' : '查询失败'}</p><pre>{event.kind === 'tool-result' ? JSON.stringify(event.output, null, 2) : event.error}</pre></li>)}</ol></details>}
+    {toolResults.length > 0 && <details className="project-tool-results" open><summary>已收到的工具结果 · {toolResults.length}</summary><ol>{toolResults.map(event => <li key={event.id}><p>{event.callId} · {event.kind === 'tool-result' ? '工具已返回' : '工具执行失败'}</p><pre>{event.kind === 'tool-result' ? JSON.stringify(event.output, null, 2) : event.error}</pre></li>)}</ol></details>}
     {result?.error && <p className="error-message">{result.error}</p>}
     {result?.projectSnapshot && <p>运行快照：{result.projectSnapshot.mode === 'real' ? `真实模式 · ${result.projectSnapshot.model?.provider ?? '未配置'} / ${result.projectSnapshot.model?.model ?? '未配置'}` : '模拟响应'} · {result.projectSnapshot.version} · {result.projectSnapshot.sourceDigest.slice(0, 12)} · 输入：{typeof result.projectSnapshot.input==='string'?result.projectSnapshot.input:JSON.stringify(result.projectSnapshot.input)} · 场景：{result.projectSnapshot.scenario}</p>}
     {mcpTransport && <details className="project-mcp-messages"><summary>MCP 协议消息</summary>{events.filter(event => event.kind === 'mcp-message').map(event => <pre key={event.id}>{JSON.stringify(event.output,null,2)}</pre>)}</details>}
+    <ProjectAnalysisResults events={events} running={running} result={result} />
     {children}
   </div>;
 }

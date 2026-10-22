@@ -1,3 +1,4 @@
+import { analysisCheckPlan } from './analysis-checks';
 import { contextBudgetCheckPlan } from './context-budget-checks';
 import { mcpCheckPlan } from './mcp-checks';
 import { salesQueryCheckPlan } from './sales-query-checks';
@@ -30,6 +31,7 @@ function sameSummary(value: unknown, expected: unknown) {
 }
 
 export function projectCheckPlan(lesson: ProjectLesson): CheckPlan {
+  if (lesson.check.startsWith('analysis-')) return analysisCheckPlan(lesson);
   if (lesson.check.startsWith('mcp-')) return mcpCheckPlan(lesson);
   if (lesson.check.startsWith('sales-')) return salesQueryCheckPlan(lesson);
   if (lesson.check.startsWith('loop-')) return loopCheckPlan(lesson);
