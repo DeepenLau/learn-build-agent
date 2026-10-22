@@ -1,0 +1,31 @@
+✔ a project wait lasts beyond one second and remains inside the original execution deadline (1224.376875ms)
+✖ a completed tool receipt can be reused for another call id without executing the tool again (15.284416ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1616.826166
+
+✖ failing tests:
+
+test at tests/project-query-cache.test.ts:15:1
+✖ a completed tool receipt can be reused for another call id without executing the tool again (15.284416ms)
+  AssertionError [ERR_ASSERTION]: not a function
+  + actual - expected
+
+  + 'failed'
+  - 'completed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-23/learn-build-agent/tests/project-query-cache.test.ts:17:89)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

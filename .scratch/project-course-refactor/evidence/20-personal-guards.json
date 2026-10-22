@@ -1,0 +1,93 @@
+[
+  {
+    "id": "guard",
+    "status": "failed",
+    "error": "personal_guard"
+  },
+  {
+    "id": "compare",
+    "status": "completed",
+    "value": {
+      "answer": "已根据查询事实组织说明，金额单位为分。",
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 100000,
+          "rowIds": [
+            "s1"
+          ],
+          "filters": {
+            "month": "2026-09",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        },
+        {
+          "status": "found",
+          "amountCents": 121234,
+          "rowIds": [
+            "personal-s5"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        },
+        {
+          "kind": "comparison",
+          "status": "ready",
+          "before": {
+            "status": "found",
+            "amountCents": 100000,
+            "rowIds": [
+              "s1"
+            ],
+            "filters": {
+              "month": "2026-09",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "course-sales-v1",
+            "unit": "分"
+          },
+          "after": {
+            "status": "found",
+            "amountCents": 121234,
+            "rowIds": [
+              "personal-s5"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "course-sales-v1",
+            "unit": "分"
+          },
+          "deltaCents": 21234,
+          "growthRate": 0.21234,
+          "reason": null,
+          "missingMonths": [],
+          "filters": {
+            "beforeMonth": "2026-09",
+            "afterMonth": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分",
+          "rowIds": [
+            "s1",
+            "personal-s5"
+          ]
+        }
+      ],
+      "errors": []
+    }
+  }
+]

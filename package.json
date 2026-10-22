@@ -17,6 +17,7 @@
     "accept:course": "pnpm prepare:zod && tsx scripts/accept-course.ts",
     "check:lessons": "pnpm prepare:zod && tsx scripts/check-lesson-types.ts",
     "prepare:export": "node scripts/prepare-project-export.mjs",
+    "accept:analysis": "pnpm prepare:export && tsx scripts/accept-project-analysis.ts",
     "accept:export": "pnpm prepare:export && tsx scripts/accept-project-export.ts",
     "accept:structured": "pnpm prepare:export && tsx scripts/accept-project-structured.ts",
     "accept:models": "pnpm prepare:export && tsx scripts/accept-project-models.ts",
@@ -24,7 +25,8 @@
     "accept:loop": "pnpm prepare:export && tsx scripts/accept-project-loop.ts",
     "accept:mcp": "pnpm prepare:export && tsx scripts/accept-project-mcp.ts",
     "accept:sales-query": "pnpm prepare:export && tsx scripts/accept-project-sales-query.ts",
-    "accept:mcp-http": "pnpm prepare:export && tsx scripts/accept-project-mcp-http.ts"
+    "accept:mcp-http": "pnpm prepare:export && tsx scripts/accept-project-mcp-http.ts",
+    "accept:query-cache": "pnpm prepare:export && tsx scripts/accept-project-query-cache.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

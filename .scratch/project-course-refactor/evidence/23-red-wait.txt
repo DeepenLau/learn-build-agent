@@ -1,0 +1,30 @@
+✖ a project wait lasts beyond one second and remains inside the original execution deadline (42.93225ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 428.871791
+
+✖ failing tests:
+
+test at tests/project-query-cache.test.ts:7:1
+✖ a project wait lasts beyond one second and remains inside the original execution deadline (42.93225ms)
+  AssertionError [ERR_ASSERTION]: not a function
+  + actual - expected
+
+  + 'failed'
+  - 'completed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-23/learn-build-agent/tests/project-query-cache.test.ts:10:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

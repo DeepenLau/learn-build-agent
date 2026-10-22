@@ -1,3 +1,6 @@
+import { waitForDuration } from './wait';
+import { prepareAnalysis, analysisResult } from '../analysis/analysis';
+import type { AnalysisResult } from '../analysis/types';
 import { readConversationSnapshot } from '../project-course/context-snapshot';
 import { mcpQueryEntry } from '../mcp/query-entry';
 import { mcpScenario } from '../mcp/types';
@@ -84,7 +87,11 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   const vm = runtime.newContext();
   const pending = new Set<QuickJSDeferredPromise>();
   const streams = new Map<string, { queue: string[]; done: boolean; response?: ModelResponse; error?: Error; closed: boolean; controller: AbortController }>();
+  let activeAnalysis: Promise<AnalysisResult> | undefined;
+  let analysisAttempts = 0;
+  let analysisInvoke: QuickJSHandle | undefined;
   let ownedMcp: Promise<McpConnection> | undefined;
+  const completedTools = new Map<string,{name:string;value:unknown}>();
   const guestCalls = new Map<string, { name: string; callId: string; started: number; source?: SourceLocation }>();
   const compiled = ts.transpileModule(request.code ?? '', { fileName: 'lesson.ts', compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None, sourceMap: true, inlineSources: true }, reportDiagnostics: true });
   const mapping = compiled.sourceMapText ? new TraceMap(compiled.sourceMapText) : undefined;
@@ -200,8 +207,52 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   async function dispatch(operation: string, value: unknown, location?: SourceLocation): Promise<unknown> {
     ensureActive();
     if(operation.startsWith('task:')) {
-      reserve();const action=operation.slice(5);if(!options.task||!['context','lock','load','save','list'].includes(action))throw new Error('task_unavailable');
+      reserve();const action=operation.slice(5);if(!options.task||options.mcpQuery||options.analysisOnly||!['context','lock','load','save','list'].includes(action))throw new Error('task_unavailable');
       return options.task(action as import('../project-course/task-types').TaskOperation,value);
+    }
+    if(operation==='wait' && request.project && !options.mcpQuery){
+      if(typeof value!=='number'||!Number.isSafeInteger(value)||value<0||value>15000)throw new Error('invalid_wait：等待毫秒数必须是0到15000的整数');
+      reserve();
+      if(value>=deadline-Date.now())limit('等待将用完本次剩余时间');
+      const waitStart=Date.now();
+      emit({kind:'wait-start',label:'开始等待',input:{ms:value},source:location});
+      try{await waitForDuration(value,controller.signal);ensureActive();emit({kind:'wait-end',label:'等待结束',output:{status:'completed'},durationMs:Date.now()-waitStart,source:location});return null;}
+      catch(error){if(alive)emit({kind:'wait-end',label:'等待中断',output:{status:controller.signal.aborted?'stopped':'limited'},durationMs:Date.now()-waitStart,source:location});throw error;}
+    }
+    if (operation === 'analysis') {
+      const envelope = value as { operationId?: string; request?: unknown } | null;
+      const call = envelope?.operationId ? guestCalls.get(envelope.operationId) : undefined;
+      if (!request.project || options.mcpQuery || options.analysisOnly || !call) throw new Error('analysis_scope：分析能力只在当前工具调用内有效');
+      if (activeAnalysis || analysisAttempts >= 2) limit('分析并发或尝试次数已达到上限');
+      reserve();
+      const id = `${runId}:analysis:${++analysisAttempts}`;
+      activeAnalysis = (async () => {
+        const prepared = await prepareAnalysis(envelope!.request, id);
+        ensureActive(); charge(serialize(prepared.snapshot));
+        const childMemory = Math.min(8 * 1024 * 1024, Math.floor(budget.memoryBytes / 2));
+        const childOutput = Math.min(8000, budget.outputChars - outputChars);
+        if (childOutput < 256 || childMemory < 1024 * 1024) limit('父运行没有足够额度启动分析');
+        runtime.setMemoryLimit(budget.memoryBytes - childMemory);
+        try {
+          // A fresh allocation proves the parent fits its reduced limit before the child exists.
+          const probe = vm.evalCode('({})', 'analysis-reservation.js');
+          if (probe.error) { probe.error.dispose(); limit('父运行内存不足以预留分析额度'); }
+          probe.value.dispose();
+          emit({ kind: 'analysis-start', label: '开始受限分析', operationId: id, callId: call.callId, output: prepared.snapshot, source: location });
+          ensureActive();
+          const childTime = Math.min(1000, deadline - Date.now());
+          if (childTime <= 0) limit('父运行时间已用完，不能启动分析');
+          const child = await executeSandbox({ project: prepared.project, data: prepared.request.data, runId: id, budget: { timeMs: childTime, outputChars: childOutput, memoryBytes: childMemory } }, { analysisOnly: true, signal: controller.signal, onEvent: event => {
+            if (event.kind === 'log' && alive && !controller.signal.aborted) { charge(String(event.output)); emit({ kind: 'analysis-log', label: '分析日志', operationId: id, callId: call.callId, output: { text: event.output, source: event.source }, source: location }); }
+          } });
+          const result = await analysisResult(prepared.snapshot, prepared.request.name, child);
+          ensureActive(); charge(serialize(result));
+          emit({ kind: 'analysis-result', label: '分析执行结果', operationId: id, callId: call.callId, output: result, source: location });
+          if (child.status === 'limited') limit('分析资源上限已达到，父运行不能重新领取额度');
+          return result;
+        } finally { if (alive) runtime.setMemoryLimit(budget.memoryBytes); }
+      })();
+      try { return await activeAnalysis; } finally { activeAnalysis = undefined; }
     }
     if(operation.startsWith('preference:')) {
       reserve();const action=operation.slice(11);
@@ -230,6 +281,13 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     }
     if (operation === 'model') return model(value, location);
     if (operation === 'tool') return tool(value, location);
+    if(operation==='tool-reuse' && request.project && !options.mcpQuery){
+      if(!Array.isArray(value)||typeof value[0]!=='string'||typeof value[1]!=='string'||value[1].length>120)throw new Error('invalid_reuse：结果凭据无效');
+      const original=completedTools.get(value[0]);if(!original)throw new Error('invalid_reuse：没有已完成的成功结果');
+      reserve();charge(serialize(original.value));
+      emit({kind:'tool-reuse',label:'复用 '+original.name,operationId:runId+':reuse:'+steps,callId:value[1],output:{sourceOperationId:value[0],value:original.value},source:location});
+      return original.value;
+    }
     if (operation === 'guest-tool-start') {
       if (!Array.isArray(value) || typeof value[0] !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(value[0])) throw new Error('invalid_tool：工具名无效');
       reserve();
@@ -247,6 +305,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       if (!call) throw new Error('invalid_tool：没有匹配的工具调用');
       guestCalls.delete(operationId);
       charge(serialize(result));
+      if(success)completedTools.set(operationId,{name:call.name,value:result});
       emit({ kind: success ? 'tool-result' : 'error', label: `${call.name} ${success ? '返回' : '失败'}`, operationId, callId: call.callId, ...(success ? { output: result } : { error: String(result).slice(0, 500) }), durationMs: Date.now() - call.started, source: call.source });
       return null;
     }
@@ -272,7 +331,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   }
   try {
     if (request.project) {
-      projectCompilation = compileProject(request.project);
+      projectCompilation = compileProject(request.project, { presetZod: !options.analysisOnly });
       runtime.setModuleLoader(projectCompilation.load, projectCompilation.resolve);
     }
     const syntaxError = compiled.diagnostics?.find(d => d.category === ts.DiagnosticCategory.Error && d.code !== 1108);
@@ -284,6 +343,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     });
     vm.setProp(vm.global, '__writeLog', log); log.dispose();
     vm.unwrapResult(vm.evalCode(`(() => { const write = globalThis.__writeLog, ErrorClass = Error; delete globalThis.__writeLog; const log = (...args) => write(new ErrorClass().stack, ...args); globalThis.console = { log, error: log }; })()`, 'console.js')).dispose();
+    if (!options.analysisOnly) {
     const bridge = vm.newFunction('__courseDispatch', (op, payload, stack) => {
       ensureActive();
       if (pending.size >= 8) limit('同时等待的操作已达到上限');
@@ -310,6 +370,20 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       const ErrorClass = Error, stringify = JSON.stringify;
       const invoke = (op, value) => dispatch(op, stringify(value), new ErrorClass().stack);
       const registry = Object.create(null);
+      const executeTool = async (name, args, callId, receipt = false) => {
+          const handler = registry[name];
+          if (!handler) { if(receipt)throw new ErrorClass('invalid_tool：结果凭据需要当前已注册工具'); return invoke('tool', [name,args,callId]); }
+          const operationId = await invoke('guest-tool-start', [name,args,callId]);
+          let value;
+          try { value = await handler(args, { callId, operationId, ${request.project && !options.mcpQuery ? `analyze: request => invoke('analysis', { operationId, request }),` : ''} }); }
+          catch (error) {
+            await invoke('guest-tool-end', [operationId,false,String(error && error.message || error)]);
+            throw error;
+          }
+          await invoke('guest-tool-end', [operationId,true,value]);
+          return receipt ? {operationId,value} : value;
+        };
+
       globalThis.${request.project ? '__projectAdapters' : 'course'} = {
         ${request.conversation ? `session: { id: ${serialize(request.conversation.id)}, load: () => invoke('session-load', null), save: state => invoke('session-save', state) },` : ''}
         z: globalThis.__courseZod,
@@ -317,7 +391,8 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
         ${request.project && options.mcp !== null && !options.mcpQuery ? `mcp: request => invoke('mcp', request),` : ''}
         ${request.project ? `hasData: ${Object.hasOwn(request, 'input') && Object.hasOwn(request, 'data')},` : ''}
         ${options.report ? `report: { context: () => invoke('report:context', null), load: id => invoke('report:load', {id}), save: (id,revision,state) => invoke('report:save', {id,revision,state}), deliver: (id,revision) => invoke('report:deliver', {id,revision}) },` : ''}
-        ${options.task ? `task:{context:()=>invoke('task:context',null),lock:id=>invoke('task:lock',{id}),load:id=>invoke('task:load',{id}),save:(id,revision,state)=>invoke('task:save',{id,revision,state}),list:()=>invoke('task:list',null)},` : ''}
+        ${options.task && !options.mcpQuery && !options.analysisOnly ? `task:{context:()=>invoke('task:context',null),lock:id=>invoke('task:lock',{id}),load:id=>invoke('task:load',{id}),save:(id,revision,state)=>invoke('task:save',{id,revision,state}),list:()=>invoke('task:list',null)},` : ''}
+        ${request.project && !options.mcpQuery ? `wait: ms => invoke('wait', ms),` : ''}
         ${options.preference ? `preference:{context:()=>invoke('preference:context',null),load:()=>invoke('preference:load',null),save:(revision,state)=>invoke('preference:save',{revision,state})},` : ''}
         registerTool(name, handler) {
           if (typeof name !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(name) || ['constructor','prototype','__proto__'].includes(name) || typeof handler !== 'function') throw new ErrorClass('invalid_tool：注册需要合法名称与函数');
@@ -325,24 +400,28 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
           if (Object.keys(registry).length >= 32) throw new ErrorClass('工具注册数已达到上限');
           registry[name] = handler;
         },
-        async tool(name, args, callId) {
-          const handler = registry[name];
-          if (!handler) return invoke('tool', [name,args,callId]);
-          const operationId = await invoke('guest-tool-start', [name,args,callId]);
-          let value;
-          try { value = await handler(args); }
-          catch (error) {
-            await invoke('guest-tool-end', [operationId,false,String(error && error.message || error)]);
-            throw error;
-          }
-          await invoke('guest-tool-end', [operationId,true,value]);
-          return value;
-        }
+        tool: (name,args,callId) => executeTool(name,args,callId)
+        ${request.project && !options.mcpQuery ? `,toolReceipt: (name,args,callId) => executeTool(name,args,callId,true), reuseToolResult: (operationId,callId) => invoke('tool-reuse',[operationId,callId])` : ''}
         ${request.simulation || options.model || options.simulatedModel ? `,model: request => invoke('model', request), stream: async function*(request) { const id = await invoke('stream-open',request); try { for (;;) { const chunk = await invoke('stream-next', id); if(chunk.done) return chunk.response; yield chunk.value; } } finally { try { await invoke('stream-close',id); } catch {} } }` : ''}
       };
       ${request.project ? 'globalThis.__projectZod = globalThis.__courseZod;' : ''}
       delete globalThis.__courseZod;
     })()`, 'bootstrap.js')).dispose();
+    } else {
+      analysisInvoke = vm.unwrapResult(vm.evalCode(`(() => {
+        const stringify = JSON.stringify, keys = Object.keys, freeze = Object.freeze, ErrorClass = Error;
+        const data = ${serialize(request.data)};
+        function lock(value) { if (value && typeof value === 'object') { for (const key of keys(value)) lock(value[key]); freeze(value); } }
+        lock(data);
+        return async run => {
+          const value = await run(data);
+          const text = stringify(value);
+          if (typeof text !== 'string') throw new ErrorClass('analysis_json_required');
+          if (text.length > ${budget.outputChars}) throw new ErrorClass('analysis_output_limit');
+          return text;
+        };
+      })()`, 'analysis-boundary.js'));
+    }
     async function settle(promise: QuickJSHandle): Promise<QuickJSHandle> {
       for (;;) {
         ensureActive();
@@ -364,31 +443,36 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     }
     if (request.project) {
       // Settle module loading separately so a failed run cannot retain its import promise.
-      const loadedModule = vm.evalCode(options.mcpQuery ? mcpQueryEntry : `import { run } from ${serialize('./' + request.project.entry)}; globalThis.__projectRun = run;`, 'project-runner.js', { type: 'module' });
+      const loadedModule = vm.evalCode(options.mcpQuery ? mcpQueryEntry : `import { ${options.analysisOnly ? 'analyze as run' : 'run'} } from ${serialize('./' + request.project.entry)}; globalThis.__projectRun = run;`, 'project-runner.js', { type: 'module' });
       if (loadedModule.error) {
         try { const error = vm.dump(loadedModule.error); failureSource = source(error?.stack); throw new Error(typeof error?.message === 'string' ? error.message : serialize(error)); }
         finally { loadedModule.error.dispose(); }
       }
       try { (await settle(loadedModule.value)).dispose(); } finally { loadedModule.value.dispose(); }
     }
-    const promise = vm.unwrapResult(vm.evalCode(request.project
+    const analysisRun = analysisInvoke ? vm.getProp(vm.global, '__projectRun') : undefined;
+    if (analysisRun) vm.unwrapResult(vm.evalCode('delete globalThis.__projectRun')).dispose();
+    let promise: QuickJSHandle;
+    try { promise = analysisInvoke && analysisRun ? vm.unwrapResult(vm.callFunction(analysisInvoke, vm.undefined, analysisRun)) : vm.unwrapResult(vm.evalCode(request.project
       ? `(async () => { const run = globalThis.__projectRun; delete globalThis.__projectRun; const adapters = globalThis.__projectAdapters; delete globalThis.__projectAdapters; return run(${serialize(Object.hasOwn(request, 'input') ? request.input : request.data ?? null)}, adapters); })()`
-      : `(async () => {\n${compiled.outputText}\n})()`, request.project ? 'project-runner.js' : 'lesson.js'));
+      : `(async () => {\n${compiled.outputText}\n})()`, request.project ? 'project-runner.js' : 'lesson.js')); } finally { analysisRun?.dispose(); }
     try {
       const result = await settle(promise);
-      try { const value = vm.dump(result); charge(serialize(value)); ensureActive(); emit({ kind: 'final', label: '最终返回', output: value }); return finish({ status: 'completed', value, ...(savedConversation ? { conversation: savedConversation } : {}) }); }
+      try { const dumped = vm.dump(result); const value = options.analysisOnly ? JSON.parse(dumped) : dumped; charge(serialize(value)); ensureActive(); emit({ kind: 'final', label: '最终返回', output: value }); return finish({ status: 'completed', value, ...(savedConversation ? { conversation: savedConversation } : {}) }); }
       finally { result.dispose(); }
     } finally { promise.dispose(); }
   } catch (error) {
     if (error instanceof ProjectCompileError) failureSource = error.source;
     const message = String(error instanceof Error ? error.message : error);
-    if (!limited && (Date.now() >= deadline || message.length > budget.outputChars || /out of memory|stack overflow/i.test(message))) limited = '执行时间、内存或输出预算已达到上限';
+    if (!limited && (Date.now() >= deadline || message.length > budget.outputChars || /out of memory|stack overflow|analysis_output_limit/i.test(message))) limited = '执行时间、内存或输出预算已达到上限';
     const reason = (limited || (controller.signal.aborted ? '已主动停止' : message)).slice(0,budget.outputChars);
     failureSource ??= events.findLast(event=>event.kind==='error' && event.source)?.source;
     emit({kind:'error',label:'执行结束',error:reason,source:failureSource});
-    return finish({status:controller.signal.aborted?'stopped':limited?'limited':'failed',error:reason,errorKind:'execution',source:failureSource});
+    return finish({status:controller.signal.aborted?'stopped':limited?'limited':'failed',error:reason,errorKind:'execution',source:failureSource,...(options.analysisOnly ? {failure:{kind:controller.signal.aborted?'cancel' as const:limited?'resource' as const:error instanceof ProjectCompileError?'compile' as const:'runtime' as const,code:controller.signal.aborted?'analysis_cancelled':limited?'analysis_resource':error instanceof ProjectCompileError?'analysis_compile':'analysis_runtime',message:reason,source:failureSource}} : {})});
   } finally {
     alive=false; controller.abort(); options.signal?.removeEventListener('abort',abort);
+    if (activeAnalysis) { try { await activeAnalysis; } catch {} }
+    analysisInvoke?.dispose();
     for(const deferred of pending) deferred.dispose();
     pending.clear(); streams.clear(); vm.dispose(); runtime.dispose();
     await options.task?.close?.();

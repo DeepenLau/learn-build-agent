@@ -1,0 +1,64 @@
+✖ analysis groups permitted rows and independently distinguishes cents, row counts and item quantities (350.799125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 697.262667
+
+✖ failing tests:
+
+test at tests/project-analysis-course.test.ts:27:1
+✖ analysis groups permitted rows and independently distinguishes cents, row counts and item quantities (350.799125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      amountCents: 1000,
+      dataset: 'analysis-groups',
+      filters: {
+        channel: 'online',
+        month: '2026-10'
+      },
+  -   groups: [
+  -     {
+  -       amountCents: 700,
+  -       quantity: 3,
+  -       region: '华南',
+  -       rowCount: 1,
+  -       rowIds: [
+  -         'south'
+  -       ]
+  -     },
+  -     {
+  -       amountCents: 300,
+  -       quantity: 7,
+  -       region: '华东',
+  -       rowCount: 2,
+  -       rowIds: [
+  -         'east-one',
+  -         'east-two'
+  -       ]
+  -     }
+  -   ],
+  -   kind: 'regions',
+  -   quantity: 10,
+  -   rowCount: 3,
+      rowIds: [
+        'east-one',
+        'east-two',
+        'south'
+      ],
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-20/learn-build-agent/tests/project-analysis-course.test.ts:36:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { status: 'found', amountCents: 1000, rowIds: [ 'east-one', 'east-two', 'south' ], filters: { month: '2026-10', channel: 'online' }, dataset: 'analysis-groups', unit: '分' },
+    expected: { kind: 'regions', status: 'found', amountCents: 1000, rowCount: 3, quantity: 10, rowIds: [ 'east-one', 'east-two', 'south' ], groups: [ [Object], [Object] ], filters: { month: '2026-10', channel: 'online' }, dataset: 'analysis-groups', unit: '分' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

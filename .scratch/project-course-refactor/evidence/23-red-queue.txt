@@ -1,0 +1,37 @@
+✔ a project wait lasts beyond one second and remains inside the original execution deadline (1206.135958ms)
+✔ a completed tool receipt can be reused for another call id without executing the tool again (19.388541ms)
+✔ stopping a real wait prevents subsequent dispatch and leaves no late event writes (145.884833ms)
+✔ a failed operation cannot be reused and successful reuse events survive real check persistence (35.308959ms)
+✔ the learner query cache performs one actual read for sequential equal queries and keeps each call id (149.535208ms)
+✔ the same cache first hits and then actually reads after its TTL expires (634.800875ms)
+✔ one filled cache binds data versions and grants and refuses changed data under the old version (428.46175ms)
+✔ different keys genuinely overlap but no more than two reads run at once (204.410042ms)
+✔ concurrent equal keys share actual work and a failed shared promise is removed before retry (319.32475ms)
+✖ cancelling queued work prevents its reads, keeps completed facts, and allows a cancelled key to retry (299.262584ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3859.322917
+
+✖ failing tests:
+
+test at tests/project-query-cache.test.ts:77:1
+✖ cancelling queued work prevents its reads, keeps completed facts, and allows a cancelled key to retry (299.262584ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 2
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-23/learn-build-agent/tests/project-query-cache.test.ts:81:159)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

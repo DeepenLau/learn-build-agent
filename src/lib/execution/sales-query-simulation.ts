@@ -57,6 +57,7 @@ export function simulateSalesQueryResponse(request:ModelRequest,scenario:Project
  if(pending.some(item=>item.name==='query_sales'))pending=pending.filter(item=>item.name!=='compare_sales');
  if(scenario==='loop-reversed')pending.reverse();
  if(scenario==='loop-sequential'||scenario==='loop-reused-id')pending=pending.slice(0,1);
+ if(scenario==='query-duplicate-requests'&&!outputs.length)pending=Array.from({length:3},()=>plan[0]);
  if(scenario==='loop-many-tools'&&!outputs.length)pending=Array.from({length:7},()=>plan[0]);
  const turn=all.filter(item=>item.role==='user').length;
  const next=pending.map((item,index):FunctionCall=>{
@@ -64,7 +65,7 @@ export function simulateSalesQueryResponse(request:ModelRequest,scenario:Project
   const call:FunctionCall={type:'function_call',name:item.name,call_id:`query_${turn}_${hash.toString(16)}`,arguments:JSON.stringify(item.args)};
   if(scenario==='tool-changed-id')call.call_id=`replacement_${turn}_${hash.toString(16)}`;
   if(scenario==='loop-no-final')call.call_id+=`_again_${calls.length}`;
-  if(scenario==='loop-many-tools')call.call_id+=`_item_${index}`;
+  if(scenario==='loop-many-tools'||scenario==='query-duplicate-requests')call.call_id+=`_item_${index}`;
   if(scenario==='tool-unknown')call.name='missing_tool';if(scenario==='tool-prototype')call.name='constructor';
   if(scenario==='tool-bad-json')call.arguments='{';if(scenario==='tool-missing-month')call.arguments='{}';
   if(scenario==='tool-bad-month')call.arguments=JSON.stringify({...item.args,month:'2026-13'});

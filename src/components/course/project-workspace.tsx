@@ -32,10 +32,12 @@ import { ProjectModelScenario } from './project-model-scenario';
 import { projectModelBudget } from '@/lib/models/project';
 import type { ModelSource } from '@/lib/models/sources';
 import { ProjectMcpSources } from './project-mcp-sources';
+import { ProjectQueryScenario } from './project-query-scenario';
 import { ProjectMcpScenario } from './project-mcp-scenario';
 import type { McpSource } from '@/lib/mcp/sources';
 import { ProjectModelSources } from './project-model-sources';
 import {ProjectTasks,type TaskControlsIO} from './project-tasks';
+import { ProjectAnalysisScenario } from './project-analysis-scenario';
 import { ProjectPreferences } from './project-preferences';
 import { browserPreferenceStore, temporaryPreferenceStore } from '@/lib/project-course/preference-browser';
 import { ProjectReportScenario } from './project-report-scenario';
@@ -166,8 +168,10 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
     {sessionNotice && <p role="status" className="px-4 text-sm">{sessionNotice}</p>}
     <label className="practice-settings flex items-center gap-3 px-4">当前文件<select className="rounded border bg-background px-3 py-2" aria-label="工程文件" value={file} onChange={event => { setFile(event.target.value); setLocation(null); setGuideLocation(null); setCheckSource(null); setGuideMessage(''); }}>{Object.keys(project.files).map(path => <option key={path}>{path}</option>)}</select></label>
     {lesson?.modelErrors && models.mode === 'simulated' && <div className="practice-settings px-4"><ProjectModelScenario value={scenario} onChange={setScenario} /></div>}
+    {lesson?.queryCache && <p className="practice-settings px-4">带“实验 ”前缀的输入运行已提供观察脚本；读取与等待在当前代码中执行，没有连接数据库。普通问题仍经过模型与同一查询工具。</p>}
+    {lesson?.queryCache && models.mode === 'simulated' && <div className="practice-settings px-4"><ProjectQueryScenario value={scenario} onChange={setScenario} /></div>}
     {lesson?.mcp && <p className="practice-settings px-4">网页 MCP：SDK 内存协议模拟。{lesson.mcpHttp ? '下载工程按 mcp-transport.ts 选择实际 HTTP 或 stdio 服务，运行同一查询。' : '下载工程通过实际 stdio 服务运行同一查询。'}</p>}
-    {lesson?.streaming && !lesson?.modelErrors && models.mode === 'simulated' && <div className="practice-settings px-4">{lesson.check.startsWith('report-') ? <ProjectReportScenario value={scenario} onChange={setScenario} /> : lesson.mcp ? <ProjectMcpScenario value={scenario} onChange={setScenario} http={lesson.mcpHttp} /> : (lesson.check.startsWith('loop-') || lesson.check.startsWith('sales-')) ? <ProjectLoopScenario value={scenario} onChange={setScenario} /> : <ProjectStreamScenario value={scenario} onChange={setScenario} />}</div>}
+    {lesson?.streaming && !lesson?.modelErrors && models.mode === 'simulated' && <div className="practice-settings px-4">{lesson.check.startsWith('analysis-') ? <ProjectAnalysisScenario value={scenario} onChange={setScenario} /> : lesson.check.startsWith('report-') ? <ProjectReportScenario value={scenario} onChange={setScenario} /> : lesson.mcp ? <ProjectMcpScenario value={scenario} onChange={setScenario} http={lesson.mcpHttp} /> : (lesson.check.startsWith('loop-') || lesson.check.startsWith('sales-')) ? <ProjectLoopScenario value={scenario} onChange={setScenario} /> : <ProjectStreamScenario value={scenario} onChange={setScenario} />}</div>}
     {guideMessage && <p role="status" className="px-4 text-sm text-muted-foreground">{guideMessage}</p>}
       <PracticePanels lessonId={workspaceId} editor={<>
         <div className="practice-code-viewport">{!draft.record ? <p className="editor-loading">正在读取工程草稿…</p> : desktop ? checkSource ? <ProjectSourceSnapshot code={checkSource.project.files[checkSource.source.file!]} source={checkSource.source} onReturn={() => setCheckSource(null)} /> : snapshotCode !== undefined && location ? <ProjectSourceSnapshot code={snapshotCode} source={location} onReturn={() => setLocation(null)} /> : <CodeEditor declarations={zodDeclarations} highlight={guideLocation?.file === file ? guideLocation : location?.file === file && !stale ? location : null} code={project.files[file]} filePath={`file:///project/${project.id}/${file}`} files={files} onChange={code => { setLocation(null); setGuideLocation(null); setCheckSource(null); setGuideMessage(''); draft.store.edit(file, code); }} onReady={setReady} /> : <><p className="mobile-note">手机可阅读源码。请在电脑上编辑和运行。</p><pre className="readonly-code">{project.files[file]}</pre></>}</div>
