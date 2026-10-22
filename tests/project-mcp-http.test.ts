@@ -4,12 +4,10 @@ import {spawn,execFileSync} from 'node:child_process';
 import {mkdtemp,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import type {ProjectSource} from '../src/lib/execution/types';
+import {httpProbeProject} from './mcp-http-fixtures';
 import {createProjectArchive} from '../src/lib/project-course/export';
-import {mcpProbeProject,mcpProbeData} from './mcp-fixtures';
+import {mcpProbeData} from './mcp-fixtures';
 
-const httpBase:ProjectSource=mcpProbeProject;
-export const httpProbeProject:ProjectSource={...httpBase,files:{...httpBase.files,[httpBase.entry]:httpBase.files[httpBase.entry].replace("{method:'initialize'}","{method:'initialize',transport:'http'}").replace("const closed=await", "const terminated=await adapters.mcp({method:'terminate'}); const closed=await").replace('result,closed','result,terminated,closed')}};
 
 test('the exported current query uses real Streamable HTTP and explicitly terminates its session',async()=>{
  const directory=await mkdtemp(join(tmpdir(),'mcp-http-'));
@@ -25,6 +23,9 @@ test('the exported current query uses real Streamable HTTP and explicitly termin
   assert.ok(result.events.some((event:{kind:string;output?:{transport?:string}})=>event.kind==='mcp-message'&&event.output?.transport==='http'));
   const disconnected=await fetch(url+'/api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({runId:'http-disconnect',input:'probe',data:mcpProbeData,scenario:'mcp-disconnect'})}).then(value=>value.json());
   assert.equal(disconnected.status,'failed');assert.match(disconnected.error,/mcp_connection/);assert.ok(disconnected.elapsedMs<3000,'connection loss must not wait for the request deadline');
+  await writeFile(join(directory,'project/src/mcp-probe.ts'),httpProbeProject.files['src/mcp-probe.ts'].replace("transport:'http'","transport:'stdio'"));
+  const stdio=await fetch(url+'/api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({runId:'stdio-disconnect',input:'probe',data:mcpProbeData,scenario:'mcp-disconnect'})}).then(value=>value.json());
+  assert.equal(stdio.status,'failed');assert.match(stdio.error,/mcp_connection/);assert.ok(stdio.elapsedMs<3000,'stdio close must end its actual process and pending request');
  }finally{if(server.exitCode===null&&server.signalCode===null){server.kill('SIGTERM');await new Promise(resolve=>server.once('exit',resolve));}}
 });
 
@@ -54,9 +55,12 @@ test('HTTP sessions are isolated and SDK close alone is distinct from DELETE ter
   assert.equal((await fetch(ready.url,{headers:{...headers,accept:'text/event-stream','mcp-session-id':aId,'mcp-protocol-version':version}})).status,404);
   const fact=await clients[1].callTool({name:'query_sales',arguments:{month:'2026-10',region:'华东'}});assert.equal((fact.structuredContent as {amountCents:number}).amountCents,7100);
   await clients[1].close();
-  const controller=new AbortController();
-  const stillThere=await fetch(ready.url,{headers:{...headers,accept:'text/event-stream','mcp-session-id':bId,'mcp-protocol-version':version},signal:controller.signal});assert.equal(stillThere.status,200);controller.abort();
+  const stillThere=await fetch(ready.url,{method:'POST',headers:{...headers,'content-type':'application/json',accept:'application/json, text/event-stream','mcp-session-id':bId,'mcp-protocol-version':version},body:JSON.stringify({jsonrpc:'2.0',id:91,method:'tools/list'})});assert.equal(stillThere.status,200);assert.match(await stillThere.text(),/query_sales/);
   assert.equal((await fetch(ready.url,{method:'DELETE',headers:{...headers,'mcp-session-id':bId,'mcp-protocol-version':version}})).status,200);
+  const attempts=Array.from({length:5},(_,index)=>{const transport=new StreamableHTTPClientTransport(new URL(ready.url),{requestInit:{headers},reconnectionOptions:{initialReconnectionDelay:1000,maxReconnectionDelay:1000,reconnectionDelayGrowFactor:1,maxRetries:0}});const client=new Client({name:'parallel-'+index,version:'1'},{capabilities:{}});clients.push(client);return {client,transport};});
+  const outcomes=await Promise.allSettled(attempts.map(item=>item.client.connect(item.transport,{timeout:3000})));
+  assert.equal(outcomes.filter(item=>item.status==='fulfilled').length,4,'pending initialization must also consume the four-session allowance');
+  for(const item of attempts)if(item.transport.sessionId)await item.transport.terminateSession();
   await Promise.all(clients.map(client=>client.close()));
   child.send({type:'close'});await exited;
   await assert.rejects(fetch(ready.url));

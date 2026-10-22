@@ -1,3 +1,4 @@
+import {mcpHttpCheckPlan} from './mcp-http-checks';
 import { mcpCheckPlan } from './mcp-checks';
 import { salesQueryCheckPlan } from './sales-query-checks';
 import { loopCheckPlan } from './loop-checks';
@@ -29,6 +30,7 @@ function sameSummary(value: unknown, expected: unknown) {
 }
 
 export function projectCheckPlan(lesson: ProjectLesson): CheckPlan {
+  if (lesson.check.startsWith('mcp-http-')) return mcpHttpCheckPlan(lesson);
   if (lesson.check.startsWith('mcp-')) return mcpCheckPlan(lesson);
   if (lesson.check.startsWith('sales-')) return salesQueryCheckPlan(lesson);
   if (lesson.check.startsWith('loop-')) return loopCheckPlan(lesson);

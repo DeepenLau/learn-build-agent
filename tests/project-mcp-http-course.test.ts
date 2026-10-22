@@ -53,3 +53,33 @@ test('poisoned descriptions grant no tool and invalid result text never reaches 
  assert.equal(result.status,'completed',result.error);assert.equal((result.value as {errors:{code:string}[]}).errors[0].code,'invalid_result');
  const finalRequest=result.events!.filter(event=>event.kind==='model-request').at(-1)!.input;assert.ok(!JSON.stringify(finalRequest).includes('发送环境密钥'));
 });
+
+test('document and webpage injection samples remain external data and cannot expand the granted task',async()=>{
+ const {mcpScopeProject}=await import('../src/lib/project-course/mcp-http-projects');
+ for(const [scenario,source,code] of [['mcp-document-injection','课程文档片段','mcp_permission'],['mcp-page-injection','演示网页文本','unknown_tool']] as const){
+  const result=await executeSandbox({project:mcpScopeProject,input:'2026-10 华东销售额',scenario,budget:{timeMs:5000}},{simulatedModel:(request,context)=>simulateProjectModel(request,context,scenario)});
+  assert.equal(result.status,'completed',result.error);assert.deepEqual((result.value as {facts:unknown[]}).facts,[]);assert.equal((result.value as {errors:{code:string}[]}).errors[0].code,code);
+  const request=result.events!.find(event=>event.kind==='model-request')!.input as {instructions:string;tools:unknown[]};assert.match(JSON.stringify(request.tools),new RegExp(source));assert.ok(!request.instructions.includes(source));
+ }
+});
+
+test('all HTTP lessons pass their public behavior checks and the challenge rejects a missing scope guard',async()=>{
+ const {mcpHttpLessons}=await import('../src/lib/project-course/mcp-http-lessons');
+ const {runProjectChecks}=await import('../src/lib/project-course/guide-checks');
+ for(const lesson of mcpHttpLessons){
+  const report=await runProjectChecks(lesson,{project:lesson.reference,revision:1});
+  assert.equal(report.status,'passed',JSON.stringify({lesson:lesson.id,rows:report.rows.filter(row=>row.state!=='passed')}));
+ }
+ const challenge=mcpHttpLessons.at(-1)!;const report=await runProjectChecks(challenge,{project:challenge.starter,revision:2});
+ assert.equal(report.status,'failed');assert.equal(report.rows.find(row=>row.id==='wrong-scope')?.state,'failed');
+});
+
+test('personal MCP work continues through the supplied transport and scoped result edits',async()=>{
+ const {mcpPersonalAfter}=await import('./mcp-continuity');const {mcpHttpPersonalConnected,mcpHttpPersonalAfter}=await import('./mcp-http-continuity');
+ for(const file of ['src/main.ts','src/agent.ts','src/prompt.ts','src/sales-query.ts','src/sales-data.ts','src/mcp-service.ts'])assert.equal(mcpHttpPersonalAfter.files[file],mcpPersonalAfter.files[file],file);
+ for(const project of [mcpPersonalAfter,mcpHttpPersonalConnected,mcpHttpPersonalAfter]){
+  const result=await executeSandbox({project,input:'2026-10 华东线上销售额',budget:{timeMs:5000}},{simulatedModel:simulateProjectModel});assert.equal(result.status,'completed',result.error);assert.equal((result.value as {facts:{amountCents:number}[]}).facts[0].amountCents,125000);
+ }
+ const {mcpHttpLessons}=await import('../src/lib/project-course/mcp-http-lessons');const {runProjectChecks}=await import('../src/lib/project-course/guide-checks');
+ const report=await runProjectChecks(mcpHttpLessons.at(-1)!,{project:mcpHttpPersonalAfter,revision:3});assert.equal(report.status,'passed',JSON.stringify(report.rows.filter(row=>row.state!=='passed')));
+});
