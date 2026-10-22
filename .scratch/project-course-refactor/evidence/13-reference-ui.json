@@ -1,0 +1,36 @@
+{
+  "desktop": {
+    "facts": "查询依据\n[\n  {\n    \"status\": \"found\",\n    \"amountCents\": 150000,\n    \"rowIds\": [\n      \"s1\",\n      \"s2\"\n    ],\n    \"filters\": {\n      \"month\": \"2026-09\",\n      \"region\": \"华东\"\n    },\n    \"dataset\": \"course-sales-v1\",\n    \"unit\": \"分\"\n  }\n]",
+    "overflow": false,
+    "session": "当前会话 \n会话 1\n新建空会话\n会话已保存 · 修订 2\n\n会话保存完整对话轮；新建会话不改工程代码。\n\n查看已保存会话内容",
+    "viewport": [
+      1440,
+      960
+    ]
+  },
+  "mobile": {
+    "overflow": false,
+    "readonly": true,
+    "runButtons": [
+      {
+        "disabled": true,
+        "text": "检查本课行为"
+      },
+      {
+        "disabled": true,
+        "text": "运行参考版本"
+      },
+      {
+        "disabled": true,
+        "text": "新建空会话"
+      }
+    ],
+    "sample": true,
+    "session": "当前会话 \n会话 1\n新建空会话\n会话已保存 · 修订 2\n\n会话保存完整对话轮；新建会话不改工程代码。\n\n查看已保存会话内容",
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "flow": "Selected reference explicitly; asked Oct then previous month; reload retains session revision2"
+}

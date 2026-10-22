@@ -1,0 +1,115 @@
+{
+  "web": {
+    "route": "http://localhost:4113/project/context-output",
+    "actions": "Actual CUA Chrome locator/keyboard/paste UI; no hidden editor or localStorage mutation",
+    "baseline": "Explicit sales-comparison-v1 reference, then own main input guard, prompt role and fixture s2=51001; added only missing context files and documented main/contracts/agent edits",
+    "finalVersion": "sales-comparison-v1",
+    "finalRevision": 9,
+    "personalConversationRevisionAfterChecks": 7,
+    "checks": "12/12 passed; separate simulated fixture sessions; reading remains unmarked",
+    "questions": [
+      {
+        "input": "2026-10 华东线下销售额",
+        "amountCents": 60000,
+        "rows": [
+          "s6"
+        ]
+      },
+      {
+        "input": "那上个月呢？",
+        "amountCents": 51001,
+        "rows": [
+          "s2"
+        ]
+      },
+      {
+        "input": "改为线上",
+        "amountCents": 100000,
+        "rows": [
+          "s1"
+        ]
+      },
+      {
+        "input": "同月华南",
+        "amountCents": 80000,
+        "rows": [
+          "s3"
+        ]
+      },
+      {
+        "input": "比较2026-09和2026-10华东线下销售额",
+        "deltaCents": 8999,
+        "growthRate": 0.17644752063685026,
+        "rows": [
+          "s2",
+          "s6"
+        ]
+      }
+    ],
+    "newSession": "No query, clarification; selecting the old session restores its own anchor",
+    "reloadAfterMcpMerge": "Same source revision9 and conversation3 revision7, saved12/12 report; editor/type diagnostics available"
+  },
+  "standalone": {
+    "route": "http://127.0.0.1:4114/",
+    "source": "13-final-download.json",
+    "freshInstall": "pnpm install --offline --ignore-scripts exit0; no shared node_modules",
+    "questions": [
+      {
+        "input": "2026-10 华东线下销售额",
+        "amountCents": 60000,
+        "rows": [
+          "s6"
+        ],
+        "revision": 1
+      },
+      {
+        "input": "那上个月呢？",
+        "amountCents": 51001,
+        "rows": [
+          "s2"
+        ],
+        "revision": 2
+      }
+    ],
+    "limitedAttempt": "First delayed-final manual stop attempt was too late; UI correctly displayed limited and retained current fact100000/s1. Revision stayed2. This was not counted as successful Stop.",
+    "stop": "Repeated delayed-final run; waited for actual visible tool result then clicked Stop in the same CUA call. UI displayed stopped, retained result100000/s1, revision stayed2.",
+    "restart": "Verified own server cwd, SIGTERM, new Node process, browser reload showed revision2.",
+    "afterRestart": {
+      "input": "改为线上呢？",
+      "amountCents": 100000,
+      "rows": [
+        "s1"
+      ],
+      "filters": {
+        "month": "2026-09",
+        "region": "华东",
+        "channel": "online"
+      },
+      "revision": 3
+    },
+    "visibleSavedHistory": {
+      "next": 3,
+      "usersPerTurn": [
+        [
+          "2026-10 华东线下销售额"
+        ],
+        [
+          "那上个月呢？"
+        ],
+        [
+          "改为线上呢？"
+        ]
+      ],
+      "typesEveryTurn": [
+        "user",
+        "reasoning",
+        "message",
+        "function_call",
+        "function_call_output",
+        "message"
+      ]
+    },
+    "visualQA": "CUA screenshot inspected: readable shared UI, no overlap; screenshot persistence supplied separately by parent IAB for course desktop/mobile."
+  },
+  "scope": "Model simulated for browser behavior; SDK transport fixtures verify real-mode request shape without live provider credentials. Actual MCP SDK memory and exported stdio combination tested in committed public tests."
+}

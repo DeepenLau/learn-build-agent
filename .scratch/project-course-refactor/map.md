@@ -10,6 +10,8 @@
 
 ## Decisions-so-far
 
+- 2026-10-22，[13: 连续追问与完整会话上下文](issues/13-followups-and-context.md)已完成：成功完整轮按原调用关系进入下一次请求，停止与失败不提交；个人工程延续、网页刷新、独立进程重启及会话与 MCP 组合已有[验证记录](evidence/13-validation.md)。统一轨迹事件种类后，MCP 检查报告也可持久保存并读回。
+
 - 2026-10-22，[18: 通过 MCP 完成同一销售查询](issues/18-mcp-sales-query.md)已完成：网页以 SDK 内存传输模拟协议，独立包实际启动 stdio 服务并复用隔离查询源码；初始化、发现、调用、关闭及 PID/临时快照清理已有[验证记录](evidence/18-validation.md)。集成工作区已按锁文件离线同步 MCP SDK 1.32.1，模型仍为模拟，HTTP MCP 留待 19。
 
 - 2026-10-22，[12: 筛选、汇总与两月比较挑战](issues/12-sales-comparison-challenge.md)已完成：查询、地区聚合与两月比较从同批记录计算金额、条数、件数和来源，区分空集、失败和零基期；个人工程连续接线、17 源文件下载一致性及独立包 HTTP 对照已有[验证记录](evidence/12-validation.md)。

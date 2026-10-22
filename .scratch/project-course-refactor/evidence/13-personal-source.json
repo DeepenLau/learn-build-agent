@@ -1,0 +1,13 @@
+{
+  "backup": "/Users/deepen/Downloads/project-learning-record.json",
+  "package": "/Users/deepen/Downloads/my-business-assistant (5).tar",
+  "revision": 9,
+  "version": "sales-comparison-v1",
+  "files": 19,
+  "allFilesEqual": true,
+  "personalGuard": true,
+  "personalPrompt": true,
+  "personalData": true,
+  "privateConversationFileAbsent": true,
+  "sha256": "2d435947012e48a8542a5bde4ac3d8625f0b43da2df3c915db5d31a609c02cec"
+}

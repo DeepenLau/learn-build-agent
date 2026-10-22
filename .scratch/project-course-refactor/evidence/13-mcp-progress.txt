@@ -1,0 +1,12 @@
+✔ reading, explicit reference use and project checks remain independent across reload (428.859458ms)
+✔ editing, restoration and rule updates make old check evidence stale without deleting it (25.34375ms)
+✔ progress write failure keeps the completed evidence in memory and damaged records stay untouched (28.487292ms)
+✔ MCP check protocol evidence survives saving and a new progress store (2203.799792ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2813.173959

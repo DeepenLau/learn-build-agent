@@ -1,0 +1,21 @@
+{
+  "lesson": "mcp-query-challenge",
+  "checkStatus": "passed",
+  "passed": 7,
+  "total": 7,
+  "eventKinds": [
+    "mcp-message",
+    "mcp-state",
+    "model-request",
+    "text-delta",
+    "model-response",
+    "tool-call",
+    "tool-result",
+    "final",
+    "error"
+  ],
+  "saved": false,
+  "error": "新版学习记录保存失败，当前阅读标记和检查报告仍在页面，请导出备份。",
+  "stored": false,
+  "reloadedReport": false
+}

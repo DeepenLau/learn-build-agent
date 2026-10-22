@@ -1,6 +1,7 @@
 import { mcpCheckPlan } from './mcp-checks';
 import { salesQueryCheckPlan } from './sales-query-checks';
 import { loopCheckPlan } from './loop-checks';
+import { contextCheckPlan } from './context-checks';
 import { salesCheckPlan } from './sales-checks';
 import type { BehaviorCheck, CheckPlan } from '../execution/check';
 import type { ModelRequest, ModelResponse, ProjectScenario, SandboxResult } from '../execution/types';
@@ -31,6 +32,7 @@ export function projectCheckPlan(lesson: ProjectLesson): CheckPlan {
   if (lesson.check.startsWith('mcp-')) return mcpCheckPlan(lesson);
   if (lesson.check.startsWith('sales-')) return salesQueryCheckPlan(lesson);
   if (lesson.check.startsWith('loop-')) return loopCheckPlan(lesson);
+  if (lesson.check.startsWith('context-')) return contextCheckPlan(lesson);
   if (lesson.check.startsWith('tool-')) return salesCheckPlan(lesson);
   if (lesson.check === 'model-errors') return { version: lesson.version, checksVersion: lesson.checksVersion, budget: { timeMs: 5000 }, checks: modelFailureChecks(lesson) };
   const structured = lesson.check === 'json' || lesson.check === 'fields';

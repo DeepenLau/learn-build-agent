@@ -7,7 +7,8 @@ const runtime = await build({ entryPoints: ['src/lib/project-course/standalone/r
 const client = await build({ entryPoints: ['src/lib/project-course/standalone/client.tsx'], bundle: true, platform: 'browser', format: 'esm', write: false, minify: true, define: { 'process.env.NODE_ENV': '"production"' } });
 const model = await build({ entryPoints: ['src/lib/project-course/standalone/model.ts'], bundle: true, platform: 'node', format: 'esm', write: false, minify: true, external: ['openai'] });
 const source = await build({ entryPoints: ['src/lib/project-course/source.ts'], bundle: true, platform: 'node', format: 'esm', write: false, minify: true });
-const assets = { 'source.mjs': source.outputFiles[0].text, 'model.mjs': model.outputFiles[0].text, 'runtime.mjs': runtime.outputFiles[0].text, 'app.js': client.outputFiles[0].text };
+const context = await build({ entryPoints: ['src/lib/project-course/standalone/context.ts'], bundle: true, platform: 'node', format: 'esm', write: false, minify: true });
+const assets = { 'context.mjs': context.outputFiles[0].text, 'source.mjs': source.outputFiles[0].text, 'model.mjs': model.outputFiles[0].text, 'runtime.mjs': runtime.outputFiles[0].text, 'app.js': client.outputFiles[0].text };
 for (const [name, entry] of [['mcp.mjs','mcp.ts'],['mcp-server.mjs','mcp-server.ts'],['mcp-http-server.mjs','mcp-http-server.ts']]) { const result = await build({ entryPoints: [`src/lib/project-course/standalone/${entry}`], bundle: true, platform: 'node', format: 'esm', write: false, external: ['@modelcontextprotocol/sdk'] }); assets[name] = result.outputFiles[0].text; }
 for (const name of ['mcp-query-worker.mjs', 'server.mjs', 'worker.mjs', 'index.html', 'styles.css', 'README.md']) assets[name] = await readFile(`src/lib/project-course/standalone/${name}`, 'utf8');
 for (const name of ['gateway.ts', 'client.ts', 'validation.ts']) assets[`scaffold/models/${name}`] = await readFile(`src/lib/models/${name}`, 'utf8');

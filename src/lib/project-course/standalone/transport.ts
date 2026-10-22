@@ -1,6 +1,6 @@
 import type { ExecutionOptions, ProjectScenario, SandboxResult, TraceEvent } from '../../execution/types';
 
-export function startStandaloneExecution(input: string, scenario: ProjectScenario, options: Pick<ExecutionOptions, 'onEvent'> & { mode?: 'simulated' | 'real' } = {}) {
+export function startStandaloneExecution(input: string, scenario: ProjectScenario, options: Pick<ExecutionOptions, 'onEvent'> & { mode?: 'simulated' | 'real'; conversationId?: string } = {}) {
   const runId = crypto.randomUUID(), started = performance.now();
   const controller = new AbortController();
   const events: TraceEvent[] = [], logs: string[] = [];
@@ -20,7 +20,7 @@ export function startStandaloneExecution(input: string, scenario: ProjectScenari
   };
   void (async () => {
     try {
-      const response = await fetch('/api/run', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/x-ndjson' }, body: JSON.stringify({ runId, input, scenario, mode: options.mode ?? 'simulated' }), signal: controller.signal });
+      const response = await fetch('/api/run', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/x-ndjson' }, body: JSON.stringify({ runId, input, scenario, mode: options.mode ?? 'simulated', conversationId: options.conversationId }), signal: controller.signal });
       if (!response.ok || !response.body) throw new Error('运行服务拒绝了请求');
       const reader = response.body.getReader(), decoder = new TextDecoder();
       let buffer = '';

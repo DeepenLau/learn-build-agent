@@ -63,3 +63,21 @@ test('progress write failure keeps the completed evidence in memory and damaged 
   assert.equal(storage.getItem(key), raw); assert.equal(damaged.getSnapshot().originalRaw, raw);
   assert.deepEqual(damaged.getSnapshot().record.readings, ['new-reading']);
 });
+
+test('MCP check protocol evidence survives saving and a new progress store', async () => {
+  const lesson = getProjectLesson('mcp-query-challenge')!;
+  const report = await runProjectChecks(lesson, { project: lesson.reference, revision: 1 });
+  assert.equal(report.status, 'passed');
+  const events = report.rows.flatMap(row => row.events ?? []);
+  assert.ok(events.some(event => event.kind === 'mcp-message'));
+  assert.ok(events.some(event => event.kind === 'mcp-state'));
+  const storage = memoryStorage(), progress = new ProjectProgressStore(() => storage);
+  progress.load(); assert.equal(progress.recordCheck(report), true, progress.getSnapshot().error ?? 'save failed');
+  const reopened = new ProjectProgressStore(() => storage); reopened.load();
+  assert.equal(reopened.getSnapshot().error, null);
+  const restored = reopened.getSnapshot().record.checks[lesson.id];
+  assert.equal(restored.status, 'passed');
+  assert.deepEqual(JSON.parse(JSON.stringify(restored.rows.flatMap(row => row.events ?? []))), JSON.parse(JSON.stringify(events)));
+  assert.deepEqual(reopened.getSnapshot().record.readings, []);
+  assert.deepEqual(reopened.getSnapshot().record.references, []);
+});
