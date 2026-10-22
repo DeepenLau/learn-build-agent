@@ -16,6 +16,8 @@ import { runGuideChecks, type GuideCheck } from '@/lib/project-course/guide-chec
 import { ProjectSourceSnapshot } from './project-source-snapshot';
 import { ProjectExport } from './project-export';
 import { ProjectRunControls, ProjectRunOutput } from './project-console';
+import { useProjectDraft } from './project-draft-provider';
+import { ProjectDraftControls } from './project-draft-controls';
 
 function subscribe(callback: () => void) {
   const query = matchMedia('(min-width: 900px)');
@@ -25,14 +27,17 @@ function subscribe(callback: () => void) {
 
 export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
   const workspaceId = lesson ? `project-${lesson.id}` : 'project-minimal';
-  const [project, setProject] = useState<ProjectSource>(lesson?.starter ?? minimalProject);
-  const [file, setFile] = useState(lesson?.starter.entry ?? minimalProject.entry);
+  const initial = lesson?.starter ?? minimalProject;
+  const draft = useProjectDraft({ lessonId: lesson?.id ?? 'minimal', stage: lesson?.stage ?? 'S1', kind: 'starter', project: initial });
+  const project = draft.record?.current.project ?? initial;
+  const revision = draft.record?.current.revision ?? 0;
+  const [selectedFile, setFile] = useState(initial.entry);
+  const file = Object.hasOwn(project.files, selectedFile) ? selectedFile : project.entry;
   const [ready, setReady] = useState(false);
   const [input, setInput] = useState(lesson?.input ?? '学习者');
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<SandboxResult | null>(null);
   const [events, setEvents] = useState<TraceEvent[]>([]);
-  const [revision, setRevision] = useState(0);
   const [snapshot, setSnapshot] = useState<{ id: string; project: ProjectSource; revision: number; input: string; kind: 'current' | 'reference' } | null>(null);
   const [location, setLocation] = useState<SourceLocation | null>(null);
   const [guideLocation, setGuideLocation] = useState<SourceLocation | null>(null);
@@ -51,7 +56,7 @@ export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
   }
   const files = Object.fromEntries(Object.entries(project.files).map(([path, content]) => [`file:///project/${project.id}/${path}`, content]));
   async function run(reference?: ProjectSource) {
-    if (active.current) return;
+    if (active.current || !draft.record) return;
     const captured = { id: crypto.randomUUID(), project: structuredClone(reference ?? project), revision, input, kind: reference ? 'reference' as const : 'current' as const };
     setResult(null); setEvents([]); setRunning(true); setSnapshot(captured); setLocation(null); setGuideLocation(null); setGuideMessage('');
     const execution = startExecution({ project: captured.project, runId: captured.id, data: captured.input }, { onEvent: event => setEvents(current => [...current, event]) });
@@ -66,7 +71,7 @@ export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
     setGuideMessage(source ? `已定位当前工程 ${file} 第 ${source.line} 行。` : '当前工程的写法不同，无法精确定位；参考片段和完整文件仍保留在导读中。');
   }
   async function check() {
-    if (!lesson || active.current || checking) return;
+    if (!lesson || active.current || checking || !draft.record) return;
     setChecking(true); setCheckedRevision(revision); setChecks(null);
     try {
       const report = await runGuideChecks(lesson, project, async request => {
@@ -79,16 +84,17 @@ export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
   return <>
     <CoursePanel id={`${workspaceId}-lesson`} kind="lesson"><article className="lesson-article" id="course-content">
       <nav aria-label="工程课程" className="project-course-nav"><CourseLink href="/project">多文件起点</CourseLink>{projectLessons.map(item => <CourseLink key={item.id} href={`/project/${item.id}`} aria-current={lesson?.id === item.id ? 'page' : undefined}>{item.title}</CourseLink>)}</nav>
+      <p className="text-sm text-muted-foreground">页面沿用你上次编辑的工程。导读中的“起点”指本课参考起点，可在下方“工程草稿与检查点”中对照，或保留当前工程后切换。</p>
       {lesson ? <ProjectGuide lesson={lesson} onLocate={openGuide} onCheck={() => void check()} onReference={() => void run(lesson.reference)} checks={checks} checking={checking} disabled={!desktop || !ready || running || checking} stale={checkedRevision !== revision} /> : <><h1>运行一个多文件工程</h1><p>先运行代码，观察输出。再打开 <code>src/greeting.ts</code>，把「你好」改成「欢迎」，重新运行。入口文件会导入你的修改。</p><section><p>界面和隔离执行器已经提供，本次只改问候函数。工程尚未调用模型；下一课会接通模型请求。</p></section></>}
-      <p className="mt-5 text-sm text-muted-foreground">当前草稿尚未自动保存。刷新前可下载当前工程；自动保存与跨课检查点会在后续工程版本管理中加入。</p>
+      <ProjectDraftControls draft={draft} lesson={lesson} editable={desktop && !running && !checking} onSwitch={() => { setFile(draft.store.getSnapshot().record!.current.project.entry); setLocation(null); setGuideLocation(null); setGuideMessage(''); setChecks(null); }} />
     </article></CoursePanel>
     <CourseResizeHandle label="调整导读与工程宽度" />
     <CoursePanel id={`${workspaceId}-practice`} kind="practice"><section className="practice-panel">
-    <header className="practice-heading project-practice-heading"><p className="text-sm text-muted-foreground">我的工程 · {project.version}</p><h2>代码与运行结果</h2><p className="text-sm text-muted-foreground">模拟模型 · 无需 Key · 不验证真实模型质量</p><ProjectExport project={project} /></header>
+    <header className="practice-heading project-practice-heading"><p className="text-sm text-muted-foreground">我的工程 · {project.version} · 修订 {revision} · {draft.status === 'saved' ? '已保存' : draft.status === 'saving' ? '正在保存' : draft.status === 'loading' ? '读取中' : '未保存'}</p><h2>代码与运行结果</h2><p className="text-sm text-muted-foreground">模拟模型 · 无需 Key · 不验证真实模型质量</p><ProjectExport project={project} /></header>
     <label className="practice-settings flex items-center gap-3 px-4">当前文件<select className="rounded border bg-background px-3 py-2" aria-label="工程文件" value={file} onChange={event => { setFile(event.target.value); setLocation(null); setGuideLocation(null); setGuideMessage(''); }}>{Object.keys(project.files).map(path => <option key={path}>{path}</option>)}</select></label>
     {guideMessage && <p role="status" className="px-4 text-sm text-muted-foreground">{guideMessage}</p>}
       <PracticePanels lessonId={workspaceId} editor={<>
-        <div className="practice-code-viewport">{desktop ? snapshotCode !== undefined && location ? <ProjectSourceSnapshot code={snapshotCode} source={location} onReturn={() => setLocation(null)} /> : <CodeEditor declarations={zodDeclarations} highlight={guideLocation?.file === file ? guideLocation : location?.file === file && !stale ? location : null} code={project.files[file]} filePath={`file:///project/${project.id}/${file}`} files={files} onChange={code => { if (code === project.files[file]) return; setRevision(value => value + 1); setLocation(null); setGuideLocation(null); setGuideMessage(''); setProject(current => ({ ...current, files: { ...current.files, [file]: code } })); }} onReady={setReady} /> : <><p className="mobile-note">手机可阅读源码。请在电脑上编辑和运行。</p><pre className="readonly-code">{project.files[file]}</pre></>}</div>
+        <div className="practice-code-viewport">{!draft.record ? <p className="editor-loading">正在读取工程草稿…</p> : desktop ? snapshotCode !== undefined && location ? <ProjectSourceSnapshot code={snapshotCode} source={location} onReturn={() => setLocation(null)} /> : <CodeEditor declarations={zodDeclarations} highlight={guideLocation?.file === file ? guideLocation : location?.file === file && !stale ? location : null} code={project.files[file]} filePath={`file:///project/${project.id}/${file}`} files={files} onChange={code => { setLocation(null); setGuideLocation(null); setGuideMessage(''); draft.store.edit(file, code); }} onReady={setReady} /> : <><p className="mobile-note">手机可阅读源码。请在电脑上编辑和运行。</p><pre className="readonly-code">{project.files[file]}</pre></>}</div>
         {desktop && <ProjectRunControls input={input} onInput={setInput} running={running || checking} disabled={!ready} onRun={() => void run()} onStop={() => active.current?.stop()} />}
       </>} results={<div className="result-content" aria-live="polite">
         <h2 className="font-semibold">运行结果</h2>

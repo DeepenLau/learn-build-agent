@@ -8,7 +8,7 @@ export function CourseLink(props: Omit<ComponentProps<typeof Link>, 'onNavigate'
   return <Link {...props} onNavigate={event => {
     const destination = typeof props.href === 'string' ? props.href : props.href.pathname;
     if (destination === window.location.pathname) return;
-    if (!window.dispatchEvent(new Event('course-navigation-request', { cancelable: true }))) {
+    if (!window.dispatchEvent(new CustomEvent('course-navigation-request', { cancelable: true, detail: { destination } }))) {
       event.preventDefault();
       return;
     }
