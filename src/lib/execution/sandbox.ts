@@ -269,6 +269,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       globalThis.${request.project ? '__projectAdapters' : 'course'} = {
         z: globalThis.__courseZod,
         data: ${serialize(request.data ?? null)}, mode: ${serialize(request.mode ?? 'simulated')},
+        ${request.project ? `hasData: ${Object.hasOwn(request, 'input') && Object.hasOwn(request, 'data')},` : ''}
         registerTool(name, handler) {
           if (typeof name !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(name) || ['constructor','prototype','__proto__'].includes(name) || typeof handler !== 'function') throw new ErrorClass('invalid_tool：注册需要合法名称与函数');
           if (registry[name]) throw new ErrorClass('duplicate_tool：工具已注册');
@@ -322,7 +323,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       try { (await settle(loadedModule.value)).dispose(); } finally { loadedModule.value.dispose(); }
     }
     const promise = vm.unwrapResult(vm.evalCode(request.project
-      ? `(async () => { const run = globalThis.__projectRun; delete globalThis.__projectRun; const adapters = globalThis.__projectAdapters; delete globalThis.__projectAdapters; return run(${serialize(request.data ?? null)}, adapters); })()`
+      ? `(async () => { const run = globalThis.__projectRun; delete globalThis.__projectRun; const adapters = globalThis.__projectAdapters; delete globalThis.__projectAdapters; return run(${serialize(Object.hasOwn(request, 'input') ? request.input : request.data ?? null)}, adapters); })()`
       : `(async () => {\n${compiled.outputText}\n})()`, request.project ? 'project-runner.js' : 'lesson.js'));
     try {
       const result = await settle(promise);

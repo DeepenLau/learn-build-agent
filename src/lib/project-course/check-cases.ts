@@ -1,3 +1,4 @@
+import { salesCheckPlan } from './sales-checks';
 import type { BehaviorCheck, CheckPlan } from '../execution/check';
 import type { ModelRequest, ModelResponse, ProjectScenario, SandboxResult } from '../execution/types';
 import type { ProjectLesson } from './guide';
@@ -23,6 +24,7 @@ function sameSummary(value: unknown, expected: unknown) {
 }
 
 export function projectCheckPlan(lesson: ProjectLesson): CheckPlan {
+  if (lesson.check.startsWith('tool-')) return salesCheckPlan(lesson);
   const structured = lesson.check === 'json' || lesson.check === 'fields';
   const streaming = !['request', 'instructions'].includes(lesson.check);
   const instructions = lesson.check === 'instructions';

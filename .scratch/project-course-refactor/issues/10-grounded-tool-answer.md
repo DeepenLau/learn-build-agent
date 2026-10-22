@@ -1,6 +1,6 @@
 # 10: 一次有来源的工具问答
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 

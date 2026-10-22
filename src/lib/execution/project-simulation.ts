@@ -1,15 +1,18 @@
+import { simulateSalesResponse } from './sales-simulation';
 import type { ModelHandler, ProjectScenario } from './types';
 
 // This echo scenario verifies request plumbing, not a language model's understanding.
 export async function simulateProjectModel(request: Parameters<ModelHandler>[0], context: Parameters<ModelHandler>[1], scenario: ProjectScenario = 'normal') {
   const { signal, onDelta } = context;
-  if (!['normal', 'stream-start-failure', 'stream-interrupted', 'structured-alternate', 'structured-bad-json', 'structured-negative', 'structured-string', 'structured-missing', 'structured-decimal', 'structured-empty', 'structured-unsafe'].includes(scenario)) throw new Error('simulation_scope：未知模拟场景');
+  if (!['normal', 'stream-start-failure', 'stream-interrupted', 'structured-alternate', 'structured-bad-json', 'structured-negative', 'structured-string', 'structured-missing', 'structured-decimal', 'structured-empty', 'structured-unsafe', 'tool-changed-id', 'tool-unknown', 'tool-prototype', 'tool-bad-json', 'tool-missing-month', 'tool-bad-month', 'tool-bad-region', 'tool-extra-args', 'tool-wrong-fact', 'tool-bad-final'].includes(scenario)) throw new Error('simulation_scope：未知模拟场景');
   if (signal.aborted) throw new Error('已主动停止');
-  if (typeof request.input !== 'string' || request.tools?.length) throw new Error('simulation_scope：本场景只支持文本请求');
+  const sales = request.tools?.length && (Array.isArray(request.input) || !String(request.input).trim().startsWith('{')) ? simulateSalesResponse(request, scenario) : undefined;
+  if (!sales && (typeof request.input !== 'string' || request.tools?.length && !String(request.input).trim().startsWith('{'))) throw new Error('simulation_scope：本场景只支持文本请求');
   let answer = `模拟回答：${request.input}${request.instructions ? `\n收到的指令：${request.instructions}` : ''}`;
-  if (request.instructions?.toUpperCase().includes('JSON')) {
+  if (sales) answer = sales.output_text;
+  else if (request.instructions?.toUpperCase().includes('JSON')) {
     // Literal JSON echo and named faults test parsing, not fact extraction or model quality.
-    answer = request.input;
+    answer = String(request.input);
     const alternate = { region: '东北', amountCents: 72000, source: 'response-72' };
     const samples: Partial<Record<ProjectScenario, string>> = {
       'structured-alternate': JSON.stringify(alternate),
@@ -28,11 +31,11 @@ export async function simulateProjectModel(request: Parameters<ModelHandler>[0],
   } else if (scenario.startsWith('structured-')) throw new Error('simulation_scope：这个场景需要销售摘要 JSON 请求');
   if (request.stream) {
     const characters = Array.from(answer);
-    const chunkSize = Math.max(1, Math.min(12, Math.ceil(characters.length / 4)));
+    const chunkSize = sales ? Math.max(1, Math.ceil(characters.length / 4)) : Math.max(1, Math.min(12, Math.ceil(characters.length / 4)));
     for (let offset = 0; offset < characters.length; offset += chunkSize) {
       await new Promise<void>((resolve, reject) => {
         const stop = () => { clearTimeout(timer); reject(new Error('已主动停止')); };
-        const timer = setTimeout(() => { signal.removeEventListener('abort', stop); resolve(); }, 120);
+        const timer = setTimeout(() => { signal.removeEventListener('abort', stop); resolve(); }, sales ? 30 : 120);
         signal.addEventListener('abort', stop, { once: true });
         if (signal.aborted) stop();
       });
@@ -40,5 +43,5 @@ export async function simulateProjectModel(request: Parameters<ModelHandler>[0],
       onDelta(characters.slice(offset, offset + chunkSize).join(''));
     }
   }
-  return { output_text: answer, output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: answer }] }] };
+  return sales ?? { output_text: answer, output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: answer }] }] };
 }

@@ -4,7 +4,7 @@ import type { CheckResult, ExecutionBudget, ExecutionOptions, ExecutionStatus, P
 export type CheckStatus = 'checking' | 'passed' | 'failed' | 'stopped' | 'error';
 export interface CheckRow extends CheckResult { state: 'pending' | 'passed' | 'failed' | 'stopped' | 'error'; source?: SourceLocation; evidence?: string; resultStatus?: ExecutionStatus; events?: TraceEvent[]; runId?: string }
 export interface ProjectCheckSource { lessonId: string; lessonVersion: string; stage: string; revision: number; project: ProjectSource }
-export interface BehaviorCheck extends Omit<ExerciseCheck, 'expected'> { expected?: unknown; expectedStatus?: ExecutionStatus; scenario?: ProjectScenario; stopAfterDelta?: boolean; verify?: (result: SandboxResult, rule: BehaviorCheck) => { passed: boolean; evidence: string } }
+export interface BehaviorCheck extends Omit<ExerciseCheck, 'expected'> { input?: unknown; expected?: unknown; expectedStatus?: ExecutionStatus; scenario?: ProjectScenario; stopAfterDelta?: boolean; verify?: (result: SandboxResult, rule: BehaviorCheck) => { passed: boolean; evidence: string } }
 export type CheckPlan = Pick<Exercise, 'version' | 'checksVersion'> & Partial<Pick<Exercise, 'data' | 'simulation'>> & { budget?: Partial<ExecutionBudget>; checks: BehaviorCheck[] };
 export interface CheckReport {
   code: string;
@@ -44,7 +44,7 @@ export async function runExerciseChecks(exercise: CheckPlan, source: string | Pr
       const controller = new AbortController();
       const signal = options.signal ? AbortSignal.any([options.signal, controller.signal]) : controller.signal;
       const runId = snapshot ? `${snapshot.id}:${rule.id}` : undefined;
-      const result = await execute({ ...(snapshot ? { project: snapshot.project } : { code }), data: rule.data === undefined ? frozen.data : rule.data, budget: frozen.budget, scenario: rule.scenario, simulation: rule.simulation ?? frozen.simulation, mode: 'simulated', runId }, { signal, onEvent: event => { if (rule.stopAfterDelta && event.kind === 'text-delta') controller.abort(); } });
+      const result = await execute({ ...(snapshot ? { project: snapshot.project, ...(Object.hasOwn(rule, 'input') ? { input: rule.input } : {}) } : { code }), data: rule.data === undefined ? frozen.data : rule.data, budget: frozen.budget, scenario: rule.scenario, simulation: rule.simulation ?? frozen.simulation, mode: 'simulated', runId }, { signal, onEvent: event => { if (rule.stopAfterDelta && event.kind === 'text-delta') controller.abort(); } });
       const row = report.rows[index];
       row.actual = result.value;
       row.error = result.error;

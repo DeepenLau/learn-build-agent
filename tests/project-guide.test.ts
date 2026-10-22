@@ -12,7 +12,7 @@ for (const lesson of projectLessons) {
     assert.equal(starter.status, 'completed', starter.error);
     const reference = await executeSandbox({ project: lesson.reference, data: lesson.input }, { simulatedModel: simulateProjectModel });
     assert.equal(reference.status, 'completed', reference.error);
-    assert.deepEqual(reference.value, { answer: lesson.sampleOutput });
+    assert.deepEqual(reference.value, lesson.sampleResult ?? { answer: lesson.sampleOutput });
     for (const block of lesson.blocks) if (block.kind === 'code') {
       const snippet = referenceCode(lesson, block);
       assert.ok(snippet.length);

@@ -11,7 +11,8 @@ export interface ProjectLesson {
   prerequisites: string[]; legacyTopics: string[];
   starter: ProjectSource; reference: ProjectSource; input: string; sampleOutput: string | Record<string, unknown>;
   streaming?: boolean;
-  check: 'request' | 'instructions' | 'streaming' | 'stream-errors' | 'budget' | 'json' | 'fields'; blocks: GuideBlock[];
+  sampleResult?: unknown;
+  check: 'request' | 'instructions' | 'streaming' | 'stream-errors' | 'budget' | 'json' | 'fields' | 'tool-description' | 'tool-validation' | 'tool-execution' | 'tool-feedback'; blocks: GuideBlock[];
 }
 
 export function referenceCode(lesson: ProjectLesson, block: Extract<GuideBlock, { kind: 'code' }>): string {
