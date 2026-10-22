@@ -1,0 +1,2960 @@
+{
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/accept-query-cache-SkCmRa",
+  "archive": "/Users/deepen/Downloads/my-business-assistant (18).tar",
+  "sourceFiles": 22,
+  "sourceBytesEqual": true,
+  "cleanOfflineInstall": true,
+  "checks": [
+    {
+      "id": "model-query",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 1 次，复用 0 次，读取最大并发 1；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[]}",
+      "metrics": {
+        "reads": 1,
+        "peak": 1,
+        "active": 0,
+        "reused": 0
+      }
+    },
+    {
+      "id": "repeat",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 1 次，复用 1 次，读取最大并发 1；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[],\"receipts\":[{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}}]}",
+      "metrics": {
+        "reads": 1,
+        "peak": 1,
+        "active": 0,
+        "reused": 1
+      },
+      "events": [
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "cache-2:tool:1",
+          "callId": "lab_0",
+          "input": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-2",
+          "sequence": 1,
+          "id": "cache-2:1",
+          "elapsedMs": 99
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "cache-2:tool:2",
+          "callId": "lab_0",
+          "input": {
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-2",
+          "sequence": 2,
+          "id": "cache-2:2",
+          "elapsedMs": 101
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-2",
+          "sequence": 3,
+          "id": "cache-2:3",
+          "elapsedMs": 103
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 80,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-2",
+          "sequence": 4,
+          "id": "cache-2:4",
+          "elapsedMs": 183
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales_read 返回",
+          "operationId": "cache-2:tool:2",
+          "callId": "lab_0",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 84,
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-2",
+          "sequence": 5,
+          "id": "cache-2:5",
+          "elapsedMs": 185
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "cache-2:tool:1",
+          "callId": "lab_0",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 87,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-2",
+          "sequence": 6,
+          "id": "cache-2:6",
+          "elapsedMs": 186
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "cache-2:tool:4",
+          "callId": "lab_1",
+          "input": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-2",
+          "sequence": 7,
+          "id": "cache-2:7",
+          "elapsedMs": 188
+        },
+        {
+          "kind": "tool-reuse",
+          "label": "复用 query_sales_read",
+          "operationId": "cache-2:reuse:5",
+          "callId": "lab_1",
+          "output": {
+            "sourceOperationId": "cache-2:tool:2",
+            "value": {
+              "status": "found",
+              "amountCents": 7100,
+              "rowIds": [
+                "east-online"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "cache-rule-v1",
+              "unit": "分"
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 29,
+            "column": 73
+          },
+          "runId": "cache-2",
+          "sequence": 8,
+          "id": "cache-2:8",
+          "elapsedMs": 189
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "cache-2:tool:4",
+          "callId": "lab_1",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 3,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-2",
+          "sequence": 9,
+          "id": "cache-2:9",
+          "elapsedMs": 191
+        },
+        {
+          "kind": "final",
+          "label": "最终返回",
+          "output": {
+            "answer": "已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。",
+            "facts": [
+              {
+                "status": "found",
+                "amountCents": 7100,
+                "rowIds": [
+                  "east-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              },
+              {
+                "status": "found",
+                "amountCents": 7100,
+                "rowIds": [
+                  "east-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              }
+            ],
+            "errors": [],
+            "receipts": [
+              {
+                "callId": "lab_0",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 7100,
+                    "rowIds": [
+                      "east-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10",
+                      "region": "华东",
+                      "channel": "online"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              },
+              {
+                "callId": "lab_1",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 7100,
+                    "rowIds": [
+                      "east-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10",
+                      "region": "华东",
+                      "channel": "online"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              }
+            ],
+            "observations": [
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_0",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 7100,
+                      "rowIds": [
+                        "east-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10",
+                        "region": "华东",
+                        "channel": "online"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              },
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_1",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 7100,
+                      "rowIds": [
+                        "east-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10",
+                        "region": "华东",
+                        "channel": "online"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "runId": "cache-2",
+          "sequence": 10,
+          "id": "cache-2:10",
+          "elapsedMs": 192
+        }
+      ]
+    },
+    {
+      "id": "range-channel",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 3 次，复用 1 次，读取最大并发 1；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":2900,\"rowIds\":[\"east-offline\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"offline\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[],\"receipts\":[{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":2900,\"rowIds\":[\"east-offline\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"offline\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":2900,\"rowIds\":[\"east-offline\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"offline\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}}]}",
+      "metrics": {
+        "reads": 3,
+        "peak": 1,
+        "active": 0,
+        "reused": 1
+      }
+    },
+    {
+      "id": "zero-empty",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 2 次，复用 0 次，读取最大并发 1；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":0,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"empty\",\"amountCents\":null,\"rowIds\":[],\"filters\":{\"month\":\"2026-10\",\"region\":\"华北\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[],\"receipts\":[{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":0,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"empty\",\"amountCents\":null,\"rowIds\":[],\"filters\":{\"month\":\"2026-10\",\"region\":\"华北\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":0,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"empty\",\"amountCents\":null,\"rowIds\":[],\"filters\":{\"month\":\"2026-10\",\"region\":\"华北\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}}]}",
+      "metrics": {
+        "reads": 2,
+        "peak": 1,
+        "active": 0,
+        "reused": 0
+      }
+    },
+    {
+      "id": "ttl",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 2 次，复用 1 次，读取最大并发 1；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[],\"receipts\":[{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}}]}",
+      "metrics": {
+        "reads": 2,
+        "peak": 1,
+        "active": 0,
+        "reused": 1
+      },
+      "events": [
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "cache-5:tool:1",
+          "callId": "lab_0",
+          "input": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-5",
+          "sequence": 1,
+          "id": "cache-5:1",
+          "elapsedMs": 105
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "cache-5:tool:2",
+          "callId": "lab_0",
+          "input": {
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-5",
+          "sequence": 2,
+          "id": "cache-5:2",
+          "elapsedMs": 108
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-5",
+          "sequence": 3,
+          "id": "cache-5:3",
+          "elapsedMs": 110
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 80,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-5",
+          "sequence": 4,
+          "id": "cache-5:4",
+          "elapsedMs": 190
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales_read 返回",
+          "operationId": "cache-5:tool:2",
+          "callId": "lab_0",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 83,
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-5",
+          "sequence": 5,
+          "id": "cache-5:5",
+          "elapsedMs": 191
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "cache-5:tool:1",
+          "callId": "lab_0",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 88,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-5",
+          "sequence": 6,
+          "id": "cache-5:6",
+          "elapsedMs": 193
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "cache-5:tool:4",
+          "callId": "lab_1",
+          "input": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-5",
+          "sequence": 7,
+          "id": "cache-5:7",
+          "elapsedMs": 194
+        },
+        {
+          "kind": "tool-reuse",
+          "label": "复用 query_sales_read",
+          "operationId": "cache-5:reuse:5",
+          "callId": "lab_1",
+          "output": {
+            "sourceOperationId": "cache-5:tool:2",
+            "value": {
+              "status": "found",
+              "amountCents": 7100,
+              "rowIds": [
+                "east-online"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "cache-rule-v1",
+              "unit": "分"
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 29,
+            "column": 73
+          },
+          "runId": "cache-5",
+          "sequence": 8,
+          "id": "cache-5:8",
+          "elapsedMs": 196
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "cache-5:tool:4",
+          "callId": "lab_1",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 3,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-5",
+          "sequence": 9,
+          "id": "cache-5:9",
+          "elapsedMs": 197
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 420
+          },
+          "source": {
+            "file": "src/cache-lab.ts",
+            "line": 18,
+            "column": 50
+          },
+          "runId": "cache-5",
+          "sequence": 10,
+          "id": "cache-5:10",
+          "elapsedMs": 199
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 420,
+          "source": {
+            "file": "src/cache-lab.ts",
+            "line": 18,
+            "column": 50
+          },
+          "runId": "cache-5",
+          "sequence": 11,
+          "id": "cache-5:11",
+          "elapsedMs": 619
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "cache-5:tool:7",
+          "callId": "lab_3",
+          "input": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-5",
+          "sequence": 12,
+          "id": "cache-5:12",
+          "elapsedMs": 620
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "cache-5:tool:8",
+          "callId": "lab_3",
+          "input": {
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-5",
+          "sequence": 13,
+          "id": "cache-5:13",
+          "elapsedMs": 621
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-5",
+          "sequence": 14,
+          "id": "cache-5:14",
+          "elapsedMs": 622
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 81,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-5",
+          "sequence": 15,
+          "id": "cache-5:15",
+          "elapsedMs": 703
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales_read 返回",
+          "operationId": "cache-5:tool:8",
+          "callId": "lab_3",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 82,
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-5",
+          "sequence": 16,
+          "id": "cache-5:16",
+          "elapsedMs": 703
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "cache-5:tool:7",
+          "callId": "lab_3",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 83,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-5",
+          "sequence": 17,
+          "id": "cache-5:17",
+          "elapsedMs": 703
+        },
+        {
+          "kind": "final",
+          "label": "最终返回",
+          "output": {
+            "answer": "已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。",
+            "facts": [
+              {
+                "status": "found",
+                "amountCents": 7100,
+                "rowIds": [
+                  "east-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              },
+              {
+                "status": "found",
+                "amountCents": 7100,
+                "rowIds": [
+                  "east-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              },
+              {
+                "status": "found",
+                "amountCents": 7100,
+                "rowIds": [
+                  "east-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              }
+            ],
+            "errors": [],
+            "receipts": [
+              {
+                "callId": "lab_0",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 7100,
+                    "rowIds": [
+                      "east-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10",
+                      "region": "华东",
+                      "channel": "online"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              },
+              {
+                "callId": "lab_1",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 7100,
+                    "rowIds": [
+                      "east-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10",
+                      "region": "华东",
+                      "channel": "online"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              },
+              {
+                "callId": "lab_3",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 7100,
+                    "rowIds": [
+                      "east-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10",
+                      "region": "华东",
+                      "channel": "online"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              }
+            ],
+            "observations": [
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_0",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 7100,
+                      "rowIds": [
+                        "east-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10",
+                        "region": "华东",
+                        "channel": "online"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              },
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_1",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 7100,
+                      "rowIds": [
+                        "east-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10",
+                        "region": "华东",
+                        "channel": "online"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              },
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_3",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 7100,
+                      "rowIds": [
+                        "east-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10",
+                        "region": "华东",
+                        "channel": "online"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "runId": "cache-5",
+          "sequence": 18,
+          "id": "cache-5:18",
+          "elapsedMs": 705
+        }
+      ]
+    },
+    {
+      "id": "version-grant",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 3 次，复用 1 次，读取最大并发 1；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[],\"errors\":[{\"callId\":\"lab_7\",\"result\":{\"ok\":false,\"code\":\"query_permission\"}}],\"receipts\":[{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":9300,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_5\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":9300,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_7\",\"result\":{\"ok\":false,\"code\":\"query_permission\"}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"2\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":9300,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"2\",\"scope\":\"{\\\"id\\\":\\\"another-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_5\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":9300,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"2\",\"scope\":\"{\\\"id\\\":\\\"another-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":[\\\"华南\\\"],\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_7\",\"result\":{\"ok\":false,\"code\":\"query_permission\"}}}]}",
+      "metrics": {
+        "reads": 3,
+        "peak": 1,
+        "active": 0,
+        "reused": 1
+      }
+    },
+    {
+      "id": "unchanged-version",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 1 次，复用 1 次，读取最大并发 1；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[],\"errors\":[{\"callId\":\"lab_3\",\"result\":{\"ok\":false,\"code\":\"cache_version_conflict\"}}],\"receipts\":[{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_3\",\"result\":{\"ok\":false,\"code\":\"cache_version_conflict\"}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_3\",\"result\":{\"ok\":false,\"code\":\"cache_version_conflict\"}}}]}",
+      "metrics": {
+        "reads": 1,
+        "peak": 1,
+        "active": 0,
+        "reused": 1
+      }
+    },
+    {
+      "id": "pool",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 4 次，复用 0 次，读取最大并发 2；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":2900,\"rowIds\":[\"east-offline\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"offline\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[],\"receipts\":[{\"callId\":\"lab_0_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_0_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":2900,\"rowIds\":[\"east-offline\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"offline\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_0_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_0_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":2900,\"rowIds\":[\"east-offline\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"offline\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}}]}",
+      "metrics": {
+        "reads": 4,
+        "peak": 2,
+        "active": 0,
+        "reused": 0
+      }
+    },
+    {
+      "id": "model-batch",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 2 次，复用 0 次，读取最大并发 2；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":10000,\"rowIds\":[\"east-online\",\"east-offline\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[]}",
+      "metrics": {
+        "reads": 2,
+        "peak": 2,
+        "active": 0,
+        "reused": 0
+      }
+    },
+    {
+      "id": "partial-failure",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 3 次，复用 0 次，读取最大并发 2；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[{\"callId\":\"lab_0_1\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}}],\"receipts\":[{\"callId\":\"lab_0_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_0_1\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}},{\"callId\":\"lab_0_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_1\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}}]}",
+      "metrics": {
+        "reads": 3,
+        "peak": 2,
+        "active": 0,
+        "reused": 0
+      }
+    },
+    {
+      "id": "model-duplicate",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 1 次，复用 2 次，读取最大并发 1；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[]}",
+      "metrics": {
+        "reads": 1,
+        "peak": 1,
+        "active": 0,
+        "reused": 2
+      }
+    },
+    {
+      "id": "singleflight",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 1 次，复用 2 次，读取最大并发 1；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[],\"receipts\":[{\"callId\":\"lab_0_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_0_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_0_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}}]}",
+      "metrics": {
+        "reads": 1,
+        "peak": 1,
+        "active": 0,
+        "reused": 2
+      }
+    },
+    {
+      "id": "failed-promise",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 2 次，复用 0 次，读取最大并发 1；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[{\"callId\":\"lab_0_0\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}},{\"callId\":\"lab_0_1\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}},{\"callId\":\"lab_0_2\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}}],\"receipts\":[{\"callId\":\"lab_0_0\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}},{\"callId\":\"lab_0_1\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}},{\"callId\":\"lab_0_2\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}},{\"callId\":\"lab_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_0\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_1\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_2\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}}]}",
+      "metrics": {
+        "reads": 2,
+        "peak": 1,
+        "active": 0,
+        "reused": 0
+      }
+    },
+    {
+      "id": "cancel-queued",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 4 次，复用 1 次，读取最大并发 2；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":13300,\"rowIds\":[\"east-online\",\"east-offline\",\"south-online\"],\"filters\":{\"month\":\"2026-10\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[{\"callId\":\"lab_1_2\",\"result\":{\"ok\":false,\"code\":\"query_cancelled\"}},{\"callId\":\"lab_1_3\",\"result\":{\"ok\":false,\"code\":\"query_cancelled\"}}],\"receipts\":[{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1_2\",\"result\":{\"ok\":false,\"code\":\"query_cancelled\"}},{\"callId\":\"lab_1_3\",\"result\":{\"ok\":false,\"code\":\"query_cancelled\"}},{\"callId\":\"lab_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":13300,\"rowIds\":[\"east-online\",\"east-offline\",\"south-online\"],\"filters\":{\"month\":\"2026-10\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1_2\",\"result\":{\"ok\":false,\"code\":\"query_cancelled\"}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1_3\",\"result\":{\"ok\":false,\"code\":\"query_cancelled\"}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":13300,\"rowIds\":[\"east-online\",\"east-offline\",\"south-online\"],\"filters\":{\"month\":\"2026-10\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}}]}",
+      "metrics": {
+        "reads": 4,
+        "peak": 2,
+        "active": 0,
+        "reused": 1
+      },
+      "events": [
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "cache-14:tool:1",
+          "callId": "lab_0",
+          "input": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-14",
+          "sequence": 1,
+          "id": "cache-14:1",
+          "elapsedMs": 111
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "cache-14:tool:2",
+          "callId": "lab_0",
+          "input": {
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-14",
+          "sequence": 2,
+          "id": "cache-14:2",
+          "elapsedMs": 113
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-14",
+          "sequence": 3,
+          "id": "cache-14:3",
+          "elapsedMs": 114
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 81,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-14",
+          "sequence": 4,
+          "id": "cache-14:4",
+          "elapsedMs": 195
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales_read 返回",
+          "operationId": "cache-14:tool:2",
+          "callId": "lab_0",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 83,
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-14",
+          "sequence": 5,
+          "id": "cache-14:5",
+          "elapsedMs": 196
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "cache-14:tool:1",
+          "callId": "lab_0",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 87,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-14",
+          "sequence": 6,
+          "id": "cache-14:6",
+          "elapsedMs": 198
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "cache-14:tool:4",
+          "callId": "lab_1_0",
+          "input": {
+            "month": "2026-10",
+            "region": "华南"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-14",
+          "sequence": 7,
+          "id": "cache-14:7",
+          "elapsedMs": 200
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "cache-14:tool:5",
+          "callId": "lab_1_1",
+          "input": {
+            "month": "2026-09"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-14",
+          "sequence": 8,
+          "id": "cache-14:8",
+          "elapsedMs": 200
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "cache-14:tool:6",
+          "callId": "lab_1_2",
+          "input": {
+            "month": "2026-10"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-14",
+          "sequence": 9,
+          "id": "cache-14:9",
+          "elapsedMs": 200
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "cache-14:tool:7",
+          "callId": "lab_1_3",
+          "input": {
+            "month": "2026-09",
+            "region": "华东"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-14",
+          "sequence": 10,
+          "id": "cache-14:10",
+          "elapsedMs": 201
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 20
+          },
+          "source": {
+            "file": "src/cache-lab.ts",
+            "line": 27,
+            "column": 68
+          },
+          "runId": "cache-14",
+          "sequence": 11,
+          "id": "cache-14:11",
+          "elapsedMs": 201
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "cache-14:tool:9",
+          "callId": "lab_1_0",
+          "input": {
+            "query": {
+              "month": "2026-10",
+              "region": "华南"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-14",
+          "sequence": 12,
+          "id": "cache-14:12",
+          "elapsedMs": 204
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "cache-14:tool:10",
+          "callId": "lab_1_1",
+          "input": {
+            "query": {
+              "month": "2026-09"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-14",
+          "sequence": 13,
+          "id": "cache-14:13",
+          "elapsedMs": 204
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-14",
+          "sequence": 14,
+          "id": "cache-14:14",
+          "elapsedMs": 205
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-14",
+          "sequence": 15,
+          "id": "cache-14:15",
+          "elapsedMs": 205
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 20,
+          "source": {
+            "file": "src/cache-lab.ts",
+            "line": 27,
+            "column": 68
+          },
+          "runId": "cache-14",
+          "sequence": 16,
+          "id": "cache-14:16",
+          "elapsedMs": 221
+        },
+        {
+          "kind": "error",
+          "label": "query_sales 失败",
+          "operationId": "cache-14:tool:6",
+          "callId": "lab_1_2",
+          "error": "query_cancelled",
+          "durationMs": 21,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-14",
+          "sequence": 17,
+          "id": "cache-14:17",
+          "elapsedMs": 221
+        },
+        {
+          "kind": "error",
+          "label": "query_sales 失败",
+          "operationId": "cache-14:tool:7",
+          "callId": "lab_1_3",
+          "error": "query_cancelled",
+          "durationMs": 20,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-14",
+          "sequence": 18,
+          "id": "cache-14:18",
+          "elapsedMs": 221
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 80,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-14",
+          "sequence": 19,
+          "id": "cache-14:19",
+          "elapsedMs": 285
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales_read 返回",
+          "operationId": "cache-14:tool:9",
+          "callId": "lab_1_0",
+          "output": {
+            "status": "found",
+            "amountCents": 3300,
+            "rowIds": [
+              "south-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华南"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 81,
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-14",
+          "sequence": 20,
+          "id": "cache-14:20",
+          "elapsedMs": 285
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 80,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-14",
+          "sequence": 21,
+          "id": "cache-14:21",
+          "elapsedMs": 285
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales_read 返回",
+          "operationId": "cache-14:tool:10",
+          "callId": "lab_1_1",
+          "output": {
+            "status": "found",
+            "amountCents": 5000,
+            "rowIds": [
+              "before-east"
+            ],
+            "filters": {
+              "month": "2026-09"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 83,
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-14",
+          "sequence": 22,
+          "id": "cache-14:22",
+          "elapsedMs": 287
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "cache-14:tool:4",
+          "callId": "lab_1_0",
+          "output": {
+            "status": "found",
+            "amountCents": 3300,
+            "rowIds": [
+              "south-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华南"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 87,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-14",
+          "sequence": 23,
+          "id": "cache-14:23",
+          "elapsedMs": 287
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "cache-14:tool:5",
+          "callId": "lab_1_1",
+          "output": {
+            "status": "found",
+            "amountCents": 5000,
+            "rowIds": [
+              "before-east"
+            ],
+            "filters": {
+              "month": "2026-09"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 88,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-14",
+          "sequence": 24,
+          "id": "cache-14:24",
+          "elapsedMs": 288
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "cache-14:tool:13",
+          "callId": "lab_2",
+          "input": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-14",
+          "sequence": 25,
+          "id": "cache-14:25",
+          "elapsedMs": 290
+        },
+        {
+          "kind": "tool-reuse",
+          "label": "复用 query_sales_read",
+          "operationId": "cache-14:reuse:14",
+          "callId": "lab_2",
+          "output": {
+            "sourceOperationId": "cache-14:tool:2",
+            "value": {
+              "status": "found",
+              "amountCents": 7100,
+              "rowIds": [
+                "east-online"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "cache-rule-v1",
+              "unit": "分"
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 29,
+            "column": 73
+          },
+          "runId": "cache-14",
+          "sequence": 26,
+          "id": "cache-14:26",
+          "elapsedMs": 291
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "cache-14:tool:13",
+          "callId": "lab_2",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 3,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-14",
+          "sequence": 27,
+          "id": "cache-14:27",
+          "elapsedMs": 293
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "cache-14:tool:15",
+          "callId": "lab_3",
+          "input": {
+            "month": "2026-10"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-14",
+          "sequence": 28,
+          "id": "cache-14:28",
+          "elapsedMs": 294
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "cache-14:tool:16",
+          "callId": "lab_3",
+          "input": {
+            "query": {
+              "month": "2026-10"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-14",
+          "sequence": 29,
+          "id": "cache-14:29",
+          "elapsedMs": 296
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-14",
+          "sequence": 30,
+          "id": "cache-14:30",
+          "elapsedMs": 297
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 80,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-14",
+          "sequence": 31,
+          "id": "cache-14:31",
+          "elapsedMs": 377
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales_read 返回",
+          "operationId": "cache-14:tool:16",
+          "callId": "lab_3",
+          "output": {
+            "status": "found",
+            "amountCents": 13300,
+            "rowIds": [
+              "east-online",
+              "east-offline",
+              "south-online"
+            ],
+            "filters": {
+              "month": "2026-10"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 82,
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-14",
+          "sequence": 32,
+          "id": "cache-14:32",
+          "elapsedMs": 378
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "cache-14:tool:15",
+          "callId": "lab_3",
+          "output": {
+            "status": "found",
+            "amountCents": 13300,
+            "rowIds": [
+              "east-online",
+              "east-offline",
+              "south-online"
+            ],
+            "filters": {
+              "month": "2026-10"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 85,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-14",
+          "sequence": 33,
+          "id": "cache-14:33",
+          "elapsedMs": 379
+        },
+        {
+          "kind": "final",
+          "label": "最终返回",
+          "output": {
+            "answer": "已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。",
+            "facts": [
+              {
+                "status": "found",
+                "amountCents": 7100,
+                "rowIds": [
+                  "east-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              },
+              {
+                "status": "found",
+                "amountCents": 3300,
+                "rowIds": [
+                  "south-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华南"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              },
+              {
+                "status": "found",
+                "amountCents": 5000,
+                "rowIds": [
+                  "before-east"
+                ],
+                "filters": {
+                  "month": "2026-09"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              },
+              {
+                "status": "found",
+                "amountCents": 7100,
+                "rowIds": [
+                  "east-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              },
+              {
+                "status": "found",
+                "amountCents": 13300,
+                "rowIds": [
+                  "east-online",
+                  "east-offline",
+                  "south-online"
+                ],
+                "filters": {
+                  "month": "2026-10"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              }
+            ],
+            "errors": [
+              {
+                "callId": "lab_1_2",
+                "result": {
+                  "ok": false,
+                  "code": "query_cancelled"
+                }
+              },
+              {
+                "callId": "lab_1_3",
+                "result": {
+                  "ok": false,
+                  "code": "query_cancelled"
+                }
+              }
+            ],
+            "receipts": [
+              {
+                "callId": "lab_0",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 7100,
+                    "rowIds": [
+                      "east-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10",
+                      "region": "华东",
+                      "channel": "online"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              },
+              {
+                "callId": "lab_1_0",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 3300,
+                    "rowIds": [
+                      "south-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10",
+                      "region": "华南"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              },
+              {
+                "callId": "lab_1_1",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 5000,
+                    "rowIds": [
+                      "before-east"
+                    ],
+                    "filters": {
+                      "month": "2026-09"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              },
+              {
+                "callId": "lab_1_2",
+                "result": {
+                  "ok": false,
+                  "code": "query_cancelled"
+                }
+              },
+              {
+                "callId": "lab_1_3",
+                "result": {
+                  "ok": false,
+                  "code": "query_cancelled"
+                }
+              },
+              {
+                "callId": "lab_2",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 7100,
+                    "rowIds": [
+                      "east-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10",
+                      "region": "华东",
+                      "channel": "online"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              },
+              {
+                "callId": "lab_3",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 13300,
+                    "rowIds": [
+                      "east-online",
+                      "east-offline",
+                      "south-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              }
+            ],
+            "observations": [
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_0",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 7100,
+                      "rowIds": [
+                        "east-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10",
+                        "region": "华东",
+                        "channel": "online"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              },
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_1_0",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 3300,
+                      "rowIds": [
+                        "south-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10",
+                        "region": "华南"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              },
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_1_1",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 5000,
+                      "rowIds": [
+                        "before-east"
+                      ],
+                      "filters": {
+                        "month": "2026-09"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              },
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_1_2",
+                  "result": {
+                    "ok": false,
+                    "code": "query_cancelled"
+                  }
+                }
+              },
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_1_3",
+                  "result": {
+                    "ok": false,
+                    "code": "query_cancelled"
+                  }
+                }
+              },
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_2",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 7100,
+                      "rowIds": [
+                        "east-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10",
+                        "region": "华东",
+                        "channel": "online"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              },
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_3",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 13300,
+                      "rowIds": [
+                        "east-online",
+                        "east-offline",
+                        "south-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "runId": "cache-14",
+          "sequence": 34,
+          "id": "cache-14:34",
+          "elapsedMs": 381
+        }
+      ]
+    },
+    {
+      "id": "stop-task",
+      "state": "passed",
+      "status": "stopped",
+      "evidence": "stopped；实际读取 2 次，复用 0 次，读取最大并发 2；已主动停止；已收到的内容已保留",
+      "metrics": {
+        "reads": 2,
+        "peak": 2,
+        "active": 0,
+        "reused": 0
+      },
+      "events": [
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "cache-15:tool:1",
+          "callId": "lab_0_0",
+          "input": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-15",
+          "sequence": 1,
+          "id": "cache-15:1",
+          "elapsedMs": 109
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "cache-15:tool:2",
+          "callId": "lab_0_1",
+          "input": {
+            "month": "2026-10",
+            "region": "华南"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-15",
+          "sequence": 2,
+          "id": "cache-15:2",
+          "elapsedMs": 110
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "cache-15:tool:3",
+          "callId": "lab_0_2",
+          "input": {
+            "month": "2026-09"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-15",
+          "sequence": 3,
+          "id": "cache-15:3",
+          "elapsedMs": 110
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "cache-15:tool:4",
+          "callId": "lab_0_3",
+          "input": {
+            "month": "2026-10"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-15",
+          "sequence": 4,
+          "id": "cache-15:4",
+          "elapsedMs": 110
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "cache-15:tool:5",
+          "callId": "lab_0_4",
+          "input": {
+            "month": "2026-09",
+            "region": "华东"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 22,
+            "column": 36
+          },
+          "runId": "cache-15",
+          "sequence": 5,
+          "id": "cache-15:5",
+          "elapsedMs": 110
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "cache-15:tool:6",
+          "callId": "lab_0_0",
+          "input": {
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-15",
+          "sequence": 6,
+          "id": "cache-15:6",
+          "elapsedMs": 113
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "cache-15:tool:7",
+          "callId": "lab_0_1",
+          "input": {
+            "query": {
+              "month": "2026-10",
+              "region": "华南"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-15",
+          "sequence": 7,
+          "id": "cache-15:7",
+          "elapsedMs": 113
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-15",
+          "sequence": 8,
+          "id": "cache-15:8",
+          "elapsedMs": 114
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-15",
+          "sequence": 9,
+          "id": "cache-15:9",
+          "elapsedMs": 114
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 81,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-15",
+          "sequence": 10,
+          "id": "cache-15:10",
+          "elapsedMs": 194
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 80,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 18,
+            "column": 24
+          },
+          "runId": "cache-15",
+          "sequence": 11,
+          "id": "cache-15:11",
+          "elapsedMs": 194
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales_read 返回",
+          "operationId": "cache-15:tool:6",
+          "callId": "lab_0_0",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 82,
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-15",
+          "sequence": 12,
+          "id": "cache-15:12",
+          "elapsedMs": 195
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales_read 返回",
+          "operationId": "cache-15:tool:7",
+          "callId": "lab_0_1",
+          "output": {
+            "status": "found",
+            "amountCents": 3300,
+            "rowIds": [
+              "south-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华南"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 82,
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "cache-15",
+          "sequence": 13,
+          "id": "cache-15:13",
+          "elapsedMs": 195
+        }
+      ]
+    }
+  ],
+  "normal": {
+    "answer": "已根据查询事实组织说明，金额单位为分。",
+    "facts": [
+      {
+        "status": "found",
+        "amountCents": 127000,
+        "rowIds": [
+          "s5"
+        ],
+        "filters": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "my-cache-data",
+        "unit": "分"
+      }
+    ],
+    "errors": []
+  },
+  "editedImportedQuery": true,
+  "restored": true,
+  "workerPids": [
+    23278,
+    23353,
+    23356,
+    23360,
+    23364,
+    23442,
+    23533,
+    23545,
+    23548,
+    23601,
+    23604,
+    23689,
+    23751,
+    23802,
+    23806,
+    23808,
+    23876,
+    23882
+  ],
+  "allWorkersExited": true,
+  "slowReads": "explicit simulated delay; actual TypeScript query and timers",
+  "liveProviders": false
+}

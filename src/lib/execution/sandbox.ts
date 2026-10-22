@@ -1,3 +1,4 @@
+import { waitForDuration } from './wait';
 import { prepareAnalysis, analysisResult } from '../analysis/analysis';
 import type { AnalysisResult } from '../analysis/types';
 import { readConversationSnapshot } from '../project-course/context-snapshot';
@@ -91,6 +92,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   const analysisInputs = new Map<string, Awaited<ReturnType<typeof prepareAnalysis>>>();
   let analysisInvoke: QuickJSHandle | undefined;
   let ownedMcp: Promise<McpConnection> | undefined;
+  const completedTools = new Map<string,{name:string;value:unknown}>();
   const guestCalls = new Map<string, { name: string; callId: string; started: number; source?: SourceLocation }>();
   const compiled = ts.transpileModule(request.code ?? '', { fileName: 'lesson.ts', compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None, sourceMap: true, inlineSources: true }, reportDiagnostics: true });
   const mapping = compiled.sourceMapText ? new TraceMap(compiled.sourceMapText) : undefined;
@@ -205,6 +207,15 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   }
   async function dispatch(operation: string, value: unknown, location?: SourceLocation): Promise<unknown> {
     ensureActive();
+    if(operation==='wait' && request.project && !options.mcpQuery){
+      if(typeof value!=='number'||!Number.isSafeInteger(value)||value<0||value>15000)throw new Error('invalid_wait：等待毫秒数必须是0到15000的整数');
+      reserve();
+      if(value>=deadline-Date.now())limit('等待将用完本次剩余时间');
+      const waitStart=Date.now();
+      emit({kind:'wait-start',label:'开始等待',input:{ms:value},source:location});
+      try{await waitForDuration(value,controller.signal);ensureActive();emit({kind:'wait-end',label:'等待结束',output:{status:'completed'},durationMs:Date.now()-waitStart,source:location});return null;}
+      catch(error){if(alive)emit({kind:'wait-end',label:'等待中断',output:{status:controller.signal.aborted?'stopped':'limited'},durationMs:Date.now()-waitStart,source:location});throw error;}
+    }
     if (operation === 'analysis') {
       const envelope = value as { operationId?: string; request?: unknown } | null;
       const call = envelope?.operationId ? guestCalls.get(envelope.operationId) : undefined;
@@ -272,6 +283,13 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     }
     if (operation === 'model') return model(value, location);
     if (operation === 'tool') return tool(value, location);
+    if(operation==='tool-reuse' && request.project && !options.mcpQuery){
+      if(!Array.isArray(value)||typeof value[0]!=='string'||typeof value[1]!=='string'||value[1].length>120)throw new Error('invalid_reuse：结果凭据无效');
+      const original=completedTools.get(value[0]);if(!original)throw new Error('invalid_reuse：没有已完成的成功结果');
+      reserve();charge(serialize(original.value));
+      emit({kind:'tool-reuse',label:'复用 '+original.name,operationId:runId+':reuse:'+steps,callId:value[1],output:{sourceOperationId:value[0],value:original.value},source:location});
+      return original.value;
+    }
     if (operation === 'guest-tool-start') {
       if (!Array.isArray(value) || typeof value[0] !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(value[0])) throw new Error('invalid_tool：工具名无效');
       reserve();
@@ -289,6 +307,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       if (!call) throw new Error('invalid_tool：没有匹配的工具调用');
       guestCalls.delete(operationId);
       charge(serialize(result));
+      if(success)completedTools.set(operationId,{name:call.name,value:result});
       emit({ kind: success ? 'tool-result' : 'error', label: `${call.name} ${success ? '返回' : '失败'}`, operationId, callId: call.callId, ...(success ? { output: result } : { error: String(result).slice(0, 500) }), durationMs: Date.now() - call.started, source: call.source });
       return null;
     }
@@ -353,6 +372,20 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       const ErrorClass = Error, stringify = JSON.stringify;
       const invoke = (op, value) => dispatch(op, stringify(value), new ErrorClass().stack);
       const registry = Object.create(null);
+      const executeTool = async (name, args, callId, receipt = false) => {
+          const handler = registry[name];
+          if (!handler) { if(receipt)throw new ErrorClass('invalid_tool：结果凭据需要当前已注册工具'); return invoke('tool', [name,args,callId]); }
+          const operationId = await invoke('guest-tool-start', [name,args,callId]);
+          let value;
+          try { value = await handler(args, { callId, operationId, ${request.project && !options.mcpQuery ? `analyze: request => invoke('analysis', { operationId, request }),` : ''} }); }
+          catch (error) {
+            await invoke('guest-tool-end', [operationId,false,String(error && error.message || error)]);
+            throw error;
+          }
+          await invoke('guest-tool-end', [operationId,true,value]);
+          return receipt ? {operationId,value} : value;
+        };
+
       globalThis.${request.project ? '__projectAdapters' : 'course'} = {
         ${request.conversation ? `session: { id: ${serialize(request.conversation.id)}, load: () => invoke('session-load', null), save: state => invoke('session-save', state) },` : ''}
         z: globalThis.__courseZod,
@@ -360,6 +393,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
         ${request.project && options.mcp !== null && !options.mcpQuery ? `mcp: request => invoke('mcp', request),` : ''}
         ${request.project ? `hasData: ${Object.hasOwn(request, 'input') && Object.hasOwn(request, 'data')},` : ''}
         ${options.report ? `report: { context: () => invoke('report:context', null), load: id => invoke('report:load', {id}), save: (id,revision,state) => invoke('report:save', {id,revision,state}), deliver: (id,revision) => invoke('report:deliver', {id,revision}) },` : ''}
+        ${request.project && !options.mcpQuery ? `wait: ms => invoke('wait', ms),` : ''}
         ${options.preference ? `preference:{context:()=>invoke('preference:context',null),load:()=>invoke('preference:load',null),save:(revision,state)=>invoke('preference:save',{revision,state})},` : ''}
         registerTool(name, handler) {
           if (typeof name !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(name) || ['constructor','prototype','__proto__'].includes(name) || typeof handler !== 'function') throw new ErrorClass('invalid_tool：注册需要合法名称与函数');
@@ -367,19 +401,8 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
           if (Object.keys(registry).length >= 32) throw new ErrorClass('工具注册数已达到上限');
           registry[name] = handler;
         },
-        async tool(name, args, callId) {
-          const handler = registry[name];
-          if (!handler) return invoke('tool', [name,args,callId]);
-          const operationId = await invoke('guest-tool-start', [name,args,callId]);
-          let value;
-          try { value = await handler(args, { callId, ${request.project && !options.mcpQuery ? `analyze: request => invoke('analysis', { operationId, request }),` : ''} }); }
-          catch (error) {
-            await invoke('guest-tool-end', [operationId,false,String(error && error.message || error)]);
-            throw error;
-          }
-          await invoke('guest-tool-end', [operationId,true,value]);
-          return value;
-        }
+        tool: (name,args,callId) => executeTool(name,args,callId)
+        ${request.project && !options.mcpQuery ? `,toolReceipt: (name,args,callId) => executeTool(name,args,callId,true), reuseToolResult: (operationId,callId) => invoke('tool-reuse',[operationId,callId])` : ''}
         ${request.simulation || options.model || options.simulatedModel ? `,model: request => invoke('model', request), stream: async function*(request) { const id = await invoke('stream-open',request); try { for (;;) { const chunk = await invoke('stream-next', id); if(chunk.done) return chunk.response; yield chunk.value; } } finally { try { await invoke('stream-close',id); } catch {} } }` : ''}
       };
       ${request.project ? 'globalThis.__projectZod = globalThis.__courseZod;' : ''}

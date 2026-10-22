@@ -1,0 +1,22 @@
+✔ cache-read-queries has runnable preceding/reference versions and honest code references (778.410042ms)
+✔ cache-read-queries checks actual requests, tolerates equivalent code, and rejects fixed answers (2280.667292ms)
+✔ expire-read-cache has runnable preceding/reference versions and honest code references (843.575292ms)
+✔ expire-read-cache checks actual requests, tolerates equivalent code, and rejects fixed answers (3792.99925ms)
+✔ bind-cache-data-version has runnable preceding/reference versions and honest code references (813.502791ms)
+✔ bind-cache-data-version checks actual requests, tolerates equivalent code, and rejects fixed answers (5676.818ms)
+✔ bound-query-concurrency has runnable preceding/reference versions and honest code references (726.541625ms)
+✔ bound-query-concurrency checks actual requests, tolerates equivalent code, and rejects fixed answers (6814.388125ms)
+✔ share-inflight-queries has runnable preceding/reference versions and honest code references (761.925375ms)
+✔ share-inflight-queries checks actual requests, tolerates equivalent code, and rejects fixed answers (7465.23175ms)
+✔ cancel-queued-queries has runnable preceding/reference versions and honest code references (758.177375ms)
+✔ cancel-queued-queries checks actual requests, tolerates equivalent code, and rejects fixed answers (8336.759125ms)
+✔ query-cache-challenge has runnable preceding/reference versions and honest code references (772.071291ms)
+✔ query-cache-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (8623.189791ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48929.57875
