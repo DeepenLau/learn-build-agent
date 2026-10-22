@@ -1,6 +1,6 @@
 # 21: 模型最小修复与独立审查
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 
