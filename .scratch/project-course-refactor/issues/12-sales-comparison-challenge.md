@@ -1,6 +1,6 @@
 # 12: 筛选、汇总与两月比较挑战
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 
