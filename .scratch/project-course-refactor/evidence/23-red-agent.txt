@@ -1,0 +1,45 @@
+✔ a project wait lasts beyond one second and remains inside the original execution deadline (1209.028ms)
+✔ a completed tool receipt can be reused for another call id without executing the tool again (21.952334ms)
+✔ stopping a real wait prevents subsequent dispatch and leaves no late event writes (147.727042ms)
+✔ a failed operation cannot be reused and successful reuse events survive real check persistence (44.667458ms)
+✔ the learner query cache performs one actual read for sequential equal queries and keeps each call id (144.667166ms)
+✔ the same cache first hits and then actually reads after its TTL expires (632.341167ms)
+✔ one filled cache binds data versions and grants and refuses changed data under the old version (422.881166ms)
+✔ different keys genuinely overlap but no more than two reads run at once (208.587208ms)
+✔ concurrent equal keys share actual work and a failed shared promise is removed before retry (326.739666ms)
+✔ cancelling queued work prevents its reads, keeps completed facts, and allows a cancelled key to retry (288.743542ms)
+✖ ordinary model-driven independent queries use the same bounded pool and preserve paired receipts (455.24825ms)
+✔ user stop while reads are queued preserves a completed fact and starts no late read (238.253167ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4555.554208
+
+✖ failing tests:
+
+test at tests/project-query-cache.test.ts:84:1
+✖ ordinary model-driven independent queries use the same bounded pool and preserve paired receipts (455.24825ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      active: 0,
+  +   peak: 1,
+  -   peak: 2,
+      reads: 2
+    }
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-23/learn-build-agent/tests/project-query-cache.test.ts:86:243)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { peak: 1, reads: 2, active: 0 },
+    expected: { peak: 2, reads: 2, active: 0 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

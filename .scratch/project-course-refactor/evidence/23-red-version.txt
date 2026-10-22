@@ -1,0 +1,36 @@
+✔ a project wait lasts beyond one second and remains inside the original execution deadline (1213.955167ms)
+✔ a completed tool receipt can be reused for another call id without executing the tool again (22.228ms)
+✔ stopping a real wait prevents subsequent dispatch and leaves no late event writes (148.985875ms)
+✔ a failed operation cannot be reused and successful reuse events survive real check persistence (35.747833ms)
+✔ the learner query cache performs one actual read for sequential equal queries and keeps each call id (145.8425ms)
+✔ the same cache first hits and then actually reads after its TTL expires (636.937708ms)
+✖ one filled cache binds data versions and grants and refuses changed data under the old version (309.161417ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2937.361208
+
+✖ failing tests:
+
+test at tests/project-query-cache.test.ts:56:1
+✖ one filled cache binds data versions and grants and refuses changed data under the old version (309.161417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'data_unavailable'
+  - 'query_permission'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-23/learn-build-agent/tests/project-query-cache.test.ts:60:309)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'data_unavailable',
+    expected: 'query_permission',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,30 @@
+✖ the ordinary model path also single-flights distinct calls for the same query (117.532917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 536.796541
+
+✖ failing tests:
+
+test at tests/project-query-cache.test.ts:111:1
+✖ the ordinary model path also single-flights distinct calls for the same query (117.532917ms)
+  AssertionError [ERR_ASSERTION]: stream_start_failed：simulation_scope：未知模拟场景
+  + actual - expected
+
+  + 'failed'
+  - 'completed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-23/learn-build-agent/tests/project-query-cache.test.ts:114:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
