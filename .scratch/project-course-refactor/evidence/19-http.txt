@@ -1,0 +1,10 @@
+✔ the exported current query uses real Streamable HTTP and explicitly terminates its session (3451.997584ms)
+✔ HTTP sessions are isolated and SDK close alone is distinct from DELETE termination (2050.762166ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5608.071709

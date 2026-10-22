@@ -83,3 +83,14 @@ test('personal MCP work continues through the supplied transport and scoped resu
  const {mcpHttpLessons}=await import('../src/lib/project-course/mcp-http-lessons');const {runProjectChecks}=await import('../src/lib/project-course/guide-checks');
  const report=await runProjectChecks(mcpHttpLessons.at(-1)!,{project:mcpHttpPersonalAfter,revision:3});assert.equal(report.status,'passed',JSON.stringify(report.rows.filter(row=>row.state!=='passed')));
 });
+
+test('HTTP selection preserves the existing conversation tools/items/onTurn contract',async()=>{
+ const {contextMcpProject}=await import('./context-mcp-fixture');const {mcpScopeProject}=await import('../src/lib/project-course/mcp-http-projects');
+ const project=structuredClone(contextMcpProject);
+ for(const file of ['src/mcp-transport.ts','src/mcp-client.ts','src/mcp-errors.ts','src/mcp-scope.ts'])project.files[file]=mcpScopeProject.files[file];
+ const first=await executeSandbox({project,input:'2026-10 华东线下销售额',conversation:{id:'http-context',revision:0,state:null},budget:{timeMs:5000}},{simulatedModel:simulateProjectModel});assert.equal(first.status,'completed',first.error);assert.ok(first.conversation);
+ const second=await executeSandbox({project,input:'那上个月呢？',conversation:{...first.conversation,revision:1},budget:{timeMs:5000}},{simulatedModel:simulateProjectModel});assert.equal(second.status,'completed',second.error);assert.ok(second.conversation);
+ const fact=(second.value as {facts:{amountCents:number;filters:unknown}[]}).facts[0];assert.equal(fact.amountCents,50000);assert.deepEqual(fact.filters,{month:'2026-09',region:'华东',channel:'offline'});
+ assert.ok(second.events?.some(event=>event.kind==='mcp-state'&&(event.output as {terminated?:boolean}).terminated===true));
+ const model=second.events!.find(event=>event.kind==='model-request')!.input as {input:unknown;tools:unknown};assert.match(JSON.stringify(model.tools),/当前会话发现的查询描述/);assert.match(JSON.stringify(model.input),/function_call_output/);
+});

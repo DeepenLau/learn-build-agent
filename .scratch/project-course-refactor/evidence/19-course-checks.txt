@@ -1,0 +1,15 @@
+✔ the current Agent loop selects HTTP and explicitly terminates before closing without changing its fact (442.791792ms)
+✔ protocol and tool failures reach the same loop as distinct paired receipts (656.405375ms)
+✔ a broken connection keeps its error receipt and does not pretend that DELETE succeeded (713.868292ms)
+✔ schema-valid external facts must still match this query and captured dataset (708.158959ms)
+✔ poisoned descriptions grant no tool and invalid result text never reaches the model as a fact (687.018833ms)
+✔ document and webpage injection samples remain external data and cannot expand the granted task (645.387042ms)
+✔ all HTTP lessons pass their public behavior checks and the challenge rejects a missing scope guard (48124.950167ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52431.686708

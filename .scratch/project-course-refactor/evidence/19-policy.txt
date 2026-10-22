@@ -1,0 +1,13 @@
+✔ schema-valid queries outside the course month grant never return a fact (115.509458ms)
+✔ a JSON-RPC error is distinct from a successful protocol response with tool isError (95.801583ms)
+✔ a real HTTP redirect cannot forward the private transport grant to another endpoint (33.598375ms)
+✔ concurrent MCP work is bounded before more isolated queries are started (180.39625ms)
+✔ DELETE 405 is not reported as confirmed HTTP session termination (89.792333ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 910.778083

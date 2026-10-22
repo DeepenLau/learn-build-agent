@@ -1,0 +1,65 @@
+{
+  "normal": {
+    "facts": "查询依据\n[\n  {\n    \"status\": \"found\",\n    \"amountCents\": 180000,\n    \"rowIds\": [\n      \"s5\",\n      \"s6\"\n    ],\n    \"filters\": {\n      \"month\": \"2026-10\",\n      \"region\": \"华东\"\n    },\n    \"dataset\": \"course-sales-v1\",\n    \"unit\": \"分\"\n  }\n]",
+    "mode": "网页 MCP：SDK 内存协议模拟。下载工程按 mcp-transport.ts 选择实际 HTTP 或 stdio 服务，运行同一查询。",
+    "operations": [
+      "06\nMCP 与外部工具接入",
+      "SDK Client：初始化、发现、调用与关闭",
+      "MCP 协议消息",
+      "1. MCP 发送",
+      "2. MCP 收到",
+      "3. MCP 发送",
+      "4. MCP 操作完成",
+      "5. MCP 发送",
+      "6. MCP 收到",
+      "7. MCP 操作完成",
+      "15. MCP 发送",
+      "16. MCP 收到",
+      "17. MCP 操作完成",
+      "25. MCP 操作完成",
+      "26. MCP 操作完成"
+    ],
+    "overflow": false,
+    "viewport": [
+      1440,
+      960
+    ]
+  },
+  "wrongScope": {
+    "result": "运行结果\n\n运行完成\n\n网页 MCP 协议模拟（SDK 内存连接） · 模型模式见运行快照\n\n流式片段（已完整接收）\n正在按查询范围读取课程记录。{\"answer\":\"当前查询失败，请查看错误回执。\",\"facts\":[],\"errors\":[{\"callId\":\"query_1_6631c866\",\"code\":\"invalid_result\"}]}\n助理回答\n当前查询失败，请查看错误回执。\n查询依据\n[]\n查询失败回执\n[\n  {\n    \"callId\": \"query_1_6631c866\",\n    \"code\": \"invalid_result\"\n  }\n]\n返回对象\n已收到的工具结果 · 1\n\nquery_1_6631c866 · 查询失败\n\ninvalid_result：返回范围与实际请求不符\nMCP 协议消息\n\n本次模拟响应 · 运行输入：2026-10 华东销售额 · 场景：mcp-wrong-scope\n\n执行轨迹 · 738fe723-0dc6-4e23-a3e6-713882002ad9\n1. MCP 发送\n定位 src/mcp-client.ts:19:53\n2. MCP 收到\n定位 src/mcp-client.ts:19:53\n3. MCP 发送\n定位 src/mcp-client.ts:19:53\n4. MCP 操作完成\n定位 src/mcp-client.ts:19:53\n5. MCP 发送\n定位 src/mcp-client.ts:24:86\n6. MCP 收到\n定位 src/mcp-client.ts:24:86\n7. MCP 操作完成\n定位 src/mcp-client.ts:24:86\n8. 模型请求\n定位 src/model.ts:8:38\n9. 流式片段\n定位 src/model.ts:8:38\n10. 流式片段\n定位 src/model.ts:8:38\n11. 流式片段\n定位 src/model.ts:8:38\n12. 流式片段\n定位 src/model.ts:8:38\n13. 模型返回\n定位 src/model.ts:8:38\n14. query_sales\n定位 src/tools.ts:23:36\n15. MCP 发送\n定位 src/mcp-client.ts:34:37\n16. MCP 收到\n定位 src/mcp-client.ts:34:37\n17. MCP 操作完成\n定位 src/mcp-client.ts:34:37\n18. query_sales 失败\n定位 src/tools.ts:23:36\n19. 模型请求\n定位 src/model.ts:8:38\n20. 流式片段\n定位 src/model.ts:8:38\n21. 流式片段\n定位 src/model.ts:8:38\n22. 流式片段\n定位 src/model.ts:8:38\n23. 流式片段\n定位 src/model.ts:8:38\n24. 模型返回\n定位 src/model.ts:8:38\n25. MCP 操作完成\n定位 src/mcp-client.ts:43:65\n26. MCP 操作完成\n定位 src/mcp-client.ts:44:52\n27. 最终返回",
+    "successFacts": "查询依据\n[]"
+  },
+  "permission": "运行结果\n\n运行完成\n\n网页 MCP 协议模拟（SDK 内存连接） · 模型模式见运行快照\n\n流式片段（已完整接收）\n正在按查询范围读取课程记录。{\"answer\":\"当前查询失败，请查看错误回执。\",\"facts\":[],\"errors\":[{\"callId\":\"query_1_b06361a7\",\"code\":\"mcp_permission\"}]}\n助理回答\n当前查询失败，请查看错误回执。\n查询依据\n[]\n查询失败回执\n[\n  {\n    \"callId\": \"query_1_b06361a7\",\n    \"code\": \"mcp_permission\"\n  }\n]\n返回对象\n已收到的工具结果 · 1\n\nquery_1_b06361a7 · 查询失败\n\nmcp_permission：查询超出本次服务授权范围。\nMCP 协议消息\n\n本次模拟响应 · 运行输入：2026-11 华东销售额 · 场景：normal\n\n执行轨迹 · 43f67ebe-7dd8-4b3d-a4d0-485e549cb0ba\n1. MCP 发送\n定位 src/mcp-client.ts:19:53\n2. MCP 收到\n定位 src/mcp-client.ts:19:53\n3. MCP 发送\n定位 src/mcp-client.ts:19:53\n4. MCP 操作完成\n定位 src/mcp-client.ts:19:53\n5. MCP 发送\n定位 src/mcp-client.ts:24:86\n6. MCP 收到\n定位 src/mcp-client.ts:24:86\n7. MCP 操作完成\n定位 src/mcp-client.ts:24:86\n8. 模型请求\n定位 src/model.ts:8:38\n9. 流式片段\n定位 src/model.ts:8:38\n10. 流式片段\n定位 src/model.ts:8:38\n11. 流式片段\n定位 src/model.ts:8:38\n12. 流式片段\n定位 src/model.ts:8:38\n13. 模型返回\n定位 src/model.ts:8:38\n14. query_sales\n定位 src/tools.ts:23:36\n15. MCP 发送\n定位 src/mcp-client.ts:34:37\n16. MCP 收到\n定位 src/mcp-client.ts:34:37\n17. query_sales 失败\n定位 src/tools.ts:23:36\n18. 模型请求\n定位 src/model.ts:8:38\n19. 流式片段\n定位 src/model.ts:8:38\n20. 流式片段\n定位 src/model.ts:8:38\n21. 流式片段\n定位 src/model.ts:8:38\n22. 流式片段\n定位 src/model.ts:8:38\n23. 模型返回\n定位 src/model.ts:8:38\n24. MCP 操作完成\n定位 src/mcp-client.ts:43:65\n25. MCP 操作完成\n定位 src/mcp-client.ts:44:52\n26. 最终返回",
+  "timeout": "运行结果\n\n已达到上限\n\n网页 MCP 协议模拟（SDK 内存连接） · 模型模式见运行快照\n\n流式片段（已完整接收）\n正在按查询范围读取课程记录。\n\n模型输出已收全，后续处理未完成。\n\n总运行时间已达到上限\n\nMCP 协议消息\n\n本次模拟响应 · 运行输入：2026-10 华东销售额 · 场景：mcp-slow-query\n\n执行轨迹 · 7609bcd2-b4a4-4eb3-b6bb-e5e530992653\n1. MCP 发送\n定位 src/mcp-client.ts:19:53\n2. MCP 收到\n定位 src/mcp-client.ts:19:53\n3. MCP 发送\n定位 src/mcp-client.ts:19:53\n4. MCP 操作完成\n定位 src/mcp-client.ts:19:53\n5. MCP 发送\n定位 src/mcp-client.ts:24:86\n6. MCP 收到\n定位 src/mcp-client.ts:24:86\n7. MCP 操作完成\n定位 src/mcp-client.ts:24:86\n8. 模型请求\n定位 src/model.ts:8:38\n9. 流式片段\n定位 src/model.ts:8:38\n10. 流式片段\n定位 src/model.ts:8:38\n11. 流式片段\n定位 src/model.ts:8:38\n12. 流式片段\n定位 src/model.ts:8:38\n13. 模型返回\n定位 src/model.ts:8:38\n14. query_sales\n定位 src/tools.ts:23:36\n15. MCP 发送\n定位 src/mcp-client.ts:34:37\n16. 执行结束",
+  "stop": {
+    "before": "运行结果\n\n已停止\n\n网页 MCP 协议模拟（SDK 内存连接） · 模型模式见运行快照\n\n流式片段（已完整接收）\n正在按查询范围读取课程记录。\n\n模型输出已收全，后续处理未完成。\n\n已主动停止；已收到的输出和轨迹已保留\n\nMCP 协议消息\n\n本次模拟响应 · 运行输入：2026-10 华东销售额 · 场景：mcp-slow-query\n\n执行轨迹 · 1a9f23fe-3483-4fcb-9a72-a1125714aef1\n1. MCP 发送\n定位 src/mcp-client.ts:19:53\n2. MCP 收到\n定位 src/mcp-client.ts:19:53\n3. MCP 发送\n定位 src/mcp-client.ts:19:53\n4. MCP 操作完成\n定位 src/mcp-client.ts:19:53\n5. MCP 发送\n定位 src/mcp-client.ts:24:86\n6. MCP 收到\n定位 src/mcp-client.ts:24:86\n7. MCP 操作完成\n定位 src/mcp-client.ts:24:86\n8. 模型请求\n定位 src/model.ts:8:38\n9. 流式片段\n定位 src/model.ts:8:38\n10. 流式片段\n定位 src/model.ts:8:38\n11. 流式片段\n定位 src/model.ts:8:38\n12. 流式片段\n定位 src/model.ts:8:38\n13. 模型返回\n定位 src/model.ts:8:38\n14. query_sales\n定位 src/tools.ts:23:36\n15. MCP 发送\n定位 src/mcp-client.ts:34:37",
+    "afterSevenSeconds": "运行结果\n\n已停止\n\n网页 MCP 协议模拟（SDK 内存连接） · 模型模式见运行快照\n\n流式片段（已完整接收）\n正在按查询范围读取课程记录。\n\n模型输出已收全，后续处理未完成。\n\n已主动停止；已收到的输出和轨迹已保留\n\nMCP 协议消息\n\n本次模拟响应 · 运行输入：2026-10 华东销售额 · 场景：mcp-slow-query\n\n执行轨迹 · 1a9f23fe-3483-4fcb-9a72-a1125714aef1\n1. MCP 发送\n定位 src/mcp-client.ts:19:53\n2. MCP 收到\n定位 src/mcp-client.ts:19:53\n3. MCP 发送\n定位 src/mcp-client.ts:19:53\n4. MCP 操作完成\n定位 src/mcp-client.ts:19:53\n5. MCP 发送\n定位 src/mcp-client.ts:24:86\n6. MCP 收到\n定位 src/mcp-client.ts:24:86\n7. MCP 操作完成\n定位 src/mcp-client.ts:24:86\n8. 模型请求\n定位 src/model.ts:8:38\n9. 流式片段\n定位 src/model.ts:8:38\n10. 流式片段\n定位 src/model.ts:8:38\n11. 流式片段\n定位 src/model.ts:8:38\n12. 流式片段\n定位 src/model.ts:8:38\n13. 模型返回\n定位 src/model.ts:8:38\n14. query_sales\n定位 src/tools.ts:23:36\n15. MCP 发送\n定位 src/mcp-client.ts:34:37",
+    "unchanged": true,
+    "initialComparison": {
+      "answer": false,
+      "unchanged": false,
+      "note": "First text comparison differed with no answer; full after text was not retained. Repeated with both before/after retained: same text after7s."
+    }
+  },
+  "recovery": "查询依据\n[\n  {\n    \"status\": \"found\",\n    \"amountCents\": 180000,\n    \"rowIds\": [\n      \"s5\",\n      \"s6\"\n    ],\n    \"filters\": {\n      \"month\": \"2026-10\",\n      \"region\": \"华东\"\n    },\n    \"dataset\": \"course-sales-v1\",\n    \"unit\": \"分\"\n  }\n]",
+  "mobile": {
+    "controls": [
+      {
+        "disabled": true,
+        "text": "检查本课行为"
+      },
+      {
+        "disabled": true,
+        "text": "运行参考版本"
+      }
+    ],
+    "overflow": false,
+    "readonly": true,
+    "sample": true,
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "scope": "Browser SDK memory protocol only; real HTTP/stdio lifecycle evidence belongs to exported-process tests."
+}

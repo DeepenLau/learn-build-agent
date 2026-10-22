@@ -54,6 +54,14 @@ test('HTTP sessions are isolated and SDK close alone is distinct from DELETE ter
   await a.terminateSession();assert.equal(a.sessionId,undefined);
   assert.equal((await fetch(ready.url,{headers:{...headers,accept:'text/event-stream','mcp-session-id':aId,'mcp-protocol-version':version}})).status,404);
   const fact=await clients[1].callTool({name:'query_sales',arguments:{month:'2026-10',region:'华东'}});assert.equal((fact.structuredContent as {amountCents:number}).amountCents,7100);
+  await assert.rejects(clients[1].callTool({name:'query_sales',arguments:{month:'2026-10',dataset:'other'}}),{code:-32003});
+  assert.equal((await fetch(ready.url,{headers:{...headers,origin:'https://untrusted.example'}})).status,403);
+  const {request:httpRequest}=await import('node:http');
+  const badHost=await new Promise<number|undefined>((resolve,reject)=>{const request=httpRequest(ready.url,{headers:{...headers,host:'untrusted.example'}},response=>{response.resume();resolve(response.statusCode);});request.on('error',reject);request.end();});assert.equal(badHost,403);
+  assert.equal((await fetch(ready.url+'/other',{headers})).status,404);
+  assert.equal((await fetch(ready.url,{method:'PUT',headers})).status,405);
+  assert.equal((await fetch(ready.url,{method:'POST',headers:{...headers,'content-type':'application/json'},body:JSON.stringify({padding:'x'.repeat(65000)})})).status,413);
+
   await clients[1].close();
   const stillThere=await fetch(ready.url,{method:'POST',headers:{...headers,'content-type':'application/json',accept:'application/json, text/event-stream','mcp-session-id':bId,'mcp-protocol-version':version},body:JSON.stringify({jsonrpc:'2.0',id:91,method:'tools/list'})});assert.equal(stillThere.status,200);assert.match(await stillThere.text(),/query_sales/);
   assert.equal((await fetch(ready.url,{method:'DELETE',headers:{...headers,'mcp-session-id':bId,'mcp-protocol-version':version}})).status,200);
