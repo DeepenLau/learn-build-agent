@@ -98,3 +98,25 @@ test('known not-started delivery can retry while unknown outcomes and renewed ap
     assert.equal(first.delivery?.receipt.key,again.delivery?.receipt.key);assert.equal(effects,initialStatus==='not_started'?2:1);assert.equal(again.delivery?.receipt.status,initialStatus==='not_started'?'confirmed':'unknown');
   }
 });
+
+import { continuedReportProject } from '../scripts/fixtures/project-report-personal';
+import { projectLessons } from '../src/lib/project-course/lessons';
+import { runProjectChecks } from '../src/lib/project-course/guide-checks';
+test('an edited personal comparison project continues by adding files and wiring the existing entry and contracts',async()=>{
+ const personal=continuedReportProject(),lesson=projectLessons.find(lesson=>lesson.id==='deliver-approved-report')!;
+ const report=await runProjectChecks(lesson,{project:personal,revision:12});assert.equal(report.status,'passed',JSON.stringify(report.rows.filter(row=>!row.passed)));
+ assert.ok(personal.files['src/prompt.ts'].includes('保持我的简短表达'));assert.ok(personal.files['src/sales-query.ts'].includes('My query implementation'));
+ const denied=await executeSandbox({project:personal,input:'私密问题'},{simulatedModel:reportModel});assert.match(denied.error!,/personal_input_guard/);assert.equal(denied.events!.filter(e=>e.kind==='model-request').length,0);
+});
+
+test('a report keeps zero-baseline facts and rejects failed queries instead of making a completed comparison',async()=>{
+ const rows=[{id:'z-before',month:'2026-09',region:'华东',channel:'online',product:'A',amountCents:0,quantity:0},{id:'z-after',month:'2026-10',region:'华东',channel:'online',product:'A',amountCents:4567,quantity:2}];
+ const result=await executeSandbox({project:reportPreviewProject,input:question,data:{dataset:'new-zero-dataset',rows},budget:{timeMs:5000,outputChars:32000}},{simulatedModel:reportModel});assert.equal(result.status,'completed',result.error);
+ const fact=(result.value as {report:{facts:Record<string,unknown>[]}}).report.facts.find(f=>f.kind==='comparison')!;assert.equal(fact.status,'zero_base');assert.equal(fact.growthRate,null);assert.equal(fact.deltaCents,4567);assert.equal(fact.dataset,'new-zero-dataset');assert.deepEqual(fact.rowIds,['z-before','z-after']);
+ const failed=await executeSandbox({project:reportPreviewProject,input:question,data:{dataset:'new-zero-dataset',rows,failMonth:'2026-10'},budget:{timeMs:5000,outputChars:32000}},{simulatedModel:reportModel});assert.match(failed.error!,/report_incomplete/);
+});
+test('personal question validation also applies to prepare commands before any model request',async()=>{
+ const project=continuedReportProject(),store=new ReportStore(memory(),async()=>{throw new Error('never');});
+ const result=await executeSandbox({project,input:{action:'prepare',id:'private',requestId:'private-request',question:' 私密报告'}},{simulatedModel:reportModel,report:store.handler(project)});
+ assert.match(result.error!,/personal_input_guard/);assert.equal(result.events!.filter(e=>e.kind==='model-request').length,0);assert.equal((await store.list()).length,0);
+});

@@ -1,7 +1,6 @@
-import { createFileReportStore } from './reports.mjs';
+import { createFileReportStore, reportIdentity } from './reports.mjs';
 import { createStandaloneMcp, mcpErrorCode } from './mcp.mjs';
 import { createServer } from 'node:http';
-import { createHash } from 'node:crypto';
 import { readFile, realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, sep } from 'node:path';
@@ -44,9 +43,9 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSourc
     };
     const timer = setTimeout(() => finish({ status: 'limited', error: '总运行时间已达到上限' }), 6500);
     active.set(runId, () => finish({ status: 'stopped', error: '已主动停止；已收到的内容已保留' }));
-    void loadProject().then(project => {
+    void loadProject().then(async project => {
       if (finished) return;
-      projectSnapshot = { id: runId, projectId: project.id, version: project.version, sourceDigest: createHash('sha256').update(JSON.stringify(project)).digest('hex'), input, ...dataSource, scenario, mode, ...(mode === 'real' && config ? { model: { provider: config.provider, model: config.model } } : {}) };
+      projectSnapshot = { id: runId, projectId: project.id, version: project.version, sourceDigest: (await reportIdentity(project)).sourceDigest, input, ...dataSource, scenario, mode, ...(mode === 'real' && config ? { model: { provider: config.provider, model: config.model } } : {}) };
       onSnapshot?.(projectSnapshot);
       if (mode === 'real' && !model) { finish({ status: 'failed', errorKind: 'execution', error: new ModelError('configuration').message }); return; }
       // A separate process also contains native loader failures during cancellation.
@@ -96,6 +95,7 @@ const server = createServer(async (request, response) => {
     if (request.method === 'GET' && request.url === '/api/model-config') { const config = readModelConfig(environment); response.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); response.end(JSON.stringify({ configured: !!config, ...(config ? { identity: { provider: config.provider, model: config.model } } : {}) })); return; }
     if(request.method==='GET' && request.url==='/api/reports'){response.writeHead(200,{'content-type':'application/json','cache-control':'no-store'}).end(JSON.stringify(await reports.list()));return;}
     if(request.method==='GET' && /^\/api\/reports\/file\/[a-f0-9]{64}$/.test(request.url)){const key=request.url.split('/').at(-1),record=(await reports.list()).find(record=>record.effect?.key===key&&record.effect.status==='confirmed');if(!record){response.writeHead(404).end();return;}response.writeHead(200,{'content-type':'application/json','content-disposition':`attachment; filename="${record.effect.filename}"`,'cache-control':'no-store'}).end(await readFile(resolve(root,'.course-reports',record.effect.filename)));return;}
+    if(request.method==='GET' && request.url==='/api/capabilities'){const project=await loadProject();response.writeHead(200,{'content-type':'application/json','cache-control':'no-store'}).end(JSON.stringify({reports:!!project.files['src/report-approval.ts']}));return;}
     const asset = assets[request.url];
     if (request.method === 'GET' && asset) { response.writeHead(200, { 'content-type': asset[1], 'cache-control': 'no-store' }); response.end(await readFile(resolve(root, asset[0]))); return; }
     if (request.method !== 'POST' || !['/api/run', '/api/stop','/api/reports/review'].includes(request.url) || request.headers['content-type'] !== 'application/json') { response.writeHead(404).end(); return; }

@@ -5,7 +5,7 @@ process.once('message', async request => {
   let sequence = 0, active = true;
   const receive = message => {
     if (!active || message.runId !== request.runId) return;
-    if(message.type==='report-result'||message.type==='report-error'){const call=reportPending.get(message.rpcId);if(call){reportPending.delete(message.rpcId);message.type==='report-result'?call.resolve(message.value):call.reject(new Error(message.error));}return;}
+    if(message.type==='report-result'||message.type==='report-error'){const call=reportPending.get(message.rpcId);if(call){reportPending.delete(message.rpcId);if(message.type==='report-result')call.resolve(message.value);else call.reject(new Error(message.error));}return;}
     const call = pending.get(message.rpcId);
     if (!call) return;
     if (message.type === 'mcp-message') { try { call.onMessage(message.message); } catch (error) { call.cleanup?.(); pending.delete(message.rpcId); call.reject(error); } }

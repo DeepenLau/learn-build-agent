@@ -20,7 +20,7 @@ export interface ReportAdapter {
 `;
 export const reportLifecycleSource = String.raw`import { z } from 'zod';
 import type { Adapters } from './contracts';
-import type { ReportRecord, ApprovalStatus } from './report-contract';
+import type { ReportRecord, ApprovalStatus, ReportAdapter } from './report-contract';
 import { factSchema } from './sales-query-contract';
 import { generateReport, parseReport } from './report';
 
@@ -44,7 +44,7 @@ function checkStored(record: ReportRecord) {
   if (!same(artifact.project,subject.project) || !same(artifact.parameters,subject.parameters) || artifact.recipient!==subject.recipient || artifact.scope!==subject.scope) throw new Error('report_parameters_changed：报告内容与审批参数不一致');
 }
 
-export async function runReportCommand(input: unknown, adapters: Adapters, instructions: string) {
+export async function runReportCommand(input: unknown, adapters: Adapters & {report?:ReportAdapter}, instructions: string) {
   const command=commandSchema.parse(input), io=adapters.report;
   if (!io) throw new Error('report_unavailable：当前宿主未提供本地报告记录');
   const context=await io.context();

@@ -27,3 +27,5 @@ export function createFileReportStore(root:string) {
     catch{await handle.close().catch(()=>{});return {status:'unknown',message:'文件可能已写入，结果未知；请核对文件，不自动重试。'};}
   });
 }
+
+export { reportIdentity } from '../report-store';
