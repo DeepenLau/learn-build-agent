@@ -67,3 +67,13 @@ test('stopping during an MCP call suppresses late results and a fresh run remain
   const size=events.length;await new Promise(resolve=>setTimeout(resolve,100));assert.equal(events.length,size);
   const next=await executeSandbox({project:mcpProbeProject,input:'probe',data:mcpProbeData,budget:{timeMs:5000}});assert.equal(next.status,'completed',next.error);
 });
+
+test('MCP retains the public 64-file and 100 KB source allowance',async()=>{
+  const files:Record<string,string>={...mcpProbeProject.files};
+  for(let i=Object.keys(files).length;i<64;i++)files[`src/padding-${i}.ts`]='// supplied padding\n';
+  const last=Object.keys(files).at(-1)!;
+  const size=Object.values(files).reduce((total,code)=>total+new TextEncoder().encode(code).length,0);
+  files[last]+='//'+ 'x'.repeat(100000-size-2);
+  const result=await executeSandbox({project:{...mcpProbeProject,files},input:'probe',data:mcpProbeData,budget:{timeMs:5000}});
+  assert.equal(result.status,'completed',result.error);
+});

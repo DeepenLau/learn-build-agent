@@ -22,6 +22,7 @@
     "accept:models": "pnpm prepare:export && tsx scripts/accept-project-models.ts",
     "accept:tools": "pnpm prepare:export && tsx scripts/accept-project-tools.ts",
     "accept:loop": "pnpm prepare:export && tsx scripts/accept-project-loop.ts",
+    "accept:mcp": "pnpm prepare:export && tsx scripts/accept-project-mcp.ts",
     "accept:sales-query": "pnpm prepare:export && tsx scripts/accept-project-sales-query.ts"
   },
   "dependencies": {

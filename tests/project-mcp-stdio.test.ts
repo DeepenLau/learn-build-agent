@@ -38,6 +38,9 @@ test('an exported project uses actual SDK stdio initialization, discovery, query
     assert.equal((await fetch(url+'/api/stop',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({runId:'mcp-stop'})})).status,200);
     assert.equal((await pending).status,'stopped');
     for(const item of await entries()){assert.throws(()=>process.kill(item.pid,0));if(item.snapshot)await assert.rejects(access(item.snapshot));}
+    const timeout=await fetch(url+'/api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({runId:'mcp-timeout',input:'probe'})}).then(value=>value.json());
+    assert.ok(['failed','limited'].includes(timeout.status),timeout.error);if(timeout.status==='failed')assert.match(timeout.error,/mcp_timeout/);assert.ok(!timeout.events.some((event:{kind:string})=>event.kind==='final'));
+    for(const item of await entries()){assert.throws(()=>process.kill(item.pid,0));if(item.snapshot)await assert.rejects(access(item.snapshot));}
     await writeFile(source,original);
     const rerun=await fetch(url+'/api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({runId:'mcp-rerun',input:'probe',data:mcpProbeData})}).then(value=>value.json());
     assert.equal(rerun.status,'completed',rerun.error);assert.equal(rerun.value.result.structuredContent.amountCents,7100);

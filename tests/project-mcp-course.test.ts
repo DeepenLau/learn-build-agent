@@ -9,9 +9,9 @@ test('the same question loop uses discovered MCP descriptions and returns the lo
   const remote=await executeSandbox({project:mcpQueryProject,input:'2026-10 华东销售额',data:mcpProbeData,budget:{timeMs:5000}},{simulatedModel:simulateProjectModel});
   assert.equal(remote.status,'completed',remote.error);
   assert.equal((remote.value as {facts:{amountCents:number}[]}).facts[0].amountCents,7100);
-  const model=remote.events?.find(event=>event.kind==='model-request')?.input as {tools:{description:string}[]};
-  const discovered=remote.events?.find(event=>event.kind==='mcp-state'&&(event.input as {method?:string})?.method==='tools/list')?.output as {tools:{description:string}[]};
-  assert.equal(model.tools[0].description,discovered.tools[0].description);
+  const model=remote.events?.find(event=>event.kind==='model-request')?.input as {tools:{name:string;description:string}[]};
+  const discovered=remote.events?.find(event=>event.kind==='mcp-state'&&(event.input as {method?:string})?.method==='tools/list')?.output as {tools:{name:string;description:string}[]};
+  assert.equal(model.tools.find(tool=>tool.name==='query_sales')!.description,discovered.tools[0].description);
   const local={...mcpValidatedProject,files:{...mcpValidatedProject.files,'src/mcp-mode.ts':"export const queryTransport: 'local' | 'mcp' = 'local';\n"}};
   const result=await executeSandbox({project:local,input:'2026-10 华东销售额',data:mcpProbeData,budget:{timeMs:5000}},{simulatedModel:simulateProjectModel});
   assert.equal(result.status,'completed',result.error);assert.deepEqual(result.value,remote.value);
@@ -52,4 +52,19 @@ test('all five MCP references pass unified checks and the challenge exposes drop
   const challenge=mcpLessons.at(-1)!;
   const failed=await runProjectChecks(challenge,{project:challenge.starter,revision:0});
   assert.equal(failed.status,'failed');assert.equal(failed.rows.find(row=>row.id==='source')?.passed,false);
+});
+
+test('a customized preceding project keeps its own query, input guard, prompt and comparison facts across MCP wiring',async()=>{
+  const {mcpPersonalBefore,mcpPersonalSupplied,mcpPersonalAfter}=await import('./mcp-continuity');
+  assert.equal(mcpPersonalSupplied.files['src/main.ts'],mcpPersonalBefore.files['src/main.ts']);
+  for(const path of ['src/prompt.ts','src/sales-data.ts','src/sales-query.ts','src/sales-query-contract.ts'])assert.equal(mcpPersonalAfter.files[path],mcpPersonalBefore.files[path]);
+  for(const input of ['2026-10 华东线上销售额','2026-10 全部地区线上排名','比较2026-09和2026-10华东线上销售额']){
+    const before=await executeSandbox({project:mcpPersonalBefore,input,budget:{timeMs:5000}},{simulatedModel:simulateProjectModel});
+    const after=await executeSandbox({project:mcpPersonalAfter,input,budget:{timeMs:5000}},{simulatedModel:simulateProjectModel});
+    assert.equal(before.status,'completed',before.error);assert.equal(after.status,'completed',after.error);assert.deepEqual(after.value,before.value);
+    const sent=after.events?.find(event=>event.kind==='model-request')?.input as {tools:{name:string;description:string}[]};
+    assert.match(sent.tools.find(tool=>tool.name==='query_sales')!.description,/我的 MCP 查询说明/);
+  }
+  const invalid=await executeSandbox({project:mcpPersonalAfter,input:' ',budget:{timeMs:5000}},{simulatedModel:simulateProjectModel});
+  assert.match(invalid.error!,/my_input_required/);assert.ok(!invalid.events?.some(event=>event.kind==='mcp-message'));
 });

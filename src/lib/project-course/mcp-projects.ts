@@ -1,5 +1,5 @@
 import type { ProjectSource } from '../execution/types';
-import { resilientAgentProject } from './agent-loop';
+import { salesComparisonProject } from './sales-query-projects';
 
 const service = `import { querySales, querySchema, queryTool, queryFactSchema } from './tools';
 import { salesFixture } from './sales-data';
@@ -73,14 +73,15 @@ export async function closeMcp(adapters: Adapters) {
   await adapters.mcp({ method: 'close' });
 }
 `;
-const base = resilientAgentProject;
-const toolExports = '\nexport { querySales, querySchema, queryTool };\nexport { factSchema as queryFactSchema };\nexport const salesTools = [queryTool];\n';
+const base = salesComparisonProject;
+const toolExports = '\nexport { querySales, querySchema, queryTool, queryFactSchema, salesTools };\n';
 const tools = base.files['src/tools.ts']
   .replace('export function registerSales(adapters: Adapters)', 'export function registerSales(adapters: Adapters, queryExecutor?: (args: unknown) => Promise<unknown>)')
-  .replace('args => querySales(data, querySchema.parse(args))', 'async args => queryExecutor ? factSchema.parse(await queryExecutor(querySchema.parse(args))) : querySales(data, querySchema.parse(args))')
-  .replace("  } catch {\n    return { callId, result: { ok: false, code: 'data_unavailable' } };", "  } catch (error) {\n    const code = error instanceof Error && error.message.startsWith('invalid_result：') ? 'invalid_result' : 'data_unavailable';\n    return { callId, result: { ok: false, code } };")
+  .replace('adapters.registerTool(queryTool.name, args => {', 'adapters.registerTool(queryTool.name, async args => {')
+  .replace('queryFactSchema.parse(querySales(data, querySchema.parse(args)))', 'queryFactSchema.parse(queryExecutor ? await queryExecutor(querySchema.parse(args)) : querySales(data, querySchema.parse(args)))')
+  .replace("error instanceof Error && error.message === 'comparison_scope'", "error instanceof Error && error.message.startsWith('invalid_result：') ? 'invalid_result' : error instanceof Error && error.message === 'comparison_scope'")
   + toolExports;
-const agent = base.files['src/agent.ts'].replace('instructions: string)', 'instructions: string, context?: { tools?: unknown[] })').replace('instructions, [queryTool]', 'instructions, context?.tools ?? [queryTool]');
+const agent = base.files['src/agent.ts'].replace('instructions: string)', 'instructions: string, context?: { tools?: unknown[] })').replace('instructions, salesTools', 'instructions, context?.tools ?? salesTools');
 const files = { ...base.files, 'src/tools.ts': base.files['src/tools.ts'] + toolExports,
   'src/contracts.ts': base.files['src/contracts.ts'].replace('export interface Adapters {','export interface Adapters {\n  mcp(request: unknown): Promise<unknown>;'),
   'src/mcp-service.ts': service, 'src/mcp-client.ts': client, 'src/mcp-result.ts': result,
@@ -102,7 +103,7 @@ export async function run(input: string, adapters: Adapters) {
 `;
 export const mcpStarter: ProjectSource = { ...base, version:'mcp-provided-v1', files:{...files,'src/main.ts':base.files['src/main.ts']} };
 export const mcpInitializeProject: ProjectSource = {...base,version:'mcp-initialize-v1',files:{...files,'src/main.ts':initializedMain}};
-export const mcpDiscoveryProject: ProjectSource = {...mcpInitializeProject,version:'mcp-discover-v1',files:{...files,'src/agent.ts':agent,'src/main.ts':initializedMain.replace('initializeMcp, closeMcp','initializeMcp, discoverMcp, closeMcp').replace('    registerSales(adapters);','    const tools = await discoverMcp(adapters);\n    registerSales(adapters);').replace('adapters, instructions);','adapters, instructions, { tools });')}};
+export const mcpDiscoveryProject: ProjectSource = {...mcpInitializeProject,version:'mcp-discover-v1',files:{...files,'src/agent.ts':agent,'src/main.ts':initializedMain.replace('registerSales }', 'registerSales, salesTools }').replace('initializeMcp, closeMcp','initializeMcp, discoverMcp, closeMcp').replace('    registerSales(adapters);',"    const discovered = await discoverMcp(adapters);\n    const tools = [...salesTools.filter(tool => tool.name !== 'query_sales'), ...discovered];\n    registerSales(adapters);").replace('adapters, instructions);','adapters, instructions, { tools });')}};
 const queryMain = `import type { Adapters } from './contracts';
 import { instructions } from './prompt';
 import { registerSales, salesTools } from './tools';

@@ -1,3 +1,4 @@
+import { mcpQueryEntry } from '../mcp/query-entry';
 import { mcpScenario } from '../mcp/types';
 import { createMemoryMcp } from '../mcp/memory';
 import type { McpConnection } from '../mcp/types';
@@ -284,7 +285,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       globalThis.${request.project ? '__projectAdapters' : 'course'} = {
         z: globalThis.__courseZod,
         data: ${serialize(request.data ?? null)}, mode: ${serialize(request.mode ?? 'simulated')},
-        ${request.project && options.mcp !== null ? `mcp: request => invoke('mcp', request),` : ''}
+        ${request.project && options.mcp !== null && !options.mcpQuery ? `mcp: request => invoke('mcp', request),` : ''}
         ${request.project ? `hasData: ${Object.hasOwn(request, 'input') && Object.hasOwn(request, 'data')},` : ''}
         registerTool(name, handler) {
           if (typeof name !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(name) || ['constructor','prototype','__proto__'].includes(name) || typeof handler !== 'function') throw new ErrorClass('invalid_tool：注册需要合法名称与函数');
@@ -331,7 +332,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     }
     if (request.project) {
       // Settle module loading separately so a failed run cannot retain its import promise.
-      const loadedModule = vm.evalCode(`import { run } from ${serialize('./' + request.project.entry)}; globalThis.__projectRun = run;`, 'project-runner.js', { type: 'module' });
+      const loadedModule = vm.evalCode(options.mcpQuery ? mcpQueryEntry : `import { run } from ${serialize('./' + request.project.entry)}; globalThis.__projectRun = run;`, 'project-runner.js', { type: 'module' });
       if (loadedModule.error) {
         try { const error = vm.dump(loadedModule.error); failureSource = source(error?.stack); throw new Error(typeof error?.message === 'string' ? error.message : serialize(error)); }
         finally { loadedModule.error.dispose(); }
