@@ -10,6 +10,8 @@
 
 ## Decisions-so-far
 
+- 2026-10-22，[03: 最小工程导出并独立启动](issues/03-standalone-project-export.md)已完成：当前多文件工程可下载为 tar，独立包沿用相同隔离执行核心与界面；实际下载、全新目录安装、启动、模块修改及停止后重跑已验证。
+
 - [01 已完成](issues/01-compatible-project-run.md)：新增兼容旧单脚本的多文件工程运行与 `/project` 编辑入口；同一 QuickJS 隔离边界执行当前模块，155 项回归及 lint/build 通过。
 
 - 已确认：同一业务助理成品工程贯穿课程，代码与运行结果成为讲解主线。见 [ADR 0004](../../docs/adr/0004-project-led-course.md)。
