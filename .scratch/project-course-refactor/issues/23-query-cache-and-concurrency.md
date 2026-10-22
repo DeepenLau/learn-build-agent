@@ -1,6 +1,6 @@
 # 23: 查询缓存、并发限制与去重
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 

@@ -12,7 +12,7 @@ export interface ExecutionResult extends SandboxResult { snapshot: ExecutionSnap
 export interface CheckResult { id: string; label: string; passed: boolean; actual?: unknown; expected?: unknown; error?: string }
 
 export interface SourceLocation { file?: string; line: number; column: number }
-export const traceEventKinds = ['mcp-message', 'mcp-state', 'model-request', 'model-response', 'tool-call', 'tool-result', 'text-delta', 'log', 'final', 'error'] as const;
+export const traceEventKinds = ['tool-reuse', 'wait-start', 'wait-end', 'mcp-message', 'mcp-state', 'model-request', 'model-response', 'tool-call', 'tool-result', 'text-delta', 'log', 'final', 'error'] as const;
 export interface TraceEvent {
   runId: string;
   sequence: number;
