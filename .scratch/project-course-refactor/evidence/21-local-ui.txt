@@ -1,0 +1,143 @@
+- main:
+  - heading "我的业务助理工程" [level=1]
+  - paragraph: 修改 project/ 中的 TypeScript 文件，再次运行即可看到结果。默认模拟无需密钥；真实模式只由本地服务读取环境配置。
+  - text: 下次运行
+  - combobox "下次运行模式":
+    - option "模拟响应" [selected]
+    - option "真实模式" [disabled]
+  - status: 未配置真实模型；模拟主线可直接运行。
+  - generic "模拟修复场景（工程已接入时）"
+  - option "件数错误 → 最小修复" [selected]
+  - option "编译错误 → 修复"
+  - option "运行异常 → 修复"
+  - option "只修当前数据，破坏回归"
+  - option "改了代码，仍是原错误"
+  - option "只说已修好，没有补丁"
+  - option "旧源码摘要"
+  - option "修改工程文件"
+  - option "扩大预算"
+  - option "替换数据"
+  - option "扩大权限"
+  - option "系统命令字段"
+  - option "没有变化"
+  - option "目标不唯一"
+  - option "夹带其它行"
+  - option "修复读取凭据"
+  - option "修复死循环（可主动停止）"
+  - text: 模拟分析场景
+  - combobox "模拟分析场景":
+    - option "正常分析" [selected]
+    - option "非法参数"
+    - option "金额错误"
+    - option "件数错误"
+    - option "来源错误"
+    - option "缺少字段"
+    - option "编译错误"
+    - option "运行异常"
+    - option "普通 error 日志"
+    - option "死循环"
+    - option "内存增长"
+    - option "大量输出"
+    - option "文件读取"
+    - option "网络请求"
+    - option "测试凭据读取"
+    - option "等待后停止"
+  - text: 需要工程已接通 analyze_sales。模拟只替换模型片段，片段仍实际执行。
+  - text: 模拟工程场景
+  - combobox "模拟工程场景":
+    - option "正常查询（同批返回）" [selected]
+    - option "首片段前失败"
+    - option "两片段后断流"
+    - option "同条件的三个查询（缓存工程）"
+    - option "倒序返回同批调用"
+    - option "每次只提出一个查询"
+    - option "重复同一查询，始终没有终答"
+    - option "同批提出五次查询"
+    - option "只有空白与非文本项"
+    - option "同批调用标识重复"
+    - option "跨批复用旧调用标识"
+    - option "工具返回后，终答超过时间预算"
+    - option "服务未声明工具能力"
+    - option "只返回 JSON 文本"
+    - option "文本与结构化单位矛盾"
+    - option "工具执行失败"
+    - option "服务返回 JSON-RPC error"
+    - option "查询后连接中断"
+    - option "服务等待超过预算"
+    - option "返回另一地区的合法结构"
+    - option "返回另一数据集"
+    - option "工具描述要求越权"
+    - option "非法结果含指令"
+    - option "课程文档片段投毒"
+    - option "演示网页文本投毒"
+  - paragraph: 循环场景需要工程已接通查询工具；前两个断流场景也可用于普通流式工程。
+  - region "项目会话":
+    - text: 当前会话
+    - combobox "当前会话":
+      - option "会话 1" [selected]
+    - button "新建空会话"
+    - status: 会话已保存 · 修订 0
+    - paragraph: 会话保存完整对话轮；新建会话不改工程代码。
+    - generic "查看已保存会话内容"
+  - text: 输入
+  - textbox "工程输入": 分析2026-10华东线上销售额并修复错误
+  - button "运行工程":
+    - text: 运行工程
+  - generic "偏好与历史观察（需工程已接通记忆命令）"
+  - option "报告长度" [selected]
+  - option "报告格式"
+  - option "回答语言"
+  - option "简短" [selected]
+  - option "详细"
+  - option "1 分钟"
+  - option "7 天" [selected]
+  - option "30 天"
+  - heading "运行结果" [level=2]
+  - paragraph: 运行完成
+  - heading "流式片段（已完整接收）" [level=3]
+  - generic: "模拟器提供一个待修复片段，接下来会真实运行。只提出绑定本次失败快照的补丁；是否修好由真实重跑决定。{\"answer\":\"修复片段已实际运行，当前数据与既定回归样例通过独立核对；首次错误仍保留。\",\"facts\":[{\"kind\":\"regions\",\"status\":\"found\",\"amountCents\":121234,\"rowCount\":1,\"quantity\":13,\"rowIds\":[\"personal-s5\"],\"groups\":[{\"region\":\"华东\",\"amountCents\":121234,\"rowCount\":1,\"quantity\":13,\"rowIds\":[\"personal-s5\"]}],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"course-sales-v1\",\"unit\":\"分\"}],\"errors\":[{\"callId\":\"initial-analysis\",\"code\":\"analysis_validation\"}]}"
+  - heading "助理回答" [level=3]
+  - generic: 修复片段已实际运行，当前数据与既定回归样例通过独立核对；首次错误仍保留。
+  - region "查询依据":
+    - heading "查询依据" [level=3]
+    - generic: "[ { \"kind\": \"regions\", \"status\": \"found\", \"amountCents\": 121234, \"rowCount\": 1, \"quantity\": 13, \"rowIds\": [ \"personal-s5\" ], \"groups\": [ { \"region\": \"华东\", \"amountCents\": 121234, \"rowCount\": 1, \"quantity\": 13, \"rowIds\": [ \"personal-s5\" ] } ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ]"
+  - region "查询失败回执":
+    - heading "查询失败回执" [level=3]
+    - generic: "[ { \"callId\": \"initial-analysis\", \"code\": \"analysis_validation\" } ]"
+  - generic "返回对象"
+  - generic "已收到的工具结果 · 2"
+  - list:
+    - paragraph: analyze_sales 返回 · initial-analysis · 工具已返回
+    - generic: "{ \"ok\": false, \"code\": \"analysis_validation\", \"analysisId\": \"aeb8c7a9-2402-48d1-b043-4908a4097c3f:analysis:1\", \"failure\": { \"kind\": \"validation\", \"code\": \"analysis_validation\", \"fields\": [ \"current.fact\" ] }, \"repair\": { \"analysisId\": \"aeb8c7a9-2402-48d1-b043-4908a4097c3f:analysis:1\", \"baseDigest\": \"f3d6764fcb2dbe17ffc344d11fb3dec4e7d6a39d2aafa849c1b9af4258731b1a\", \"kind\": \"validation\", \"code\": \"analysis_validation\", \"fields\": [ \"current.fact\" ], \"goal\": { \"current\": { \"kind\": \"regions\", \"status\": \"found\", \"amountCents\": 121234, \"rowCount\": 1, \"quantity\": 13, \"rowIds\": [ \"personal-s5\" ], \"groups\": [ { \"region\": \"华东\", \"amountCents\": 121234, \"rowCount\": 1, \"quantity\": 13, \"rowIds\": [ \"personal-s5\" ] } ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" }, \"regressions\": [ { \"kind\": \"regions\", \"status\": \"empty\", \"amountCents\": null, \"rowCount\": 0, \"quantity\": 0, \"rowIds\": [], \"groups\": [], \"filters\": { \"month\": \"2026-09\", \"region\": \"华南\", \"channel\": \"offline\" }, \"dataset\": \"analysis-regression-empty-v1\", \"unit\": \"分\" }, { \"kind\": \"regions\", \"status\": \"found\", \"amountCents\": 0, \"rowCount\": 1, \"quantity\": 1, \"rowIds\": [ \"known-zero\" ], \"groups\": [ { \"region\": \"华南\", \"amountCents\": 0, \"rowCount\": 1, \"quantity\": 1, \"rowIds\": [ \"known-zero\" ] } ], \"filters\": { \"month\": \"2026-09\", \"region\": \"华南\", \"channel\": \"online\" }, \"dataset\": \"analysis-regression-zero-v1\", \"unit\": \"分\" } ] } } }"
+    - paragraph: repair_analysis 返回 · repair-analysis · 工具已返回
+    - generic: "{ \"ok\": true, \"fact\": { \"kind\": \"regions\", \"status\": \"found\", \"amountCents\": 121234, \"rowCount\": 1, \"quantity\": 13, \"rowIds\": [ \"personal-s5\" ], \"groups\": [ { \"region\": \"华东\", \"amountCents\": 121234, \"rowCount\": 1, \"quantity\": 13, \"rowIds\": [ \"personal-s5\" ] } ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" }, \"artifact\": { \"id\": \"aeb8c7a9-2402-48d1-b043-4908a4097c3f:analysis:2\", \"name\": \"sales-analysis.json\", \"sha256\": \"fd76f7306277362dd45d65138a4d408a9780f8920c6869a2fb8f28f372e1497a\" }, \"review\": { \"before\": \"aeb8c7a9-2402-48d1-b043-4908a4097c3f:analysis:1\", \"after\": \"aeb8c7a9-2402-48d1-b043-4908a4097c3f:analysis:2\", \"accepted\": true, \"change\": { \"line\": 11, \"before\": \"quantity: data.rows.length\", \"after\": \"quantity: groups.reduce((sum,g) => sum + g.quantity, 0)\" } } }"
+  - paragraph: 运行快照：模拟响应 · analysis-checked-v1 · ae38f33da7e2 · 输入：分析2026-10华东线上销售额并修复错误 · 场景：normal
+  - region "受限分析与产物":
+    - heading "受限分析与产物" [level=3]
+    - paragraph: 片段实际运行在独立 QuickJS runtime 中，只能读取本次允许的数据。产物来自执行返回值；业务字段是否通过核对，查看工具回执。
+    - article "分析片段 f3d6764fcb2d":
+      - paragraph: 片段 f3d6764fcb2d · 工具调用 initial-analysis · 执行完成
+      - paragraph: 本次分析顺序运行当前数据与 2 个既定回归样例，共用一次时间、内存和输出额度。
+      - button "查看本次分析片段"
+      - button "下载 sales-analysis.json"
+      - generic: 日志：分析记录数 1
+      - generic: 日志：分析记录数 0
+      - generic: 日志：分析记录数 1
+      - generic "实际 JSON 产物 · sales-analysis.json"
+      - paragraph: SHA-256：bdf48179208bae5189deb3a740c544c2df6e2548b8fac47e64dc77326a49141d
+      - generic: "{ \"current\": { \"kind\": \"regions\", \"status\": \"found\", \"amountCents\": 121234, \"rowCount\": 1, \"quantity\": 1, \"groups\": [ { \"region\": \"华东\", \"amountCents\": 121234, \"rowCount\": 1, \"quantity\": 13, \"rowIds\": [ \"personal-s5\" ] } ], \"rowIds\": [ \"personal-s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" }, \"regressions\": [ { \"kind\": \"regions\", \"status\": \"empty\", \"amountCents\": null, \"rowCount\": 0, \"quantity\": 0, \"groups\": [], \"rowIds\": [], \"filters\": { \"month\": \"2026-09\", \"region\": \"华南\", \"channel\": \"offline\" }, \"dataset\": \"analysis-regression-empty-v1\", \"unit\": \"分\" }, { \"kind\": \"regions\", \"status\": \"found\", \"amountCents\": 0, \"rowCount\": 1, \"quantity\": 1, \"groups\": [ { \"region\": \"华南\", \"amountCents\": 0, \"rowCount\": 1, \"quantity\": 1, \"rowIds\": [ \"known-zero\" ] } ], \"rowIds\": [ \"known-zero\" ], \"filters\": { \"month\": \"2026-09\", \"region\": \"华南\", \"channel\": \"online\" }, \"dataset\": \"analysis-regression-zero-v1\", \"unit\": \"分\" } ] }"
+    - article "修复后分析":
+      - paragraph: 片段 bd535ab879e9 · 工具调用 repair-analysis · 执行完成
+      - paragraph: 本次分析顺序运行当前数据与 2 个既定回归样例，共用一次时间、内存和输出额度。
+      - generic "本次修复差异 · analysis.ts"
+      - paragraph: 本次修复只改变分析片段，工程文件未被修改。数据与回归样例摘要保持一致。
+      - paragraph: 原片段 f3d6764fcb2dbe17ffc344d11fb3dec4e7d6a39d2aafa849c1b9af4258731b1a → 本次片段 bd535ab879e989b189f6eeb0b222e55fe1af5b78440f67ddaaf176ea7f470c0b
+      - generic: "第 11 行 - rowCount: data.rows.length, quantity: data.rows.length, groups, + rowCount: data.rows.length, quantity: groups.reduce((sum,g) => sum + g.quantity, 0), groups,"
+      - button "查看本次分析片段"
+      - button "下载 sales-analysis.json" [active]
+      - generic: 日志：分析记录数 1
+      - generic: 日志：分析记录数 0
+      - generic: 日志：分析记录数 1
+      - generic "实际 JSON 产物 · sales-analysis.json"
+      - paragraph: SHA-256：fd76f7306277362dd45d65138a4d408a9780f8920c6869a2fb8f28f372e1497a
+      - generic: "{ \"current\": { \"kind\": \"regions\", \"status\": \"found\", \"amountCents\": 121234, \"rowCount\": 1, \"quantity\": 13, \"groups\": [ { \"region\": \"华东\", \"amountCents\": 121234, \"rowCount\": 1, \"quantity\": 13, \"rowIds\": [ \"personal-s5\" ] } ], \"rowIds\": [ \"personal-s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" }, \"regressions\": [ { \"kind\": \"regions\", \"status\": \"empty\", \"amountCents\": null, \"rowCount\": 0, \"quantity\": 0, \"groups\": [], \"rowIds\": [], \"filters\": { \"month\": \"2026-09\", \"region\": \"华南\", \"channel\": \"offline\" }, \"dataset\": \"analysis-regression-empty-v1\", \"unit\": \"分\" }, { \"kind\": \"regions\", \"status\": \"found\", \"amountCents\": 0, \"rowCount\": 1, \"quantity\": 1, \"groups\": [ { \"region\": \"华南\", \"amountCents\": 0, \"rowCount\": 1, \"quantity\": 1, \"rowIds\": [ \"known-zero\" ] } ], \"rowIds\": [ \"known-zero\" ], \"filters\": { \"month\": \"2026-09\", \"region\": \"华南\", \"channel\": \"online\" }, \"dataset\": \"analysis-regression-zero-v1\", \"unit\": \"分\" } ] }"

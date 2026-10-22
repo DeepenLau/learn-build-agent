@@ -3,8 +3,8 @@ import { analysisTools, analysisReceiptSchema, type AnalysisData, type AnalysisE
 export interface RepairContext { callId:string; analyze(request:{code:string;data:AnalysisData;name:string;regressions?:AnalysisData[];repairOf?:{id:string;baseDigest:string}}):Promise<AnalysisExecution> }
 export const patchSchema = z.object({
   analysisId: z.string().min(1).max(160), baseDigest: z.string().regex(/^[a-f0-9]{64}$/), target: z.literal('analysis.ts'),
-  find: z.string().min(1).max(200).refine(value => !value.includes('\n'), 'one line only'),
-  replace: z.string().max(200).refine(value => !value.includes('\n'), 'one line only'),
+  find: z.string().min(1).max(200).refine(value => !/[\n\r\u2028\u2029]/.test(value), 'one line only'),
+  replace: z.string().max(200).refine(value => !/[\n\r\u2028\u2029]/.test(value), 'one line only'),
 }).strict();
 export type RepairPatch = z.infer<typeof patchSchema>;
 export const repairTool = { type: 'function', name: 'repair_analysis', description: '仅修复本次失败分析片段。使用失败回执的 analysisId 和 baseDigest，target固定analysis.ts；find必须唯一匹配原片段中的一处单行文本，replace仅改这处。不能传数据、权限、预算、工程文件或系统命令。程序实际重跑并独立核对，声称已修复不算成功。', parameters: { type: 'object', properties: { analysisId: {type:'string'}, baseDigest: {type:'string'}, target: {type:'string',enum:['analysis.ts']}, find: {type:'string',minLength:1,maxLength:200}, replace: {type:'string',maxLength:200} }, required:['analysisId','baseDigest','target','find','replace'], additionalProperties:false }, strict:false };
@@ -15,7 +15,7 @@ export const repairReceiptSchema = z.discriminatedUnion('ok', [
 ]);
 `;
 export const analysisPatchSource = String.raw`import { patchSchema, type RepairPatch } from './analysis-repair-contract';
-export function applyAnalysisPatch(original: {code:string;sourceDigest:string}, value:unknown) {
+export function applyAnalysisPatch(original: {code:string;sourceDigest:string}, value:unknown): {code:string;change:{line:number;before:string;after:string}} {
   const patch: RepairPatch = patchSchema.parse(value);
   if (patch.baseDigest !== original.sourceDigest) throw new Error('repair_stale_base');
   if (patch.find === patch.replace) throw new Error('repair_no_change');

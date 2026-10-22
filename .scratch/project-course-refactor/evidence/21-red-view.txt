@@ -1,0 +1,241 @@
+✖ the shared result view shows the actual bound repair diff and regression count without calling it a project edit (527.894875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1065.343791
+
+✖ failing tests:
+
+test at tests/project-analysis-repair.test.ts:148:1
+✖ the shared result view shows the actual bound repair diff and regression count without calling it a project edit (527.894875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /本次修复差异/. Input:
+  
+  '<div class="project-run-output"><p>运行完成</p><div><h3>流式片段（已完整接收）</h3><pre class="stream-output" data-stream-state="complete">模拟器提供一个待修复片段，接下来会真实运行。只提出绑定本次失败快照的补丁；是否修好由真实重跑决定。{&quot;answer&quot;:&quot;修复片段已实际运行，当前数据与既定回归样例通过独立核对；首次错误仍保留。&quot;,&quot;facts&quot;:[{&quot;kind&quot;:&quot;regions&quot;,&quot;status&quot;:&quot;found&quot;,&quot;amountCents&quot;:7300,&quot;rowCount&quot;:1,&quot;quantity&quot;:4,&quot;rowIds&quot;:[&quot;new-east&quot;],&quot;groups&quot;:[{&quot;region&quot;:&quot;华东&quot;,&quot;amountCents&quot;:7300,&quot;rowCount&quot;:1,&quot;quantity&quot;:4,&quot;rowIds&quot;:[&quot;new-east&quot;]}],&quot;filters&quot;:{&quot;month&quot;:&quot;2026-10&quot;,&quot;region&quot;:&quot;华东&quot;,&quot;channel&quot;:&quot;online&quot;},&quot;dataset&quot;:&quot;repair-current&quot;,&quot;unit&quot;:&quot;分&quot;}],&quot;errors&quot;:[{&quot;callId&quot;:&quot;initial-analysis&quot;,&quot;code&quot;:&quot;analysis_validation&quot;}]}</pre></div><div class="project-answer"><h3>助理回答</h3><pre>修复片段已实际运行，当前数据与既定回归样例通过独立核对；首次错误仍保留。</pre></div><section aria-label="查询依据"><h3>查询依据</h3><pre>[\n' +
+    '  {\n' +
+    '    &quot;kind&quot;: &quot;regions&quot;,\n' +
+    '    &quot;status&quot;: &quot;found&quot;,\n' +
+    '    &quot;amountCents&quot;: 7300,\n' +
+    '    &quot;rowCount&quot;: 1,\n' +
+    '    &quot;quantity&quot;: 4,\n' +
+    '    &quot;rowIds&quot;: [\n' +
+    '      &quot;new-east&quot;\n' +
+    '    ],\n' +
+    '    &quot;groups&quot;: [\n' +
+    '      {\n' +
+    '        &quot;region&quot;: &quot;华东&quot;,\n' +
+    '        &quot;amountCents&quot;: 7300,\n' +
+    '        &quot;rowCount&quot;: 1,\n' +
+    '        &quot;quantity&quot;: 4,\n' +
+    '        &quot;rowIds&quot;: [\n' +
+    '          &quot;new-east&quot;\n' +
+    '        ]\n' +
+    '      }\n' +
+    '    ],\n' +
+    '    &quot;filters&quot;: {\n' +
+    '      &quot;month&quot;: &quot;2026-10&quot;,\n' +
+    '      &quot;region&quot;: &quot;华东&quot;,\n' +
+    '      &quot;channel&quot;: &quot;online&quot;\n' +
+    '    },\n' +
+    '    &quot;dataset&quot;: &quot;repair-current&quot;,\n' +
+    '    &quot;unit&quot;: &quot;分&quot;\n' +
+    '  }\n' +
+    ']</pre></section><section aria-label="查询失败回执"><h3>查询失败回执</h3><pre>[\n' +
+    '  {\n' +
+    '    &quot;callId&quot;: &quot;initial-analysis&quot;,\n' +
+    '    &quot;code&quot;: &quot;analysis_validation&quot;\n' +
+    '  }\n' +
+    ']</pre></section><details><summary>返回对象</summary><pre>{\n' +
+    '  &quot;answer&quot;: &quot;修复片段已实际运行，当前数据与既定回归样例通过独立核对；首次错误仍保留。&quot;,\n' +
+    '  &quot;facts&quot;: [\n' +
+    '    {\n' +
+    '      &quot;kind&quot;: &quot;regions&quot;,\n' +
+    '      &quot;status&quot;: &quot;found&quot;,\n' +
+    '      &quot;amountCents&quot;: 7300,\n' +
+    '      &quot;rowCount&quot;: 1,\n' +
+    '      &quot;quantity&quot;: 4,\n' +
+    '      &quot;rowIds&quot;: [\n' +
+    '        &quot;new-east&quot;\n' +
+    '      ],\n' +
+    '      &quot;groups&quot;: [\n' +
+    '        {\n' +
+    '          &quot;region&quot;: &quot;华东&quot;,\n' +
+    '          &quot;amountCents&quot;: 7300,\n' +
+    '          &quot;rowCount&quot;: 1,\n' +
+    '          &quot;quantity&quot;: 4,\n' +
+    '          &quot;rowIds&quot;: [\n' +
+    '            &quot;new-east&quot;\n' +
+    '          ]\n' +
+    '        }\n' +
+    '      ],\n' +
+    '      &quot;filters&quot;: {\n' +
+    '        &quot;month&quot;: &quot;2026-10&quot;,\n' +
+    '        &quot;region&quot;: &quot;华东&quot;,\n' +
+    '        &quot;channel&quot;: &quot;online&quot;\n' +
+    '      },\n' +
+    '      &quot;dataset&quot;: &quot;repair-current&quot;,\n' +
+    '      &quot;unit&quot;: &quot;分&quot;\n' +
+    '    }\n' +
+    '  ],\n' +
+    '  &quot;errors&quot;: [\n' +
+    '    {\n' +
+    '      &quot;callId&quot;: &quot;initial-analysis&quot;,\n' +
+    '      &quot;code&quot;: &quot;analysis_validation&quot;\n' +
+    '    }\n' +
+    '  ]\n' +
+    '}</pre></details><details class="project-tool-results" open=""><summary>已收到的工具结果 · 2</summary><ol><li><p>initial-analysis · 工具已返回</p><pre>{\n' +
+    '  &quot;ok&quot;: false,\n' +
+    '  &quot;code&quot;: &quot;analysis_validation&quot;,\n' +
+    '  &quot;analysisId&quot;: &quot;1dd5cad3-2363-4f84-984a-6daf663a1a72:analysis:1&quot;,\n' +
+    '  &quot;failure&quot;: {\n' +
+    '    &quot;kind&quot;: &quot;validation&quot;,\n' +
+    '    &quot;code&quot;: &quot;analysis_validation&quot;,\n' +
+    '    &quot;fields&quot;: [\n' +
+    '      &quot;current.fact&quot;\n' +
+    '    ]\n' +
+    '  },\n' +
+    '  &quot;repair&quot;: {\n' +
+    '    &quot;analysisId&quot;: &quot;1dd5cad3-2363-4f84-984a-6daf663a1a72:analysis:1&quot;,\n' +
+    '    &quot;baseDigest&quot;: &quot;f3d6764fcb2dbe17ffc344d11fb3dec4e7d6a39d2aafa849c1b9af4258731b1a&quot;,\n' +
+    '    &quot;kind&quot;: &quot;validation&quot;,\n' +
+    '    &quot;code&quot;: &quot;analysis_validation&quot;,\n' +
+    '    &quot;fields&quot;: [\n' +
+    '      &quot;current.fact&quot;\n' +
+    '    ],\n' +
+    '    &quot;goal&quot;: {\n' +
+    '      &quot;current&quot;: {\n' +
+    '        &quot;kind&quot;: &quot;regions&quot;,\n' +
+    '        &quot;status&quot;: &quot;found&quot;,\n' +
+    '        &quot;amountCents&quot;: 7300,\n' +
+    '        &quot;rowCount&quot;: 1,\n' +
+    '        &quot;quantity&quot;: 4,\n' +
+    '        &quot;rowIds&quot;: [\n' +
+    '          &quot;new-east&quot;\n' +
+    '        ],\n' +
+    '        &quot;groups&quot;: [\n' +
+    '          {\n' +
+    '            &quot;region&quot;: &quot;华东&quot;,\n' +
+    '            &quot;amountCents&quot;: 7300,\n' +
+    '            &quot;rowCount&quot;: 1,\n' +
+    '            &quot;quantity&quot;: 4,\n' +
+    '            &quot;rowIds&quot;: [\n' +
+    '              &quot;new-east&quot;\n' +
+    '            ]\n' +
+    '          }\n' +
+    '        ],\n' +
+    '        &quot;filters&quot;: {\n' +
+    '          &quot;month&quot;: &quot;2026-10&quot;,\n' +
+    '          &quot;region&quot;: &quot;华东&quot;,\n' +
+    '          &quot;channel&quot;: &quot;online&quot;\n' +
+    '        },\n' +
+    '        &quot;dataset&quot;: &quot;repair-current&quot;,\n' +
+    '        &quot;unit&quot;: &quot;分&quot;\n' +
+    '      },\n' +
+    '      &quot;regressions&quot;: [\n' +
+    '        {\n' +
+    '          &quot;kind&quot;: &quot;regions&quot;,\n' +
+    '          &quot;status&quot;: &quot;empty&quot;,\n' +
+    '          &quot;amountCents&quot;: null,\n' +
+    '          &quot;rowCount&quot;: 0,\n' +
+    '          &quot;quantity&quot;: 0,\n' +
+    '          &quot;rowIds&quot;: [],\n' +
+    '          &quot;groups&quot;: [],\n' +
+    '          &quot;filters&quot;: {\n' +
+    '            &quot;month&quot;: &quot;2026-09&quot;,\n' +
+    '            &quot;region&quot;: &quot;华南&quot;,\n' +
+    '            &quot;channel&quot;: &quot;offline&quot;\n' +
+    '          },\n' +
+    '          &quot;dataset&quot;: &quot;analysis-regression-empty-v1&quot;,\n' +
+    '          &quot;unit&quot;: &quot;分&quot;\n' +
+    '        },\n' +
+    '        {\n' +
+    '          &quot;kind&quot;: &quot;regions&quot;,\n' +
+    '          &quot;status&quot;: &quot;found&quot;,\n' +
+    '          &quot;amountCents&quot;: 0,\n' +
+    '          &quot;rowCount&quot;: 1,\n' +
+    '          &quot;quantity&quot;: 1,\n' +
+    '          &quot;rowIds&quot;: [\n' +
+    '            &quot;known-zero&quot;\n' +
+    '          ],\n' +
+    '          &quot;groups&quot;: [\n' +
+    '            {\n' +
+    '              &quot;region&quot;: &quot;华南&quot;,\n' +
+    '              &quot;amountCents&quot;: 0,\n' +
+    '              &quot;rowCount&quot;: 1,\n' +
+    '              &quot;quantity&quot;: 1,\n' +
+    '              &quot;rowIds&quot;: [\n' +
+    '                &quot;known-zero&quot;\n' +
+    '              ]\n' +
+    '            }\n' +
+    '          ],\n' +
+    '          &quot;filters&quot;: {\n' +
+    '            &quot;month&quot;: &quot;2026-09&quot;,\n' +
+    '            &quot;region&quot;: &quot;华南&quot;,\n' +
+    '            &quot;channel&quot;: &quot;online&quot;\n' +
+    '          },\n' +
+    '          &quot;dataset&quot;: &quot;analysis-regression-zero-v1&quot;,\n' +
+    '          &quot;unit&quot;: &quot;分&quot;\n' +
+    '        }\n' +
+    '      ]\n' +
+    '    }\n' +
+    '  }\n' +
+    '}</pre></li><li><p>repair-analysis · 工具已返回</p><pre>{\n' +
+    '  &quot;ok&quot;: true,\n' +
+    '  &quot;fact&quot;: {\n' +
+    '    &quot;kind&quot;: &quot;regions&quot;,\n' +
+    '    &quot;status&quot;: &quot;found&quot;,\n' +
+    '    &quot;amountCents&quot;: 7300,\n' +
+    '    &quot;rowCount&quot;: 1,\n' +
+    '    &quot;quantity&quot;: 4,\n' +
+    '    &quot;rowIds&quot;: [\n' +
+    '      &quot;new-east&quot;\n' +
+    '    ],\n' +
+    '    &quot;groups&quot;: [\n' +
+    '      {\n' +
+    '        &quot;region&quot;: &quot;华东&quot;,\n' +
+    '        &quot;amountCents&quot;: 7300,\n' +
+    '        &quot;rowCount&quot;: 1,\n' +
+    '        &quot;quantity&quot;: 4,\n' +
+    '        &quot;rowIds&quot;: [\n' +
+    '          &quot;new-east&quot;\n' +
+    '        ]\n' +
+    '      }\n' +
+    '    ],\n' +
+    '    &quot;filters&quot;: {\n' +
+    '      &quot;month&quot;: &quot;2026-10&quot;,\n' +
+    '      &quot;region&quot;: &quot;华东&quot;,\n' +
+    '      &quot;channel&quot;: &quot;online&quot;\n' +
+    '    },\n' +
+    '    &quot;dataset&quot;: &quot;repair-current&quot;,\n' +
+    '    &quot;unit&quot;: &quot;分&quot;\n' +
+    '  },\n' +
+    '  &quot;artifact&quot;: {\n' +
+    '    &quot;id&quot;: &quot;1dd5cad3-2363-4f84-984a-6daf663a1a72:analysis:2&quot;,\n' +
+    '    &quot;name&quot;: &quot;sales-analysis.json&quot;,\n' +
+    '    &quot;sha256&quot;: &quot;876519eb337ae47223ae1dffa13e054942375762894bd1ce9b1e28be389ed097&quot;\n' +
+    '  },\n' +
+    '  &quot;review&quot;: {\n' +
+    '    &quot;before&quot;: &quot;1dd5cad3-2363-4f84-984a-6daf663a1a72:analysis:1&quot;,\n' +
+    '    &quot;after&quot;: &quot;1dd5cad3-2363-4f84-984a-6daf663a1a72:analysis:2&quot;,\n' +
+    '    &quot;accepted&quot;: true,\n' +
+    '    &quot;change&quot;: {\n' +
+    '      &quot;line&quot;: 11,\n' +
+    '      &quot;before&quot;: &quot;quantity: data.rows.length&quot;,\n' +
+    '      &quot;after&quot;: &quot;quantity: groups.reduce((sum,g) =&gt; sum + g.quantity, 0)&quot;\n' +
+    '    }\n' +
+    '  }\n' +
+    '}</pre></li></ol></details><section aria-label="受限分析与产物" class="analysis-panel space-y-4"><h3>受限分析与产物</h3><p>片段实际运行在独立 QuickJS runtime 中，只能读取本次允许的数据。产物来自执行返回值；业务字段是否通过核对，查看工具回执。</p><article class="rounded border p-3 space-y-2"><p>片段 f3d6764fcb2d · 工具调用 initial-analysis · 执行完成</p><div class="flex flex-wrap gap-2"><button type="button" tabindex="0" data-slot="button" class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2">查看本次分析片段</button><button type="button" tabindex="0" data-slot="button" class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destru'... 7468 more characters
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-21/learn-build-agent/tests/project-analysis-repair.test.ts:152:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<div class="project-run-output"><p>运行完成</p><div><h3>流式片段（已完整接收）</h3><pre class="stream-output" data-stream-state="complete">模拟器提供一个待修复片段，接下来会真实运行。只提出绑定本次失败快照的补丁；是否修好由真实重跑决定。{&quot;answer&quot;:&quot;修复片段已实际运行，当前数据与既定回归样例通过独立核对；首次错误仍保留。&quot;,&quot;facts&quot;:[{&quot;kind&quot;:&quot;regions&quot;,&quot;status&quot;:&quot;found&quot;,&quot;amountCents&quot;:7300,&quot;rowCount&quot;:1,&quot;quantity&quot;:4,&quot;rowIds&quot;:[&quot;new-east&quot;],&quot;groups&quot;:[{&quot;region&quot;:&quot;华东&quot;,&quot;amountCents&quot;:7300,&quot;rowCount&quot;:1,&quot;quantity&quot;:4,&quot;rowIds&quot;:[&quot;new-east&quot;]}],&quot;filters&quot;:{&quot;month&quot;:&quot;2026-10&quot;,&quot;region&quot;:&quot;华东&quot;,&quot;channel&quot;:&quot;online&quot;},&quot;dataset&quot;:&quot;repair-current&quot;,&quot;unit&quot;:&quot;分&quot;}],&quot;errors&quot;:[{&quot;callId&quot;:&quot;initial-analysis&quot;,&quot;code&quot;:&quot;analysis_validation&quot;}]}</pre></div><div class="project-answer"><h3>助理回答</h3><pre>修复片段已实际运行，当前数据与既定回归样例通过独立核对；首次错误仍保留。</pre></div><section aria-label="查询依据"><h3>查询依据</h3><pre>[\n  {\n    &quot;kind&quot;: &quot;regions&quot;,\n    &quot;status&quot;: &quot;found&quot;,\n    &quot;amountCents&quot;: 7300,\n    &quot;rowCount&quot;: 1,\n    &quot;quantity&quot;: 4,\n    &quot;rowIds&quot;: [\n      &quot;new-east&quot;\n    ],\n    &quot;groups&quot;: [\n      {\n        &quot;region&quot;: &quot;华东&quot;,\n        &quot;amountCents&quot;: 7300,\n        &quot;rowCount&quot;: 1,\n        &quot;quantity&quot;: 4,\n        &quot;rowIds&quot;: [\n          &quot;new-east&quot;\n        ]\n      }\n    ],\n    &quot;filters&quot;: {\n      &quot;month&quot;: &quot;2026-10&quot;,\n      &quot;region&quot;: &quot;华东&quot;,\n      &quot;channel&quot;: &quot;online&quot;\n    },\n    &quot;dataset&quot;: &quot;repair-current&quot;,\n    &quot;unit&quot;: &quot;分&quot;\n  }\n]</pre></section><section aria-label="查询失败回执"><h3>查询失败回执</h3><pre>[\n  {\n    &quot;callId&quot;: &quot;initial-analysis&quot;,\n    &quot;code&quot;: &quot;analysis_validation&quot;\n  }\n]</pre></section><details><summary>返回对象</summary><pre>{\n  &quot;answer&quot;: &quot;修复片段已实际运行，当前数据与既定回归样例通过独立核对；首次错误仍保留。&quot;,\n  &quot;facts&quot;: [\n    {\n      &quot;kind&quot;: &quot;regions&quot;,\n      &quot;status&quot;: &quot;found&quot;,\n      &quot;amountCents&quot;: 7300,\n      &quot;rowCount&quot;: 1,\n      &quot;quantity&quot;: 4,\n      &quot;rowIds&quot;: [\n        &quot;new-east&quot;\n      ],\n      &quot;groups&quot;: [\n        {\n          &quot;region&quot;: &quot;华东&quot;,\n          &quot;amountCents&quot;: 7300,\n          &quot;rowCount&quot;: 1,\n          &quot;quantity&quot;: 4,\n          &quot;rowIds&quot;: [\n            &quot;new-east&quot;\n          ]\n        }\n      ],\n      &quot;filters&quot;: {\n        &quot;month&quot;: &quot;2026-10&quot;,\n        &quot;region&quot;: &quot;华东&quot;,\n        &quot;channel&quot;: &quot;online&quot;\n      },\n      &quot;dataset&quot;: &quot;repair-current&quot;,\n      &quot;unit&quot;: &quot;分&quot;\n    }\n  ],\n  &quot;errors&quot;: [\n    {\n      &quot;callId&quot;: &quot;initial-analysis&quot;,\n      &quot;code&quot;: &quot;analysis_validation&quot;\n    }\n  ]\n}</pre></details><details class="project-tool-results" open=""><summary>已收到的工具结果 · 2</summary><ol><li><p>initial-analysis · 工具已返回</p><pre>{\n  &quot;ok&quot;: false,\n  &quot;code&quot;: &quot;analysis_validation&quot;,\n  &quot;analysisId&quot;: &quot;1dd5cad3-2363-4f84-984a-6daf663a1a72:analysis:1&quot;,\n  &quot;failure&quot;: {\n    &quot;kind&quot;: &quot;validation&quot;,\n    &quot;code&quot;: &quot;analysis_validation&quot;,\n    &quot;fields&quot;: [\n      &quot;current.fact&quot;\n    ]\n  },\n  &quot;repair&quot;: {\n    &quot;analysisId&quot;: &quot;1dd5cad3-2363-4f84-984a-6daf663a1a72:analysis:1&quot;,\n    &quot;baseDigest&quot;: &quot;f3d6764fcb2dbe17ffc344d11fb3dec4e7d6a39d2aafa849c1b9af4258731b1a&quot;,\n    &quot;kind&quot;: &quot;validation&quot;,\n    &quot;code&quot;: &quot;analysis_validation&quot;,\n    &quot;fields&quot;: [\n      &quot;current.fact&quot;\n    ],\n    &quot;goal&quot;: {\n      &quot;current&quot;: {\n        &quot;kind&quot;: &quot;regions&quot;,\n        &quot;status&quot;: &quot;found&quot;,\n        &quot;amountCents&quot;: 7300,\n        &quot;rowCount&quot;: 1,\n        &quot;quantity&quot;: 4,\n        &quot;rowIds&quot;: [\n          &quot;new-east&quot;\n        ],\n        &quot;groups&quot;: [\n          {\n            &quot;region&quot;: &quot;华东&quot;,\n            &quot;amountCents&quot;: 7300,\n            &quot;rowCount&quot;: 1,\n            &quot;quantity&quot;: 4,\n            &quot;rowIds&quot;: [\n              &quot;new-east&quot;\n            ]\n          }\n        ],\n        &quot;filters&quot;: {\n          &quot;month&quot;: &quot;2026-10&quot;,\n          &quot;region&quot;: &quot;华东&quot;,\n          &quot;channel&quot;: &quot;online&quot;\n        },\n        &quot;dataset&quot;: &quot;repair-current&quot;,\n        &quot;unit&quot;: &quot;分&quot;\n      },\n      &quot;regressions&quot;: [\n        {\n          &quot;kind&quot;: &quot;regions&quot;,\n          &quot;status&quot;: &quot;empty&quot;,\n          &quot;amountCents&quot;: null,\n          &quot;rowCount&quot;: 0,\n          &quot;quantity&quot;: 0,\n          &quot;rowIds&quot;: [],\n          &quot;groups&quot;: [],\n          &quot;filters&quot;: {\n            &quot;month&quot;: &quot;2026-09&quot;,\n            &quot;region&quot;: &quot;华南&quot;,\n            &quot;channel&quot;: &quot;offline&quot;\n          },\n          &quot;dataset&quot;: &quot;analysis-regression-empty-v1&quot;,\n          &quot;unit&quot;: &quot;分&quot;\n        },\n        {\n          &quot;kind&quot;: &quot;regions&quot;,\n          &quot;status&quot;: &quot;found&quot;,\n          &quot;amountCents&quot;: 0,\n          &quot;rowCount&quot;: 1,\n          &quot;quantity&quot;: 1,\n          &quot;rowIds&quot;: [\n            &quot;known-zero&quot;\n          ],\n          &quot;groups&quot;: [\n            {\n              &quot;region&quot;: &quot;华南&quot;,\n              &quot;amountCents&quot;: 0,\n              &quot;rowCount&quot;: 1,\n              &quot;quantity&quot;: 1,\n              &quot;rowIds&quot;: [\n                &quot;known-zero&quot;\n              ]\n            }\n          ],\n          &quot;filters&quot;: {\n            &quot;month&quot;: &quot;2026-09&quot;,\n            &quot;region&quot;: &quot;华南&quot;,\n            &quot;channel&quot;: &quot;online&quot;\n          },\n          &quot;dataset&quot;: &quot;analysis-regression-zero-v1&quot;,\n          &quot;unit&quot;: &quot;分&quot;\n        }\n      ]\n    }\n  }\n}</pre></li><li><p>repair-analysis · 工具已返回</p><pre>{\n  &quot;ok&quot;: true,\n  &quot;fact&quot;: {\n    &quot;kind&quot;: &quot;regions&quot;,\n    &quot;status&quot;: &quot;found&quot;,\n    &quot;amountCents&quot;: 7300,\n    &quot;rowCount&quot;: 1,\n    &quot;quantity&quot;: 4,\n    &quot;rowIds&quot;: [\n      &quot;new-east&quot;\n    ],\n    &quot;groups&quot;: [\n      {\n        &quot;region&quot;: &quot;华东&quot;,\n        &quot;amountCents&quot;: 7300,\n        &quot;rowCount&quot;: 1,\n        &quot;quantity&quot;: 4,\n        &quot;rowIds&quot;: [\n          &quot;new-east&quot;\n        ]\n      }\n    ],\n    &quot;filters&quot;: {\n      &quot;month&quot;: &quot;2026-10&quot;,\n      &quot;region&quot;: &quot;华东&quot;,\n      &quot;channel&quot;: &quot;online&quot;\n    },\n    &quot;dataset&quot;: &quot;repair-current&quot;,\n    &quot;unit&quot;: &quot;分&quot;\n  },\n  &quot;artifact&quot;: {\n    &quot;id&quot;: &quot;1dd5cad3-2363-4f84-984a-6daf663a1a72:analysis:2&quot;,\n    &quot;name&quot;: &quot;sales-analysis.json&quot;,\n    &quot;sha256&quot;: &quot;876519eb337ae47223ae1dffa13e054942375762894bd1ce9b1e28be389ed097&quot;\n  },\n  &quot;review&quot;: {\n    &quot;before&quot;: &quot;1dd5cad3-2363-4f84-984a-6daf663a1a72:analysis:1&quot;,\n    &quot;after&quot;: &quot;1dd5cad3-2363-4f84-984a-6daf663a1a72:analysis:2&quot;,\n    &quot;accepted&quot;: true,\n    &quot;change&quot;: {\n      &quot;line&quot;: 11,\n      &quot;before&quot;: &quot;quantity: data.rows.length&quot;,\n      &quot;after&quot;: &quot;quantity: groups.reduce((sum,g) =&gt; sum + g.quantity, 0)&quot;\n    }\n  }\n}</pre></li></ol></details><section aria-label="受限分析与产物" class="analysis-panel space-y-4"><h3>受限分析与产物</h3><p>片段实际运行在独立 QuickJS runtime 中，只能读取本次允许的数据。产物来自执行返回值；业务字段是否通过核对，查看工具回执。</p><article class="rounded border p-3 space-y-2"><p>片段 f3d6764fcb2d · 工具调用 initial-analysis · 执行完成</p><div class="flex flex-wrap gap-2"><button type="button" tabindex="0" data-slot="button" class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2">查看本次分析片段</button><button type="button" tabindex="0" data-slot="button" class="group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destru'... 7468 more characters,
+    expected: /本次修复差异/,
+    operator: 'match',
+    diff: 'simple'
+  }

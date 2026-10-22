@@ -152,3 +152,32 @@ test('the shared result view shows the actual bound repair diff and regression c
  assert.match(html,/本次修复差异/);assert.match(html,/当前数据与 2 个既定回归样例/);assert.match(html,/工程文件未被修改/);
  assert.match(html,/quantity: data.rows.length/);assert.match(html,/sum \+ g.quantity/);
 });
+
+test('all ECMAScript line terminators are rejected in both patch text fields before another analysis starts',async()=>{
+ for(const separator of ['\n','\r','\u2028','\u2029'])for(const field of ['find','replace'] as const){
+  const next=repairModel([],args=>({...args,...(field==='replace'?{replace:String(args.replace)+separator+'// unrelated'}:{find:'quantity: data.rows.length, groups,'+separator+'    rowIds:',replace:'quantity: groups.reduce((sum,g) => sum + g.quantity, 0), groups, rowIds:'})}));
+  const model:ModelHandler=async(request,context)=>{const response=await next(request,context);const call=response.output.find(item=>item.type==='function_call'&&item.name==='analyze_sales');if(call){const args=JSON.parse(String(call.arguments));args.code=String(args.code).replaceAll('\n',separator);call.arguments=JSON.stringify(args);}return response;};
+  const result=await executeSandbox({project:analysisRepairProject,input:'分析销售',data,budget:{timeMs:5000,outputChars:32000}},{simulatedModel:model});
+  assert.equal(result.status,'completed',result.error);
+  assert.equal(result.events?.filter(event=>event.kind==='analysis-start').length,1,field+': U+'+separator.charCodeAt(0).toString(16));
+  assert.deepEqual((result.value as {facts:unknown[]}).facts,[]);
+ }
+});
+
+import { createModelHandler } from '../src/lib/models/client';
+import { handleModelRequest } from '../src/lib/models/server';
+import { projectModelBudget, projectModelTarget } from '../src/lib/models/project';
+test('real SDK mode applies only the returned bounded patch and never falls back to simulated repair',async()=>{
+ const config={provider:'openai' as const,apiKey:'synthetic-repair-sdk-key',model:'fixture-model'};
+ const requests:ModelRequest[]=[];const external=repairModel(requests);let calls=0;
+ const model=createModelHandler(config,projectModelTarget,projectModelBudget,(_url,init)=>handleModelRequest(new Request('http://localhost/api/model',{method:'POST',headers:{'content-type':'application/json'},body:String(init?.body)}),async(_url,init)=>{
+  calls++;const response=await external(JSON.parse(String(init?.body)),{signal:new AbortController().signal,onDelta:()=>{}});
+  const delta=response.output_text?'data: '+JSON.stringify({type:'response.output_text.delta',delta:response.output_text})+'\n\n':'';
+  return new Response(delta+'data: '+JSON.stringify({type:'response.completed',response:{status:'completed',output:response.output,usage:{output_tokens:100}}})+'\n\n',{headers:{'content-type':'text/event-stream'}});
+ }));
+ const result=await executeSandbox({project:analysisRepairProject,mode:'real',input:'分析销售',data,budget:projectModelBudget},{model,simulatedModel:async()=>{throw new Error('unexpected fallback');}});
+ assert.equal(result.status,'completed',result.error);assert.equal(calls,3);
+ assert.equal(result.events?.filter(event=>event.kind==='analysis-result').length,2);
+ assert.equal((result.value as {facts:{quantity:number}[]}).facts[0].quantity,4);
+ assert.equal(JSON.stringify(result).includes(config.apiKey),false);
+});

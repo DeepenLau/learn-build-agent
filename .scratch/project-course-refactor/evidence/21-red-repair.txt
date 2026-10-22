@@ -1,0 +1,28 @@
+✖ one bounded model patch reruns actual analysis while preserving original evidence and project source (142.4225ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 688.086292
+
+✖ failing tests:
+
+test at tests/project-analysis-repair.test.ts:22:1
+✖ one bounded model patch reruns actual analysis while preserving original evidence and project source (142.4225ms)
+  AssertionError [ERR_ASSERTION]: initial and repaired fragments must both actually execute
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-21/learn-build-agent/tests/project-analysis-repair.test.ts:27:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
