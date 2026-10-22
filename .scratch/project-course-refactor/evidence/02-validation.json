@@ -1,0 +1,35 @@
+{
+  "integration": "0e6ba3e",
+  "commands": {
+    "pnpm lint": "passed",
+    "pnpm test": {
+      "passed": 164,
+      "failed": 0
+    },
+    "pnpm build": "passed",
+    "pnpm accept:export": {
+      "install": "passed",
+      "sharedRuntime": true,
+      "originBoundary": "passed",
+      "original": {
+        "message": "欢迎，开发者"
+      },
+      "edited": {
+        "message": "已修改，开发者"
+      }
+    }
+  },
+  "runtimeCoverage": [
+    "syntax/runtime/module initialization source locations",
+    "actual log/model event source locations",
+    "immutable source and input before async startup",
+    "forbidden imports before guest execution",
+    "cancellation race and late model response",
+    "time/output/memory budgets with successful subsequent runs",
+    "top-level await and dynamic imports"
+  ],
+  "unverified": [
+    "live model providers",
+    "screenshot visual QA (capture timed out)"
+  ]
+}

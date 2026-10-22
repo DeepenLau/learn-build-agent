@@ -1,9 +1,14 @@
 {
   "url": "http://localhost:4102/project",
+  "integration": "0e6ba3e",
   "checks": [
     "cross-file compile and runtime errors open exact original file, line and column",
     "stale result opens readonly captured source; current edit survives returning",
     "editing during a Worker run cannot change its result or original event location",
-    "stop retains actual log, ignores late completion and allows a new run"
+    "stop retains actual log, ignores late completion and allows a new run",
+    "shared standalone controls and export button retained; changing input expires results"
+  ],
+  "unverified": [
+    "Screenshot capture timed out; this record covers functional DOM and keyboard interactions."
   ]
 }
