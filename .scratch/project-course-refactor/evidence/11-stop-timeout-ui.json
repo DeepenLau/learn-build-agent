@@ -1,0 +1,17 @@
+{
+  "timeout": {
+    "observedAt": "2026-10-22T06:59:47.096Z",
+    "scenario": "loop-slow-final",
+    "output": "已达到上限\n\n流式片段（已保留，未完成）\n准备读取课程销售记录。\n已收到的工具结果 · 1\n\nsales_2026_10_east · 查询成功\n\n{\n  \"filters\": {\n    \"month\": \"2026-10\",\n    \"region\": \"华东\"\n  },\n  \"dataset\": \"course-sales-v1\",\n  \"unit\": \"分\",\n  \"status\": \"found\",\n  \"amountCents\": 180000,\n  \"rowIds\": [\n    \"s5\",\n    \"s6\"\n  ]\n}\n\n总运行时间已达到上限\n\n本次模拟响应 · 运行输入：2026-10 华东销售额是多少？ · 场景：loop-slow-final\n\n执行轨迹 · f56994c0-d441-486d-bd2c-e8575d0fb73e\n1. 模型请求\n定位 src/model.ts:8:38\n2. 流式片段\n定位 src/model.ts:8:38\n3. 流式片段\n定位 src/model.ts:8:38\n4. 流式片段\n定位 src/model.ts:8:38\n5. 流式片段\n定位 src/model.ts:8:38\n6. 模型返回\n定位 src/model.ts:8:38\n7. query_sales\n定位 src/tools.ts:15:36\n8. query_sales 返回\n定位 src/tools.ts:15:36\n9. 模型请求\n定位 src/model.ts:8:38\n10. 执行结束"
+  },
+  "stopped": {
+    "observedAt": "2026-10-22T06:59:47.951Z",
+    "output": "已停止\n\n流式片段（已保留，未完成）\n准备读取课程销售记录。\n已收到的工具结果 · 1\n\nsales_2026_10_east · 查询成功\n\n{\n  \"filters\": {\n    \"month\": \"2026-10\",\n    \"region\": \"华东\"\n  },\n  \"dataset\": \"course-sales-v1\",\n  \"unit\": \"分\",\n  \"status\": \"found\",\n  \"amountCents\": 180000,\n  \"rowIds\": [\n    \"s5\",\n    \"s6\"\n  ]\n}\n\n已主动停止；已收到的输出和轨迹已保留\n\n本次模拟响应 · 运行输入：2026-10 华东销售额是多少？ · 场景：loop-slow-final\n\n执行轨迹 · 9ba3ade6-bb53-4e31-abeb-be3336b0d0f3\n1. 模型请求\n定位 src/model.ts:8:38\n2. 流式片段\n定位 src/model.ts:8:38\n3. 流式片段\n定位 src/model.ts:8:38\n4. 流式片段\n定位 src/model.ts:8:38\n5. 流式片段\n定位 src/model.ts:8:38\n6. 模型返回\n定位 src/model.ts:8:38\n7. query_sales\n定位 src/tools.ts:15:36\n8. query_sales 返回\n定位 src/tools.ts:15:36\n9. 模型请求\n定位 src/model.ts:8:38"
+  },
+  "afterWait": {
+    "observedAt": "2026-10-22T07:00:05.980Z",
+    "output": "已停止\n\n流式片段（已保留，未完成）\n准备读取课程销售记录。\n已收到的工具结果 · 1\n\nsales_2026_10_east · 查询成功\n\n{\n  \"filters\": {\n    \"month\": \"2026-10\",\n    \"region\": \"华东\"\n  },\n  \"dataset\": \"course-sales-v1\",\n  \"unit\": \"分\",\n  \"status\": \"found\",\n  \"amountCents\": 180000,\n  \"rowIds\": [\n    \"s5\",\n    \"s6\"\n  ]\n}\n\n已主动停止；已收到的输出和轨迹已保留\n\n本次模拟响应 · 运行输入：2026-10 华东销售额是多少？ · 场景：loop-slow-final\n\n执行轨迹 · 9ba3ade6-bb53-4e31-abeb-be3336b0d0f3\n1. 模型请求\n定位 src/model.ts:8:38\n2. 流式片段\n定位 src/model.ts:8:38\n3. 流式片段\n定位 src/model.ts:8:38\n4. 流式片段\n定位 src/model.ts:8:38\n5. 流式片段\n定位 src/model.ts:8:38\n6. 模型返回\n定位 src/model.ts:8:38\n7. query_sales\n定位 src/tools.ts:15:36\n8. query_sales 返回\n定位 src/tools.ts:15:36\n9. 模型请求\n定位 src/model.ts:8:38",
+    "answerVisible": false
+  },
+  "unchanged": true
+}

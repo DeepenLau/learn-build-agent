@@ -1,0 +1,236 @@
+$ pnpm prepare:export && tsx scripts/accept-project-loop.ts
+$ node scripts/prepare-project-export.mjs
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +9
++++++++++
+Progress: resolved 9, reused 9, downloaded 0, added 9, done
+
+dependencies:
++ openai 7.39.0
++ quickjs-emscripten 0.32.0
++ typescript 5.9.3 (7.0.2 is available)
+
+Done in 816ms using pnpm v11.7.0
+{
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/course-loop-4uRBBw",
+  "archive": "personal continued project",
+  "install": "passed",
+  "sameCore": true,
+  "cases": [
+    {
+      "scenario": "normal",
+      "failRegion": null,
+      "status": "completed",
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 7100,
+          "rowIds": [
+            "east-local"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东"
+          },
+          "dataset": "local-loop-v2",
+          "unit": "分"
+        },
+        {
+          "status": "found",
+          "amountCents": 9300,
+          "rowIds": [
+            "south-local"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华南"
+          },
+          "dataset": "local-loop-v2",
+          "unit": "分"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "scenario": "normal",
+      "failRegion": "华南",
+      "status": "completed",
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 7100,
+          "rowIds": [
+            "east-local"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东"
+          },
+          "dataset": "local-loop-v2",
+          "unit": "分"
+        }
+      ],
+      "errors": [
+        {
+          "callId": "sales_2026_10_south",
+          "code": "data_unavailable"
+        }
+      ]
+    },
+    {
+      "scenario": "loop-reversed",
+      "failRegion": null,
+      "status": "completed",
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 9300,
+          "rowIds": [
+            "south-local"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华南"
+          },
+          "dataset": "local-loop-v2",
+          "unit": "分"
+        },
+        {
+          "status": "found",
+          "amountCents": 7100,
+          "rowIds": [
+            "east-local"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东"
+          },
+          "dataset": "local-loop-v2",
+          "unit": "分"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "scenario": "loop-reversed",
+      "failRegion": "华南",
+      "status": "completed",
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 7100,
+          "rowIds": [
+            "east-local"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东"
+          },
+          "dataset": "local-loop-v2",
+          "unit": "分"
+        }
+      ],
+      "errors": [
+        {
+          "callId": "sales_2026_10_south",
+          "code": "data_unavailable"
+        }
+      ]
+    },
+    {
+      "scenario": "loop-sequential",
+      "failRegion": null,
+      "status": "completed",
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 7100,
+          "rowIds": [
+            "east-local"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东"
+          },
+          "dataset": "local-loop-v2",
+          "unit": "分"
+        },
+        {
+          "status": "found",
+          "amountCents": 9300,
+          "rowIds": [
+            "south-local"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华南"
+          },
+          "dataset": "local-loop-v2",
+          "unit": "分"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "scenario": "loop-sequential",
+      "failRegion": "华南",
+      "status": "completed",
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 7100,
+          "rowIds": [
+            "east-local"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东"
+          },
+          "dataset": "local-loop-v2",
+          "unit": "分"
+        }
+      ],
+      "errors": [
+        {
+          "callId": "sales_2026_10_south",
+          "code": "data_unavailable"
+        }
+      ]
+    },
+    {
+      "scenario": "loop-empty",
+      "status": "failed",
+      "tools": 0,
+      "error": "invalid_response"
+    },
+    {
+      "scenario": "loop-duplicate-id",
+      "status": "failed",
+      "tools": 0,
+      "error": "call_id_conflict"
+    },
+    {
+      "scenario": "loop-reused-id",
+      "status": "failed",
+      "tools": 1,
+      "error": "call_id_conflict"
+    },
+    {
+      "scenario": "loop-no-final",
+      "status": "failed",
+      "tools": 3,
+      "error": "request_limit"
+    },
+    {
+      "scenario": "loop-many-tools",
+      "status": "failed",
+      "tools": 4,
+      "error": "tool_limit"
+    }
+  ],
+  "stepLimit": "one successful tool retained",
+  "stop": "worker exited; result retained; no late final",
+  "timeout": "limited; fact retained",
+  "editedSource": 87654,
+  "liveProviders": false
+}
