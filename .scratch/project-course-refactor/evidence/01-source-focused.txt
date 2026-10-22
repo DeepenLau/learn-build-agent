@@ -1,0 +1,35 @@
+✔ executes edited TypeScript against supplied lesson data and returns actual output (56.895625ms)
+✔ guest has no page, storage, network, host process, or worker bridge capabilities (8.207958ms)
+✔ errors, infinite loops and excess output remain bounded and a later execution works (55.659916ms)
+✔ exception messages are bounded like normal output (6.394917ms)
+✔ one project draft continues through lessons and a new runtime reads the saved files (63.469083ms)
+✔ reference and checkpoint switches archive the entire current draft before replacing it (0.502584ms)
+✔ failed archival cannot replace code and autosave failure retains edits for export (3.209666ms)
+✔ a later lesson adds only explicitly requested missing scaffold files (0.519292ms)
+✔ malformed or unreadable storage remains untouched while current memory can still be edited and exported (0.506166ms)
+✔ draft loading keeps known project fields and excludes unrelated credential metadata (0.473792ms)
+✔ a project runs its current imported TypeScript module without a course global (69.624417ms)
+✔ project imports are confined to its own files and the preset dependency (16.794625ms)
+✔ projects keep host capabilities inaccessible and preserve cancellation and resource limits (76.205458ms)
+✔ project errors and actual adapter events locate the imported TypeScript source (14.619333ms)
+✔ a running project captures files and input before asynchronous startup (12.139167ms)
+✔ a blocked import points to its original module specifier without running guest code (6.893375ms)
+✔ project cancellation retains received output and ignores a late model response (25.572875ms)
+✔ project time, output and memory limits retain earlier evidence and a fresh run recovers (1742.708791ms)
+✔ project entry waits for imported module initialization before calling run (7.243083ms)
+✔ an imported module initialization error keeps its own source location (7.80325ms)
+✔ the exported package preserves selected source files and excludes unrelated private state (31.014625ms)
+✔ export rejects outside paths while allowing a broken draft to be rescued unchanged (0.695417ms)
+✔ running and saving a project enforce the same UTF-8 source limit (1.2775ms)
+✔ project loading, execution and export agree at identity, file and legal size boundaries (126.612291ms)
+✔ a rejected UTF-8 draft keeps the saved source and accepts an edit back to the exact limit (1.481041ms)
+✔ the exported server validates the same files before starting a run (1044.401125ms)
+✔ legacy code keeps its character limit and ordinary runtime failures keep their status (16.032ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2403.775417

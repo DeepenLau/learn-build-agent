@@ -1,0 +1,43 @@
+✔ running and saving a project enforce the same UTF-8 source limit (1.110875ms)
+✔ project loading, execution and export agree at identity, file and legal size boundaries (86.378334ms)
+✔ a rejected UTF-8 draft keeps the saved source and accepts an edit back to the exact limit (1.152167ms)
+✖ the exported server validates the same files before starting a run (232.558083ms)
+✔ legacy code keeps its character limit and ordinary runtime failures keep their status (14.945125ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 583.076167
+
+✖ failing tests:
+
+test at tests/project-source-boundaries.test.ts:65:1
+✖ the exported server validates the same files before starting a run (232.558083ms)
+  AssertionError [ERR_ASSERTION]: UTF-8 over limit: must reject before executor startup
+  + actual - expected
+  
+  + {
+  +   id: 'source-1',
+  +   input: '',
+  +   mode: 'simulated',
+  +   projectId: 'business-assistant',
+  +   scenario: 'normal',
+  +   sourceDigest: 'bb7f6e57f6e293220458f55379e2162c7a836032ef3a82abb3234c3285793b2f',
+  +   version: 'v1'
+  + }
+  - undefined
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-source-validation/learn-build-agent/tests/project-source-boundaries.test.ts:104:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { id: 'source-1', projectId: 'business-assistant', version: 'v1', sourceDigest: 'bb7f6e57f6e293220458f55379e2162c7a836032ef3a82abb3234c3285793b2f', input: '', scenario: 'normal', mode: 'simulated' },
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

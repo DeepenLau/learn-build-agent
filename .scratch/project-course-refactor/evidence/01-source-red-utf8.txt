@@ -1,0 +1,30 @@
+✖ running and saving a project enforce the same UTF-8 source limit (44.675417ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 296.144041
+
+✖ failing tests:
+
+test at tests/project-source-boundaries.test.ts:12:1
+✖ running and saving a project enforce the same UTF-8 source limit (44.675417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'completed'
+  - 'limited'
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-source-validation/learn-build-agent/tests/project-source-boundaries.test.ts:18:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'completed',
+    expected: 'limited',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

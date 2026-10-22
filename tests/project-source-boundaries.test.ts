@@ -1,0 +1,132 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { executeSandbox } from '../src/lib/execution/sandbox';
+import { createProjectArchive } from '../src/lib/project-course/export';
+import { readProjectSource } from '../src/lib/project-course/source';
+import type { ProjectSource } from '../src/lib/execution/types';
+
+const entry = 'src/main.ts';
+const source = 'export function run() { return "ok"; }';
+const project = (code = source): ProjectSource => ({ id: 'business-assistant', version: 'v1', entry, files: { [entry]: code } });
+
+test('running and saving a project enforce the same UTF-8 source limit', async () => {
+  const oversized = project('/*' + '中'.repeat(34000) + '*/\n' + source);
+  assert.equal(Buffer.byteLength(oversized.files[entry]), 102043);
+  assert.throws(() => readProjectSource(oversized), /100 KB/);
+  await assert.rejects(createProjectArchive(oversized), /100 KB/);
+  const result = await executeSandbox({ project: oversized });
+  assert.equal(result.status, 'limited');
+  assert.equal(result.value, undefined);
+  assert.match(result.error!, /100 KB/);
+});
+
+import { sourceBoundaryCases } from './project-source-cases';
+import { ProjectDraftStore, projectDraftKey } from '../src/lib/project-course/drafts';
+
+test('project loading, execution and export agree at identity, file and legal size boundaries', async () => {
+  for (const item of sourceBoundaryCases) {
+    const result = await executeSandbox({ project: item.project, budget: { timeMs: 5000 } });
+    assert.equal(result.status, item.status, item.name);
+    if (item.status === 'completed') {
+      assert.deepEqual(readProjectSource(item.project), item.project, item.name);
+      assert.ok((await createProjectArchive(item.project)).length > 0, item.name);
+      assert.equal(result.value, 'ok', item.name);
+    } else {
+      assert.throws(() => readProjectSource(item.project), /工程/, item.name);
+      await assert.rejects(createProjectArchive(item.project), /工程/, item.name);
+      assert.equal(result.value, undefined, item.name);
+      assert.equal(result.events?.some(event => event.kind === 'final'), false, item.name);
+    }
+  }
+});
+
+test('a rejected UTF-8 draft keeps the saved source and accepts an edit back to the exact limit', () => {
+  const records = new Map<string, string>();
+  const storage = { getItem: (key: string) => records.get(key) ?? null, setItem: (key: string, value: string) => { records.set(key, value); } };
+  const store = new ProjectDraftStore(() => storage);
+  store.load({ lessonId: 'source-boundary', stage: 'S1', kind: 'starter', project: project() });
+  const before = storage.getItem(projectDraftKey);
+  store.edit(entry, sourceBoundaryCases.find(item => item.name === 'UTF-8 over limit')!.project.files[entry]);
+  assert.equal(store.flush(), false);
+  assert.equal(storage.getItem(projectDraftKey), before);
+  const exact = sourceBoundaryCases.find(item => item.name === 'UTF-8 exact limit')!.project.files[entry];
+  assert.equal(Buffer.byteLength(exact), 100000);
+  store.edit(entry, exact); assert.equal(store.flush(), true);
+  const reopened = new ProjectDraftStore(() => storage);
+  reopened.load({ lessonId: 'source-boundary', stage: 'S1', kind: 'starter', project: project() });
+  assert.equal(reopened.getSnapshot().record!.current.project.files[entry], exact);
+});
+
+import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { execFileSync, spawn } from 'node:child_process';
+
+test('the exported server validates the same files before starting a run', { timeout: 30000 }, async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'project-source-boundary-'));
+  await writeFile(join(directory, 'project.tar'), await createProjectArchive(project()));
+  execFileSync('tar', ['-xf', 'project.tar'], { cwd: directory });
+  // Reuse installed fixed dependencies; clean-install coverage lives in accept:export.
+  await symlink(resolve('node_modules'), join(directory, 'node_modules'), 'dir');
+  const server = spawn(process.execPath, ['server.mjs'], { cwd: directory, env: { NODE_ENV: 'test', PORT: '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  let stderr = '';
+  server.stderr.on('data', chunk => { stderr += String(chunk); });
+  try {
+    const url = await new Promise<string>((resolveUrl, reject) => {
+      const timer = setTimeout(() => reject(new Error('server startup timeout: ' + stderr)), 10000);
+      server.stdout.on('data', chunk => { const match = String(chunk).match(/http:\/\/127\.0\.0\.1:\d+/); if (match) { clearTimeout(timer); resolveUrl(match[0]); } });
+      server.once('exit', code => { clearTimeout(timer); reject(new Error(`server exited ${code}: ${stderr}`)); });
+    });
+    let sequence = 0;
+    const run = async () => {
+      const response = await fetch(`${url}/api/run`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ runId: `source-${++sequence}`, input: '' }) });
+      assert.equal(response.status, 200); return response.json();
+    };
+    for (const item of sourceBoundaryCases) {
+      await rm(join(directory, 'project'), { recursive: true, force: true });
+      await mkdir(join(directory, 'project'));
+      if (item.status === 'completed') {
+        await writeFile(join(directory, 'project.tar'), await createProjectArchive(item.project));
+        execFileSync('tar', ['-xf', 'project.tar'], { cwd: directory });
+        for (const [path, code] of Object.entries(item.project.files)) assert.equal(await readFile(join(directory, 'project', path), 'utf8'), code, item.name);
+      } else {
+        await writeFile(join(directory, 'project.json'), JSON.stringify({ ...item.project, files: Object.keys(item.project.files) }));
+        for (const [path, code] of Object.entries(item.project.files)) {
+          if (!/^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.ts$/.test(path)) continue;
+          await mkdir(dirname(join(directory, 'project', path)), { recursive: true });
+          await writeFile(join(directory, 'project', path), code);
+        }
+      }
+      const result = await run();
+      assert.equal(result.status, item.status, item.name);
+      if (item.status === 'completed') assert.equal(result.value, 'ok', item.name);
+      else {
+        assert.equal(result.projectSnapshot, undefined, item.name + ': must reject before executor startup');
+        assert.equal(result.value, undefined, item.name);
+        assert.equal(result.events.length, 0, item.name);
+        let error = ''; try { readProjectSource(item.project); } catch (value) { error = (value as Error).message; }
+        assert.equal(result.error, error, item.name);
+      }
+    }
+    await rm(join(directory, 'project'), { recursive: true, force: true }); await mkdir(join(directory, 'project/src'), { recursive: true });
+    await writeFile(join(directory, 'outside.ts'), 'export function run() { return "outside sentinel"; }');
+    await symlink(join(directory, 'outside.ts'), join(directory, 'project', entry));
+    await writeFile(join(directory, 'project.json'), JSON.stringify({ ...project(), files: [entry] }));
+    const outside = await run();
+    assert.equal(outside.status, 'failed'); assert.equal(outside.projectSnapshot, undefined); assert.doesNotMatch(JSON.stringify(outside), /outside sentinel/);
+    await rm(join(directory, 'project', entry));
+    await writeFile(join(directory, 'project', entry), source);
+    await writeFile(join(directory, 'project.json'), JSON.stringify({ ...project(), files: [entry, entry] }));
+    const duplicate = await run(); assert.equal(duplicate.status, 'failed'); assert.equal(duplicate.projectSnapshot, undefined);
+  } finally {
+    if (server.exitCode === null && server.signalCode === null) { server.kill('SIGTERM'); await new Promise(resolveExit => server.once('exit', resolveExit)); }
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('legacy code keeps its character limit and ordinary runtime failures keep their status', async () => {
+  const legacy = '/*' + '中'.repeat(34000) + '*/ return 42;';
+  assert.equal((await executeSandbox({ code: legacy })).value, 42);
+  assert.equal((await executeSandbox({ code: ' '.repeat(100001) })).status, 'limited');
+  assert.equal((await executeSandbox({ project: project('export function run() { throw new Error("broken"); }') })).status, 'failed');
+});

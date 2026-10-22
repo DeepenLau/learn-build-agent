@@ -4,6 +4,7 @@ import { readFile, realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, sep } from 'node:path';
 import { fork } from 'node:child_process';
+import { readProjectSource, ProjectSourceError, ProjectSourceLimitError } from './source.mjs';
 import { createStandaloneModel, readModelConfig, ModelError, modelErrorCode, modelErrorTiming, projectModelBudget } from './model.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -12,21 +13,17 @@ const active = new Map();
 const assets = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/styles.css': ['styles.css', 'text/css; charset=utf-8'] };
 async function loadProject() {
   const manifest = JSON.parse(await readFile(resolve(root, 'project.json'), 'utf8'));
-  if (typeof manifest.id !== 'string' || typeof manifest.version !== 'string' || typeof manifest.entry !== 'string') throw new Error('无效工程身份');
-  if (!Array.isArray(manifest.files) || !manifest.files.length || manifest.files.length > 64) throw new Error('无效工程文件集合');
+  if (!Array.isArray(manifest.files) || manifest.files.some(path => typeof path !== 'string') || new Set(manifest.files).size !== manifest.files.length) throw new Error('无效工程文件集合');
+  const project = readProjectSource({ ...manifest, files: Object.fromEntries(manifest.files.map(path => [path, ''])) });
   const directory = await realpath(resolve(root, 'project'));
-  const files = {};
-  let total = 0;
-  for (const path of manifest.files) {
-    if (typeof path !== 'string' || !/^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.ts$/.test(path)) throw new Error('无效工程路径');
+  for (const path of Object.keys(project.files)) {
     const actual = await realpath(resolve(directory, path));
     if (!actual.startsWith(directory + sep)) throw new Error('文件超出工程范围');
-    const source = await readFile(actual, 'utf8');
-    total += source.length;
-    if (total > 100_000) throw new Error('工程代码超过 100 KB');
-    files[path] = source;
+    project.files[path] = await readFile(actual, 'utf8');
+    // Stop reading as soon as the accumulated source exceeds the common limit.
+    readProjectSource(project);
   }
-  return { id: manifest.id, version: manifest.version, entry: manifest.entry, files };
+  return project;
 }
 function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSource = {}) {
   return new Promise(resolveResult => {
@@ -67,7 +64,7 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSourc
       worker.on('error', () => finish({ status: 'failed', errorKind: 'infrastructure', error: '隔离执行器启动失败' }));
       worker.on('exit', () => { if (!finished) finish({ status: 'failed', errorKind: 'infrastructure', error: '隔离执行器意外退出' }); worker.removeAllListeners(); });
       worker.send({ project, input, ...dataSource, runId, scenario, mode, budget: projectModelBudget });
-    }).catch(() => finish({ status: 'failed', errorKind: 'execution', error: '工程文件无效，请检查 project.json 与 project/。' }));
+    }).catch(error => finish({ status: error instanceof ProjectSourceLimitError ? 'limited' : 'failed', errorKind: 'execution', error: error instanceof ProjectSourceError ? error.message : '工程文件无效，请检查 project.json 与 project/。' }));
   });
 }
 const server = createServer(async (request, response) => {

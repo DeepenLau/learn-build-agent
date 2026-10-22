@@ -1,0 +1,32 @@
+✔ running and saving a project enforce the same UTF-8 source limit (1.116ms)
+✖ project loading, execution and export agree at identity, file and legal size boundaries (36.211708ms)
+✔ a rejected UTF-8 draft keeps the saved source and accepts an edit back to the exact limit (1.496ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 277.342792
+
+✖ failing tests:
+
+test at tests/project-source-boundaries.test.ts:26:1
+✖ project loading, execution and export agree at identity, file and legal size boundaries (36.211708ms)
+  AssertionError [ERR_ASSERTION]: invalid path xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.ts
+  + actual - expected
+  
+  + 'completed'
+  - 'failed'
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-source-validation/learn-build-agent/tests/project-source-boundaries.test.ts:29:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'completed',
+    expected: 'failed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
