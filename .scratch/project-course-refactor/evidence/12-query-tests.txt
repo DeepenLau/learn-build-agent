@@ -1,0 +1,18 @@
+✔ channel filtering intersects month and optional region and keeps matching sources (94.419875ms)
+✔ sales_by_region executes registered grouping with cents, row counts, quantities and sources (46.789625ms)
+✔ a comparison uses actual month-matched facts even when the model queries the later month first (56.503834ms)
+✔ optional filters remain optional and invalid channels never execute a tool (181.287792ms)
+✔ comparison simulation accepts normal, reversed and split queries with the same program result (1409.311292ms)
+✔ zero baseline, empty baseline and read failure keep distinct facts and never invent growth (1301.3745ms)
+✔ comparison without prior query facts cannot take amounts from model arguments (100.790625ms)
+✔ ranking and sources change together, and an altered quantity in model output is rejected (309.924208ms)
+✔ personal loop code continues through file additions and explicit query, registry, agent and budget edits (6872.448458ms)
+✔ debugging one fault exposes the next, and equivalent intersection code is accepted (19188.857667ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29896.709417

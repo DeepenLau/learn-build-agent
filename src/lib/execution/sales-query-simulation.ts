@@ -12,8 +12,8 @@ export function makeSalesQueryPlan(question:string, tools:unknown[]=[]):SalesQue
  const regions=['华东','华南','华北'].filter(value=>question.includes(value));
  const online=/线上|online/.test(question), offline=/线下|offline/.test(question);
  if(!months.length||months.length>2||online&&offline)throw new Error('simulation_scope：提供一至两个月份和一个渠道');
- const channels=online?{channel:'online'}:offline?{channel:'offline'}:{};
- const scopes=question.includes('全部地区')||!regions.length?[{}]:regions.map(region=>({region}));
+ const channels: Record<string, string> =online?{channel:'online'}:offline?{channel:'offline'}:{};
+ const scopes: Record<string, string>[] =question.includes('全部地区')||!regions.length?[{}]:regions.map(region=>({region}));
  let plan:SalesQueryPlanItem[];
  if(question.includes('比较')){
   if(months.length!==2||scopes.length!==1)throw new Error('simulation_scope：比较需要两个不同月份与同一地区范围');

@@ -1,0 +1,714 @@
+$ pnpm prepare:export && tsx scripts/accept-project-sales-query.ts
+$ node scripts/prepare-project-export.mjs
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +9
++++++++++
+Progress: resolved 9, reused 9, downloaded 0, added 9, done
+
+dependencies:
++ openai 7.39.0
++ quickjs-emscripten 0.32.0
++ typescript 5.9.3 (7.0.2 is available)
+
+Done in 704ms using pnpm v11.7.0
+{
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/course-sales-query-oUkCP7",
+  "exactSourceFiles": true,
+  "cases": [
+    {
+      "input": "2026-10华东线上销售额",
+      "scenario": "normal",
+      "injected": false,
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 120000,
+            "rowIds": [
+              "s5"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "course-sales-v1",
+            "unit": "分"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "2026-10全部地区线上排名",
+      "scenario": "normal",
+      "injected": true,
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "kind": "regions",
+            "status": "found",
+            "amountCents": 3000,
+            "rowCount": 4,
+            "quantity": 14,
+            "rowIds": [
+              "a",
+              "b",
+              "d",
+              "e"
+            ],
+            "groups": [
+              {
+                "region": "华南",
+                "amountCents": 1500,
+                "rowCount": 1,
+                "quantity": 1,
+                "rowIds": [
+                  "d"
+                ]
+              },
+              {
+                "region": "华东",
+                "amountCents": 1000,
+                "rowCount": 2,
+                "quantity": 9,
+                "rowIds": [
+                  "a",
+                  "b"
+                ]
+              },
+              {
+                "region": "华北",
+                "amountCents": 500,
+                "rowCount": 1,
+                "quantity": 4,
+                "rowIds": [
+                  "e"
+                ]
+              }
+            ],
+            "filters": {
+              "month": "2026-10",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "比较2026-09和2026-10华东线上销售额",
+      "scenario": "normal",
+      "injected": true,
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 800,
+            "rowIds": [
+              "f"
+            ],
+            "filters": {
+              "month": "2026-09",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分"
+          },
+          {
+            "status": "found",
+            "amountCents": 1000,
+            "rowIds": [
+              "a",
+              "b"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分"
+          },
+          {
+            "kind": "comparison",
+            "status": "ready",
+            "before": {
+              "status": "found",
+              "amountCents": 800,
+              "rowIds": [
+                "f"
+              ],
+              "filters": {
+                "month": "2026-09",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "query-check-v2",
+              "unit": "分"
+            },
+            "after": {
+              "status": "found",
+              "amountCents": 1000,
+              "rowIds": [
+                "a",
+                "b"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "query-check-v2",
+              "unit": "分"
+            },
+            "deltaCents": 200,
+            "growthRate": 0.25,
+            "reason": null,
+            "missingMonths": [],
+            "filters": {
+              "beforeMonth": "2026-09",
+              "afterMonth": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分",
+            "rowIds": [
+              "f",
+              "a",
+              "b"
+            ]
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "比较2026-09和2026-10华东线上销售额",
+      "scenario": "loop-reversed",
+      "injected": true,
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 1000,
+            "rowIds": [
+              "a",
+              "b"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分"
+          },
+          {
+            "status": "found",
+            "amountCents": 800,
+            "rowIds": [
+              "f"
+            ],
+            "filters": {
+              "month": "2026-09",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分"
+          },
+          {
+            "kind": "comparison",
+            "status": "ready",
+            "before": {
+              "status": "found",
+              "amountCents": 800,
+              "rowIds": [
+                "f"
+              ],
+              "filters": {
+                "month": "2026-09",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "query-check-v2",
+              "unit": "分"
+            },
+            "after": {
+              "status": "found",
+              "amountCents": 1000,
+              "rowIds": [
+                "a",
+                "b"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "query-check-v2",
+              "unit": "分"
+            },
+            "deltaCents": 200,
+            "growthRate": 0.25,
+            "reason": null,
+            "missingMonths": [],
+            "filters": {
+              "beforeMonth": "2026-09",
+              "afterMonth": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分",
+            "rowIds": [
+              "f",
+              "a",
+              "b"
+            ]
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "比较2026-09和2026-10华东线上销售额",
+      "scenario": "loop-sequential",
+      "injected": true,
+      "status": "completed",
+      "value": {
+        "answer": "已根据查询事实组织说明，金额单位为分。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 800,
+            "rowIds": [
+              "f"
+            ],
+            "filters": {
+              "month": "2026-09",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分"
+          },
+          {
+            "status": "found",
+            "amountCents": 1000,
+            "rowIds": [
+              "a",
+              "b"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分"
+          },
+          {
+            "kind": "comparison",
+            "status": "ready",
+            "before": {
+              "status": "found",
+              "amountCents": 800,
+              "rowIds": [
+                "f"
+              ],
+              "filters": {
+                "month": "2026-09",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "query-check-v2",
+              "unit": "分"
+            },
+            "after": {
+              "status": "found",
+              "amountCents": 1000,
+              "rowIds": [
+                "a",
+                "b"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "query-check-v2",
+              "unit": "分"
+            },
+            "deltaCents": 200,
+            "growthRate": 0.25,
+            "reason": null,
+            "missingMonths": [],
+            "filters": {
+              "beforeMonth": "2026-09",
+              "afterMonth": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分",
+            "rowIds": [
+              "f",
+              "a",
+              "b"
+            ]
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "比较2026-09和2026-10华东线上销售额",
+      "scenario": "normal",
+      "injected": true,
+      "status": "completed",
+      "value": {
+        "answer": "基期为零，差额见比较事实，增长率不可计算。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 0,
+            "rowIds": [
+              "f"
+            ],
+            "filters": {
+              "month": "2026-09",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分"
+          },
+          {
+            "status": "found",
+            "amountCents": 1000,
+            "rowIds": [
+              "a",
+              "b"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分"
+          },
+          {
+            "kind": "comparison",
+            "status": "zero_base",
+            "before": {
+              "status": "found",
+              "amountCents": 0,
+              "rowIds": [
+                "f"
+              ],
+              "filters": {
+                "month": "2026-09",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "query-check-v2",
+              "unit": "分"
+            },
+            "after": {
+              "status": "found",
+              "amountCents": 1000,
+              "rowIds": [
+                "a",
+                "b"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "query-check-v2",
+              "unit": "分"
+            },
+            "deltaCents": 1000,
+            "growthRate": null,
+            "reason": "zero_base",
+            "missingMonths": [],
+            "filters": {
+              "beforeMonth": "2026-09",
+              "afterMonth": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分",
+            "rowIds": [
+              "f",
+              "a",
+              "b"
+            ]
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "比较2026-09和2026-10华东线上销售额",
+      "scenario": "normal",
+      "injected": true,
+      "status": "completed",
+      "value": {
+        "answer": "缺少可比较的销售记录，差额与增长率未计算。",
+        "facts": [
+          {
+            "status": "empty",
+            "amountCents": null,
+            "rowIds": [],
+            "filters": {
+              "month": "2026-09",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分"
+          },
+          {
+            "status": "found",
+            "amountCents": 1000,
+            "rowIds": [
+              "a",
+              "b"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分"
+          },
+          {
+            "kind": "comparison",
+            "status": "incomplete",
+            "before": {
+              "status": "empty",
+              "amountCents": null,
+              "rowIds": [],
+              "filters": {
+                "month": "2026-09",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "query-check-v2",
+              "unit": "分"
+            },
+            "after": {
+              "status": "found",
+              "amountCents": 1000,
+              "rowIds": [
+                "a",
+                "b"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "query-check-v2",
+              "unit": "分"
+            },
+            "deltaCents": null,
+            "growthRate": null,
+            "reason": "empty_period",
+            "missingMonths": [
+              "2026-09"
+            ],
+            "filters": {
+              "beforeMonth": "2026-09",
+              "afterMonth": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分",
+            "rowIds": [
+              "a",
+              "b"
+            ]
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "input": "比较2026-09和2026-10华东线上销售额",
+      "scenario": "normal",
+      "injected": true,
+      "status": "completed",
+      "value": {
+        "answer": "部分查询失败，保留已取得事实，比较尚未完成。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 800,
+            "rowIds": [
+              "f"
+            ],
+            "filters": {
+              "month": "2026-09",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分"
+          },
+          {
+            "kind": "comparison",
+            "status": "incomplete",
+            "before": {
+              "status": "found",
+              "amountCents": 800,
+              "rowIds": [
+                "f"
+              ],
+              "filters": {
+                "month": "2026-09",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "query-check-v2",
+              "unit": "分"
+            },
+            "after": null,
+            "deltaCents": null,
+            "growthRate": null,
+            "reason": "missing_fact",
+            "missingMonths": [
+              "2026-10"
+            ],
+            "filters": {
+              "beforeMonth": "2026-09",
+              "afterMonth": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "query-check-v2",
+            "unit": "分",
+            "rowIds": [
+              "f"
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "callId": "query_1_e4bc34e0",
+            "code": "data_unavailable"
+          }
+        ]
+      }
+    },
+    {
+      "input": "2026-10华东线上销售额",
+      "scenario": "normal",
+      "injected": true,
+      "status": "completed",
+      "value": {
+        "answer": "当前查询失败，请查看错误回执。",
+        "facts": [],
+        "errors": [
+          {
+            "callId": "query_1_e4bc34e0",
+            "code": "data_unavailable"
+          }
+        ]
+      }
+    },
+    {
+      "input": "2026-10华东线上销售额",
+      "scenario": "query-invalid-channel",
+      "injected": true,
+      "status": "completed",
+      "value": {
+        "answer": "当前查询失败，请查看错误回执。",
+        "facts": [],
+        "errors": [
+          {
+            "callId": "query_1_e4bc34e0",
+            "code": "invalid_arguments"
+          }
+        ]
+      }
+    },
+    {
+      "input": "2026-10华东线上销售额",
+      "scenario": "tool-wrong-fact",
+      "injected": true,
+      "status": "failed"
+    }
+  ],
+  "changedLocalFixture": {
+    "kind": "comparison",
+    "status": "ready",
+    "before": {
+      "status": "found",
+      "amountCents": 800,
+      "rowIds": [
+        "f"
+      ],
+      "filters": {
+        "month": "2026-09",
+        "region": "华东",
+        "channel": "online"
+      },
+      "dataset": "query-check-v2",
+      "unit": "分"
+    },
+    "after": {
+      "status": "found",
+      "amountCents": 5300,
+      "rowIds": [
+        "local-changed",
+        "b"
+      ],
+      "filters": {
+        "month": "2026-10",
+        "region": "华东",
+        "channel": "online"
+      },
+      "dataset": "query-check-v2",
+      "unit": "分"
+    },
+    "deltaCents": 4500,
+    "growthRate": 5.625,
+    "reason": null,
+    "missingMonths": [],
+    "filters": {
+      "beforeMonth": "2026-09",
+      "afterMonth": "2026-10",
+      "region": "华东",
+      "channel": "online"
+    },
+    "dataset": "query-check-v2",
+    "unit": "分",
+    "rowIds": [
+      "f",
+      "local-changed",
+      "b"
+    ]
+  },
+  "liveProviders": false
+}
