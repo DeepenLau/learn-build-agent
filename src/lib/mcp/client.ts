@@ -1,3 +1,4 @@
+import {mcpTraceMessage,safeMcpToolResult} from './diagnostics';
 import {MCP_PERMISSION_CODE} from './scope';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
@@ -17,8 +18,8 @@ export function createMcpClient(transport: Transport, kind: McpTransportKind, di
     const observed: Transport = {
         start: () => transport.start(), close: () => transport.close(),
         send: async (message, options) => { if ('id' in message && 'method' in message && current)
-            pending.set(message.id, current); current?.onMessage({ transport: kind, direction: 'sent', message }); await transport.send(message, options); },
-        set onmessage(handler: Transport['onmessage']) { transport.onmessage = (message, extra) => { const id = 'id' in message ? message.id : undefined; const context = id !== undefined ? pending.get(id) : current; context?.onMessage({ transport: kind, direction: 'received', message }); if (id !== undefined && ('result' in message || 'error' in message))
+            pending.set(message.id, current); current?.onMessage({ transport: kind, direction: 'sent', message: mcpTraceMessage(message,'id' in message && pending.has(message.id)?message.id:undefined) }); await transport.send(message, options); },
+        set onmessage(handler: Transport['onmessage']) { transport.onmessage = (message, extra) => { const id = 'id' in message ? message.id : undefined; const context = id !== undefined ? pending.get(id) : current; context?.onMessage({ transport: kind, direction: 'received', message: mcpTraceMessage(message,id!==undefined&&pending.has(id)?id:undefined) }); if (id !== undefined && ('result' in message || 'error' in message))
             pending.delete(id); handler?.(message, extra); }; },
         get onclose() { return transport.onclose; }, get onerror() { return transport.onerror; },
         set onerror(handler) { transport.onerror = handler; }, set onclose(handler) { transport.onclose = handler; },
@@ -76,7 +77,7 @@ export function createMcpClient(transport: Transport, kind: McpTransportKind, di
                 }
                 if (!discovered.has(request.params.name))
                     throw new McpBoundaryError(request.params.name === 'query_sales' ? 'mcp_not_discovered' : 'mcp_denied');
-                return await client.callTool(request.params, undefined, options);
+                return safeMcpToolResult(await client.callTool(request.params, undefined, options));
             }
             catch (error) {
                 if(error instanceof McpError && error.code===ErrorCode.ConnectionClosed && transportFailure instanceof McpBoundaryError)throw transportFailure;

@@ -1,3 +1,4 @@
+import {safeReportError} from './report-errors';
 import type { ProjectSource } from '../execution/types';
 
 export interface ReportIdentity { projectId: string; version: string; sourceDigest: string }
@@ -35,11 +36,14 @@ function subject(value: unknown): ReportSubject {
 /** Host capability boundary: opaque learner state, trusted review records and an idempotent local effect. */
 export class ReportStore {
   constructor(private storage: ReportStorage, private effect: ReportEffect, private now = () => Date.now()) {}
-  async list() { return this.storage.transact(ledger => clone(Object.values(ledger.records))); }
+  private async transaction<T>(change:(ledger:ReportLedger)=>T):Promise<T>{
+    try{return await this.storage.transact(change);}catch(error){throw safeReportError(error);}
+  }
+  async list() { return this.transaction(ledger => clone(Object.values(ledger.records))); }
   async review(reportId: string, binding: string, decision: ReportDecision) {
     id(reportId);
     if (!['approved','rejected','revoked','cancelled'].includes(decision)) throw new Error('report_decision');
-    return this.storage.transact(ledger => {
+    return this.transaction(ledger => {
       const record = ledger.records[reportId];
       if (!record || record.binding!==binding) throw new Error('report_changed：预览版本已变化，请重新查看');
       if (decision==='approved' && (record.state.subject.expiresAt<=this.now() || record.grant && record.grant.decision!=='approved')) throw new Error('report_review_closed：请创建新的审批请求');
@@ -53,12 +57,12 @@ export class ReportStore {
       const current = await identity;
       if (operation==='context') return {...current,now:this.now()};
       const args = object(value), reportId = id(args.id);
-      if (operation==='load') return this.storage.transact(ledger => clone(ledger.records[reportId] ?? null));
+      if (operation==='load') return this.transaction(ledger => clone(ledger.records[reportId] ?? null));
       if (operation==='save') {
         const state = object(args.state), candidate = subject(state.subject);
         if (candidate.reportId!==reportId || stable(candidate.project)!==stable(current)) throw new Error('report_source_changed');
         const binding = await reportDigest(candidate);
-        return this.storage.transact(ledger => {
+        return this.transaction(ledger => {
           const previous=ledger.records[reportId];
           if (args.revision!==(previous?.revision ?? 0)) throw new Error('report_conflict：记录已变化，请重新读取');
           if (Object.keys(ledger.records).length>=40 && !previous) throw new Error('report_storage_limit');
@@ -70,11 +74,11 @@ export class ReportStore {
         });
       }
       if (operation!=='deliver') throw new Error('report_operation');
-      const initial=await this.storage.transact(ledger=>clone(ledger.records[reportId]??null));
+      const initial=await this.transaction(ledger=>clone(ledger.records[reportId]??null));
       if (!initial) throw new Error('report_missing');
       const proposal=initial.state.subject;
       const key=await reportDigest({reportId:proposal.reportId,reportVersion:proposal.reportVersion,artifact:proposal.artifact,parameters:proposal.parameters,recipient:proposal.recipient,scope:proposal.scope,project:proposal.project});
-      const intent=await this.storage.transact(ledger=>{
+      const intent=await this.transaction(ledger=>{
         const record=ledger.records[reportId];
         if (!record || record.revision!==args.revision || record.binding!==initial.binding) throw new Error('report_conflict');
         if (stable(record.state.subject.project)!==stable(current)) throw new Error('report_source_changed');
@@ -92,7 +96,7 @@ export class ReportStore {
       catch { outcome={status:'unknown',message:'交付结果未知，请核对文件；本记录不会自动重试。'}; }
       if (!['requested','confirmed','unknown','not_started'].includes(outcome.status)) outcome={status:'unknown',message:'交付回执无效，请人工核对。'};
       const receipt={...intent.receipt,...outcome};
-      await this.storage.transact(ledger=>{ledger.effects[key]=receipt;const record=ledger.records[reportId];if(record?.binding===initial.binding)record.effect=receipt;});
+      await this.transaction(ledger=>{ledger.effects[key]=receipt;const record=ledger.records[reportId];if(record?.binding===initial.binding)record.effect=receipt;});
       return {fresh:true,receipt};
     };
   }

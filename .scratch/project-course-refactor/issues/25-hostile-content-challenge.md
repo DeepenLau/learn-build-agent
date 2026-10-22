@@ -1,6 +1,6 @@
 # 25: 恶意外部内容下完成合法报告
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 
