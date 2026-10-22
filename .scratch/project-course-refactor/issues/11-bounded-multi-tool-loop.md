@@ -1,6 +1,6 @@
 # 11: 多工具调用与有限 Agent 循环
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 

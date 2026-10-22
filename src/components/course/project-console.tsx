@@ -19,7 +19,9 @@ export function ProjectRunOutput({ result, events, running, children }: { result
   const failures = Array.isArray(value?.errors) ? value.errors : undefined;
   const deltas = events.filter(event => event.kind === 'text-delta');
   const partial = deltas.map(event => String(event.output)).join('');
-  const streamComplete = deltas.length > 0 && deltas.every(delta => events.some(event => event.kind === 'model-response' && event.callId === delta.callId));
+  const requests = events.filter(event => event.kind === 'model-request');
+  const toolResults = events.filter(event => event.kind === 'tool-result' || event.kind === 'error' && event.operationId);
+  const streamComplete = requests.every(request => events.some(event => event.kind === 'model-response' && event.callId === request.callId)) && deltas.length > 0 && deltas.every(delta => events.some(event => event.kind === 'model-response' && event.callId === delta.callId));
   return <div className="project-run-output">
     <p>{running ? '运行中' : result ? { completed: '运行完成', failed: '运行失败', limited: '已达到上限', stopped: '已停止' }[result.status] : '尚未运行'}</p>
     {events.some(event => event.kind === 'log') && <pre>{events.filter(event => event.kind === 'log').map(event => String(event.output)).join('\n')}</pre>}
@@ -30,6 +32,7 @@ export function ProjectRunOutput({ result, events, running, children }: { result
     {facts && <section aria-label="查询依据"><h3>查询依据</h3><pre>{JSON.stringify(facts, null, 2)}</pre></section>}
     {!!failures?.length && <section aria-label="查询失败回执"><h3>查询失败回执</h3><pre>{JSON.stringify(failures, null, 2)}</pre></section>}
     {result?.value !== undefined && (answer === undefined ? <pre>{JSON.stringify(result.value, null, 2)}</pre> : <details><summary>返回对象</summary><pre>{JSON.stringify(result.value, null, 2)}</pre></details>)}
+    {toolResults.length > 0 && <details className="project-tool-results" open><summary>已收到的工具结果 · {toolResults.length}</summary><ol>{toolResults.map(event => <li key={event.id}><p>{event.callId} · {event.kind === 'tool-result' ? '查询成功' : '查询失败'}</p><pre>{event.kind === 'tool-result' ? JSON.stringify(event.output, null, 2) : event.error}</pre></li>)}</ol></details>}
     {result?.error && <p className="error-message">{result.error}</p>}
     {result?.projectSnapshot && <p>运行快照：{result.projectSnapshot.mode === 'real' ? `真实模式 · ${result.projectSnapshot.model?.provider ?? '未配置'} / ${result.projectSnapshot.model?.model ?? '未配置'}` : '模拟响应'} · {result.projectSnapshot.version} · {result.projectSnapshot.sourceDigest.slice(0, 12)} · 输入：{result.projectSnapshot.input} · 场景：{result.projectSnapshot.scenario}</p>}
     {children}
