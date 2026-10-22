@@ -1,11 +1,12 @@
 import { executeSandbox, simulateProjectModel, ModelError, isModelErrorCode, McpBoundaryError, isMcpErrorCode } from './runtime.mjs';
 
 process.once('message', async request => {
-  const pending = new Map(),reportPending=new Map(),preferencePending=new Map();
+  const pending = new Map(),reportPending=new Map(),preferencePending=new Map(),taskPending=new Map();
   let sequence = 0, active = true;
   const receive = message => {
     if (!active || message.runId !== request.runId) return;
     if(message.type==='preference-result'||message.type==='preference-error'){const call=preferencePending.get(message.rpcId);if(call){preferencePending.delete(message.rpcId);if(message.type==='preference-result')call.resolve(message.value);else call.reject(new Error(message.error));}return;}
+    if(message.type==='task-result'||message.type==='task-error'){const call=taskPending.get(message.rpcId);if(call){taskPending.delete(message.rpcId);if(message.type==='task-result')call.resolve(message.value);else call.reject(new Error(message.error));}return;}
     if(message.type==='report-result'||message.type==='report-error'){const call=reportPending.get(message.rpcId);if(call){reportPending.delete(message.rpcId);if(message.type==='report-result')call.resolve(message.value);else call.reject(new Error(message.error));}return;}
     const call = pending.get(message.rpcId);
     if (!call) return;
@@ -20,6 +21,7 @@ process.once('message', async request => {
   try {
     const result = await executeSandbox(request, {
       preference:(operation,args)=>new Promise((resolve,reject)=>{const rpcId=`${request.runId}:preference:${++sequence}`;preferencePending.set(rpcId,{resolve,reject});process.send({type:'preference-call',runId:request.runId,rpcId,operation,args});}),
+      task:(operation,args)=>new Promise((resolve,reject)=>{const rpcId=`${request.runId}:task:${++sequence}`;taskPending.set(rpcId,{resolve,reject});process.send({type:'task-call',runId:request.runId,rpcId,operation,args});}),
       report:(operation,args)=>new Promise((resolve,reject)=>{const rpcId=`${request.runId}:report:${++sequence}`;reportPending.set(rpcId,{resolve,reject});process.send({type:'report-call',runId:request.runId,rpcId,operation,args});}),
       simulatedModel: (input, context) => simulateProjectModel(input, context, request.scenario),
       onEvent: event => process.send({ type: 'event', event }),
@@ -39,5 +41,5 @@ process.once('message', async request => {
       }) : undefined,
     });
     process.send({ type: 'result', result });
-  } finally { active = false; for (const call of pending.values()) call.cleanup?.(); pending.clear(); reportPending.clear(); preferencePending.clear(); process.removeListener('message', receive); }
+  } finally { active = false; for (const call of pending.values()) call.cleanup?.(); pending.clear(); reportPending.clear(); preferencePending.clear(); taskPending.clear(); process.removeListener('message', receive); }
 });

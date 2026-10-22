@@ -388,10 +388,10 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     emit({kind:'error',label:'执行结束',error:reason,source:failureSource});
     return finish({status:controller.signal.aborted?'stopped':limited?'limited':'failed',error:reason,errorKind:'execution',source:failureSource});
   } finally {
-    await options.task?.close?.();
     alive=false; controller.abort(); options.signal?.removeEventListener('abort',abort);
     for(const deferred of pending) deferred.dispose();
     pending.clear(); streams.clear(); vm.dispose(); runtime.dispose();
+    await options.task?.close?.();
     if (ownedMcp) { try { await (await ownedMcp).close(); } catch {} }
   }
 }

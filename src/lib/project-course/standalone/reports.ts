@@ -1,3 +1,4 @@
+import { acquireFileLock } from './file-lock';
 import { mkdir, open, readFile, rename, unlink } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { ReportStore, emptyReportLedger, type ReportStorage } from '../report-store';
@@ -5,11 +6,7 @@ export function createFileReportStore(root:string) {
   const directory=resolve(root,'.course-reports'),ledgerPath=resolve(directory,'ledger.json'),lockPath=resolve(directory,'lock');
   const storage:ReportStorage={async transact(change){
     await mkdir(directory,{recursive:true,mode:0o700});
-    let lock;
-    for(let attempt=0;attempt<40;attempt++){
-      try{lock=await open(lockPath,'wx',0o600);break;}catch(error){if((error as NodeJS.ErrnoException).code!=='EEXIST')throw error;await new Promise(resolve=>setTimeout(resolve,10));}
-    }
-    if(!lock)throw new Error('report_store_busy：报告记录被占用，请检查本地服务状态');
+    const release=await acquireFileLock(lockPath,'report_store');
     const temporary=resolve(directory,`ledger-${crypto.randomUUID()}.tmp`);
     try{
       let ledger;try{ledger=JSON.parse(await readFile(ledgerPath,'utf8'));}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;ledger=emptyReportLedger();}
@@ -17,7 +14,7 @@ export function createFileReportStore(root:string) {
       if(content.length>1000000)throw new Error('report_storage_limit');
       const file=await open(temporary,'wx',0o600);try{await file.writeFile(content);await file.sync();}finally{await file.close();}
       await rename(temporary,ledgerPath);return structuredClone(value);
-    }finally{await unlink(temporary).catch(()=>{});await lock.close();await unlink(lockPath);}
+    }finally{await unlink(temporary).catch(()=>{});await release();}
   }};
   return new ReportStore(storage,async(content,filename)=>{
     const file=resolve(directory,filename);

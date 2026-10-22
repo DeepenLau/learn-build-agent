@@ -1,3 +1,4 @@
+import { createFileTaskStore } from './tasks.mjs';
 import { createFilePreferenceStore } from './preferences.mjs';
 import { createFileReportStore, reportIdentity } from './reports.mjs';
 import { createContextStore } from './context.mjs';
@@ -8,13 +9,14 @@ import { fileURLToPath } from 'node:url';
 import { resolve, sep } from 'node:path';
 import { fork } from 'node:child_process';
 import { readProjectSource, ProjectSourceError, ProjectSourceLimitError } from './source.mjs';
-import { createStandaloneModel, readModelConfig, ModelError, modelErrorCode, modelErrorTiming, projectModelBudget } from './model.mjs';
+import { createStandaloneModel, readModelConfig, modelErrorCode, modelErrorTiming, projectModelBudget } from './model.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 export function createStandaloneServer({ environment = process.env, transport = fetch } = {}) {
 const active = new Map();
 const reports=createFileReportStore(root);
 const preferences=createFilePreferenceStore(root);
+const tasks=createFileTaskStore(root);
 const conversations = createContextStore(root);
 const assets = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/styles.css': ['styles.css', 'text/css; charset=utf-8'] };
 async function loadProject() {
@@ -37,12 +39,12 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSourc
     const controller = new AbortController(), modelCalls = new Map(), mcpCalls = new Map();
     const config = readModelConfig(environment);
     const model = mode === 'real' && config ? createStandaloneModel(config, transport) : undefined;
-    let worker, projectSnapshot, mcp, finishing, finished = false;
+    let worker, projectSnapshot, mcp, task, finishing, finished = false;
     const finish = result => {
       if (finished) return finishing;
       finished = true; clearTimeout(timer); controller.abort();
       if (worker) { worker.removeAllListeners('message'); worker.kill('SIGKILL'); }
-      finishing = Promise.resolve(mcp).then(connection => connection?.close()).catch(() => {}).then(() => { active.delete(runId); resolveResult({ ...result, events, logs, projectSnapshot, outputText: events.filter(event => event.kind === 'text-delta').map(event => String(event.output)).join(''), elapsedMs: Date.now() - started }); });
+      finishing = Promise.resolve(mcp).then(connection => connection?.close()).catch(() => {}).then(async () => { try{await task?.close?.();}catch{result={...result,status:'failed',error:'task_cleanup：任务锁未能正常释放'};} active.delete(runId); resolveResult({ ...result, events, logs, projectSnapshot, outputText: events.filter(event => event.kind === 'text-delta').map(event => String(event.output)).join(''), elapsedMs: Date.now() - started }); });
       return finishing;
     };
     const timer = setTimeout(() => finish({ status: 'limited', error: '总运行时间已达到上限' }), 6500);
@@ -53,7 +55,7 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSourc
       if (finished) return;
       projectSnapshot = { id: runId, projectId: project.id, version: project.version, sourceDigest, input, ...dataSource, scenario, mode, ...(mode === 'real' && config ? { model: { provider: config.provider, model: config.model } } : {}) };
       onSnapshot?.(projectSnapshot);
-      if (mode === 'real' && !model) { finish({ status: 'failed', errorKind: 'execution', error: new ModelError('configuration').message }); return; }
+      task=tasks.handler(project,{mode,model:mode==='real'&&config?{provider:config.provider,model:config.model}:null,configured:mode==='simulated'||!!config});
       // A separate process also contains native loader failures during cancellation.
       worker = fork(new URL('./worker.mjs', import.meta.url), [], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'], env: {}, execArgv: ['--max-old-space-size=256'] });
       worker.on('message', message => {
@@ -62,6 +64,12 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSourc
           const respond=payload=>{if(!finished && worker.connected)worker.send({...payload,runId,rpcId:message.rpcId});};
           if(!['context','load','save'].includes(message.operation))respond({type:'preference-error',error:'memory_operation'});
           else void preferences.handler(project.id,conversation?.id??'temporary')(message.operation,message.args).then(value=>respond({type:'preference-result',value}),error=>respond({type:'preference-error',error:String(error instanceof Error?error.message:error).slice(0,500)}));
+          return;
+        }
+        if(message.type==='task-call' && message.runId===runId){
+          const respond=payload=>{if(!finished && worker.connected)worker.send({...payload,runId,rpcId:message.rpcId});};
+          if(!['context','lock','load','save','list'].includes(message.operation))respond({type:'task-error',error:'task_operation'});
+          else void task(message.operation,message.args).then(value=>respond({type:'task-result',value}),error=>respond({type:'task-error',error:String(error instanceof Error?error.message:error).slice(0,500)}));
           return;
         }
         if(message.type==='report-call' && message.runId===runId){
@@ -83,7 +91,8 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSourc
         if (message.type === 'model-cancel' && message.runId === runId) { modelCalls.get(message.rpcId)?.abort(); return; }
         if (message.type === 'model-call' && message.runId === runId) {
           const respond = payload => { if (!finished && worker.connected) worker.send({ ...payload, runId, rpcId: message.rpcId }); };
-          if (!model || typeof message.rpcId !== 'string' || modelCalls.has(message.rpcId) || modelCalls.size >= 8) { respond({ type: 'model-error', code: 'invalid_request' }); return; }
+          if (!model) { respond({type:'model-error',code:'configuration'});return; }
+          if (typeof message.rpcId !== 'string' || modelCalls.has(message.rpcId) || modelCalls.size >= 8) { respond({ type: 'model-error', code: 'invalid_request' }); return; }
           const call = new AbortController(); modelCalls.set(message.rpcId, call);
           const abort = () => call.abort(); controller.signal.addEventListener('abort', abort, { once: true });
           void model(message.request, { signal: call.signal, onDelta: text => { if (!call.signal.aborted) respond({ type: 'model-delta', text }); } }).then(response => { if (!call.signal.aborted) respond({ type: 'model-result', response }); }, error => respond({ type: 'model-error', code: modelErrorCode(error), ...modelErrorTiming(error) })).finally(() => { modelCalls.delete(message.rpcId); controller.signal.removeEventListener('abort', abort); });
@@ -111,6 +120,7 @@ const server = createServer(async (request, response) => {
   if (!hosts.includes(request.headers.host) || (origin && !hosts.some(host => origin === `http://${host}`))) { response.writeHead(403).end(); return; }
   try {
     if (request.method === 'GET' && request.url === '/api/model-config') { const config = readModelConfig(environment); response.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); response.end(JSON.stringify({ configured: !!config, ...(config ? { identity: { provider: config.provider, model: config.model } } : {}) })); return; }
+    if(request.method==='GET' && request.url==='/api/tasks'){const project=await loadProject();response.writeHead(200,{'content-type':'application/json','cache-control':'no-store'}).end(JSON.stringify(await tasks.list(project.id)));return;}
     if(request.method==='GET' && request.url==='/api/reports'){response.writeHead(200,{'content-type':'application/json','cache-control':'no-store'}).end(JSON.stringify(await reports.list()));return;}
     if(request.method==='GET' && /^\/api\/reports\/file\/[a-f0-9]{64}$/.test(request.url)){const key=request.url.split('/').at(-1),record=(await reports.list()).find(record=>record.effect?.key===key&&record.effect.status==='confirmed');if(!record){response.writeHead(404).end();return;}response.writeHead(200,{'content-type':'application/json','content-disposition':`attachment; filename="${record.effect.filename}"`,'cache-control':'no-store'}).end(await readFile(resolve(root,'.course-reports',record.effect.filename)));return;}
     if(request.method==='GET' && request.url==='/api/capabilities'){const project=await loadProject();response.writeHead(200,{'content-type':'application/json','cache-control':'no-store'}).end(JSON.stringify({reports:!!project.files['src/report-approval.ts']}));return;}

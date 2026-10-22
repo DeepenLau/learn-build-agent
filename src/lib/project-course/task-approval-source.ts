@@ -10,7 +10,7 @@ export async function readTaskReport(state:TaskState,adapters:Adapters){
  checkStored(record);
  const artifact=JSON.parse(record.state.subject.artifact),subject=record.state.subject;
  if(!same(artifact.report,state.report)||!same(record.state.expected,state.facts)||!same(subject.project,state.project)||subject.parameters.question!==state.question||subject.reportVersion!==1||subject.recipient!=='local-device'||subject.scope!=='one-report-file')throw new Error('task_report_changed：报告与任务保存的事实、参数或版本不一致');
- if(state.approval&&state.approval.binding!==record.binding)throw new Error('task_approval_changed：审批对象已变化，请明确重新请求并同步任务记录');
+ if(state.approval&&(state.approval.binding!==record.binding||state.approval.id!==subject.reportId||state.approval.requestId!==subject.requestId||state.approval.expiresAt!==subject.expiresAt))throw new Error('task_approval_changed：审批对象已变化，请明确重新请求并同步任务记录');
  return record;
 }
 export async function ensureTaskReport(state:TaskState,adapters:Adapters){
