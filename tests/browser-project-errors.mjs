@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 export async function checkProjectErrors(page, baseURL) {
   await page.goto(`${baseURL}/project`);
   await page.waitForFunction(() => document.querySelector('.editor-state')?.textContent === '编辑器可用');
+  await page.press('loc=css:.project-draft-controls > details > summary >> nth=0', 'Enter');
+  await page.selectOption('[aria-label="选择参考版本"]', 'minimal:starter');
+  await page.press('loc=role:button[name="保留当前工程并使用所选参考"]', 'Enter');
+  await page.waitForFunction(() => document.querySelector('.project-practice-heading')?.textContent.includes('minimal-v1'));
   const choose = async file => { await page.selectOption('[aria-label="工程文件"]', file); await page.waitForFunction(file => monaco.editor.getModels().some(model => model.uri.path.endsWith(file)), file); };
   const edit = async (file, code) => { await choose(file); await page.evaluate(({file,code}) => monaco.editor.getModels().find(model => model.uri.path.endsWith(file)).setValue(code), {file,code}); };
   const run = async () => { await page.press('loc=role:button[name="运行工程"]', 'Enter'); };

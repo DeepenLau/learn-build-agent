@@ -25,7 +25,8 @@
       "injected Storage.setItem failure preserves disk and current memory, including cross-lesson navigation; failed archive cannot replace code",
       "current unsaved tar and complete learning record download; save retry persists after recovery",
       "simulated course update retains edited project and old baseline; full old/new reference comparison and old baseline export",
-      "malformed raw record remains unchanged; raw original and current salvage record export separately"
+      "malformed raw record remains unchanged; raw original and current salvage record export separately",
+      "existing project source-location/cancellation browser regression passes after explicitly selecting minimal reference"
     ],
     "storageFailureBoundary": "Storage.setItem QuotaExceededError injected in browser; actual quota exhaustion not claimed"
   },
