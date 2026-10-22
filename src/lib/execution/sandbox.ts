@@ -199,6 +199,11 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   }
   async function dispatch(operation: string, value: unknown, location?: SourceLocation): Promise<unknown> {
     ensureActive();
+    if(operation.startsWith('preference:')) {
+      reserve();const action=operation.slice(11);
+      if(!options.preference || !['context','load','save'].includes(action))throw new Error('memory_unavailable');
+      return options.preference(action as import('../project-course/preference-store').PreferenceOperation,value);
+    }
     if (operation.startsWith('report:')) {
       reserve();
       const action = operation.slice(7);
@@ -308,6 +313,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
         ${request.project && options.mcp !== null && !options.mcpQuery ? `mcp: request => invoke('mcp', request),` : ''}
         ${request.project ? `hasData: ${Object.hasOwn(request, 'input') && Object.hasOwn(request, 'data')},` : ''}
         ${options.report ? `report: { context: () => invoke('report:context', null), load: id => invoke('report:load', {id}), save: (id,revision,state) => invoke('report:save', {id,revision,state}), deliver: (id,revision) => invoke('report:deliver', {id,revision}) },` : ''}
+        ${options.preference ? `preference:{context:()=>invoke('preference:context',null),load:()=>invoke('preference:load',null),save:(revision,state)=>invoke('preference:save',{revision,state})},` : ''}
         registerTool(name, handler) {
           if (typeof name !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(name) || ['constructor','prototype','__proto__'].includes(name) || typeof handler !== 'function') throw new ErrorClass('invalid_tool：注册需要合法名称与函数');
           if (registry[name]) throw new ErrorClass('duplicate_tool：工具已注册');

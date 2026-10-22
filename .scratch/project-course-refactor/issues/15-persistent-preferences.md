@@ -1,6 +1,6 @@
 # 15: 跨会话偏好保存与纠正
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 
