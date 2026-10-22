@@ -1,0 +1,16 @@
+✔ model-failure-evidence has runnable preceding/reference versions and honest code references (1310.110292ms)
+✔ model-failure-evidence checks actual requests, tolerates equivalent code, and rejects fixed answers (427.190708ms)
+✔ describe-sales-tool has runnable preceding/reference versions and honest code references (1256.7105ms)
+✔ describe-sales-tool checks actual requests, tolerates equivalent code, and rejects fixed answers (412.069833ms)
+✔ validate-sales-call has runnable preceding/reference versions and honest code references (292.304166ms)
+✔ validate-sales-call checks actual requests, tolerates equivalent code, and rejects fixed answers (2463.024958ms)
+✔ execute-sales-tool has runnable preceding/reference versions and honest code references (290.972292ms)
+✔ execute-sales-tool checks actual requests, tolerates equivalent code, and rejects fixed answers (3926.606625ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10692.601083
