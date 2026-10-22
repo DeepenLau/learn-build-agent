@@ -6,16 +6,16 @@ const sample = { region: '华东', amountCents: 32000, source: 'row-01' };
 export const structuredLessons: ProjectLesson[] = [
   {
     id: 'request-budget', title: '在调用前留出输出预算', order: 60, stage: 'S1', version: '1', status: 'published',
-    prerequisites: ['完成「把指令与本次输入分开」，能在轨迹中核对请求参数'], legacyTopics: ['0.5', '0.7', '4.2', '14.9'],
+    prerequisites: ['完成「分清断流、停止与完整回答」，能在轨迹中核对请求参数'], legacyTopics: ['0.5', '0.7', '4.2', '14.9'],
     starter: requestBudgetStarter, reference: requestBudgetProject, input: '华东本月销售额为 32000 分，来源 row-01。', check: 'budget',
     sampleOutput: '模拟回答：华东本月销售额为 32000 分，来源 row-01。\n收到的指令：你是业务助理，只根据给定记录，用列表回答。',
     blocks: [
       { kind: 'observe', text: '先运行起点，再把输入换成长文本。当前程序只拦截空输入；过长的请求会先到达模型，再由执行器的输出上限终止。查看轨迹，确认失败前是否已经发出请求。' },
       { kind: 'code', version: 'starter', file: 'src/main.ts', startLine: 4, endLine: 8 },
-      { kind: 'text', text: 'src/budget.ts 已提供预算值和 UTF-8 字节估计函数；本课补 buildRequest 的检查，再在 src/main.ts 调用它。界面、模型连接和最后一道执行上限由脚手架提供。先检查输入，再为输出和安全余量留位置，余额不足时直接结束。' },
+      { kind: 'text', text: '先点「补入本课提供的文件」取得 budget.ts；已有 main.ts、prompt.ts 和流式 helper 都会保留。budget.ts 提供预算值和 UTF-8 字节估计函数，本课补 buildRequest 的检查，再接入你自己的入口。界面与最后一道执行上限仍由脚手架提供。' },
       { kind: 'code', version: 'reference', file: 'src/budget.ts', startLine: 3, endLine: 18 },
       { kind: 'text', text: '本例把上下文窗口设为 2048，最多输出 512，另留 128 安全余量。输入估计包含本次 input、instructions 和这两个字段的 JSON 表示。相加达到 2048 时也拒绝派发，避免把窗口塞满。remainingOutputTokens 是本次练习的剩余输出预算，不是账号余额。' },
-      { kind: 'task', text: '在 buildRequest 中拦截空输入、无效预算值和剩余输出不足，再比较输入估计、输出上限与安全余量的总和。最后用 buildRequest 生成真正发出的请求。不要只打印一条预算提示后继续调用。' },
+      { kind: 'task', text: '在 buildRequest 中拦截空输入、无效预算值和剩余输出不足，再比较输入估计、输出上限与安全余量的总和。在 main.ts 导入 buildRequest，把 streamAnswer 的请求参数改成 buildRequest(input, instructions)。保留你已有的输入处理、指令和流式收尾；不同函数名也按这个调用位置接入。' },
       { kind: 'code', version: 'reference', file: 'src/budget.ts', startLine: 20, endLine: 31 },
       { kind: 'code', version: 'reference', file: 'src/main.ts', startLine: 5, endLine: 9 },
       { kind: 'diff', file: 'src/budget.ts' },
@@ -32,9 +32,11 @@ export const structuredLessons: ProjectLesson[] = [
     blocks: [
       { kind: 'observe', text: '先运行起点。模型返回是一段 JSON 文本，当前 answer 仍是字符串。展开模型返回，找到 output_text；后面的解码必须使用这个字段。' },
       { kind: 'code', version: 'starter', file: 'src/answer.ts', startLine: 1, endLine: 1 },
-      { kind: 'text', text: '本课已接好 main.ts 对 parseAnswer 的调用，并提供预算与模型连接。你只修改 src/answer.ts。prompt.ts 约定 region、amountCents 和 source；金额单位是分。模拟器在这个约定下原样回显输入 JSON，不进行事实提取。' },
+      { kind: 'text', text: '参考起点已接好 parseAnswer。继续自己的工程时，先补入 answer.ts，再在 main.ts 导入 parseAnswer，并将返回的 answer 改为 parseAnswer(response.output_text)。模型请求仍经过你的预算检查和 streamAnswer，不能直接解析输入代替读取模型返回。' },
       { kind: 'code', version: 'reference', file: 'src/prompt.ts', startLine: 1, endLine: 1 },
-      { kind: 'task', text: '用 JSON.parse 解码 text，返回 unknown。把解码异常转换为 parse_error，提示查看模型返回。保留调用前预算检查，不要在解码失败时返回空对象或默认金额。' },
+      { kind: 'text', text: '已有 prompt.ts 不会被补文件操作覆盖。把旧的“一句话”或“列表”格式要求更新为 JSON 字段约定，保留自己的角色与事实规则。当前模拟器对包含 JSON 输出要求的请求原样回显输入，支持不同的指令组织方式；它不进行事实提取。输入框也要换成本课的 JSON 记录。' },
+      { kind: 'code', version: 'reference', file: 'src/main.ts', startLine: 1, endLine: 11 },
+      { kind: 'task', text: '完成 main.ts 与 prompt.ts 的接线后，在 answer.ts 用 JSON.parse 解码 text，返回 unknown。把解码异常转换为 parse_error，提示查看模型返回。保留调用前预算检查，不要在解码失败时返回空对象或默认金额。' },
       { kind: 'code', version: 'reference', file: 'src/answer.ts', startLine: 1, endLine: 7 },
       { kind: 'diff', file: 'src/answer.ts' },
       { kind: 'observe', text: '先运行正常 JSON，再将输入改为 {"amountCents":。这次模型请求已经完成，随后在 answer.ts 解码失败。对照空输入的 input_error：它在派发前结束。点击定位错误；如果切换输入后显示只读快照，先点「返回当前工程」，再改好 JSON 重跑。' },
@@ -65,7 +67,7 @@ export const structuredLessons: ProjectLesson[] = [
     starter: structuredChallengeStarter, reference: structuredAnswerProject,
     input: '{"region":"西南","amountCents":67000,"source":"southwest-new"}', check: 'fields', sampleOutput: { region: '西南', amountCents: 67000, source: 'southwest-new' },
     blocks: [
-      { kind: 'observe', text: '这个起点故意削弱了 amountCents 的规则，用来练习定位故障。先运行新记录，再试 -2、1.5 和 0。确认哪种值被误收，再开始修改；其他模块沿用上一课。' },
+      { kind: 'observe', text: '本课参考起点故意削弱了 amountCents 的规则。继续自己的工程时，先用新记录、-2、1.5 和 0 做迁移检查；已有校验正确就保留它。需要练习故障定位时，可先保留当前工程再选择这个参考起点，确认哪种值被误收后再修复。' },
       { kind: 'code', version: 'starter', file: 'src/answer.ts', startLine: 3, endLine: 7 },
       { kind: 'task', text: '只修正 answer.ts 的金额规则，让非负安全整数通过，同时拒绝负数、小数和超出安全整数范围的数字。再运行本课行为检查；如果仍失败，先根据具体错误类别和文件位置修复，不要一次改掉所有模块。' },
       { kind: 'diff', file: 'src/answer.ts' },

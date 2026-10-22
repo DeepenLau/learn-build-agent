@@ -5,7 +5,7 @@ export async function simulateProjectModel(request: Parameters<ModelHandler>[0],
   if (signal.aborted) throw new Error('已主动停止');
   if (typeof request.input !== 'string' || request.tools?.length || request.stream) throw new Error('simulation_scope：本场景只支持单次文本请求');
   let answer = `模拟回答：${request.input}${request.instructions ? `\n收到的指令：${request.instructions}` : ''}`;
-  if (request.instructions?.startsWith('返回销售摘要 JSON。')) {
+  if (request.instructions?.toUpperCase().includes('JSON')) {
     // Literal JSON echo and named faults test parsing, not fact extraction or model quality.
     answer = request.input;
     const alternate = { region: '东北', amountCents: 72000, source: 'response-72' };
