@@ -498,3 +498,6 @@ a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visibl
 .project-course-nav { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 20px; font-size: 12px; }
 .project-course-nav a { text-decoration: underline; text-underline-offset: 4px; }
 .project-course-nav a[aria-current="page"] { font-weight: 650; }
+
+.project-scenario { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-block: 8px; font-size: 12px; }
+.project-scenario select { padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); color: var(--foreground); }

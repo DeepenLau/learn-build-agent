@@ -10,7 +10,8 @@ export interface ProjectLesson {
   id: string; title: string; order: number; stage: string; version: string; status: 'published';
   prerequisites: string[]; legacyTopics: string[];
   starter: ProjectSource; reference: ProjectSource; input: string; sampleOutput: string | Record<string, unknown>;
-  check: 'request' | 'instructions' | 'budget' | 'json' | 'fields'; blocks: GuideBlock[];
+  streaming?: boolean;
+  check: 'request' | 'instructions' | 'streaming' | 'stream-errors' | 'budget' | 'json' | 'fields'; blocks: GuideBlock[];
 }
 
 export function referenceCode(lesson: ProjectLesson, block: Extract<GuideBlock, { kind: 'code' }>): string {

@@ -1,9 +1,11 @@
 import type { ModelHandler, ProjectScenario } from './types';
 
 // This echo scenario verifies request plumbing, not a language model's understanding.
-export async function simulateProjectModel(request: Parameters<ModelHandler>[0], { signal }: Parameters<ModelHandler>[1], scenario: ProjectScenario = 'normal') {
+export async function simulateProjectModel(request: Parameters<ModelHandler>[0], context: Parameters<ModelHandler>[1], scenario: ProjectScenario = 'normal') {
+  const { signal, onDelta } = context;
+  if (!['normal', 'stream-start-failure', 'stream-interrupted', 'structured-alternate', 'structured-bad-json', 'structured-negative', 'structured-string', 'structured-missing', 'structured-decimal', 'structured-empty', 'structured-unsafe'].includes(scenario)) throw new Error('simulation_scope：未知模拟场景');
   if (signal.aborted) throw new Error('已主动停止');
-  if (typeof request.input !== 'string' || request.tools?.length || request.stream) throw new Error('simulation_scope：本场景只支持单次文本请求');
+  if (typeof request.input !== 'string' || request.tools?.length) throw new Error('simulation_scope：本场景只支持文本请求');
   let answer = `模拟回答：${request.input}${request.instructions ? `\n收到的指令：${request.instructions}` : ''}`;
   if (request.instructions?.toUpperCase().includes('JSON')) {
     // Literal JSON echo and named faults test parsing, not fact extraction or model quality.
@@ -19,10 +21,24 @@ export async function simulateProjectModel(request: Parameters<ModelHandler>[0],
       'structured-empty': JSON.stringify({ ...alternate, source: '' }),
       'structured-unsafe': JSON.stringify({ ...alternate, amountCents: 9007199254740992 }),
     };
-    if (scenario !== 'normal') {
+    if (scenario.startsWith('structured-')) {
       if (!Object.hasOwn(samples, scenario)) throw new Error('simulation_scope：未提供这个结构化输出场景');
       answer = samples[scenario]!;
     }
-  } else if (scenario !== 'normal') throw new Error('simulation_scope：这个场景需要销售摘要 JSON 请求');
+  } else if (scenario.startsWith('structured-')) throw new Error('simulation_scope：这个场景需要销售摘要 JSON 请求');
+  if (request.stream) {
+    const characters = Array.from(answer);
+    const chunkSize = Math.max(1, Math.min(12, Math.ceil(characters.length / 4)));
+    for (let offset = 0; offset < characters.length; offset += chunkSize) {
+      await new Promise<void>((resolve, reject) => {
+        const stop = () => { clearTimeout(timer); reject(new Error('已主动停止')); };
+        const timer = setTimeout(() => { signal.removeEventListener('abort', stop); resolve(); }, 120);
+        signal.addEventListener('abort', stop, { once: true });
+        if (signal.aborted) stop();
+      });
+      if (scenario === 'stream-start-failure' || scenario === 'stream-interrupted' && offset >= chunkSize * 2) throw new Error('stream_disconnected：模拟传输断开');
+      onDelta(characters.slice(offset, offset + chunkSize).join(''));
+    }
+  }
   return { output_text: answer, output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: answer }] }] };
 }
