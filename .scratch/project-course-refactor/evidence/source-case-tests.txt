@@ -1,0 +1,31 @@
+✔ one project draft continues through lessons and a new runtime reads the saved files (61.987709ms)
+✔ reference and checkpoint switches archive the entire current draft before replacing it (1.0525ms)
+✔ failed archival cannot replace code and autosave failure retains edits for export (0.452292ms)
+✔ a later lesson adds only explicitly requested missing scaffold files (0.301833ms)
+✔ malformed or unreadable storage remains untouched while current memory can still be edited and exported (0.383791ms)
+✔ draft loading keeps known project fields and excludes unrelated credential metadata (0.3745ms)
+✔ the exported package preserves selected source files and excludes unrelated private state (24.739958ms)
+✔ export rejects outside paths while allowing a broken draft to be rescued unchanged (1.281709ms)
+✔ the public project initializes and discovers through MCP before executing its own isolated query (139.969416ms)
+✔ discovery filters an extra advertised tool while query metadata still comes from learner source (64.211291ms)
+✔ project MCP rejects calls before initialization or discovery, unknown tools and commands (82.853125ms)
+✔ SDK capability negotiation rejects a server without tools before discovery (66.740833ms)
+✔ JSON-RPC responses preserve request ids and the initialized notification has no id (51.252542ms)
+✔ stopping during an MCP call suppresses late results and a fresh run remains usable (202.528875ms)
+✔ MCP retains the public 64-file and 100 KB source allowance (73.3485ms)
+✔ report identity is independent of file insertion order and browser/Node locale (242.179541ms)
+✔ running and saving a project enforce the same UTF-8 source limit (1.667667ms)
+✔ project loading, execution and export agree at identity, file and legal size boundaries (131.45425ms)
+✔ a rejected UTF-8 draft keeps the saved source and accepts an edit back to the exact limit (1.328208ms)
+✔ the exported server validates the same files before starting a run (1526.950917ms)
+✔ legacy code keeps its character limit and ordinary runtime failures keep their status (15.906125ms)
+✔ case-conflicting provided files cannot replace or overwrite a saved project (0.523375ms)
+✔ legal mixed-case names survive a real archive extraction with distinct imported values (29.452917ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2093.35125

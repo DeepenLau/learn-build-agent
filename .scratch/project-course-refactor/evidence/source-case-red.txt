@@ -1,0 +1,76 @@
+✔ running and saving a project enforce the same UTF-8 source limit (1.19825ms)
+✖ project loading, execution and export agree at identity, file and legal size boundaries (42.387875ms)
+✔ a rejected UTF-8 draft keeps the saved source and accepts an edit back to the exact limit (1.730125ms)
+✖ the exported server validates the same files before starting a run (419.169167ms)
+✔ legacy code keeps its character limit and ordinary runtime failures keep their status (18.149208ms)
+✖ case-conflicting provided files cannot replace or overwrite a saved project (0.243458ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 3
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 863.972792
+
+✖ failing tests:
+
+test at tests/project-source-boundaries.test.ts:26:1
+✖ project loading, execution and export agree at identity, file and legal size boundaries (42.387875ms)
+  AssertionError [ERR_ASSERTION]: file case collision
+  + actual - expected
+  
+  + 'completed'
+  - 'failed'
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-source-case/learn-build-agent/tests/project-source-boundaries.test.ts:29:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'completed',
+    expected: 'failed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-source-boundaries.test.ts:65:1
+✖ the exported server validates the same files before starting a run (419.169167ms)
+  AssertionError [ERR_ASSERTION]: file case collision
+  + actual - expected
+  
+  + 'completed'
+  - 'failed'
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-source-case/learn-build-agent/tests/project-source-boundaries.test.ts:101:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'completed',
+    expected: 'failed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-source-boundaries.test.ts:135:1
+✖ case-conflicting provided files cannot replace or overwrite a saved project (0.243458ms)
+  AssertionError [ERR_ASSERTION]: file case collision
+  
+  true !== false
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-source-case/learn-build-agent/tests/project-source-boundaries.test.ts:142:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

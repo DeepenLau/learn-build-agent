@@ -1,0 +1,24 @@
+{
+  "integration": "badd10916de0e5f64586520832ad70e94ea767bd",
+  "accepted": true,
+  "web": {
+    "status": "completed",
+    "value": {
+      "upper": "upper",
+      "lower": "lower"
+    }
+  },
+  "archiveReadback": {
+    "src/main.ts": "import { value as upper } from './I'; import { value as lower } from './i'; export function run() { return { upper, lower }; }",
+    "src/I.ts": "export const value = 'lower';",
+    "src/i.ts": "export const value = 'lower';"
+  },
+  "diskRun": {
+    "status": "completed",
+    "value": {
+      "upper": "lower",
+      "lower": "lower"
+    }
+  },
+  "scope": "Actual createProjectArchive and tar extraction on the current filesystem, then public execution of the physical source map. This is not an HTTP-server/fresh-install probe."
+}

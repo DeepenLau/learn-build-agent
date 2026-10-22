@@ -1,0 +1,29 @@
+{
+  "commit": "bd6f3c4e54302c0760592be6d1e533ae10615f94",
+  "rejected": {
+    "run": {
+      "status": "failed",
+      "error": "工程路径大小写冲突：src/I.ts 与 src/i.ts。请使用不同名称。",
+      "events": []
+    },
+    "readError": "工程路径大小写冲突：src/I.ts 与 src/i.ts。请使用不同名称。",
+    "exportError": "工程路径大小写冲突：src/I.ts 与 src/i.ts。请使用不同名称。",
+    "savedSourceUnchanged": true
+  },
+  "legal": {
+    "physicalSourceBytesEqual": true,
+    "paths": [
+      "src/main.ts",
+      "src/I-upper.ts",
+      "src/i-lower.ts"
+    ],
+    "readback": {
+      "status": "completed",
+      "value": {
+        "upper": "upper",
+        "lower": "lower"
+      }
+    }
+  },
+  "scope": "Actual public validation, execution, draft save and tar extraction. Node manifest HTTP boundary is covered separately by committed tests; no clean install or browser UI claim."
+}

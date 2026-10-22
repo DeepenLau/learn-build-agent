@@ -1,0 +1,9 @@
+/Users/deepen/.codex/worktrees/project-course-source-case/learn-build-agent/src/lib/project-course/source.ts:20
+      if (previous !== undefined && previous !== prefix) throw new ProjectSourceError(`工程路径大小写冲突：${previous} 与 ${prefix}。请使用不同名称。`);
+                                                               ^
+
+ProjectSourceError: 工程路径大小写冲突：src/I.ts 与 src/i.ts。请使用不同名称。
+    at readProjectSource (/Users/deepen/.codex/worktrees/project-course-source-case/learn-build-agent/src/lib/project-course/source.ts:20:64)
+    at file:///private/tmp/project-course-source-case-repro.mjs:5:62
+
+Node.js v24.16.0
