@@ -10,6 +10,8 @@
 
 ## Decisions-so-far
 
+- 2026-10-23，[21: 模型最小修复与独立审查](issues/21-verified-analysis-repair.md)已完成：五课把模型单处补丁绑定原片段、数据与回归样例，在原两次分析额度内核对真实前后产物；个人源码与两端 JSON 下载一致。初次全量失败、冒烟预算修正及原资源额度复验边界保留在[验证记录](evidence/21-validation.md)，未宣称语义上绝对最小或生产隔离。
+
 - 2026-10-22，[23: 查询缓存、并发限制与去重](issues/23-query-cache-and-concurrency.md)已完成：七课把缓存键、TTL、数据/授权失效、并发、在途去重及取消接入学习者查询；实际读取与可信复用分别留证据，个人 22 源文件下载一致。共享接缝、独立进程与验证提交边界见[记录](evidence/23-validation.md)；累计学习记录容量留待 28/30。
 
 - 2026-10-22，[20: 受限分析执行与失败处理](issues/20-bounded-analysis-and-failures.md)已完成：六课复用同一工具循环，独立 QuickJS 执行允许数据的分析并核对实际 JSON 产物，错误定位、资源限制、取消清理及两端下载已有[验证记录](evidence/20-validation.md)。并发 wall-clock 断言失败与原额度隔离/串行通过均保留；未宣称 OS 级生产隔离。

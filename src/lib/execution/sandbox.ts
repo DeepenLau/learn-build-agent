@@ -89,6 +89,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   const streams = new Map<string, { queue: string[]; done: boolean; response?: ModelResponse; error?: Error; closed: boolean; controller: AbortController }>();
   let activeAnalysis: Promise<AnalysisResult> | undefined;
   let analysisAttempts = 0;
+  const analysisInputs = new Map<string, Awaited<ReturnType<typeof prepareAnalysis>>>();
   let analysisInvoke: QuickJSHandle | undefined;
   let ownedMcp: Promise<McpConnection> | undefined;
   const completedTools = new Map<string,{name:string;value:unknown}>();
@@ -228,6 +229,10 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       const id = `${runId}:analysis:${++analysisAttempts}`;
       activeAnalysis = (async () => {
         const prepared = await prepareAnalysis(envelope!.request, id);
+        if (prepared.request.repairOf) {
+          const original = analysisInputs.get(prepared.request.repairOf.id);
+          if (!original || original.request.repairOf || original.snapshot.sourceDigest !== prepared.request.repairOf.baseDigest || original.snapshot.dataDigest !== prepared.snapshot.dataDigest || original.request.name !== prepared.request.name) throw new Error('analysis_repair_scope：必须使用本次原片段、原数据和完整回归样例');
+        }
         ensureActive(); charge(serialize(prepared.snapshot));
         const childMemory = Math.min(8 * 1024 * 1024, Math.floor(budget.memoryBytes / 2));
         const childOutput = Math.min(8000, budget.outputChars - outputChars);
@@ -238,11 +243,12 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
           const probe = vm.evalCode('({})', 'analysis-reservation.js');
           if (probe.error) { probe.error.dispose(); limit('父运行内存不足以预留分析额度'); }
           probe.value.dispose();
+          analysisInputs.set(id, prepared);
           emit({ kind: 'analysis-start', label: '开始受限分析', operationId: id, callId: call.callId, output: prepared.snapshot, source: location });
           ensureActive();
           const childTime = Math.min(1000, deadline - Date.now());
           if (childTime <= 0) limit('父运行时间已用完，不能启动分析');
-          const child = await executeSandbox({ project: prepared.project, data: prepared.request.data, runId: id, budget: { timeMs: childTime, outputChars: childOutput, memoryBytes: childMemory } }, { analysisOnly: true, signal: controller.signal, onEvent: event => {
+          const child = await executeSandbox({ project: prepared.project, data: prepared.request.data, runId: id, budget: { timeMs: childTime, outputChars: childOutput, memoryBytes: childMemory } }, { analysisOnly: true, analysisCases: prepared.request.regressions, signal: controller.signal, onEvent: event => {
             if (event.kind === 'log' && alive && !controller.signal.aborted) { charge(String(event.output)); emit({ kind: 'analysis-log', label: '分析日志', operationId: id, callId: call.callId, output: { text: event.output, source: event.source }, source: location }); }
           } });
           const result = await analysisResult(prepared.snapshot, prepared.request.name, child);
@@ -410,11 +416,17 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     } else {
       analysisInvoke = vm.unwrapResult(vm.evalCode(`(() => {
         const stringify = JSON.stringify, keys = Object.keys, freeze = Object.freeze, ErrorClass = Error;
-        const data = ${serialize(request.data)};
+        const data = ${serialize(request.data)}, regressions = ${serialize(options.analysisCases ?? null)};
         function lock(value) { if (value && typeof value === 'object') { for (const key of keys(value)) lock(value[key]); freeze(value); } }
-        lock(data);
+        lock(data); lock(regressions);
         return async run => {
-          const value = await run(data);
+          const current = await run(data);
+          let value = current;
+          if (regressions) {
+            const outputs = [];
+            for (const sample of regressions) outputs.push(await run(sample));
+            value = { current, regressions: outputs };
+          }
           const text = stringify(value);
           if (typeof text !== 'string') throw new ErrorClass('analysis_json_required');
           if (text.length > ${budget.outputChars}) throw new ErrorClass('analysis_output_limit');

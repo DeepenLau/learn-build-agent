@@ -1,0 +1,9 @@
+✔ CPU, promise jobs, memory and output are bounded by the parent run and a later run is clean (1959.6215ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2329.921

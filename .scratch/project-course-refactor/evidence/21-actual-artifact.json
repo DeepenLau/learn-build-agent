@@ -1,0 +1,76 @@
+{
+  "current": {
+    "kind": "regions",
+    "status": "found",
+    "amountCents": 120000,
+    "rowCount": 1,
+    "quantity": 12,
+    "groups": [
+      {
+        "region": "华东",
+        "amountCents": 120000,
+        "rowCount": 1,
+        "quantity": 12,
+        "rowIds": [
+          "s5"
+        ]
+      }
+    ],
+    "rowIds": [
+      "s5"
+    ],
+    "filters": {
+      "month": "2026-10",
+      "region": "华东",
+      "channel": "online"
+    },
+    "dataset": "course-sales-v1",
+    "unit": "分"
+  },
+  "regressions": [
+    {
+      "kind": "regions",
+      "status": "empty",
+      "amountCents": null,
+      "rowCount": 0,
+      "quantity": 0,
+      "groups": [],
+      "rowIds": [],
+      "filters": {
+        "month": "2026-09",
+        "region": "华南",
+        "channel": "offline"
+      },
+      "dataset": "analysis-regression-empty-v1",
+      "unit": "分"
+    },
+    {
+      "kind": "regions",
+      "status": "found",
+      "amountCents": 0,
+      "rowCount": 1,
+      "quantity": 1,
+      "groups": [
+        {
+          "region": "华南",
+          "amountCents": 0,
+          "rowCount": 1,
+          "quantity": 1,
+          "rowIds": [
+            "known-zero"
+          ]
+        }
+      ],
+      "rowIds": [
+        "known-zero"
+      ],
+      "filters": {
+        "month": "2026-09",
+        "region": "华南",
+        "channel": "online"
+      },
+      "dataset": "analysis-regression-zero-v1",
+      "unit": "分"
+    }
+  ]
+}
