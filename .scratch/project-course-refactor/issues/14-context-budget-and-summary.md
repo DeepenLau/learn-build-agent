@@ -1,6 +1,6 @@
 # 14: 上下文预算、裁剪与摘要纠偏
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 

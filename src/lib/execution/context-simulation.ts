@@ -29,6 +29,18 @@ export function prepareContextSimulation(request: ModelRequest): { request: Mode
       return [{ month: String(filters.month), region: filters.region === undefined ? undefined : String(filters.region), channel: filters.channel === undefined ? undefined : String(filters.channel) }];
     } catch { return []; }
   });
+  // Summary is historical data only. The simulator uses its scope to issue a fresh query.
+  if (!anchors.length) {
+    for (const item of items.slice(0, latest)) {
+      if (item.role !== 'assistant' || typeof item.content !== 'string') continue;
+      try {
+        const summary = record(JSON.parse(item.content)), scope = record(summary.anchor);
+        if (summary.kind !== 'context_summary' || summary.needsRequery !== true || summary.certainty !== 'historical' || !monthPattern.test(String(scope.month))) continue;
+        if (scope.region !== undefined && !['华东', '华南', '华北'].includes(String(scope.region)) || scope.channel !== undefined && !['online', 'offline'].includes(String(scope.channel))) continue;
+        anchors.push({ month: String(scope.month), region: scope.region === undefined ? undefined : String(scope.region), channel: scope.channel === undefined ? undefined : String(scope.channel) });
+      } catch { /* Other assistant messages are not summary data. */ }
+    }
+  }
   const distinct = new Map(anchors.map(anchor => [JSON.stringify(anchor), anchor]));
   if (distinct.size !== 1) {
     const text = JSON.stringify({ answer: '请先说明本次查询的年月；地区和渠道可以省略。', facts: [], errors: [] });
