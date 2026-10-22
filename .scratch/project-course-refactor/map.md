@@ -10,6 +10,8 @@
 
 ## Decisions-so-far
 
+- 2026-10-22，[02: 跨文件错误定位与运行快照](issues/02-project-errors-and-snapshots.md)已完成：编译、运行错误及事件定位到实际源文件；运行后编辑显示过期并保留只读快照，取消和资源超限后可以重跑。浏览器证据见 [02-browser.json](evidence/02-browser.json)。
+
 - 2026-10-22，[03: 最小工程导出并独立启动](issues/03-standalone-project-export.md)已完成：当前多文件工程可下载为 tar，独立包沿用相同隔离执行核心与界面；实际下载、全新目录安装、启动、模块修改及停止后重跑已验证。
 
 - [01 已完成](issues/01-compatible-project-run.md)：新增兼容旧单脚本的多文件工程运行与 `/project` 编辑入口；同一 QuickJS 隔离边界执行当前模块，155 项回归及 lint/build 通过。
