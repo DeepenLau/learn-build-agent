@@ -1,0 +1,55 @@
+✔ a complete check report waits for asynchronous durable storage and reloads with all source and events (335.168125ms)
+✔ slow earlier progress writes cannot overwrite later reading changes or report them saved early (0.698917ms)
+✔ migration validates first, awaits the atomic copy, and retains readable old data when copying fails (0.316292ms)
+✔ an engineering draft loads and saves through an asynchronous backend without losing its source (0.960709ms)
+✖ a slow draft save drains later edits without publishing the older source as saved (0.985291ms)
+✖ editing during a pending reference switch keeps and durably restores the latest personal source (0.729375ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 925.117458
+
+✖ failing tests:
+
+test at tests/project-record-storage.test.ts:57:1
+✖ a slow draft save drains later edits without publishing the older source as saved (0.985291ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'export const value="first";'
+  - 'export const value="latest";'
+                         ^
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-record-storage/learn-build-agent/tests/project-record-storage.test.ts:62:13)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'export const value="first";',
+    expected: 'export const value="latest";',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-record-storage.test.ts:65:1
+✖ editing during a pending reference switch keeps and durably restores the latest personal source (0.729375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'instructions-start-v1'
+  - 'request-start-v1'
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-record-storage/learn-build-agent/tests/project-record-storage.test.ts:70:13)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'instructions-start-v1',
+    expected: 'request-start-v1',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,30 @@
+✖ a complete check report waits for asynchronous durable storage and reloads with all source and events (345.496125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 465.3
+
+✖ failing tests:
+
+test at tests/project-record-storage.test.ts:7:1
+✖ a complete check report waits for asynchronous durable storage and reloads with all source and events (345.496125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '新版学习记录无法读取，原记录未被覆盖。当前操作只保留在页面，请导出备份。'
+  - null
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-record-storage/learn-build-agent/tests/project-record-storage.test.ts:13:78)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '新版学习记录无法读取，原记录未被覆盖。当前操作只保留在页面，请导出备份。',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

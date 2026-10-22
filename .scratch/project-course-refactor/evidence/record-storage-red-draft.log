@@ -1,0 +1,31 @@
+✔ a complete check report waits for asynchronous durable storage and reloads with all source and events (351.08125ms)
+✔ slow earlier progress writes cannot overwrite later reading changes or report them saved early (0.779833ms)
+✔ migration validates first, awaits the atomic copy, and retains readable old data when copying fails (0.339208ms)
+✖ an engineering draft loads and saves through an asynchronous backend without losing its source (1.471375ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 515.294583
+
+✖ failing tests:
+
+test at tests/project-record-storage.test.ts:50:1
+✖ an engineering draft loads and saves through an asynchronous backend without losing its source (1.471375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'failed' !== 'saved'
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-record-storage/learn-build-agent/tests/project-record-storage.test.ts:52:87)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'saved',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,26 @@
+✔ one project draft continues through lessons and a new runtime reads the saved files (57.314542ms)
+✔ reference and checkpoint switches archive the entire current draft before replacing it (0.593833ms)
+✔ failed archival cannot replace code and autosave failure retains edits for export (0.265792ms)
+✔ a later lesson adds only explicitly requested missing scaffold files (0.20325ms)
+✔ malformed or unreadable storage remains untouched while current memory can still be edited and exported (0.126417ms)
+✔ draft loading keeps known project fields and excludes unrelated credential metadata (0.150208ms)
+✔ reading, explicit reference use and project checks remain independent across reload (396.540792ms)
+✔ editing, restoration and rule updates make old check evidence stale without deleting it (24.941833ms)
+✔ progress write failure keeps the completed evidence in memory and damaged records stay untouched (24.026208ms)
+✔ MCP check protocol evidence survives saving and a new progress store (2158.190917ms)
+✔ a complete check report waits for asynchronous durable storage and reloads with all source and events (400.58ms)
+✔ slow earlier progress writes cannot overwrite later reading changes or report them saved early (0.498458ms)
+✔ migration validates first, awaits the atomic copy, and retains readable old data when copying fails (0.354583ms)
+✔ an engineering draft loads and saves through an asynchronous backend without losing its source (1.151125ms)
+✔ a slow draft save drains later edits without publishing the older source as saved (0.49175ms)
+✔ editing during a pending reference switch keeps and durably restores the latest personal source (0.474125ms)
+✔ a delayed failed draft write retains the newest edit and retry saves that edit (0.315917ms)
+✔ queued reference choices preserve each preceding whole project and finish with the last choice (0.335334ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2751.34875

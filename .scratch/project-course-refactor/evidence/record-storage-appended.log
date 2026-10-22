@@ -1,0 +1,6 @@
+{"lesson":"classify-retry-failure","status":"passed","checks":4,"progressChars":15356184,"draftChars":10448831}
+{"lesson":"wait-within-retry-budget","status":"passed","checks":15,"progressChars":15519656,"draftChars":10750857}
+{"lesson":"carry-retry-allowance","status":"passed","checks":20,"progressChars":15698784,"draftChars":11052892}
+{"lesson":"handoff-verified-results","status":"passed","checks":26,"progressChars":15921896,"draftChars":11355079}
+{"lesson":"retry-handoff-challenge","status":"passed","checks":26,"progressChars":16145005,"draftChars":11657266}
+{"lessons":92,"allPassed":true,"reopenedEqual":true,"checkpoints":184,"progressChars":16145005,"draftChars":11657266,"progressBytes":18054145,"draftBytes":12215342,"scope":"87 real reference reports collected before ticket22 integration; only newly added lessons run after merging f4f3bba. All complete records retained and reloaded using public Stores."}

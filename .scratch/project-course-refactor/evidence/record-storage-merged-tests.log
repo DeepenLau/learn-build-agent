@@ -1,0 +1,43 @@
+✔ one project draft continues through lessons and a new runtime reads the saved files (56.787334ms)
+✔ reference and checkpoint switches archive the entire current draft before replacing it (0.639667ms)
+✔ failed archival cannot replace code and autosave failure retains edits for export (0.292833ms)
+✔ a later lesson adds only explicitly requested missing scaffold files (0.718125ms)
+✔ malformed or unreadable storage remains untouched while current memory can still be edited and exported (1.446958ms)
+✔ draft loading keeps known project fields and excludes unrelated credential metadata (0.635333ms)
+✔ reading, explicit reference use and project checks remain independent across reload (325.18075ms)
+✔ editing, restoration and rule updates make old check evidence stale without deleting it (30.734083ms)
+✔ progress write failure keeps the completed evidence in memory and damaged records stay untouched (26.225208ms)
+✔ MCP check protocol evidence survives saving and a new progress store (2080.556583ms)
+✔ a complete check report waits for asynchronous durable storage and reloads with all source and events (293.292542ms)
+✔ slow earlier progress writes cannot overwrite later reading changes or report them saved early (0.417459ms)
+✔ migration validates first, awaits the atomic copy, and retains readable old data when copying fails (0.247125ms)
+✔ an engineering draft loads and saves through an asynchronous backend without losing its source (1.037209ms)
+✔ a slow draft save drains later edits without publishing the older source as saved (0.449041ms)
+✔ editing during a pending reference switch keeps and durably restores the latest personal source (0.440459ms)
+✔ a delayed failed draft write retains the newest edit and retry saves that edit (0.376541ms)
+✔ queued reference choices preserve each preceding whole project and finish with the last choice (0.397209ms)
+✔ editable code receives only safe structured model failure fields and a monotonic resource allowance (54.918125ms)
+✔ three matching temporary failures stop with safe evidence and a fresh sandbox cannot restart the task retry chain (570.071084ms)
+✔ handoff retains verified facts when the final model request fails and ignores private error prose (267.711875ms)
+✔ known backoff waits in real time, while unknown/equal/over-budget waits and authorization never retry (2208.917458ms)
+✔ cancelled waits leave a durable running intent; recovery hands off with unchanged attempts and no late dispatch (379.786167ms)
+✔ a lost in-flight model result cannot publish late facts or receive a fresh allowance on resume (378.593667ms)
+✔ resource clamps reject invalid caps, enforce zero and cannot be reopened by a second helper (57.132459ms)
+✔ each retry lesson checks its actual current multi-file project under the public UI budget (18566.816459ms)
+✔ moving to another model helper does not reset matching failures and preserves the first error (593.782208ms)
+✔ saved request consumption blocks the report phase and checkpoint failure cannot dispatch the unrecorded intent (581.639041ms)
+✔ analysis still executes and repairs only its original fragment twice under the parent allowance (622.735459ms)
+✔ personal task and analysis wiring preserves guards, prompts and calculations while adding retries (5820.275375ms)
+✔ the challenge detects quota reset and accepts a different fact deduplication implementation (10623.32525ms)
+✔ a persisted task missing its retry ledger is rejected without dispatch or overwriting the record (518.667333ms)
+✔ failed streamed output consumes the same token allowance and limit recovery cannot dispatch again (276.594625ms)
+✔ normal empty facts remain a result, while confined runtimes have no resource-control capability (391.737416ms)
+✔ catching an exhausted helper and calling the same or a new session cannot dispatch a fourth request (476.272584ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43969.1915

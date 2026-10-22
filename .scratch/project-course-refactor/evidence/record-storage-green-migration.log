@@ -1,0 +1,11 @@
+✔ a complete check report waits for asynchronous durable storage and reloads with all source and events (426.266958ms)
+✔ slow earlier progress writes cannot overwrite later reading changes or report them saved early (0.57875ms)
+✔ migration validates first, awaits the atomic copy, and retains readable old data when copying fails (0.3975ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 619.734875

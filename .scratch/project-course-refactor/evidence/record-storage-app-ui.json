@@ -1,0 +1,21 @@
+{
+  "scope": "Actual application at isolated 127.0.0.1:4149 using the complete 87-lesson fixture; original 4100 untouched.",
+  "lazy": {
+    "closedPreCount": 0,
+    "expandedCheckpoints": 174,
+    "expandedListPreCount": 0,
+    "firstCheckpoint": "切换前：request-v1 · 修订 0 · 2026-10-22T17:57:31.283Z",
+    "firstFile": "import type { Adapters } from './contracts';\n\nexport async function run(input: string, adapters: Adapters) {\n  if (!input.trim()) throw new Error('请输入问题');\n  const response = await adapters.model({ input, max_output_tokens: 512 });\n  return { answer: response.output_text };\n}\n"
+  },
+  "refresh": {
+    "type": null,
+    "url": "http://127.0.0.1:4149/project/hostile-content-challenge"
+  },
+  "refreshObservedDraft": "工程已自动保存 · 编辑修订 88",
+  "leave": {
+    "shown": true,
+    "message": "工程尚未确认保存。取消离开可等待保存或导出备份；仍要离开吗？",
+    "cancelCompleted": false,
+    "blocker": "getJsDialog timed out on CDP focus; native fallback reported Mac locked."
+  }
+}

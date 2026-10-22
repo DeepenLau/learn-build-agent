@@ -1,0 +1,51 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "mode": "abort",
+      "status": "failed",
+      "legacyPreserved": true,
+      "originalRawPreserved": true,
+      "primaryPresent": false,
+      "backupPresent": false,
+      "atomic": true
+    },
+    {
+      "mode": "corrupt",
+      "status": "failed",
+      "legacyPreserved": true,
+      "originalRawPreserved": true,
+      "primaryPresent": false,
+      "backupPresent": false,
+      "atomic": true
+    },
+    {
+      "mode": "unavailable",
+      "status": "failed",
+      "legacyPreserved": true,
+      "originalRawPreserved": true,
+      "primaryPresent": false,
+      "backupPresent": false,
+      "atomic": true
+    },
+    {
+      "mode": "cleanup",
+      "status": "failed",
+      "legacyPreserved": true,
+      "originalRawPreserved": true,
+      "primaryPresent": true,
+      "backupPresent": true,
+      "atomic": true,
+      "retrySaved": true
+    },
+    {
+      "mode": "changed",
+      "status": "failed",
+      "legacyPreserved": true,
+      "originalRawPreserved": true,
+      "primaryPresent": false,
+      "backupPresent": false,
+      "atomic": true
+    }
+  ]
+}

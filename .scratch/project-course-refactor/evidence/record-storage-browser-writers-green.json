@@ -1,0 +1,12 @@
+{
+  "firstSaved": true,
+  "secondSaved": false,
+  "persistedReadings": [
+    "first-page"
+  ],
+  "secondMemory": [
+    "second-page"
+  ],
+  "secondStatus": "failed",
+  "passed": true
+}

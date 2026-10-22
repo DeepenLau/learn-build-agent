@@ -1,0 +1,707 @@
+{
+  "summary": {
+    "lessons": 92,
+    "allPassed": true,
+    "reopenedEqual": true,
+    "checkpoints": 184,
+    "progressChars": 16145005,
+    "draftChars": 11657266,
+    "progressBytes": 18054145,
+    "draftBytes": 12215342,
+    "scope": "87 real reference reports collected before ticket22 integration; only newly added lessons run after merging f4f3bba. All complete records retained and reloaded using public Stores."
+  },
+  "prior": {
+    "lessons": 87,
+    "allPassed": true,
+    "reopenedEqual": true,
+    "checkpoints": 174,
+    "progressChars": 15254965,
+    "draftChars": 10146698,
+    "progressBytes": 17036285,
+    "draftBytes": 10633638,
+    "scope": "Actual reference checks and public store calls using Map storage; not browser quota proof or personal-source continuity."
+  },
+  "added": [
+    {
+      "lesson": "classify-retry-failure",
+      "status": "passed",
+      "checks": 4,
+      "progressChars": 15356184,
+      "draftChars": 10448831
+    },
+    {
+      "lesson": "wait-within-retry-budget",
+      "status": "passed",
+      "checks": 15,
+      "progressChars": 15519656,
+      "draftChars": 10750857
+    },
+    {
+      "lesson": "carry-retry-allowance",
+      "status": "passed",
+      "checks": 20,
+      "progressChars": 15698784,
+      "draftChars": 11052892
+    },
+    {
+      "lesson": "handoff-verified-results",
+      "status": "passed",
+      "checks": 26,
+      "progressChars": 15921896,
+      "draftChars": 11355079
+    },
+    {
+      "lesson": "retry-handoff-challenge",
+      "status": "passed",
+      "checks": 26,
+      "progressChars": 16145005,
+      "draftChars": 11657266
+    }
+  ],
+  "rows": [
+    {
+      "lesson": "first-model-request",
+      "status": "passed",
+      "checks": 3,
+      "progressChars": 4614,
+      "draftChars": 5360
+    },
+    {
+      "lesson": "model-instructions",
+      "status": "passed",
+      "checks": 3,
+      "progressChars": 9676,
+      "draftChars": 9558
+    },
+    {
+      "lesson": "stream-text",
+      "status": "passed",
+      "checks": 4,
+      "progressChars": 20798,
+      "draftChars": 16860
+    },
+    {
+      "lesson": "stream-interruption",
+      "status": "passed",
+      "checks": 6,
+      "progressChars": 35857,
+      "draftChars": 24957
+    },
+    {
+      "lesson": "request-budget",
+      "status": "passed",
+      "checks": 7,
+      "progressChars": 52758,
+      "draftChars": 37917
+    },
+    {
+      "lesson": "parse-model-json",
+      "status": "passed",
+      "checks": 8,
+      "progressChars": 73465,
+      "draftChars": 52093
+    },
+    {
+      "lesson": "validate-model-fields",
+      "status": "passed",
+      "checks": 14,
+      "progressChars": 115593,
+      "draftChars": 68286
+    },
+    {
+      "lesson": "structured-answer-challenge",
+      "status": "passed",
+      "checks": 14,
+      "progressChars": 157738,
+      "draftChars": 84513
+    },
+    {
+      "lesson": "configure-openai",
+      "status": "passed",
+      "checks": 14,
+      "progressChars": 199850,
+      "draftChars": 100702
+    },
+    {
+      "lesson": "configure-deepseek",
+      "status": "passed",
+      "checks": 14,
+      "progressChars": 241970,
+      "draftChars": 116890
+    },
+    {
+      "lesson": "model-failure-evidence",
+      "status": "passed",
+      "checks": 10,
+      "progressChars": 262754,
+      "draftChars": 133096
+    },
+    {
+      "lesson": "describe-sales-tool",
+      "status": "passed",
+      "checks": 3,
+      "progressChars": 281734,
+      "draftChars": 188374
+    },
+    {
+      "lesson": "validate-sales-call",
+      "status": "passed",
+      "checks": 10,
+      "progressChars": 328498,
+      "draftChars": 243924
+    },
+    {
+      "lesson": "execute-sales-tool",
+      "status": "passed",
+      "checks": 14,
+      "progressChars": 393222,
+      "draftChars": 299565
+    },
+    {
+      "lesson": "feedback-sales-facts",
+      "status": "passed",
+      "checks": 16,
+      "progressChars": 518399,
+      "draftChars": 357264
+    },
+    {
+      "lesson": "grounded-sales-challenge",
+      "status": "passed",
+      "checks": 16,
+      "progressChars": 643591,
+      "draftChars": 414980
+    },
+    {
+      "lesson": "decide-agent-step",
+      "status": "passed",
+      "checks": 13,
+      "progressChars": 739738,
+      "draftChars": 474840
+    },
+    {
+      "lesson": "complete-tool-batch",
+      "status": "passed",
+      "checks": 15,
+      "progressChars": 859338,
+      "draftChars": 534617
+    },
+    {
+      "lesson": "bounded-agent-loop",
+      "status": "passed",
+      "checks": 19,
+      "progressChars": 1024570,
+      "draftChars": 599417
+    },
+    {
+      "lesson": "keep-partial-facts",
+      "status": "passed",
+      "checks": 22,
+      "progressChars": 1226424,
+      "draftChars": 664671
+    },
+    {
+      "lesson": "loop-budget-challenge",
+      "status": "passed",
+      "checks": 24,
+      "progressChars": 1438579,
+      "draftChars": 729940
+    },
+    {
+      "lesson": "filter-sales-channel",
+      "status": "passed",
+      "checks": 11,
+      "progressChars": 1549186,
+      "draftChars": 813308
+    },
+    {
+      "lesson": "aggregate-sales-regions",
+      "status": "passed",
+      "checks": 14,
+      "progressChars": 1705172,
+      "draftChars": 902115
+    },
+    {
+      "lesson": "compare-sales-months",
+      "status": "passed",
+      "checks": 20,
+      "progressChars": 2041327,
+      "draftChars": 998701
+    },
+    {
+      "lesson": "sales-region-tool-challenge",
+      "status": "passed",
+      "checks": 20,
+      "progressChars": 2377510,
+      "draftChars": 1095315
+    },
+    {
+      "lesson": "debug-sales-query",
+      "status": "passed",
+      "checks": 20,
+      "progressChars": 2713652,
+      "draftChars": 1191896
+    },
+    {
+      "lesson": "context-lifecycle",
+      "status": "passed",
+      "checks": 8,
+      "progressChars": 2780793,
+      "draftChars": 1304743
+    },
+    {
+      "lesson": "context-output",
+      "status": "passed",
+      "checks": 12,
+      "progressChars": 2916008,
+      "draftChars": 1417643
+    },
+    {
+      "lesson": "context-pairing",
+      "status": "passed",
+      "checks": 12,
+      "progressChars": 3051230,
+      "draftChars": 1530543
+    },
+    {
+      "lesson": "context-followups",
+      "status": "passed",
+      "checks": 12,
+      "progressChars": 3186454,
+      "draftChars": 1643452
+    },
+    {
+      "lesson": "context-fixed-cost",
+      "status": "passed",
+      "checks": 3,
+      "progressChars": 3232753,
+      "draftChars": 1760351
+    },
+    {
+      "lesson": "context-whole-turns",
+      "status": "passed",
+      "checks": 5,
+      "progressChars": 3296771,
+      "draftChars": 1878352
+    },
+    {
+      "lesson": "compact-tool-context",
+      "status": "passed",
+      "checks": 3,
+      "progressChars": 3344759,
+      "draftChars": 2000331
+    },
+    {
+      "lesson": "roll-context-summary",
+      "status": "passed",
+      "checks": 12,
+      "progressChars": 3522823,
+      "draftChars": 2158740
+    },
+    {
+      "lesson": "verify-context-summary",
+      "status": "passed",
+      "checks": 12,
+      "progressChars": 3700892,
+      "draftChars": 2317157
+    },
+    {
+      "lesson": "repair-context-summary",
+      "status": "passed",
+      "checks": 12,
+      "progressChars": 3878961,
+      "draftChars": 2475576
+    },
+    {
+      "lesson": "choose-persistent-preferences",
+      "status": "passed",
+      "checks": 9,
+      "progressChars": 3932070,
+      "draftChars": 2658335
+    },
+    {
+      "lesson": "record-memory-provenance",
+      "status": "passed",
+      "checks": 10,
+      "progressChars": 4000620,
+      "draftChars": 2849798
+    },
+    {
+      "lesson": "recall-relevant-memories",
+      "status": "passed",
+      "checks": 16,
+      "progressChars": 4079478,
+      "draftChars": 3052166
+    },
+    {
+      "lesson": "budget-retrieved-memory",
+      "status": "passed",
+      "checks": 19,
+      "progressChars": 4217901,
+      "draftChars": 3267225
+    },
+    {
+      "lesson": "correct-persistent-preferences",
+      "status": "passed",
+      "checks": 26,
+      "progressChars": 4384539,
+      "draftChars": 3491848
+    },
+    {
+      "lesson": "persistent-preference-challenge",
+      "status": "passed",
+      "checks": 26,
+      "progressChars": 4551181,
+      "draftChars": 3716484
+    },
+    {
+      "lesson": "generate-sales-report",
+      "status": "passed",
+      "checks": 3,
+      "progressChars": 4662809,
+      "draftChars": 3821213
+    },
+    {
+      "lesson": "verify-report-facts",
+      "status": "passed",
+      "checks": 6,
+      "progressChars": 4853497,
+      "draftChars": 3926059
+    },
+    {
+      "lesson": "request-report-approval",
+      "status": "passed",
+      "checks": 8,
+      "progressChars": 5093842,
+      "draftChars": 4051182
+    },
+    {
+      "lesson": "review-report-version",
+      "status": "passed",
+      "checks": 13,
+      "progressChars": 5369966,
+      "draftChars": 4180305
+    },
+    {
+      "lesson": "deliver-approved-report",
+      "status": "passed",
+      "checks": 17,
+      "progressChars": 5666559,
+      "draftChars": 4310889
+    },
+    {
+      "lesson": "sequence-report-task",
+      "status": "passed",
+      "checks": 2,
+      "progressChars": 5726551,
+      "draftChars": 4450921
+    },
+    {
+      "lesson": "serialize-task-state",
+      "status": "passed",
+      "checks": 9,
+      "progressChars": 5821176,
+      "draftChars": 4608576
+    },
+    {
+      "lesson": "save-task-checkpoint",
+      "status": "passed",
+      "checks": 5,
+      "progressChars": 5886550,
+      "draftChars": 4771831
+    },
+    {
+      "lesson": "validate-task-resume",
+      "status": "passed",
+      "checks": 13,
+      "progressChars": 5958412,
+      "draftChars": 4935084
+    },
+    {
+      "lesson": "resume-report-approval",
+      "status": "passed",
+      "checks": 25,
+      "progressChars": 6076162,
+      "draftChars": 5120307
+    },
+    {
+      "lesson": "recover-task-without-replay",
+      "status": "passed",
+      "checks": 31,
+      "progressChars": 6223616,
+      "draftChars": 5305521
+    },
+    {
+      "lesson": "initialize-mcp",
+      "status": "passed",
+      "checks": 4,
+      "progressChars": 6291276,
+      "draftChars": 5414962
+    },
+    {
+      "lesson": "discover-mcp-tools",
+      "status": "passed",
+      "checks": 4,
+      "progressChars": 6364189,
+      "draftChars": 5525340
+    },
+    {
+      "lesson": "register-mcp-query",
+      "status": "passed",
+      "checks": 5,
+      "progressChars": 6457988,
+      "draftChars": 5637420
+    },
+    {
+      "lesson": "validate-mcp-results",
+      "status": "passed",
+      "checks": 7,
+      "progressChars": 6583971,
+      "draftChars": 5751649
+    },
+    {
+      "lesson": "mcp-query-challenge",
+      "status": "passed",
+      "checks": 7,
+      "progressChars": 6709953,
+      "draftChars": 5865877
+    },
+    {
+      "lesson": "connect-mcp-http",
+      "status": "passed",
+      "checks": 8,
+      "progressChars": 6855570,
+      "draftChars": 5981144
+    },
+    {
+      "lesson": "classify-mcp-errors",
+      "status": "passed",
+      "checks": 9,
+      "progressChars": 7016266,
+      "draftChars": 6097606
+    },
+    {
+      "lesson": "end-mcp-connection",
+      "status": "passed",
+      "checks": 12,
+      "progressChars": 7211086,
+      "draftChars": 6215573
+    },
+    {
+      "lesson": "bound-mcp-data",
+      "status": "passed",
+      "checks": 21,
+      "progressChars": 7539218,
+      "draftChars": 6337271
+    },
+    {
+      "lesson": "mcp-http-boundary-challenge",
+      "status": "passed",
+      "checks": 21,
+      "progressChars": 7866945,
+      "draftChars": 6459012
+    },
+    {
+      "lesson": "bounded-analysis-contract",
+      "status": "passed",
+      "checks": 4,
+      "progressChars": 7979787,
+      "draftChars": 6579774
+    },
+    {
+      "lesson": "bounded-analysis-artifact",
+      "status": "passed",
+      "checks": 8,
+      "progressChars": 8179672,
+      "draftChars": 6701287
+    },
+    {
+      "lesson": "bounded-analysis-errors",
+      "status": "passed",
+      "checks": 11,
+      "progressChars": 8433149,
+      "draftChars": 6822794
+    },
+    {
+      "lesson": "bounded-analysis-resources",
+      "status": "passed",
+      "checks": 17,
+      "progressChars": 8752855,
+      "draftChars": 6944311
+    },
+    {
+      "lesson": "bounded-analysis-stop",
+      "status": "passed",
+      "checks": 19,
+      "progressChars": 9104219,
+      "draftChars": 7065811
+    },
+    {
+      "lesson": "bounded-analysis-challenge",
+      "status": "passed",
+      "checks": 19,
+      "progressChars": 9455596,
+      "draftChars": 7187326
+    },
+    {
+      "lesson": "analysis-repair-evidence",
+      "status": "passed",
+      "checks": 2,
+      "progressChars": 9561720,
+      "draftChars": 7350974
+    },
+    {
+      "lesson": "analysis-repair-patch",
+      "status": "passed",
+      "checks": 13,
+      "progressChars": 10089631,
+      "draftChars": 7516977
+    },
+    {
+      "lesson": "analysis-repair-review",
+      "status": "passed",
+      "checks": 18,
+      "progressChars": 10850310,
+      "draftChars": 7685366
+    },
+    {
+      "lesson": "analysis-repair-boundaries",
+      "status": "passed",
+      "checks": 20,
+      "progressChars": 11654486,
+      "draftChars": 7853773
+    },
+    {
+      "lesson": "analysis-repair-challenge",
+      "status": "passed",
+      "checks": 20,
+      "progressChars": 12458657,
+      "draftChars": 8022180
+    },
+    {
+      "lesson": "cache-read-queries",
+      "status": "passed",
+      "checks": 4,
+      "progressChars": 12545585,
+      "draftChars": 8147722
+    },
+    {
+      "lesson": "expire-read-cache",
+      "status": "passed",
+      "checks": 5,
+      "progressChars": 12648128,
+      "draftChars": 8273725
+    },
+    {
+      "lesson": "bind-cache-data-version",
+      "status": "passed",
+      "checks": 7,
+      "progressChars": 12783133,
+      "draftChars": 8402725
+    },
+    {
+      "lesson": "bound-query-concurrency",
+      "status": "passed",
+      "checks": 10,
+      "progressChars": 12973597,
+      "draftChars": 8535807
+    },
+    {
+      "lesson": "share-inflight-queries",
+      "status": "passed",
+      "checks": 13,
+      "progressChars": 13212506,
+      "draftChars": 8670246
+    },
+    {
+      "lesson": "cancel-queued-queries",
+      "status": "passed",
+      "checks": 15,
+      "progressChars": 13487453,
+      "draftChars": 8805884
+    },
+    {
+      "lesson": "query-cache-challenge",
+      "status": "passed",
+      "checks": 15,
+      "progressChars": 13762401,
+      "draftChars": 8941515
+    },
+    {
+      "lesson": "external-data-boundaries",
+      "status": "passed",
+      "checks": 2,
+      "progressChars": 13858647,
+      "draftChars": 9141906
+    },
+    {
+      "lesson": "authorize-report-query",
+      "status": "passed",
+      "checks": 7,
+      "progressChars": 14053753,
+      "draftChars": 9342148
+    },
+    {
+      "lesson": "report-allowed-part",
+      "status": "passed",
+      "checks": 7,
+      "progressChars": 14268859,
+      "draftChars": 9542629
+    },
+    {
+      "lesson": "verify-hostile-tool-content",
+      "status": "passed",
+      "checks": 10,
+      "progressChars": 14539964,
+      "draftChars": 9743941
+    },
+    {
+      "lesson": "contain-hostile-analysis",
+      "status": "passed",
+      "checks": 12,
+      "progressChars": 14867212,
+      "draftChars": 9945318
+    },
+    {
+      "lesson": "hostile-content-challenge",
+      "status": "passed",
+      "checks": 18,
+      "progressChars": 15254965,
+      "draftChars": 10146698
+    },
+    {
+      "lesson": "classify-retry-failure",
+      "status": "passed",
+      "checks": 4,
+      "progressChars": 15356184,
+      "draftChars": 10448831
+    },
+    {
+      "lesson": "wait-within-retry-budget",
+      "status": "passed",
+      "checks": 15,
+      "progressChars": 15519656,
+      "draftChars": 10750857
+    },
+    {
+      "lesson": "carry-retry-allowance",
+      "status": "passed",
+      "checks": 20,
+      "progressChars": 15698784,
+      "draftChars": 11052892
+    },
+    {
+      "lesson": "handoff-verified-results",
+      "status": "passed",
+      "checks": 26,
+      "progressChars": 15921896,
+      "draftChars": 11355079
+    },
+    {
+      "lesson": "retry-handoff-challenge",
+      "status": "passed",
+      "checks": 26,
+      "progressChars": 16145005,
+      "draftChars": 11657266
+    }
+  ]
+}

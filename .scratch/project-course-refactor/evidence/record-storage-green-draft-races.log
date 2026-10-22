@@ -1,0 +1,14 @@
+✔ a complete check report waits for asynchronous durable storage and reloads with all source and events (346.447792ms)
+✔ slow earlier progress writes cannot overwrite later reading changes or report them saved early (0.561458ms)
+✔ migration validates first, awaits the atomic copy, and retains readable old data when copying fails (0.335875ms)
+✔ an engineering draft loads and saves through an asynchronous backend without losing its source (0.981375ms)
+✔ a slow draft save drains later edits without publishing the older source as saved (0.539208ms)
+✔ editing during a pending reference switch keeps and durably restores the latest personal source (0.605667ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 963.27725
