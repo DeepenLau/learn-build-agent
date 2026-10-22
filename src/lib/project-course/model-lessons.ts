@@ -7,7 +7,7 @@ export const modelLessons: ProjectLesson[] = [
   ...(['openai', 'deepseek'] as const).map((provider, index): ProjectLesson => ({
     id: `configure-${provider}`, title: `配置 ${provider === 'openai' ? 'OpenAI' : 'DeepSeek'} 并观察一次响应`, order: 100 + index * 10, stage: 'S1', version: '1', checksVersion: '1', status: 'published', optional: true,
     prerequisites: ['完成「检查金额与来源字段」，能区分流式片段、最终响应与字段校验'], legacyTopics: provider === 'openai' ? ['0.4', '0.10', '10.6'] : ['0.11', '0.4'],
-    starter: structuredAnswerProject, reference: structuredAnswerProject, input, sampleOutput, streaming: true, check: 'model-errors',
+    starter: structuredAnswerProject, reference: structuredAnswerProject, input, sampleOutput, streaming: true, check: 'fields',
     blocks: [
       { kind: 'observe', text: '先用模拟模式运行自己的工程。它已经能接收流式响应并检查金额与来源字段。真实配置是选做；不配置也能完成后续主线。本课不改核心文件，只更换可信宿主的模型连接。' },
       { kind: 'code', version: 'reference', file: 'src/main.ts', startLine: 1, endLine: 12 },

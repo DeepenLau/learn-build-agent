@@ -1,0 +1,98 @@
+$ pnpm prepare:export && tsx scripts/accept-project-export.ts
+$ node scripts/prepare-project-export.mjs
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +9
++++++++++
+Progress: resolved 9, reused 9, downloaded 0, added 9, done
+
+dependencies:
++ openai 7.39.0
++ quickjs-emscripten 0.32.0
++ typescript 5.9.3 (7.0.2 is available)
+
+Done in 631ms using pnpm v11.7.0
+{
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/course-standalone-ic9FBW",
+  "url": "http://127.0.0.1:64741",
+  "original": {
+    "message": "欢迎，开发者"
+  },
+  "edited": {
+    "message": "已修改，开发者"
+  },
+  "sharedRuntime": true,
+  "install": "passed",
+  "originBoundary": "passed",
+  "streamEvidence": []
+}
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +9
++++++++++
+Progress: resolved 9, reused 9, downloaded 0, added 9, done
+
+dependencies:
++ openai 7.39.0
++ quickjs-emscripten 0.32.0
++ typescript 5.9.3 (7.0.2 is available)
+
+Done in 633ms using pnpm v11.7.0
+{
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/course-standalone-pRG1SF",
+  "url": "http://127.0.0.1:64748",
+  "original": {
+    "answer": "模拟回答：开发者\n收到的指令：你是业务助理，只根据给定记录，用列表回答。"
+  },
+  "edited": {
+    "answer": "模拟回答：开发者\n收到的指令：只输出给定来源。"
+  },
+  "sharedRuntime": true,
+  "install": "passed",
+  "originBoundary": "passed",
+  "streamEvidence": []
+}
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +9
++++++++++
+Progress: resolved 9, reused 9, downloaded 0, added 9, done
+
+dependencies:
++ openai 7.39.0
++ quickjs-emscripten 0.32.0
++ typescript 5.9.3 (7.0.2 is available)
+
+Done in 624ms using pnpm v11.7.0
+{
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/course-standalone-RPPC6I",
+  "url": "http://127.0.0.1:64764",
+  "original": {
+    "answer": "模拟回答：开发者\n收到的指令：你是业务助理，只根据给定记录，用列表回答。"
+  },
+  "edited": {
+    "answer": "模拟回答：开发者\n收到的指令：只输出给定来源。"
+  },
+  "sharedRuntime": true,
+  "install": "passed",
+  "originBoundary": "passed",
+  "streamEvidence": [
+    {
+      "scenario": "normal",
+      "deltas": 4,
+      "status": "completed"
+    },
+    {
+      "scenario": "stream-start-failure",
+      "deltas": 0,
+      "status": "failed"
+    },
+    {
+      "scenario": "stream-interrupted",
+      "deltas": 2,
+      "status": "failed"
+    },
+    {
+      "scenario": "stop",
+      "deltas": 1,
+      "status": "stopped"
+    }
+  ]
+}

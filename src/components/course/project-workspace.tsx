@@ -69,7 +69,7 @@ export function ProjectWorkspace({ lesson, modelSources }: { lesson?: ProjectLes
     return () => { window.removeEventListener('course-before-navigation', stop); stop(); };
   }, []);
   const checkStale = !!checks && !!lesson && (!draft.record || !progress.loaded || !projectCheckIsCurrent(checks, lesson, { project, revision }));
-  const stale = !!snapshot && (snapshot.kind === 'reference' || snapshot.revision !== revision || snapshot.input !== input || snapshot.scenario !== scenario);
+  const stale = !!snapshot && (snapshot.kind === 'reference' || snapshot.revision !== revision || snapshot.input !== input || snapshot.mode === 'simulated' && snapshot.scenario !== scenario);
   const snapshotCode = stale && location?.file ? snapshot?.project.files[location.file] : undefined;
   function locate(source: SourceLocation) {
     if (!source.file || !snapshot || !Object.hasOwn(snapshot.project.files, source.file)) return;
@@ -79,7 +79,7 @@ export function ProjectWorkspace({ lesson, modelSources }: { lesson?: ProjectLes
   async function run(reference?: ProjectSource) {
     if (active.current || batch.current || !draft.record) return;
     const modelRun = models.captureProject();
-    const captured = { mode: modelRun.mode, model: modelRun.identity, id: crypto.randomUUID(), project: structuredClone(reference ?? project), revision, input, scenario, kind: reference ? 'reference' as const : 'current' as const };
+    const captured = { mode: modelRun.mode, model: modelRun.identity, id: crypto.randomUUID(), project: structuredClone(reference ?? project), revision, input, scenario: modelRun.mode === 'simulated' ? scenario : 'normal' as const, kind: reference ? 'reference' as const : 'current' as const };
     setResult(null); setEvents([]); setRunning(true); setSnapshot(captured); setLocation(null); setCheckSource(null); setGuideLocation(null); setGuideMessage('');
     const execution = startExecution({ project: captured.project, runId: captured.id, data: captured.input, scenario: captured.scenario, budget: projectModelBudget, mode: captured.mode }, { model: modelRun.model, onEvent: event => setEvents(current => [...current, event]) });
     active.current = execution;

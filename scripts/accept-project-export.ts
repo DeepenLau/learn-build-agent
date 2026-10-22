@@ -25,6 +25,10 @@ async function accept(project: ProjectSource, file: string, changed: string, exp
       server.stdout.on('data', chunk => { const match = String(chunk).match(/http:\/\/127\.0\.0\.1:\d+/); if (match) { clearTimeout(timer); resolveUrl(match[0]); } });
       server.once('exit', code => { clearTimeout(timer); reject(new Error(`独立服务退出 ${code}`)); });
     });
+    assert.deepEqual(await (await fetch(`${url}/api/model-config`)).json(), { configured: false });
+    const unconfigured = await (await fetch(`${url}/api/run`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ runId: 'unconfigured-real', input: '开发者', mode: 'real' }) })).json();
+    assert.equal(unconfigured.status, 'failed'); assert.match(unconfigured.error, /configuration/);
+    assert.equal(unconfigured.events.length, 0); assert.equal(unconfigured.projectSnapshot.mode, 'real');
     const run = async (runId: string) => {
       const response = await fetch(`${url}/api/run`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ runId, input: '开发者' }) });
       assert.equal(response.status, 200); return response.json();

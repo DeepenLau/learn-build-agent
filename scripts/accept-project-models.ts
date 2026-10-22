@@ -11,7 +11,7 @@ async function main() {
   for (const provider of ['openai','deepseek']) {
     const directory = await mkdtemp(join(tmpdir(), `project-model-${provider}-`));
     const key = `synthetic-${provider}-process-key`;
-    const archive = await createProjectArchive(structuredAnswerProject);
+    const archive = process.argv[2] ? await readFile(process.argv[2]) : await createProjectArchive(structuredAnswerProject);
     assert.equal(archive.includes(Buffer.from(key)), false);
     await writeFile(join(directory, 'project.tar'), archive); execFileSync('tar', ['-xf','project.tar'], { cwd: directory });
     const install = spawn('pnpm',['install','--ignore-scripts'], { cwd: directory, stdio: 'inherit' });

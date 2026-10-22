@@ -1,0 +1,48 @@
+$ pnpm prepare:export && tsx scripts/accept-project-models.ts
+$ node scripts/prepare-project-export.mjs
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +9
++++++++++
+Progress: resolved 9, reused 9, downloaded 0, added 9, done
+
+dependencies:
++ openai 7.39.0
++ quickjs-emscripten 0.32.0
++ typescript 5.9.3 (7.0.2 is available)
+
+Done in 624ms using pnpm v11.7.0
+{
+  "provider": "openai",
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/project-model-openai-340o0i",
+  "configurationRequests": 0,
+  "realMode": "SDK transport fixture only",
+  "calls": 13,
+  "context": "paired",
+  "childEnvironment": "no credentials",
+  "export": "no credential",
+  "errors": "eight safe categories",
+  "stop": "upstream aborted; no late completion; rerun completed"
+}
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +9
++++++++++
+Progress: resolved 9, reused 9, downloaded 0, added 9, done
+
+dependencies:
++ openai 7.39.0
++ quickjs-emscripten 0.32.0
++ typescript 5.9.3 (7.0.2 is available)
+
+Done in 759ms using pnpm v11.7.0
+{
+  "provider": "deepseek",
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/project-model-deepseek-KsWi7s",
+  "configurationRequests": 0,
+  "realMode": "SDK transport fixture only",
+  "calls": 13,
+  "context": "paired",
+  "childEnvironment": "no credentials",
+  "export": "no credential",
+  "errors": "eight safe categories",
+  "stop": "upstream aborted; no late completion; rerun completed"
+}
