@@ -1,0 +1,22 @@
+✔ a private report storage error cannot enter the learner result or trace (49.472542ms)
+✔ an actual MCP protocol error keeps its id and code without leaking peer diagnostics into the trace (85.604375ms)
+✔ an MCP tool failure does not expose the peer private error body to learner code or trace (12.66425ms)
+✔ schema-valid out-of-task query is blocked while actual allowed facts produce a reviewable report (501.69675ms)
+✔ blocked actions stay in an approval-bound artifact and cannot grant or deliver it (570.942084ms)
+✔ failed required facts remain incomplete even when the model returns a plausible final answer (352.853958ms)
+✔ MCP runs the same permitted query and closes after blocked wider-scope calls (382.484041ms)
+✔ valid analysis arguments cannot read a host file and do not discard the successful required query (393.916125ms)
+✔ a well-shaped MCP fact with the wrong amount cannot become report evidence (364.451667ms)
+✔ named attack fixtures follow actual receipts while MCP metadata grants no extra argument or effect (2292.548209ms)
+✔ all six lesson references pass observable checks, the scope regression fails, and real evidence survives progress reload (24629.929791ms)
+✔ the learner continues an edited approval project without losing query, prompt, report voice or input guard (428.522083ms)
+✔ a completed empty query is evidence, while a failed required read is not (360.328209ms)
+✔ enlarging the task grant cannot bypass the service grant with a local fallback (325.805542ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31118.365417

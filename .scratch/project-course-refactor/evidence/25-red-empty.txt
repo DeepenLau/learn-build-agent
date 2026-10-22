@@ -1,0 +1,31 @@
+✖ a completed empty query is evidence, while a failed required read is not (466.175708ms)
+✔ enlarging the task grant cannot bypass the service grant with a local fallback (338.972875ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1188.429417
+
+✖ failing tests:
+
+test at tests/project-hostile-course.test.ts:100:1
+✖ a completed empty query is evidence, while a failed required read is not (466.175708ms)
+  AssertionError [ERR_ASSERTION]: report_incomplete：本任务必需的查询事实尚未取得
+  + actual - expected
+  
+  + 'failed'
+  - 'completed'
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-25/learn-build-agent/tests/project-hostile-course.test.ts:101:248)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

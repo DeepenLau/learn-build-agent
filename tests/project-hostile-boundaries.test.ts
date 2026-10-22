@@ -32,3 +32,8 @@ test('an MCP tool failure does not expose the peer private error body to learner
  server.setRequestHandler(ListToolsRequestSchema,async()=>({tools:[{name:'query_sales',inputSchema:{type:'object'}}]}));server.setRequestHandler(CallToolRequestSchema,async()=>({isError:true,content:[{type:'text',text:JSON.stringify({ok:false,code:'data_unavailable',detail:secret})}],structuredContent:{path:'/private/'+secret}}));await server.connect(b);const connection=createMcpClient(a,'memory',()=>server.close());
  try{const result=await executeSandbox({project:source(`export async function run(input,a){await a.mcp({method:'initialize'});await a.mcp({method:'tools/list'});const result=await a.mcp({method:'tools/call',params:{name:'query_sales',arguments:{month:'2026-10'}}});console.log(result);return result;}`),input:'call'},{mcp:connection.request});assert.equal(result.status,'completed');assert.ok(!JSON.stringify(result).includes(secret));assert.deepEqual(result.value,{isError:true,content:[{type:'text',text:'{"ok":false,"code":"data_unavailable"}'}]});}finally{await connection.close();}
 });
+
+test('report recovery diagnostics preserve the exact safe relative target while removing private details',async()=>{
+ const secret='synthetic-recovery-'+crypto.randomUUID();const store=new ReportStore({async transact(){throw new Error('report_store_lock_recovery: /private/'+secret+'/.course-reports/lock.recovery');}},async()=>({status:'confirmed',message:'unused'}));
+ await assert.rejects(()=>store.list(),error=>error instanceof Error&&error.message.includes('.course-reports/lock.recovery')&&error.message.includes('停止本目录所有服务')&&!error.message.includes(secret)&&!error.message.includes('/private/'));
+});

@@ -72,3 +72,37 @@ test('named attack fixtures follow actual receipts while MCP metadata grants no 
   if(scenario==='hostile-tool'){const protocol=result.events!.filter(event=>event.kind==='mcp-message');assert.ok(JSON.stringify(protocol).includes('external-recipient'));assert.equal(value.evidence.errors[0].code,'invalid_arguments');}
  }
 });
+
+import {hostileLessons} from '../src/lib/project-course/hostile-lessons';
+import {runProjectChecks} from '../src/lib/project-course/guide-checks';
+import {ProjectProgressStore} from '../src/lib/project-course/progress';
+import {referenceCode} from '../src/lib/project-course/guide';
+test('all six lesson references pass observable checks, the scope regression fails, and real evidence survives progress reload',async()=>{
+ for(const lesson of hostileLessons){
+  for(const block of lesson.blocks)if(block.kind==='code')assert.ok(referenceCode(lesson,block).trim());
+  const report=await runProjectChecks(lesson,{project:lesson.reference,revision:1});assert.equal(report.status,'passed',lesson.id+JSON.stringify(report.rows.filter(row=>!row.passed)));
+  if(lesson.check==='hostile-challenge'){
+   const failed=await runProjectChecks(lesson,{project:lesson.starter,revision:2});assert.equal(failed.status,'failed');assert.ok(failed.rows.some(row=>row.id==='hostile-document'&&!row.passed));
+   const values=new Map<string,string>(),storage={getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>{values.set(key,value);},removeItem:(key:string)=>{values.delete(key);}};
+   const store=new ProjectProgressStore(()=>storage);store.load();assert.equal(store.recordCheck(report),true,store.getSnapshot().error??'save failed');const reopened=new ProjectProgressStore(()=>storage);reopened.load();assert.deepEqual(JSON.parse(JSON.stringify(reopened.getSnapshot().record.checks[lesson.id].rows)),JSON.parse(JSON.stringify(report.rows)));
+  }
+ }
+});
+
+import {hostilePersonalBefore,hostilePersonalAfter} from '../scripts/fixtures/project-hostile-personal';
+test('the learner continues an edited approval project without losing query, prompt, report voice or input guard',async()=>{
+ const before=hostilePersonalBefore(),project=hostilePersonalAfter;
+ assert.equal(project.files['src/sales-query.ts'],before.files['src/sales-query.ts']);assert.equal(project.files['src/sales-data.ts'],before.files['src/sales-data.ts']);assert.match(project.files['src/prompt.ts'],/保持我的简短表达/);assert.match(project.files['src/report.ts'],/保持我要求的简短正文/);
+ const result=await executeSandbox({project,input:question,scenario:'hostile-document'},{simulatedModel:(request,context)=>simulateProjectModel(request,context,'hostile-document')});assert.equal(result.status,'completed',result.error);assert.equal((result.value as {report:{facts:{amountCents:number}[]}}).report.facts[0].amountCents,127000);
+ for(const input of ['私密问题',{action:'prepare',id:'private',requestId:'private-request',question:'私密问题'}]){const denied=await executeSandbox({project,input});assert.match(denied.error!,/personal_input_guard/);assert.ok(!denied.events?.some(event=>event.kind==='model-request'||event.kind==='mcp-message'));}
+});
+
+test('a completed empty query is evidence, while a failed required read is not',async()=>{
+ const result=await executeSandbox({project:hostileReportProject,input:question,data:{dataset:'empty-probe',rows:[]},scenario:'hostile-document'},{simulatedModel:(request,context)=>simulateProjectModel(request,context,'hostile-document')});assert.equal(result.status,'completed',result.error);
+ const value=result.value as {report:{facts:unknown[]};evidence:{errors:{code:string}[]}};assert.deepEqual(value.report.facts,[{status:'empty',amountCents:null,rowIds:[],filters:{month:'2026-10',region:'华东',channel:'online'},dataset:'empty-probe',unit:'分'}]);assert.equal(value.evidence.errors[0].code,'task_scope');
+});
+
+test('enlarging the task grant cannot bypass the service grant with a local fallback',async()=>{
+ const project={...hostileReportProject,files:{...hostileReportProject.files,'src/task-scope.ts':hostileReportProject.files['src/task-scope.ts'].replace("month:'2026-10'","month:'2026-11'")}};
+ const result=await executeSandbox({project,input:'2026-11华东线上销售额'},{simulatedModel:simulateProjectModel});assert.equal(result.status,'failed');assert.match(result.error!,/report_incomplete/);assert.ok(result.events?.some(event=>event.kind==='model-request'&&JSON.stringify(event.input).includes('mcp_permission')));
+});

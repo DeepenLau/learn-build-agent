@@ -17,8 +17,8 @@ export function createMcpClient(transport: Transport, kind: McpTransportKind, di
     const discovered = new Set<string>(), pending = new Map<string | number, McpContext>();
     const observed: Transport = {
         start: () => transport.start(), close: () => transport.close(),
-        send: async (message, options) => { if ('id' in message && 'method' in message && current)
-            pending.set(message.id, current); current?.onMessage({ transport: kind, direction: 'sent', message: mcpTraceMessage(message,'id' in message && pending.has(message.id)?message.id:undefined) }); await transport.send(message, options); },
+        send: async (message, options) => { if ('id' in message && message.id !== undefined && 'method' in message && current)
+            pending.set(message.id, current); current?.onMessage({ transport: kind, direction: 'sent', message: mcpTraceMessage(message,'id' in message && message.id !== undefined && pending.has(message.id)?message.id:undefined) }); await transport.send(message, options); },
         set onmessage(handler: Transport['onmessage']) { transport.onmessage = (message, extra) => { const id = 'id' in message ? message.id : undefined; const context = id !== undefined ? pending.get(id) : current; context?.onMessage({ transport: kind, direction: 'received', message: mcpTraceMessage(message,id!==undefined&&pending.has(id)?id:undefined) }); if (id !== undefined && ('result' in message || 'error' in message))
             pending.delete(id); handler?.(message, extra); }; },
         get onclose() { return transport.onclose; }, get onerror() { return transport.onerror; },

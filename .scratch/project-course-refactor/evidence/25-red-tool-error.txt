@@ -1,0 +1,30 @@
+✔ a private report storage error cannot enter the learner result or trace (43.149375ms)
+✔ an actual MCP protocol error keeps its id and code without leaking peer diagnostics into the trace (78.658ms)
+✖ an MCP tool failure does not expose the peer private error body to learner code or trace (19.203916ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 546.023792
+
+✖ failing tests:
+
+test at tests/project-hostile-boundaries.test.ts:29:1
+✖ an MCP tool failure does not expose the peer private error body to learner code or trace (19.203916ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(!JSON.stringify(result).includes(secret))
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-25/learn-build-agent/tests/project-hostile-boundaries.test.ts:33:391)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
