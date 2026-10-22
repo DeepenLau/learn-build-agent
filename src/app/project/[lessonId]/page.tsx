@@ -15,6 +15,6 @@ export default async function ProjectLessonPage({ params }: PageProps<'/project/
   const lesson = getProjectLesson((await params).lessonId);
   if (!lesson) notFound();
   const modelSources = lesson.optional || lesson.modelErrors ? await getModelSources() : undefined;
-  const mcpSources = lesson.mcp ? await getMcpSources() : undefined;
+  const mcpSources = lesson.mcp ? await getMcpSources(lesson.mcpHttp) : undefined;
   return <CourseShell chapters={chapters} currentId={`project-${lesson.id}`} resizable><ProjectWorkspace key={lesson.id} lesson={lesson} modelSources={modelSources} mcpSources={mcpSources} /></CourseShell>;
 }

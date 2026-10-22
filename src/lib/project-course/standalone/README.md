@@ -44,7 +44,7 @@
 
 ## MCP 销售查询
 
-工程接入 `src/mcp-service.ts` 后，`pnpm start` 启动的本地网页会在需要时通过官方 SDK 启动独立 stdio 服务。运行结果的“实际 MCP stdio 服务”与模型的“模拟响应”分别说明两个边界；网页课程使用的是 SDK 内存协议模拟。
+工程接入 `src/mcp-service.ts` 后，`pnpm start` 启动的本地网页会在需要时通过官方 SDK 启动独立查询服务：默认 stdio，含 mcp-transport.ts 的工程按该文件选择 stdio 或 http。运行结果的“实际 MCP stdio 服务”或“实际 MCP Streamable HTTP 服务”与模型的“模拟响应”分别说明两个边界；网页课程使用的是 SDK 内存协议模拟。
 
 `project/src/mcp-service.ts` 注册当前工程自己的查询函数、参数和事实 Schema，`mcp-client.ts` 通过 adapters.mcp 调用；`mcp-mode.ts` 可在 local 和 mcp 之间切换，问答循环保持同一份。修改 project/ 文件后再次运行，宿主重新捕获当前源码，不使用之前的包内答案。
 
@@ -59,3 +59,15 @@
 报告私有记录保存在 `.course-reports/`，与 `.project-conversations.json`、`project/` 分开；工程下载包不携带这些记录。批准后，报告 JSON 写入这个目录并读回核对，页面再请求浏览器下载。`confirmed` 证明本地服务文件已写入，不能证明浏览器的下载已完成；请打开实际文件核对正文、事实、范围与来源。重复交付返回原回执，不重写文件或再次请求下载。
 
 `not_started` 表示确定没有开始写入，修复权限等条件后可重试。`unknown` 表示可能已经写入，先核对已有文件，不能通过删除记录来自动重试。记录锁若在进程异常退出后仍存在，服务会报告 `report_store_busy`；先确认原进程已退出并备份 `.course-reports/`，人工核对文件和记录后再处理锁文件。本课程没有通用任务恢复管理器，也不向外部收件人发送报告。
+
+## MCP HTTP 生命周期与权限
+
+`project/src/mcp-transport.ts` 仅选择 stdio 或 http。HTTP 连接到本次启动的固定本机 `/mcp`，不能在核心中指定 URL、命令或凭据。不同初始化请求分配独立会话；会话标识不代替授权。临时传输授权只通过可信父子进程传递，不进入源码、模型、学习记录或导出包。HTTP 服务与隔离查询以 env:{} 启动，系统仍可能补入平台变量。
+
+核心的 `terminate` 对应 SDK `terminateSession()`：发出 DELETE 并确认服务端会话删除；`close` 关闭客户端和本次服务资源。只调用 SDK close 不证明已删除会话；若 DELETE 返回 405，本课程报告 mcp_termination。断线后保留 mcp_connection，关闭资源，下次运行重新初始化；不会自动重连或重试。停止、超时和退出也会终止正在执行的隔离查询，删除临时快照并释放监听端口。
+
+当前课程服务只授权 **2026-09 和 2026-10**，允许当前数据快照的只读 query_sales，参数为 month、region、channel。这是课程服务的权限约定，不是 MCP 协议限制。格式合法的未授权月份返回 mcp_permission，不能作为 empty。替换授权月份内的新数据、金额与 dataset 名称仍可运行；结果必须匹配本次参数与数据集。
+
+scaffold/mcp/http-client.ts、http-server.ts、mcp-http.ts、mcp-http-server.ts 提供实际 SDK 两端可读源码，scope.ts 给出授权范围。目标禁止重定向，请求体、响应、会话数与并行查询数均有上限。学习者查询仍使用 project/ 中同一函数和 Schema，并在 QuickJS 中运行，不由可信 Node 宿主原生导入。
+
+教学场景可分别观察 JSON-RPC error、工具 isError、真实连接关闭、等待超时、错误范围与非法结果。文档/网页投毒使用标明来源的合成样本；模拟模型故意尝试越权动作，程序必须拒绝。它们证明程序权限边界，不证明真实供应商能抵抗所有注入。模型真实模式不启用模拟故障。本课程未接生产认证、远程数据库或任意远程 MCP 服务。

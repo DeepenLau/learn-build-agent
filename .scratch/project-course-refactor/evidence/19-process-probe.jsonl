@@ -1,0 +1,14 @@
+{"kind":"service","pid":59378,"snapshot":"/tmp/course-mcp-AUo8su/snapshot.json","keys":["__CF_USER_TEXT_ENCODING"],"secretPresent":false}
+{"kind":"ready","pid":59378,"url":"http://127.0.0.1:63127/mcp","credentialPresent":true}
+{"kind":"query","pid":59389,"keys":["__CF_USER_TEXT_ENCODING"],"secretPresent":false}
+{"kind":"query","pid":59484,"keys":["__CF_USER_TEXT_ENCODING"],"secretPresent":false}
+{"kind":"query-entered","pid":59484}
+{"kind":"service","pid":59504,"snapshot":"/tmp/course-mcp-fJJ9tE/snapshot.json","keys":["__CF_USER_TEXT_ENCODING"],"secretPresent":false}
+{"kind":"ready","pid":59504,"url":"http://127.0.0.1:63172/mcp","credentialPresent":true}
+{"kind":"query","pid":59508,"keys":["__CF_USER_TEXT_ENCODING"],"secretPresent":false}
+{"kind":"query","pid":59573,"keys":["__CF_USER_TEXT_ENCODING"],"secretPresent":false}
+{"kind":"query-entered","pid":59573}
+{"kind":"service","pid":59785,"snapshot":"/tmp/course-mcp-0ymLqf/snapshot.json","keys":["__CF_USER_TEXT_ENCODING"],"secretPresent":false}
+{"kind":"ready","pid":59785,"url":"http://127.0.0.1:63246/mcp","credentialPresent":true}
+{"kind":"query","pid":59786,"keys":["__CF_USER_TEXT_ENCODING"],"secretPresent":false}
+{"kind":"query","pid":59795,"keys":["__CF_USER_TEXT_ENCODING"],"secretPresent":false}

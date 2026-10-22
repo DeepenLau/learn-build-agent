@@ -1,0 +1,9 @@
+✔ HTTP sessions are isolated and SDK close alone is distinct from DELETE termination (2304.73325ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2409.329583
