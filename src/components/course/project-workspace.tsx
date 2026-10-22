@@ -22,6 +22,12 @@ import { ProjectRunControls, ProjectRunOutput } from './project-console';
 import { ProjectStreamScenario } from './project-stream-scenario';
 import { useProjectDraft } from './project-draft-provider';
 import { ProjectDraftControls } from './project-draft-controls';
+import { useModelSettings } from './model-settings';
+import { ProjectModelControls } from './project-model-controls';
+import { ProjectModelScenario } from './project-model-scenario';
+import { projectModelBudget } from '@/lib/models/project';
+import type { ModelSource } from '@/lib/models/sources';
+import { ProjectModelSources } from './project-model-sources';
 
 function subscribe(callback: () => void) {
   const query = matchMedia('(min-width: 900px)');
@@ -29,7 +35,8 @@ function subscribe(callback: () => void) {
   return () => query.removeEventListener('change', callback);
 }
 
-export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
+export function ProjectWorkspace({ lesson, modelSources }: { lesson?: ProjectLesson; modelSources?: ModelSource[] }) {
+  const models = useModelSettings();
   const workspaceId = lesson ? `project-${lesson.id}` : 'project-minimal';
   const progress = useProjectProgress();
   const initial = lesson?.starter ?? minimalProject;
@@ -44,7 +51,7 @@ export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<SandboxResult | null>(null);
   const [events, setEvents] = useState<TraceEvent[]>([]);
-  const [snapshot, setSnapshot] = useState<{ id: string; project: ProjectSource; revision: number; input: string; scenario: ProjectScenario; kind: 'current' | 'reference' } | null>(null);
+  const [snapshot, setSnapshot] = useState<{ id: string; project: ProjectSource; revision: number; input: string; scenario: ProjectScenario; mode: 'simulated' | 'real'; model?: { provider: 'openai' | 'deepseek'; model: string }; kind: 'current' | 'reference' } | null>(null);
   const [location, setLocation] = useState<SourceLocation | null>(null);
   const [guideLocation, setGuideLocation] = useState<SourceLocation | null>(null);
   const [guideMessage, setGuideMessage] = useState('');
@@ -62,7 +69,7 @@ export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
     return () => { window.removeEventListener('course-before-navigation', stop); stop(); };
   }, []);
   const checkStale = !!checks && !!lesson && (!draft.record || !progress.loaded || !projectCheckIsCurrent(checks, lesson, { project, revision }));
-  const stale = !!snapshot && (snapshot.kind === 'reference' || snapshot.revision !== revision || snapshot.input !== input || snapshot.scenario !== scenario);
+  const stale = !!snapshot && (snapshot.kind === 'reference' || snapshot.revision !== revision || snapshot.input !== input || snapshot.mode === 'simulated' && snapshot.scenario !== scenario);
   const snapshotCode = stale && location?.file ? snapshot?.project.files[location.file] : undefined;
   function locate(source: SourceLocation) {
     if (!source.file || !snapshot || !Object.hasOwn(snapshot.project.files, source.file)) return;
@@ -71,9 +78,10 @@ export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
   const files = useMemo(() => Object.fromEntries(Object.entries(project.files).map(([path, content]) => [`file:///project/${project.id}/${path}`, content])), [project.id, project.files]);
   async function run(reference?: ProjectSource) {
     if (active.current || batch.current || !draft.record) return;
-    const captured = { id: crypto.randomUUID(), project: structuredClone(reference ?? project), revision, input, scenario, kind: reference ? 'reference' as const : 'current' as const };
+    const modelRun = models.captureProject();
+    const captured = { mode: modelRun.mode, model: modelRun.identity, id: crypto.randomUUID(), project: structuredClone(reference ?? project), revision, input, scenario: modelRun.mode === 'simulated' ? scenario : 'normal' as const, kind: reference ? 'reference' as const : 'current' as const };
     setResult(null); setEvents([]); setRunning(true); setSnapshot(captured); setLocation(null); setCheckSource(null); setGuideLocation(null); setGuideMessage('');
-    const execution = startExecution({ project: captured.project, runId: captured.id, data: captured.input, scenario: captured.scenario, budget: { timeMs: 5000 } }, { onEvent: event => setEvents(current => [...current, event]) });
+    const execution = startExecution({ project: captured.project, runId: captured.id, data: captured.input, scenario: captured.scenario, budget: projectModelBudget, mode: captured.mode }, { model: modelRun.model, onEvent: event => setEvents(current => [...current, event]) });
     active.current = execution;
     try { setResult(await execution.result); }
     finally { active.current = null; setRunning(false); }
@@ -117,15 +125,17 @@ export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
       <nav aria-label="工程课程" className="project-course-nav"><CourseLink href="/project">多文件起点</CourseLink>{projectLessons.map(item => <CourseLink key={item.id} href={`/project/${item.id}`} aria-current={lesson?.id === item.id ? 'page' : undefined}>{item.title}</CourseLink>)}</nav>
       <p className="text-sm text-muted-foreground">页面沿用你上次编辑的工程。导读中的“起点”指本课参考起点，可在下方“工程草稿与检查点”中对照，或保留当前工程后切换。</p>
       {lesson ? <ProjectGuide lesson={lesson} onLocate={openGuide} onCheck={() => void check()} onReference={() => void run(lesson.reference)} checks={checks} checking={checking} disabled={!desktop || !ready || running || checking} stale={checkStale} onCheckLocate={locateCheck} /> : <><h1>运行一个多文件工程</h1><p>先运行代码，观察输出。再打开 <code>src/greeting.ts</code>，把「你好」改成「欢迎」，重新运行。入口文件会导入你的修改。</p><section><p>界面和隔离执行器已经提供，本次只改问候函数。工程尚未调用模型；下一课会接通模型请求。</p></section></>}
+      {modelSources && <ProjectModelSources sources={modelSources} />}
       {checkpointMessage && <p role="status">{checkpointMessage}</p>}
       {lesson && <ProjectLearningRecord lesson={lesson} />}
       <ProjectDraftControls draft={draft} lesson={lesson} editable={desktop && !running && !checking} onSwitch={() => { setFile(draft.store.getSnapshot().record!.current.project.entry); setLocation(null); setGuideLocation(null); setGuideMessage(''); setLocalReport(null); setCheckSource(null); setCheckpointMessage(''); }} />
     </article></CoursePanel>
     <CourseResizeHandle label="调整导读与工程宽度" />
     <CoursePanel id={`${workspaceId}-practice`} kind="practice"><section className="practice-panel">
-    <header className="practice-heading project-practice-heading"><p className="text-sm text-muted-foreground">我的工程 · {project.version} · 修订 {revision} · {draft.status === 'saved' ? '已保存' : draft.status === 'saving' ? '正在保存' : draft.status === 'loading' ? '读取中' : '未保存'}</p><h2>代码与运行结果</h2><p className="text-sm text-muted-foreground">模拟模型 · 无需 Key · 不验证真实模型质量</p><ProjectExport project={project} /></header>
+    <header className="practice-heading project-practice-heading"><p className="text-sm text-muted-foreground">我的工程 · {project.version} · 修订 {revision} · {draft.status === 'saved' ? '已保存' : draft.status === 'saving' ? '正在保存' : draft.status === 'loading' ? '读取中' : '未保存'}</p><h2>代码与运行结果</h2><ProjectModelControls /><ProjectExport project={project} /></header>
     <label className="practice-settings flex items-center gap-3 px-4">当前文件<select className="rounded border bg-background px-3 py-2" aria-label="工程文件" value={file} onChange={event => { setFile(event.target.value); setLocation(null); setGuideLocation(null); setCheckSource(null); setGuideMessage(''); }}>{Object.keys(project.files).map(path => <option key={path}>{path}</option>)}</select></label>
-    {lesson?.streaming && <div className="practice-settings px-4"><ProjectStreamScenario value={scenario} onChange={setScenario} /></div>}
+    {lesson?.modelErrors && models.mode === 'simulated' && <div className="practice-settings px-4"><ProjectModelScenario value={scenario} onChange={setScenario} /></div>}
+    {lesson?.streaming && !lesson?.modelErrors && models.mode === 'simulated' && <div className="practice-settings px-4"><ProjectStreamScenario value={scenario} onChange={setScenario} /></div>}
     {guideMessage && <p role="status" className="px-4 text-sm text-muted-foreground">{guideMessage}</p>}
       <PracticePanels lessonId={workspaceId} editor={<>
         <div className="practice-code-viewport">{!draft.record ? <p className="editor-loading">正在读取工程草稿…</p> : desktop ? checkSource ? <ProjectSourceSnapshot code={checkSource.project.files[checkSource.source.file!]} source={checkSource.source} onReturn={() => setCheckSource(null)} /> : snapshotCode !== undefined && location ? <ProjectSourceSnapshot code={snapshotCode} source={location} onReturn={() => setLocation(null)} /> : <CodeEditor declarations={zodDeclarations} highlight={guideLocation?.file === file ? guideLocation : location?.file === file && !stale ? location : null} code={project.files[file]} filePath={`file:///project/${project.id}/${file}`} files={files} onChange={code => { setLocation(null); setGuideLocation(null); setCheckSource(null); setGuideMessage(''); draft.store.edit(file, code); }} onReady={setReady} /> : <><p className="mobile-note">手机可阅读源码。请在电脑上编辑和运行。</p><pre className="readonly-code">{project.files[file]}</pre></>}</div>
@@ -135,7 +145,7 @@ export function ProjectWorkspace({ lesson }: { lesson?: ProjectLesson }) {
         {snapshot?.kind === 'reference' ? <p className="stale-result">参考工程的运行结果；你的工程未被替换。</p> : stale && <p className="stale-result">结果已过期：工程、输入或场景已修改，以下结果来自启动时的版本。</p>}
         {!desktop ? <><p>参考工程的示例结果，未在手机执行。</p><pre>{typeof lesson?.sampleOutput === 'string' ? lesson.sampleOutput : JSON.stringify(lesson?.sampleOutput ?? { message: '你好，学习者。' }, null, 2)}</pre></> : <>
           <ProjectRunOutput result={result} events={events} running={running}>
-          {snapshot && <p className="text-sm text-muted-foreground">运行输入：{snapshot.input} · 场景：{snapshot.scenario}</p>}
+          {snapshot && <p className="text-sm text-muted-foreground" data-run-mode={snapshot.mode}>本次{snapshot.mode === 'real' ? `真实模式 · ${snapshot.model?.provider ?? '未配置'} / ${snapshot.model?.model ?? '未配置'}` : '模拟响应'} · 运行输入：{snapshot.input} · 场景：{snapshot.scenario}</p>}
           {result?.source?.file && <Button variant="outline" onClick={() => locate(result.source!)}>定位错误：{result.source.file}:{result.source.line}:{result.source.column}</Button>}
           {events.length > 0 && <details open><summary>执行轨迹 · {snapshot?.id}</summary><ol className="space-y-2">{events.map(event => <li key={event.id} className="text-sm"><details><summary>{event.sequence}. {event.label}</summary>{event.input !== undefined && <pre>{JSON.stringify(event.input, null, 2)}</pre>}{event.output !== undefined && <pre>{JSON.stringify(event.output, null, 2)}</pre>}{event.error && <p>{event.error}</p>}</details>{event.source?.file && <Button variant="ghost" size="sm" onClick={() => locate(event.source!)}>定位 {event.source.file}:{event.source.line}:{event.source.column}</Button>}</li>)}</ol></details>}
           {location && !stale && <p role="status" className="text-sm text-muted-foreground">已定位 {location.file} 第 {location.line} 行，第 {location.column} 列。</p>}

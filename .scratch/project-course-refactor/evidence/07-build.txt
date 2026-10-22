@@ -1,0 +1,41 @@
+$ pnpm prepare:runtime && next build
+$ node scripts/prepare-runtime.mjs
+▲ Next.js 16.4.2 (Turbopack)
+✓ Running next.config.ts took 11ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 478ms
+  Running TypeScript ...
+  Finished TypeScript in 1065ms ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/228) ...
+  Generating static pages using 9 workers (57/228) 
+  Generating static pages using 9 workers (114/228) 
+  Generating static pages using 9 workers (171/228) 
+✓ Generating static pages using 9 workers (228/228) in 1987ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/model
+├ ƒ /api/project-export
+├   /lessons/[lessonId]
+│ ├ ◐ /lessons/[lessonId]
+│ ├ ○ /lessons/0.1
+│ ├ ○ /lessons/0.2
+│ └ ◐ [+206 more paths]
+├ ○ /project
+└   /project/[lessonId]
+  ├ ◐ /project/[lessonId]
+  ├ ○ /project/first-model-request
+  ├ ○ /project/model-instructions
+  └ ◐ [+9 more paths]
+
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+

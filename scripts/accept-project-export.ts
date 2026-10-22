@@ -17,7 +17,7 @@ async function accept(project: ProjectSource, file: string, changed: string, exp
   execFileSync('tar', ['-xf', 'project.tar'], { cwd: directory });
   const install = spawn('pnpm', ['install', '--ignore-scripts'], { cwd: directory, stdio: 'inherit' });
   assert.equal(await new Promise(resolve => install.on('exit', resolve)), 0, 'clean package installation');
-  const server = spawn(process.execPath, ['server.mjs'], { cwd: directory, env: { ...process.env, PORT: '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const server = spawn(process.execPath, ['server.mjs'], { cwd: directory, env: { NODE_ENV: 'test', PORT: '0' }, stdio: ['ignore', 'pipe', 'pipe'] });
   server.stderr.on('data', chunk => process.stderr.write(chunk));
   try {
     const url = await new Promise<string>((resolveUrl, reject) => {
@@ -25,6 +25,10 @@ async function accept(project: ProjectSource, file: string, changed: string, exp
       server.stdout.on('data', chunk => { const match = String(chunk).match(/http:\/\/127\.0\.0\.1:\d+/); if (match) { clearTimeout(timer); resolveUrl(match[0]); } });
       server.once('exit', code => { clearTimeout(timer); reject(new Error(`独立服务退出 ${code}`)); });
     });
+    assert.deepEqual(await (await fetch(`${url}/api/model-config`)).json(), { configured: false });
+    const unconfigured = await (await fetch(`${url}/api/run`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ runId: 'unconfigured-real', input: '开发者', mode: 'real' }) })).json();
+    assert.equal(unconfigured.status, 'failed'); assert.match(unconfigured.error, /configuration/);
+    assert.equal(unconfigured.events.length, 0); assert.equal(unconfigured.projectSnapshot.mode, 'real');
     const run = async (runId: string) => {
       const response = await fetch(`${url}/api/run`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ runId, input: '开发者' }) });
       assert.equal(response.status, 200); return response.json();

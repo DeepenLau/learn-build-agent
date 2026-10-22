@@ -1,9 +1,24 @@
 import { simulateSalesResponse } from './sales-simulation';
+import { ModelError } from '../models/config';
 import type { ModelHandler, ProjectScenario } from './types';
 
 // This echo scenario verifies request plumbing, not a language model's understanding.
 export async function simulateProjectModel(request: Parameters<ModelHandler>[0], context: Parameters<ModelHandler>[1], scenario: ProjectScenario = 'normal') {
   const { signal, onDelta } = context;
+  if (scenario.startsWith('model-')) {
+    if (signal.aborted) throw new ModelError('stopped');
+    if (scenario === 'model-authentication') throw new ModelError('authentication');
+    if (scenario === 'model-permission') throw new ModelError('permission');
+    if (scenario === 'model-balance') throw new ModelError('balance');
+    if (scenario === 'model-timeout') throw new ModelError('timeout');
+    if (scenario === 'model-network') throw new ModelError('network');
+    if (scenario === 'model-response-format') throw new ModelError('response_format');
+    if (scenario === 'model-rate-limit-wait') throw new ModelError('rate_limit', { retryAfterMs: 100, remainingMs: 5000 });
+    if (scenario === 'model-rate-limit-exhausted') throw new ModelError('rate_limit', { retryAfterMs: 5000, remainingMs: 5000 });
+    if (scenario === 'model-rate-limit-long') throw new ModelError('rate_limit', { retryAfterMs: 6000, remainingMs: 5000 });
+    if (scenario === 'model-rate-limit-unknown') throw new ModelError('rate_limit', { remainingMs: 5000 });
+  }
+
   if (!['normal', 'stream-start-failure', 'stream-interrupted', 'structured-alternate', 'structured-bad-json', 'structured-negative', 'structured-string', 'structured-missing', 'structured-decimal', 'structured-empty', 'structured-unsafe', 'tool-changed-id', 'tool-unknown', 'tool-prototype', 'tool-bad-json', 'tool-missing-month', 'tool-bad-month', 'tool-bad-region', 'tool-extra-args', 'tool-wrong-fact', 'tool-bad-final'].includes(scenario)) throw new Error('simulation_scope：未知模拟场景');
   if (signal.aborted) throw new Error('已主动停止');
   const sales = request.tools?.length && (Array.isArray(request.input) || !String(request.input).trim().startsWith('{')) ? simulateSalesResponse(request, scenario) : undefined;

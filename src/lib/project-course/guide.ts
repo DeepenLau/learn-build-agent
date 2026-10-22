@@ -10,9 +10,9 @@ export interface ProjectLesson {
   id: string; title: string; order: number; stage: string; version: string; checksVersion: string; status: 'published';
   prerequisites: string[]; legacyTopics: string[];
   starter: ProjectSource; reference: ProjectSource; input: string; sampleOutput: string | Record<string, unknown>;
-  streaming?: boolean;
+  streaming?: boolean; optional?: boolean; modelErrors?: boolean;
   sampleResult?: unknown;
-  check: 'request' | 'instructions' | 'streaming' | 'stream-errors' | 'budget' | 'json' | 'fields' | 'tool-description' | 'tool-validation' | 'tool-execution' | 'tool-feedback'; blocks: GuideBlock[];
+  check: 'request' | 'instructions' | 'streaming' | 'stream-errors' | 'budget' | 'json' | 'fields' | 'tool-description' | 'tool-validation' | 'tool-execution' | 'tool-feedback' | 'model-errors'; blocks: GuideBlock[];
 }
 
 export function referenceCode(lesson: ProjectLesson, block: Extract<GuideBlock, { kind: 'code' }>): string {

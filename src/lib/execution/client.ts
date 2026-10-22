@@ -1,4 +1,4 @@
-import { modelErrorCode } from '../models/config';
+import { modelErrorCode, modelErrorTiming } from '../models/config';
 import type { ExecutionOptions, ModelRequest, SandboxRequest, SandboxResult, TraceEvent } from './types';
 
 export function startExecution(request: SandboxRequest, options: ExecutionOptions = {}): { result: Promise<SandboxResult>; stop: () => void } {
@@ -39,8 +39,8 @@ export function startExecution(request: SandboxRequest, options: ExecutionOption
       const abortCall = () => callController.abort();
       controller.signal.addEventListener('abort', abortCall, {once:true});
       const respond = (payload: object) => { if (!settled && !callController.signal.aborted) worker.postMessage({ ...payload, runId, rpcId: data.rpcId }); };
-      if (!options.model) { respond({ type: 'model-error', error: '真实模型未配置' }); modelCalls.delete(data.rpcId); controller.signal.removeEventListener('abort', abortCall); return; }
-      void Promise.resolve().then(() => options.model!(data.request as ModelRequest, { signal: callController.signal, onDelta: text => respond({ type: 'model-delta', text }) })).then(response => respond({ type: 'model-result', response }), error => respond({ type: 'model-error', code: modelErrorCode(error) })).finally(() => { modelCalls.delete(data.rpcId); controller.signal.removeEventListener('abort', abortCall); });
+      if (!options.model) { respond({ type: 'model-error', code: 'configuration' }); modelCalls.delete(data.rpcId); controller.signal.removeEventListener('abort', abortCall); return; }
+      void Promise.resolve().then(() => options.model!(data.request as ModelRequest, { signal: callController.signal, onDelta: text => respond({ type: 'model-delta', text }) })).then(response => respond({ type: 'model-result', response }), error => respond({ type: 'model-error', code: modelErrorCode(error), ...modelErrorTiming(error) })).finally(() => { modelCalls.delete(data.rpcId); controller.signal.removeEventListener('abort', abortCall); });
     }
   };
   worker.onerror = () => end({ status: 'failed', error: '执行器资源加载失败，请重试', errorKind: 'infrastructure', logs, elapsedMs: performance.now() - started });
