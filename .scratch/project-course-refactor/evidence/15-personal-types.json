@@ -1,0 +1,139 @@
+{
+  "root": "/Users/deepen/.codex/worktrees/project-course-15/learn-build-agent",
+  "commit": "b89c568aacf9cec75be16f61a6ccc087b3fc2690",
+  "commitAtEnd": "b89c568aacf9cec75be16f61a6ccc087b3fc2690",
+  "compilerVersion": "5.9.3",
+  "declarations": "Generated locked-package zod/v3 declarations; zod aliases v3 exactly as the runtime. ES2022 library + console only; no DOM or Node ambient types.",
+  "options": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": [],
+    "lib": [
+      "lib.es2022.d.ts"
+    ]
+  },
+  "controls": {
+    "validV3": [],
+    "v4OnlyApi": [
+      {
+        "file": "main.ts",
+        "line": 1,
+        "column": 50,
+        "code": 2339,
+        "message": "Property 'iso' does not exist on type 'typeof import(\"zod/v3/external\")'."
+      }
+    ],
+    "crossFileMismatch": [
+      {
+        "file": "main.ts",
+        "line": 2,
+        "column": 14,
+        "code": 2322,
+        "message": "Type 'string' is not assignable to type 'number'."
+      }
+    ],
+    "missingRelative": [
+      {
+        "file": "main.ts",
+        "line": 1,
+        "column": 23,
+        "code": 2307,
+        "message": "Cannot find module './missing' or its corresponding type declarations."
+      }
+    ]
+  },
+  "summary": {
+    "lessons": 1,
+    "variants": 2,
+    "uniqueSourceVersions": 1,
+    "errors": 0
+  },
+  "results": [
+    {
+      "lessonId": "personal-downloaded-memory",
+      "kind": "starter",
+      "projectId": "business-assistant",
+      "version": "personal-memory-complete",
+      "entry": "src/main.ts",
+      "files": [
+        "src/main.ts",
+        "src/greeting.ts",
+        "src/contracts.ts",
+        "src/prompt.ts",
+        "src/model.ts",
+        "src/budget.ts",
+        "src/answer.ts",
+        "src/sales-data.ts",
+        "src/tool-contract.ts",
+        "src/query-sales.ts",
+        "src/tools.ts",
+        "src/grounded-answer.ts",
+        "src/decision.ts",
+        "src/agent.ts",
+        "src/limits.ts",
+        "src/sales-query-contract.ts",
+        "src/sales-query.ts",
+        "src/context-session.ts",
+        "src/context-prompt.ts",
+        "src/memory-contract.ts",
+        "src/memory.ts",
+        "src/memory-observation.ts",
+        "src/memory-recall.ts",
+        "src/memory-context.ts",
+        "src/memory-budget.ts",
+        "src/memory-correct.ts",
+        "src/context-policy.ts",
+        "src/context-budget.ts",
+        "src/context-compact.ts",
+        "src/context-summary.ts",
+        "src/context-memory.ts"
+      ],
+      "diagnostics": []
+    },
+    {
+      "lessonId": "personal-downloaded-memory",
+      "kind": "reference",
+      "projectId": "business-assistant",
+      "version": "personal-memory-complete",
+      "entry": "src/main.ts",
+      "files": [
+        "src/main.ts",
+        "src/greeting.ts",
+        "src/contracts.ts",
+        "src/prompt.ts",
+        "src/model.ts",
+        "src/budget.ts",
+        "src/answer.ts",
+        "src/sales-data.ts",
+        "src/tool-contract.ts",
+        "src/query-sales.ts",
+        "src/tools.ts",
+        "src/grounded-answer.ts",
+        "src/decision.ts",
+        "src/agent.ts",
+        "src/limits.ts",
+        "src/sales-query-contract.ts",
+        "src/sales-query.ts",
+        "src/context-session.ts",
+        "src/context-prompt.ts",
+        "src/memory-contract.ts",
+        "src/memory.ts",
+        "src/memory-observation.ts",
+        "src/memory-recall.ts",
+        "src/memory-context.ts",
+        "src/memory-budget.ts",
+        "src/memory-correct.ts",
+        "src/context-policy.ts",
+        "src/context-budget.ts",
+        "src/context-compact.ts",
+        "src/context-summary.ts",
+        "src/context-memory.ts"
+      ],
+      "diagnostics": []
+    }
+  ]
+}

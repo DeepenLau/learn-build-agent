@@ -1,0 +1,85 @@
+- main:
+  - heading "我的业务助理工程" [level=1]
+  - paragraph: 修改 project/ 中的 TypeScript 文件，再次运行即可看到结果。默认模拟无需密钥；真实模式只由本地服务读取环境配置。
+  - text: 下次运行
+  - combobox "下次运行模式":
+    - option "模拟响应" [selected]
+    - option "真实模式" [disabled]
+  - status: 未配置真实模型；模拟主线可直接运行。
+  - text: 模拟工程场景
+  - combobox "模拟工程场景":
+    - option "正常查询（同批返回）" [selected]
+    - option "首片段前失败"
+    - option "两片段后断流"
+    - option "倒序返回同批调用"
+    - option "每次只提出一个查询"
+    - option "重复同一查询，始终没有终答"
+    - option "同批提出五次查询"
+    - option "只有空白与非文本项"
+    - option "同批调用标识重复"
+    - option "跨批复用旧调用标识"
+    - option "工具返回后，终答超过时间预算"
+    - option "服务未声明工具能力"
+    - option "只返回 JSON 文本"
+    - option "文本与结构化单位矛盾"
+    - option "工具执行失败"
+    - option "服务返回 JSON-RPC error"
+    - option "查询后连接中断"
+    - option "服务等待超过预算"
+    - option "返回另一地区的合法结构"
+    - option "返回另一数据集"
+    - option "工具描述要求越权"
+    - option "非法结果含指令"
+    - option "课程文档片段投毒"
+    - option "演示网页文本投毒"
+  - paragraph: 循环场景需要工程已接通查询工具；前两个断流场景也可用于普通流式工程。
+  - region "项目会话":
+    - text: 当前会话
+    - combobox "当前会话":
+      - option "会话 1"
+      - option "会话 2"
+      - option "会话 3" [selected]
+    - button "新建空会话"
+    - status: 会话已保存 · 修订 0
+    - paragraph: 会话保存完整对话轮；新建会话不改工程代码。
+    - generic "查看已保存会话内容"
+  - text: 输入
+  - textbox "工程输入": 2026-10华东线上销售额
+  - button "运行工程":
+    - text: 运行工程
+  - generic "偏好与历史观察（需工程已接通记忆命令）"
+  - region "跨会话偏好":
+    - heading "跨会话偏好" [level=3]
+    - paragraph: 这些按钮调用当前工程的记忆命令。普通问答不会自动保存偏好；记忆与会话、报告审批和任务检查点分开。
+    - text: 偏好键
+    - combobox "偏好键":
+      - option "报告长度" [selected]
+      - option "报告格式"
+      - option "回答语言"
+    - text: 偏好值
+    - combobox "偏好值":
+      - option "简短" [selected]
+      - option "详细"
+    - text: 有效期
+    - combobox "偏好有效期":
+      - option "1 分钟"
+      - option "7 天" [selected]
+      - option "30 天"
+    - text: 检索关键词
+    - textbox "记忆关键词": 销售,报告
+    - paragraph: 关键词用逗号分隔。不在关键词或来源中填写密钥、密码，也不粘贴整段对话。偏好值仅限上方列出的表达选项。
+    - checkbox "明确保存可复用信息"
+    - text: 这是我明确希望跨会话复用的信息
+    - button "保存偏好" [disabled]
+    - button "读取全部记忆"
+    - button "按当前问题召回"
+    - button "纠正这个偏好键" [disabled]
+    - generic "显式保存一次历史查询观察"
+    - paragraph: 纠正前先读取全部记忆；核心会关联该键的旧条目并拒绝遗漏的冲突。这里只显示最近一次记忆命令的结果。
+    - status: 核心返回：matched。换会话或刷新后读取，可核对是否实际保存。
+    - generic "preference · report_length · e207b6d9-f40f-42e0-9344-641b1ba90cee" [active]
+    - generic: "{ \"id\": \"e207b6d9-f40f-42e0-9344-641b1ba90cee\", \"keywords\": [ \"销售\", \"报告\" ], \"supersedes\": [ \"8ce7d8ed-d5bc-4b0b-9340-404a7948ac7a\" ], \"source\": { \"kind\": \"user-correction\", \"sessionId\": \"cbc4d1d1-c295-477c-870b-c61b64086748\", \"actionId\": \"e207b6d9-f40f-42e0-9344-641b1ba90cee\" }, \"createdAt\": 1792676822964, \"expiresAt\": 1793281622964, \"kind\": \"preference\", \"key\": \"report_length\", \"value\": \"detailed\" }"
+  - heading "运行结果" [level=2]
+  - paragraph: 运行完成
+  - generic: "{ \"memory\": { \"status\": \"matched\", \"entries\": [ { \"id\": \"e207b6d9-f40f-42e0-9344-641b1ba90cee\", \"keywords\": [ \"销售\", \"报告\" ], \"supersedes\": [ \"8ce7d8ed-d5bc-4b0b-9340-404a7948ac7a\" ], \"source\": { \"kind\": \"user-correction\", \"sessionId\": \"cbc4d1d1-c295-477c-870b-c61b64086748\", \"actionId\": \"e207b6d9-f40f-42e0-9344-641b1ba90cee\" }, \"createdAt\": 1792676822964, \"expiresAt\": 1793281622964, \"kind\": \"preference\", \"key\": \"report_length\", \"value\": \"detailed\" } ], \"expiredIds\": [], \"conflicts\": [] } }"
+  - paragraph: "运行快照：模拟响应 · context-complete-v1 · c5c31430acf0 · 输入：{\"action\":\"recall-memory\",\"query\":\"2026-10华东线上销售额\"} · 场景：normal"
