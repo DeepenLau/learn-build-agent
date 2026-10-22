@@ -1,6 +1,6 @@
 # 13: 连续追问与完整会话上下文
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 

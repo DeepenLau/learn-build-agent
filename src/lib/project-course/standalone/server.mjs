@@ -1,3 +1,4 @@
+import { createContextStore } from './context.mjs';
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { readFile, realpath } from 'node:fs/promises';
@@ -10,6 +11,7 @@ import { createStandaloneModel, readModelConfig, ModelError, modelErrorCode, mod
 const root = fileURLToPath(new URL('.', import.meta.url));
 export function createStandaloneServer({ environment = process.env, transport = fetch } = {}) {
 const active = new Map();
+const conversations = createContextStore(root);
 const assets = { '/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8'], '/styles.css': ['styles.css', 'text/css; charset=utf-8'] };
 async function loadProject() {
   const manifest = JSON.parse(await readFile(resolve(root, 'project.json'), 'utf8'));
@@ -25,7 +27,7 @@ async function loadProject() {
   }
   return project;
 }
-function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSource = {}) {
+function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSource = {}, conversation) {
   return new Promise(resolveResult => {
     const started = Date.now(), events = [], logs = [];
     const controller = new AbortController(), modelCalls = new Map();
@@ -59,11 +61,17 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSourc
           return;
         }
         if (message.type === 'event') { events.push(message.event); onEvent?.(message.event); if (message.event.kind === 'log') logs.push(String(message.event.output)); }
-        else if (message.type === 'result') finish(message.result);
+        else if (message.type === 'result') {
+          const result = message.result;
+          if (conversation && result.status === 'completed' && result.conversation && !conversations.commit(result.conversation)) {
+            result.conversationError = '会话已切换或更新，本次结果未写入其它会话。'; delete result.conversation;
+          }
+          finish(result);
+        }
       });
       worker.on('error', () => finish({ status: 'failed', errorKind: 'infrastructure', error: '隔离执行器启动失败' }));
       worker.on('exit', () => { if (!finished) finish({ status: 'failed', errorKind: 'infrastructure', error: '隔离执行器意外退出' }); worker.removeAllListeners(); });
-      worker.send({ project, input, ...dataSource, runId, scenario, mode, budget: projectModelBudget });
+      worker.send({ project, input, ...dataSource, conversation, runId, scenario, mode, budget: projectModelBudget });
     }).catch(error => finish({ status: error instanceof ProjectSourceLimitError ? 'limited' : 'failed', errorKind: 'execution', error: error instanceof ProjectSourceError ? error.message : '工程文件无效，请检查 project.json 与 project/。' }));
   });
 }
@@ -74,20 +82,38 @@ const server = createServer(async (request, response) => {
   if (!hosts.includes(request.headers.host) || (origin && !hosts.some(host => origin === `http://${host}`))) { response.writeHead(403).end(); return; }
   try {
     if (request.method === 'GET' && request.url === '/api/model-config') { const config = readModelConfig(environment); response.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); response.end(JSON.stringify({ configured: !!config, ...(config ? { identity: { provider: config.provider, model: config.model } } : {}) })); return; }
+    if (request.method === 'GET' && request.url === '/api/conversations') {
+      conversations.load();
+      response.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      response.end(JSON.stringify({ enabled: true, ...conversations.getSnapshot() })); return;
+    }
     const asset = assets[request.url];
     if (request.method === 'GET' && asset) { response.writeHead(200, { 'content-type': asset[1], 'cache-control': 'no-store' }); response.end(await readFile(resolve(root, asset[0]))); return; }
-    if (request.method !== 'POST' || !['/api/run', '/api/stop'].includes(request.url) || request.headers['content-type'] !== 'application/json') { response.writeHead(404).end(); return; }
+    if (request.method !== 'POST' || !['/api/run', '/api/stop', '/api/conversations'].includes(request.url) || request.headers['content-type'] !== 'application/json') { response.writeHead(404).end(); return; }
     const chunks = []; let size = 0;
     for await (const chunk of request) { size += chunk.length; if (size > 16000) { response.writeHead(413).end(); return; } chunks.push(chunk); }
     const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    if (request.url === '/api/conversations') {
+      conversations.load();
+      if (value.action === 'create') conversations.create();
+      else if (value.action === 'select' && typeof value.id === 'string') conversations.select(value.id);
+      else if (value.action === 'retry') conversations.retry();
+      else { response.writeHead(400).end(); return; }
+      response.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); response.end(JSON.stringify({ enabled: true, ...conversations.getSnapshot() })); return;
+    }
     if (typeof value.runId !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(value.runId)) { response.writeHead(400).end(); return; }
     if (request.url === '/api/stop') { active.get(value.runId)?.(); response.writeHead(200).end('{}'); return; }
     if (typeof value.input !== 'string' || (value.mode !== undefined && !['simulated','real'].includes(value.mode)) || active.has(value.runId) || active.size >= 4) { response.writeHead(400).end(); return; }
+    let conversation;
+    if (value.conversationId !== undefined) {
+      conversations.load(); conversation = conversations.capture();
+      if (conversation.id !== value.conversationId) { response.writeHead(409).end(); return; }
+    }
     const streamed = request.headers.accept === 'application/x-ndjson';
     const write = message => { if (!response.destroyed) response.write(JSON.stringify({ ...message, runId: value.runId }) + '\n'); };
     if (streamed) { response.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store' }); response.flushHeaders(); }
     response.once('close', () => active.get(value.runId)?.());
-    const result = await runProject(value.input, value.runId, value.scenario ?? 'normal', value.mode ?? 'simulated', streamed ? event => write({ type: 'event', event }) : undefined, streamed ? snapshot => write({ type: 'snapshot', snapshot }) : undefined, Object.hasOwn(value, 'data') ? { data: value.data } : {});
+    const result = await runProject(value.input, value.runId, value.scenario ?? 'normal', value.mode ?? 'simulated', streamed ? event => write({ type: 'event', event }) : undefined, streamed ? snapshot => write({ type: 'snapshot', snapshot }) : undefined, Object.hasOwn(value, 'data') ? { data: value.data } : {}, conversation);
     if (response.destroyed) return;
     if (streamed) { write({ type: 'result', result }); response.end(); }
     else { response.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); response.end(JSON.stringify(result)); }

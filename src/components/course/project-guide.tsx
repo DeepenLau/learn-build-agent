@@ -8,7 +8,7 @@ import { ProjectCheckResults } from './project-check-results';
 
 export function ProjectGuide({ lesson, onLocate, onCheck, onReference, checks, checking, disabled, stale, onCheckLocate }: { lesson: ProjectLesson; onLocate: (file: string, snippet: string) => void; onCheck: () => void; onReference: () => void; checks: CheckReport | null; checking: boolean; disabled: boolean; stale: boolean; onCheckLocate: (row: CheckRow) => void }) {
   return <>
-    <p className="eyebrow">{lesson.stage} · {lesson.stage === 'S2' ? '让回答有数据来源' : '跑通最小助理'} · 约 10 分钟，待试学校准</p>
+    <p className="eyebrow">{lesson.stage} · {lesson.stage === 'S3' ? '让追问带上完整上下文' : lesson.stage === 'S2' ? '让回答有数据来源' : '跑通最小助理'} · 约 10 分钟，待试学校准</p>
     <h1>{lesson.title}{lesson.optional && <span className="optional-label">选做</span>}</h1>
     {lesson.id === 'first-model-request' && <p><CourseLink href="/lessons/0.1">目标预览：旧版预置示例</CourseLink>。可先体验查询与报告；这个示例用于了解目标，不是当前工程的运行结果。</p>}
     <p className="prerequisite">前置：{lesson.prerequisites.join('；')}</p>

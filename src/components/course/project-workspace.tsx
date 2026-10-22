@@ -18,6 +18,8 @@ import { projectCheckIsCurrent } from '@/lib/project-course/progress';
 import { ProjectLearningRecord, useProjectProgress } from './project-progress';
 import { ProjectSourceSnapshot } from './project-source-snapshot';
 import { ProjectExport } from './project-export';
+import { useProjectConversations } from './project-context-provider';
+import { ProjectConversations } from './project-conversations';
 import { ProjectRunControls, ProjectRunOutput } from './project-console';
 import { ProjectLoopScenario } from './project-loop-scenario';
 import { ProjectStreamScenario } from './project-stream-scenario';
@@ -38,12 +40,15 @@ function subscribe(callback: () => void) {
 
 export function ProjectWorkspace({ lesson, modelSources }: { lesson?: ProjectLesson; modelSources?: ModelSource[] }) {
   const models = useModelSettings();
+  const conversations = useProjectConversations();
+  const [sessionNotice, setSessionNotice] = useState('');
   const workspaceId = lesson ? `project-${lesson.id}` : 'project-minimal';
   const progress = useProjectProgress();
   const initial = lesson?.starter ?? minimalProject;
   const draft = useProjectDraft({ lessonId: lesson?.id ?? 'minimal', stage: lesson?.stage ?? 'S1', kind: 'starter', project: initial });
   const project = draft.record?.current.project ?? initial;
   const revision = draft.record?.current.revision ?? 0;
+  const showConversations = lesson?.stage === 'S3' || conversations.record?.sessions.some(item => item.state !== null);
   const [selectedFile, setFile] = useState(initial.entry);
   const file = Object.hasOwn(project.files, selectedFile) ? selectedFile : project.entry;
   const [ready, setReady] = useState(false);
@@ -78,13 +83,21 @@ export function ProjectWorkspace({ lesson, modelSources }: { lesson?: ProjectLes
   }
   const files = useMemo(() => Object.fromEntries(Object.entries(project.files).map(([path, content]) => [`file:///project/${project.id}/${path}`, content])), [project.id, project.files]);
   async function run(reference?: ProjectSource) {
-    if (active.current || batch.current || !draft.record) return;
+    if (active.current || batch.current || !draft.record || !conversations.record) return;
+    const conversation = reference ? { id: 'reference', revision: 0, state: null } : conversations.store.capture();
+    setSessionNotice('');
     const modelRun = models.captureProject();
     const captured = { mode: modelRun.mode, model: modelRun.identity, id: crypto.randomUUID(), project: structuredClone(reference ?? project), revision, input, scenario: modelRun.mode === 'simulated' ? scenario : 'normal' as const, kind: reference ? 'reference' as const : 'current' as const };
     setResult(null); setEvents([]); setRunning(true); setSnapshot(captured); setLocation(null); setCheckSource(null); setGuideLocation(null); setGuideMessage('');
-    const execution = startExecution({ project: captured.project, runId: captured.id, input: captured.input, scenario: captured.scenario, budget: projectModelBudget, mode: captured.mode }, { model: modelRun.model, onEvent: event => setEvents(current => [...current, event]) });
+    const execution = startExecution({ project: captured.project, runId: captured.id, input: captured.input, conversation, scenario: captured.scenario, budget: projectModelBudget, mode: captured.mode }, { model: modelRun.model, onEvent: event => setEvents(current => [...current, event]) });
     active.current = execution;
-    try { setResult(await execution.result); }
+    try {
+      const completed = await execution.result;
+      setResult(completed);
+      if (!reference && completed.status === 'completed' && completed.conversation) {
+        if (!conversations.store.commit(completed.conversation)) setSessionNotice('会话已切换或更新，本次结果没有写入其它会话。');
+      } else if (showConversations && !reference && completed.status === 'completed') setSessionNotice('本次工程尚未保存完整对话轮；会话内容未变。');
+    }
     finally { active.current = null; setRunning(false); }
   }
   function openGuide(file: string, snippet: string) {
@@ -134,13 +147,15 @@ export function ProjectWorkspace({ lesson, modelSources }: { lesson?: ProjectLes
     <CourseResizeHandle label="调整导读与工程宽度" />
     <CoursePanel id={`${workspaceId}-practice`} kind="practice"><section className="practice-panel">
     <header className="practice-heading project-practice-heading"><p className="text-sm text-muted-foreground">我的工程 · {project.version} · 修订 {revision} · {draft.status === 'saved' ? '已保存' : draft.status === 'saving' ? '正在保存' : draft.status === 'loading' ? '读取中' : '未保存'}</p><h2>代码与运行结果</h2><ProjectModelControls /><ProjectExport project={project} /></header>
+    {showConversations && <ProjectConversations state={conversations} disabled={!desktop || running || checking} onCreate={() => { if (conversations.store.create()) { setResult(null); setEvents([]); setSnapshot(null); setSessionNotice(''); } }} onSelect={id => { if (conversations.store.select(id)) { setResult(null); setEvents([]); setSnapshot(null); setSessionNotice(''); } }} onRetry={conversations.store.retry} />}
+    {sessionNotice && <p role="status" className="px-4 text-sm">{sessionNotice}</p>}
     <label className="practice-settings flex items-center gap-3 px-4">当前文件<select className="rounded border bg-background px-3 py-2" aria-label="工程文件" value={file} onChange={event => { setFile(event.target.value); setLocation(null); setGuideLocation(null); setCheckSource(null); setGuideMessage(''); }}>{Object.keys(project.files).map(path => <option key={path}>{path}</option>)}</select></label>
     {lesson?.modelErrors && models.mode === 'simulated' && <div className="practice-settings px-4"><ProjectModelScenario value={scenario} onChange={setScenario} /></div>}
     {lesson?.streaming && !lesson?.modelErrors && models.mode === 'simulated' && <div className="practice-settings px-4">{lesson.check.startsWith('loop-') ? <ProjectLoopScenario value={scenario} onChange={setScenario} /> : <ProjectStreamScenario value={scenario} onChange={setScenario} />}</div>}
     {guideMessage && <p role="status" className="px-4 text-sm text-muted-foreground">{guideMessage}</p>}
       <PracticePanels lessonId={workspaceId} editor={<>
         <div className="practice-code-viewport">{!draft.record ? <p className="editor-loading">正在读取工程草稿…</p> : desktop ? checkSource ? <ProjectSourceSnapshot code={checkSource.project.files[checkSource.source.file!]} source={checkSource.source} onReturn={() => setCheckSource(null)} /> : snapshotCode !== undefined && location ? <ProjectSourceSnapshot code={snapshotCode} source={location} onReturn={() => setLocation(null)} /> : <CodeEditor declarations={zodDeclarations} highlight={guideLocation?.file === file ? guideLocation : location?.file === file && !stale ? location : null} code={project.files[file]} filePath={`file:///project/${project.id}/${file}`} files={files} onChange={code => { setLocation(null); setGuideLocation(null); setCheckSource(null); setGuideMessage(''); draft.store.edit(file, code); }} onReady={setReady} /> : <><p className="mobile-note">手机可阅读源码。请在电脑上编辑和运行。</p><pre className="readonly-code">{project.files[file]}</pre></>}</div>
-        {desktop && <ProjectRunControls input={input} onInput={setInput} running={running || checking} disabled={!ready} onRun={() => void run()} onStop={() => { batch.current?.abort(); active.current?.stop(); }} />}
+        {desktop && <ProjectRunControls input={input} onInput={setInput} running={running || checking} disabled={!ready || !conversations.record} onRun={() => void run()} onStop={() => { batch.current?.abort(); active.current?.stop(); }} />}
       </>} results={<div className="result-content" aria-live="polite">
         <h2 className="font-semibold">运行结果</h2>
         {snapshot?.kind === 'reference' ? <p className="stale-result">参考工程的运行结果；你的工程未被替换。</p> : stale && <p className="stale-result">结果已过期：工程、输入或场景已修改，以下结果来自启动时的版本。</p>}

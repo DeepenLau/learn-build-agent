@@ -1,3 +1,4 @@
+import { readConversationSnapshot } from '../project-course/context-snapshot';
 import { readProjectSource, ProjectSourceLimitError } from '../project-course/source';
 import { ModelError, modelErrorCode, modelErrorTiming } from '../models/config';
 import { getQuickJS, newQuickJSWASMModule, newVariant, RELEASE_SYNC, type QuickJSDeferredPromise, type QuickJSHandle } from 'quickjs-emscripten';
@@ -6,7 +7,7 @@ import ts from 'typescript';
 import { zodSource } from './generated/zod-source';
 import { simulateIntro } from './intro-simulation';
 import { compileProject, ProjectCompileError } from './project';
-import type { ExecutionOptions, ModelRequest, ModelResponse, SandboxRequest, SandboxResult, SourceLocation, TraceEvent } from './types';
+import type { ConversationSnapshot, ExecutionOptions, ModelRequest, ModelResponse, SandboxRequest, SandboxResult, SourceLocation, TraceEvent } from './types';
 
 const browserEngine = typeof window === 'undefined' && typeof self !== 'undefined';
 let engine: ReturnType<typeof getQuickJS>;
@@ -19,6 +20,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   const started = Date.now();
   const runId = request.runId ?? crypto.randomUUID();
   const logs: string[] = [], events: TraceEvent[] = [];
+  let savedConversation: ConversationSnapshot | undefined;
   const budget = { timeMs: bounded(request.budget?.timeMs, 1500, 15000), outputChars: bounded(request.budget?.outputChars, 8000, 32000), memoryBytes: bounded(request.budget?.memoryBytes, 16 * 1024 * 1024, 32 * 1024 * 1024), maxSteps: bounded(request.budget?.maxSteps, 24, 64), maxRequests: bounded(request.budget?.maxRequests, 8, 16), maxOutputTokens: bounded(request.budget?.maxOutputTokens, 4000, 16000) };
   const deadline = started + budget.timeMs;
   const controller = new AbortController();
@@ -64,6 +66,10 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     try { request.project = readProjectSource(request.project); }
     catch (error) { return finish({ status: error instanceof ProjectSourceLimitError ? 'limited' : 'failed', error: error instanceof Error ? error.message : '工程格式无效', errorKind: 'execution' }); }
   } else if (request.code.length > 100_000) return finish({ status: 'limited', error: '代码超过 100 KB 上限' });
+  if (request.conversation !== undefined) {
+    try { if (!request.project) throw new Error('session_error：旧单脚本没有会话接口'); request.conversation = readConversationSnapshot(request.conversation); }
+    catch (error) { return finish({ status: 'failed', error: error instanceof Error ? error.message : 'session_error', errorKind: 'execution' }); }
+  }
   options.signal?.addEventListener('abort', abort, { once: true });
   if (options.signal?.aborted) abort();
   engine ??= browserEngine ? newQuickJSWASMModule(newVariant(RELEASE_SYNC, { wasmLocation: '/runtime/quickjs.wasm' })) : getQuickJS();
@@ -188,6 +194,13 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   }
   async function dispatch(operation: string, value: unknown, location?: SourceLocation): Promise<unknown> {
     ensureActive();
+    if (operation === 'session-load' || operation === 'session-save') {
+      if (!request.conversation) throw new Error('session_error：本次未选择会话');
+      reserve();
+      if (operation === 'session-load') return request.conversation.state;
+      savedConversation = readConversationSnapshot({ ...request.conversation, state: value });
+      return null;
+    }
     if (operation === 'model') return model(value, location);
     if (operation === 'tool') return tool(value, location);
     if (operation === 'guest-tool-start') {
@@ -271,6 +284,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       const invoke = (op, value) => dispatch(op, stringify(value), new ErrorClass().stack);
       const registry = Object.create(null);
       globalThis.${request.project ? '__projectAdapters' : 'course'} = {
+        ${request.conversation ? `session: { id: ${serialize(request.conversation.id)}, load: () => invoke('session-load', null), save: state => invoke('session-save', state) },` : ''}
         z: globalThis.__courseZod,
         data: ${serialize(request.data ?? null)}, mode: ${serialize(request.mode ?? 'simulated')},
         ${request.project ? `hasData: ${Object.hasOwn(request, 'input') && Object.hasOwn(request, 'data')},` : ''}
@@ -331,7 +345,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       : `(async () => {\n${compiled.outputText}\n})()`, request.project ? 'project-runner.js' : 'lesson.js'));
     try {
       const result = await settle(promise);
-      try { const value = vm.dump(result); charge(serialize(value)); ensureActive(); emit({ kind: 'final', label: '最终返回', output: value }); return finish({ status: 'completed', value }); }
+      try { const value = vm.dump(result); charge(serialize(value)); ensureActive(); emit({ kind: 'final', label: '最终返回', output: value }); return finish({ status: 'completed', value, ...(savedConversation ? { conversation: savedConversation } : {}) }); }
       finally { result.dispose(); }
     } finally { promise.dispose(); }
   } catch (error) {
