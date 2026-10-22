@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "0216951e-8fb3-4eff-96ca-73a0565c0aaa",
+  "project": {
+    "projectId": "business-assistant",
+    "version": "report-approval-v1",
+    "sourceDigest": "601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821"
+  },
+  "runtime": {
+    "mode": "simulated",
+    "model": null
+  },
+  "question": "2026-10华东线上销售额",
+  "createdAt": 1792684358615,
+  "updatedAt": 1792684373732,
+  "position": "report",
+  "facts": [
+    {
+      "status": "found",
+      "amountCents": 120000,
+      "rowIds": [
+        "s5"
+      ],
+      "filters": {
+        "month": "2026-10",
+        "region": "华东",
+        "channel": "online"
+      },
+      "dataset": "course-sales-v1",
+      "unit": "分"
+    }
+  ],
+  "report": null,
+  "approval": null
+}

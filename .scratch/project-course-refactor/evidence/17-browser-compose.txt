@@ -1,0 +1,608 @@
+- link "跳至课时内容":
+  - /url: "#course-content"
+- banner:
+  - button "收起课程目录" [expanded]:
+  - 'link "{} Agent Lab 从 0 到 1 构建 Agent"':
+    - /url: /
+    - generic: "{}"
+    - strong: Agent Lab
+    - generic: 从 0 到 1 构建 Agent
+  - generic: 无需登录，打开即学
+  - link "课程总览":
+    - /url: /
+    - generic: 课程总览
+  - button "模型配置":
+    - generic: 模型配置
+  - generic: 外观主题
+  - combobox "外观主题":
+    - option "跟随系统" [selected]
+    - option "浅色"
+    - option "深色"
+- main:
+  - complementary:
+    - navigation "学习目录":
+      - link "课程总览 17 章":
+        - /url: /
+        - text: 课程总览
+        - generic: 17 章
+      - strong: 基础篇进度
+      - generic: 0/64
+      - progressbar "基础篇手动完成进度"
+      - paragraph: 手动完成记录，与练习验收分开。仅保存在当前浏览器，清除站点数据后可能丢失。
+      - textbox "搜索学习目录":
+        - /placeholder: 章节、课时或课号
+      - generic "00 认识 Agent 与第一次模型调用":
+        - generic: "00"
+        - generic: 认识 Agent 与第一次模型调用
+      - generic "01 实现最小 Agent 循环":
+        - generic: "01"
+        - generic: 实现最小 Agent 循环
+      - generic "02 设计和实现函数工具":
+        - generic: "02"
+        - generic: 设计和实现函数工具
+      - generic "03 管理会话与上下文":
+        - generic: "03"
+        - generic: 管理会话与上下文
+      - generic "04 错误处理与调试":
+        - generic: "04"
+        - generic: 错误处理与调试
+      - generic "05 工作流与持久化执行":
+        - generic: "05"
+        - generic: 工作流与持久化执行
+      - generic "06 MCP 与外部工具接入":
+        - generic: "06"
+        - generic: MCP 与外部工具接入
+      - generic "07 操作网页与电脑界面":
+        - generic: "07"
+        - generic: 操作网页与电脑界面
+      - generic "08 长期记忆与检索":
+        - generic: "08"
+        - generic: 长期记忆与检索
+      - generic "09 沙箱与代码执行":
+        - generic: "09"
+        - generic: 沙箱与代码执行
+      - generic "10 Agent 安全防护":
+        - generic: "10"
+        - generic: Agent 安全防护
+      - generic "11 人工审批与等待恢复":
+        - generic: "11"
+        - generic: 人工审批与等待恢复
+      - generic "12 自我纠错与有限重试":
+        - generic: "12"
+        - generic: 自我纠错与有限重试
+      - generic "13 执行轨迹与评测":
+        - generic: "13"
+        - generic: 执行轨迹与评测
+      - generic "14 降级、容错与成本控制":
+        - generic: "14"
+        - generic: 降级、容错与成本控制
+      - generic "15 多 Agent 协作":
+        - generic: "15"
+        - generic: 多 Agent 协作
+      - generic "16 完整项目交付与公开复盘":
+        - generic: "16"
+        - generic: 完整项目交付与公开复盘
+      - paragraph: 发布状态说明内容是否可用；完成标记由学习者自行记录。
+  - separator "调整目录与正文宽度"
+  - article:
+    - navigation "工程课程":
+      - link "多文件起点":
+        - /url: /project
+      - link "发出一次模型请求":
+        - /url: /project/first-model-request
+      - link "把指令与本次输入分开":
+        - /url: /project/model-instructions
+      - link "边接收边显示回答":
+        - /url: /project/stream-text
+      - link "分清断流、停止与完整回答":
+        - /url: /project/stream-interruption
+      - link "在调用前留出输出预算":
+        - /url: /project/request-budget
+      - link "把模型返回解码为 JSON":
+        - /url: /project/parse-model-json
+      - link "检查金额与来源字段":
+        - /url: /project/validate-model-fields
+      - link "换一批记录检查结构化回答":
+        - /url: /project/structured-answer-challenge
+      - link "配置 OpenAI 并观察一次响应":
+        - /url: /project/configure-openai
+      - link "配置 DeepSeek 并观察一次响应":
+        - /url: /project/configure-deepseek
+      - link "根据模型失败证据决定下一步":
+        - /url: /project/model-failure-evidence
+      - link "观察模型提出的查询请求":
+        - /url: /project/describe-sales-tool
+      - link "在执行前检查工具名与参数":
+        - /url: /project/validate-sales-call
+      - link "执行自己的销售查询":
+        - /url: /project/execute-sales-tool
+      - link "把查询结果交回模型":
+        - /url: /project/feedback-sales-facts
+      - link "换记录复验有来源的回答":
+        - /url: /project/grounded-sales-challenge
+      - link "分清工具请求与最终回答":
+        - /url: /project/decide-agent-step
+      - link "处理同一轮的全部工具调用":
+        - /url: /project/complete-tool-batch
+      - link "把工具问答接成有限循环":
+        - /url: /project/bounded-agent-loop
+      - link "保留已经取得的查询事实":
+        - /url: /project/keep-partial-facts
+      - link "修复多发一次的循环并核对中断":
+        - /url: /project/loop-budget-challenge
+      - link "按月份、地区和渠道取交集":
+        - /url: /project/filter-sales-channel
+      - link "分别汇总金额、条数与商品件数":
+        - /url: /project/aggregate-sales-regions
+      - link "用两期事实计算差额与增幅":
+        - /url: /project/compare-sales-months
+      - link "把地区排名接入完整循环":
+        - /url: /project/sales-region-tool-challenge
+      - link "沿首个错误修复查询与比较":
+        - /url: /project/debug-sales-query
+      - link "让完整对话留在选中的会话":
+        - /url: /project/context-lifecycle
+      - link "把完整输出带入下一次请求":
+        - /url: /project/context-output
+      - link "按完整轮保留调用与回执":
+        - /url: /project/context-pairing
+      - link "换月份与渠道复验连续追问":
+        - /url: /project/context-followups
+      - link "先给当前请求和输出留出空间":
+        - /url: /project/context-fixed-cost
+      - link "按完整轮选择最近的历史":
+        - /url: /project/context-whole-turns
+      - link "精简工具结果并保留查询依据":
+        - /url: /project/compact-tool-context
+      - link "把移出窗口的事实写入滚动摘要":
+        - /url: /project/roll-context-summary
+      - link "用原工具证据核对摘要":
+        - /url: /project/verify-context-summary
+      - link "修复丢失渠道的摘要并重新查询":
+        - /url: /project/repair-context-summary
+      - link "只保存明确值得复用的偏好":
+        - /url: /project/choose-persistent-preferences
+      - link "给记忆保留来源与有效期":
+        - /url: /project/record-memory-provenance
+      - link "按关键词召回并筛选记忆":
+        - /url: /project/recall-relevant-memories
+      - link "给可选记忆留出有限空间":
+        - /url: /project/budget-retrieved-memory
+      - link "关联旧值并保存偏好纠正":
+        - /url: /project/correct-persistent-preferences
+      - link "换会话与重启后复验记忆":
+        - /url: /project/persistent-preference-challenge
+      - link "让模型依据查询事实写报告":
+        - /url: /project/generate-sales-report
+      - link "拦住结构正确但事实错误的报告":
+        - /url: /project/verify-report-facts
+      - link "为一份具体报告提出审批":
+        - /url: /project/request-report-approval
+      - link "处理批准、拒绝、撤销和过期":
+        - /url: /project/review-report-version
+      - link "交付已批准报告并核对实际文件":
+        - /url: /project/deliver-approved-report
+      - link "按执行位置推进查询与报告":
+        - /url: /project/sequence-report-task
+      - link "只把可恢复的数据写进 JSON":
+        - /url: /project/serialize-task-state
+      - link "保存下一步并从新运行读回":
+        - /url: /project/save-task-checkpoint
+      - link "核对源码与配置后再恢复":
+        - /url: /project/validate-task-resume
+      - link "恢复待审批报告并复核当前决定":
+        - /url: /project/resume-report-approval
+      - link "重建运行环境并核对未知交付":
+        - /url: /project/recover-task-without-replay
+      - link "建立 MCP 连接并协商能力":
+        - /url: /project/initialize-mcp
+      - link "发现允许的工具，再交给模型":
+        - /url: /project/discover-mcp-tools
+      - link "把自己的查询注册到课程服务":
+        - /url: /project/register-mcp-query
+      - link "核对工具文本与结构化事实":
+        - /url: /project/validate-mcp-results
+      - link "修复参数转发，再下载运行服务":
+        - /url: /project/mcp-query-challenge
+      - link "用 HTTP 连接同一查询服务":
+        - /url: /project/connect-mcp-http
+      - link "分清协议错误与工具失败":
+        - /url: /project/classify-mcp-errors
+      - link "断线后结束本次连接":
+        - /url: /project/end-mcp-connection
+      - link "核对外部事实与服务授权范围":
+        - /url: /project/bound-mcp-data
+      - link "修复跨范围的工具结果":
+        - /url: /project/mcp-http-boundary-challenge
+    - paragraph: 页面沿用你上次编辑的工程。导读中的“起点”指本课参考起点，可在下方“工程草稿与检查点”中对照，或保留当前工程后切换。
+    - paragraph: S5 · 中断后继续任务 · 约 10 分钟，待试学校准
+    - heading "重建运行环境并核对未知交付" [level=1]
+    - paragraph: 前置：能从待审批任务恢复到交付，且会核对实际文件与稳定回执
+    - strong: 先运行并观察
+    - paragraph: 故障起点没有采用已有的效果记录。文件可能没有重复生成，因为宿主仍有幂等保护，但核心又走进交付分支。查看恢复的执行位置和交付调用次数，区分“复用记录”与“重新尝试一次”。
+    - strong: 本次修改
+    - paragraph: 修复 task-run 中对 confirmed、requested、unknown 的分支。confirmed 保留已确认回执；浏览器 requested 与确认丢失的 unknown 都停在 needs-review，提示人工打开文件比对。恢复这些记录时不调用交付端，也不能通过重新审批清除不确定性。明确 not_started 才允许在原授权仍有效时重试。
+    - generic "对照本课改动：src/task-run.ts"
+    - paragraph: 参考 · src/task-run.ts:40–70
+    - button "定位代码片段 src/task-run.ts 第 40 行":
+      - code: "for(let step=0;step<command.steps;step++){ if(state.position==='query'||state.position==='report'){ requireModel();const next=await advanceProgress(state,state.question,adapters,instructions); state=readTaskState({...state,...next,updatedAt:context.now}); }else if(['approval','delivery','complete','needs-review'].includes(state.position)){ let record=state.approval?await readTaskReport(state,adapters):await ensureTaskReport(state,adapters); if(!record)throw new Error('task_report_missing'); if(record.effect&&['confirmed','requested','unknown'].includes(record.effect.status)){ state={...state,approval:approvalSnapshot(record),position:record.effect.status==='confirmed'?'complete':'needs-review'}; }else{ if(context.now>=record.state.subject.expiresAt)throw new Error('report_expired：批准已过期，请明确重新请求审批'); const decision=record.grant?.binding===record.binding?record.grant.decision:undefined; if(decision&&record.state.status!==decision){ const action=({approved:'approve',rejected:'reject',revoked:'revoke',cancelled:'cancel'} as const)[decision]; await runReportCommand({action,id:record.state.subject.reportId},adapters,instructions); record=(await readTaskReport(state,adapters))!; } if(record.state.status==='approved'&&record.grant?.decision==='approved'){ if(state.position==='delivery'){ await runReportCommand({action:'deliver',id:record.state.subject.reportId},adapters,instructions); record=(await readTaskReport(state,adapters))!; state={...state,approval:approvalSnapshot(record),position:record.effect?.status==='confirmed'?'complete':record.effect?.status==='not_started'?'delivery':'needs-review'}; }else state={...state,approval:approvalSnapshot(record),position:'delivery'}; }else state={...state,approval:approvalSnapshot(record),position:'approval'}; } }else break; state=taskSchema.parse({...state,updatedAt:context.now});envelope=await io.save(command.id,envelope.revision,state); if(state.position==='complete'||state.position==='needs-review'||state.position==='approval'&&state.approval)break; } return {task:state,revision:envelope.revision,persisted:true}; }"
+    - generic "完整文件：src/task-run.ts"
+    - strong: 先运行并观察
+    - paragraph: 先在网页保存查询或待审批报告，真正刷新后继续；再下载自己的当前工程，在独立目录建立任务，真正停止并启动新 Node 进程后继续。分别核对已有事实、正文、审批期限、模型/工具次数和实际文件。这里是在两种环境分别恢复各自任务；代码包不携带私人任务，批准不跨宿主继承。
+    - strong: 本次修改
+    - paragraph: 在交付已发生但确认记录丢失的场景中，保留 unknown 与人工核对提示。检查会确认重复恢复没有再次调用交付端。并发继续同一任务时，运行锁只能允许一个推进；新运行重新获取锁，不把旧 Worker、Signal 或计时器塞进检查点。
+    - generic "进程硬退出后如何处理锁"
+    - paragraph: 本组继续使用已有查询与报告解释依赖和恢复，不要求先实现受限分析、生产数据库或工作流框架。模拟只验证请求、事实、状态与效果边界；模型正文仍由用户审读。偏好影响报告的完整组合会在最终项目挑战中核对。
+    - heading "核对当前工程" [level=2]
+    - paragraph: 检查始终使用模拟场景，不使用真实模型配置。每项核对当前工程的实际运行；全部通过且代码未变时保存工程检查点，阅读标记仍由你自己决定。
+    - button "检查本课行为"
+    - button "运行参考版本"
+    - status: 模拟行为检查通过
+    - paragraph: 模拟模式 · 规则 1 · 工程 report-approval-v1 · 修订 11 · 31/31 项通过
+    - list:
+      - strong: 通过：先保存 query 检查点，再允许任务继续
+      - paragraph: "completed；保存 1 次；交付调用 0 次；累计文件效果 0 次；{\"task\":{\"schema\":1,\"id\":\"query-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":1000,\"updatedAt\":1000,\"position\":\"query\",\"facts\":[],\"report\":null,\"approval\":null},\"revision\":1,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：实际查询后保存事实与下一执行位置
+      - paragraph: "completed；保存 1 次；交付调用 0 次；累计文件效果 0 次；{\"task\":{\"schema\":1,\"id\":\"query-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":1000,\"updatedAt\":1000,\"position\":\"report\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":null,\"approval\":null},\"revision\":2,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：新运行读取同一检查点，不重新查询
+      - paragraph: "completed；保存 0 次；交付调用 0 次；累计文件效果 0 次；{\"task\":{\"schema\":1,\"id\":\"query-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":1000,\"updatedAt\":1000,\"position\":\"report\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":null,\"approval\":null},\"revision\":2,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：旧结构版本拒绝恢复
+      - paragraph: task_invalid：检查点字段或执行位置无效，原记录未覆盖
+      - generic "查看实际运行证据"
+      - button "定位检查：src/task-snapshot.ts:5:73"
+      - strong: 通过：缺少必要字段拒绝恢复
+      - paragraph: task_invalid：检查点字段或执行位置无效，原记录未覆盖
+      - generic "查看实际运行证据"
+      - button "定位检查：src/task-snapshot.ts:5:73"
+      - strong: 通过：执行位置与事实矛盾拒绝恢复
+      - paragraph: task_invalid：检查点字段或执行位置无效，原记录未覆盖
+      - generic "查看实际运行证据"
+      - button "定位检查：src/task-snapshot.ts:5:73"
+      - strong: 通过：记录身份与读取目标不符被拒绝
+      - paragraph: task_invalid：检查点字段或执行位置无效，原记录未覆盖
+      - generic "查看实际运行证据"
+      - button "定位检查：src/task-snapshot.ts:5:73"
+      - strong: 通过：源码改变后要求回对应代码检查点或新任务
+      - paragraph: task_source_changed：请恢复对应工程检查点，或明确开始新任务；不会自动回滚代码
+      - generic "查看实际运行证据"
+      - button "定位检查：src/task-run.ts:26:76"
+      - strong: 通过：真实任务缺配置时仍能查看旧事实
+      - paragraph: "completed；保存 0 次；交付调用 0 次；累计文件效果 0 次；{\"task\":{\"schema\":1,\"id\":\"query-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"real\",\"model\":{\"provider\":\"openai\",\"model\":\"saved-real-model\"}},\"question\":\"2026-10华东线上销售额\",\"createdAt\":1000,\"updatedAt\":1000,\"position\":\"report\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":null,\"approval\":null},\"revision\":2,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：真实任务不能静默改用模拟继续
+      - paragraph: task_configuration：需恢复任务原来的模式与有效模型配置；已有事实仍可读取
+      - generic "查看实际运行证据"
+      - button "定位检查：src/task-run.ts:39:221"
+      - strong: 通过：恢复只生成缺失报告，保留原已核事实与来源
+      - paragraph: "completed；保存 1 次；交付调用 0 次；累计文件效果 0 次；{\"task\":{\"schema\":1,\"id\":\"query-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":1000,\"updatedAt\":1000,\"position\":\"approval\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}]},\"approval\":null},\"revision\":3,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：新运行读回同一报告与事实
+      - paragraph: "completed；保存 0 次；交付调用 0 次；累计文件效果 0 次；{\"task\":{\"schema\":1,\"id\":\"query-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":1000,\"updatedAt\":1000,\"position\":\"approval\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}]},\"approval\":null},\"revision\":3,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：保存失败不返回可恢复成功
+      - paragraph: task_write_failed
+      - generic "查看实际运行证据"
+      - button "定位检查：src/task-run.ts:22:25"
+      - strong: 通过：把已生成报告登记到原审批账本，期限不重置
+      - paragraph: "completed；保存 1 次；交付调用 0 次；累计文件效果 0 次；{\"task\":{\"schema\":1,\"id\":\"query-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":1000,\"updatedAt\":1000,\"position\":\"approval\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}]},\"approval\":{\"id\":\"query-task-report\",\"requestId\":\"query-task-request-1\",\"binding\":\"96cc2338b104d05757e92bbfbadd861f41041e75eb1d2e7c9ca7d9042ac13307\",\"expiresAt\":301000,\"status\":\"pending\",\"effect\":null}},\"revision\":4,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：恢复时保留拒绝决定，不交付
+      - paragraph: "completed；保存 1 次；交付调用 0 次；累计文件效果 0 次；{\"task\":{\"schema\":1,\"id\":\"query-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":1000,\"updatedAt\":1000,\"position\":\"approval\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}]},\"approval\":{\"id\":\"query-task-report\",\"requestId\":\"query-task-request-1\",\"binding\":\"96cc2338b104d05757e92bbfbadd861f41041e75eb1d2e7c9ca7d9042ac13307\",\"expiresAt\":301000,\"status\":\"rejected\",\"effect\":null}},\"revision\":5,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：新审批请求保持原报告，清除旧批准
+      - paragraph: "completed；保存 1 次；交付调用 0 次；累计文件效果 0 次；{\"task\":{\"schema\":1,\"id\":\"query-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":1000,\"updatedAt\":1000,\"position\":\"approval\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}]},\"approval\":{\"id\":\"query-task-report\",\"requestId\":\"after-reject\",\"binding\":\"d7aeb6abe4cf99e04075c490800233fc579006e8d15dee16e1c4cf57eeae2e54\",\"expiresAt\":61000,\"status\":\"pending\",\"effect\":null}},\"revision\":6,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：当前可信批准推进到 delivery，尚未写文件
+      - paragraph: "completed；保存 1 次；交付调用 0 次；累计文件效果 0 次；{\"task\":{\"schema\":1,\"id\":\"query-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":1000,\"updatedAt\":1000,\"position\":\"delivery\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}]},\"approval\":{\"id\":\"query-task-report\",\"requestId\":\"after-reject\",\"binding\":\"d7aeb6abe4cf99e04075c490800233fc579006e8d15dee16e1c4cf57eeae2e54\",\"expiresAt\":61000,\"status\":\"approved\",\"effect\":null}},\"revision\":7,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：恢复前撤销会阻止尚未执行的交付
+      - paragraph: "completed；保存 1 次；交付调用 0 次；累计文件效果 0 次；{\"task\":{\"schema\":1,\"id\":\"query-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":1000,\"updatedAt\":1000,\"position\":\"approval\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}]},\"approval\":{\"id\":\"query-task-report\",\"requestId\":\"after-reject\",\"binding\":\"d7aeb6abe4cf99e04075c490800233fc579006e8d15dee16e1c4cf57eeae2e54\",\"expiresAt\":61000,\"status\":\"revoked\",\"effect\":null}},\"revision\":8,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：重新请求后必须再次获得明确授权
+      - paragraph: "completed；保存 1 次；交付调用 0 次；累计文件效果 0 次；{\"task\":{\"schema\":1,\"id\":\"query-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":1000,\"updatedAt\":1000,\"position\":\"approval\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}]},\"approval\":{\"id\":\"query-task-report\",\"requestId\":\"after-revoke\",\"binding\":\"a1b7ab648a83f546c271dacda4d194c92293f0582cd192f5a9414ba58ed60779\",\"expiresAt\":61000,\"status\":\"pending\",\"effect\":null}},\"revision\":9,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：取消记录保留，不能当作批准继续
+      - paragraph: "completed；保存 1 次；交付调用 0 次；累计文件效果 0 次；{\"task\":{\"schema\":1,\"id\":\"query-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":1000,\"updatedAt\":1000,\"position\":\"approval\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}]},\"approval\":{\"id\":\"query-task-report\",\"requestId\":\"after-revoke\",\"binding\":\"a1b7ab648a83f546c271dacda4d194c92293f0582cd192f5a9414ba58ed60779\",\"expiresAt\":61000,\"status\":\"cancelled\",\"effect\":null}},\"revision\":10,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：新请求不自动继承取消前的授权
+      - paragraph: "completed；保存 1 次；交付调用 0 次；累计文件效果 0 次；{\"task\":{\"schema\":1,\"id\":\"query-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":1000,\"updatedAt\":1000,\"position\":\"approval\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}]},\"approval\":{\"id\":\"query-task-report\",\"requestId\":\"after-cancel\",\"binding\":\"3e335692a1cde7064f0e11712859ec3d73a2bd4e46147775c6c3244108bc35ea\",\"expiresAt\":61000,\"status\":\"pending\",\"effect\":null}},\"revision\":11,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：跨运行过期的批准不能交付
+      - paragraph: report_expired：批准已过期，请明确重新请求审批
+      - generic "查看实际运行证据"
+      - button "定位检查：src/task-run.ts:50:67"
+      - strong: 通过：显式更新有效期后仍等待新的批准
+      - paragraph: "completed；保存 1 次；交付调用 0 次；累计文件效果 0 次；{\"task\":{\"schema\":1,\"id\":\"query-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":1000,\"updatedAt\":302000,\"position\":\"approval\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}]},\"approval\":{\"id\":\"query-task-report\",\"requestId\":\"after-expiry\",\"binding\":\"bc4ddec6ff3667d917150d91208243a892ec9f2cc0323ffab050f8a4b1a3acd5\",\"expiresAt\":362000,\"status\":\"pending\",\"effect\":null}},\"revision\":12,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：合法当前批准只产生一次已确认交付
+      - paragraph: "completed；保存 2 次；交付调用 1 次；累计文件效果 1 次；{\"task\":{\"schema\":1,\"id\":\"query-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":1000,\"updatedAt\":302000,\"position\":\"complete\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}]},\"approval\":{\"id\":\"query-task-report\",\"requestId\":\"after-expiry\",\"binding\":\"bc4ddec6ff3667d917150d91208243a892ec9f2cc0323ffab050f8a4b1a3acd5\",\"expiresAt\":362000,\"status\":\"approved\",\"effect\":{\"key\":\"969b9ae23319f406ed153e748a8b56dcd163188d7414331ea83670146cff3653\",\"status\":\"confirmed\",\"filename\":\"report-969b9ae23319f406ed153e74.json\",\"message\":\"课程本地交付夹具已确认\"}}},\"revision\":14,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：新运行复用原回执，撤销不抹掉已经发生的文件
+      - paragraph: "completed；保存 1 次；交付调用 0 次；累计文件效果 1 次；{\"task\":{\"schema\":1,\"id\":\"query-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":1000,\"updatedAt\":302000,\"position\":\"complete\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}]},\"approval\":{\"id\":\"query-task-report\",\"requestId\":\"after-expiry\",\"binding\":\"bc4ddec6ff3667d917150d91208243a892ec9f2cc0323ffab050f8a4b1a3acd5\",\"expiresAt\":362000,\"status\":\"approved\",\"effect\":{\"key\":\"969b9ae23319f406ed153e748a8b56dcd163188d7414331ea83670146cff3653\",\"status\":\"confirmed\",\"filename\":\"report-969b9ae23319f406ed153e74.json\",\"message\":\"课程本地交付夹具已确认\"}}},\"revision\":15,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：为确认丢失场景保存独立任务
+      - paragraph: "completed；保存 1 次；交付调用 0 次；累计文件效果 1 次；{\"task\":{\"schema\":1,\"id\":\"unknown-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":302000,\"updatedAt\":302000,\"position\":\"query\",\"facts\":[],\"report\":null,\"approval\":null},\"revision\":1,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：先完成并保存查询与报告
+      - paragraph: "completed；保存 2 次；交付调用 0 次；累计文件效果 1 次；{\"task\":{\"schema\":1,\"id\":\"unknown-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":302000,\"updatedAt\":302000,\"position\":\"approval\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}]},\"approval\":null},\"revision\":3,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：保存可核对的审批对象
+      - paragraph: "completed；保存 1 次；交付调用 0 次；累计文件效果 1 次；{\"task\":{\"schema\":1,\"id\":\"unknown-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":302000,\"updatedAt\":302000,\"position\":\"approval\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}]},\"approval\":{\"id\":\"unknown-task-report\",\"requestId\":\"unknown-task-request-1\",\"binding\":\"53630e61beaf545974a1becd828e571c7912e7fc4aaf51a0ed610a9597ea2329\",\"expiresAt\":602000,\"status\":\"pending\",\"effect\":null}},\"revision\":4,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：效果确认丢失后保持待人工核对
+      - paragraph: "completed；保存 2 次；交付调用 1 次；累计文件效果 2 次；{\"task\":{\"schema\":1,\"id\":\"unknown-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":302000,\"updatedAt\":302000,\"position\":\"needs-review\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}]},\"approval\":{\"id\":\"unknown-task-report\",\"requestId\":\"unknown-task-request-1\",\"binding\":\"53630e61beaf545974a1becd828e571c7912e7fc4aaf51a0ed610a9597ea2329\",\"expiresAt\":602000,\"status\":\"approved\",\"effect\":{\"key\":\"638a84cb52456bb4b5f8ce89b0f3bfc5f06b8e7e312d85d557cd491cb4b7f2ba\",\"status\":\"unknown\",\"filename\":\"report-638a84cb52456bb4b5f8ce89.json\",\"message\":\"已派发但确认丢失，请人工核对\"}}},\"revision\":6,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：再次恢复未知交付不再调用交付端
+      - paragraph: "completed；保存 1 次；交付调用 0 次；累计文件效果 2 次；{\"task\":{\"schema\":1,\"id\":\"unknown-task\",\"project\":{\"projectId\":\"business-assistant\",\"version\":\"report-approval-v1\",\"sourceDigest\":\"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\"},\"runtime\":{\"mode\":\"simulated\",\"model\":null},\"question\":\"2026-10华东线上销售额\",\"createdAt\":302000,\"updatedAt\":302000,\"position\":\"needs-review\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"report\":{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}]},\"approval\":{\"id\":\"unknown-task-report\",\"requestId\":\"unknown-task-request-1\",\"binding\":\"53630e61beaf545974a1becd828e571c7912e7fc4aaf51a0ed610a9597ea2329\",\"expiresAt\":602000,\"status\":\"approved\",\"effect\":{\"key\":\"638a84cb52456bb4b5f8ce89b0f3bfc5f06b8e7e312d85d557cd491cb4b7f2ba\",\"status\":\"unknown\",\"filename\":\"report-638a84cb52456bb4b5f8ce89.json\",\"message\":\"已派发但确认丢失，请人工核对\"}}},\"revision\":7,\"persisted\":true}"
+      - generic "查看实际运行证据"
+      - strong: 通过：未知效果不能靠重新批准盲目再发
+      - paragraph: task_effect_recorded：已有交付记录，请先人工核对，不重新请求交付
+      - generic "查看实际运行证据"
+      - button "定位检查：src/task-run.ts:30:73"
+    - region "新版学习记录":
+      - heading "本课学习记录" [level=2]
+      - button "标记本课已读"
+      - paragraph: 阅读标记只记录你读过本课。工程是否通过，查看上方模拟行为验收。
+      - paragraph: 本课用于继续编写的参考版本：尚未选用。
+      - paragraph: 选择参考、恢复代码检查点和标记已读都不会补记验收通过。学习记录保存在当前浏览器。
+      - button "导出新版学习记录"
+    - region "工程草稿与检查点":
+      - heading "工程草稿与检查点" [level=2]
+      - status: 工程已自动保存 · 编辑修订 11
+      - paragraph: 当前基准：S4 / report-approval-v1。跨课继续使用这份工程，回看旧课不会恢复旧代码。
+      - paragraph: 工程检查点保存代码；业务任务的执行位置会在任务恢复课单独保存。记录仅在当前浏览器，清除站点数据会丢失。
+      - button "导出工程记录备份"
+      - generic "参考版本与完整工程对照"
+      - option "多文件起点 · minimal-v1"
+      - option "发出一次模型请求 · 参考起点 · request-start-v1"
+      - option "发出一次模型请求 · 参考实现 · request-v1"
+      - option "把指令与本次输入分开 · 参考起点 · instructions-start-v1"
+      - option "把指令与本次输入分开 · 参考实现 · instructions-v1"
+      - option "边接收边显示回答 · 参考起点 · stream-start-v1"
+      - option "边接收边显示回答 · 参考实现 · stream-v1"
+      - option "分清断流、停止与完整回答 · 参考起点 · stream-v1"
+      - option "分清断流、停止与完整回答 · 参考实现 · stream-errors-v1"
+      - option "在调用前留出输出预算 · 参考起点 · budget-start-v1"
+      - option "在调用前留出输出预算 · 参考实现 · budget-v1"
+      - option "把模型返回解码为 JSON · 参考起点 · parse-start-v1"
+      - option "把模型返回解码为 JSON · 参考实现 · parse-v1"
+      - option "检查金额与来源字段 · 参考起点 · validate-start-v1"
+      - option "检查金额与来源字段 · 参考实现 · structured-v1"
+      - option "换一批记录检查结构化回答 · 参考起点 · structured-challenge-start-v1"
+      - option "换一批记录检查结构化回答 · 参考实现 · structured-v1"
+      - option "配置 OpenAI 并观察一次响应 · 参考起点 · structured-v1"
+      - option "配置 OpenAI 并观察一次响应 · 参考实现 · structured-v1"
+      - option "配置 DeepSeek 并观察一次响应 · 参考起点 · structured-v1"
+      - option "配置 DeepSeek 并观察一次响应 · 参考实现 · structured-v1"
+      - option "根据模型失败证据决定下一步 · 参考起点 · structured-v1"
+      - option "根据模型失败证据决定下一步 · 参考实现 · structured-v1"
+      - option "观察模型提出的查询请求 · 参考起点 · sales-description-start-v1"
+      - option "观察模型提出的查询请求 · 参考实现 · sales-description-v1"
+      - option "在执行前检查工具名与参数 · 参考起点 · sales-description-v1"
+      - option "在执行前检查工具名与参数 · 参考实现 · sales-validation-v1"
+      - option "执行自己的销售查询 · 参考起点 · sales-validation-v1"
+      - option "执行自己的销售查询 · 参考实现 · sales-execution-v1"
+      - option "把查询结果交回模型 · 参考起点 · sales-execution-v1"
+      - option "把查询结果交回模型 · 参考实现 · sales-feedback-v1"
+      - option "换记录复验有来源的回答 · 参考起点 · sales-challenge-start-v1"
+      - option "换记录复验有来源的回答 · 参考实现 · sales-feedback-v1"
+      - option "分清工具请求与最终回答 · 参考起点 · agent-decision-start-v1"
+      - option "分清工具请求与最终回答 · 参考实现 · agent-decision-v1"
+      - option "处理同一轮的全部工具调用 · 参考起点 · agent-decision-v1"
+      - option "处理同一轮的全部工具调用 · 参考实现 · agent-batch-v1"
+      - option "把工具问答接成有限循环 · 参考起点 · agent-loop-start-v1"
+      - option "把工具问答接成有限循环 · 参考实现 · agent-loop-v1"
+      - option "保留已经取得的查询事实 · 参考起点 · agent-loop-v1"
+      - option "保留已经取得的查询事实 · 参考实现 · agent-partial-v1"
+      - option "修复多发一次的循环并核对中断 · 参考起点 · agent-loop-challenge-start-v1"
+      - option "修复多发一次的循环并核对中断 · 参考实现 · agent-partial-v1"
+      - option "按月份、地区和渠道取交集 · 参考起点 · sales-channel-start-v1"
+      - option "按月份、地区和渠道取交集 · 参考实现 · sales-channel-v1"
+      - option "分别汇总金额、条数与商品件数 · 参考起点 · sales-channel-v1"
+      - option "分别汇总金额、条数与商品件数 · 参考实现 · sales-regions-v1"
+      - option "用两期事实计算差额与增幅 · 参考起点 · sales-regions-v1"
+      - option "用两期事实计算差额与增幅 · 参考实现 · sales-comparison-v1"
+      - option "把地区排名接入完整循环 · 参考起点 · sales-region-challenge-start-v1"
+      - option "把地区排名接入完整循环 · 参考实现 · sales-comparison-v1"
+      - option "沿首个错误修复查询与比较 · 参考起点 · sales-query-debug-start-v1"
+      - option "沿首个错误修复查询与比较 · 参考实现 · sales-comparison-v1"
+      - option "让完整对话留在选中的会话 · 参考起点 · context-start-v1"
+      - option "让完整对话留在选中的会话 · 参考实现 · context-lifecycle-v1"
+      - option "把完整输出带入下一次请求 · 参考起点 · context-lifecycle-v1"
+      - option "把完整输出带入下一次请求 · 参考实现 · context-complete-v1"
+      - option "按完整轮保留调用与回执 · 参考起点 · context-pairing-start-v1"
+      - option "按完整轮保留调用与回执 · 参考实现 · context-complete-v1"
+      - option "换月份与渠道复验连续追问 · 参考起点 · context-followup-start-v1"
+      - option "换月份与渠道复验连续追问 · 参考实现 · context-complete-v1"
+      - option "先给当前请求和输出留出空间 · 参考起点 · context-fixed-start-v1"
+      - option "先给当前请求和输出留出空间 · 参考实现 · context-fixed-v1"
+      - option "按完整轮选择最近的历史 · 参考起点 · context-fixed-v1"
+      - option "按完整轮选择最近的历史 · 参考实现 · context-budget-v1"
+      - option "精简工具结果并保留查询依据 · 参考起点 · context-compact-start-v1"
+      - option "精简工具结果并保留查询依据 · 参考实现 · context-compact-v1"
+      - option "把移出窗口的事实写入滚动摘要 · 参考起点 · context-summary-start-v1"
+      - option "把移出窗口的事实写入滚动摘要 · 参考实现 · context-summary-v1"
+      - option "用原工具证据核对摘要 · 参考起点 · context-summary-validation-start-v1"
+      - option "用原工具证据核对摘要 · 参考实现 · context-summary-v1"
+      - option "修复丢失渠道的摘要并重新查询 · 参考起点 · context-summary-challenge-start-v1"
+      - option "修复丢失渠道的摘要并重新查询 · 参考实现 · context-summary-v1"
+      - option "只保存明确值得复用的偏好 · 参考起点 · preference-write-start-v1"
+      - option "只保存明确值得复用的偏好 · 参考实现 · preference-write-v1"
+      - option "给记忆保留来源与有效期 · 参考起点 · preference-observation-start-v1"
+      - option "给记忆保留来源与有效期 · 参考实现 · preference-observation-v1"
+      - option "按关键词召回并筛选记忆 · 参考起点 · preference-recall-start-v1"
+      - option "按关键词召回并筛选记忆 · 参考实现 · preference-recall-v1"
+      - option "给可选记忆留出有限空间 · 参考起点 · preference-context-start-v1"
+      - option "给可选记忆留出有限空间 · 参考实现 · preference-context-v1"
+      - option "关联旧值并保存偏好纠正 · 参考起点 · preference-correction-start-v1"
+      - option "关联旧值并保存偏好纠正 · 参考实现 · preference-corrected-v1"
+      - option "换会话与重启后复验记忆 · 参考起点 · preference-challenge-start-v1"
+      - option "换会话与重启后复验记忆 · 参考实现 · preference-corrected-v1"
+      - option "让模型依据查询事实写报告 · 参考起点 · report-start-v1"
+      - option "让模型依据查询事实写报告 · 参考实现 · report-contract-v1"
+      - option "拦住结构正确但事实错误的报告 · 参考起点 · report-contract-v1"
+      - option "拦住结构正确但事实错误的报告 · 参考实现 · report-checked-v1"
+      - option "为一份具体报告提出审批 · 参考起点 · report-approval-start-v1"
+      - option "为一份具体报告提出审批 · 参考实现 · report-request-v1"
+      - option "处理批准、拒绝、撤销和过期 · 参考起点 · report-request-v1"
+      - option "处理批准、拒绝、撤销和过期 · 参考实现 · report-review-v1"
+      - option "交付已批准报告并核对实际文件 · 参考起点 · report-delivery-start-v1"
+      - option "交付已批准报告并核对实际文件 · 参考实现 · report-approval-v1"
+      - option "按执行位置推进查询与报告 · 参考起点 · task-sequence-start-v1"
+      - option "按执行位置推进查询与报告 · 参考实现 · task-sequence-v1"
+      - option "只把可恢复的数据写进 JSON · 参考起点 · task-json-start-v1"
+      - option "只把可恢复的数据写进 JSON · 参考实现 · task-json-v1"
+      - option "保存下一步并从新运行读回 · 参考起点 · task-checkpoint-start-v1"
+      - option "保存下一步并从新运行读回 · 参考实现 · task-checkpoint-v1"
+      - option "核对源码与配置后再恢复 · 参考起点 · task-recovery-start-v1"
+      - option "核对源码与配置后再恢复 · 参考实现 · task-recovery-v1"
+      - option "恢复待审批报告并复核当前决定 · 参考起点 · task-approval-start-v1"
+      - option "恢复待审批报告并复核当前决定 · 参考实现 · task-approval-recovery-v1"
+      - option "重建运行环境并核对未知交付 · 参考起点 · task-recovery-challenge-v1" [selected]
+      - option "重建运行环境并核对未知交付 · 参考实现 · task-durable-v1"
+      - option "建立 MCP 连接并协商能力 · 参考起点 · mcp-provided-v1"
+      - option "建立 MCP 连接并协商能力 · 参考实现 · mcp-initialize-v1"
+      - option "发现允许的工具，再交给模型 · 参考起点 · mcp-initialize-v1"
+      - option "发现允许的工具，再交给模型 · 参考实现 · mcp-discover-v1"
+      - option "把自己的查询注册到课程服务 · 参考起点 · mcp-discover-v1"
+      - option "把自己的查询注册到课程服务 · 参考实现 · mcp-query-v1"
+      - option "核对工具文本与结构化事实 · 参考起点 · mcp-query-v1"
+      - option "核对工具文本与结构化事实 · 参考实现 · mcp-result-v1"
+      - option "修复参数转发，再下载运行服务 · 参考起点 · mcp-challenge-start-v1"
+      - option "修复参数转发，再下载运行服务 · 参考实现 · mcp-result-v1"
+      - option "用 HTTP 连接同一查询服务 · 参考起点 · mcp-http-start-v1"
+      - option "用 HTTP 连接同一查询服务 · 参考实现 · mcp-http-v1"
+      - option "分清协议错误与工具失败 · 参考起点 · mcp-errors-start-v1"
+      - option "分清协议错误与工具失败 · 参考实现 · mcp-errors-v1"
+      - option "断线后结束本次连接 · 参考起点 · mcp-errors-v1"
+      - option "断线后结束本次连接 · 参考实现 · mcp-connection-v1"
+      - option "核对外部事实与服务授权范围 · 参考起点 · mcp-scope-start-v1"
+      - option "核对外部事实与服务授权范围 · 参考实现 · mcp-scope-v1"
+      - option "修复跨范围的工具结果 · 参考起点 · mcp-http-challenge-start-v1"
+      - option "修复跨范围的工具结果 · 参考实现 · mcp-scope-v1"
+      - option "我的当前工程" [selected]
+      - option "原参考基准 · report-approval-v1"
+      - button "保存本课工程检查点"
+      - paragraph: 完成本课修改后可保存代码检查点。保存不代表验收通过，也不修改阅读记录。
+      - generic "已保存工程检查点（2）"
+  - separator "调整导读与工程宽度"
+  - paragraph: 我的工程 · report-approval-v1 · 修订 11 · 已保存
+  - heading "代码与运行结果" [level=2]
+  - text: 下次运行
+  - combobox "下次运行模式":
+    - option "模拟响应" [selected]
+    - option "真实调用（先配置）" [disabled]
+  - status: 无需 Key · 可先用模拟练习
+  - generic: 切换只影响下次运行；规则检查始终使用模拟响应。
+  - paragraph: 配置不会发起请求。运行当前工程会使用所选模式；课程行为检查始终模拟，不验证供应商质量。
+  - button "下载当前工程":
+    - text: 下载当前工程
+  - status
+  - text: 当前文件
+  - combobox "工程文件":
+    - option "src/main.ts" [selected]
+    - option "src/greeting.ts"
+    - option "src/contracts.ts"
+    - option "src/prompt.ts"
+    - option "src/model.ts"
+    - option "src/budget.ts"
+    - option "src/answer.ts"
+    - option "src/sales-data.ts"
+    - option "src/tool-contract.ts"
+    - option "src/query-sales.ts"
+    - option "src/tools.ts"
+    - option "src/grounded-answer.ts"
+    - option "src/decision.ts"
+    - option "src/agent.ts"
+    - option "src/limits.ts"
+    - option "src/sales-query-contract.ts"
+    - option "src/sales-query.ts"
+    - option "src/report.ts"
+    - option "src/report-contract.ts"
+    - option "src/report-approval.ts"
+    - option "src/task-progress.ts"
+    - option "src/task-snapshot.ts"
+    - option "src/task-approval.ts"
+    - option "src/task-contract.ts"
+    - option "src/task-run.ts"
+  - text: 模拟场景
+  - combobox "模拟流式场景":
+    - option "正常结束" [selected]
+    - option "首片段前失败"
+    - option "两片段后断流"
+  - status: 编辑器可用
+  - code:
+    - textbox "TypeScript 练习代码"
+    - textbox
+    - generic: "1"
+    - generic: "2"
+    - generic: "3"
+    - generic: "4"
+    - generic: "5"
+    - generic: "6"
+    - generic: "7"
+    - generic: 
+    - generic: "8"
+    - generic: "9"
+    - generic: "10"
+    - generic: "11"
+    - generic: "import { runTaskCommand } from './task-run';"
+    - generic: "import { runReportCommand } from './report-approval';"
+    - generic: "import type { Adapters } from './contracts';"
+    - generic: "import { instructions } from './prompt';"
+    - generic: "import { registerSales } from './tools';"
+    - generic: "import { generateReport } from './report';"
+    - generic: "export async function run(input: unknown, adapters: Adapters) {"
+    - generic: "if(typeof input!=='string'){if(input && typeof input==='object' && 'question' in input && typeof input.question==='string')input={...input,question:personalQuestion(input.question)};registerSales(adapters);if(input&&typeof input==='object'&&'action' in input&&typeof input.action==='string'&&input.action.startsWith('task-'))return runTaskCommand(input,adapters,instructions);return runReportCommand(input,adapters,instructions);}"
+    - generic: const question=personalQuestion(input);
+    - generic: registerSales(adapters);
+  - generic: TypeScript 类型诊断可用
+  - text: 输入
+  - textbox "工程输入": 2026-10华东线上销售额
+  - button "运行工程":
+    - text: 运行工程
+  - separator "调整代码与结果高度"
+  - heading "运行结果" [level=2]
+  - region "业务任务检查点":
+    - heading "业务任务检查点" [level=3]
+    - paragraph: 任务记录保存执行位置与已有事实。工程检查点保存代码；偏好和对话各自保留。刷新后先读取任务，继续时由当前 TypeScript 核心检查版本、配置和授权。
+    - button "开始任务"
+    - button "刷新任务列表"
+    - text: 任务记录
+    - combobox "任务记录":
+      - option "0216951e-8fb3-4eff-96ca-73a0565c0aaa · 修订 3" [selected]
+    - button "读取任务检查点"
+    - button "继续一个阶段"
+    - button "最多继续两个阶段"
+    - button "为此任务重新请求审批"
+    - status: 核心返回位置：approval · 原运行模式：simulated
+    - generic "任务 JSON 与已保存事实"
+    - generic: "{ \"schema\": 1, \"id\": \"0216951e-8fb3-4eff-96ca-73a0565c0aaa\", \"project\": { \"projectId\": \"business-assistant\", \"version\": \"report-approval-v1\", \"sourceDigest\": \"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\" }, \"runtime\": { \"mode\": \"simulated\", \"model\": null }, \"question\": \"2026-10华东线上销售额\", \"createdAt\": 1792684358615, \"updatedAt\": 1792684424270, \"position\": \"approval\", \"facts\": [ { \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ], \"report\": { \"title\": \"销售事实报告\", \"body\": \"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\", \"facts\": [ { \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ] }, \"approval\": null }"
+    - paragraph: 网页刷新与独立包的新进程分别恢复各自任务。下载工程不携带任务、密钥或批准；批准不跨宿主继承。
+  - region "报告预览与审批":
+    - heading "报告预览与审批" [level=3]
+    - paragraph: 先核对正文、事实与来源，再批准当前版本。交付范围仅为本机一个 JSON 文件，不发送给外部收件人。报告记录与工程草稿、对话分开保存。
+    - button "生成待审批报告"
+  - paragraph: 运行完成
+  - heading "流式片段（已完整接收）" [level=3]
+  - generic: "{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":120000,\"rowIds\":[\"s5\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"course-sales-v1\",\"unit\":\"分\"}]}"
+  - generic: "{ \"task\": { \"schema\": 1, \"id\": \"0216951e-8fb3-4eff-96ca-73a0565c0aaa\", \"project\": { \"projectId\": \"business-assistant\", \"version\": \"report-approval-v1\", \"sourceDigest\": \"601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821\" }, \"runtime\": { \"mode\": \"simulated\", \"model\": null }, \"question\": \"2026-10华东线上销售额\", \"createdAt\": 1792684358615, \"updatedAt\": 1792684424270, \"position\": \"approval\", \"facts\": [ { \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ], \"report\": { \"title\": \"销售事实报告\", \"body\": \"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\", \"facts\": [ { \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ] }, \"approval\": null }, \"revision\": 3, \"persisted\": true }"
+  - paragraph: "本次模拟响应 · 运行输入：{\"action\":\"task-resume\",\"id\":\"0216951e-8fb3-4eff-96ca-73a0565c0aaa\",\"steps\":1} · 场景：normal"
+  - generic "执行轨迹 · f258d9a4-bd83-48e1-8c26-21cf82ae9aa5"
+  - list:
+    - generic "1. 模型请求"
+    - button "定位 src/model.ts:8:38"
+    - generic "2. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "3. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "4. 模型返回"
+    - button "定位 src/model.ts:8:38"
+    - generic "5. 最终返回"
+- button "Open Next.js Dev Tools":
+- alert
+- alert
+- alert

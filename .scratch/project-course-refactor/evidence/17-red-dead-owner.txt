@@ -1,0 +1,31 @@
+✔ a real process killed while resuming leaves a recoverable owner lease and the next process keeps completed query facts (1217.490708ms)
+✖ the existing report ledger preserves a live owner lock and recovers a demonstrably dead owner (1277.387375ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2804.825125
+
+✖ failing tests:
+
+test at tests/project-tasks-storage.test.ts:19:1
+✖ the existing report ledger preserves a live owner lock and recovers a demonstrably dead owner (1277.387375ms)
+  AssertionError [ERR_ASSERTION]: report_store_busy：报告记录被占用，请检查本地服务状态
+  + actual - expected
+
+  + 'failed'
+  - 'completed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-17/learn-build-agent/tests/project-tasks-storage.test.ts:28:74)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

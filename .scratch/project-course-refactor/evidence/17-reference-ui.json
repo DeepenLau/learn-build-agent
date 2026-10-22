@@ -1,0 +1,418 @@
+{
+  "url": "http://localhost:4117/project/recover-task-without-replay",
+  "project": "task-durable-v1",
+  "sourceDigest": "727c0a61ff9932d60552c9c3c07907080e0f488c17c2c1f1996664713f7a44af",
+  "start": "业务任务检查点\n\n任务记录保存执行位置与已有事实。工程检查点保存代码；偏好和对话各自保留。刷新后先读取任务，继续时由当前 TypeScript 核心检查版本、配置和授权。\n\n开始任务\n刷新任务列表\n任务记录\na9004a08-7dcb-4e43-9e41-ce35d165f1d1 · 修订 1\n读取任务检查点\n继续一个阶段\n最多继续两个阶段\n为此任务重新请求审批\n\n核心返回位置：query · 原运行模式：simulated\n\n任务 JSON 与已保存事实\n{\n  \"schema\": 1,\n  \"id\": \"a9004a08-7dcb-4e43-9e41-ce35d165f1d1\",\n  \"project\": {\n    \"projectId\": \"business-assistant\",\n    \"version\": \"task-durable-v1\",\n    \"sourceDigest\": \"727c0a61ff9932d60552c9c3c07907080e0f488c17c2c1f1996664713f7a44af\"\n  },\n  \"runtime\": {\n    \"mode\": \"simulated\",\n    \"model\": null\n  },\n  \"question\": \"2026-10华东线上销售额\",\n  \"createdAt\": 1792683599454,\n  \"updatedAt\": 1792683599454,\n  \"position\": \"query\",\n  \"facts\": [],\n  \"report\": null,\n  \"approval\": null\n}\n\n网页刷新与独立包的新进程分别恢复各自任务。下载工程不携带任务、密钥或批准；批准不跨宿主继承。",
+  "query": "业务任务检查点\n\n任务记录保存执行位置与已有事实。工程检查点保存代码；偏好和对话各自保留。刷新后先读取任务，继续时由当前 TypeScript 核心检查版本、配置和授权。\n\n开始任务\n刷新任务列表\n任务记录\na9004a08-7dcb-4e43-9e41-ce35d165f1d1 · 修订 2\n读取任务检查点\n继续一个阶段\n最多继续两个阶段\n为此任务重新请求审批\n\n核心返回位置：report · 原运行模式：simulated\n\n任务 JSON 与已保存事实\n{\n  \"schema\": 1,\n  \"id\": \"a9004a08-7dcb-4e43-9e41-ce35d165f1d1\",\n  \"project\": {\n    \"projectId\": \"business-assistant\",\n    \"version\": \"task-durable-v1\",\n    \"sourceDigest\": \"727c0a61ff9932d60552c9c3c07907080e0f488c17c2c1f1996664713f7a44af\"\n  },\n  \"runtime\": {\n    \"mode\": \"simulated\",\n    \"model\": null\n  },\n  \"question\": \"2026-10华东线上销售额\",\n  \"createdAt\": 1792683599454,\n  \"updatedAt\": 1792683608017,\n  \"position\": \"report\",\n  \"facts\": [\n    {\n      \"status\": \"found\",\n      \"amountCents\": 120000,\n      \"rowIds\": [\n        \"s5\"\n      ],\n      \"filters\": {\n        \"month\": \"2026-10\",\n        \"region\": \"华东\",\n        \"channel\": \"online\"\n      },\n      \"dataset\": \"course-sales-v1\",\n      \"unit\": \"分\"\n    }\n  ],\n  \"report\": null,\n  \"approval\": null\n}\n\n网页刷新与独立包的新进程分别恢复各自任务。下载工程不携带任务、密钥或批准；批准不跨宿主继承。",
+  "afterQueryReload": "业务任务检查点\n\n任务记录保存执行位置与已有事实。工程检查点保存代码；偏好和对话各自保留。刷新后先读取任务，继续时由当前 TypeScript 核心检查版本、配置和授权。\n\n开始任务\n刷新任务列表\n任务记录\na9004a08-7dcb-4e43-9e41-ce35d165f1d1 · 修订 2\n读取任务检查点\n继续一个阶段\n最多继续两个阶段\n为此任务重新请求审批\n\n核心返回位置：report · 原运行模式：simulated\n\n任务 JSON 与已保存事实\n{\n  \"schema\": 1,\n  \"id\": \"a9004a08-7dcb-4e43-9e41-ce35d165f1d1\",\n  \"project\": {\n    \"projectId\": \"business-assistant\",\n    \"version\": \"task-durable-v1\",\n    \"sourceDigest\": \"727c0a61ff9932d60552c9c3c07907080e0f488c17c2c1f1996664713f7a44af\"\n  },\n  \"runtime\": {\n    \"mode\": \"simulated\",\n    \"model\": null\n  },\n  \"question\": \"2026-10华东线上销售额\",\n  \"createdAt\": 1792683599454,\n  \"updatedAt\": 1792683608017,\n  \"position\": \"report\",\n  \"facts\": [\n    {\n      \"status\": \"found\",\n      \"amountCents\": 120000,\n      \"rowIds\": [\n        \"s5\"\n      ],\n      \"filters\": {\n        \"month\": \"2026-10\",\n        \"region\": \"华东\",\n        \"channel\": \"online\"\n      },\n      \"dataset\": \"course-sales-v1\",\n      \"unit\": \"分\"\n    }\n  ],\n  \"report\": null,\n  \"approval\": null\n}\n\n网页刷新与独立包的新进程分别恢复各自任务。下载工程不携带任务、密钥或批准；批准不跨宿主继承。",
+  "composeOnly": {
+    "task": "业务任务检查点任务记录保存执行位置与已有事实。工程检查点保存代码；偏好和对话各自保留。刷新后先读取任务，继续时由当前 TypeScript 核心检查版本、配置和授权。开始任务刷新任务列表任务记录a9004a08-7dcb-4e43-9e41-ce35d165f1d1 · 修订 3读取任务检查点继续一个阶段最多继续两个阶段为此任务重新请求审批核心返回位置：approval · 原运行模式：simulated任务 JSON 与已保存事实{\n  \"schema\": 1,\n  \"id\": \"a9004a08-7dcb-4e43-9e41-ce35d165f1d1\",\n  \"project\": {\n    \"projectId\": \"business-assistant\",\n    \"version\": \"task-durable-v1\",\n    \"sourceDigest\": \"727c0a61ff9932d60552c9c3c07907080e0f488c17c2c1f1996664713f7a44af\"\n  },\n  \"runtime\": {\n    \"mode\": \"simulated\",\n    \"model\": null\n  },\n  \"question\": \"2026-10华东线上销售额\",\n  \"createdAt\": 1792683599454,\n  \"updatedAt\": 1792683628579,\n  \"position\": \"approval\",\n  \"facts\": [\n    {\n      \"status\": \"found\",\n      \"amountCents\": 120000,\n      \"rowIds\": [\n        \"s5\"\n      ],\n      \"filters\": {\n        \"month\": \"2026-10\",\n        \"region\": \"华东\",\n        \"channel\": \"online\"\n      },\n      \"dataset\": \"course-sales-v1\",\n      \"unit\": \"分\"\n    }\n  ],\n  \"report\": {\n    \"title\": \"销售事实报告\",\n    \"body\": \"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\n    \"facts\": [\n      {\n        \"status\": \"found\",\n        \"amountCents\": 120000,\n        \"rowIds\": [\n          \"s5\"\n        ],\n        \"filters\": {\n          \"month\": \"2026-10\",\n          \"region\": \"华东\",\n          \"channel\": \"online\"\n        },\n        \"dataset\": \"course-sales-v1\",\n        \"unit\": \"分\"\n      }\n    ]\n  },\n  \"approval\": null\n}网页刷新与独立包的新进程分别恢复各自任务。下载工程不携带任务、密钥或批准；批准不跨宿主继承。",
+    "text": "运行结果\n业务任务检查点\n\n任务记录保存执行位置与已有事实。工程检查点保存代码；偏好和对话各自保留。刷新后先读取任务，继续时由当前 TypeScript 核心检查版本、配置和授权。\n\n开始任务\n刷新任务列表\n任务记录\na9004a08-7dcb-4e43-9e41-ce35d165f1d1 · 修订 3\n读取任务检查点\n继续一个阶段\n最多继续两个阶段\n为此任务重新请求审批\n\n核心返回位置：approval · 原运行模式：simulated\n\n任务 JSON 与已保存事实\n{\n  \"schema\": 1,\n  \"id\": \"a9004a08-7dcb-4e43-9e41-ce35d165f1d1\",\n  \"project\": {\n    \"projectId\": \"business-assistant\",\n    \"version\": \"task-durable-v1\",\n    \"sourceDigest\": \"727c0a61ff9932d60552c9c3c07907080e0f488c17c2c1f1996664713f7a44af\"\n  },\n  \"runtime\": {\n    \"mode\": \"simulated\",\n    \"model\": null\n  },\n  \"question\": \"2026-10华东线上销售额\",\n  \"createdAt\": 1792683599454,\n  \"updatedAt\": 1792683628579,\n  \"position\": \"approval\",\n  \"facts\": [\n    {\n      \"status\": \"found\",\n      \"amountCents\": 120000,\n      \"rowIds\": [\n        \"s5\"\n      ],\n      \"filters\": {\n        \"month\": \"2026-10\",\n        \"region\": \"华东\",\n        \"channel\": \"online\"\n      },\n      \"dataset\": \"course-sales-v1\",\n      \"unit\": \"分\"\n    }\n  ],\n  \"report\": {\n    \"title\": \"销售事实报告\",\n    \"body\": \"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\n    \"facts\": [\n      {\n        \"status\": \"found\",\n        \"amountCents\": 120000,\n        \"rowIds\": [\n          \"s5\"\n        ],\n        \"filters\": {\n          \"month\": \"2026-10\",\n          \"region\": \"华东\",\n          \"channel\": \"online\"\n        },\n        \"dataset\": \"course-sales-v1\",\n        \"unit\": \"分\"\n      }\n    ]\n  },\n  \"approval\": null\n}\n\n网页刷新与独立包的新进程分别恢复各自任务。下载工程不携带任务、密钥或批准；批准不跨宿主继承。\n\n报告预览与审批\n\n先核对正文、事实与来源，再批准当前版本。交付范围仅为本机一个 JSON 文件，不发送给外部收件人。报告记录与工程草稿、对话分开保存。\n\n生成待审批报告\n\n运行完成\n\n流式片段（已完整接收）\n{\"title\":\"销售事实报告\",\"body\":\"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\"facts\":[{\"status\":\"found\",\"amountCents\":120000,\"rowIds\":[\"s5\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"course-sales-v1\",\"unit\":\"分\"}]}\n{\n  \"task\": {\n    \"schema\": 1,\n    \"id\": \"a9004a08-7dcb-4e43-9e41-ce35d165f1d1\",\n    \"project\": {\n      \"projectId\": \"business-assistant\",\n      \"version\": \"task-durable-v1\",\n      \"sourceDigest\": \"727c0a61ff9932d60552c9c3c07907080e0f488c17c2c1f1996664713f7a44af\"\n    },\n    \"runtime\": {\n      \"mode\": \"simulated\",\n      \"model\": null\n    },\n    \"question\": \"2026-10华东线上销售额\",\n    \"createdAt\": 1792683599454,\n    \"updatedAt\": 1792683628579,\n    \"position\": \"approval\",\n    \"facts\": [\n      {\n        \"status\": \"found\",\n        \"amountCents\": 120000,\n        \"rowIds\": [\n          \"s5\"\n        ],\n        \"filters\": {\n          \"month\": \"2026-10\",\n          \"region\": \"华东\",\n          \"channel\": \"online\"\n        },\n        \"dataset\": \"course-sales-v1\",\n        \"unit\": \"分\"\n      }\n    ],\n    \"report\": {\n      \"title\": \"销售事实报告\",\n      \"body\": \"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\",\n      \"facts\": [\n        {\n          \"status\": \"found\",\n          \"amountCents\": 120000,\n          \"rowIds\": [\n            \"s5\"\n          ],\n          \"filters\": {\n            \"month\": \"2026-10\",\n            \"region\": \"华东\",\n            \"channel\": \"online\"\n          },\n          \"dataset\": \"course-sales-v1\",\n          \"unit\": \"分\"\n        }\n      ]\n    },\n    \"approval\": null\n  },\n  \"revision\": 3,\n  \"persisted\": true\n}\n\n本次模拟响应 · 运行输入：{\"action\":\"task-resume\",\"id\":\"a9004a08-7dcb-4e43-9e41-ce35d165f1d1\",\"steps\":1} · 场景：normal\n\n执行轨迹 · b9289f4c-5936-4158-b125-86f5882b5d86\n1. 模型请求\n定位 src/model.ts:8:38\n2. 流式片段\n定位 src/model.ts:8:38\n3. 流式片段\n定位 src/model.ts:8:38\n4. 模型返回\n定位 src/model.ts:8:38\n5. 最终返回"
+  },
+  "pending": {
+    "schema": 1,
+    "id": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1",
+    "project": {
+      "projectId": "business-assistant",
+      "version": "task-durable-v1",
+      "sourceDigest": "727c0a61ff9932d60552c9c3c07907080e0f488c17c2c1f1996664713f7a44af"
+    },
+    "runtime": {
+      "mode": "simulated",
+      "model": null
+    },
+    "question": "2026-10华东线上销售额",
+    "createdAt": 1792683599454,
+    "updatedAt": 1792683628579,
+    "position": "approval",
+    "facts": [
+      {
+        "status": "found",
+        "amountCents": 120000,
+        "rowIds": [
+          "s5"
+        ],
+        "filters": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      }
+    ],
+    "report": {
+      "title": "销售事实报告",
+      "body": "以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。",
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 120000,
+          "rowIds": [
+            "s5"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ]
+    },
+    "approval": {
+      "id": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1-report",
+      "requestId": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1-request-1",
+      "binding": "a0b0974d166bd1859e102d252f3dcd4647416b6982eda188adcbcc34b4a60a92",
+      "expiresAt": 1792683951610,
+      "status": "pending",
+      "effect": null
+    }
+  },
+  "pendingReload": {
+    "schema": 1,
+    "id": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1",
+    "project": {
+      "projectId": "business-assistant",
+      "version": "task-durable-v1",
+      "sourceDigest": "727c0a61ff9932d60552c9c3c07907080e0f488c17c2c1f1996664713f7a44af"
+    },
+    "runtime": {
+      "mode": "simulated",
+      "model": null
+    },
+    "question": "2026-10华东线上销售额",
+    "createdAt": 1792683599454,
+    "updatedAt": 1792683628579,
+    "position": "approval",
+    "facts": [
+      {
+        "status": "found",
+        "amountCents": 120000,
+        "rowIds": [
+          "s5"
+        ],
+        "filters": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      }
+    ],
+    "report": {
+      "title": "销售事实报告",
+      "body": "以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。",
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 120000,
+          "rowIds": [
+            "s5"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ]
+    },
+    "approval": {
+      "id": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1-report",
+      "requestId": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1-request-1",
+      "binding": "a0b0974d166bd1859e102d252f3dcd4647416b6982eda188adcbcc34b4a60a92",
+      "expiresAt": 1792683951610,
+      "status": "pending",
+      "effect": null
+    }
+  },
+  "approved": {
+    "schema": 1,
+    "id": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1",
+    "project": {
+      "projectId": "business-assistant",
+      "version": "task-durable-v1",
+      "sourceDigest": "727c0a61ff9932d60552c9c3c07907080e0f488c17c2c1f1996664713f7a44af"
+    },
+    "runtime": {
+      "mode": "simulated",
+      "model": null
+    },
+    "question": "2026-10华东线上销售额",
+    "createdAt": 1792683599454,
+    "updatedAt": 1792683628579,
+    "position": "delivery",
+    "facts": [
+      {
+        "status": "found",
+        "amountCents": 120000,
+        "rowIds": [
+          "s5"
+        ],
+        "filters": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      }
+    ],
+    "report": {
+      "title": "销售事实报告",
+      "body": "以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。",
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 120000,
+          "rowIds": [
+            "s5"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ]
+    },
+    "approval": {
+      "id": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1-report",
+      "requestId": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1-request-1",
+      "binding": "a0b0974d166bd1859e102d252f3dcd4647416b6982eda188adcbcc34b4a60a92",
+      "expiresAt": 1792683951610,
+      "status": "approved",
+      "effect": null
+    }
+  },
+  "delivered": {
+    "schema": 1,
+    "id": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1",
+    "project": {
+      "projectId": "business-assistant",
+      "version": "task-durable-v1",
+      "sourceDigest": "727c0a61ff9932d60552c9c3c07907080e0f488c17c2c1f1996664713f7a44af"
+    },
+    "runtime": {
+      "mode": "simulated",
+      "model": null
+    },
+    "question": "2026-10华东线上销售额",
+    "createdAt": 1792683599454,
+    "updatedAt": 1792683628579,
+    "position": "needs-review",
+    "facts": [
+      {
+        "status": "found",
+        "amountCents": 120000,
+        "rowIds": [
+          "s5"
+        ],
+        "filters": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      }
+    ],
+    "report": {
+      "title": "销售事实报告",
+      "body": "以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。",
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 120000,
+          "rowIds": [
+            "s5"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ]
+    },
+    "approval": {
+      "id": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1-report",
+      "requestId": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1-request-1",
+      "binding": "a0b0974d166bd1859e102d252f3dcd4647416b6982eda188adcbcc34b4a60a92",
+      "expiresAt": 1792683951610,
+      "status": "approved",
+      "effect": {
+        "key": "c6e431322d235250fb12e90131a29fa14c76746280d7c76dafd3ebc596accfe5",
+        "status": "requested",
+        "filename": "report-c6e431322d235250fb12e901.json",
+        "message": "已请求浏览器下载。页面无法证明文件已写入磁盘，请打开下载文件核对；重复交付不会再触发下载。"
+      }
+    }
+  },
+  "download": {
+    "path": "/Users/deepen/Downloads/report-c6e431322d235250fb12e901.json",
+    "bytes": 863,
+    "exactPreview": true,
+    "sha256": "260259212340a2048705919e19003463fb3936903701eb8300009a05543eb21d"
+  },
+  "repeat": {
+    "schema": 1,
+    "id": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1",
+    "project": {
+      "projectId": "business-assistant",
+      "version": "task-durable-v1",
+      "sourceDigest": "727c0a61ff9932d60552c9c3c07907080e0f488c17c2c1f1996664713f7a44af"
+    },
+    "runtime": {
+      "mode": "simulated",
+      "model": null
+    },
+    "question": "2026-10华东线上销售额",
+    "createdAt": 1792683599454,
+    "updatedAt": 1792683628579,
+    "position": "needs-review",
+    "facts": [
+      {
+        "status": "found",
+        "amountCents": 120000,
+        "rowIds": [
+          "s5"
+        ],
+        "filters": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      }
+    ],
+    "report": {
+      "title": "销售事实报告",
+      "body": "以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。",
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 120000,
+          "rowIds": [
+            "s5"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ]
+    },
+    "approval": {
+      "id": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1-report",
+      "requestId": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1-request-1",
+      "binding": "a0b0974d166bd1859e102d252f3dcd4647416b6982eda188adcbcc34b4a60a92",
+      "expiresAt": 1792683951610,
+      "status": "approved",
+      "effect": {
+        "key": "c6e431322d235250fb12e90131a29fa14c76746280d7c76dafd3ebc596accfe5",
+        "status": "requested",
+        "filename": "report-c6e431322d235250fb12e901.json",
+        "message": "已请求浏览器下载。页面无法证明文件已写入磁盘，请打开下载文件核对；重复交付不会再触发下载。"
+      }
+    }
+  },
+  "repeatTrace": "执行轨迹 · fe39ddc0-4f97-4e21-8204-2c62a71b2f62\n1. 最终返回",
+  "afterRequestedReload": {
+    "schema": 1,
+    "id": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1",
+    "project": {
+      "projectId": "business-assistant",
+      "version": "task-durable-v1",
+      "sourceDigest": "727c0a61ff9932d60552c9c3c07907080e0f488c17c2c1f1996664713f7a44af"
+    },
+    "runtime": {
+      "mode": "simulated",
+      "model": null
+    },
+    "question": "2026-10华东线上销售额",
+    "createdAt": 1792683599454,
+    "updatedAt": 1792683628579,
+    "position": "needs-review",
+    "facts": [
+      {
+        "status": "found",
+        "amountCents": 120000,
+        "rowIds": [
+          "s5"
+        ],
+        "filters": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      }
+    ],
+    "report": {
+      "title": "销售事实报告",
+      "body": "以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。",
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 120000,
+          "rowIds": [
+            "s5"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ]
+    },
+    "approval": {
+      "id": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1-report",
+      "requestId": "a9004a08-7dcb-4e43-9e41-ce35d165f1d1-request-1",
+      "binding": "a0b0974d166bd1859e102d252f3dcd4647416b6982eda188adcbcc34b4a60a92",
+      "expiresAt": 1792683951610,
+      "status": "approved",
+      "effect": {
+        "key": "c6e431322d235250fb12e90131a29fa14c76746280d7c76dafd3ebc596accfe5",
+        "status": "requested",
+        "filename": "report-c6e431322d235250fb12e901.json",
+        "message": "已请求浏览器下载。页面无法证明文件已写入磁盘，请打开下载文件核对；重复交付不会再触发下载。"
+      }
+    }
+  },
+  "mobile": {
+    "checkDisabled": true,
+    "editorVisible": false,
+    "noHorizontalOverflow": true,
+    "readonly": true,
+    "sample": true,
+    "taskControlsVisible": false,
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "notes": [
+    "Reference UI proof, personal continuation and actual Node restart supplied by implementer.",
+    "updatedAt remained at compose timestamp in this pre-fix source; owner notified.",
+    "Repeated resume had only final event and preserved effect; this UI capture alone does not instrument the internal report delivery call count.",
+    "Actual downloaded bytes matched approved ledger preview, while application correctly retains requested/needs-review instead of asserting confirmed disk write."
+  ]
+}

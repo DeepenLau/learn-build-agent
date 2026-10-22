@@ -1,0 +1,10 @@
+✔ save failure never claims a checkpoint, and lost delivery confirmation becomes review without another delivery attempt (705.905959ms)
+✔ task storage diagnostics keep safe recovery paths without exposing raw secrets or absolute directories (60.944ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1183.000709

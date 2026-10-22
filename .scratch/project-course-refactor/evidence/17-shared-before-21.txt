@@ -1,0 +1,32 @@
+✔ a registered tool really executes TypeScript analysis and receives a readable artifact under the original call id (47.5865ms)
+✔ analysis receives a frozen task snapshot and no parent capabilities, including through the guest Function constructor (15.396625ms)
+✔ compile and runtime failures retain the exact immutable analysis source instead of using the parent file location (21.709583ms)
+✔ CPU, promise jobs, memory and output are bounded by the parent run and a later run is clean (1869.3805ms)
+✔ stopping an active analysis releases it without a late artifact or a poisoned next run (71.13225ms)
+✔ analysis scope expires with its tool call and MCP query isolation never receives it (21.55775ms)
+✔ real file, network and synthetic credential attempts cannot cross the analysis boundary (73.006625ms)
+✔ analysis attempts share the parent ledger and catching a limit cannot publish a fallback final result (11.987708ms)
+✔ the exported current query uses real Streamable HTTP and explicitly terminates its session (3481.345625ms)
+✔ HTTP sessions are isolated and SDK close alone is distinct from DELETE termination (2068.16625ms)
+✔ the exported current project resumes query/report/approval across new server processes and reuses one actual file (3071.825875ms)
+✔ a real process killed while resuming leaves a recoverable owner lease and the next process keeps completed query facts (1289.795333ms)
+✔ the existing report ledger preserves a live owner lock and recovers a demonstrably dead owner (839.255167ms)
+✔ a report read tolerates a briefly incomplete lock owner without deleting it (444.924708ms)
+✔ a durable query checkpoint resumes in a new sandbox by composing from saved facts without repeating the query (484.415667ms)
+✔ a recovered approval reuses the trusted report receipt and never repeats confirmed delivery (508.971041ms)
+✔ concurrent resumes acquire one task lease and the next sandbox advances from the saved query (427.898042ms)
+✔ invalid checkpoints and a real task without its current model configuration cannot dispatch or overwrite saved facts (650.441458ms)
+✔ expired task approval needs an explicit fresh request and never regenerates saved facts or report (509.699792ms)
+✔ save failure never claims a checkpoint, and lost delivery confirmation becomes review without another delivery attempt (622.983583ms)
+✔ task checks reject missing validation, fake saves and replay while accepting an equivalent bounded loop (5969.252875ms)
+✔ the personal report project continues through minimal task wiring while keeping all question guards and original instructions (2059.431333ms)
+✔ task storage diagnostics keep safe recovery paths without exposing raw secrets or absolute directories (88.752208ms)
+✔ trusted analysis-only and MCP query runs cannot receive the parent task capability (6.487583ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25746.282583

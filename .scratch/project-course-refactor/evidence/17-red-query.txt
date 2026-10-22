@@ -1,0 +1,48 @@
+✖ a durable query checkpoint resumes in a new sandbox by composing from saved facts without repeating the query (98.070417ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 523.40125
+
+✖ failing tests:
+
+test at tests/project-tasks.test.ts:9:1
+✖ a durable query checkpoint resumes in a new sandbox by composing from saved facts without repeating the query (98.070417ms)
+  AssertionError [ERR_ASSERTION]: [
+    {
+      "code": "invalid_union_discriminator",
+      "options": [
+        "prepare",
+        "request",
+        "approve",
+        "reject",
+        "revoke",
+        "cancel",
+        "deliver",
+        "inspect"
+      ],
+      "path": [
+        "action"
+      ],
+      "message": "Invalid discriminator value. Expected 'prepare' | 'request' | 'approve' | 'reject' | 'revoke' | 'cancel' | 'deliver' | 'inspect'"
+    }
+  ]
+  + actual - expected
+
+  + 'failed'
+  - 'completed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-17/learn-build-agent/tests/project-tasks.test.ts:20:99)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

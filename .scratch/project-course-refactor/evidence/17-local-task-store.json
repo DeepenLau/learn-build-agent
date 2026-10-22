@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "projects": {
+    "business-assistant": {
+      "185bc7ae-5e90-430f-8be0-da8ef3880cf8": {
+        "revision": 7,
+        "state": {
+          "schema": 1,
+          "id": "185bc7ae-5e90-430f-8be0-da8ef3880cf8",
+          "project": {
+            "projectId": "business-assistant",
+            "version": "report-approval-v1",
+            "sourceDigest": "601210acafd72042b724e2835cb08858fed13360ccf8092a052a0aead1e72821"
+          },
+          "runtime": {
+            "mode": "simulated",
+            "model": null
+          },
+          "question": "2026-10华东线上销售额",
+          "createdAt": 1792686489683,
+          "updatedAt": 1792687140952,
+          "position": "complete",
+          "facts": [
+            {
+              "status": "found",
+              "amountCents": 120000,
+              "rowIds": [
+                "s5"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "course-sales-v1",
+              "unit": "分"
+            }
+          ],
+          "report": {
+            "title": "销售事实报告",
+            "body": "以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。",
+            "facts": [
+              {
+                "status": "found",
+                "amountCents": 120000,
+                "rowIds": [
+                  "s5"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "course-sales-v1",
+                "unit": "分"
+              }
+            ]
+          },
+          "approval": {
+            "id": "185bc7ae-5e90-430f-8be0-da8ef3880cf8-report",
+            "requestId": "185bc7ae-5e90-430f-8be0-da8ef3880cf8-request-1",
+            "binding": "881185afa2b7402f875822a835d483d106392608a0230329c36f7145ee79df25",
+            "expiresAt": 1792686980408,
+            "status": "approved",
+            "effect": {
+              "key": "e32e99e968a4e459dbb5b2e94d9ef8747543b48628ad56b0e571851df7534ee6",
+              "status": "confirmed",
+              "filename": "report-e32e99e968a4e459dbb5b2e9.json",
+              "message": "本地服务已写入并读回核对文件；浏览器下载需要另行核对。"
+            }
+          }
+        }
+      }
+    }
+  }
+}
