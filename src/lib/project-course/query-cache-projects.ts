@@ -45,7 +45,42 @@ export function createQueryCache(adapters: Adapters) {
   };
 }
 `;
-const lab="import type { Adapters } from './contracts';\nimport type { ReadSource } from './query-cache-contract';\nimport { dispatch } from './tools';\nimport { z } from 'zod';\nimport { querySchema, type Receipt } from './sales-query-contract';\n\n// Provided observation driver. It calls the same registered query used by runAgent.\nexport async function runCacheLab(text: string, adapters: Adapters, current: { get(): ReadSource; set(source: ReadSource): void; cancelQueued?(): void }) {\n  const choices = z.array(z.string().min(1)).max(16).nullable();\n  const scopePatch = z.object({ id: z.string().min(1).optional(), version: z.string().min(1).optional(), months: choices.optional(), regions: choices.optional(), channels: choices.optional() }).strict();\n  const patch = z.object({ version: z.string().min(1).optional(), scope: scopePatch.optional(), data: z.unknown().optional() }).strict();\n  const parallel = z.object({ parallel: z.array(querySchema).min(1).max(6), cancelAfterMs: z.number().int().min(0).max(1500).optional() }).strict();\n  const step = z.union([parallel, z.object({ query: querySchema }).strict(), z.object({ waitMs: z.number().int().min(0).max(1500) }).strict(), z.object({ source: patch }).strict()]);\n  const plan = z.union([parallel, z.object({ queries: z.array(querySchema).min(1).max(6) }).strict(), z.object({ steps: z.array(step).min(1).max(12) }).strict()]).parse(JSON.parse(text));\n  const steps = 'queries' in plan ? plan.queries.map(query => ({ query })) : 'parallel' in plan ? [plan] : plan.steps;\n  const observations: { version: string; scope: string; data: string; receipt: Receipt }[] = [];\n  for (const [index, action] of steps.entries()) {\n    if ('waitMs' in action) { await adapters.wait(action.waitMs); continue; }\n    if ('source' in action) { const before = current.get(); current.set({ ...before, ...action.source, scope: { ...before.scope, ...action.source.scope } }); continue; }\n    const run = async (query: z.infer<typeof querySchema>, callId: string) => {\n      const source = current.get();\n      const receipt = await dispatch({ type: 'function_call', call_id: callId, name: 'query_sales', arguments: JSON.stringify(query) }, adapters);\n      return { version: source.version, scope: JSON.stringify(source.scope), data: JSON.stringify(source.data), receipt };\n    };\n    if ('parallel' in action) {\n      const jobs = action.parallel.map((query, part) => run(query, 'lab_' + index + '_' + part));\n      if (action.cancelAfterMs !== undefined) { await adapters.wait(action.cancelAfterMs); current.cancelQueued?.(); }\n      observations.push(...await Promise.all(jobs));\n    }\n    else observations.push(await run(action.query, 'lab_' + index));\n  }\n  const source = current.get();\n  const valid = observations.filter(item => item.version === source.version && item.scope === JSON.stringify(source.scope) && item.data === JSON.stringify(source.data));\n  return { answer: '已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。', facts: valid.flatMap(item => item.receipt.result.ok ? [item.receipt.result.fact] : []), errors: observations.filter(item => !item.receipt.result.ok).map(item => item.receipt), receipts: observations.map(item => item.receipt), observations: observations.map(({version,scope,receipt}) => ({version,scope,receipt})) };\n}\n";
+const lab=String.raw`import type { Adapters } from './contracts';
+import type { ReadSource } from './query-cache-contract';
+import { dispatch } from './tools';
+import { z } from 'zod';
+import { querySchema, type Receipt } from './sales-query-contract';
+
+// Provided observation driver. It calls the same registered query used by runAgent.
+export async function runCacheLab(text: string, adapters: Adapters, current: { get(): ReadSource; set(source: ReadSource): void; cancelQueued?(): void }) {
+  const choices = z.array(z.string().min(1)).max(16).nullable();
+  const scopePatch = z.object({ id: z.string().min(1).optional(), version: z.string().min(1).optional(), months: choices.optional(), regions: choices.optional(), channels: choices.optional() }).strict();
+  const patch = z.object({ version: z.string().min(1).optional(), scope: scopePatch.optional(), data: z.unknown().optional() }).strict();
+  const parallel = z.object({ parallel: z.array(querySchema).min(1).max(6), cancelAfterMs: z.number().int().min(0).max(1500).optional() }).strict();
+  const step = z.union([parallel, z.object({ query: querySchema }).strict(), z.object({ waitMs: z.number().int().min(0).max(1500) }).strict(), z.object({ source: patch }).strict()]);
+  const plan = z.union([parallel, z.object({ queries: z.array(querySchema).min(1).max(6) }).strict(), z.object({ steps: z.array(step).min(1).max(12) }).strict()]).parse(JSON.parse(text));
+  const steps = 'queries' in plan ? plan.queries.map(query => ({ query })) : 'parallel' in plan ? [plan] : plan.steps;
+  const observations: { version: string; scope: string; data: string; receipt: Receipt }[] = [];
+  for (const [index, action] of steps.entries()) {
+    if ('waitMs' in action) { await adapters.wait(action.waitMs); continue; }
+    if ('source' in action) { const before = current.get(); current.set({ ...before, ...action.source, scope: { ...before.scope, ...action.source.scope } }); continue; }
+    const run = async (query: z.infer<typeof querySchema>, callId: string) => {
+      const source = current.get();
+      const receipt = await dispatch({ type: 'function_call', call_id: callId, name: 'query_sales', arguments: JSON.stringify(query) }, adapters);
+      return { version: source.version, scope: JSON.stringify(source.scope), data: JSON.stringify(source.data), receipt };
+    };
+    if ('parallel' in action) {
+      const jobs = action.parallel.map((query, part) => run(query, 'lab_' + index + '_' + part));
+      if (action.cancelAfterMs !== undefined) { await adapters.wait(action.cancelAfterMs); current.cancelQueued?.(); }
+      observations.push(...await Promise.all(jobs));
+    }
+    else observations.push(await run(action.query, 'lab_' + index));
+  }
+  const source = current.get();
+  const valid = observations.filter(item => item.version === source.version && item.scope === JSON.stringify(source.scope) && item.data === JSON.stringify(source.data));
+  return { answer: '已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。', facts: valid.flatMap(item => item.receipt.result.ok ? [item.receipt.result.fact] : []), errors: observations.filter(item => !item.receipt.result.ok).map(item => item.receipt), receipts: observations.map(item => item.receipt), observations: observations.map(({version,scope,receipt}) => ({version,scope,receipt})) };
+}
+`;
 
 const contracts=salesComparisonProject.files['src/contracts.ts'].replace('export interface Adapters {',`export interface Adapters {
   wait(ms: number): Promise<void>;
@@ -142,3 +177,4 @@ export const queryCancelProject:ProjectSource={...querySingleflightProject,versi
  'src/main.ts':main.replace('set: next => { source = next; }','set: next => { source = next; }, cancelQueued: () => query.cancelQueued()'),
  'src/tools.ts':tools.replace("'query_permission', 'cache_version_conflict'", "'query_permission', 'cache_version_conflict', 'query_cancelled'"),
 }};
+export const queryCacheChallenge:ProjectSource={...queryCancelProject,version:'query-cache-challenge-v1',files:{...queryCancelProject.files,'src/query-cache.ts':queryCancelProject.files['src/query-cache.ts'].replace('query.channel ?? null, ', '')}};

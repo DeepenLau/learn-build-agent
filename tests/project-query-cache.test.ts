@@ -92,3 +92,18 @@ test('user stop while reads are queued preserves a completed fact and starts no 
  const result=await executeSandbox({project:queryCancelProject,input:'实验 '+JSON.stringify({parallel}),data:cacheData,budget:{timeMs:3000,outputChars:24000}},{signal:controller.signal,onEvent:event=>{if(event.kind==='tool-call'&&event.label==='query_sales_read')reads++;if(event.kind==='tool-result'&&event.label==='query_sales 返回'&&!controller.signal.aborted){atStop=reads;controller.abort();}}});
  assert.equal(result.status,'stopped');assert.ok(atStop>0&&atStop<6);assert.equal(reads,atStop);assert.ok(result.events!.some(event=>event.kind==='tool-result'&&event.label==='query_sales 返回'&&(event.output as {amountCents:number}).amountCents===7100));const saved=JSON.stringify(result);await new Promise(resolve=>setTimeout(resolve,120));assert.equal(JSON.stringify(result),saved);assert.equal(reads,atStop);
 });
+
+test('all cache lessons use actual behavior checks and reject a cross-channel reuse fault',async()=>{
+ const {queryCacheLessons}=await import('../src/lib/project-course/query-cache-lessons');const {runProjectChecks}=await import('../src/lib/project-course/guide-checks');
+ for(const lesson of queryCacheLessons){const report=await runProjectChecks(lesson,{project:lesson.reference,revision:1});assert.equal(report.status,'passed',JSON.stringify({lesson:lesson.id,rows:report.rows.filter(row=>row.state!=='passed')}));}
+ const lesson=queryCacheLessons.at(-1)!;const broken=await runProjectChecks(lesson,{project:lesson.starter,revision:1});assert.equal(broken.status,'failed');assert.equal(broken.rows.find(row=>row.id==='range-channel')!.state,'failed');
+ const alternate={...lesson.reference,files:{...lesson.reference.files,'src/query-pool.ts':lesson.reference.files['src/query-pool.ts'].replace('queue.shift()','queue.pop()'),'src/query-cache.ts':lesson.reference.files['src/query-cache.ts'].replaceAll('completed','records')}};
+ const valid=await runProjectChecks(lesson,{project:alternate,revision:2});assert.equal(valid.status,'passed',JSON.stringify(valid.rows.filter(row=>row.state!=='passed')));
+});
+
+test('an edited sales project continues through cache wiring while retaining its own query and input guard',async()=>{
+ const {queryCachePersonalBefore,queryCachePersonalConnected,queryCachePersonalAfter}=await import('./query-cache-continuity');const {simulateProjectModel}=await import('../src/lib/execution/project-simulation');
+ for(const file of ['src/prompt.ts','src/sales-query.ts','src/sales-data.ts'])assert.equal(queryCachePersonalAfter.files[file],queryCachePersonalBefore.files[file]);
+ for(const project of [queryCachePersonalBefore,queryCachePersonalConnected,queryCachePersonalAfter]){const result=await executeSandbox({project,input:'2026-10 华东线上销售额',budget:{timeMs:4000,outputChars:24000}},{simulatedModel:simulateProjectModel});assert.equal(result.status,'completed',result.error);assert.equal((result.value as {facts:{amountCents:number}[]}).facts[0].amountCents,127000);const empty=await executeSandbox({project,input:'  '});assert.equal(empty.status,'failed');assert.match(empty.error!,/my_query_input_required/);}
+ const {queryCacheLessons}=await import('../src/lib/project-course/query-cache-lessons');const {runProjectChecks}=await import('../src/lib/project-course/guide-checks');const report=await runProjectChecks(queryCacheLessons.at(-1)!,{project:queryCachePersonalAfter,revision:1});assert.equal(report.status,'passed',JSON.stringify(report.rows.filter(row=>row.state!=='passed')));
+});
