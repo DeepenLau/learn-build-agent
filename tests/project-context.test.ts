@@ -174,3 +174,52 @@ test('a delayed-final fixture is triggered by the current tool receipt, not an o
   assert.equal(next.events?.filter(event => event.kind === 'tool-result').length, 1);
   assert.equal(next.conversation, undefined);
 });
+
+test('comparison after a saved query obtains both current facts again before computing growth', async () => {
+  const first = await executeSandbox({ project: contextProject, input: '2026-10 华东线下销售额', conversation: { id: 'compare', revision: 0, state: null }, budget: { timeMs: 5000 } }, { simulatedModel: simulateProjectModel });
+  assert.equal(first.status, 'completed', first.error); assert.ok(first.conversation);
+  const compared = await executeSandbox({ project: contextProject, input: '比较2026-09与2026-10华东线下销售额', conversation: { ...first.conversation, revision: 1 }, budget: { timeMs: 5000 } }, { simulatedModel: simulateProjectModel });
+  assert.equal(compared.status, 'completed', compared.error);
+  const facts = (compared.value as { facts: { kind?: string; deltaCents?: number; growthRate?: number; rowIds: string[] }[] }).facts;
+  const comparison = facts.find(fact => fact.kind === 'comparison')!;
+  assert.equal(comparison.deltaCents, 10000); assert.equal(comparison.growthRate, 0.2); assert.deepEqual([...comparison.rowIds].sort(), ['s2', 's6']);
+  assert.deepEqual(compared.events?.filter(event => event.kind === 'tool-call').map(event => event.label), ['query_sales', 'query_sales', 'compare_sales']);
+});
+
+import { salesComparisonProject } from '../src/lib/project-course/sales-query-projects';
+import { contextStarter } from '../src/lib/project-course/context-project';
+import { ProjectDraftStore } from '../src/lib/project-course/drafts';
+
+test('a personal query project continues through the documented session wiring without replacing its entry guards, prompt or data', async () => {
+  const personal = structuredClone(salesComparisonProject);
+  personal.files['src/main.ts'] = personal.files['src/main.ts'].replace('  registerSales(adapters);', "  const prepared = input.trim();\n  if (!prepared) throw new Error('personal guard stays');\n  registerSales(adapters);").replace('runAgent(input, adapters, instructions)', 'runAgent(prepared, adapters, instructions)');
+  personal.files['src/prompt.ts'] = personal.files['src/prompt.ts'].replace("';", " 个人角色：我的门店助理。';");
+  personal.files['src/sales-data.ts'] = personal.files['src/sales-data.ts'].replace('"amountCents": 50000', '"amountCents": 51001');
+  const memory = new Map<string, string>();
+  const drafts = new ProjectDraftStore(() => ({ getItem: key => memory.get(key) ?? null, setItem: (key, value) => { memory.set(key, value); } }));
+  drafts.load({ lessonId: 'debug-sales-query', stage: 'S2', kind: 'starter', project: personal });
+  assert.equal(drafts.addProvidedFiles(contextStarter), true);
+  assert.equal(drafts.getSnapshot().record!.current.project.files['src/main.ts'], personal.files['src/main.ts']);
+  drafts.edit('src/contracts.ts', personal.files['src/contracts.ts'].replace('export interface Adapters {', 'export interface Adapters {\n  session?: { id: string; load(): Promise<unknown>; save(value: unknown): Promise<void> };'));
+  // This preceding agent had no private loop edits; apply the displayed context delta while retaining the query stage's tools and limits.
+  drafts.edit('src/agent.ts', contextProject.files['src/agent.ts']);
+  const entry = personal.files['src/main.ts']
+    .replace("import { runAgent } from './agent';", "import { runAgent } from './agent';\nimport { readSession, historyFor, appendTurn } from './context-session';\nimport { contextInstructions } from './context-prompt';")
+    .replace('  registerSales(adapters);', "  const session = readSession(await adapters.session?.load() ?? null, adapters.session?.id ?? 'temporary');\n  registerSales(adapters);\n  let completed: unknown[] | undefined;")
+    .replace('  return runAgent(prepared, adapters, instructions);', "  const answer = await runAgent(prepared, adapters, instructions + '\\n' + contextInstructions, { items: historyFor(session), onTurn: items => { completed = items; } });\n  if (!completed) throw new Error('incomplete turn');\n  await adapters.session?.save(appendTurn(session, completed));\n  return answer;");
+  drafts.edit('src/main.ts', entry); assert.equal(drafts.flush(), true);
+  const current = drafts.getSnapshot().record!.current.project;
+  assert.equal(current.files['src/prompt.ts'], personal.files['src/prompt.ts']);
+  assert.equal(current.files['src/sales-data.ts'], personal.files['src/sales-data.ts']);
+  assert.equal(current.files['src/limits.ts'], personal.files['src/limits.ts']);
+  const first = await executeSandbox({ project: current, input: '  2026-10 华东线下销售额  ', conversation: { id: 'personal', revision: 0, state: null }, budget: { timeMs: 5000 } }, { simulatedModel: simulateProjectModel });
+  assert.equal(first.status, 'completed', first.error); assert.ok(first.conversation);
+  const sent = first.events?.find(event => event.kind === 'model-request')?.input as ModelRequest;
+  assert.match(sent.instructions!, /个人角色：我的门店助理/);
+  assert.equal((sent.input as { role: string; content: string }[])[0].content, '2026-10 华东线下销售额');
+  const next = await executeSandbox({ project: current, input: '那上个月呢？', conversation: { ...first.conversation, revision: 1 }, budget: { timeMs: 5000 } }, { simulatedModel: simulateProjectModel });
+  assert.equal(next.status, 'completed', next.error);
+  assert.equal((next.value as { facts: { amountCents: number }[] }).facts[0].amountCents, 51001);
+  const empty = await executeSandbox({ project: current, input: ' ', conversation: { id: 'personal', revision: 2, state: next.conversation!.state } });
+  assert.match(empty.error!, /personal guard stays/); assert.equal(empty.conversation, undefined);
+});
