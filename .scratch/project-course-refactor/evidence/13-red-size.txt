@@ -1,0 +1,33 @@
+✔ a project captures one conversation separately from its question and fixture data (48.976583ms)
+✔ failed and stopped runs never publish a staged conversation write (20.845833ms)
+✔ the same learner core saves complete output and appends the next question exactly once (110.97ms)
+✖ conversation identities stay strings and complete histories share one UTF-8 boundary (33.401625ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 473.454333
+
+✖ failing tests:
+
+test at tests/project-context.test.ts:85:1
+✖ conversation identities stay strings and complete histories share one UTF-8 boundary (33.401625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'completed'
+  - 'failed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-13/learn-build-agent/tests/project-context.test.ts:100:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'completed',
+    expected: 'failed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

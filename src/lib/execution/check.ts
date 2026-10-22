@@ -1,10 +1,10 @@
 import type { Exercise, ExerciseCheck } from '../course/types';
-import type { CheckResult, ExecutionBudget, ExecutionOptions, ExecutionStatus, ProjectScenario, ProjectSource, SandboxRequest, SandboxResult, SourceLocation, TraceEvent } from './types';
+import type { ConversationSnapshot, CheckResult, ExecutionBudget, ExecutionOptions, ExecutionStatus, ProjectScenario, ProjectSource, SandboxRequest, SandboxResult, SourceLocation, TraceEvent } from './types';
 
 export type CheckStatus = 'checking' | 'passed' | 'failed' | 'stopped' | 'error';
 export interface CheckRow extends CheckResult { state: 'pending' | 'passed' | 'failed' | 'stopped' | 'error'; source?: SourceLocation; evidence?: string; resultStatus?: ExecutionStatus; events?: TraceEvent[]; runId?: string }
 export interface ProjectCheckSource { lessonId: string; lessonVersion: string; stage: string; revision: number; project: ProjectSource }
-export interface BehaviorCheck extends Omit<ExerciseCheck, 'expected'> { input?: unknown; expected?: unknown; expectedStatus?: ExecutionStatus; scenario?: ProjectScenario; stopAfterDelta?: boolean; stopAfterEvent?: TraceEvent['kind']; verify?: (result: SandboxResult, rule: BehaviorCheck) => { passed: boolean; evidence: string } }
+export interface BehaviorCheck extends Omit<ExerciseCheck, 'expected'> { conversation?: string; conversationState?: unknown; input?: unknown; expected?: unknown; expectedStatus?: ExecutionStatus; scenario?: ProjectScenario; stopAfterDelta?: boolean; stopAfterEvent?: TraceEvent['kind']; verify?: (result: SandboxResult, rule: BehaviorCheck) => { passed: boolean; evidence: string } }
 export type CheckPlan = Pick<Exercise, 'version' | 'checksVersion'> & Partial<Pick<Exercise, 'data' | 'simulation'>> & { budget?: Partial<ExecutionBudget>; checks: BehaviorCheck[] };
 export interface CheckReport {
   code: string;
@@ -38,6 +38,7 @@ export async function runExerciseChecks(exercise: CheckPlan, source: string | Pr
     const { simulateProjectModel } = await import('./project-simulation');
     return executeSandbox(request, { ...execution, ...(request.project ? { simulatedModel: (input, context) => simulateProjectModel(input, context, request.scenario) } : {}) });
   });
+  const conversations = new Map<string, ConversationSnapshot>();
   progress();
   for (const [index, rule] of frozen.checks.entries()) {
     if (cancelled()) return { ...report, status: 'stopped', message: '已停止检查；未完成的规则不算通过。' };
@@ -45,7 +46,10 @@ export async function runExerciseChecks(exercise: CheckPlan, source: string | Pr
       const controller = new AbortController();
       const signal = options.signal ? AbortSignal.any([options.signal, controller.signal]) : controller.signal;
       const runId = snapshot ? `${snapshot.id}:${rule.id}` : undefined;
-      const result = await execute({ ...(snapshot ? { project: snapshot.project, ...(Object.hasOwn(rule, 'input') ? { input: rule.input } : {}) } : { code }), ...(Object.hasOwn(rule, 'data') || defaultHasData ? { data: Object.hasOwn(rule, 'data') ? rule.data : frozen.data } : {}), budget: frozen.budget, scenario: rule.scenario, simulation: rule.simulation ?? frozen.simulation, mode: 'simulated', runId }, { signal, onEvent: event => { if (rule.stopAfterEvent === event.kind || rule.stopAfterDelta && event.kind === 'text-delta') controller.abort(); } });
+      const previous = rule.conversation ? conversations.get(rule.conversation) : undefined;
+      const conversation = rule.conversation ? { id: rule.conversation, revision: previous?.revision ?? 0, state: Object.hasOwn(rule, 'conversationState') ? rule.conversationState : previous?.state ?? null } : undefined;
+      const result = await execute({ ...(snapshot ? { project: snapshot.project, ...(Object.hasOwn(rule, 'input') ? { input: rule.input } : {}) } : { code }), ...(Object.hasOwn(rule, 'data') || defaultHasData ? { data: Object.hasOwn(rule, 'data') ? rule.data : frozen.data } : {}), budget: frozen.budget, scenario: rule.scenario, conversation, simulation: rule.simulation ?? frozen.simulation, mode: 'simulated', runId }, { signal, onEvent: event => { if (rule.stopAfterEvent === event.kind || rule.stopAfterDelta && event.kind === 'text-delta') controller.abort(); } });
+      if (conversation && result.status === 'completed' && result.conversation?.id === conversation.id && result.conversation.revision === conversation.revision) conversations.set(conversation.id, structuredClone({ ...result.conversation, revision: conversation.revision + 1 }));
       const row = report.rows[index];
       row.actual = result.value;
       row.error = result.error;

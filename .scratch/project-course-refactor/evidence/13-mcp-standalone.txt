@@ -1,0 +1,10 @@
+✔ an exported local query project persists completed conversation snapshots across a new process (1470.362417ms)
+✔ an exported actual MCP stdio project persists completed conversation snapshots across a new process (5124.931792ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6733.615625

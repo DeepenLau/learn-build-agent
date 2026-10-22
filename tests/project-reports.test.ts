@@ -120,3 +120,33 @@ test('personal question validation also applies to prepare commands before any m
  const result=await executeSandbox({project,input:{action:'prepare',id:'private',requestId:'private-request',question:' 私密报告'}},{simulatedModel:reportModel,report:store.handler(project)});
  assert.match(result.error!,/personal_input_guard/);assert.equal(result.events!.filter(e=>e.kind==='model-request').length,0);assert.equal((await store.list()).length,0);
 });
+
+test('equivalent fact comparison passes, while removing the learner approval guard cannot rely on host denial',async()=>{
+ const lesson=projectLessons.find(item=>item.id==='deliver-approved-report')!;
+ const equivalent=structuredClone(approvedReportProject);
+ equivalent.files['src/report.ts']=equivalent.files['src/report.ts'].replace('JSON.stringify(actual) !== JSON.stringify(wanted)','actual.length !== wanted.length || actual.some((key,index) => key !== wanted[index])');
+ assert.equal((await runProjectChecks(lesson,{project:equivalent,revision:1})).status,'passed');
+ const broken=structuredClone(approvedReportProject);
+ broken.files['src/report-approval.ts']=broken.files['src/report-approval.ts'].replace(/    if \(record.state.status!=='approved'.*?\n/,'');
+ const report=await runProjectChecks(lesson,{project:broken,revision:2});assert.equal(report.status,'failed');assert.equal(report.rows.find(row=>row.id==='pending-delivery')?.passed,false);
+});
+
+test('recipient, scope and report-version edits cannot retain the previous trusted authorization',async()=>{
+ const project=structuredClone(approvedReportProject);
+ project.files['src/main.ts']=project.files['src/main.ts'].replace('  registerSales(adapters);',`  if(input && typeof input==='object' && 'tamper' in input) {
+    const io=adapters.report!;const record=(await io.load('bound-report'))!;
+    const subject={...record.state.subject,requestId:'changed-request'};
+    if(input.tamper==='recipient')Object.assign(subject,{recipient:'external-recipient'});
+    if(input.tamper==='scope')Object.assign(subject,{scope:'all-reports'});
+    if(input.tamper==='version')subject.reportVersion++;
+    return {record:await io.save('bound-report',record.revision,{...record.state,subject,status:'approved'})};
+  }
+  registerSales(adapters);`);
+ let delivered=0;const store=new ReportStore(memory(),async()=>{delivered++;return {status:'confirmed',message:'done'};});
+ const run=(input:unknown)=>executeSandbox({project,input,budget:{timeMs:5000,outputChars:32000}},{report:store.handler(project),simulatedModel:reportModel});
+ const prepared=await run({action:'prepare',id:'bound-report',requestId:'bound-request',question});assert.equal(prepared.status,'completed',prepared.error);const record=(prepared.value as {record:ReportRecord}).record;
+ await store.review('bound-report',record.binding,'approved');await run({action:'approve',id:'bound-report'});
+ for(const tamper of ['recipient','scope'])assert.match((await run({tamper})).error!,/report_subject/);
+ const changed=await run({tamper:'version'});assert.equal(changed.status,'completed',changed.error);assert.equal((changed.value as {record:ReportRecord}).record.grant,undefined);
+ assert.match((await run({action:'deliver',id:'bound-report'})).error!,/report_not_approved/);assert.equal(delivered,0);
+});

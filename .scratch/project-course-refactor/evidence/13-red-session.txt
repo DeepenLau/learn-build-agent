@@ -1,0 +1,30 @@
+✖ a project captures one conversation separately from its question and fixture data (47.499125ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 326.919167
+
+✖ failing tests:
+
+test at tests/project-context.test.ts:7:1
+✖ a project captures one conversation separately from its question and fixture data (47.499125ms)
+  AssertionError [ERR_ASSERTION]: cannot read property 'load' of undefined
+  + actual - expected
+
+  + 'failed'
+  - 'completed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-13/learn-build-agent/tests/project-context.test.ts:17:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

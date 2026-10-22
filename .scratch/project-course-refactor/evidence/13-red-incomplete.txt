@@ -1,0 +1,32 @@
+✔ a project captures one conversation separately from its question and fixture data (46.016208ms)
+✔ failed and stopped runs never publish a staged conversation write (18.307833ms)
+✔ the same learner core saves complete output and appends the next question exactly once (102.002166ms)
+✔ conversation identities stay strings and complete histories share one UTF-8 boundary (31.93275ms)
+✖ incomplete historical tool feedback is rejected before any model request (31.325542ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 549.938416
+
+✖ failing tests:
+
+test at tests/project-context.test.ts:104:1
+✖ incomplete historical tool feedback is rejected before any model request (31.325542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-13/learn-build-agent/tests/project-context.test.ts:113:49)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
