@@ -1,0 +1,30 @@
+✖ retry preserves first repair failure while verified repair advances and is never rerun for composition (814.26925ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1135.675334
+
+✖ failing tests:
+
+test at tests/project-retry-continuity.test.ts:36:1
+✖ retry preserves first repair failure while verified repair advances and is never rerun for composition (814.26925ms)
+  AssertionError [ERR_ASSERTION]: {"error":"输出字符数已达到上限","events":[{"kind":"mcp-message","label":"MCP 发送","chars":219},{"kind":"mcp-message","label":"MCP 收到","chars":211},{"kind":"mcp-message","label":"MCP 发送","chars":106},{"kind":"mcp-state","label":"MCP 操作完成","chars":111},{"kind":"mcp-message","label":"MCP 发送","chars":98},{"kind":"mcp-message","label":"MCP 收到","chars":447},{"kind":"mcp-state","label":"MCP 操作完成","chars":357},{"kind":"log","label":"控制台输出","chars":117},{"kind":"model-request","label":"模型请求","chars":2},{"kind":"text-delta","label":"流式片段","chars":8},{"kind":"text-delta","label":"流式片段","chars":8},{"kind":"text-delta","label":"流式片段","chars":8},{"kind":"text-delta","label":"流式片段","chars":6},{"kind":"model-response","label":"模型返回","chars":1037},{"kind":"tool-call","label":"analyze_sales","chars":2},{"kind":"analysis-start","label":"开始受限分析","chars":1399},{"kind":"analysis-result","label":"分析执行结果","chars":3314},{"kind":"tool-result","label":"analyze_sales 返回","chars":1275},{"kind":"model-request","label":"模型请求","chars":2},{"kind":"text-delta","label":"流式片段","chars":9},{"kind":"text-delta","label":"流式片段","chars":9},{"kind":"text-delta","label":"流式片段","chars":9},{"kind":"text-delta","label":"流式片段","chars":8},{"kind":"model-response","label":"模型返回","chars":440},{"kind":"tool-call","label":"repair_analysis","chars":2},{"kind":"analysis-start","label":"开始受限分析","chars":1576},{"kind":"analysis-result","label":"分析执行结果","chars":3491},{"kind":"tool-result","label":"repair_analysis 返回","chars":750},{"kind":"model-request","label":"模型请求","chars":2},{"kind":"text-delta","label":"流式片段","chars":122},{"kind":"text-delta","label":"流式片段","chars":126},{"kind":"text-delta","label":"流式片段","chars":128},{"kind":"text-delta","label":"流式片段","chars":123},{"kind":"model-response","label":"模型返回","chars":1094},{"kind":"mcp-state","label":"MCP 操作完成","chars":40},{"kind":"mcp-state","label":"MCP 操作完成","chars":36},{"kind":"error","label":"执行结束","chars":2}]}
+  + actual - expected
+
+  + 'limited'
+  - 'completed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/tests/project-retry-continuity.test.ts:38:79)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'limited',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

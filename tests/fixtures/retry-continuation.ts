@@ -1,7 +1,6 @@
-import {continuedTaskProject} from './task-continuation';
+import {repairPersonalAfter} from '../repair-continuity';
 import {retryTaskProject} from '../../src/lib/project-course/retry-projects';
-import {analysisRepairProject} from '../../src/lib/project-course/analysis-repair-projects';
-export const personalBeforeRetry=()=>continuedTaskProject();
+export const personalBeforeRetry=()=>structuredClone(repairPersonalAfter);
 export function continuedRetryProject(){
  const project=personalBeforeRetry();
  for(const [file,source] of Object.entries(retryTaskProject.files))if(!Object.hasOwn(project.files,file))project.files[file]=source;
@@ -17,10 +16,5 @@ export function continuedRetryProject(){
  task=task.slice(0,task.indexOf(from))+part(from,end)+task.slice(task.indexOf(end));
  task=task.replace('  state=taskSchema.parse({...state,updatedAt:context.now});',part("  if(state.position==='needs-review')",'  state=taskSchema.parse')+'  state=taskSchema.parse({...state,updatedAt:context.now});');
  project.files['src/task-run.ts']=task;
- // Two existing registration paths retain the personal question guard and normalization.
- project.files['src/main.ts']="import {registerAnalysis} from './analysis-repair-tool';\n"+project.files['src/main.ts'].replaceAll('registerSales(adapters);','registerSales(adapters);registerAnalysis(adapters);');
- project.files['src/agent.ts']=project.files['src/agent.ts'].replace("import { salesTools } from './tool-contract';", "import { repairTools as salesTools } from './analysis-repair-contract';").replace("import { dispatch } from './tools';","import { dispatch } from './analysis-repair-tool';");
- const instruction=analysisRepairProject.files['src/prompt.ts'].split('分析并生成JSON产物时')[1];
- project.files['src/prompt.ts']=project.files['src/prompt.ts'].replace("';\n",'分析并生成JSON产物时'+instruction);
  return project;
 }

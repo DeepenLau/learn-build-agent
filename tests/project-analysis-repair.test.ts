@@ -7,9 +7,9 @@ import type { ModelHandler, ModelRequest, ModelResponse } from '../src/lib/execu
 import type { AnalysisResult } from '../src/lib/analysis/types';
 import { reportIdentity } from '../src/lib/project-course/report-store';
 const object=(value:unknown):Record<string,unknown>=>value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:{};
-const broken=simulatedAnalysisCode.replace('quantity: groups.reduce((sum,g) => sum + g.quantity, 0)','quantity: data.rows.length');
+const broken=simulatedAnalysisCode.replace('quantity: groups.reduce((sum,g) => sum + g.quantity, 0)','quantity: rows.length');
 const data={dataset:'repair-current',rows:[{id:'new-east',month:'2026-10',region:'华东',channel:'online',product:'A',amountCents:7300,quantity:4},{id:'noise',month:'2026-10',region:'华东',channel:'offline',product:'B',amountCents:990000,quantity:50}]};
-const patch={target:'analysis.ts',find:'quantity: data.rows.length',replace:'quantity: groups.reduce((sum,g) => sum + g.quantity, 0)'};
+const patch={target:'analysis.ts',find:'quantity: rows.length',replace:'quantity: groups.reduce((sum,g) => sum + g.quantity, 0)'};
 function repairModel(requests:ModelRequest[], alter:(args:Record<string,unknown>)=>Record<string,unknown> = args=>args):ModelHandler{return async(request,{onDelta})=>{
  requests.push(structuredClone(request));const items=Array.isArray(request.input)?request.input.map(object):[];
  const receipts=items.filter(item=>item.type==='function_call_output').map(item=>({callId:String(item.call_id),result:object(JSON.parse(String(item.output)))}));
@@ -88,8 +88,8 @@ test('stale, empty, ambiguous and out-of-scope patches cannot execute a second a
 
 test('a plausible fix that breaks an old correct case is rejected, while a different correct expression passes',async()=>{
  for(const [replacement,accepted] of [
-  ['quantity: data.rows.length ? 4 : 0',false],
-  ['quantity: data.rows.reduce((sum,row) => sum + row.quantity, 0)',true],
+  ['quantity: rows.length ? 4 : 0',false],
+  ['quantity: rows.reduce((sum,row) => sum + row.quantity, 0)',true],
   ['quantity: Function("return process.env.ANALYSIS_TEST_SECRET")()',false],
  ] as const){
   const result=await executeSandbox({project:analysisRepairProject,input:'分析销售',data,budget:{timeMs:5000,outputChars:32000}},{simulatedModel:repairModel([],args=>({...args,replace:replacement}))});
@@ -98,7 +98,7 @@ test('a plausible fix that breaks an old correct case is rejected, while a diffe
   assert.equal((result.value as {facts:unknown[]}).facts.length,accepted?1:0,replacement);
   const receipt=result.events?.find(event=>event.kind==='tool-result'&&event.callId==='repair-analysis')?.output as {ok:boolean;failure?:{fields:string[]}};
   assert.equal(receipt.ok,accepted);
-  if(replacement==='quantity: data.rows.length ? 4 : 0')assert.deepEqual(receipt.failure?.fields,['regressions.1']);
+  if(replacement==='quantity: rows.length ? 4 : 0')assert.deepEqual(receipt.failure?.fields,['regressions.1']);
  }
 });
 
@@ -150,12 +150,12 @@ test('the shared result view shows the actual bound repair diff and regression c
  assert.equal(result.status,'completed',result.error);
  const html=renderToStaticMarkup(createElement(ProjectRunOutput,{result,events:result.events??[],running:false}));
  assert.match(html,/本次修复差异/);assert.match(html,/当前数据与 2 个既定回归样例/);assert.match(html,/工程文件未被修改/);
- assert.match(html,/quantity: data.rows.length/);assert.match(html,/sum \+ g.quantity/);
+ assert.match(html,/quantity: rows.length/);assert.match(html,/sum \+ g.quantity/);
 });
 
 test('all ECMAScript line terminators are rejected in both patch text fields before another analysis starts',async()=>{
  for(const separator of ['\n','\r','\u2028','\u2029'])for(const field of ['find','replace'] as const){
-  const next=repairModel([],args=>({...args,...(field==='replace'?{replace:String(args.replace)+separator+'// unrelated'}:{find:'quantity: data.rows.length, groups,'+separator+'    rowIds:',replace:'quantity: groups.reduce((sum,g) => sum + g.quantity, 0), groups, rowIds:'})}));
+  const next=repairModel([],args=>({...args,...(field==='replace'?{replace:String(args.replace)+separator+'// unrelated'}:{find:'quantity: rows.length, groups,'+separator+'    rowIds:',replace:'quantity: groups.reduce((sum,g) => sum + g.quantity, 0), groups, rowIds:'})}));
   const model:ModelHandler=async(request,context)=>{const response=await next(request,context);const call=response.output.find(item=>item.type==='function_call'&&item.name==='analyze_sales');if(call){const args=JSON.parse(String(call.arguments));args.code=String(args.code).replaceAll('\n',separator);call.arguments=JSON.stringify(args);}return response;};
   const result=await executeSandbox({project:analysisRepairProject,input:'分析销售',data,budget:{timeMs:5000,outputChars:32000}},{simulatedModel:model});
   assert.equal(result.status,'completed',result.error);

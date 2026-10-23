@@ -1,0 +1,35 @@
+{
+  "status": "completed",
+  "used": {
+    "timeMs": 575,
+    "outputChars": 14490,
+    "maxOutputTokens": 2038,
+    "maxRequests": 3,
+    "maxSteps": 18,
+    "maxAnalysisAttempts": 2
+  },
+  "finalChars": 1766,
+  "attempts": [
+    {
+      "number": 1,
+      "stage": "query",
+      "operation": "model",
+      "status": "succeeded",
+      "failure": null
+    },
+    {
+      "number": 2,
+      "stage": "query",
+      "operation": "model",
+      "status": "succeeded",
+      "failure": null
+    },
+    {
+      "number": 3,
+      "stage": "query",
+      "operation": "model",
+      "status": "succeeded",
+      "failure": null
+    }
+  ]
+}

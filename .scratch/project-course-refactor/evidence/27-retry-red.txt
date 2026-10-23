@@ -1,0 +1,45 @@
+✖ retry keeps MCP chat and frozen follow-up context across a failed request and fresh task store (446.381375ms)
+✖ retry preserves first repair failure while verified repair advances and is never rerun for composition (514.742917ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1383.292417
+
+✖ failing tests:
+
+test at tests/project-retry-continuity.test.ts:25:1
+✖ retry keeps MCP chat and frozen follow-up context across a failed request and fresh task store (446.381375ms)
+  AssertionError [ERR_ASSERTION]: the selected query still reaches MCP
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/tests/project-retry-continuity.test.ts:28:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/project-retry-continuity.test.ts:36:1
+✖ retry preserves first repair failure while verified repair advances and is never rerun for composition (514.742917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'blocked'
+  - 'report'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/tests/project-retry-continuity.test.ts:38:130)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'blocked',
+    expected: 'report',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

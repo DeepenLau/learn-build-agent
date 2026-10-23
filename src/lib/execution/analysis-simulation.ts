@@ -2,17 +2,16 @@ import { makeSalesQueryPlan } from './sales-query-simulation';
 import type { ModelRequest, ModelResponse, ProjectScenario } from './types';
 
 // Both attempts share the output budget; logging has its own explicit scenario.
-export const simulatedAnalysisCode = `export function analyze(data) {
-  const grouped = new Map();
-  for (const row of data.rows) {
-    const g = grouped.get(row.region) ?? {region:row.region,amountCents:0,rowCount:0,quantity:0,rowIds:[]};
-    g.amountCents += row.amountCents; g.rowCount++; g.quantity += row.quantity; g.rowIds.push(row.id);
-    grouped.set(row.region,g);
+export const simulatedAnalysisCode = `export function analyze({ rows, filters, dataset }) {
+  const grouped = Object.create(null);
+  for (const r of rows) {
+    const g = grouped[r.region] ??= {region:r.region,amountCents:0,rowCount:0,quantity:0,rowIds:[]};
+    g.amountCents += r.amountCents; g.rowCount++; g.quantity += r.quantity; g.rowIds.push(r.id);
   }
-  const groups = [...grouped.values()].sort((a,b)=>b.amountCents-a.amountCents||(a.region<b.region?-1:a.region>b.region?1:0));
-  return { kind: 'regions',status:data.rows.length?'found':'empty',amountCents:data.rows.length?groups.reduce((sum,g) => sum + g.amountCents,0):null,
-    rowCount:data.rows.length, quantity: groups.reduce((sum,g) => sum + g.quantity, 0), groups,
-    rowIds: data.rows.map(row => row.id),filters:data.filters,dataset:data.dataset,unit: '分'};
+  const groups = Object.values(grouped).sort((a,b)=>b.amountCents-a.amountCents||(a.region<b.region?-1:a.region>b.region?1:0));
+  return { kind: 'regions',status:rows.length?'found':'empty',amountCents:rows.length?groups.reduce((sum,g) => sum + g.amountCents,0):null,
+    rowCount:rows.length, quantity: groups.reduce((sum,g) => sum + g.quantity, 0), groups,
+    rowIds: rows.map(r => r.id),filters, dataset,unit: '分'};
 }`;
 export const analysisScenarios = ['analysis-wrong-amount','analysis-wrong-quantity','analysis-wrong-source','analysis-missing-field','analysis-log','analysis-compile','analysis-runtime','analysis-cpu','analysis-memory','analysis-output','analysis-network','analysis-file','analysis-secret','analysis-pending','analysis-invalid-args'] as const;
 export function analysisCodeFor(scenario: ProjectScenario) {
@@ -30,8 +29,8 @@ export function analysisCodeFor(scenario: ProjectScenario) {
   if (faults[scenario]) return faults[scenario]!;
   let code = simulatedAnalysisCode;
   if (scenario === 'analysis-wrong-amount') code = code.replace('sum + g.amountCents', 'sum + g.amountCents + 1');
-  if (scenario === 'analysis-wrong-quantity') code = code.replace('quantity: groups.reduce((sum,g) => sum + g.quantity, 0)', 'quantity: data.rows.length + 1');
-  if (scenario === 'analysis-wrong-source') code = code.replace('rowIds: data.rows.map(row => row.id)', 'rowIds: ["invented"]');
+  if (scenario === 'analysis-wrong-quantity') code = code.replace('quantity: groups.reduce((sum,g) => sum + g.quantity, 0)', 'quantity: rows.length + 1');
+  if (scenario === 'analysis-wrong-source') code = code.replace('rowIds: rows.map(r => r.id)', 'rowIds: ["invented"]');
   if (scenario === 'analysis-missing-field') code = code.replace("unit: '分'", "currency: '分'");
   if (scenario === 'analysis-log') code = code.replace("\n", "\n  console.error('这是一条日志');\n");
   return code;

@@ -1,0 +1,11 @@
+✔ retry keeps MCP chat and frozen follow-up context across a failed request and fresh task store (1462.982ms)
+✔ retry preserves first repair failure while verified repair advances and is never rerun for composition (838.97975ms)
+✔ a larger final response can still hit the real cap while the saved repair fact survives recovery (760.642209ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3522.938959

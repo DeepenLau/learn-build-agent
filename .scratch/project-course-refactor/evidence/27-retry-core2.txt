@@ -1,0 +1,27 @@
+✔ retry keeps MCP chat and frozen follow-up context across a failed request and fresh task store (1479.423375ms)
+✔ retry preserves first repair failure while verified repair advances and is never rerun for composition (851.486792ms)
+✔ editable code receives only safe structured model failure fields and a monotonic resource allowance (57.021084ms)
+✔ three matching temporary failures stop with safe evidence and a fresh sandbox cannot restart the task retry chain (793.044583ms)
+✔ handoff retains verified facts when the final model request fails and ignores private error prose (579.074042ms)
+✔ known backoff waits in real time, while unknown/equal/over-budget waits and authorization never retry (3129.752958ms)
+✔ cancelled waits leave a durable running intent; recovery hands off with unchanged attempts and no late dispatch (566.149167ms)
+✔ a lost in-flight model result cannot publish late facts or receive a fresh allowance on resume (647.625875ms)
+✔ resource clamps reject invalid caps, enforce zero and cannot be reopened by a second helper (81.488917ms)
+✔ each retry lesson checks its actual current multi-file project under the public UI budget (25003.900167ms)
+✔ moving to another model helper does not reset matching failures and preserves the first error (790.93825ms)
+✔ saved request consumption blocks the report phase and checkpoint failure cannot dispatch the unrecorded intent (800.010917ms)
+✔ analysis still executes and repairs only its original fragment twice under the parent allowance (788.055292ms)
+✔ personal task and analysis wiring preserves guards, prompts and calculations while adding retries (7527.542041ms)
+✔ the challenge detects quota reset and accepts a different fact deduplication implementation (14620.858416ms)
+✔ a persisted task missing its retry ledger is rejected without dispatch or overwriting the record (666.399708ms)
+✔ failed streamed output consumes the same token allowance and limit recovery cannot dispatch again (463.344917ms)
+✔ normal empty facts remain a result, while confined runtimes have no resource-control capability (651.755041ms)
+✔ catching an exhausted helper and calling the same or a new session cannot dispatch a fourth request (553.246209ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60863.712333

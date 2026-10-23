@@ -1,0 +1,49 @@
+✔ an actual analysis becomes a small historical scope for the next request and a captured task (921.750209ms)
+✔ a verified repair preserves the original failure but restores a historical anchor after task capture and reload (972.359916ms)
+✔ a failed repair consumes the original target and later claimed success cannot enter task history (589.647833ms)
+✔ range changes, unknown repairs and broken pairing cannot become analysis history (910.514708ms)
+✔ the current analysis and repair requests retain artifact and repair evidence through compaction (521.74975ms)
+✔ ordinary sales evidence still produces a fresh scoped query and incomplete analysis cannot clear older failures (1175.122917ms)
+✔ an invalid JSON repair remains auditable without inventing a consumed analysis target or a fact (27.148917ms)
+✔ the learner agent executes model-provided analysis and returns independently checked artifact facts to the same call (532.094375ms)
+✔ analysis groups permitted rows and independently distinguishes cents, row counts and item quantities (394.366459ms)
+✔ analysis refuses well-shaped invented money, quantities and source ids and reports ordinary stderr separately (2119.928292ms)
+✔ real mode sends SDK-produced code through the same analysis boundary and returns its actual receipt without simulation fallback (157.854917ms)
+✔ one bounded model patch reruns actual analysis while preserving original evidence and project source (301.939958ms)
+✔ the same analysis attempt executes the supplied regression inputs and a repair cannot substitute those inputs (78.844708ms)
+✔ stale, empty, ambiguous and out-of-scope patches cannot execute a second analysis or rewrite the project (1521.947542ms)
+✖ a plausible fix that breaks an old correct case is rejected, while a different correct expression passes (286.019208ms)
+✔ data-derived exception text is retained locally but excluded from the model repair evidence (138.011917ms)
+✔ current and regression data share the original row, byte and execution budgets (429.929084ms)
+✔ the published simulated repair still executes both snippets and retains the first error in final history (527.039958ms)
+✔ the shared result view shows the actual bound repair diff and regression count without calling it a project edit (539.649958ms)
+✔ all ECMAScript line terminators are rejected in both patch text fields before another analysis starts (1124.178625ms)
+✔ real SDK mode applies only the returned bounded patch and never falls back to simulated repair (153.42025ms)
+✔ a downloaded personal project retains retry handoff and interrupted intent across real Node restarts (5179.728959ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 21
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20017.320458
+
+✖ failing tests:
+
+test at tests/project-analysis-repair.test.ts:89:1
+✖ a plausible fix that breaks an old correct case is rejected, while a different correct expression passes (286.019208ms)
+  AssertionError [ERR_ASSERTION]: quantity: data.rows.reduce((sum,row) => sum + row.quantity, 0)
+
+  0 !== 1
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/tests/project-analysis-repair.test.ts:98:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

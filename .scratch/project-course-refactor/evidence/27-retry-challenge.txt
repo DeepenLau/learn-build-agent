@@ -1,0 +1,1 @@
+failed 31 [{"id":"repair-query","evidence":"limited；模型 3 次，等待 0 次，工具 2 次；交付调用累计 1，效果 1；输出字符数已达到上限","error":"输出字符数已达到上限"}]

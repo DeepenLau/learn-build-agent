@@ -1,0 +1,256 @@
+{
+  "exerciseVersion": "2",
+  "checksVersion": "2",
+  "mode": "simulated",
+  "status": "passed",
+  "rows": [
+    {
+      "id": "start-permission",
+      "label": "保存独立实验任务 permission",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 0 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；ready"
+    },
+    {
+      "id": "permission",
+      "label": "权限错误一次停止，保留结构化首错",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 1 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；handoff"
+    },
+    {
+      "id": "start-normal",
+      "label": "保存独立实验任务 normal",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 0 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；ready"
+    },
+    {
+      "id": "normal-query",
+      "label": "变化数据仍实际查询，保存 1000 分与 a/b 来源",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 2 次，等待 0 次，工具 1 次；交付调用累计 0，效果 0；ready"
+    },
+    {
+      "id": "start-network",
+      "label": "保存独立实验任务 network",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 0 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；ready"
+    },
+    {
+      "id": "three",
+      "label": "网络错误第三次后停止，没有第四次请求",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 3 次，等待 2 次，工具 0 次；交付调用累计 0，效果 0；handoff"
+    },
+    {
+      "id": "repeat",
+      "label": "新运行保留原失败次数，不重启已交接链",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 0 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；handoff"
+    },
+    {
+      "id": "start-wait",
+      "label": "保存独立实验任务 wait",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 0 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；ready"
+    },
+    {
+      "id": "actual-wait",
+      "label": "建议的 1150 ms 等待真实发生，不截短成一秒",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 3 次，等待 2 次，工具 0 次；交付调用累计 0，效果 0；handoff"
+    },
+    {
+      "id": "start-retry-wait-equal",
+      "label": "保存独立实验任务 retry-wait-equal",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 0 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；ready"
+    },
+    {
+      "id": "retry-wait-equal",
+      "label": "等于/超过余量或未知等待不派发第二次",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 1 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；handoff"
+    },
+    {
+      "id": "start-retry-wait-long",
+      "label": "保存独立实验任务 retry-wait-long",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 0 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；ready"
+    },
+    {
+      "id": "retry-wait-long",
+      "label": "等于/超过余量或未知等待不派发第二次",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 1 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；handoff"
+    },
+    {
+      "id": "start-retry-wait-unknown",
+      "label": "保存独立实验任务 retry-wait-unknown",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 0 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；ready"
+    },
+    {
+      "id": "retry-wait-unknown",
+      "label": "等于/超过余量或未知等待不派发第二次",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 1 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；handoff"
+    },
+    {
+      "id": "compose",
+      "label": "下一运行只写报告，并累计之前的请求和执行时间",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 1 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；ready"
+    },
+    {
+      "id": "missing-ledger",
+      "label": "恢复缺失重试记录时拒绝，不补零或覆盖原记录",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "failed",
+      "evidence": "failed；模型 0 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；task_invalid：检查点字段或执行位置无效，原记录未覆盖"
+    },
+    {
+      "id": "start-stop",
+      "label": "保存独立实验任务 stop",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 0 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；ready"
+    },
+    {
+      "id": "stop",
+      "label": "实际等待中停止，没有后续业务派发",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "stopped",
+      "evidence": "stopped；模型 1 次，等待 1 次，工具 0 次；交付调用累计 0，效果 0；已主动停止"
+    },
+    {
+      "id": "recover-stop",
+      "label": "新沙箱读取 running，仅保存人工交接",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 0 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；handoff"
+    },
+    {
+      "id": "start-facts",
+      "label": "保存独立实验任务 facts",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 0 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；ready"
+    },
+    {
+      "id": "partial",
+      "label": "末次模型断线仍保留原问题、全部尝试和核验事实",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 4 次，等待 2 次，工具 1 次；交付调用累计 0，效果 0；handoff"
+    },
+    {
+      "id": "pending",
+      "label": "使用已保存正文登记具体审批",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 0 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；ready"
+    },
+    {
+      "id": "approve",
+      "label": "人工批准只推进到交付位置",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 0 次，等待 0 次，工具 0 次；交付调用累计 0，效果 0；ready"
+    },
+    {
+      "id": "unknown-effect",
+      "label": "确认丢失进入人工交接并保留影响身份",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 0 次，等待 0 次，工具 0 次；交付调用累计 1，效果 1；handoff"
+    },
+    {
+      "id": "repeat-effect",
+      "label": "再次恢复不调用交付，也不重查或重写",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 0 次，等待 0 次，工具 0 次；交付调用累计 1，效果 1；handoff"
+    },
+    {
+      "id": "cumulative-chat",
+      "label": "重试阶段保留实际 MCP 查询及配对会话",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 2 次，等待 0 次，工具 1 次；交付调用累计 1，效果 1；undefined"
+    },
+    {
+      "id": "cumulative-followup",
+      "label": "普通追问重新查询上月线上来源",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 2 次，等待 0 次，工具 1 次；交付调用累计 1，效果 1；undefined"
+    },
+    {
+      "id": "repair-start",
+      "label": "修复任务仍先保存意图",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 0 次，等待 0 次，工具 0 次；交付调用累计 1，效果 1；ready"
+    },
+    {
+      "id": "repair-query",
+      "label": "有效修复推进任务，账本保留首错与两次分析",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 3 次，等待 0 次，工具 2 次；交付调用累计 1，效果 1；ready"
+    },
+    {
+      "id": "repair-compose",
+      "label": "新运行复用已核修复事实，不重复分析",
+      "passed": true,
+      "state": "passed",
+      "resultStatus": "completed",
+      "evidence": "completed；模型 1 次，等待 0 次，工具 0 次；交付调用累计 1，效果 1；ready"
+    }
+  ]
+}
