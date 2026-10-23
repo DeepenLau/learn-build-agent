@@ -1,0 +1,30 @@
+✖ MCP historical observations use the selected real query path before saving a preference record (404.319458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 793.97075
+
+✖ failing tests:
+
+test at tests/project-cumulative.test.ts:153:1
+✖ MCP historical observations use the selected real query path before saving a preference record (404.319458ms)
+  AssertionError [ERR_ASSERTION]: memory_no_evidence：需要一次成功的单范围查询
+  + actual - expected
+  
+  + 'failed'
+  - 'completed'
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/tests/project-cumulative.test.ts:157:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

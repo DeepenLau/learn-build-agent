@@ -123,3 +123,40 @@ test('a resumed task interprets its original follow-up independently of the newl
   assert.deepEqual(firstFact(task).rowIds, ['sep-online']);
   assert.equal(resumed.conversation, undefined, 'task progress cannot append its old question into the newly selected conversation');
 });
+
+import { mcpScopeProject } from '../src/lib/project-course/mcp-http-projects';
+test('the MCP stage retains paired conversation and task recovery while only actual queries connect', async () => {
+  let database=emptyTaskDatabase();
+  const storage={async transact<T>(change:(current:typeof database)=>T){const draft=structuredClone(database),value=change(draft);database=draft;return structuredClone(value);},async lock(){return()=>{};}};
+  let tasks=new TaskStore(storage,()=>1000);
+  const run=(input:unknown,conversation?:ConversationSnapshot)=>executeSandbox({project:mcpScopeProject,input,data,conversation,budget:projectModelBudget},{task:tasks.handler(mcpScopeProject,{mode:'simulated',model:null,configured:true}),simulatedModel:simulateProjectModel});
+  const first=await run('2026-10华东线上销售额',{id:'mcp-task-context',revision:0,state:null});
+  assert.equal(first.status,'completed',first.error);
+  assert.ok(first.conversation,'MCP retains the paired history from S3');
+  assert.equal(firstFact(first.value).amountCents,1201);
+  assert.ok(first.events?.some(event=>event.kind==='mcp-message'&&object(object(event.output).message).method==='tools/call'));
+  const followup=await run('那上个月呢',first.conversation);
+  assert.equal(followup.status,'completed',followup.error);assert.equal(firstFact(followup.value).amountCents,901);
+  const start=await run({action:'task-start',id:'mcp-restored',question:'那上个月呢'},first.conversation);
+  assert.equal(start.status,'completed',start.error);assert.equal(start.events?.some(event=>event.kind==='mcp-message'||event.kind==='model-request'),false);
+  tasks=new TaskStore(storage,()=>1001);
+  const query=await run({action:'task-resume',id:'mcp-restored',steps:1});
+  assert.equal(query.status,'completed',query.error);assert.equal(firstFact(object(query.value).task).amountCents,901);
+  assert.ok(query.events?.some(event=>event.kind==='mcp-message'&&object(object(event.output).message).method==='tools/call'));
+  const composed=await run({action:'task-resume',id:'mcp-restored',steps:1});
+  assert.equal(composed.status,'completed',composed.error);assert.equal(object(object(composed.value).task).position,'approval');
+  assert.equal(composed.events?.some(event=>event.kind==='mcp-message'),false,'saved facts do not reconnect to MCP for report composition');
+  const inspect=await run({action:'task-inspect',id:'mcp-restored'});
+  assert.equal(inspect.status,'completed',inspect.error);assert.equal(inspect.events?.some(event=>event.kind==='mcp-message'||event.kind==='model-request'),false);
+});
+
+test('MCP historical observations use the selected real query path before saving a preference record',async()=>{
+ let database=emptyPreferenceDatabase();
+ const preferences=new PreferenceStore({async transact(change){const next=structuredClone(database),value=change(next);database=next;return structuredClone(value);}},()=>1000);
+ const result=await executeSandbox({project:mcpScopeProject,input:{action:'remember-observation',id:'mcp-observed',question:'2026-10华东线上销售额',keywords:['销售','报告'],explicit:true,reusable:true,ttlMs:60000},data,budget:projectModelBudget},{preference:preferences.handler(mcpScopeProject.id,'observation-session'),simulatedModel:simulateProjectModel});
+ assert.equal(result.status,'completed',result.error);
+ assert.ok(result.events?.some(event=>event.kind==='mcp-message'&&object(object(event.output).message).method==='tools/call'));
+ const stored=(object(database.projects[mcpScopeProject.id].state).entries as Record<string,unknown>[]).find(value=>value.id==='mcp-observed');
+ assert.equal(object(stored?.value).amountCents,1201);assert.deepEqual(object(stored?.value).rowIds,['oct-online']);
+ assert.equal(object(stored?.source).kind,'tool-observation');
+});

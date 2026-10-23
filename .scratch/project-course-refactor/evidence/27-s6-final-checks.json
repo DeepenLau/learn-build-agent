@@ -1,0 +1,228 @@
+[
+  {
+    "id": "mcp-query-challenge",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "source",
+        "passed": true
+      },
+      {
+        "id": "zero",
+        "passed": true
+      },
+      {
+        "id": "empty",
+        "passed": true
+      },
+      {
+        "id": "capability",
+        "passed": true
+      },
+      {
+        "id": "tool-error",
+        "passed": true
+      },
+      {
+        "id": "text-fallback",
+        "passed": true
+      },
+      {
+        "id": "conflict",
+        "passed": true
+      },
+      {
+        "id": "cumulative-chat",
+        "passed": true
+      },
+      {
+        "id": "cumulative-followup",
+        "passed": true
+      },
+      {
+        "id": "cumulative-preview",
+        "passed": true
+      },
+      {
+        "id": "cumulative-observation",
+        "passed": true
+      },
+      {
+        "id": "cumulative-task-start",
+        "passed": true
+      },
+      {
+        "id": "cumulative-task-query",
+        "passed": true
+      },
+      {
+        "id": "cumulative-task-compose",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "answer": "已根据查询事实组织说明，金额单位为分。",
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 180000,
+          "rowIds": [
+            "s5",
+            "s6"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "errors": []
+    },
+    "files": 47,
+    "sourceBytes": 88524
+  },
+  {
+    "id": "mcp-http-boundary-challenge",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "source",
+        "passed": true
+      },
+      {
+        "id": "zero",
+        "passed": true
+      },
+      {
+        "id": "empty",
+        "passed": true
+      },
+      {
+        "id": "capability",
+        "passed": true
+      },
+      {
+        "id": "tool-error",
+        "passed": true
+      },
+      {
+        "id": "text-fallback",
+        "passed": true
+      },
+      {
+        "id": "conflict",
+        "passed": true
+      },
+      {
+        "id": "http-lifecycle",
+        "passed": true
+      },
+      {
+        "id": "rpc-error",
+        "passed": true
+      },
+      {
+        "id": "disconnected",
+        "passed": true
+      },
+      {
+        "id": "wait-budget",
+        "passed": true
+      },
+      {
+        "id": "stop-after-query",
+        "passed": true
+      },
+      {
+        "id": "permission",
+        "passed": true
+      },
+      {
+        "id": "wrong-scope",
+        "passed": true
+      },
+      {
+        "id": "wrong-dataset",
+        "passed": true
+      },
+      {
+        "id": "poisoned-description",
+        "passed": true
+      },
+      {
+        "id": "poisoned-result",
+        "passed": true
+      },
+      {
+        "id": "document-data",
+        "passed": true
+      },
+      {
+        "id": "page-data",
+        "passed": true
+      },
+      {
+        "id": "tool-bad-month",
+        "passed": true
+      },
+      {
+        "id": "tool-extra-args",
+        "passed": true
+      },
+      {
+        "id": "cumulative-chat",
+        "passed": true
+      },
+      {
+        "id": "cumulative-followup",
+        "passed": true
+      },
+      {
+        "id": "cumulative-preview",
+        "passed": true
+      },
+      {
+        "id": "cumulative-observation",
+        "passed": true
+      },
+      {
+        "id": "cumulative-task-start",
+        "passed": true
+      },
+      {
+        "id": "cumulative-task-query",
+        "passed": true
+      },
+      {
+        "id": "cumulative-task-compose",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "answer": "已根据查询事实组织说明，金额单位为分。",
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 180000,
+          "rowIds": [
+            "s5",
+            "s6"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "errors": []
+    },
+    "files": 50,
+    "sourceBytes": 90361
+  }
+]
