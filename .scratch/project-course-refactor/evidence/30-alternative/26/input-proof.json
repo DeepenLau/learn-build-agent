@@ -1,0 +1,31 @@
+{
+  "archive": "/Users/deepen/Downloads/my-business-assistant (23).tar",
+  "archiveSha256": "7e15ccdb25f24727c2ab028a7e7cfb5ef4d9449e77c4ed86ece5a6b6d68613ac",
+  "archiveBytes": 846336,
+  "originalReports": [
+    {
+      "path": "/Users/deepen/.codex/worktrees/project-course-integration/learn-build-agent/.scratch/project-course-refactor/evidence/26-browser-personal.json",
+      "sha256": "8fbfaceac2ffa728899325cdc441381297be2d94310775ae7c0a2023d5973c14",
+      "bytes": 862097,
+      "planDigest": "4956ab24d75e63677f782ddd680ec0edc7a88aa4751fcc5f11f58d4328c0263b",
+      "sourceDigests": [
+        "8beb65a98a124b656f295da03bb4b1b67fadf13943ef1d3fbbf4142a06ad95a5",
+        "d85022087fbedaa190ad2ee43de2b979e235153888641a8aad75fed18b4d06c6"
+      ]
+    },
+    {
+      "path": "/Users/deepen/.codex/worktrees/project-course-integration/learn-build-agent/.scratch/project-course-refactor/evidence/26-browser-replay.json",
+      "sha256": "a247246e45415a6cc3f606164738c4c63bb97f87d9ca4d3e3f90532ffa42673d",
+      "bytes": 885828,
+      "planDigest": "4956ab24d75e63677f782ddd680ec0edc7a88aa4751fcc5f11f58d4328c0263b",
+      "sourceDigests": [
+        "c2f1a35d0e4807b64d02227077e25e66ba577b0cd8db2b12bdc50354edcabf53",
+        "d85022087fbedaa190ad2ee43de2b979e235153888641a8aad75fed18b4d06c6"
+      ]
+    }
+  ],
+  "filesCompared": {
+    "base": 20,
+    "project": 25
+  }
+}

@@ -1,0 +1,427 @@
+{
+  "scope": "22 alternative validation authorized by user; current public runtime and real Node processes; no browser, no internal DB, no HTTP server.",
+  "integrationHead": "4502ae0e973ea7bd2c259611978fa76b5f91a442",
+  "runtimeVersion": "v24.16.0",
+  "sourceProof": {
+    "browserArchive": {
+      "path": "/Users/deepen/Downloads/my-business-assistant (24).tar",
+      "sha256": "1e81fa122369860cb194a226d60edbad4e5dfc9116cac1a2bee1384827ac2020"
+    },
+    "finalArchive": {
+      "path": "/tmp/project-course-22-final.tar",
+      "sha256": "e1205ed9ba6119c5ef40d823832d17828e505e82ffa1df46061a42099082c314"
+    },
+    "changedArchiveMembers": [
+      "project/src/retry-run.ts"
+    ],
+    "sourceFiles": 36,
+    "files": [
+      {
+        "path": "src/agent.ts",
+        "before": "a20e40a4b38db473f2033bf3d3d33a89442533658aa3237bf2cf46ce8e531383",
+        "after": "a20e40a4b38db473f2033bf3d3d33a89442533658aa3237bf2cf46ce8e531383",
+        "unchanged": true
+      },
+      {
+        "path": "src/analysis-contract.ts",
+        "before": "b53678b80a090bf7c2cd5ee8abcd6940faf55c6db20e99d6a443ec63727a41d5",
+        "after": "b53678b80a090bf7c2cd5ee8abcd6940faf55c6db20e99d6a443ec63727a41d5",
+        "unchanged": true
+      },
+      {
+        "path": "src/analysis-patch.ts",
+        "before": "a8f0fb3f0e6257302762eea240de2eea8e16e7ce6599a9faf4f625dd784bf072",
+        "after": "a8f0fb3f0e6257302762eea240de2eea8e16e7ce6599a9faf4f625dd784bf072",
+        "unchanged": true
+      },
+      {
+        "path": "src/analysis-regressions.ts",
+        "before": "f3c9c66d2fe693c64b2917ab4ad04fb106f2f25742c51d8b4f045fa566451172",
+        "after": "f3c9c66d2fe693c64b2917ab4ad04fb106f2f25742c51d8b4f045fa566451172",
+        "unchanged": true
+      },
+      {
+        "path": "src/analysis-repair-contract.ts",
+        "before": "2f0ec21e9f8251b43eef2df91f7af3b228d18a00aa81cd212e36a18b88494c11",
+        "after": "2f0ec21e9f8251b43eef2df91f7af3b228d18a00aa81cd212e36a18b88494c11",
+        "unchanged": true
+      },
+      {
+        "path": "src/analysis-repair-tool.ts",
+        "before": "81969193add2101cf980e72cbef2bfa9e7453888d1692b525660a6f319ac4c7c",
+        "after": "81969193add2101cf980e72cbef2bfa9e7453888d1692b525660a6f319ac4c7c",
+        "unchanged": true
+      },
+      {
+        "path": "src/analysis-review.ts",
+        "before": "49c6dfad16b4532c2779320db6f8397d60f0f699b38ab0187cb15f82c44d078e",
+        "after": "49c6dfad16b4532c2779320db6f8397d60f0f699b38ab0187cb15f82c44d078e",
+        "unchanged": true
+      },
+      {
+        "path": "src/analysis-run.ts",
+        "before": "fc5f850e790bfe16fc7a49b4058c9690a30e81bdf0a0d81392dd87ddacfe6cd2",
+        "after": "fc5f850e790bfe16fc7a49b4058c9690a30e81bdf0a0d81392dd87ddacfe6cd2",
+        "unchanged": true
+      },
+      {
+        "path": "src/analysis-tool.ts",
+        "before": "205625f1dafdb05ce17520b1406dceef6875da50c6e2924ebfb2e84bada72533",
+        "after": "205625f1dafdb05ce17520b1406dceef6875da50c6e2924ebfb2e84bada72533",
+        "unchanged": true
+      },
+      {
+        "path": "src/answer.ts",
+        "before": "b036c47eb9627753431c262861d840bb70895f74b9b827d6fe3ff74f5b54cb59",
+        "after": "b036c47eb9627753431c262861d840bb70895f74b9b827d6fe3ff74f5b54cb59",
+        "unchanged": true
+      },
+      {
+        "path": "src/budget.ts",
+        "before": "bf4af56e802eae5f0d24c60bbac1bc37f43e96a6c4d73a710b7dfb4dd0241e36",
+        "after": "bf4af56e802eae5f0d24c60bbac1bc37f43e96a6c4d73a710b7dfb4dd0241e36",
+        "unchanged": true
+      },
+      {
+        "path": "src/contracts.ts",
+        "before": "2885a6b29937af5989b93faff13dd3759faffff8589651486c574b34a2a34e4c",
+        "after": "2885a6b29937af5989b93faff13dd3759faffff8589651486c574b34a2a34e4c",
+        "unchanged": true
+      },
+      {
+        "path": "src/decision.ts",
+        "before": "a394f4138f148bf84147d5dd599b5069c456b434df80a4a58631897388f8444f",
+        "after": "a394f4138f148bf84147d5dd599b5069c456b434df80a4a58631897388f8444f",
+        "unchanged": true
+      },
+      {
+        "path": "src/greeting.ts",
+        "before": "c8cd55ceaa64129757803146dfaff79fe4731780e6a84398c88c3a68cf1b593c",
+        "after": "c8cd55ceaa64129757803146dfaff79fe4731780e6a84398c88c3a68cf1b593c",
+        "unchanged": true
+      },
+      {
+        "path": "src/grounded-answer.ts",
+        "before": "0dcb3f256480580163461594e98781c0550efb658146ce895002b93e12ae9f9f",
+        "after": "0dcb3f256480580163461594e98781c0550efb658146ce895002b93e12ae9f9f",
+        "unchanged": true
+      },
+      {
+        "path": "src/limits.ts",
+        "before": "c4b163500267bc0447ae0ab57b79a27db505e944c048b9ec8811732f22fb025b",
+        "after": "c4b163500267bc0447ae0ab57b79a27db505e944c048b9ec8811732f22fb025b",
+        "unchanged": true
+      },
+      {
+        "path": "src/main.ts",
+        "before": "c148796d2fdd65daf7e3a5581ac8f8d493bc2c755e9917bb2525fc87b140d8f5",
+        "after": "c148796d2fdd65daf7e3a5581ac8f8d493bc2c755e9917bb2525fc87b140d8f5",
+        "unchanged": true
+      },
+      {
+        "path": "src/model.ts",
+        "before": "034c7ff2490a3c564be3deb67743306c75b075788c51f7f5f97a980c2efec4ae",
+        "after": "034c7ff2490a3c564be3deb67743306c75b075788c51f7f5f97a980c2efec4ae",
+        "unchanged": true
+      },
+      {
+        "path": "src/prompt.ts",
+        "before": "8a4c408b6d17130dd45cff421b00c25df5b125d75a0cf914dcf076055db2d075",
+        "after": "8a4c408b6d17130dd45cff421b00c25df5b125d75a0cf914dcf076055db2d075",
+        "unchanged": true
+      },
+      {
+        "path": "src/query-sales.ts",
+        "before": "0daa3e8731ef3c63f67458559d78e72806a1707d90f17f33677b6f7250e8a17e",
+        "after": "0daa3e8731ef3c63f67458559d78e72806a1707d90f17f33677b6f7250e8a17e",
+        "unchanged": true
+      },
+      {
+        "path": "src/report-approval.ts",
+        "before": "493b9ccb202240570c853929b6a8f3341f33ac10b4dde66d0a6707c71bc2e635",
+        "after": "493b9ccb202240570c853929b6a8f3341f33ac10b4dde66d0a6707c71bc2e635",
+        "unchanged": true
+      },
+      {
+        "path": "src/report-contract.ts",
+        "before": "b585c743e570d66b702e7174117f4cd043a0f2f7c05fee112911296624bd6129",
+        "after": "b585c743e570d66b702e7174117f4cd043a0f2f7c05fee112911296624bd6129",
+        "unchanged": true
+      },
+      {
+        "path": "src/report.ts",
+        "before": "75b954c9459f1e5c07d4de8404647b390be2da776cce325ac0614cc034ca3cb3",
+        "after": "75b954c9459f1e5c07d4de8404647b390be2da776cce325ac0614cc034ca3cb3",
+        "unchanged": true
+      },
+      {
+        "path": "src/retry-contract.ts",
+        "before": "edb1bc6657168e02acf3a6ced1b025ca91d270e9eff75c1511e2b289031dce67",
+        "after": "edb1bc6657168e02acf3a6ced1b025ca91d270e9eff75c1511e2b289031dce67",
+        "unchanged": true
+      },
+      {
+        "path": "src/retry-policy.ts",
+        "before": "b36e4a5f31630c995f33189dc369669df1eb0beaf605f1770716abcda08d5f96",
+        "after": "b36e4a5f31630c995f33189dc369669df1eb0beaf605f1770716abcda08d5f96",
+        "unchanged": true
+      },
+      {
+        "path": "src/retry-run.ts",
+        "before": "083d041132bfd1bd01ed8b2d31081bb505dcc56681272f157e1239e48099dbe4",
+        "after": "a82c64077d6aff3340e98003d538707f23ce8bf2018d64000efba3efe7223c5c",
+        "unchanged": false
+      },
+      {
+        "path": "src/sales-data.ts",
+        "before": "895645a9aa553e7d00f48dda7ab052906409b945395309dbecce6880fd536d56",
+        "after": "895645a9aa553e7d00f48dda7ab052906409b945395309dbecce6880fd536d56",
+        "unchanged": true
+      },
+      {
+        "path": "src/sales-query-contract.ts",
+        "before": "b5c299872987f8f793a541098160d560a65cc4a98fb249a4981969d1783caec8",
+        "after": "b5c299872987f8f793a541098160d560a65cc4a98fb249a4981969d1783caec8",
+        "unchanged": true
+      },
+      {
+        "path": "src/sales-query.ts",
+        "before": "9dc78067f091ad48abc90119f4bc4ad22ec0ad5f67dc34dd2f016766f2b6590b",
+        "after": "9dc78067f091ad48abc90119f4bc4ad22ec0ad5f67dc34dd2f016766f2b6590b",
+        "unchanged": true
+      },
+      {
+        "path": "src/task-approval.ts",
+        "before": "137447096bd760f32bac3397040b4954515a65801791cae707e121a1d9534ac6",
+        "after": "137447096bd760f32bac3397040b4954515a65801791cae707e121a1d9534ac6",
+        "unchanged": true
+      },
+      {
+        "path": "src/task-contract.ts",
+        "before": "f446c2b485f78dd3bb1b39b28d39d84ccb7c869236103d2260a5b5ebbb81be7a",
+        "after": "f446c2b485f78dd3bb1b39b28d39d84ccb7c869236103d2260a5b5ebbb81be7a",
+        "unchanged": true
+      },
+      {
+        "path": "src/task-progress.ts",
+        "before": "fc8d1716446542bab636fa2efc21f8ecc8aafdf8411131f80a182a670ca1f13f",
+        "after": "fc8d1716446542bab636fa2efc21f8ecc8aafdf8411131f80a182a670ca1f13f",
+        "unchanged": true
+      },
+      {
+        "path": "src/task-run.ts",
+        "before": "366d3251ee5dc0bfbd7ac6585ba27a720d6f70a5dd7eff679d3f221ac5c1724d",
+        "after": "366d3251ee5dc0bfbd7ac6585ba27a720d6f70a5dd7eff679d3f221ac5c1724d",
+        "unchanged": true
+      },
+      {
+        "path": "src/task-snapshot.ts",
+        "before": "898ffc5fdff1db95d6c25ec2394ae28fb49c52000eced44e5e228e3875709740",
+        "after": "898ffc5fdff1db95d6c25ec2394ae28fb49c52000eced44e5e228e3875709740",
+        "unchanged": true
+      },
+      {
+        "path": "src/tool-contract.ts",
+        "before": "39afe11673747d3cd32b82474834f0318b416e78307905c702d24242d269d1a1",
+        "after": "39afe11673747d3cd32b82474834f0318b416e78307905c702d24242d269d1a1",
+        "unchanged": true
+      },
+      {
+        "path": "src/tools.ts",
+        "before": "46489f6d7287568b253839d11aa235dd1fc3d07dd01e226703f3c43f98b12c38",
+        "after": "46489f6d7287568b253839d11aa235dd1fc3d07dd01e226703f3c43f98b12c38",
+        "unchanged": true
+      }
+    ],
+    "sourceIdentity": "All id/version/entry read from actual archive project.json; earlier personal fixture metadata not used."
+  },
+  "originalRecords": {
+    "/tmp/project-course-22-final-package/.course-tasks/records.json": "ac5425f1ebbce862098883472a327225e4a75ffae0e0eb76719e5cb854a97109",
+    "/tmp/project-course-22-delivery-package/.course-tasks/records.json": "089b5ee6fa8176e1cfc423e983f38adee49195771aa75f039228b9a2fb228629"
+  },
+  "originalRecordsUnchanged": true,
+  "cases": [
+    {
+      "name": "original-native-current-runtime",
+      "status": "passed",
+      "source": "/tmp/project-course-22-alternative/old-project.json",
+      "original": "/tmp/project-course-22-final-package/.course-tasks/records.json",
+      "copy": "/tmp/project-course-22-alternative/original-native-copy/.course-tasks/records.json",
+      "taskId": "ebfa7132-dba8-4cab-b18c-715d3041c3d9",
+      "revision": 13,
+      "recordSha256": "ac5425f1ebbce862098883472a327225e4a75ffae0e0eb76719e5cb854a97109",
+      "byteUnchanged": true,
+      "results": [
+        {
+          "action": "task-inspect",
+          "pid": 5586,
+          "revision": 13
+        },
+        {
+          "action": "task-resume",
+          "pid": 5588,
+          "revision": 13
+        },
+        {
+          "action": "task-resume",
+          "pid": 5589,
+          "revision": 13
+        }
+      ]
+    },
+    {
+      "name": "final-guards-old-native-source-change-rejected",
+      "status": "passed",
+      "error": "task_source_changed：请恢复对应工程检查点，或明确开始新任务；不会自动回滚代码",
+      "pid": 5591,
+      "calls": 0,
+      "writes": 0,
+      "recordSha256": "ac5425f1ebbce862098883472a327225e4a75ffae0e0eb76719e5cb854a97109"
+    },
+    {
+      "name": "saved-browser-json-current-runtime",
+      "status": "passed",
+      "source": "/tmp/project-course-22-alternative/old-project.json",
+      "original": "/tmp/project-course-22-alternative/browser-saved-json-recovery.json",
+      "copy": "/tmp/project-course-22-alternative/browser-json-recovery-copy/.course-tasks/records.json",
+      "taskId": "93bf144a-bc1c-40e6-b57a-8339816f7ada",
+      "revision": 13,
+      "recordSha256": "c1ddf3a2a11a881d5ea27283b1448ec0e963b7f5fb30507521a70694288ae2d8",
+      "byteUnchanged": true,
+      "results": [
+        {
+          "action": "task-inspect",
+          "pid": 5681,
+          "revision": 13
+        },
+        {
+          "action": "task-resume",
+          "pid": 5684,
+          "revision": 13
+        },
+        {
+          "action": "task-resume",
+          "pid": 5688,
+          "revision": 13
+        }
+      ],
+      "provenance": "Recovered copy of saved actual browser task JSON, not original browser store; revision 13 recorded in the saved UI checks."
+    },
+    {
+      "name": "final-guards-saved-browser-source-change-rejected",
+      "status": "passed",
+      "error": "task_source_changed：请恢复对应工程检查点，或明确开始新任务；不会自动回滚代码",
+      "pid": 5690,
+      "calls": 0,
+      "writes": 0,
+      "recordSha256": "c1ddf3a2a11a881d5ea27283b1448ec0e963b7f5fb30507521a70694288ae2d8"
+    },
+    {
+      "name": "final-guard-current-runtime",
+      "status": "passed",
+      "source": "/tmp/project-course-22-alternative/final-project.json",
+      "original": "/tmp/project-course-22-delivery-package/.course-tasks/records.json",
+      "copy": "/tmp/project-course-22-alternative/final-guard-native-copy/.course-tasks/records.json",
+      "taskId": "final-22-task",
+      "revision": 13,
+      "recordSha256": "089b5ee6fa8176e1cfc423e983f38adee49195771aa75f039228b9a2fb228629",
+      "byteUnchanged": true,
+      "results": [
+        {
+          "action": "task-inspect",
+          "pid": 5691,
+          "revision": 13
+        },
+        {
+          "action": "task-resume",
+          "pid": 5767,
+          "revision": 13
+        },
+        {
+          "action": "task-resume",
+          "pid": 5769,
+          "revision": 13
+        }
+      ]
+    },
+    {
+      "name": "actual-running-intent-after-real-process-kill",
+      "status": "passed",
+      "pids": [
+        5775,
+        5776,
+        5852
+      ],
+      "initialRetryStatus": "running",
+      "finalRetryStatus": "handoff",
+      "costUncertain": true,
+      "preserved": [
+        "attempts",
+        "firstError",
+        "facts",
+        "toolAttempts",
+        "used",
+        "sourceDigest"
+      ],
+      "revisionFrom": 4,
+      "revisionTo": 5,
+      "firstRecoverySaves": 1,
+      "secondRecoverySaves": 0,
+      "firstRecordSha256": "4ee5860ac53c4a0a139b6e11f47f8afa92c0ec437cbcd6b86048317a3384776d",
+      "settledRecordSha256": "57a75461c639def12fd6b878d52b0bdf5140865abbd35835e9fe09f999c1462b",
+      "provenance": "New explicit interruption experiment using original final personal source; not old browser state."
+    },
+    {
+      "name": "same-model-new-session-and-tool-helpers-closed",
+      "status": "passed",
+      "pid": 5855,
+      "modelCalls": 3,
+      "toolCalls": 0,
+      "probeModifiedOnly": "src/task-run.ts",
+      "personalSourceRetained": true
+    },
+    {
+      "name": "negative-control-remove-three-guards",
+      "status": "expected-failure-observed",
+      "modelCalls": 4,
+      "toolCalls": 0,
+      "resultStatus": "failed",
+      "pid": 8395,
+      "onlyDifferenceFromGreenProbe": "src/retry-run.ts reverted to actual old browser download bytes"
+    }
+  ],
+  "processIds": [
+    5586,
+    5588,
+    5589,
+    5591,
+    5681,
+    5684,
+    5688,
+    5690,
+    5691,
+    5767,
+    5769,
+    5770,
+    5775,
+    5776,
+    5852,
+    5853,
+    5855,
+    8319,
+    8395
+  ],
+  "allProcessesExited": true,
+  "limitations": [
+    "Saved browser JSON is a recovered copy, not original browser store.",
+    "Changing sourceDigest safely rejects the old task; no ledger or source identity migration was fabricated.",
+    "Model failures simulated; no live provider quality claim."
+  ],
+  "savedBrowserJson": {
+    "path": "/tmp/project-course-22-personal-ui-final.json",
+    "sha256": "c684420fa8a00ab54384f3ec7eb1f1ac047edabd39279d2d4fece41ab714314c",
+    "taskId": "93bf144a-bc1c-40e6-b57a-8339816f7ada",
+    "stateCopy": "/tmp/project-course-22-alternative/browser-saved-json-recovery.json",
+    "recoveredNotOriginalBrowserStore": true
+  }
+}

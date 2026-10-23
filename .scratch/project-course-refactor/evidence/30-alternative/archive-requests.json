@@ -1,0 +1,98 @@
+[
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-01/learn-build-agent",
+    "result": {
+      "type": "queued"
+    }
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-02/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-03/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-04/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-05/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-27-report-preferences/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-27-report-ui/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-28/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-29/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-archive-support/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-content-clarity/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-final-entry/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-record-storage/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-source-case/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-source-validation/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-stream-boundary/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-transport-acceptance/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  },
+  {
+    "root": "/Users/deepen/.codex/worktrees/project-course-validation/learn-build-agent",
+    "result": "{\"type\":\"queued\"}",
+    "isError": false
+  }
+]

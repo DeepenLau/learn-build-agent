@@ -1,5 +1,7 @@
 # 最终交付验证
 
+> 这是收口前的历史快照；当前完成状态、替代验证依据及限制见[最终验收](30-alternative/closure.md)。
+
 2026-10-23。集成分支：`codex/project-course-refactor`；起始快照：`04caf53ea0574b436514653ec472dfdfe21d1adf`。最终产品代码验证于 `8687c04`，此后的回归修复只改测试及证据。01–29 已 resolved；30 的实际浏览器交互仍未完成，整体 spec 保持 claimed。
 
 ## 检查结果

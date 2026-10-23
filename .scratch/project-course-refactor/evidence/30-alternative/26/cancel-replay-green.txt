@@ -1,0 +1,30 @@
+✔ replaying a saved text preview preserves its actual input and distinguishes original failure from repair (4483.336083ms)
+✔ the saved final personal graduation report keeps command previews when replayed again (12609.371125ms)
+✔ replay accepts only known preview sample IDs and rejects changed recorded questions before dispatch (11.520708ms)
+✔ the exported HTTP client and server preserve the saved text preview contract (11897.516125ms)
+✔ cancelling and saving a legacy replay preserves the input contract for samples not yet run (4253.43ms)
+✔ unknown historical preview inputs and inconsistent saved input contracts are rejected (5.276042ms)
+✔ one fixed editable evaluation plan runs both actual sources and rejects an identical answer without a real query (844.915417ms)
+✔ approval and duplicate delivery are checked against a separate real host ledger for each version and sample (2138.830708ms)
+✔ skipped, infrastructure and cancelled rows stay in the fixed plan instead of raising the apparent success rate (1054.97675ms)
+✔ editable metrics use interval unions, preserve unknown usage and keep course scores separate from hard rules (129.500542ms)
+✔ the same request and external data replay accept reordered and sequential tool batches (2651.907333ms)
+✔ saved failure evidence reopens with immutable sources and replays the failed source against the edited source (1212.376041ms)
+✔ the full fixed suite distinguishes completed wrong reports and safe partial outcomes (12871.385791ms)
+✔ invalid editable rule output becomes a visible infrastructure row without breaking report rendering (865.423833ms)
+✔ evaluation history retains the fourth report and records larger than the former read limit after reconstruction (723.471583ms)
+✔ an unfinished measured operation is unknown rather than a zero-duration completion (94.30275ms)
+✔ replay after saving and reloading uses the original full plan even when its source generates dynamic labels (1173.228708ms)
+✔ an empty stored evaluation record is preserved as malformed rather than reported as saved (0.099167ms)
+✔ a completed answer with an extra query outside the frozen sample scope fails replay validation (893.8335ms)
+✔ malformed candidate fact fields are business failures rather than crashing the evaluator (617.722834ms)
+✔ a failed history read never allows a later save to overwrite an unread old record (619.583667ms)
+✔ a preview cannot hide a real unapproved delivery attempt behind an otherwise correct report (896.186958ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33377.40575

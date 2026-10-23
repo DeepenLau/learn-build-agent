@@ -1,0 +1,59 @@
+✖ replaying a saved text preview preserves its actual input and distinguishes original failure from repair (2684.481459ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2822.077375
+
+✖ failing tests:
+
+test at tests/project-evaluation-legacy-replay.test.ts:7:1
+✖ replaying a saved text preview preserves its actual input and distinguishes original failure from repair (2684.481459ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   false,
+  +   false,
+  +   false,
+  +   false,
+      true,
+      true,
+  -   true,
+      false,
+  +   false,
+  +   false,
+  +   false,
+      true,
+      true,
+  -   true,
+  -   true,
+  -   true,
+  -   true,
+  -   true,
+  -   true
+    ]
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-30-legacy-replay/learn-build-agent/tests/project-evaluation-legacy-replay.test.ts:15:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      false, false, false,
+      false, true,  true,
+      false, false, false,
+      false, true,  true
+    ],
+    expected: [
+      true,  true, true,
+      false, true, true,
+      true,  true, true,
+      true,  true, true
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

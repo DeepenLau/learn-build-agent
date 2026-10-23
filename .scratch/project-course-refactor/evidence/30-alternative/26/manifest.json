@@ -1,0 +1,104 @@
+[
+  {
+    "file": "summary.md",
+    "rawBytes": 6204,
+    "rawSha256": "c3b41b4609ed69e7819df3cd8d5533fd7029f8d6db5a205893ec6ae0134f908d"
+  },
+  {
+    "file": "input-proof.json",
+    "rawBytes": 1376,
+    "rawSha256": "11b7e471c8ae40521525d5f1d2e32385b2cd411de67c7ff56ba4680421ef7e0e"
+  },
+  {
+    "file": "final-result.json",
+    "rawBytes": 9195,
+    "rawSha256": "f7985c7a97e0ae4dc6f880396f8463167a7a3811784c289fd785903401fad789"
+  },
+  {
+    "file": "final-save-summary.json",
+    "rawBytes": 2619,
+    "rawSha256": "0cac44fb84b28cefe98e66eabf11262e577066dd2abbc1dcaeb4e463aab3d481"
+  },
+  {
+    "file": "final-replay-summary.json",
+    "rawBytes": 2908,
+    "rawSha256": "4bb30a4f4d925a1857664904ba40da04bcc38851e92011f6ba72d299f2f73083"
+  },
+  {
+    "file": "final-verify-reload-summary.json",
+    "rawBytes": 2585,
+    "rawSha256": "2bf13a568bd9ca734ec6f4470e33972d73d981aaf3389e7ece0b1d30c8e8f801"
+  },
+  {
+    "file": "replay-red.txt.raw.gz",
+    "rawBytes": 1475,
+    "rawSha256": "524c81f3c5f4004c0daf0c3285e06519736004be2bb68539b3f5ec9b9dc32a78",
+    "displayFile": "replay-red.txt",
+    "normalization": "trailing whitespace only in displayFile; original bytes retained in file"
+  },
+  {
+    "file": "replay-green.txt",
+    "rawBytes": 241,
+    "rawSha256": "39731738edaa8e1b83a4c0b6f9440d487d560adc2809b9b9c044204b19c5acfd"
+  },
+  {
+    "file": "cancel-replay-red.txt.raw.gz",
+    "rawBytes": 1420,
+    "rawSha256": "7f45b390dad6ee72021ff5147d4f1b97ddeaa3a25276592e2dc902304a9bfc94",
+    "displayFile": "cancel-replay-red.txt",
+    "normalization": "trailing whitespace only in displayFile; original bytes retained in file"
+  },
+  {
+    "file": "cancel-replay-green.txt",
+    "rawBytes": 2654,
+    "rawSha256": "fd8324fac7bce6fdb54d0cbbb408bc8326795ebb597496c6ba14bfebbfa2252f"
+  },
+  {
+    "file": "regression.txt",
+    "rawBytes": 4935,
+    "rawSha256": "30349d2abeb06e1acd1cc16413e98bd2bdb9faa037c12271167354fa1173395b"
+  },
+  {
+    "file": "http-final.txt",
+    "rawBytes": 215,
+    "rawSha256": "b019830e572598d4ffcaeb04e18bc8cc6455a6b0dbcff9c801e9731065dcfae4"
+  },
+  {
+    "file": "lint-final.txt",
+    "rawBytes": 9,
+    "rawSha256": "ebfee82d478f07b1e725885398b7046100b7b6a51ffc6438f52db8dc0230ea78"
+  },
+  {
+    "file": "build-final.txt.raw.gz",
+    "rawBytes": 1377,
+    "rawSha256": "94fbe86dfbd73de903236dc443ce22b374363328df65229fddc46f321afd6ce4",
+    "displayFile": "build-final.txt",
+    "normalization": "trailing whitespace only in displayFile; original bytes retained in file"
+  },
+  {
+    "file": "worker.ts",
+    "rawBytes": 7810,
+    "rawSha256": "75c87e69a6cf6932c2e34eae1c9d20fddfe4526ba52583fd322ffabc4e051588"
+  },
+  {
+    "file": "run.mjs",
+    "rawBytes": 1849,
+    "rawSha256": "992eebc9def6cb28552946f3fbe086d69b689752f134acc670046eb32f134c32"
+  },
+  {
+    "file": "final-history.json.gz",
+    "rawBytes": 2425486,
+    "rawSha256": "2834ccf3c3a9b4670cc7107726cf8bd8d7c48e5c150891b9c6908fbba7d39118",
+    "encoding": "gzip",
+    "compressedBytes": 237081,
+    "compressedSha256": "2e972e14600988d657f92801e1d4ade8894188894187424e40b2e089107739c1"
+  },
+  {
+    "file": "final-replayed-after-cancel.json.gz",
+    "rawBytes": 892080,
+    "rawSha256": "d16c197eb7dae6e47a4465b976e5dddfc133ec995ce61099396ff1ce51c9d9ff",
+    "encoding": "gzip",
+    "compressedBytes": 73980,
+    "compressedSha256": "54c14cb1a465376ee380b0cac0c91345918aaaa3ab09780a9a597cc76b96cd78"
+  }
+]

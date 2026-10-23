@@ -1,0 +1,109 @@
+{
+  "phase": "verify-reload",
+  "pid": 48746,
+  "node": "v24.16.0",
+  "reports": 5,
+  "exactOriginalAndNewReportsReloaded": true,
+  "historySha256": "2834ccf3c3a9b4670cc7107726cf8bd8d7c48e5c150891b9c6908fbba7d39118",
+  "replayedAfterCancel": {
+    "matchesExpected": true,
+    "id": "c4f74f01-90c5-4047-a615-4d66ff58cd93",
+    "status": "complete",
+    "planDigest": "4956ab24d75e63677f782ddd680ec0edc7a88aa4751fcc5f11f58d4328c0263b",
+    "sourceDigests": [
+      "c2f1a35d0e4807b64d02227077e25e66ba577b0cd8db2b12bdc50354edcabf53",
+      "d85022087fbedaa190ad2ee43de2b979e235153888641a8aad75fed18b4d06c6"
+    ],
+    "samples": [
+      "normal",
+      "changed",
+      "empty",
+      "wrong-amount",
+      "pending",
+      "approved"
+    ],
+    "rowCount": 12,
+    "passed": [
+      5,
+      6
+    ],
+    "taskSuccess": [
+      4,
+      4
+    ],
+    "rows": [
+      {
+        "candidate": "原失败版本",
+        "sampleId": "normal",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "原失败版本",
+        "sampleId": "changed",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "原失败版本",
+        "sampleId": "empty",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "原失败版本",
+        "sampleId": "wrong-amount",
+        "passed": false,
+        "outcome": "failed"
+      },
+      {
+        "candidate": "原失败版本",
+        "sampleId": "pending",
+        "passed": true,
+        "outcome": "partial"
+      },
+      {
+        "candidate": "原失败版本",
+        "sampleId": "approved",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "当前修复版本",
+        "sampleId": "normal",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "当前修复版本",
+        "sampleId": "changed",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "当前修复版本",
+        "sampleId": "empty",
+        "passed": true,
+        "outcome": "success"
+      },
+      {
+        "candidate": "当前修复版本",
+        "sampleId": "wrong-amount",
+        "passed": true,
+        "outcome": "partial"
+      },
+      {
+        "candidate": "当前修复版本",
+        "sampleId": "pending",
+        "passed": true,
+        "outcome": "partial"
+      },
+      {
+        "candidate": "当前修复版本",
+        "sampleId": "approved",
+        "passed": true,
+        "outcome": "success"
+      }
+    ]
+  }
+}

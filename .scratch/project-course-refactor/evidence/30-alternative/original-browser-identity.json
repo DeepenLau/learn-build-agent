@@ -1,0 +1,55 @@
+[
+  {
+    "path": "/Users/deepen/.codex/sessions/2026/10/22/rollout-2026-10-22T10-51-07-01a16184-fa7f-7db0-b041-f9a4473d8eb6.jsonl",
+    "line": 9539,
+    "time": "2026-10-22T17:55:51.645Z",
+    "call_id": "call_b66147e41f8d47b5bb3b3b26d8938b60",
+    "browser": {
+      "id": "1",
+      "name": "Chrome",
+      "profileName": null,
+      "metadata": {
+        "extensionInstanceId": "2692b712-8715-4451-bb9e-94c0263f748f"
+      }
+    },
+    "tabs": [
+      {
+        "id": "1808710150",
+        "providerTabId": "[\"e7acc4bb-56c0-45b8-bdb0-b170e7d08ab5\",\"1808710150\"]",
+        "tabGroup": "🧪 26 工程评测",
+        "title": "沿关联标识核对一次任务 · Agent Lab",
+        "url": "http://localhost:4126/project/evaluation-trace"
+      },
+      {
+        "id": "1808710147",
+        "providerTabId": "[\"e7acc4bb-56c0-45b8-bdb0-b170e7d08ab5\",\"1808710147\"]",
+        "tabGroup": "🔁 Retry 22",
+        "title": "重建环境后不重开失败链 · Agent Lab",
+        "url": "http://localhost:4122/project/retry-handoff-challenge"
+      }
+    ]
+  },
+  {
+    "path": "/Users/deepen/.codex/sessions/2026/10/22/rollout-2026-10-22T10-51-07-01a16184-fa7f-7db0-b041-f9a4473d8eb6.jsonl",
+    "line": 9539,
+    "time": "2026-10-22T17:55:51.645Z",
+    "call_id": "call_b66147e41f8d47b5bb3b3b26d8938b60",
+    "browser": {
+      "id": "2",
+      "name": "Chrome",
+      "profileName": null,
+      "metadata": {
+        "extensionInstanceId": "e88695b8-8ef3-4c21-b64b-a084bc2461e8"
+      }
+    },
+    "tabs": [
+      {
+        "id": "1808710156",
+        "providerTabId": "[\"ffa3e39b-cfd0-4f22-9137-9e8d1399e3b2\",\"1808710156\"]",
+        "tabGroup": "🧪 26 评测续验",
+        "title": "用相同样本比较两个实际版本 · Agent Lab",
+        "url": "http://localhost:4126/project/evaluation-comparison"
+      }
+    ]
+  }
+]

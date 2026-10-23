@@ -1,0 +1,44 @@
+[
+  {
+    "displayFile": "26-cancel-replay-red.txt",
+    "originalFile": "26-cancel-replay-red.txt.raw.gz",
+    "rawBytes": 1420,
+    "rawSha256": "7f45b390dad6ee72021ff5147d4f1b97ddeaa3a25276592e2dc902304a9bfc94",
+    "normalization": "trailing whitespace only"
+  },
+  {
+    "displayFile": "26-replay-red.txt",
+    "originalFile": "26-replay-red.txt.raw.gz",
+    "rawBytes": 1475,
+    "rawSha256": "524c81f3c5f4004c0daf0c3285e06519736004be2bb68539b3f5ec9b9dc32a78",
+    "normalization": "trailing whitespace only"
+  },
+  {
+    "displayFile": "integration-build.txt",
+    "originalFile": "integration-build.txt.raw.gz",
+    "rawBytes": 1379,
+    "rawSha256": "1691497173891ad25d33580cf8c5608216bdef2a42a7f4fac830a21a8b2e74ef",
+    "normalization": "trailing whitespace only"
+  },
+  {
+    "displayFile": "26/replay-red.txt",
+    "originalFile": "26/replay-red.txt.raw.gz",
+    "rawBytes": 1475,
+    "rawSha256": "524c81f3c5f4004c0daf0c3285e06519736004be2bb68539b3f5ec9b9dc32a78",
+    "normalization": "trailing whitespace only"
+  },
+  {
+    "displayFile": "26/cancel-replay-red.txt",
+    "originalFile": "26/cancel-replay-red.txt.raw.gz",
+    "rawBytes": 1420,
+    "rawSha256": "7f45b390dad6ee72021ff5147d4f1b97ddeaa3a25276592e2dc902304a9bfc94",
+    "normalization": "trailing whitespace only"
+  },
+  {
+    "displayFile": "26/build-final.txt",
+    "originalFile": "26/build-final.txt.raw.gz",
+    "rawBytes": 1377,
+    "rawSha256": "94fbe86dfbd73de903236dc443ce22b374363328df65229fddc46f321afd6ce4",
+    "normalization": "trailing whitespace only"
+  }
+]
