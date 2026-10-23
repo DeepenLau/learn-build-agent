@@ -32,7 +32,7 @@
 | S6 | MCP 与外部工具 |
 | S7 | 受限数据分析；[已交付课时与源码引用](../../src/lib/project-course/analysis-lessons.ts)、[行为检查](../../src/lib/project-course/analysis-checks.ts)、[验证范围](issues/20-bounded-analysis-and-failures.md) |
 | S8 | 纠错、容错与成本控制；安全综合练习见[恶意外部内容六课及源码引用](../../src/lib/project-course/hostile-lessons.ts)、[行为检查](../../src/lib/project-course/hostile-checks.ts)、[验证范围](issues/25-hostile-content-challenge.md) |
-| S9 | 轨迹、评测与回归 |
+| S9 | 轨迹、评测与回归；[七课与源码引用](../../src/lib/project-course/evaluation-lessons.ts)、[行为检查](../../src/lib/project-course/evaluation-checks.ts)代码已合入，[最终 UI 验收待完成](issues/26-evaluation-and-version-comparison.md) |
 | S10 | 独立交付与毕业挑战 |
 | E0 | 真实模型配置（选做） |
 | E1 | 工作流框架、DAG 与生产持久化 |

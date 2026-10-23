@@ -19,11 +19,11 @@ test at tests/project-record-storage.test.ts:57:1
 ✖ a slow draft save drains later edits without publishing the older source as saved (0.985291ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
-  
+
   + 'export const value="first";'
   - 'export const value="latest";'
                          ^
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-record-storage/learn-build-agent/tests/project-record-storage.test.ts:62:13)
       at async Test.run (node:internal/test_runner/test:1313:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
@@ -39,10 +39,10 @@ test at tests/project-record-storage.test.ts:65:1
 ✖ editing during a pending reference switch keeps and durably restores the latest personal source (0.729375ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
-  
+
   + 'instructions-start-v1'
   - 'request-start-v1'
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-record-storage/learn-build-agent/tests/project-record-storage.test.ts:70:13)
       at async Test.run (node:internal/test_runner/test:1313:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {

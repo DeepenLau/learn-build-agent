@@ -14,9 +14,9 @@
 test at tests/project-record-storage.test.ts:19:1
 ✖ slow earlier progress writes cannot overwrite later reading changes or report them saved early (0.914875ms)
   AssertionError [ERR_ASSERTION]: ordered writes keep old snapshots from winning later
-  
+
   2 !== 1
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-record-storage/learn-build-agent/tests/project-record-storage.test.ts:27:10)
       at async Test.run (node:internal/test_runner/test:1313:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {

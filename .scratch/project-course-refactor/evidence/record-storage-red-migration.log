@@ -15,9 +15,9 @@
 test at tests/project-record-storage.test.ts:35:1
 ✖ migration validates first, awaits the atomic copy, and retains readable old data when copying fails (0.65675ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   0 !== 1
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-record-storage/learn-build-agent/tests/project-record-storage.test.ts:40:13)
       at async Test.run (node:internal/test_runner/test:1313:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {

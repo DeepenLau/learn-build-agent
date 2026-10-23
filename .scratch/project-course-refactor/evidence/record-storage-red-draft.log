@@ -16,9 +16,9 @@
 test at tests/project-record-storage.test.ts:50:1
 ✖ an engineering draft loads and saves through an asynchronous backend without losing its source (1.471375ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   'failed' !== 'saved'
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-record-storage/learn-build-agent/tests/project-record-storage.test.ts:52:87)
       at async Test.run (node:internal/test_runner/test:1313:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
