@@ -32,3 +32,7 @@ Status: resolved
 - 真实个人导出包 51 个源文件逐字一致；4 个不同 Node PID 验证 partial-report → 重启仅编写部分正文 → 再重启保留原 handoff/余额/物理任务 JSON。更换请求数据后仍使用已保存的 7300 分、export-east 来源；同包完整报告经过可信批准，实际 927 字节文件逐字等于批准预览，重启后只有一份文件。HTTP 冷却单探测与 stdio 故障均实际执行。见 [验收说明与重跑入口](../evidence/24-export.md)、[导出记录](../evidence/24-export.json)、[物理任务记录](../evidence/24-final-task-records.json)、[实际报告](../evidence/24-actual-report.json)。生产构建后重新生成的归档 SHA256 与已执行包一致，见 [归档对照](../evidence/24-archive-match.json)。这是独立包内恢复，不是网页私密任务迁移；包不含任务、偏好、批准或凭据。
 
 UI 验证有明确欠项：24 自有 Chrome 首次正常访问获允许，已从 22 参考起步，用实际 Monaco 输入保留个人守卫、prompt、查询与报告，运行前版得到 120000 分/s5；保存检查点、补入文件并完成 12 个旧模块及备用函数接线，修订 19，类型诊断可用。随后根代理对同 origin 的 IAB 首次访问被 saved permission/managed policy 拒绝，立即停止全部后续 UI 操作，未换浏览器或端口。最终 24 UI 运行结果、页面检查、partial 刷新恢复、下载按钮及视觉/手机验收未完成，交最终验收 30 跟进；独立 API/CLI 证据不替代这些项目。详见 [浏览器边界](../evidence/24-browser-limits.json)。仅使用课程数据和模拟模型，无真实供应商或生产备用服务质量结论，无外部收件人发送。
+
+## Comments
+
+- 2026-10-23：集成无冲突，26 项定向回归、runtime/lint/build/diffcheck 通过；MCP 安全错误与 NUL 字符串路径均保留。最终 UI 欠验已加入 30，见[合并记录](../evidence/24-merge-validation.md)。
