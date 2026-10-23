@@ -4,7 +4,8 @@ import {retryContractSource,retryPolicySource,retryRunSource} from './retry-sour
 const base=analysisRepairProject;
 let run=base.files['src/task-run.ts'];
 run="import {retrySession,handoff} from './retry-run';\n"+run;
-run=run.replace(' const requireModel=',` const save=async()=>{state.updatedAt=context.now;envelope=await io.save(command.id,envelope!.revision,taskSchema.parse(state));};
+run=run.replace(' const requireModel=',` let saving=Promise.resolve();
+ const save=()=>{const next=saving.then(async()=>{state.updatedAt=context.now;envelope=await io.save(command.id,envelope!.revision,taskSchema.parse(state));});saving=next;return next;};
  if(state.retry.status==='handoff')return {task:state,revision:envelope.revision,persisted:true};
  if(state.retry.status==='running'){handoff(state,{code:'interrupted'},'上次执行未结算，不能自动重启链',true);await save();return {task:state,revision:envelope.revision,persisted:true};}
  const requireModel=`);

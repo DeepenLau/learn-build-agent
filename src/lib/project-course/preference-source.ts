@@ -84,8 +84,10 @@ export async function recallMemory(input:unknown,adapters:Adapters & {preference
   const {query}=parsed.data;
   if(!adapters.preference)return {status:'error',entries:[],expiredIds:[],conflicts:[],error:'memory_unavailable'};
   try {
-    const {state}=await readMemory(adapters.preference),{now}=await adapters.preference.context();
+    const {state}=await readMemory(adapters.preference);
     const relevant=state.entries.filter(entry=>!entry.supersededBy).map(entry=>({entry,score:new Set(entry.keywords.map(normalized).filter(word=>normalized(query).includes(word))).size})).filter(item=>item.score>0);
+    if(!relevant.length)return {status:'no_match',entries:[],expiredIds:[],conflicts:[]};
+    const {now}=await adapters.preference.context();
     const expiredIds=relevant.filter(item=>item.entry.expiresAt<=now).map(item=>item.entry.id);
     const active=relevant.filter(item=>item.entry.expiresAt>now);
     const conflicts=[...new Set(active.filter(item=>active.some(other=>memoryGroup(other.entry)===memoryGroup(item.entry)&&memoryMeaning(other.entry)!==memoryMeaning(item.entry))).map(item=>memoryGroup(item.entry)))];

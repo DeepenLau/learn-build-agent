@@ -46,7 +46,7 @@ export const queryCacheLessons:ProjectLesson[]=[
   {kind:'text',text:'实验 {"parallel":[{"month":"2026-10","region":"华东"},{"month":"2026-10","region":"华南"},{"month":"2026-10"},{"month":"2026-09"}]}'},
   {kind:'task',text:'补入query-pool.ts起点，实现队列和active计数。只有active小于上限才取下一项；工作成功或失败都在finally释放名额并继续派发。在缓存未命中分支通过pool.run启动读取，命中条目不占读取名额。'},
   code(queryPoolProject,'src/query-pool.ts'),code(queryPoolProject,'src/query-cache.ts','const pool','const completed'),code(queryPoolProject,'src/query-cache.ts','const receipt = await pool.run','return receipt.value;'),{kind:'diff',file:'src/query-cache.ts'},
-  {kind:'task',text:'原Agent逐项await，接上队列后仍不会自动并发。按下方改agent.ts：仅当本批全部是独立query_sales时先预留次数，再Promise.all执行，并按原顺序写回完整回执。包含比较等依赖操作的批次继续原串行路径；保留上下文、完整输出和有限循环检查。'},
+  {kind:'task',text:'原Agent逐项await，接上队列后仍不会自动并发。按下方改agent.ts：仅当本批全部是独立query_sales时先预留次数，再Promise.all执行，并按原顺序写回完整回执。包含比较等依赖操作的批次继续原串行路径；保留上下文、完整输出和有限循环检查。任务仍使用此前已提供的串行保存队列；两个回执同时返回时也逐次取得最新revision，不会相互覆盖或误报来源失败。'},
   code(queryPoolProject,'src/agent.ts','const batch: Receipt[]','      history.push({ type:'),{kind:'diff',file:'src/agent.ts'},
   {kind:'observe',text:'用普通问题查询华东和华南，确认仍经过模型，读取可以重叠且最大在途不超过2。再让华南读取失败，华东事实保留，队列中的后续工作仍能得到名额。每次模型工具请求照常消耗调用预算，缓存不会让尝试次数无限增长。'}, {kind:'check'},
  ]},

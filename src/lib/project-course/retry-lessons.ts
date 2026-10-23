@@ -10,7 +10,7 @@ export const retryLessons:ProjectLesson[]=[
  {kind:'text',text:'输入错误要改输入，配置、认证与权限错误要检查当前配置或授权；正常空集是查询结果，不能当故障重试。暂时限流或网络错误才可能等待。编译、运行和产物校验错误沿用已有分析修复：只改当前片段，同一数据与权限下最多运行两次，核验失败仍保留原错误。'},
  {kind:'task',text:'从刚完成受控修复的个人工程继续，补入 retry-contract.ts、retry-policy.ts、retry-run.ts。contracts 导入 ResourceAdapter，并让 Adapters extends ResourceAdapter；task-contract 导入 retryStateSchema，在 taskSchema 增加必填 retry 字段；task-snapshot 导入 initialRetry，仅在 createTaskState 的新任务对象中写 retry: initialRetry()。恢复缺失字段必须拒绝，不能补成零。宿主已提供 resources 和 wait：前者只读取或收紧额度，后者受同一截止时间与取消信号约束。'},
  code(retryClassifyProject,'src/contracts.ts'),code(retryClassifyProject,'src/task-snapshot.ts'),{kind:'diff',file:'src/retry-policy.ts'},
- {kind:'task',text:'把已有 task-run 的 query/report 分支接到 retrySession：保存 running 意图，再把 session.adapters 传给 advanceProgress，成功结算，失败保存交接。保留自己的版本、模式、审批和效果复核；main 仍分发 task-*，问题守卫、输入整理和自写 prompt 继续使用。完整 task-run 接线已提供；本课只实现 safeFailure 的白名单提取，后面分别拆解等待、累计预算和交接内容。'},
+ {kind:'task',text:'把已有 task-run 的 query/report 分支接到 retrySession：保存 running 意图，再把 session.adapters 传给 advanceProgress，成功结算，失败保存交接。保留自己的版本、模式、审批和效果复核；main 仍分发 task-*，问题守卫、输入整理和自写 prompt 继续使用。完整task-run接线和串行保存队列已提供；每次save等前次完成后再读取最新revision，保存失败不会静默重试。后面的并发课会观察多个回执同时完成，本课只实现safeFailure的白名单提取，后面分别拆解等待、累计预算和交接内容。'},
  code(retryClassifyProject,'src/task-run.ts'),code(retryClassifyProject,'src/retry-policy.ts'),
  {kind:'text',text:'本阶段保留 queries.ts 对实际 MCP 查询、分析与修复的注册，main 的普通字符串、追问、偏好及显式报告命令也保持原样。query-outcome 继续区分已经核验的修复与未完成错误；成功修复可以推进 report，retry.firstError 仍保留首错。无需再次导入分析文件或重写 Agent 循环。'},
  {kind:'text',text:'读取 error.code 与有限的 retryAfterMs/remainingMs，不解析中文报错。结构未知就记 unknown 并结束。沙箱只把已知 ModelError 的安全字段送入核心；供应商原始错误、Key 和私有路径不写进状态，也不拿来生成下一次提示。网络换一种报错措辞仍是同一个代码。'}, {kind:'check'},
@@ -26,7 +26,7 @@ export const retryLessons:ProjectLesson[]=[
  ]},
  {...common,id:'carry-retry-allowance',title:'保存自动链已经花掉的额度',order:1220,check:'retry-budget',starter:retryBackoffProject,reference:retryBudgetProject,prerequisites:['能观察真实等待、取消和第三次失败后的停止'],legacyTopics:['4.14','5.8','12.8','12.9','12.12','14.1','14.7','16.4'],blocks:[
  {kind:'observe',text:'先正常完成查询，再读取 retry.used。起点每个阶段仍把消耗记成零，下一次运行就看不到已花掉的请求与时间。本课让查询、模型输出、工具、分析和等待使用同一累计余额；人工停留和审批等待不计为执行耗时。'},
- {kind:'task',text:'在 retrySession 启动时读取 resources，计算 retryLimits 减去已保存 used，再交给 resources 收紧。每次保存前用可信 used 的增量结算，并为最后一次 save 预扣一个步骤；模型派发前至少保留四步用于记录意图、请求、关闭查询连接与最终保存，输出预留当前状态的序列化长度加512字符。宿主仍会对实际调用与返回值逐项计费，超出时结束。0 就是耗尽，不能用 || 回到默认值。NaN、Infinity、未知键与负数由宿主拒绝，上限只能降低。'},
+ {kind:'task',text:'在 retrySession 启动时读取 resources，计算 retryLimits 减去已保存 used，再交给 resources 收紧。每次保存前用可信 used 的增量结算，并为最后一次 save 预扣一个步骤；模型派发前至少保留五步用于记录意图、请求、HTTP终止与连接关闭、最终保存，输出预留当前状态的序列化长度加512字符。宿主仍会对实际调用与返回值逐项计费，超出时结束。0 就是耗尽，不能用 || 回到默认值。NaN、Infinity、未知键与负数由宿主拒绝，上限只能降低。'},
  code(retryBudgetProject,'src/retry-contract.ts'),code(retryBudgetProject,'src/retry-run.ts'),{kind:'diff',file:'src/retry-run.ts'},
  {kind:'text',text:'累计上限为 12000 ms、32000 输出字符、16000 输出 Token、8 次模型请求、64 个执行步骤与 2 次分析；实际每轮还取宿主当前剩余额度的较小值。时间按执行区间的墙钟增量计算，不把并发子操作耗时重复相加。输出 Token 无真实 usage 时按宿主的保守估计扣减额度；这些值不是供应商账单。读取检查点和界面展示不属于自动业务链。'},
  {kind:'task',text:'running 必须在派发前保存。取消、超时或崩溃后若记录仍为 running，下次只保存交接信息，注明未结算的消耗，不重开请求。保存失败直接报错，不能称“可恢复”；成功保存的旧事实继续可读。正常阶段完成才能保存 ready，再用原余额推进下一阶段。'},

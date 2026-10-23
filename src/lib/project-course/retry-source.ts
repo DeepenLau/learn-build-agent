@@ -58,7 +58,7 @@ export async function retrySession(state:TaskState,adapters:Adapters,save:()=>Pr
   if(ledger.status!=='running')throw new Error('retry_closed');
   for(;;){
    const resources=await account();
-   if(ledger.attempts.length>=8||resources.remaining.maxRequests===0||resources.remaining.maxSteps<4||resources.remaining.timeMs<100||resources.remaining.outputChars<JSON.stringify(state).length+512||resources.remaining.maxOutputTokens<128){handoff(state,{code:'budget'},'累计执行额度不足');throw Object.assign(new Error('retry_handoff'),{code:'budget'});}
+   if(ledger.attempts.length>=8||resources.remaining.maxRequests===0||resources.remaining.maxSteps<5||resources.remaining.timeMs<100||resources.remaining.outputChars<JSON.stringify(state).length+512||resources.remaining.maxOutputTokens<128){handoff(state,{code:'budget'},'累计执行额度不足');throw Object.assign(new Error('retry_handoff'),{code:'budget'});}
    const attempt={number:ledger.attempts.length+1,stage:state.position as 'query'|'report',operation:'model' as const,status:'pending' as 'pending'|'succeeded'|'failed',failure:null as Failure|null,waitMs:undefined as number|undefined};
    ledger.attempts.push(attempt);await persist();
    let stream:AsyncIterator<string,ModelResponse>|undefined;

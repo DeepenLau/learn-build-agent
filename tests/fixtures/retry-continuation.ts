@@ -11,7 +11,7 @@ export function continuedRetryProject(){
  const part=(from:string,to:string)=>reference.slice(reference.indexOf(from),reference.indexOf(to,reference.indexOf(from)));
  let task=project.files['src/task-run.ts'];
  task="import {retrySession,handoff} from './retry-run';\n"+task;
- task=task.replace(' const requireModel=',part(' const save=',' const requireModel=')+' const requireModel=');
+ task=task.replace(' const requireModel=',part(' let saving=',' const requireModel=')+' const requireModel=');
  const from="   requireModel();",end="  }else if(['approval'";
  task=task.slice(0,task.indexOf(from))+part(from,end)+task.slice(task.indexOf(end));
  task=task.replace('  state=taskSchema.parse({...state,updatedAt:context.now});',part("  if(state.position==='needs-review')",'  state=taskSchema.parse')+'  state=taskSchema.parse({...state,updatedAt:context.now});');

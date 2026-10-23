@@ -1,6 +1,6 @@
 export const circuitContractSource=String.raw`import { z } from 'zod';
 import { querySchema } from './sales-query-contract';
-export const circuitCodes=['mcp_unavailable','mcp_connection','mcp_timeout','mcp_permission','mcp_denied','mcp_protocol','mcp_stopped','mcp_closed','mcp_capability','mcp_not_initialized','mcp_not_discovered','mcp_request','mcp_target','mcp_termination','mcp_result','mcp_query','invalid_arguments','invalid_result','data_unavailable','circuit_open','circuit_probe_busy','circuit_budget','circuit_closed','fallback_not_equivalent','fallback_unavailable'] as const;
+export const circuitCodes=['mcp_unavailable','mcp_connection','mcp_timeout','mcp_permission','mcp_denied','mcp_protocol','mcp_stopped','mcp_closed','mcp_capability','mcp_not_initialized','mcp_not_discovered','mcp_request','mcp_target','mcp_termination','mcp_result','mcp_query','invalid_arguments','invalid_result','query_permission','cache_version_conflict','cache_source_changed','query_cancelled','data_unavailable','circuit_open','circuit_probe_busy','circuit_budget','circuit_closed','fallback_not_equivalent','fallback_unavailable'] as const;
 export const circuitCode=z.enum(circuitCodes);
 export type CircuitCode=z.infer<typeof circuitCode>;
 export const circuitSchema=z.object({schema:z.literal(1),phase:z.enum(['closed','open','half-open']),consecutiveFailures:z.number().int().min(0).max(8),remoteAttempts:z.number().int().min(0).max(4),probes:z.number().int().min(0).max(1),probeAfter:z.number().int().nonnegative().nullable(),firstFailure:circuitCode.nullable(),observations:z.array(z.object({callId:z.string().max(160),route:z.enum(['primary','probe','backup','blocked']),query:querySchema,ok:z.boolean(),code:circuitCode.nullable()}).strict()).max(16)}).strict();
@@ -8,7 +8,7 @@ export type CircuitState=z.infer<typeof circuitSchema>;
 export const initialCircuit=():CircuitState=>({schema:1,phase:'closed',consecutiveFailures:0,remoteAttempts:0,probes:0,probeAfter:null,firstFailure:null,observations:[]});
 export const circuitPolicy={failures:2,cooldownMs:600,probes:1,remoteCalls:4};
 export function circuitError(code:CircuitCode){return Object.assign(new Error(code),{code});}
-export function circuitFailure(error:unknown):CircuitCode{const value=error&&typeof error==='object'?error as Record<string,unknown>:{};const parsed=circuitCode.safeParse(value.code);return parsed.success?parsed.data:'data_unavailable';}
+export function circuitFailure(error:unknown):CircuitCode{const value=error&&typeof error==='object'?error as Record<string,unknown>:{};const parsed=circuitCode.safeParse(value.code??(error instanceof Error?error.message:undefined));return parsed.success?parsed.data:'data_unavailable';}
 export const temporary=(code:CircuitCode)=>['mcp_unavailable','mcp_connection','mcp_timeout'].includes(code);
 `;
 export const circuitSourcesSource=String.raw`import {z} from 'zod';
