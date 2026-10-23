@@ -55,7 +55,7 @@ return {...base,version:'hostile-report-v2',files:{...files,
 }
 export const hostileReportProject=withHostileBoundaries(base);
 export const hostileDataProject:ProjectSource={...hostileReportProject,version:'hostile-data-v2',files:{...hostileReportProject.files,'src/task-scope.ts':taskScopeSource.replace('const permitted=allowedQuery(query,grant);','const permitted=true; // Next lesson checks the explicit owner scope.'),'src/mcp-scope.ts':base.files['src/mcp-scope.ts']}};
-export const hostileDataStarter:ProjectSource={...base,version:'hostile-data-start-v2',files:{...base.files,...Object.fromEntries(Object.entries(hostileDataProject.files).filter(([file])=>!Object.hasOwn(base.files,file)))}};
+export const hostileDataStarter:ProjectSource={...base,version:'hostile-data-start-v3',files:{...base.files,...Object.fromEntries(Object.entries(hostileDataProject.files).filter(([file])=>!Object.hasOwn(base.files,file))),'src/contracts.ts':hostileDataProject.files['src/contracts.ts']}};
 export const hostileScopeProject:ProjectSource={...hostileDataProject,version:'hostile-scope-v2',files:{...hostileDataProject.files,'src/task-scope.ts':taskScopeSource,'src/query-outcome.ts':base.files['src/query-outcome.ts']}};
 export const hostilePartialProject:ProjectSource={...hostileScopeProject,version:'hostile-partial-v2',files:{...hostileScopeProject.files,'src/query-outcome.ts':hostileReportProject.files['src/query-outcome.ts']}};
 export const hostileFactProject:ProjectSource={...hostilePartialProject,version:'hostile-fact-v2',files:{...hostilePartialProject.files,'src/mcp-scope.ts':hostileReportProject.files['src/mcp-scope.ts']}};
