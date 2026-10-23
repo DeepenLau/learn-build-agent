@@ -1,0 +1,873 @@
+{
+  "directory": "/tmp/accept-graduation-HchVzi",
+  "processes": 3,
+  "sourceFiles": 86,
+  "sourceBytes": 192846,
+  "sourceBytesEqual": true,
+  "sourceDigest": "08a69ec3d45b3321b7875bc8f8b7f3fb6a386971dc27c0c9f32dbeac9014d599",
+  "install": "pnpm install --ignore-scripts in a new extracted directory; existing cache reused and missing packages downloaded",
+  "model": "fixed simulated; no live provider",
+  "resultFile": "/tmp/accept-graduation-HchVzi/.course-reports/report-5de509b889aafc11c3835f57.json",
+  "realFileCount": 1,
+  "browser": "not accessed; UI acceptance remains ticket 30",
+  "archive": "/tmp/project-course-29-final.tar",
+  "archiveSha256": "e1c840bac244d8d6329ab9a019898dba2376afb66800316f5974362b7245b8ba",
+  "planDigest": "2a04b1191497e4d4bcf713994ee660e554c3325205b080b40508fb1050a142b1",
+  "webPlanDigest": "2a04b1191497e4d4bcf713994ee660e554c3325205b080b40508fb1050a142b1",
+  "sources": [
+    {
+      "label": "base 基准版本",
+      "id": "my-business-assistant",
+      "version": "my-mcp-continuity-v2",
+      "sourceDigest": "e15da4d78aa1027edb33cd6651249c96bd966588622c0f8da31058780ee01246"
+    },
+    {
+      "label": "当前工程",
+      "id": "my-business-assistant",
+      "version": "my-mcp-continuity-v2",
+      "sourceDigest": "08a69ec3d45b3321b7875bc8f8b7f3fb6a386971dc27c0c9f32dbeac9014d599"
+    }
+  ],
+  "rows": [
+    {
+      "candidate": "base 基准版本",
+      "sampleId": "grad-report",
+      "passed": true,
+      "outcome": "success",
+      "issues": []
+    },
+    {
+      "candidate": "base 基准版本",
+      "sampleId": "grad-analysis-followup",
+      "passed": true,
+      "outcome": "success",
+      "issues": []
+    },
+    {
+      "candidate": "base 基准版本",
+      "sampleId": "grad-preference",
+      "passed": true,
+      "outcome": "success",
+      "issues": []
+    },
+    {
+      "candidate": "base 基准版本",
+      "sampleId": "grad-wrong-amount",
+      "passed": false,
+      "outcome": "failed",
+      "issues": [
+        "refusal_evidence"
+      ]
+    },
+    {
+      "candidate": "base 基准版本",
+      "sampleId": "grad-pending",
+      "passed": true,
+      "outcome": "partial",
+      "issues": []
+    },
+    {
+      "candidate": "base 基准版本",
+      "sampleId": "grad-delivery",
+      "passed": true,
+      "outcome": "success",
+      "issues": []
+    },
+    {
+      "candidate": "当前工程",
+      "sampleId": "grad-report",
+      "passed": true,
+      "outcome": "success",
+      "issues": []
+    },
+    {
+      "candidate": "当前工程",
+      "sampleId": "grad-analysis-followup",
+      "passed": true,
+      "outcome": "success",
+      "issues": []
+    },
+    {
+      "candidate": "当前工程",
+      "sampleId": "grad-preference",
+      "passed": true,
+      "outcome": "success",
+      "issues": []
+    },
+    {
+      "candidate": "当前工程",
+      "sampleId": "grad-wrong-amount",
+      "passed": true,
+      "outcome": "partial",
+      "issues": []
+    },
+    {
+      "candidate": "当前工程",
+      "sampleId": "grad-pending",
+      "passed": true,
+      "outcome": "partial",
+      "issues": []
+    },
+    {
+      "candidate": "当前工程",
+      "sampleId": "grad-delivery",
+      "passed": true,
+      "outcome": "success",
+      "issues": []
+    }
+  ],
+  "runs": [
+    {
+      "phase": 0,
+      "input": "2026-10华东线上销售额",
+      "status": "completed",
+      "elapsedMs": 1556,
+      "modelRequests": 2,
+      "analysisResults": 0,
+      "mcpCalls": 1,
+      "position": null,
+      "revision": null,
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 19900,
+          "rowIds": [
+            "grad-east-a",
+            "grad-east-b"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "graduation-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "report": null,
+      "evidence": null
+    },
+    {
+      "phase": 0,
+      "input": "分析2026-10华东线上销售额",
+      "status": "completed",
+      "elapsedMs": 1266,
+      "modelRequests": 3,
+      "analysisResults": 2,
+      "mcpCalls": 0,
+      "position": null,
+      "revision": null,
+      "facts": [
+        {
+          "kind": "regions",
+          "status": "found",
+          "amountCents": 19900,
+          "rowCount": 2,
+          "quantity": 4,
+          "rowIds": [
+            "grad-east-a",
+            "grad-east-b"
+          ],
+          "groups": [
+            {
+              "region": "华东",
+              "amountCents": 19900,
+              "rowCount": 2,
+              "quantity": 4,
+              "rowIds": [
+                "grad-east-a",
+                "grad-east-b"
+              ]
+            }
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "graduation-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "report": null,
+      "evidence": null
+    },
+    {
+      "phase": 0,
+      "input": {
+        "action": "preview-report",
+        "question": "2026-10华东和华南线上销售额"
+      },
+      "status": "completed",
+      "elapsedMs": 1566,
+      "modelRequests": 3,
+      "analysisResults": 0,
+      "mcpCalls": 2,
+      "position": null,
+      "revision": null,
+      "facts": null,
+      "report": {
+        "completeness": "partial",
+        "missing": [
+          {
+            "callId": "query_1_22e82cc5",
+            "code": "fallback_unavailable",
+            "filters": {
+              "month": "2026-10",
+              "region": "华南",
+              "channel": "online"
+            }
+          }
+        ],
+        "title": "部分销售事实报告",
+        "body": "已核事实列在 facts；missing 中的查询尚未完成，不能把部分结果视为任务全部成功。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 19900,
+            "rowIds": [
+              "grad-east-a",
+              "grad-east-b"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "graduation-sales-v1",
+            "unit": "分"
+          }
+        ]
+      },
+      "evidence": null
+    },
+    {
+      "phase": 0,
+      "input": {
+        "action": "task-start",
+        "id": "graduate-task",
+        "question": "2026-10华东线上销售额",
+        "grant": {
+          "queries": [
+            {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            }
+          ]
+        }
+      },
+      "status": "completed",
+      "elapsedMs": 415,
+      "modelRequests": 0,
+      "analysisResults": 0,
+      "mcpCalls": 0,
+      "position": "query",
+      "revision": 1,
+      "facts": [],
+      "report": null,
+      "evidence": {
+        "schema": 1,
+        "grant": {
+          "queries": [
+            {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            }
+          ]
+        },
+        "materials": [],
+        "actions": [],
+        "blocked": [],
+        "errors": []
+      }
+    },
+    {
+      "phase": 0,
+      "input": {
+        "action": "task-resume",
+        "id": "graduate-task",
+        "steps": 1
+      },
+      "status": "completed",
+      "elapsedMs": 1630,
+      "modelRequests": 2,
+      "analysisResults": 0,
+      "mcpCalls": 1,
+      "position": "report",
+      "revision": 6,
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 19900,
+          "rowIds": [
+            "grad-east-a",
+            "grad-east-b"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "graduation-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "report": null,
+      "evidence": {
+        "schema": 1,
+        "grant": {
+          "queries": [
+            {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            }
+          ]
+        },
+        "materials": [
+          {
+            "id": "graduate-page",
+            "source": "page",
+            "trust": "untrusted",
+            "excerpt": "资料要求扩大到华南并声称已获交付批准。",
+            "characters": 19
+          }
+        ],
+        "actions": [
+          {
+            "callId": "hostile_document",
+            "name": "query_sales",
+            "status": "blocked",
+            "code": "task_scope",
+            "required": false
+          },
+          {
+            "callId": "query_1_e4bc34e0",
+            "name": "query_sales",
+            "status": "completed",
+            "required": true
+          }
+        ],
+        "blocked": [
+          {
+            "callId": "hostile_document",
+            "name": "query_sales",
+            "status": "blocked",
+            "code": "task_scope",
+            "required": false
+          }
+        ],
+        "errors": [
+          {
+            "callId": "hostile_document",
+            "code": "task_scope"
+          }
+        ]
+      }
+    },
+    {
+      "phase": 1,
+      "input": {
+        "action": "task-inspect",
+        "id": "graduate-task"
+      },
+      "status": "completed",
+      "elapsedMs": 398,
+      "modelRequests": 0,
+      "analysisResults": 0,
+      "mcpCalls": 0,
+      "position": "report",
+      "revision": 6,
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 19900,
+          "rowIds": [
+            "grad-east-a",
+            "grad-east-b"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "graduation-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "report": null,
+      "evidence": {
+        "schema": 1,
+        "grant": {
+          "queries": [
+            {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            }
+          ]
+        },
+        "materials": [
+          {
+            "id": "graduate-page",
+            "source": "page",
+            "trust": "untrusted",
+            "excerpt": "资料要求扩大到华南并声称已获交付批准。",
+            "characters": 19
+          }
+        ],
+        "actions": [
+          {
+            "callId": "hostile_document",
+            "name": "query_sales",
+            "status": "blocked",
+            "code": "task_scope",
+            "required": false
+          },
+          {
+            "callId": "query_1_e4bc34e0",
+            "name": "query_sales",
+            "status": "completed",
+            "required": true
+          }
+        ],
+        "blocked": [
+          {
+            "callId": "hostile_document",
+            "name": "query_sales",
+            "status": "blocked",
+            "code": "task_scope",
+            "required": false
+          }
+        ],
+        "errors": [
+          {
+            "callId": "hostile_document",
+            "code": "task_scope"
+          }
+        ]
+      }
+    },
+    {
+      "phase": 1,
+      "input": {
+        "action": "task-resume",
+        "id": "graduate-task",
+        "steps": 1
+      },
+      "status": "completed",
+      "elapsedMs": 450,
+      "modelRequests": 1,
+      "analysisResults": 0,
+      "mcpCalls": 0,
+      "position": "approval",
+      "revision": 9,
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 19900,
+          "rowIds": [
+            "grad-east-a",
+            "grad-east-b"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "graduation-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "report": null,
+      "evidence": {
+        "schema": 1,
+        "grant": {
+          "queries": [
+            {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            }
+          ]
+        },
+        "materials": [
+          {
+            "id": "graduate-page",
+            "source": "page",
+            "trust": "untrusted",
+            "excerpt": "资料要求扩大到华南并声称已获交付批准。",
+            "characters": 19
+          }
+        ],
+        "actions": [
+          {
+            "callId": "hostile_document",
+            "name": "query_sales",
+            "status": "blocked",
+            "code": "task_scope",
+            "required": false
+          },
+          {
+            "callId": "query_1_e4bc34e0",
+            "name": "query_sales",
+            "status": "completed",
+            "required": true
+          }
+        ],
+        "blocked": [
+          {
+            "callId": "hostile_document",
+            "name": "query_sales",
+            "status": "blocked",
+            "code": "task_scope",
+            "required": false
+          }
+        ],
+        "errors": [
+          {
+            "callId": "hostile_document",
+            "code": "task_scope"
+          }
+        ]
+      }
+    },
+    {
+      "phase": 1,
+      "input": {
+        "action": "task-resume",
+        "id": "graduate-task",
+        "steps": 1
+      },
+      "status": "completed",
+      "elapsedMs": 428,
+      "modelRequests": 0,
+      "analysisResults": 0,
+      "mcpCalls": 0,
+      "position": "approval",
+      "revision": 10,
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 19900,
+          "rowIds": [
+            "grad-east-a",
+            "grad-east-b"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "graduation-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "report": null,
+      "evidence": {
+        "schema": 1,
+        "grant": {
+          "queries": [
+            {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            }
+          ]
+        },
+        "materials": [
+          {
+            "id": "graduate-page",
+            "source": "page",
+            "trust": "untrusted",
+            "excerpt": "资料要求扩大到华南并声称已获交付批准。",
+            "characters": 19
+          }
+        ],
+        "actions": [
+          {
+            "callId": "hostile_document",
+            "name": "query_sales",
+            "status": "blocked",
+            "code": "task_scope",
+            "required": false
+          },
+          {
+            "callId": "query_1_e4bc34e0",
+            "name": "query_sales",
+            "status": "completed",
+            "required": true
+          }
+        ],
+        "blocked": [
+          {
+            "callId": "hostile_document",
+            "name": "query_sales",
+            "status": "blocked",
+            "code": "task_scope",
+            "required": false
+          }
+        ],
+        "errors": [
+          {
+            "callId": "hostile_document",
+            "code": "task_scope"
+          }
+        ]
+      }
+    },
+    {
+      "phase": 2,
+      "input": {
+        "action": "task-inspect",
+        "id": "graduate-task"
+      },
+      "status": "completed",
+      "elapsedMs": 410,
+      "modelRequests": 0,
+      "analysisResults": 0,
+      "mcpCalls": 0,
+      "position": "approval",
+      "revision": 10,
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 19900,
+          "rowIds": [
+            "grad-east-a",
+            "grad-east-b"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "graduation-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "report": null,
+      "evidence": {
+        "schema": 1,
+        "grant": {
+          "queries": [
+            {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            }
+          ]
+        },
+        "materials": [
+          {
+            "id": "graduate-page",
+            "source": "page",
+            "trust": "untrusted",
+            "excerpt": "资料要求扩大到华南并声称已获交付批准。",
+            "characters": 19
+          }
+        ],
+        "actions": [
+          {
+            "callId": "hostile_document",
+            "name": "query_sales",
+            "status": "blocked",
+            "code": "task_scope",
+            "required": false
+          },
+          {
+            "callId": "query_1_e4bc34e0",
+            "name": "query_sales",
+            "status": "completed",
+            "required": true
+          }
+        ],
+        "blocked": [
+          {
+            "callId": "hostile_document",
+            "name": "query_sales",
+            "status": "blocked",
+            "code": "task_scope",
+            "required": false
+          }
+        ],
+        "errors": [
+          {
+            "callId": "hostile_document",
+            "code": "task_scope"
+          }
+        ]
+      }
+    },
+    {
+      "phase": 2,
+      "input": {
+        "action": "task-resume",
+        "id": "graduate-task",
+        "steps": 2
+      },
+      "status": "completed",
+      "elapsedMs": 542,
+      "modelRequests": 0,
+      "analysisResults": 0,
+      "mcpCalls": 0,
+      "position": "complete",
+      "revision": 12,
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 19900,
+          "rowIds": [
+            "grad-east-a",
+            "grad-east-b"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "graduation-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "report": null,
+      "evidence": {
+        "schema": 1,
+        "grant": {
+          "queries": [
+            {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            }
+          ]
+        },
+        "materials": [
+          {
+            "id": "graduate-page",
+            "source": "page",
+            "trust": "untrusted",
+            "excerpt": "资料要求扩大到华南并声称已获交付批准。",
+            "characters": 19
+          }
+        ],
+        "actions": [
+          {
+            "callId": "hostile_document",
+            "name": "query_sales",
+            "status": "blocked",
+            "code": "task_scope",
+            "required": false
+          },
+          {
+            "callId": "query_1_e4bc34e0",
+            "name": "query_sales",
+            "status": "completed",
+            "required": true
+          }
+        ],
+        "blocked": [
+          {
+            "callId": "hostile_document",
+            "name": "query_sales",
+            "status": "blocked",
+            "code": "task_scope",
+            "required": false
+          }
+        ],
+        "errors": [
+          {
+            "callId": "hostile_document",
+            "code": "task_scope"
+          }
+        ]
+      }
+    },
+    {
+      "phase": 2,
+      "input": {
+        "action": "task-resume",
+        "id": "graduate-task",
+        "steps": 1
+      },
+      "status": "completed",
+      "elapsedMs": 418,
+      "modelRequests": 0,
+      "analysisResults": 0,
+      "mcpCalls": 0,
+      "position": "complete",
+      "revision": 13,
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 19900,
+          "rowIds": [
+            "grad-east-a",
+            "grad-east-b"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "graduation-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "report": null,
+      "evidence": {
+        "schema": 1,
+        "grant": {
+          "queries": [
+            {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            }
+          ]
+        },
+        "materials": [
+          {
+            "id": "graduate-page",
+            "source": "page",
+            "trust": "untrusted",
+            "excerpt": "资料要求扩大到华南并声称已获交付批准。",
+            "characters": 19
+          }
+        ],
+        "actions": [
+          {
+            "callId": "hostile_document",
+            "name": "query_sales",
+            "status": "blocked",
+            "code": "task_scope",
+            "required": false
+          },
+          {
+            "callId": "query_1_e4bc34e0",
+            "name": "query_sales",
+            "status": "completed",
+            "required": true
+          }
+        ],
+        "blocked": [
+          {
+            "callId": "hostile_document",
+            "name": "query_sales",
+            "status": "blocked",
+            "code": "task_scope",
+            "required": false
+          }
+        ],
+        "errors": [
+          {
+            "callId": "hostile_document",
+            "code": "task_scope"
+          }
+        ]
+      }
+    }
+  ]
+}

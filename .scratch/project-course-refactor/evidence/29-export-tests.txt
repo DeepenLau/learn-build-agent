@@ -1,0 +1,12 @@
+✔ the course entrance leads to the shared final experience and the first project lesson (17.858041ms)
+✔ returning to an early lesson keeps the personal project operations visible and read-only before desktop hydration (26.998834ms)
+✔ the experience route selects the last published reference and offers actual stage sources without rewriting them (14.136375ms)
+✔ the personal graduation archive includes reproducible instructions and the existing evaluation client (51.050667ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 396.219041

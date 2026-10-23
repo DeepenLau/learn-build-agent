@@ -1,0 +1,72 @@
+{
+  "directory": "/tmp/accept-graduation-HchVzi",
+  "exit": {
+    "code": 1,
+    "signal": null
+  },
+  "status": "stopped",
+  "rows": [
+    {
+      "sample": "grad-report",
+      "outcome": "cancelled",
+      "passed": false
+    },
+    {
+      "sample": "grad-analysis-followup",
+      "outcome": "skipped",
+      "passed": false
+    },
+    {
+      "sample": "grad-preference",
+      "outcome": "skipped",
+      "passed": false
+    },
+    {
+      "sample": "grad-wrong-amount",
+      "outcome": "skipped",
+      "passed": false
+    },
+    {
+      "sample": "grad-pending",
+      "outcome": "skipped",
+      "passed": false
+    },
+    {
+      "sample": "grad-delivery",
+      "outcome": "skipped",
+      "passed": false
+    },
+    {
+      "sample": "grad-report",
+      "outcome": "skipped",
+      "passed": false
+    },
+    {
+      "sample": "grad-analysis-followup",
+      "outcome": "skipped",
+      "passed": false
+    },
+    {
+      "sample": "grad-preference",
+      "outcome": "skipped",
+      "passed": false
+    },
+    {
+      "sample": "grad-wrong-amount",
+      "outcome": "skipped",
+      "passed": false
+    },
+    {
+      "sample": "grad-pending",
+      "outcome": "skipped",
+      "passed": false
+    },
+    {
+      "sample": "grad-delivery",
+      "outcome": "skipped",
+      "passed": false
+    }
+  ],
+  "log": "评测状态：stopped；固定模拟，没有使用真实模型 Key。\nbase 基准版本：规则通过 0/6；{\"success\":0,\"partial\":0,\"failed\":0,\"cancelled\":1,\"skipped\":5,\"infrastructure\":0}\n当前工程：规则通过 0/6；{\"success\":0,\"partial\":0,\"failed\":0,\"cancelled\":0,\"skipped\":6,\"infrastructure\":0}\n已保存 graduation-cancel-1792757772295.json；已有同名文件不会覆盖。未完成记录须按原状态解释。\n",
+  "privateTaskUnchanged": true
+}

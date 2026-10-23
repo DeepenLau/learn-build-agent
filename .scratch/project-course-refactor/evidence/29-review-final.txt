@@ -1,0 +1,12 @@
+✔ the first graduation lesson adds its actual provided files without replacing personal code (3.962875ms)
+✔ the graduation workspace renders the same selectable hostile and partial scenarios described in its lesson (30.097292ms)
+✔ public circuit checks accept a real equivalent source that returns reordered filter fields (8588.271125ms)
+✔ the public graduation selector forwards each selected scenario to the same real project execution (1330.718167ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10579.869333
