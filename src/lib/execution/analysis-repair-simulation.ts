@@ -12,7 +12,7 @@ export function simulateAnalysisRepairResponse(request:ModelRequest,scenario:Pro
   const query=makeSalesQueryPlan(question,request.tools).find(call=>call.name==='query_sales');if(!query)return;
   let code=simulatedAnalysisCode.replace('quantity: groups.reduce((sum,g) => sum + g.quantity, 0)','quantity: data.rows.length');
   if(scenario==='repair-compile')code=simulatedAnalysisCode.replace("return { kind: 'regions'","return (; return { kind: 'regions'");
-  if(scenario==='repair-runtime')code=simulatedAnalysisCode.replace("console.log('分析记录数', data.rows.length);","throw new Error('analysis_demo_failure');");
+  if(scenario==='repair-runtime')code=simulatedAnalysisCode.replace("\n","\n  throw new Error('analysis_demo_failure');\n");
   return{output_text:'模拟器提供一个待修复片段，接下来会真实运行。',output:[{type:'function_call',call_id:'initial-analysis',name:'analyze_sales',arguments:JSON.stringify({filters:query.args,code})}]};
  }
  const failed=receipts.find(receipt=>receipt.result.ok===false&&object(receipt.result.repair).analysisId);
@@ -20,7 +20,7 @@ export function simulateAnalysisRepairResponse(request:ModelRequest,scenario:Pro
   const target=object(failed.result.repair);
   const args:Record<string,unknown>={analysisId:target.analysisId,baseDigest:target.baseDigest,target:'analysis.ts',find:'quantity: data.rows.length',replace:'quantity: groups.reduce((sum,g) => sum + g.quantity, 0)'};
   if(scenario==='repair-compile'){args.find="return (; return {";args.replace='return {';}
-  if(scenario==='repair-runtime'){args.find="throw new Error('analysis_demo_failure');";args.replace="console.log('分析记录数', data.rows.length);";}
+  if(scenario==='repair-runtime'){args.find="throw new Error('analysis_demo_failure');";args.replace="";}
   if(scenario==='repair-stale')args.baseDigest='0'.repeat(64);
   if(scenario==='repair-outside')args.target='src/main.ts';
   if(scenario==='repair-budget')args.budget={timeMs:999999};

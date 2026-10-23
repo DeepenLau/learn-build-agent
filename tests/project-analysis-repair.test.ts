@@ -176,7 +176,7 @@ test('real SDK mode applies only the returned bounded patch and never falls back
   return new Response(delta+'data: '+JSON.stringify({type:'response.completed',response:{status:'completed',output:response.output,usage:{output_tokens:100}}})+'\n\n',{headers:{'content-type':'text/event-stream'}});
  }));
  const result=await executeSandbox({project:analysisRepairProject,mode:'real',input:'分析销售',data,budget:projectModelBudget},{model,simulatedModel:async()=>{throw new Error('unexpected fallback');}});
- assert.equal(result.status,'completed',result.error);assert.equal(calls,3);
+ assert.equal(result.status,'completed',JSON.stringify({error:result.error,calls,events:result.events?.map(event=>({kind:event.kind,label:event.label,chars:JSON.stringify(event.output??event.error??'').length}))}));assert.equal(calls,3);
  assert.equal(result.events?.filter(event=>event.kind==='analysis-result').length,2);
  assert.equal((result.value as {facts:{quantity:number}[]}).facts[0].quantity,4);
  assert.equal(JSON.stringify(result).includes(config.apiKey),false);
