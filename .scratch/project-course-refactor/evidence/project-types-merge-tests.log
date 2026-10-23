@@ -1,0 +1,11 @@
+✔ the project type audit checks real Zod v3, cross-file types and missing imports without host globals (319.827541ms)
+✔ every lesson variant is reported and reusing a version cannot hide changed source diagnostics (54.092292ms)
+✔ shared semantic results never skip the identity or version validation of a later variant (85.681541ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 869.434667

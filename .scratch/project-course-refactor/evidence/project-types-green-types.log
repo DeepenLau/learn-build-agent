@@ -1,0 +1,9 @@
+✔ the project type audit checks real Zod v3, cross-file types and missing imports without host globals (274.76575ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 549.992833
