@@ -63,7 +63,7 @@ export const structuredLessons: ProjectLesson[] = [
   },
   {
     id: 'structured-answer-challenge', title: '换一批记录检查结构化回答', order: 90, stage: 'S1', version: '1', checksVersion: '1', status: 'published',
-    prerequisites: ['完成预算、JSON 解码和字段校验三课；能从运行轨迹查找原始模型返回'], legacyTopics: ['0.12', '0.13', '4.2', '4.7', '14.9'],
+    prerequisites: ['完成预算、JSON 解码和字段校验三课；能从运行轨迹查找原始模型返回'], legacyTopics: ['0.3', '0.12', '0.13', '4.2', '4.7', '14.9'],
     starter: structuredChallengeStarter, reference: structuredAnswerProject,
     input: '{"region":"西南","amountCents":67000,"source":"southwest-new"}', check: 'fields', sampleOutput: { region: '西南', amountCents: 67000, source: 'southwest-new' },
     blocks: [

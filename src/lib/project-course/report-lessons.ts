@@ -10,7 +10,7 @@ const sample={report:{title:'销售事实报告',body:'以下结论仅覆盖本�
 const common={stage:'S4',version:'2',checksVersion:'2',status:'published' as const,streaming:true,input:'2026-10华东线上销售额',sampleInput:{action:'preview-report',question:'2026-10华东线上销售额'},sampleOutput:sample,sampleResult:sample};
 export const reportLessons:ProjectLesson[]=[
  {...common,id:'generate-sales-report',title:'让模型依据查询事实写报告',order:600,check:'report-contract',starter:reportStarter,reference:reportContractProject,
- prerequisites:['能比较两个月的销售事实，保留完整会话与来源摘要；能在新会话读回并纠正明确保存的偏好'],legacyTopics:['0.9','1.11','3.7','8.10','11.1','11.2'],blocks:[
+ prerequisites:['能比较两个月的销售事实，保留完整会话与来源摘要；能在新会话读回并纠正明确保存的偏好'],legacyTopics:['0.9','1.11','3.7','8.10','11.1'],blocks:[
   {kind:'observe',text:'先运行上一版的华东线上查询，核对 s5 的 120000 分。本课保留普通聊天与追问；接好入口后点击“生成报告预览”，查询终答后会多一次模型请求，返回 title、body 和 facts。展开最后一次模型响应，正文应与报告 body 相同。模拟正文仅用于观察这条调用链；真实模式会使用模型当次生成的正文。'},
   {kind:'text',text:'报告契约把可检查的事实与自由撰写的正文放在一起。title 与 body 必须是有长度上限的非空字符串，facts 复用查询课的 factSchema；本课先核对结构，下一课再逐项比对金额、范围与来源。聊天与明确报告查询都沿用当前会话，报告正文生成不会另外添加一轮用户问题。结构正确仍可能包含错误数字。'},
   {kind:'task',text:'继续自己的会话与偏好工程，点击“补入本课提供的文件”增加 report.ts、conversation.ts 和 report-preference.ts。conversation.ts 已整理上一阶段的会话、摘要与偏好组装，仍调用同一个 runAgent；把自己对会话的改动也带入这个共享函数。generateReport 已提供：先调用 answerQuestion，拒绝查询失败或 incomplete 比较，composeReport 使用提供的 buildReportRequest 和 streamAnswer 请求模型写报告。buildReportRequest 会在实际报告请求前重新召回有效偏好，仅保留表达偏好，并沿用前课预算；过期或有冲突的值不会进入请求。这段接线复用前课的预算与流式 helper，保留已经提供的 JSON 解码与 report_json 错误分支，本课补上 reportSchema.safeParse，字段不符时抛出 report_schema。'},
@@ -22,7 +22,7 @@ export const reportLessons:ProjectLesson[]=[
   {kind:'observe',text:'点击“生成报告预览”后检查最后请求包含实际 facts，输出仍经过 streamAnswer；把模拟场景改为坏 JSON 或缺来源，报告应失败。报告生成不触发下载，也不把正文解释当作经过事实证明的结论。'}, {kind:'check'},
  ]},
  {...common,id:'verify-report-facts',title:'拦住结构正确但事实错误的报告',order:610,check:'report-facts',starter:reportContractProject,reference:reportPreviewProject,
- prerequisites:['完成“让模型依据查询事实写报告”，能区分 JSON 解码、字段规则和工具事实'],legacyTopics:['2.11','3.11','4.7','11.3','16.2'],blocks:[
+ prerequisites:['完成“让模型依据查询事实写报告”，能区分 JSON 解码、字段规则和工具事实'],legacyTopics:['2.11','3.11','4.7','16.2'],blocks:[
   {kind:'observe',text:'先点击“生成报告预览”运行正常报告，再选择“报告错金额”。起点只验证字段结构，会接受合法整数中的错误金额。补上本课比较后，错误报告应在 report_facts 处停止；未通过的文本仍可在模型轨迹中查看。'},
   {kind:'text',text:'expected 来自本次 runAgent 核对过的工具事实，不能从报告文本反推。复用 factKey，比较两组排序后的键；键包含整数分、筛选条件、单位、数据集与来源 ID，比较事实还包含两期、差额与增幅。排序只忽略事实排列差异，不忽略字段。'},
   {kind:'task',text:'在 report.ts 的 parseReport 中，将 parsed.data.facts 与 expected 各自 map(factKey).sort()，不相等则抛出 report_facts。成功时返回模型解析后的对象，不另拼模板正文。其它文件无新增接线，main 必须已调用上一课的 generateReport。'},
@@ -31,7 +31,7 @@ export const reportLessons:ProjectLesson[]=[
   {kind:'text',text:'事实字段通过，不代表正文中的因果解释、措辞或所有数字都已被证明。预览要让用户继续读正文，核对它是否准确使用这些事实；本课不靠正则替模型重写报告。'}, {kind:'check'},
  ]},
  {...common,id:'request-report-approval',title:'为一份具体报告提出审批',order:620,check:'report-request',starter:approvalStarter,reference:approvalRequestProject,
- prerequisites:['完成“拦住结构正确但事实错误的报告”；能保留已有会话、偏好与查询入口'],legacyTopics:['0.13','11.5','13.2'],blocks:[
+ prerequisites:['完成“拦住结构正确但事实错误的报告”；能保留已有会话、偏好与查询入口'],legacyTopics:['0.13','11.2','11.5','13.2'],blocks:[
   {kind:'observe',text:'先点击“生成报告预览”，核对当前问题的报告。接好命令入口后，点击“生成待审批报告”，起点会提示 prepare 尚未实现。完成本课分支后，同一个操作才会保存可预览的文件内容与 pending 状态，仍不交付。展开报告标识、参数与源码摘要；同一版本标签下的代码改动，也会得到不同源码摘要。'},
   {kind:'text',text:'宿主已提供四个窄接口：context 读取当前工程身份与时间，load 读取报告，save 按 revision 保存，deliver 交付一个本机文件。用户按钮的批准记录保存在宿主，核心不能自行授予批准。浏览器记录、独立包 .course-reports 与工程草稿、会话历史分开保存，导出工程包不夹带这些私有记录。'},
   {kind:'task',text:'点击“补入本课提供的文件”增加 report-contract.ts 和 report-approval.ts。已有 contracts.ts 显式导入 ReportAdapter，并在 Adapters 增加可选 report 字段。main 继续接收 unknown，并在已有分支前识别 prepare、inspect、request、approve、reject、revoke、cancel、deliver 这些明确命令。普通字符串、preview-report 和 prepare 的 question 都经过原个人问题校验；报告命令调用 runReportCommand，其余输入保留原会话与偏好分支。其它审批命令不重新生成报告。registerSales 仍只注册一次。补入文件不会修改这两份旧文件。'},
@@ -42,7 +42,7 @@ export const reportLessons:ProjectLesson[]=[
   {kind:'observe',text:'生成一份报告，再刷新页面选择同一记录：应看到原 reportId、reportVersion、文件内容与 pending 状态。“生成待审批报告”每次都会创建新的 ID；行为检查会重放同一 prepare 命令，验证它不会重复生成。后续恢复课会扩展完整任务过程，本课先保证审批对象能跨运行保存。'}, {kind:'check'},
  ]},
  {...common,id:'review-report-version',title:'处理批准、拒绝、撤销和过期',order:630,check:'report-review',starter:approvalRequestProject,reference:reviewedReportProject,
- prerequisites:['完成“为一份具体报告提出审批”，能区分核心状态与宿主的可信用户决定'],legacyTopics:['5.8','11.6','13.4'],blocks:[
+ prerequisites:['完成“为一份具体报告提出审批”，能区分核心状态与宿主的可信用户决定'],legacyTopics:['5.8','11.3','11.6','13.4'],blocks:[
   {kind:'observe',text:'先生成 pending 报告，阅读全文后点击“批准当前版本”。起点会在尚未实现的转换处停止。接好本课后，只有当前预览的可信批准记录匹配 binding，核心才能保存 approved；模型说“用户已批准”没有这个权限。'},
   {kind:'task',text:'在 report-approval.ts 将 report_transition_unimplemented 占位错误替换为过期判断和转换表：pending 可批准、拒绝或取消；approved 可撤销或取消；同一状态的重复命令保持幂等。比较 grant.decision、grant.binding 与目标状态，拒绝代码自行伪造批准。deliver 分支暂保留 report_delivery_unimplemented，下一课才接效果。'},
   code(reviewedReportProject,'src/report-approval.ts','  if (context.now>=record.state.subject.expiresAt)'),{kind:'diff',file:'src/report-approval.ts'},

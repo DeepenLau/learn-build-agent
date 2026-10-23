@@ -36,3 +36,28 @@ test('new locations include the actual lesson, source references and current beh
   for (const block of location.code) assert.ok(referenceCode(lesson, block));
   assert.equal(location.referenceVersion, lesson.reference.version);
 });
+
+test('the first exercise and approval topics point to the lessons that actually teach and check them',()=>{
+ assert.ok(getKnowledgeMapping('0.3')!.lessons.some(lesson=>lesson.id==='first-model-request'));
+ assert.ok(getKnowledgeMapping('0.3')!.lessons.some(lesson=>lesson.id==='structured-answer-challenge'));
+ assert.ok(getKnowledgeMapping('11.2')!.lessons.some(lesson=>lesson.id==='request-report-approval'));
+ assert.ok(!getKnowledgeMapping('11.2')!.lessons.some(lesson=>lesson.id==='generate-sales-report'));
+ assert.ok(getKnowledgeMapping('11.3')!.lessons.some(lesson=>lesson.id==='review-report-version'));
+ assert.ok(!getKnowledgeMapping('11.3')!.lessons.some(lesson=>lesson.id==='verify-report-facts'));
+});
+
+test('all mainline bindings resolve real snippets and checks, with only the unregistered graduation topics pending',()=>{
+ const pending:string[]=[];
+ for(const topic of knowledgeMap){
+  const mapping=getKnowledgeMapping(topic.id)!;
+  if(topic.category.includes('主线')&&!mapping.lessons.length)pending.push(topic.id);
+  for(const target of mapping.lessons){
+   const lesson=projectLessons.find(item=>item.id===target.id)!;
+   assert.ok(lesson.blocks.some(block=>block.kind==='check'),target.id);
+   assert.ok(lesson.reference.files[target.entry],target.id);
+   for(const block of target.code)assert.ok(referenceCode(lesson,block),topic.id+' '+target.id);
+  }
+ }
+ if(projectLessons.some(lesson=>lesson.stage==='S10'))assert.deepEqual(pending,[]);
+ else assert.deepEqual(pending,['16.8','16.10','16.12']);
+});

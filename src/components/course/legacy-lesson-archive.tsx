@@ -6,7 +6,7 @@ import { LegacyDraftArchive } from './legacy-draft-archive';
 
 export function LegacyLessonArchive({ lesson, locations, demoSources, footer }: { lesson: Lesson; locations?: ReactNode; demoSources?: DemoSource[]; footer?: ReactNode }) {
   const exercise = lesson.exercise;
-  return <article className="lesson-article space-y-6" aria-label="旧版课时只读归档">
+  return <article className="lesson-article course-document space-y-6" aria-label="旧版课时只读归档">
     <header><p className="eyebrow">旧版只读归档 · {lesson.status === 'published' ? '原已发布课时' : '原规划课时，正文未发布'}</p><h1>{lesson.id} {lesson.title}</h1><p>这里保留旧版内容和个人草稿，不再运行或编辑旧练习。正文中的操作说明是历史记录。</p><CourseLink href="/project/first-model-request">进入新版工程课程</CourseLink></header>
     {locations && <section aria-label="对应的新知识位置"><h2>对应的新知识位置</h2>{locations}</section>}
     <LegacyDraftArchive key={lesson.id} lesson={lesson} />

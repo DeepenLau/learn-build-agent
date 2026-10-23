@@ -18,7 +18,8 @@ export function getKnowledgeMapping(id: string) {
       referenceVersion: lesson.reference.version,
       check: lesson.check,
       checksVersion: lesson.checksVersion,
-      code: lesson.blocks.filter(block => block.kind === 'code'),
+      entry: lesson.reference.entry,
+      code: lesson.blocks.flatMap((block,index) => block.kind === 'code' ? [{...block,anchor:'project-block-'+index}] : []),
     })),
   };
 }
