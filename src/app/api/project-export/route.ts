@@ -1,3 +1,4 @@
+import { projectPairRequestBytes } from '@/lib/project-course/source';
 import { createProjectArchive } from '@/lib/project-course/export';
 
 export async function POST(request: Request) {
@@ -10,7 +11,7 @@ export async function POST(request: Request) {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > 1_300_000) { await reader.cancel(); return Response.json({ error: '工程请求过大' }, { status: 413 }); }
+      if (size > projectPairRequestBytes) { await reader.cancel(); return Response.json({ error: '工程请求过大' }, { status: 413 }); }
       chunks.push(value);
     }
     const value=JSON.parse(Buffer.concat(chunks).toString('utf8'));

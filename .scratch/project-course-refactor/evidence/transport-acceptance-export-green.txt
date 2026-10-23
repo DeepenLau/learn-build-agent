@@ -1,0 +1,102 @@
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +101
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 101, reused 101, downloaded 0, added 101, done
+
+dependencies:
++ @modelcontextprotocol/sdk 1.32.1
++ openai 7.39.0
++ quickjs-emscripten 0.32.0
++ typescript 5.9.3 (7.0.2 is available)
++ zod 4.6.7
+
+Done in 982ms using pnpm v11.7.0
+{
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/course-standalone-veThQ5",
+  "url": "http://127.0.0.1:52375",
+  "original": {
+    "message": "欢迎，开发者"
+  },
+  "edited": {
+    "message": "已修改，开发者"
+  },
+  "sharedRuntime": true,
+  "install": "passed",
+  "originBoundary": "passed",
+  "streamEvidence": []
+}
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +101
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 101, reused 101, downloaded 0, added 101, done
+
+dependencies:
++ @modelcontextprotocol/sdk 1.32.1
++ openai 7.39.0
++ quickjs-emscripten 0.32.0
++ typescript 5.9.3 (7.0.2 is available)
++ zod 4.6.7
+
+Done in 982ms using pnpm v11.7.0
+{
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/course-standalone-WtPwbd",
+  "url": "http://127.0.0.1:52385",
+  "original": {
+    "answer": "模拟回答：开发者\n收到的指令：你是业务助理，只根据给定记录，用列表回答。"
+  },
+  "edited": {
+    "answer": "模拟回答：开发者\n收到的指令：只输出给定来源。"
+  },
+  "sharedRuntime": true,
+  "install": "passed",
+  "originBoundary": "passed",
+  "streamEvidence": []
+}
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +101
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 101, reused 101, downloaded 0, added 101, done
+
+dependencies:
++ @modelcontextprotocol/sdk 1.32.1
++ openai 7.39.0
++ quickjs-emscripten 0.32.0
++ typescript 5.9.3 (7.0.2 is available)
++ zod 4.6.7
+
+Done in 1.1s using pnpm v11.7.0
+{
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/course-standalone-Qk4KeN",
+  "url": "http://127.0.0.1:52465",
+  "original": {
+    "answer": "模拟回答：开发者\n收到的指令：你是业务助理，只根据给定记录，用列表回答。"
+  },
+  "edited": {
+    "answer": "模拟回答：开发者\n收到的指令：只输出给定来源。"
+  },
+  "sharedRuntime": true,
+  "install": "passed",
+  "originBoundary": "passed",
+  "streamEvidence": [
+    {
+      "scenario": "normal",
+      "deltas": 4,
+      "status": "completed"
+    },
+    {
+      "scenario": "stream-start-failure",
+      "deltas": 0,
+      "status": "failed"
+    },
+    {
+      "scenario": "stream-interrupted",
+      "deltas": 2,
+      "status": "failed"
+    },
+    {
+      "scenario": "stop",
+      "deltas": 1,
+      "status": "stopped"
+    }
+  ]
+}

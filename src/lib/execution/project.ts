@@ -14,6 +14,12 @@ export function compileProject(project: ProjectSource, options: { presetZod?: bo
   const mappings = new Map<string, TraceMap>();
   for (const path of paths) {
     const code = project.files[path];
+    const nul = code.indexOf('\0');
+    if (nul >= 0) {
+      const file = ts.createSourceFile(path, code, ts.ScriptTarget.ES2022, true);
+      const location = file.getLineAndCharacterOfPosition(nul);
+      throw new ProjectCompileError('不支持字面 NUL 字符，请在字符串中使用 \\0 或 \\u0000 转义写法。', { file: path, line: location.line + 1, column: location.character + 1 });
+    }
     const compiled = ts.transpileModule(code, { fileName: path, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, sourceMap: true, inlineSources: true }, reportDiagnostics: true });
     const error = compiled.diagnostics?.find(item => item.category === ts.DiagnosticCategory.Error);
     if (error) {

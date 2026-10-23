@@ -1,0 +1,24 @@
+✔ the report stage retains ordinary chat and paired follow-ups while report generation uses an explicit command (1056.051792ms)
+✔ an explicit report can resolve its question from the selected conversation (694.410542ms)
+✔ a corrected preference changes the actual report request and model body in a new session (798.1465ms)
+✔ the report lesson check rejects a disconnected corrected-preference request (2570.303917ms)
+✔ the task stage keeps chat and resumes its saved facts in a fresh task store (812.908ms)
+✔ a resumed task interprets its original follow-up independently of the newly selected conversation (1079.291042ms)
+✔ a durable query checkpoint resumes in a new sandbox by composing from saved facts without repeating the query (552.26775ms)
+✔ a recovered approval reuses the trusted report receipt and never repeats confirmed delivery (596.891625ms)
+✔ concurrent resumes acquire one task lease and the next sandbox advances from the saved query (513.280792ms)
+✔ invalid checkpoints and a real task without its current model configuration cannot dispatch or overwrite saved facts (901.076125ms)
+✔ expired task approval needs an explicit fresh request and never regenerates saved facts or report (641.818791ms)
+✔ save failure never claims a checkpoint, and lost delivery confirmation becomes review without another delivery attempt (782.798958ms)
+✔ task checks reject missing validation, fake saves and replay while accepting an equivalent bounded loop (11746.20425ms)
+✔ the personal report project continues through minimal task wiring while keeping all question guards and original instructions (4153.052584ms)
+✔ task storage diagnostics keep safe recovery paths without exposing raw secrets or absolute directories (131.687916ms)
+✔ trusted analysis-only and MCP query runs cannot receive the parent task capability (6.269417ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27810.416917

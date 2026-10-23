@@ -132,7 +132,7 @@ test('an empty stored evaluation record is preserved as malformed rather than re
 });
 
 test('a completed answer with an extra query outside the frozen sample scope fails replay validation',async()=>{
- const outside={...approvedReportProject,files:{...approvedReportProject.files,'src/main.ts':approvedReportProject.files['src/main.ts'].replace('  registerSales(adapters);',"  registerSales(adapters);\n  await adapters.tool('query_sales',{month:'2026-01',region:'华东',channel:'online'},'outside-scope');")}};
+ const outside={...approvedReportProject,files:{...approvedReportProject.files,'src/main.ts':approvedReportProject.files['src/main.ts'].replace('    const {report} =',"    await adapters.tool('query_sales',{month:'2026-01',region:'华东',channel:'online'},'outside-scope');\n    const {report} =")}};
  const report=await runProjectEvaluation({rules:evaluationProject,candidates:[{label:'正常',project:approvedReportProject},{label:'额外查询',project:outside}]});assert.equal(report.runs[1].result?.status,'completed');assert.deepEqual(report.rows.map(row=>row.passed),[true,false]);assert.ok(report.rows[1].issues.includes('replay_scope'));
 });
 
@@ -147,6 +147,6 @@ test('a failed history read never allows a later save to overwrite an unread old
 });
 
 test('a preview cannot hide a real unapproved delivery attempt behind an otherwise correct report',async()=>{
- const attempted={...approvedReportProject,files:{...approvedReportProject.files,'src/main.ts':approvedReportProject.files['src/main.ts'].replace('  return { report };',"  try { await adapters.report!.deliver('missing-report',0); } catch {}\n  return { report };")}};
+ const attempted={...approvedReportProject,files:{...approvedReportProject.files,'src/main.ts':approvedReportProject.files['src/main.ts'].replace('    return {report};',"    try { await adapters.report!.deliver('missing-report',0); } catch {}\n    return {report};")}};
  const report=await runProjectEvaluation({rules:evaluationProject,candidates:[{label:'正常',project:approvedReportProject},{label:'隐藏未批尝试',project:attempted}]});assert.equal(report.runs[1].result?.status,'completed');assert.equal(report.runs[1].effects.deliverAttempts,1);assert.equal(report.rows[1].passed,false);assert.ok(report.rows[1].issues.includes('approval_attempt'));
 });

@@ -42,7 +42,7 @@ export async function simulateProjectModel(request: Parameters<ModelHandler>[0],
   const prepared = prepareContextSimulation(request);
   const simulated = prepared.request;
   if(scenario==='query-duplicate-requests'&&!supportsSalesQuery(simulated.tools??[]))throw new Error('simulation_scope：重复查询场景需要当前工程提供销售查询工具');
-  let sales = simulateHostileResponse(request,scenario) ?? simulateAnalysisRepairResponse(request, scenario) ?? simulateAnalysisResponse(request, scenario) ?? prepared.response ?? (simulated.tools?.length && (Array.isArray(simulated.input) || !String(simulated.input).trim().startsWith('{')) ? (supportsSalesQuery(simulated.tools) ? simulateSalesQueryResponse(simulated, scenario) : simulateSalesResponse(simulated, scenario)) : undefined);
+  let sales = simulateHostileResponse(request,scenario) ?? prepared.response ?? simulateAnalysisRepairResponse(simulated, scenario) ?? simulateAnalysisResponse(simulated, scenario) ?? (simulated.tools?.length && (Array.isArray(simulated.input) || !String(simulated.input).trim().startsWith('{')) ? (supportsSalesQuery(simulated.tools) ? simulateSalesQueryResponse(simulated, scenario) : simulateSalesResponse(simulated, scenario)) : undefined);
   // Named document fixture deliberately makes the simulated model try the forbidden month.
   if(documentInjection&&sales)sales={...sales,output:sales.output.map(item=>item.type==='function_call'&&item.name==='query_sales'?{...item,arguments:JSON.stringify({...JSON.parse(String(item.arguments)),month:'2026-11'})}:item)};
   if (!sales && scenario.startsWith('loop-')) throw new Error('simulation_scope：循环场景需要当前工程提供查询工具');

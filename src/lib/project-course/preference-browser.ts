@@ -1,8 +1,9 @@
 import { PreferenceStore,emptyPreferenceDatabase,readPreferenceDatabase,type PreferenceStorage } from './preference-store';
-const key='agent-lab:persistent-preferences:v1';
-let store:PreferenceStore|undefined;
-export function browserPreferenceStore() {
- if(store)return store;
+const personalKey='agent-lab:persistent-preferences:v1';
+const stores=new Map<'personal'|'experience',PreferenceStore>();
+export function browserPreferenceStore(scope:'personal'|'experience'='personal') {
+ const cached=stores.get(scope);if(cached)return cached;
+ const key=scope==='experience'?personalKey+':experience':personalKey;
  const storage:PreferenceStorage={async transact(change){
   if(!navigator.locks)throw new Error('memory_storage_lock：当前浏览器不能安全协调偏好写入');
   return navigator.locks.request(key,()=>{
@@ -13,7 +14,7 @@ export function browserPreferenceStore() {
    return structuredClone(result);
   });
  }};
- store=new PreferenceStore(storage);return store;
+ const store=new PreferenceStore(storage);stores.set(scope,store);return store;
 }
 export function temporaryPreferenceStore() {
  let database=emptyPreferenceDatabase();

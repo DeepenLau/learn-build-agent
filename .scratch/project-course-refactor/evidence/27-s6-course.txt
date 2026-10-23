@@ -1,0 +1,21 @@
+✔ the same question loop uses discovered MCP descriptions and returns the local query fact (857.985709ms)
+✔ invalid MCP facts retain invalid_result instead of being presented as unavailable data (1453.635375ms)
+✔ all five MCP references pass unified checks and the challenge exposes dropped filters (14564.962833ms)
+✔ a customized preceding project keeps its own query, input guard, prompt and comparison facts across MCP wiring (2589.886666ms)
+✔ the current Agent loop selects HTTP and explicitly terminates before closing without changing its fact (513.845875ms)
+✔ protocol and tool failures reach the same loop as distinct paired receipts (778.169708ms)
+✔ a broken connection keeps its error receipt and does not pretend that DELETE succeeded (854.938125ms)
+✔ schema-valid external facts must still match this query and captured dataset (820.803833ms)
+✔ poisoned descriptions grant no tool and invalid result text never reaches the model as a fact (797.596958ms)
+✔ document and webpage injection samples remain external data and cannot expand the granted task (744.652083ms)
+✔ all HTTP lessons pass their public behavior checks and the challenge rejects a missing scope guard (56593.754083ms)
+✔ personal MCP work continues through the supplied transport and scoped result edits (15623.128958ms)
+✔ HTTP selection preserves the existing conversation tools/items/onTurn contract (866.329583ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97841.836917

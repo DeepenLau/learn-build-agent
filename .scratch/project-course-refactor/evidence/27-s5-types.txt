@@ -1,0 +1,13 @@
+sequence-report-task starter task-sequence-start-v2: 0 error(s)
+sequence-report-task reference task-sequence-v2: 0 error(s)
+serialize-task-state starter task-json-start-v2: 0 error(s)
+serialize-task-state reference task-json-v2: 0 error(s)
+save-task-checkpoint starter task-checkpoint-start-v2: 0 error(s)
+save-task-checkpoint reference task-checkpoint-v2: 0 error(s)
+validate-task-resume starter task-recovery-start-v2: 0 error(s)
+validate-task-resume reference task-recovery-v2: 0 error(s)
+resume-report-approval starter task-approval-start-v2: 0 error(s)
+resume-report-approval reference task-approval-recovery-v2: 0 error(s)
+recover-task-without-replay starter task-recovery-challenge-v2: 0 error(s)
+recover-task-without-replay reference task-durable-v2: 0 error(s)
+{"lessons":6,"variants":12,"uniqueSourceVersions":12,"errors":0}

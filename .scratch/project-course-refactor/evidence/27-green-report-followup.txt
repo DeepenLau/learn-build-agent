@@ -1,0 +1,10 @@
+✔ the report stage retains ordinary chat and paired follow-ups while report generation uses an explicit command (1034.614ms)
+✔ an explicit report can resolve its question from the selected conversation (702.426083ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2088.696625

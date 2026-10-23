@@ -1,6 +1,6 @@
 # 27: 最终成品收敛到完整参考工程
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 
@@ -14,3 +14,17 @@ Status: ready-for-agent
 - [ ] 最终成品、阶段参考和我的工程共用核心与预置界面，只切换工程版本。
 - [ ] 移除新主线对独立演示循环、固定问法和模板业务结论的依赖；保留归档所需旧实现。
 - [ ] 用追问偏好、报告、持久恢复、MCP、分析和纠错的组合任务验证整合，不能只验首页截图。
+
+## Comments
+
+首个S3→S4累计切片已完成核心、参考/起点、导读与检查，见[27-s4-validation.md](../evidence/27-s4-validation.md)。后续阶段、最终体验和整包组合仍待实施，状态保持claimed。
+
+S4→S5 累计接线与恢复已完成，见 [27-s5-validation.md](../evidence/27-s5-validation.md)。后续阶段仍在实施。
+
+S5→S6 累计 MCP、会话/观察/报告/任务组合已完成，见 [27-s6-validation.md](../evidence/27-s6-validation.md)。最终体验平台已隔离，完整后续链与新 UI 仍待接入。
+
+S6→S7 累计分析、来源摘要与个人独立包已完成，见 [27-s7-validation.md](../evidence/27-s7-validation.md)；统一源容量与字面 NUL 编译边界见 [27-source-capacity.md](../evidence/27-source-capacity.md)。S8 及之后与最终 UI 仍在实施。
+
+S7→S8 片段修复及随后重试/交接已累计，见 [27-s8-repair-validation.md](../evidence/27-s8-repair-validation.md) 与 [27-s8-retry-validation.md](../evidence/27-s8-retry-validation.md)。共享结构输出计费另见 [27-model-output-budget.md](../evidence/27-model-output-budget.md)。缓存及后续链、最终体验仍在实施。
+
+累计缓存已包住实际MCP读取，并完成个人导出与进程验收，见 [27-s8-cache-validation.md](../evidence/27-s8-cache-validation.md)。熔断、外部材料、评测与最终体验继续实施。

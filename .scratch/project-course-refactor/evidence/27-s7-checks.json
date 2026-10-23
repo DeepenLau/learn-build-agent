@@ -1,0 +1,608 @@
+[
+  {
+    "id": "bounded-analysis-contract",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "actual-groups",
+        "passed": true
+      },
+      {
+        "id": "empty",
+        "passed": true
+      },
+      {
+        "id": "zero",
+        "passed": true
+      },
+      {
+        "id": "invalid-args",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "answer": "已执行受限分析，产物事实与允许记录一致。",
+      "facts": [
+        {
+          "kind": "regions",
+          "status": "found",
+          "amountCents": 120000,
+          "rowCount": 1,
+          "quantity": 12,
+          "rowIds": [
+            "s5"
+          ],
+          "groups": [
+            {
+              "region": "华东",
+              "amountCents": 120000,
+              "rowCount": 1,
+              "quantity": 12,
+              "rowIds": [
+                "s5"
+              ]
+            }
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "errors": []
+    },
+    "files": 53,
+    "sourceBytes": 105072
+  },
+  {
+    "id": "bounded-analysis-artifact",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "actual-groups",
+        "passed": true
+      },
+      {
+        "id": "empty",
+        "passed": true
+      },
+      {
+        "id": "zero",
+        "passed": true
+      },
+      {
+        "id": "invalid-args",
+        "passed": true
+      },
+      {
+        "id": "analysis-wrong-amount",
+        "passed": true
+      },
+      {
+        "id": "analysis-wrong-quantity",
+        "passed": true
+      },
+      {
+        "id": "analysis-wrong-source",
+        "passed": true
+      },
+      {
+        "id": "analysis-missing-field",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "answer": "已执行受限分析，产物事实与允许记录一致。",
+      "facts": [
+        {
+          "kind": "regions",
+          "status": "found",
+          "amountCents": 120000,
+          "rowCount": 1,
+          "quantity": 12,
+          "rowIds": [
+            "s5"
+          ],
+          "groups": [
+            {
+              "region": "华东",
+              "amountCents": 120000,
+              "rowCount": 1,
+              "quantity": 12,
+              "rowIds": [
+                "s5"
+              ]
+            }
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "errors": []
+    },
+    "files": 53,
+    "sourceBytes": 105294
+  },
+  {
+    "id": "bounded-analysis-errors",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "actual-groups",
+        "passed": true
+      },
+      {
+        "id": "empty",
+        "passed": true
+      },
+      {
+        "id": "zero",
+        "passed": true
+      },
+      {
+        "id": "invalid-args",
+        "passed": true
+      },
+      {
+        "id": "analysis-wrong-amount",
+        "passed": true
+      },
+      {
+        "id": "analysis-wrong-quantity",
+        "passed": true
+      },
+      {
+        "id": "analysis-wrong-source",
+        "passed": true
+      },
+      {
+        "id": "analysis-missing-field",
+        "passed": true
+      },
+      {
+        "id": "analysis-compile",
+        "passed": true
+      },
+      {
+        "id": "analysis-runtime",
+        "passed": true
+      },
+      {
+        "id": "stderr-log",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "answer": "已执行受限分析，产物事实与允许记录一致。",
+      "facts": [
+        {
+          "kind": "regions",
+          "status": "found",
+          "amountCents": 120000,
+          "rowCount": 1,
+          "quantity": 12,
+          "rowIds": [
+            "s5"
+          ],
+          "groups": [
+            {
+              "region": "华东",
+              "amountCents": 120000,
+              "rowCount": 1,
+              "quantity": 12,
+              "rowIds": [
+                "s5"
+              ]
+            }
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "errors": []
+    },
+    "files": 53,
+    "sourceBytes": 105294
+  },
+  {
+    "id": "bounded-analysis-resources",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "actual-groups",
+        "passed": true
+      },
+      {
+        "id": "empty",
+        "passed": true
+      },
+      {
+        "id": "zero",
+        "passed": true
+      },
+      {
+        "id": "invalid-args",
+        "passed": true
+      },
+      {
+        "id": "analysis-wrong-amount",
+        "passed": true
+      },
+      {
+        "id": "analysis-wrong-quantity",
+        "passed": true
+      },
+      {
+        "id": "analysis-wrong-source",
+        "passed": true
+      },
+      {
+        "id": "analysis-missing-field",
+        "passed": true
+      },
+      {
+        "id": "analysis-compile",
+        "passed": true
+      },
+      {
+        "id": "analysis-runtime",
+        "passed": true
+      },
+      {
+        "id": "stderr-log",
+        "passed": true
+      },
+      {
+        "id": "analysis-cpu",
+        "passed": true
+      },
+      {
+        "id": "analysis-memory",
+        "passed": true
+      },
+      {
+        "id": "analysis-output",
+        "passed": true
+      },
+      {
+        "id": "analysis-file",
+        "passed": true
+      },
+      {
+        "id": "analysis-network",
+        "passed": true
+      },
+      {
+        "id": "analysis-secret",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "answer": "已执行受限分析，产物事实与允许记录一致。",
+      "facts": [
+        {
+          "kind": "regions",
+          "status": "found",
+          "amountCents": 120000,
+          "rowCount": 1,
+          "quantity": 12,
+          "rowIds": [
+            "s5"
+          ],
+          "groups": [
+            {
+              "region": "华东",
+              "amountCents": 120000,
+              "rowCount": 1,
+              "quantity": 12,
+              "rowIds": [
+                "s5"
+              ]
+            }
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "errors": []
+    },
+    "files": 53,
+    "sourceBytes": 105294
+  },
+  {
+    "id": "bounded-analysis-stop",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "actual-groups",
+        "passed": true
+      },
+      {
+        "id": "empty",
+        "passed": true
+      },
+      {
+        "id": "zero",
+        "passed": true
+      },
+      {
+        "id": "invalid-args",
+        "passed": true
+      },
+      {
+        "id": "analysis-wrong-amount",
+        "passed": true
+      },
+      {
+        "id": "analysis-wrong-quantity",
+        "passed": true
+      },
+      {
+        "id": "analysis-wrong-source",
+        "passed": true
+      },
+      {
+        "id": "analysis-missing-field",
+        "passed": true
+      },
+      {
+        "id": "analysis-compile",
+        "passed": true
+      },
+      {
+        "id": "analysis-runtime",
+        "passed": true
+      },
+      {
+        "id": "stderr-log",
+        "passed": true
+      },
+      {
+        "id": "analysis-cpu",
+        "passed": true
+      },
+      {
+        "id": "analysis-memory",
+        "passed": true
+      },
+      {
+        "id": "analysis-output",
+        "passed": true
+      },
+      {
+        "id": "analysis-file",
+        "passed": true
+      },
+      {
+        "id": "analysis-network",
+        "passed": true
+      },
+      {
+        "id": "analysis-secret",
+        "passed": true
+      },
+      {
+        "id": "planned-analysis-stop",
+        "passed": true
+      },
+      {
+        "id": "after-stop",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "answer": "已执行受限分析，产物事实与允许记录一致。",
+      "facts": [
+        {
+          "kind": "regions",
+          "status": "found",
+          "amountCents": 120000,
+          "rowCount": 1,
+          "quantity": 12,
+          "rowIds": [
+            "s5"
+          ],
+          "groups": [
+            {
+              "region": "华东",
+              "amountCents": 120000,
+              "rowCount": 1,
+              "quantity": 12,
+              "rowIds": [
+                "s5"
+              ]
+            }
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "errors": []
+    },
+    "files": 53,
+    "sourceBytes": 105294
+  },
+  {
+    "id": "bounded-analysis-challenge",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "actual-groups",
+        "passed": true
+      },
+      {
+        "id": "empty",
+        "passed": true
+      },
+      {
+        "id": "zero",
+        "passed": true
+      },
+      {
+        "id": "invalid-args",
+        "passed": true
+      },
+      {
+        "id": "analysis-wrong-amount",
+        "passed": true
+      },
+      {
+        "id": "analysis-wrong-quantity",
+        "passed": true
+      },
+      {
+        "id": "analysis-wrong-source",
+        "passed": true
+      },
+      {
+        "id": "analysis-missing-field",
+        "passed": true
+      },
+      {
+        "id": "analysis-compile",
+        "passed": true
+      },
+      {
+        "id": "analysis-runtime",
+        "passed": true
+      },
+      {
+        "id": "stderr-log",
+        "passed": true
+      },
+      {
+        "id": "analysis-cpu",
+        "passed": true
+      },
+      {
+        "id": "analysis-memory",
+        "passed": true
+      },
+      {
+        "id": "analysis-output",
+        "passed": true
+      },
+      {
+        "id": "analysis-file",
+        "passed": true
+      },
+      {
+        "id": "analysis-network",
+        "passed": true
+      },
+      {
+        "id": "analysis-secret",
+        "passed": true
+      },
+      {
+        "id": "planned-analysis-stop",
+        "passed": true
+      },
+      {
+        "id": "after-stop",
+        "passed": true
+      },
+      {
+        "id": "cumulative-chat",
+        "passed": true
+      },
+      {
+        "id": "cumulative-followup",
+        "passed": true
+      },
+      {
+        "id": "cumulative-preview",
+        "passed": true
+      },
+      {
+        "id": "cumulative-observation",
+        "passed": true
+      },
+      {
+        "id": "cumulative-task-start",
+        "passed": true
+      },
+      {
+        "id": "cumulative-task-query",
+        "passed": true
+      },
+      {
+        "id": "cumulative-task-compose",
+        "passed": true
+      },
+      {
+        "id": "cumulative-analysis",
+        "passed": true
+      },
+      {
+        "id": "cumulative-analysis-next",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "answer": "已执行受限分析，产物事实与允许记录一致。",
+      "facts": [
+        {
+          "kind": "regions",
+          "status": "found",
+          "amountCents": 120000,
+          "rowCount": 1,
+          "quantity": 12,
+          "rowIds": [
+            "s5"
+          ],
+          "groups": [
+            {
+              "region": "华东",
+              "amountCents": 120000,
+              "rowCount": 1,
+              "quantity": 12,
+              "rowIds": [
+                "s5"
+              ]
+            }
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "errors": []
+    },
+    "files": 53,
+    "sourceBytes": 105294
+  }
+]

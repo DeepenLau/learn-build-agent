@@ -1,4 +1,4 @@
-import {runProjectEvaluation,readEvaluationPlan} from './evaluation.mjs';
+import {runProjectEvaluation,readEvaluationPlan,evaluationPlanMaxChars} from './evaluation.mjs';
 import { createFileTaskStore } from './tasks.mjs';
 import { createFilePreferenceStore } from './preferences.mjs';
 import { createFileReportStore, reportIdentity } from './reports.mjs';
@@ -9,7 +9,7 @@ import { readFile, realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, sep } from 'node:path';
 import { fork } from 'node:child_process';
-import { readProjectSource, ProjectSourceError, ProjectSourceLimitError } from './source.mjs';
+import { readProjectSource, projectPairRequestBytes, ProjectSourceError, ProjectSourceLimitError } from './source.mjs';
 import { createStandaloneModel, readModelConfig, modelErrorCode, modelErrorTiming, projectModelBudget } from './model.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -59,20 +59,20 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSourc
       if (finished) return;
       projectSnapshot = { id: runId, projectId: project.id, version: project.version, sourceDigest, input, ...dataSource, scenario, mode, ...(mode === 'real' && config ? { model: { provider: config.provider, model: config.model } } : {}) };
       onSnapshot?.(projectSnapshot);
-      if(!evaluation)task=tasks.handler(project,{mode,model:mode==='real'&&config?{provider:config.provider,model:config.model}:null,configured:mode==='simulated'||!!config});
+      task=evaluation?evaluation.task:tasks.handler(project,{mode,model:mode==='real'&&config?{provider:config.provider,model:config.model}:null,configured:mode==='simulated'||!!config});
       // A separate process also contains native loader failures during cancellation.
       worker = fork(new URL('./worker.mjs', import.meta.url), [], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'], env: {}, execArgv: ['--max-old-space-size=256'] });
       worker.on('message', message => {
         if (finished) return;
         if(message.type==='preference-call' && message.runId===runId){
           const respond=payload=>{if(!finished && worker.connected)worker.send({...payload,runId,rpcId:message.rpcId});};
-          if(evaluation||!['context','load','save'].includes(message.operation))respond({type:'preference-error',error:'memory_operation'});
-          else void preferences.handler(project.id,conversation?.id??'temporary')(message.operation,message.args).then(value=>respond({type:'preference-result',value}),error=>respond({type:'preference-error',error:String(error instanceof Error?error.message:error).slice(0,500)}));
+          if(!['context','load','save'].includes(message.operation))respond({type:'preference-error',error:'memory_operation'});
+          else {const handler=evaluation?evaluation.preference:preferences.handler(project.id,conversation?.id??'temporary');if(!handler)respond({type:'preference-error',error:'memory_unavailable'});else void handler(message.operation,message.args).then(value=>respond({type:'preference-result',value}),error=>respond({type:'preference-error',error:String(error instanceof Error?error.message:error).slice(0,500)}));}
           return;
         }
         if(message.type==='task-call' && message.runId===runId){
           const respond=payload=>{if(!finished && worker.connected)worker.send({...payload,runId,rpcId:message.rpcId});};
-          if(evaluation||!['context','lock','load','save','list'].includes(message.operation))respond({type:'task-error',error:'task_operation'});
+          if(!task||!['context','lock','load','save','list'].includes(message.operation))respond({type:'task-error',error:'task_operation'});
           else void task(message.operation,message.args).then(value=>respond({type:'task-result',value}),error=>respond({type:'task-error',error:String(error instanceof Error?error.message:error).slice(0,500)}));
           return;
         }
@@ -84,7 +84,7 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSourc
         }
         if (message.type === 'mcp-cancel' && message.runId === runId) { mcpCalls.get(message.rpcId)?.abort(); return; }
         if (message.type === 'mcp-call' && message.runId === runId) {
-          if(evaluation){worker.send({type:'mcp-error',code:'mcp_permission',runId,rpcId:message.rpcId});return;}
+          if(evaluation&&evaluation.mcp!==true){worker.send({type:'mcp-error',code:'mcp_permission',runId,rpcId:message.rpcId});return;}
           const respond = payload => { if (!finished && worker.connected) worker.send({ ...payload, runId, rpcId: message.rpcId }); };
           if (typeof message.rpcId !== 'string' || mcpCalls.has(message.rpcId) || mcpCalls.size >= 8) { respond({ type: 'mcp-error', code: 'mcp_request' }); return; }
           const call = new AbortController(); mcpCalls.set(message.rpcId, call);
@@ -106,7 +106,7 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSourc
         if (message.type === 'event') { events.push(message.event); onEvent?.(message.event); if (message.event.kind === 'log') logs.push(String(message.event.output)); }
         else if (message.type === 'result') {
           const result = message.result;
-          if (conversation && result.status === 'completed' && result.conversation && !conversations.commit(result.conversation)) {
+          if (!evaluation && conversation && result.status === 'completed' && result.conversation && !conversations.commit(result.conversation)) {
             result.conversationError = '会话已切换或更新，本次结果未写入其它会话。'; delete result.conversation;
           }
           finish(result);
@@ -114,7 +114,7 @@ function runProject(input, runId, scenario, mode, onEvent, onSnapshot, dataSourc
       });
       worker.on('error', () => finish({ status: 'failed', errorKind: 'infrastructure', error: '隔离执行器启动失败' }));
       worker.on('exit', () => { if (!finished) finish({ status: 'failed', errorKind: 'infrastructure', error: '隔离执行器意外退出' }); worker.removeAllListeners(); });
-      worker.send({ project, input, ...dataSource, conversation, runId, scenario, mode, budget: projectModelBudget, evaluation:!!evaluation, evaluationReport:!!evaluation?.report });
+      worker.send({ project, input, ...dataSource, conversation, runId, scenario, mode, budget: projectModelBudget, evaluation:!!evaluation, evaluationReport:!!evaluation?.report, evaluationPreference:!!evaluation?.preference, evaluationTask:!!evaluation?.task, evaluationMcp:evaluation?.mcp===true });
     }).catch(error => finish({ status: error instanceof ProjectSourceLimitError ? 'limited' : 'failed', errorKind: 'execution', error: error instanceof ProjectSourceError ? error.message : '工程文件无效，请检查 project.json 与 project/。' }));
   });
 }
@@ -138,7 +138,7 @@ const server = createServer(async (request, response) => {
     if (request.method === 'GET' && asset) { response.writeHead(200, { 'content-type': asset[1], 'cache-control': 'no-store' }); response.end(await readFile(resolve(root, asset[0]))); return; }
     if (request.method !== 'POST' || !['/api/run', '/api/evaluate', '/api/stop', '/api/conversations','/api/reports/review'].includes(request.url) || request.headers['content-type'] !== 'application/json') { response.writeHead(404).end(); return; }
     const chunks = []; let size = 0;
-    for await (const chunk of request) { size += chunk.length; if (size > (request.url==='/api/evaluate'?1300000:16000)) { response.writeHead(413).end(); return; } chunks.push(chunk); }
+    for await (const chunk of request) { size += chunk.length; if (size > (request.url==='/api/evaluate'?projectPairRequestBytes+evaluationPlanMaxChars*3+1024:16000)) { response.writeHead(413).end(); return; } chunks.push(chunk); }
     const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     if (request.url === '/api/conversations') {
       conversations.load();
@@ -161,7 +161,7 @@ const server = createServer(async (request, response) => {
       const write=message=>{if(!response.destroyed)response.write(JSON.stringify(message)+'\n');};
       try{
         let sequence=0;
-        const result=await runProjectEvaluation({rules,frozenPlan:value.replay?readEvaluationPlan(value.replay.plan):undefined,candidates:[{label:value.replay?'原失败版本':'base 基准版本',project:baseline},{label:'当前工程',project:current}]},{signal:controller.signal,onProgress:report=>write({type:'progress',report}),execute:(request,options)=>runProject(request.input,`${value.runId}-${++sequence}`,request.scenario??'normal','simulated',undefined,undefined,Object.hasOwn(request,'data')?{data:request.data}:{},undefined,{project:request.project,signal:options?.signal,report:options?.report})});
+        const result=await runProjectEvaluation({rules,frozenPlan:value.replay?readEvaluationPlan(value.replay.plan):undefined,candidates:[{label:value.replay?'原失败版本':'base 基准版本',project:baseline},{label:'当前工程',project:current}]},{signal:controller.signal,onProgress:report=>write({type:'progress',report}),execute:(request,options)=>runProject(request.input,`${value.runId}-${++sequence}`,request.scenario??'normal','simulated',undefined,undefined,Object.hasOwn(request,'data')?{data:request.data}:{},request.conversation,{project:request.project,signal:options?.signal,report:options?.report,preference:options?.preference,task:options?.task,mcp:options?.mcp!==null})});
         write({type:'result',report:result});
       }catch(error){write({type:'error',error:error instanceof Error?error.message:'评测执行器不可用'});}
       finally{active.delete(value.runId);ended();response.end();}return;

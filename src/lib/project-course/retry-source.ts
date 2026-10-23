@@ -58,19 +58,19 @@ export async function retrySession(state:TaskState,adapters:Adapters,save:()=>Pr
   if(ledger.status!=='running')throw new Error('retry_closed');
   for(;;){
    const resources=await account();
-   if(ledger.attempts.length>=8||resources.remaining.maxRequests===0||resources.remaining.maxSteps<6||resources.remaining.timeMs<100||resources.remaining.outputChars<6000||resources.remaining.maxOutputTokens<128){handoff(state,{code:'budget'},'累计执行额度不足');await save();throw Object.assign(new Error('retry_handoff'),{code:'budget'});}
+   if(ledger.attempts.length>=8||resources.remaining.maxRequests===0||resources.remaining.maxSteps<5||resources.remaining.timeMs<100||resources.remaining.outputChars<JSON.stringify(state).length+512||resources.remaining.maxOutputTokens<128){handoff(state,{code:'budget'},'累计执行额度不足');throw Object.assign(new Error('retry_handoff'),{code:'budget'});}
    const attempt={number:ledger.attempts.length+1,stage:state.position as 'query'|'report',operation:'model' as const,status:'pending' as 'pending'|'succeeded'|'failed',failure:null as Failure|null,waitMs:undefined as number|undefined};
    ledger.attempts.push(attempt);await persist();
    let stream:AsyncIterator<string,ModelResponse>|undefined;
    try{
     stream=adapters.stream({...request,max_output_tokens:Math.min(request.max_output_tokens,resources.remaining.maxOutputTokens-64)});
     let text='';
-    for(;;){const chunk=await stream.next();if(chunk.done){if(chunk.value.output_text!==text)throw Object.assign(new Error('stream_mismatch'),{code:'response_format'});attempt.status='succeeded';await persist();return chunk.value;}text+=chunk.value;}
+    for(;;){const chunk=await stream.next();if(chunk.done){if(chunk.value.output_text!==text)throw Object.assign(new Error('stream_mismatch'),{code:'response_format'});attempt.status='succeeded';return chunk.value;}text+=chunk.value;}
    }catch(error){
     const failure=safeFailure(error);attempt.status='failed';attempt.failure=failure;ledger.firstError??=failure;
     const current=await account(),same=ledger.attempts.filter(a=>a.failure?.code===failure.code).length;
     const next=nextAction(failure,Math.max(0,current.remaining.timeMs-100),same,true,'not_started');
-    if(next.kind!=='wait'){handoff(state,failure,next.reason);await save();throw Object.assign(new Error('retry_handoff'),{code:failure.code});}
+    if(next.kind!=='wait'){handoff(state,failure,next.reason);throw Object.assign(new Error('retry_handoff'),{code:failure.code});}
     attempt.waitMs=next.ms;await save();await adapters.wait(next.ms);
    }finally{await stream?.return?.();}
   }
@@ -83,9 +83,9 @@ export async function retrySession(state:TaskState,adapters:Adapters,save:()=>Pr
   const failure=object.ok===false?safeFailure(object):null;
   if(failure)ledger.firstError??=failure;
   ledger.toolAttempts.push({name,callId:callId??'',status:failure?'failed':'succeeded',failure,...(typeof object.analysisId==='string'&&/^[A-Za-z0-9:_-]{1,160}$/.test(object.analysisId)?{analysisId:object.analysisId}:{})});
-  await persist();
   const parsed=factSchema.safeParse(object.ok===true?object.fact:value);
-  if(parsed.success&&!ledger.facts.some(f=>factKey(f)===factKey(parsed.data))){ledger.facts.push(parsed.data);await persist();}
+  if(parsed.success&&!ledger.facts.some(f=>factKey(f)===factKey(parsed.data))){ledger.facts.push(parsed.data);}
+  await persist();
   return value;
  }};
  return {adapters:wrapped,ledger,finish:async()=>{await account();ledger.used.maxSteps++;if(ledger.status==='running')ledger.status='ready';},fail:async(error:unknown)=>{await account();ledger.used.maxSteps++;if(ledger.status!=='handoff')handoff(state,safeFailure(error),'本次自动链未完成；保留成果交由人工核对');}};

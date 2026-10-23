@@ -137,13 +137,13 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     const index = requests - 1, callId = `${runId}:model:${requests}`, callStart = Date.now();
     const plan = request.simulation?.modelResponses[index];
     emit({ kind: 'model-request', label: '模型请求', callId, input, source: location });
-    let generated = 0;
+    let generated = 0, streamedText = '';
     const delta = (text: string) => {
       if (signal.aborted) throw new Error('请求已停止');
       ensureActive();
       const count = bytes(text);
       if (outputTokens + count > budget.maxOutputTokens || generated + count > (input.max_output_tokens ?? budget.maxOutputTokens)) limit('模型输出 Token 预算已达到上限（UTF-8 字节保守估算）');
-      charge(text); generated += count; outputTokens += count;
+      charge(text); streamedText += text; generated += count; outputTokens += count;
       emit({ kind: 'text-delta', label: '流式片段', callId, output: text, source: location }); outputText += text; onDelta?.(text);
     };
     try {
@@ -176,7 +176,10 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       const extraTokens = Math.max(0, totalTokens - generated);
       if (outputTokens + extraTokens > budget.maxOutputTokens || generated + extraTokens > (input.max_output_tokens ?? budget.maxOutputTokens)) limit('模型输出 Token 预算已达到上限');
       outputTokens += extraTokens;
-      if (generated === 0) charge(serialize(response));
+      // Only matching text is represented in both the deltas and final response.
+      let repeated = 0;
+      while (repeated < streamedText.length && repeated < response.output_text.length && streamedText[repeated] === response.output_text[repeated]) repeated++;
+      charge(serialize(response).slice(repeated));
       emit({ kind: 'model-response', label: '模型返回', callId, output: response, durationMs: Date.now() - callStart, source: location });
       return response;
     } catch (caught) {

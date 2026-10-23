@@ -1,0 +1,11 @@
+✔ streamed explanation text cannot exempt structured model output from the shared character budget (56.210625ms)
+✔ text absent from the final response cannot discount its structured output (14.543875ms)
+✔ normal multibyte chunks use character accounting consistently and stopping keeps received text (41.171333ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 405.186167

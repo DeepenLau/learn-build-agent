@@ -1,0 +1,1 @@
+$ node scripts/prepare-project-export.mjs

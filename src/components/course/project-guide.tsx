@@ -11,7 +11,7 @@ export function ProjectGuide({ lesson, onLocate, onCheck, onReference, checks, c
   return <>
     <p className="eyebrow">{lesson.stage} · {projectStageTitle(lesson.stage)} · 约 10 分钟，待试学校准</p>
     <h1>{lesson.title}{lesson.optional && <span className="optional-label">选做</span>}</h1>
-    {lesson.id === 'first-model-request' && <p><CourseLink href="/lessons/0.1">目标预览：旧版预置示例</CourseLink>。可先体验查询与报告；这个示例用于了解目标，不是当前工程的运行结果。</p>}
+    {lesson.id === 'first-model-request' && <p><CourseLink href="/experience">目标预览：最终业务助理</CourseLink>。先用最终参考工程查询并生成报告，再回到本课编写最小请求。体验区单独保存记录，不会替换你的个人源码。</p>}
     <p className="prerequisite">前置：{lesson.prerequisites.join('；')}</p>
     {lesson.blocks.map((block, index) => {
       if (block.kind === 'code') {

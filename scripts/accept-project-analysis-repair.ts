@@ -5,7 +5,7 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createProjectArchive } from '../src/lib/project-course/export';
-import { analysisRepairProject } from '../src/lib/project-course/analysis-repair-projects';
+import { repairPersonalAfter as analysisRepairProject } from '../tests/repair-continuity';
 import { salesQueryCheckData } from '../src/lib/project-course/sales-query-checks';
 import { executeSandbox } from '../src/lib/execution/sandbox';
 import { simulateProjectModel } from '../src/lib/execution/project-simulation';
@@ -42,7 +42,7 @@ async function main(){
   assert.throws(()=>process.kill(observedPid!,0));assert.equal((await run()).status,'completed');
   await stop();url=await start();const restarted=await run();assert.equal(restarted.status,'completed');assert.equal(artifact(restarted)?.sha256,createHash('sha256').update(await readFile(join(directory,'normal.json'))).digest('hex'));
   for(const [file,source] of Object.entries(analysisRepairProject.files))assert.equal(await readFile(join(directory,'project',file),'utf8'),source);
-  console.log(JSON.stringify({directory,sourceUnchangedAfterRepairs:true,exactSourceFiles:Object.keys(analysisRepairProject.files).length,cases:results,stop:{childPid:observedPid,childExited:true,noLateArtifact:true,nextRun:'completed'},newProcess:'completed',liveProviders:false},null,2));
+  console.log(JSON.stringify({directory,sourceKind:'personal-cumulative',sourceVersion:analysisRepairProject.version,sourceUnchangedAfterRepairs:true,exactSourceFiles:Object.keys(analysisRepairProject.files).length,cases:results,stop:{childPid:observedPid,childExited:true,noLateArtifact:true,nextRun:'completed'},newProcess:'completed',liveProviders:false},null,2));
  }finally{await stop();}
 }
 void main().catch(error=>{console.error(error);process.exitCode=1;});

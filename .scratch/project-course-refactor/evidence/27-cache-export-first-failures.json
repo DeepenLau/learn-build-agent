@@ -1,0 +1,101 @@
+{
+  "originalLog": "/tmp/project-course-27-cache-export-first.txt",
+  "failures": [
+    {
+      "id": "model-query",
+      "status": "completed",
+      "error": null,
+      "evidence": "completed；实际读取 0 次，复用 0 次，读取最大并发 0；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"}"
+    },
+    {
+      "id": "repeat",
+      "status": "completed",
+      "error": null,
+      "evidence": "completed；实际读取 0 次，复用 0 次，读取最大并发 0；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"regi"
+    },
+    {
+      "id": "range-channel",
+      "status": "completed",
+      "error": null,
+      "evidence": "completed；实际读取 0 次，复用 0 次，读取最大并发 0；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"regi"
+    },
+    {
+      "id": "zero-empty",
+      "status": "completed",
+      "error": null,
+      "evidence": "completed；实际读取 0 次，复用 0 次，读取最大并发 0；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":0,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\""
+    },
+    {
+      "id": "ttl",
+      "status": "completed",
+      "error": null,
+      "evidence": "completed；实际读取 0 次，复用 0 次，读取最大并发 0；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"regi"
+    },
+    {
+      "id": "version-grant",
+      "status": "completed",
+      "error": null,
+      "evidence": "completed；实际读取 0 次，复用 0 次，读取最大并发 0；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[],\"errors\":[{\"callId\":\"lab_7\",\"result\":{\"ok\":false,\"code\":\"query_permission\"}}],\"receipts\":[{\"ca"
+    },
+    {
+      "id": "fresh-snapshot",
+      "status": "completed",
+      "error": null,
+      "evidence": "completed；实际读取 0 次，复用 0 次，读取最大并发 0；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":9300,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"}"
+    },
+    {
+      "id": "unchanged-version",
+      "status": "completed",
+      "error": null,
+      "evidence": "completed；实际读取 0 次，复用 0 次，读取最大并发 0；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[],\"errors\":[{\"callId\":\"lab_3\",\"result\":{\"ok\":false,\"code\":\"cache_version_conflict\"}}],\"receipts\""
+    },
+    {
+      "id": "pool",
+      "status": "completed",
+      "error": null,
+      "evidence": "completed；实际读取 0 次，复用 0 次，读取最大并发 0；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"regi"
+    },
+    {
+      "id": "model-batch",
+      "status": "completed",
+      "error": null,
+      "evidence": "completed；实际读取 0 次，复用 0 次，读取最大并发 0；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\"},\"dataset\":\"cache-"
+    },
+    {
+      "id": "partial-failure",
+      "status": "completed",
+      "error": null,
+      "evidence": "completed；实际读取 0 次，复用 0 次，读取最大并发 0；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"regi"
+    },
+    {
+      "id": "model-duplicate",
+      "status": "completed",
+      "error": null,
+      "evidence": "completed；实际读取 0 次，复用 0 次，读取最大并发 0；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"}"
+    },
+    {
+      "id": "singleflight",
+      "status": "completed",
+      "error": null,
+      "evidence": "completed；实际读取 0 次，复用 0 次，读取最大并发 0；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"regi"
+    },
+    {
+      "id": "failed-promise",
+      "status": "completed",
+      "error": null,
+      "evidence": "completed；实际读取 0 次，复用 0 次，读取最大并发 0；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[],\"errors\":[{\"callId\":\"lab_0_0\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}},{\"callId\":\"lab_"
+    },
+    {
+      "id": "cancel-queued",
+      "status": "limited",
+      "error": "执行步数已达到上限",
+      "evidence": "limited；实际读取 0 次，复用 0 次，读取最大并发 0；执行步数已达到上限"
+    },
+    {
+      "id": "stop-task",
+      "status": "stopped",
+      "error": "已主动停止；已收到的内容已保留",
+      "evidence": "stopped；实际读取 0 次，复用 0 次，读取最大并发 0；已主动停止；已收到的内容已保留"
+    }
+  ]
+}

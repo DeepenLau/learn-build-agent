@@ -1,0 +1,59 @@
+✔ a project wait lasts beyond one second and remains inside the original execution deadline (1236.540166ms)
+✔ a completed tool receipt can be reused for another call id without executing the tool again (29.88775ms)
+✔ stopping a real wait prevents subsequent dispatch and leaves no late event writes (155.192166ms)
+✔ a failed operation cannot be reused and successful reuse events survive real check persistence (47.867292ms)
+✔ the learner query cache performs one actual read for sequential equal queries and keeps each call id (420.902959ms)
+✔ the same cache first hits and then actually reads after its TTL expires (931.89525ms)
+✔ one filled cache binds data versions and grants and refuses changed data under the old version (908.2145ms)
+✔ different keys genuinely overlap but no more than two reads run at once (579.656375ms)
+✔ concurrent equal keys share actual work and a failed shared promise is removed before retry (1047.757042ms)
+✔ cancelling queued work prevents its reads, keeps completed facts, and allows a cancelled key to retry (678.330291ms)
+✔ ordinary model-driven independent queries use the same bounded pool and preserve paired receipts (628.886667ms)
+✔ user stop while reads are queued preserves a completed fact and starts no late read (487.971542ms)
+✖ all cache lessons use actual behavior checks and reject a cross-channel reuse fault (4.572334ms)
+✖ an edited sales project continues through cache wiring while retaining its own query and input guard (790.4665ms)
+✔ the ordinary model path also single-flights distinct calls for the same query (571.962ms)
+✔ analysis keeps its closure-bound operation id and restricted analysis/MCP modes receive no query capabilities (27.71425ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 14
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8988.583167
+
+✖ failing tests:
+
+test at tests/project-query-cache.test.ts:97:1
+✖ all cache lessons use actual behavior checks and reject a cross-channel reuse fault (4.572334ms)
+  Error: Invalid cache lesson reference: src/contracts.ts/wait(ms:
+      at code (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/src/lib/project-course/query-cache-lessons.ts:7:30)
+      at <anonymous> (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/src/lib/project-course/query-cache-lessons.ts:22:3)
+      at Object.<anonymous> (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/src/lib/project-course/query-cache-lessons.ts:78:1)
+      at Module._compile (node:internal/modules/cjs/loader:1854:14)
+      at Object.transformer (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/node_modules/.pnpm/tsx@4.23.15/node_modules/tsx/dist/register-B1c7OH6V.cjs:22:2188)
+      at Module.load (node:internal/modules/cjs/loader:1577:32)
+      at Module._load (node:internal/modules/cjs/loader:1379:12)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+      at loadCJSModuleWithModuleLoad (node:internal/modules/esm/translators:326:3)
+      at ModuleWrap.<anonymous> (node:internal/modules/esm/translators:231:7)
+
+test at tests/project-query-cache.test.ts:105:1
+✖ an edited sales project continues through cache wiring while retaining its own query and input guard (790.4665ms)
+  AssertionError [ERR_ASSERTION]: context_error：本次未形成完整轮
+  + actual - expected
+
+  + 'failed'
+  - 'completed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/tests/project-query-cache.test.ts:108:256)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,30 @@
+✔ the course entrance leads to the shared final experience and the first project lesson (24.058791ms)
+✖ returning to an early lesson keeps the personal project operations visible and read-only before desktop hydration (26.42025ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 536.049625
+
+✖ failing tests:
+
+test at tests/project-final-entry.test.ts:20:1
+✖ returning to an early lesson keeps the personal project operations visible and read-only before desktop hydration (26.42025ms)
+  AssertionError [ERR_ASSERTION]: missing 项目会话
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-final-entry/learn-build-agent/tests/project-final-entry.test.ts:24:78)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

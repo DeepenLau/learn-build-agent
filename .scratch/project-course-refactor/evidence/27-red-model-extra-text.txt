@@ -1,0 +1,30 @@
+✖ text absent from the final response cannot discount its structured output (44.100625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 445.146958
+
+✖ failing tests:
+
+test at tests/project-model-output-budget.test.ts:17:1
+✖ text absent from the final response cannot discount its structured output (44.100625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'completed'
+  - 'limited'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/tests/project-model-output-budget.test.ts:24:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'completed',
+    expected: 'limited',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

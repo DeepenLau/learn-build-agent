@@ -1,5 +1,5 @@
 import type { ProjectSource } from '../execution/types';
-import { salesComparisonProject } from './sales-query-projects';
+import { durableTaskProject } from './task-projects';
 
 const service = `import { querySales, querySchema, queryTool, queryFactSchema } from './tools';
 import { salesFixture } from './sales-data';
@@ -73,7 +73,7 @@ export async function closeMcp(adapters: Adapters) {
   await adapters.mcp({ method: 'close' });
 }
 `;
-const base = salesComparisonProject;
+const base = durableTaskProject;
 const toolExports = '\nexport { querySales, querySchema, queryTool, queryFactSchema, salesTools };\n';
 const tools = base.files['src/tools.ts']
   .replace('export function registerSales(adapters: Adapters)', 'export function registerSales(adapters: Adapters, queryExecutor?: (args: unknown) => Promise<unknown>)')
@@ -81,50 +81,56 @@ const tools = base.files['src/tools.ts']
   .replace('queryFactSchema.parse(querySales(data, querySchema.parse(args)))', 'queryFactSchema.parse(queryExecutor ? await queryExecutor(querySchema.parse(args)) : querySales(data, querySchema.parse(args)))')
   .replace("error instanceof Error && error.message === 'comparison_scope'", "error instanceof Error && error.message.startsWith('invalid_result：') ? 'invalid_result' : error instanceof Error && error.message === 'comparison_scope'")
   + toolExports;
-const agent = base.files['src/agent.ts'].replace('instructions: string)', 'instructions: string, context?: { tools?: unknown[] })').replace('instructions, salesTools', 'instructions, context?.tools ?? salesTools');
 const files = { ...base.files, 'src/tools.ts': base.files['src/tools.ts'] + toolExports,
   'src/contracts.ts': base.files['src/contracts.ts'].replace('export interface Adapters {','export interface Adapters {\n  mcp(request: unknown): Promise<unknown>;'),
   'src/mcp-service.ts': service, 'src/mcp-client.ts': client, 'src/mcp-result.ts': result,
   'src/mcp-mode.ts': "export const queryTransport: 'local' | 'mcp' = 'mcp';\n",
 };
-const initializedMain = `import type { Adapters } from './contracts';
-import { instructions } from './prompt';
-import { registerSales } from './tools';
-import { runAgent } from './agent';
+const initializedQueries = `import type { Adapters } from './contracts';
+import { registerSales, salesTools } from './tools';
 import { initializeMcp, closeMcp } from './mcp-client';
 
-export async function run(input: string, adapters: Adapters) {
+export async function withQueries<T>(adapters: Adapters, run: (active: Adapters, tools: unknown[]) => Promise<T>): Promise<T> {
   try {
     await initializeMcp(adapters);
     registerSales(adapters);
-    return await runAgent(input, adapters, instructions);
+    return await run(adapters, salesTools);
   } finally { await closeMcp(adapters); }
 }
 `;
-export const mcpStarter: ProjectSource = { ...base, version:'mcp-provided-v1', files:{...files,'src/main.ts':base.files['src/main.ts']} };
-export const mcpInitializeProject: ProjectSource = {...base,version:'mcp-initialize-v1',files:{...files,'src/main.ts':initializedMain}};
-export const mcpDiscoveryProject: ProjectSource = {...mcpInitializeProject,version:'mcp-discover-v1',files:{...files,'src/agent.ts':agent,'src/main.ts':initializedMain.replace('registerSales }', 'registerSales, salesTools }').replace('initializeMcp, closeMcp','initializeMcp, discoverMcp, closeMcp').replace('    registerSales(adapters);',"    const discovered = await discoverMcp(adapters);\n    const tools = [...salesTools.filter(tool => tool.name !== 'query_sales'), ...discovered];\n    registerSales(adapters);").replace('adapters, instructions);','adapters, instructions, { tools });')}};
-const queryMain = `import type { Adapters } from './contracts';
-import { instructions } from './prompt';
+// Every actual question, including a resumed task, shares this preparation seam.
+const conversation = "import { withQueries } from './queries';\n" + base.files['src/conversation.ts']
+ .replace("  const session =", "  return withQueries(adapters, async (adapters, tools) => {\n  const session =")
+ .replace('    ...options,', '    ...options, tools: options.tools ?? tools,')
+ .replace('  return answer;\n}', '  return answer;\n  });\n}');
+const observation = "import { withQueries } from './queries';\n" + base.files['src/memory-observation.ts']
+ .replace('await runAgent(value.question,adapters,instructions)', 'await withQueries(adapters,(active,tools)=>runAgent(value.question,active,instructions,{tools}))');
+const main = base.files['src/main.ts'].replace("import { registerSales } from './tools';\n", '').replaceAll('registerSales(adapters);', '');
+const discoveredQueries = initializedQueries.replace('initializeMcp, closeMcp', 'initializeMcp, discoverMcp, closeMcp')
+ .replace('    registerSales(adapters);', "    const discovered = await discoverMcp(adapters);\n    const tools = [...salesTools.filter(tool => tool.name !== 'query_sales'), ...discovered];\n    registerSales(adapters);")
+ .replace('run(adapters, salesTools)', 'run(adapters, tools)');
+const queryQueries = `import type { Adapters } from './contracts';
 import { registerSales, salesTools } from './tools';
-import { runAgent } from './agent';
 import { initializeMcp, discoverMcp, queryMcp, closeMcp } from './mcp-client';
 import { queryTransport } from './mcp-mode';
 
-export async function run(input: string, adapters: Adapters) {
+export async function withQueries<T>(adapters: Adapters, run: (active: Adapters, tools: unknown[]) => Promise<T>): Promise<T> {
   if (queryTransport === 'local') {
     registerSales(adapters);
-    return runAgent(input, adapters, instructions);
+    return run(adapters, salesTools);
   }
   try {
     await initializeMcp(adapters);
     const discovered = await discoverMcp(adapters);
     const tools = [...salesTools.filter(tool => tool.name !== 'query_sales'), ...discovered];
     registerSales(adapters, args => queryMcp(adapters, args));
-    return await runAgent(input, adapters, instructions, { tools });
+    return await run(adapters, tools);
   } finally { await closeMcp(adapters); }
 }
 `;
-export const mcpQueryProject: ProjectSource = {...mcpDiscoveryProject,version:'mcp-query-v1',files:{...files,'src/agent.ts':agent,'src/tools.ts':tools,'src/main.ts':queryMain}};
-export const mcpValidatedProject: ProjectSource = {...mcpQueryProject,version:'mcp-result-v1',files:{...mcpQueryProject.files,'src/mcp-result.ts':validatedResult}};
-export const mcpChallengeStarter: ProjectSource = {...mcpValidatedProject,version:'mcp-challenge-start-v1',files:{...mcpValidatedProject.files,'src/mcp-service.ts':service.replace('querySchema.parse(args)',"querySchema.parse({ month: querySchema.parse(args).month })")}};
+export const mcpStarter: ProjectSource = { ...base, version:'mcp-provided-v2', files:{...files,'src/queries.ts':initializedQueries} };
+export const mcpInitializeProject: ProjectSource = {...base,version:'mcp-initialize-v2',files:{...files,'src/queries.ts':initializedQueries,'src/main.ts':main,'src/conversation.ts':conversation,'src/memory-observation.ts':observation}};
+export const mcpDiscoveryProject: ProjectSource = {...mcpInitializeProject,version:'mcp-discover-v2',files:{...mcpInitializeProject.files,'src/queries.ts':discoveredQueries}};
+export const mcpQueryProject: ProjectSource = {...mcpDiscoveryProject,version:'mcp-query-v2',files:{...mcpDiscoveryProject.files,'src/tools.ts':tools,'src/queries.ts':queryQueries}};
+export const mcpValidatedProject: ProjectSource = {...mcpQueryProject,version:'mcp-result-v2',files:{...mcpQueryProject.files,'src/mcp-result.ts':validatedResult}};
+export const mcpChallengeStarter: ProjectSource = {...mcpValidatedProject,version:'mcp-challenge-start-v2',files:{...mcpValidatedProject.files,'src/mcp-service.ts':service.replace('querySchema.parse(args)',"querySchema.parse({ month: querySchema.parse(args).month })")}};

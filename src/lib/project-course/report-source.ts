@@ -1,8 +1,8 @@
 export const reportSource = String.raw`import { z } from 'zod';
 import type { Adapters } from './contracts';
 import { factSchema, factKey, type Fact } from './sales-query-contract';
-import { runAgent } from './agent';
-import { buildRequest } from './budget';
+import { answerQuestion, type QuestionOptions } from './conversation';
+import { buildReportRequest } from './report-preference';
 import { streamAnswer } from './model';
 
 export const reportSchema = z.object({
@@ -23,16 +23,19 @@ export function parseReport(text: string, expected: readonly Fact[]): Report {
   return parsed.data;
 }
 
-export async function generateReport(question: string, adapters: Adapters, instructions: string) {
-  const result = await runAgent(question, adapters, instructions);
+export async function generateReport(question: string, adapters: Adapters, instructions: string, options?: QuestionOptions) {
+  const result = await answerQuestion(question, adapters, instructions, options);
   if (!('facts' in result) || !result.facts.length || result.errors.length || result.facts.some(fact => 'kind' in fact && fact.kind === 'comparison' && fact.status === 'incomplete')) {
     throw new Error('report_incomplete：查询事实不足，请先处理工具失败或缺失的比较期间');
   }
-  const input = JSON.stringify({ task: 'compose-report', question, facts: result.facts });
-  const request = buildRequest(input, reportInstructions);
+  return composeReport(question,result.facts,adapters);
+}
+
+export async function composeReport(question:string,facts:Fact[],adapters:Adapters) {
+  const request = await buildReportRequest({task:'compose-report',question,facts}, adapters, reportInstructions);
   const response = await streamAnswer(request, adapters);
-  const report = parseReport(response.output_text, result.facts);
-  return { report, expected: result.facts };
+  const report = parseReport(response.output_text, facts);
+  return { report, expected: facts };
 }
 
 export const reportInstructions = '依据给定 facts 写报告，只输出 JSON：{title:非空标题,body:报告正文,facts:原样事实数组}。正文由你撰写，保留单位与筛选范围，不推测未经查询的原因；基期为零时说明无法计算增幅。不得改写金额、范围或来源。程序仅核对事实字段，正文表达仍需用户审读。';

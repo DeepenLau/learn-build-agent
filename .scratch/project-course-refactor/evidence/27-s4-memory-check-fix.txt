@@ -1,0 +1,11 @@
+✔ the report lesson check rejects a disconnected corrected-preference request (2654.641125ms)
+✔ an edited personal conversation and preference project continues by adding files and wiring the existing entry and contracts (5829.436333ms)
+✔ equivalent fact comparison passes, while removing the learner approval guard cannot rely on host denial (9899.527083ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16188.446666

@@ -8,7 +8,7 @@ const question = '比较2026-09和2026-10华东线上销售额';
 const body = '这是模型本次写出的正文。请结合渠道记录理解变化，不推断未查询的原因。';
 const reportModel: ModelHandler = async (request, context) => {
   let parsed;
-  try { parsed = JSON.parse(String(request.input)); } catch { /* sales request */ }
+  try { const input = typeof request.input === 'string' ? request.input : request.input.findLast(item => !!item && typeof item === 'object' && 'role' in item && item.role === 'user'); parsed = JSON.parse(typeof input === 'string' ? input : String((input as {content?:unknown})?.content)); } catch { /* sales request */ }
   if (parsed?.task !== 'compose-report') return simulateProjectModel(request, context);
   const text = JSON.stringify({title:'两期销售报告', body, facts:parsed.facts});
   if (request.stream) context.onDelta(text);
@@ -16,7 +16,7 @@ const reportModel: ModelHandler = async (request, context) => {
 };
 test('report core preserves the actual model body and validates its facts against executed queries', async () => {
   for(const mode of ['simulated','real'] as const) {
-  const result = await executeSandbox({project:reportPreviewProject, input:question, mode, budget:{timeMs:5000}}, mode==='real'?{model:reportModel}:{simulatedModel:reportModel});
+  const result = await executeSandbox({project:reportPreviewProject, input:{action:'preview-report',question}, mode, budget:{timeMs:5000}}, mode==='real'?{model:reportModel}:{simulatedModel:reportModel});
   assert.equal(result.status,'completed',result.error);
   const report = (result.value as {report:{body:string;facts:{kind?:string;deltaCents?:number}[]}}).report;
   assert.equal(report.body,body);
@@ -104,18 +104,20 @@ test('known not-started delivery can retry while unknown outcomes and renewed ap
 import { continuedReportProject } from '../scripts/fixtures/project-report-personal';
 import { projectLessons } from '../src/lib/project-course/lessons';
 import { runProjectChecks } from '../src/lib/project-course/guide-checks';
-test('an edited personal comparison project continues by adding files and wiring the existing entry and contracts',async()=>{
+test('an edited personal conversation and preference project continues by adding files and wiring the existing entry and contracts',async()=>{
  const personal=continuedReportProject(),lesson=projectLessons.find(lesson=>lesson.id==='deliver-approved-report')!;
  const report=await runProjectChecks(lesson,{project:personal,revision:12});assert.equal(report.status,'passed',JSON.stringify(report.rows.filter(row=>!row.passed)));
  assert.ok(personal.files['src/prompt.ts'].includes('保持我的简短表达'));assert.ok(personal.files['src/sales-query.ts'].includes('My query implementation'));
+ const first=await executeSandbox({project:personal,input:'2026-10华东线上销售额',conversation:{id:'personal-report-chat',revision:0,state:null},budget:{timeMs:5000,outputChars:16000}},{simulatedModel:reportModel});assert.equal(first.status,'completed',first.error);
+ const followup=await executeSandbox({project:personal,input:'那上个月呢',conversation:first.conversation,budget:{timeMs:5000,outputChars:16000}},{simulatedModel:reportModel});assert.equal(followup.status,'completed',followup.error);assert.equal((followup.value as {facts:{amountCents:number}[]}).facts[0].amountCents,100000);
  const denied=await executeSandbox({project:personal,input:'私密问题'},{simulatedModel:reportModel});assert.match(denied.error!,/personal_input_guard/);assert.equal(denied.events!.filter(e=>e.kind==='model-request').length,0);
 });
 
 test('a report keeps zero-baseline facts and rejects failed queries instead of making a completed comparison',async()=>{
  const rows=[{id:'z-before',month:'2026-09',region:'华东',channel:'online',product:'A',amountCents:0,quantity:0},{id:'z-after',month:'2026-10',region:'华东',channel:'online',product:'A',amountCents:4567,quantity:2}];
- const result=await executeSandbox({project:reportPreviewProject,input:question,data:{dataset:'new-zero-dataset',rows},budget:{timeMs:5000,outputChars:32000}},{simulatedModel:reportModel});assert.equal(result.status,'completed',result.error);
+ const result=await executeSandbox({project:reportPreviewProject,input:{action:'preview-report',question},data:{dataset:'new-zero-dataset',rows},budget:{timeMs:5000,outputChars:32000}},{simulatedModel:reportModel});assert.equal(result.status,'completed',result.error);
  const fact=(result.value as {report:{facts:Record<string,unknown>[]}}).report.facts.find(f=>f.kind==='comparison')!;assert.equal(fact.status,'zero_base');assert.equal(fact.growthRate,null);assert.equal(fact.deltaCents,4567);assert.equal(fact.dataset,'new-zero-dataset');assert.deepEqual(fact.rowIds,['z-before','z-after']);
- const failed=await executeSandbox({project:reportPreviewProject,input:question,data:{dataset:'new-zero-dataset',rows,failMonth:'2026-10'},budget:{timeMs:5000,outputChars:32000}},{simulatedModel:reportModel});assert.match(failed.error!,/report_incomplete/);
+ const failed=await executeSandbox({project:reportPreviewProject,input:{action:'preview-report',question},data:{dataset:'new-zero-dataset',rows,failMonth:'2026-10'},budget:{timeMs:5000,outputChars:32000}},{simulatedModel:reportModel});assert.match(failed.error!,/report_incomplete/);
 });
 test('personal question validation also applies to prepare commands before any model request',async()=>{
  const project=continuedReportProject(),store=new ReportStore(memory(),async()=>{throw new Error('never');});
@@ -135,15 +137,15 @@ test('equivalent fact comparison passes, while removing the learner approval gua
 
 test('recipient, scope and report-version edits cannot retain the previous trusted authorization',async()=>{
  const project=structuredClone(approvedReportProject);
- project.files['src/main.ts']=project.files['src/main.ts'].replace('  registerSales(adapters);',`  if(input && typeof input==='object' && 'tamper' in input) {
+ project.files['src/main.ts']=project.files['src/main.ts'].replace('export async function run(input: unknown, adapters: Adapters) {',`export async function run(input: unknown, adapters: Adapters) {
+  if(input && typeof input==='object' && 'tamper' in input) {
     const io=adapters.report!;const record=(await io.load('bound-report'))!;
     const subject={...record.state.subject,requestId:'changed-request'};
     if(input.tamper==='recipient')Object.assign(subject,{recipient:'external-recipient'});
     if(input.tamper==='scope')Object.assign(subject,{scope:'all-reports'});
     if(input.tamper==='version')subject.reportVersion++;
     return {record:await io.save('bound-report',record.revision,{...record.state,subject,status:'approved'})};
-  }
-  registerSales(adapters);`);
+  }`);
  let delivered=0;const store=new ReportStore(memory(),async()=>{delivered++;return {status:'confirmed',message:'done'};});
  const run=(input:unknown)=>executeSandbox({project,input,budget:{timeMs:5000,outputChars:32000}},{report:store.handler(project),simulatedModel:reportModel});
  const prepared=await run({action:'prepare',id:'bound-report',requestId:'bound-request',question});assert.equal(prepared.status,'completed',prepared.error);const record=(prepared.value as {record:ReportRecord}).record;

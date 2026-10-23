@@ -1,0 +1,690 @@
+{
+  "partial": {
+    "log": "/tmp/project-course-circuit-partial-red.txt",
+    "observedFailure": [
+      {
+        "id": "partial-query",
+        "state": "failed",
+        "evidence": "completed；主服务调用 2，备用调用 1，模型 1，效果 0；query",
+        "taskPosition": "query",
+        "retry": {
+          "schema": 1,
+          "status": "handoff",
+          "firstError": {
+            "code": "fallback_not_equivalent"
+          },
+          "toolAttempts": [
+            {
+              "name": "query_sales",
+              "callId": "query_1_e4bc34e0",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "name": "query_sales_backup",
+              "callId": "backup-read-1",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "name": "query_sales",
+              "callId": "query_1_22e82cc5",
+              "status": "failed",
+              "failure": {
+                "code": "fallback_not_equivalent"
+              }
+            }
+          ],
+          "used": {
+            "timeMs": 437,
+            "outputChars": 1147,
+            "maxOutputTokens": 501,
+            "maxRequests": 1,
+            "maxSteps": 20,
+            "maxAnalysisAttempts": 0
+          },
+          "attempts": [
+            {
+              "number": 1,
+              "stage": "query",
+              "operation": "model",
+              "status": "succeeded",
+              "failure": null
+            }
+          ],
+          "facts": [
+            {
+              "status": "found",
+              "amountCents": 1000,
+              "rowIds": [
+                "east-a",
+                "east-b"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "circuit-check-v2",
+              "unit": "分"
+            }
+          ],
+          "handoff": {
+            "taskId": "partial",
+            "question": "2026-10华东和华南线上销售额",
+            "firstError": {
+              "code": "fallback_not_equivalent"
+            },
+            "lastPosition": "query",
+            "unfinished": [
+              "完成查询并核对答复"
+            ],
+            "effects": [],
+            "reason": "累计执行额度不足",
+            "costUncertain": false
+          }
+        }
+      },
+      {
+        "id": "inspect",
+        "state": "failed",
+        "evidence": "completed；主服务调用 0，备用调用 0，模型 0，效果 0；query",
+        "taskPosition": "query",
+        "retry": {
+          "schema": 1,
+          "status": "handoff",
+          "firstError": {
+            "code": "fallback_not_equivalent"
+          },
+          "toolAttempts": [
+            {
+              "name": "query_sales",
+              "callId": "query_1_e4bc34e0",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "name": "query_sales_backup",
+              "callId": "backup-read-1",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "name": "query_sales",
+              "callId": "query_1_22e82cc5",
+              "status": "failed",
+              "failure": {
+                "code": "fallback_not_equivalent"
+              }
+            }
+          ],
+          "used": {
+            "timeMs": 437,
+            "outputChars": 1147,
+            "maxOutputTokens": 501,
+            "maxRequests": 1,
+            "maxSteps": 20,
+            "maxAnalysisAttempts": 0
+          },
+          "attempts": [
+            {
+              "number": 1,
+              "stage": "query",
+              "operation": "model",
+              "status": "succeeded",
+              "failure": null
+            }
+          ],
+          "facts": [
+            {
+              "status": "found",
+              "amountCents": 1000,
+              "rowIds": [
+                "east-a",
+                "east-b"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "circuit-check-v2",
+              "unit": "分"
+            }
+          ],
+          "handoff": {
+            "taskId": "partial",
+            "question": "2026-10华东和华南线上销售额",
+            "firstError": {
+              "code": "fallback_not_equivalent"
+            },
+            "lastPosition": "query",
+            "unfinished": [
+              "完成查询并核对答复"
+            ],
+            "effects": [],
+            "reason": "累计执行额度不足",
+            "costUncertain": false
+          }
+        }
+      },
+      {
+        "id": "partial-report",
+        "state": "failed",
+        "evidence": "completed；主服务调用 0，备用调用 0，模型 0，效果 0；query",
+        "taskPosition": "query",
+        "retry": {
+          "schema": 1,
+          "status": "handoff",
+          "firstError": {
+            "code": "fallback_not_equivalent"
+          },
+          "toolAttempts": [
+            {
+              "name": "query_sales",
+              "callId": "query_1_e4bc34e0",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "name": "query_sales_backup",
+              "callId": "backup-read-1",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "name": "query_sales",
+              "callId": "query_1_22e82cc5",
+              "status": "failed",
+              "failure": {
+                "code": "fallback_not_equivalent"
+              }
+            }
+          ],
+          "used": {
+            "timeMs": 437,
+            "outputChars": 1147,
+            "maxOutputTokens": 501,
+            "maxRequests": 1,
+            "maxSteps": 20,
+            "maxAnalysisAttempts": 0
+          },
+          "attempts": [
+            {
+              "number": 1,
+              "stage": "query",
+              "operation": "model",
+              "status": "succeeded",
+              "failure": null
+            }
+          ],
+          "facts": [
+            {
+              "status": "found",
+              "amountCents": 1000,
+              "rowIds": [
+                "east-a",
+                "east-b"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "circuit-check-v2",
+              "unit": "分"
+            }
+          ],
+          "handoff": {
+            "taskId": "partial",
+            "question": "2026-10华东和华南线上销售额",
+            "firstError": {
+              "code": "fallback_not_equivalent"
+            },
+            "lastPosition": "query",
+            "unfinished": [
+              "完成查询并核对答复"
+            ],
+            "effects": [],
+            "reason": "累计执行额度不足",
+            "costUncertain": false
+          }
+        }
+      },
+      {
+        "id": "partial-repeat",
+        "state": "failed",
+        "evidence": "completed；主服务调用 0，备用调用 0，模型 0，效果 0；query",
+        "taskPosition": "query",
+        "retry": {
+          "schema": 1,
+          "status": "handoff",
+          "firstError": {
+            "code": "fallback_not_equivalent"
+          },
+          "toolAttempts": [
+            {
+              "name": "query_sales",
+              "callId": "query_1_e4bc34e0",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "name": "query_sales_backup",
+              "callId": "backup-read-1",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "name": "query_sales",
+              "callId": "query_1_22e82cc5",
+              "status": "failed",
+              "failure": {
+                "code": "fallback_not_equivalent"
+              }
+            }
+          ],
+          "used": {
+            "timeMs": 437,
+            "outputChars": 1147,
+            "maxOutputTokens": 501,
+            "maxRequests": 1,
+            "maxSteps": 20,
+            "maxAnalysisAttempts": 0
+          },
+          "attempts": [
+            {
+              "number": 1,
+              "stage": "query",
+              "operation": "model",
+              "status": "succeeded",
+              "failure": null
+            }
+          ],
+          "facts": [
+            {
+              "status": "found",
+              "amountCents": 1000,
+              "rowIds": [
+                "east-a",
+                "east-b"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "circuit-check-v2",
+              "unit": "分"
+            }
+          ],
+          "handoff": {
+            "taskId": "partial",
+            "question": "2026-10华东和华南线上销售额",
+            "firstError": {
+              "code": "fallback_not_equivalent"
+            },
+            "lastPosition": "query",
+            "unfinished": [
+              "完成查询并核对答复"
+            ],
+            "effects": [],
+            "reason": "累计执行额度不足",
+            "costUncertain": false
+          }
+        }
+      },
+      {
+        "id": "partial-request",
+        "state": "failed",
+        "evidence": "failed；主服务调用 0，备用调用 0，模型 0，效果 0；task_report_missing：请先完成报告阶段",
+        "taskPosition": null,
+        "retry": null
+      },
+      {
+        "id": "query-omit",
+        "state": "failed",
+        "evidence": "completed；主服务调用 2，备用调用 1，模型 1，效果 0；query",
+        "taskPosition": "query",
+        "retry": {
+          "schema": 1,
+          "status": "handoff",
+          "firstError": {
+            "code": "fallback_not_equivalent"
+          },
+          "toolAttempts": [
+            {
+              "name": "query_sales",
+              "callId": "query_1_e4bc34e0",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "name": "query_sales_backup",
+              "callId": "backup-read-1",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "name": "query_sales",
+              "callId": "query_1_22e82cc5",
+              "status": "failed",
+              "failure": {
+                "code": "fallback_not_equivalent"
+              }
+            }
+          ],
+          "used": {
+            "timeMs": 439,
+            "outputChars": 1147,
+            "maxOutputTokens": 501,
+            "maxRequests": 1,
+            "maxSteps": 20,
+            "maxAnalysisAttempts": 0
+          },
+          "attempts": [
+            {
+              "number": 1,
+              "stage": "query",
+              "operation": "model",
+              "status": "succeeded",
+              "failure": null
+            }
+          ],
+          "facts": [
+            {
+              "status": "found",
+              "amountCents": 1000,
+              "rowIds": [
+                "east-a",
+                "east-b"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "circuit-check-v2",
+              "unit": "分"
+            }
+          ],
+          "handoff": {
+            "taskId": "omit",
+            "question": "2026-10华东和华南线上销售额",
+            "firstError": {
+              "code": "fallback_not_equivalent"
+            },
+            "lastPosition": "query",
+            "unfinished": [
+              "完成查询并核对答复"
+            ],
+            "effects": [],
+            "reason": "累计执行额度不足",
+            "costUncertain": false
+          }
+        }
+      },
+      {
+        "id": "omit",
+        "state": "failed",
+        "evidence": "completed；主服务调用 0，备用调用 0，模型 0，效果 0；query",
+        "taskPosition": "query",
+        "retry": {
+          "schema": 1,
+          "status": "handoff",
+          "firstError": {
+            "code": "fallback_not_equivalent"
+          },
+          "toolAttempts": [
+            {
+              "name": "query_sales",
+              "callId": "query_1_e4bc34e0",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "name": "query_sales_backup",
+              "callId": "backup-read-1",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "name": "query_sales",
+              "callId": "query_1_22e82cc5",
+              "status": "failed",
+              "failure": {
+                "code": "fallback_not_equivalent"
+              }
+            }
+          ],
+          "used": {
+            "timeMs": 439,
+            "outputChars": 1147,
+            "maxOutputTokens": 501,
+            "maxRequests": 1,
+            "maxSteps": 20,
+            "maxAnalysisAttempts": 0
+          },
+          "attempts": [
+            {
+              "number": 1,
+              "stage": "query",
+              "operation": "model",
+              "status": "succeeded",
+              "failure": null
+            }
+          ],
+          "facts": [
+            {
+              "status": "found",
+              "amountCents": 1000,
+              "rowIds": [
+                "east-a",
+                "east-b"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "circuit-check-v2",
+              "unit": "分"
+            }
+          ],
+          "handoff": {
+            "taskId": "omit",
+            "question": "2026-10华东和华南线上销售额",
+            "firstError": {
+              "code": "fallback_not_equivalent"
+            },
+            "lastPosition": "query",
+            "unfinished": [
+              "完成查询并核对答复"
+            ],
+            "effects": [],
+            "reason": "累计执行额度不足",
+            "costUncertain": false
+          }
+        }
+      },
+      {
+        "id": "query-false-complete",
+        "state": "failed",
+        "evidence": "completed；主服务调用 2，备用调用 1，模型 1，效果 0；query",
+        "taskPosition": "query",
+        "retry": {
+          "schema": 1,
+          "status": "handoff",
+          "firstError": {
+            "code": "fallback_not_equivalent"
+          },
+          "toolAttempts": [
+            {
+              "name": "query_sales",
+              "callId": "query_1_e4bc34e0",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "name": "query_sales_backup",
+              "callId": "backup-read-1",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "name": "query_sales",
+              "callId": "query_1_22e82cc5",
+              "status": "failed",
+              "failure": {
+                "code": "fallback_not_equivalent"
+              }
+            }
+          ],
+          "used": {
+            "timeMs": 421,
+            "outputChars": 1147,
+            "maxOutputTokens": 501,
+            "maxRequests": 1,
+            "maxSteps": 20,
+            "maxAnalysisAttempts": 0
+          },
+          "attempts": [
+            {
+              "number": 1,
+              "stage": "query",
+              "operation": "model",
+              "status": "succeeded",
+              "failure": null
+            }
+          ],
+          "facts": [
+            {
+              "status": "found",
+              "amountCents": 1000,
+              "rowIds": [
+                "east-a",
+                "east-b"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "circuit-check-v2",
+              "unit": "分"
+            }
+          ],
+          "handoff": {
+            "taskId": "false-complete",
+            "question": "2026-10华东和华南线上销售额",
+            "firstError": {
+              "code": "fallback_not_equivalent"
+            },
+            "lastPosition": "query",
+            "unfinished": [
+              "完成查询并核对答复"
+            ],
+            "effects": [],
+            "reason": "累计执行额度不足",
+            "costUncertain": false
+          }
+        }
+      },
+      {
+        "id": "false-complete",
+        "state": "failed",
+        "evidence": "completed；主服务调用 0，备用调用 0，模型 0，效果 0；query",
+        "taskPosition": "query",
+        "retry": {
+          "schema": 1,
+          "status": "handoff",
+          "firstError": {
+            "code": "fallback_not_equivalent"
+          },
+          "toolAttempts": [
+            {
+              "name": "query_sales",
+              "callId": "query_1_e4bc34e0",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "name": "query_sales_backup",
+              "callId": "backup-read-1",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "name": "query_sales",
+              "callId": "query_1_22e82cc5",
+              "status": "failed",
+              "failure": {
+                "code": "fallback_not_equivalent"
+              }
+            }
+          ],
+          "used": {
+            "timeMs": 421,
+            "outputChars": 1147,
+            "maxOutputTokens": 501,
+            "maxRequests": 1,
+            "maxSteps": 20,
+            "maxAnalysisAttempts": 0
+          },
+          "attempts": [
+            {
+              "number": 1,
+              "stage": "query",
+              "operation": "model",
+              "status": "succeeded",
+              "failure": null
+            }
+          ],
+          "facts": [
+            {
+              "status": "found",
+              "amountCents": 1000,
+              "rowIds": [
+                "east-a",
+                "east-b"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "circuit-check-v2",
+              "unit": "分"
+            }
+          ],
+          "handoff": {
+            "taskId": "false-complete",
+            "question": "2026-10华东和华南线上销售额",
+            "firstError": {
+              "code": "fallback_not_equivalent"
+            },
+            "lastPosition": "query",
+            "unfinished": [
+              "完成查询并核对答复"
+            ],
+            "effects": [],
+            "reason": "累计执行额度不足",
+            "costUncertain": false
+          }
+        }
+      }
+    ]
+  },
+  "probe": {
+    "log": "/tmp/project-course-circuit-partial-green.txt",
+    "observedFailure": {
+      "lesson": "keep-partial-report",
+      "rows": [
+        {
+          "id": "recovers",
+          "evidence": "completed；主服务调用 4，备用调用 0，模型 0，效果 0；closed"
+        }
+      ]
+    }
+  }
+}

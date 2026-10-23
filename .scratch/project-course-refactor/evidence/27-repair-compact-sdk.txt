@@ -1,0 +1,10 @@
+✔ the published simulated repair still executes both snippets and retains the first error in final history (660.312375ms)
+✔ real SDK mode applies only the returned bounded patch and never falls back to simulated repair (182.56825ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1399.996042

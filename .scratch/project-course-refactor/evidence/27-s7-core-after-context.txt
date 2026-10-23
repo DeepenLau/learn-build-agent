@@ -1,0 +1,20 @@
+✔ the learner agent executes model-provided analysis and returns independently checked artifact facts to the same call (492.547708ms)
+✔ analysis groups permitted rows and independently distinguishes cents, row counts and item quantities (394.402916ms)
+✔ analysis refuses well-shaped invented money, quantities and source ids and reports ordinary stderr separately (2038.076875ms)
+✔ real mode sends SDK-produced code through the same analysis boundary and returns its actual receipt without simulation fallback (162.88825ms)
+✔ a registered tool really executes TypeScript analysis and receives a readable artifact under the original call id (48.336166ms)
+✔ analysis receives a frozen task snapshot and no parent capabilities, including through the guest Function constructor (15.1885ms)
+✔ compile and runtime failures retain the exact immutable analysis source instead of using the parent file location (22.558583ms)
+✔ CPU, promise jobs, memory and output are bounded by the parent run and a later run is clean (1865.836958ms)
+✔ stopping an active analysis releases it without a late artifact or a poisoned next run (71.841083ms)
+✔ analysis scope expires with its tool call and MCP query isolation never receives it (22.799958ms)
+✔ real file, network and synthetic credential attempts cannot cross the analysis boundary (75.067791ms)
+✔ analysis attempts share the parent ledger and catching a limit cannot publish a fallback final result (11.222834ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5897.724375

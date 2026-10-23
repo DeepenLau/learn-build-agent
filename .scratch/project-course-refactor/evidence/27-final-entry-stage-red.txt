@@ -1,0 +1,32 @@
+✖ experience source choices keep the supplied final, stage and personal implementations unchanged (0.736625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 464.709667
+
+✖ failing tests:
+
+test at tests/project-experience.test.ts:141:1
+✖ experience source choices keep the supplied final, stage and personal implementations unchanged (0.736625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - '{"amountCents":47000}'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-final-entry/learn-build-agent/tests/project-experience.test.ts:149:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '{"amountCents":47000}',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "literal-comment",
+    "source": "/*\u0000*/ export function run(){return \"ok\";}",
+    "status": "failed",
+    "error": "unexpected end of comment",
+    "archiveContainsOriginal": true
+  },
+  {
+    "kind": "other-control-comment",
+    "source": "/*\u0001*/ export function run(){return \"ok\";}",
+    "status": "completed",
+    "value": "ok",
+    "archiveContainsOriginal": true
+  },
+  {
+    "kind": "escaped-string",
+    "source": "export function run(){return \"\\0suffix\";}",
+    "status": "completed",
+    "value": "\u0000suffix",
+    "archiveContainsOriginal": true
+  },
+  {
+    "kind": "literal-string",
+    "source": "export function run(){return \"\u0000suffix\";}",
+    "status": "failed",
+    "error": "unexpected end of string",
+    "archiveContainsOriginal": true
+  }
+]

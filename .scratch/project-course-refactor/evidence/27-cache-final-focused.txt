@@ -1,0 +1,13 @@
+✔ cache wraps actual MCP reads and keeps paired follow-ups and persisted task commands (2334.100334ms)
+✔ changing the lab source cannot replace a captured MCP input and a new run reads the new snapshot (880.711667ms)
+✔ the same cache first hits and then actually reads after its TTL expires (1840.9565ms)
+✔ cancelling queued work prevents its reads, keeps completed facts, and allows a cancelled key to retry (725.699291ms)
+✔ user stop while reads are queued preserves a completed fact and starts no late read (549.859666ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7083.251667

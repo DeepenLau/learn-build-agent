@@ -6,8 +6,9 @@ import type {ReportDecision,ReportRecord} from '../../lib/project-course/report-
 import type {ReportControlsIO} from './project-report-controls';
 export interface TaskControlsIO {list():Promise<{id:string;revision:number}[]>;reports:ReportControlsIO}
 const object=(value:unknown):Record<string,unknown>=>value!==null&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:{};
-export function ProjectTasks({question,disabled,io,execute}:{question:string;disabled:boolean;io:TaskControlsIO;execute:(input:unknown)=>Promise<SandboxResult|undefined>}){
+export function ProjectTasks({question,disabled,io,execute,ownerScope=false}:{question:string;disabled:boolean;io:TaskControlsIO;execute:(input:unknown)=>Promise<SandboxResult|undefined>;ownerScope?:boolean}){
  const [tasks,setTasks]=useState<{id:string;revision:number}[]>([]),[selected,setSelected]=useState(''),[value,setValue]=useState<Record<string,unknown>|null>(null),[reports,setReports]=useState<ReportRecord[]>([]),[error,setError]=useState(''),[persisted,setPersisted]=useState<boolean|null>(null),[busy,setBusy]=useState(false);
+ const [scoped,setScoped]=useState(false),[months,setMonths]=useState('2026-10'),[region,setRegion]=useState('华东'),[channel,setChannel]=useState('online');
  const active=useRef(false),id=selected||tasks.at(-1)?.id,approval=object(value?.approval);
  const record=reports.find(record=>record.state.subject.reportId===approval.id&&record.binding===approval.binding);
  useEffect(()=>{let current=true;void Promise.all([io.list(),io.reports.list()]).then(([tasks,reports])=>{if(current){setTasks(tasks);setReports(reports);}},reason=>{if(current)setError(String(reason));});return()=>{current=false;};},[io]);
@@ -17,7 +18,8 @@ export function ProjectTasks({question,disabled,io,execute}:{question:string;dis
    if(action==='list'){setTasks(await io.list());return;}
    const target=action==='task-start'?crypto.randomUUID():id;if(!target)throw new Error('请先选择或开始一个任务。');
    if(decision){if(!record)throw new Error('请先读取任务，并核对当前报告账本预览。');await io.reports.review(record.state.subject.reportId,record.binding,decision);}
-   const command=action==='task-start'?{action,id:target,question}:action==='task-resume'?{action,id:target,steps}:action==='task-request'?{action,id:target,requestId:crypto.randomUUID(),ttlMs:300000}:{action,id:target};
+   const scope=ownerScope&&scoped?{grant:{queries:months.split(/[,，]/).map(month=>month.trim()).filter(Boolean).map(month=>({month,...(region?{region}:{}),...(channel?{channel}:{})}))}}:{};
+   const command=action==='task-start'?{action,id:target,question,...scope}:action==='task-resume'?{action,id:target,steps}:action==='task-request'?{action,id:target,requestId:crypto.randomUUID(),ttlMs:300000}:{action,id:target};
    const result=await execute(command);if(!result||result.status!=='completed')throw new Error(result?.error??'任务操作未完成');
    const task=object(object(result.value).task);if(typeof task.position!=='string')throw new Error('当前工程尚未返回任务状态，请按导读接通 task 命令。');
    setValue(task);setPersisted(object(result.value).persisted===true);setSelected(target);
@@ -28,6 +30,7 @@ export function ProjectTasks({question,disabled,io,execute}:{question:string;dis
  return <section className="my-3 space-y-3 rounded border p-3 text-sm" aria-label="业务任务检查点">
   <h3 className="font-semibold">业务任务检查点</h3>
   <p className="text-muted-foreground">任务记录保存执行位置与已有事实。工程检查点保存代码；偏好和对话各自保留。刷新后先读取任务，继续时由当前 TypeScript 核心检查版本、配置和授权。</p>
+  {ownerScope&&<fieldset disabled={blocked} className="min-w-0 space-y-2"><label><input type="checkbox" checked={scoped} onChange={event=>setScoped(event.target.checked)} />明确限定新任务查询</label>{scoped&&<div className="flex flex-wrap gap-3"><label>月份（最多四个，用逗号分隔）<input aria-label="任务授权月份" value={months} onChange={event=>setMonths(event.target.value)} /></label><label>地区<select aria-label="任务授权地区" value={region} onChange={event=>setRegion(event.target.value)}><option value="">全部地区</option>{['华东','华南','华北'].map(value=><option key={value}>{value}</option>)}</select></label><label>渠道<select aria-label="任务授权渠道" value={channel} onChange={event=>setChannel(event.target.value)}><option value="">全部渠道</option><option value="online">线上</option><option value="offline">线下</option></select></label></div>}<p className="text-muted-foreground">勾选后只允许按这些完整条件查询。范围随新任务保存；恢复旧任务继续使用它原来的授权。</p></fieldset>}
   <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={blocked} onClick={()=>void act('task-start')}>开始任务</Button><Button size="sm" variant="outline" disabled={blocked} onClick={()=>void act('list')}>刷新任务列表</Button></div>
   {!!tasks.length&&<label>任务记录<select aria-label="任务记录" value={id??''} onChange={event=>{setSelected(event.target.value);setValue(null);setPersisted(null);setError('');}}>{tasks.map(task=><option key={task.id} value={task.id}>{task.id} · 修订 {task.revision}</option>)}</select></label>}
   <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={blocked||!id} onClick={()=>void act('task-inspect')}>读取任务检查点</Button><Button size="sm" variant="outline" disabled={blocked||!id} onClick={()=>void act('task-resume')}>继续一个阶段</Button><Button size="sm" variant="outline" disabled={blocked||!id} onClick={()=>void act('task-resume',2)}>最多继续两个阶段</Button><Button size="sm" variant="outline" disabled={blocked||!id} onClick={()=>void act('task-request')}>为此任务重新请求审批</Button></div>

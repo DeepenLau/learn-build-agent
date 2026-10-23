@@ -1,0 +1,28 @@
+✖ retry preserves first repair failure while verified repair advances and is never rerun for composition (721.045666ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1098.131
+
+✖ failing tests:
+
+test at tests/project-retry-continuity.test.ts:36:1
+✖ retry preserves first repair failure while verified repair advances and is never rerun for composition (721.045666ms)
+  AssertionError [ERR_ASSERTION]: {"value":{"task":{"retry":{"schema":1,"status":"handoff","firstError":{"code":"analysis_validation"},"toolAttempts":[{"name":"analyze_sales","callId":"initial-analysis","status":"failed","failure":{"code":"analysis_validation"},"analysisId":"fe503efe-2835-4468-8649-77b1328b5d4f:analysis:1"},{"name":"repair_analysis","callId":"repair-analysis","status":"succeeded","failure":null}],"used":{"timeMs":401,"outputChars":13383,"maxOutputTokens":1378,"maxRequests":2,"maxSteps":20,"maxAnalysisAttempts":2},"attempts":[{"number":1,"stage":"query","operation":"model","status":"succeeded","failure":null},{"number":2,"stage":"query","operation":"model","status":"succeeded","failure":null}],"facts":[{"kind":"regions","status":"found","amountCents":1701,"rowCount":1,"quantity":4,"rowIds":["oct"],"groups":[{"region":"华东","amountCents":1701,"rowCount":1,"quantity":4,"rowIds":["oct"]}],"filters":{"month":"2026-10","region":"华东","channel":"online"},"dataset":"retry-cumulative","unit":"分"}],"handoff":{"taskId":"repaired","question":"分析2026-10华东线上销售额并修复错误","firstError":{"code":"analysis_validation"},"lastPosition":"query","unfinished":["完成查询并核对答复"],"effects":[],"reason":"累计执行额度不足","costUncertain":false}},"schema":1,"id":"repaired","project":{"projectId":"business-assistant","version":"retry-handoff-v2","sourceDigest":"36ac5b4cdecf007a5d75d093482f82ed62a6d8a39538f03a7b6502968db5f14b"},"runtime":{"mode":"simulated","model":null},"question":"分析2026-10华东线上销售额并修复错误","queryContext":null,"createdAt":1000,"updatedAt":1000,"position":"query","facts":[],"report":null,"approval":null},"revision":11,"persisted":true},"events":[{"kind":"mcp-message","label":"MCP 发送","chars":219},{"kind":"mcp-message","label":"MCP 收到","chars":211},{"kind":"mcp-message","label":"MCP 发送","chars":106},{"kind":"mcp-state","label":"MCP 操作完成","chars":111},{"kind":"mcp-message","label":"MCP 发送","chars":98},{"kind":"mcp-message","label":"MCP 收到","chars":447},{"kind":"mcp-state","label":"MCP 操作完成","chars":357},{"kind":"log","label":"控制台输出","chars":117},{"kind":"model-request","label":"模型请求","chars":2},{"kind":"text-delta","label":"流式片段","chars":8},{"kind":"text-delta","label":"流式片段","chars":8},{"kind":"text-delta","label":"流式片段","chars":8},{"kind":"text-delta","label":"流式片段","chars":6},{"kind":"model-response","label":"模型返回","chars":1037},{"kind":"tool-call","label":"analyze_sales","chars":2},{"kind":"analysis-start","label":"开始受限分析","chars":1399},{"kind":"analysis-result","label":"分析执行结果","chars":3314},{"kind":"tool-result","label":"analyze_sales 返回","chars":1275},{"kind":"model-request","label":"模型请求","chars":2},{"kind":"text-delta","label":"流式片段","chars":9},{"kind":"text-delta","label":"流式片段","chars":9},{"kind":"text-delta","label":"流式片段","chars":9},{"kind":"text-delta","label":"流式片段","chars":8},{"kind":"model-response","label":"模型返回","chars":440},{"kind":"tool-call","label":"repair_analysis","chars":2},{"kind":"analysis-start","label":"开始受限分析","chars":1576},{"kind":"analysis-result","label":"分析执行结果","chars":3491},{"kind":"tool-result","label":"repair_analysis 返回","chars":750},{"kind":"mcp-state","label":"MCP 操作完成","chars":40},{"kind":"mcp-state","label":"MCP 操作完成","chars":36},{"kind":"final","label":"最终返回","chars":1601}]}
+
+  'query' !== 'report'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/tests/project-retry-continuity.test.ts:38:130)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'query',
+    expected: 'report',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

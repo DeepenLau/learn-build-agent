@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { build } from 'esbuild';
 import { createProjectArchive } from '../src/lib/project-course/export';
 import { structuredAnswerProject } from '../src/lib/project-course/structured';
+import { startStandaloneExecution } from '../src/lib/project-course/standalone/transport';
 
 async function main() {
   for (const provider of ['openai','deepseek']) {
@@ -39,13 +40,14 @@ async function main() {
         assert.equal(result.status,'failed');assert.ok(result.error.includes(code),result.error);assert.equal((await counts()).calls,before+1);assert.equal(JSON.stringify(result).includes(key),false);assert.equal(result.projectSnapshot.mode,'real');
       }
       const beforeStop = await counts();
-      const pending = fetch(url+'/api/run',{method:'POST',headers:{'content-type':'application/json',accept:'application/x-ndjson'},body:JSON.stringify({runId:'held',input:JSON.stringify({region:'hold',amountCents:1,source:'fixture'}),mode:'real'})});
-      const heldResponse = await pending; const reader = heldResponse.body!.getReader(); const decoder = new TextDecoder(); let content = '';
-      while (!content.includes('text-delta')) { const part = await reader.read(); assert.equal(part.done,false,'stream ended before first delta'); content += decoder.decode(part.value); }
-      await fetch(url+'/api/stop',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({runId:'held'})});
-      for (;;) {const part=await reader.read();if(part.done)break;content+=decoder.decode(part.value);}
-      const terminal=content.trim().split('\n').map(line=>JSON.parse(line)).find(item=>item.type==='result').result;
-      assert.equal(terminal.status,'stopped'); assert.ok(terminal.outputText.length); assert.equal(terminal.events.some((event:{kind:string})=>event.kind==='model-response'||event.kind==='final'),false);
+      const originalFetch=globalThis.fetch;
+      globalThis.fetch=(input,options)=>originalFetch(typeof input==='string'?new URL(input,url):input,options);
+      try {
+        const running=startStandaloneExecution(JSON.stringify({region:'hold',amountCents:1,source:'fixture'}),'normal',{mode:'real',onEvent:event=>{if(event.kind==='text-delta')running.stop();}});
+        const stopped=await running.result;
+        assert.equal(stopped.status,'stopped');assert.ok(stopped.outputText?.length);
+        assert.equal(stopped.events?.some(event=>event.kind==='model-response'||event.kind==='final'),false);
+      } finally {globalThis.fetch=originalFetch;}
       await new Promise(resolve=>setTimeout(resolve,150));
       assert.equal((await counts()).aborted,beforeStop.aborted+1,'stop reaches upstream transport');
       assert.equal((await counts()).calls,beforeStop.calls+1,'stop causes no late request');

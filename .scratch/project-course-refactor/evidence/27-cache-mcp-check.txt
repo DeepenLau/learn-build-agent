@@ -1,0 +1,2 @@
+mcp passed [ { id: 'model-query', passed: true } ]
+explicit-local failed [ { id: 'model-query', passed: false } ]

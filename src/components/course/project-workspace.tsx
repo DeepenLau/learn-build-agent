@@ -67,7 +67,6 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
   const project = draft.record?.current.project ?? initial;
   const revision = draft.record?.current.revision ?? 0;
   const taskIO=useMemo<TaskControlsIO>(()=>({list:()=>browserTaskStore().list(project.id),reports:reportIO}),[project.id]);
-  const showConversations = lesson?.stage === 'S3' || conversations.record?.sessions.some(item => item.state !== null);
   const [selectedFile, setFile] = useState(initial.entry);
   const file = Object.hasOwn(project.files, selectedFile) ? selectedFile : project.entry;
   const [ready, setReady] = useState(false);
@@ -102,9 +101,9 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
     setFile(source.file); setLocation(source); setGuideLocation(null); setGuideMessage('');
   }
   const files = useMemo(() => Object.fromEntries(Object.entries(project.files).map(([path, content]) => [`file:///project/${project.id}/${path}`, content])), [project.id, project.files]);
-  async function run(reference?: ProjectSource, command?:unknown, preferenceCommand=false) {
-    if (evaluating || active.current || batch.current || !draft.record || (!conversations.record && (!command||preferenceCommand))) return;
-    const conversation = command&&!preferenceCommand ? undefined : reference ? { id: 'reference', revision: 0, state: null } : conversations.store.capture();
+  async function run(reference?: ProjectSource, command?:unknown) {
+    if (evaluating || active.current || batch.current || !draft.record || (!conversations.record && !command)) return;
+    const conversation = reference ? { id: 'reference', revision: 0, state: null } : conversations.record ? conversations.store.capture() : undefined;
     setSessionNotice('');
     const modelRun = models.captureProject();
     const captured = { mode: modelRun.mode, model: modelRun.identity, id: crypto.randomUUID(), project: structuredClone(reference ?? project), revision, input, ...(command===undefined?{}:{command:structuredClone(command)}), scenario: modelRun.mode === 'simulated' ? scenario : 'normal' as const, kind: reference ? 'reference' as const : 'current' as const };
@@ -115,9 +114,9 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
       const completed = await execution.result;
       setResult(completed);
       if(command && completed.status!=='completed')throw new Error(completed.error??'report_failed');
-      if (!command && !reference && completed.status === 'completed' && completed.conversation) {
+      if (!reference && completed.status === 'completed' && completed.conversation) {
         if (!conversations.store.commit(completed.conversation)) setSessionNotice('会话已切换或更新，本次结果没有写入其它会话。');
-      } else if (!command && showConversations && !reference && completed.status === 'completed') setSessionNotice('本次工程尚未保存完整对话轮；会话内容未变。');
+      } else if (!command && !reference && completed.status === 'completed') setSessionNotice('本次工程尚未保存完整对话轮；会话内容未变。');
       return completed;
     }
     finally { active.current = null; setRunning(false); }
@@ -167,12 +166,12 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
       {checkpointMessage && <p role="status">{checkpointMessage}</p>}
       {lesson && <ProjectLearningRecord lesson={lesson} />}
       <ProjectDraftControls draft={draft} lesson={lesson} editable={desktop && !running && !checking && !evaluating} onSwitch={() => { setFile(draft.store.getSnapshot().record!.current.project.entry); setLocation(null); setGuideLocation(null); setGuideMessage(''); setLocalReport(null); setCheckSource(null); setCheckpointMessage(''); }} />
-      {lesson?.check.startsWith('evaluation-') && <ProjectEvaluation project={project} checkpoints={draft.record?.checkpoints??[]} disabled={!desktop||running||checking||!ready||evaluating} onBusy={setEvaluating} />}
+      <details><summary>工程评测与版本比较</summary><p>当前源码接通评测命令后，可与代码检查点运行同一组样本。回看其它课时仍可使用。</p><ProjectEvaluation project={project} checkpoints={draft.record?.checkpoints??[]} disabled={!desktop||running||checking||!ready||evaluating} onBusy={setEvaluating} /></details>
     </article></CoursePanel>
     <CourseResizeHandle label="调整导读与工程宽度" />
     <CoursePanel id={`${workspaceId}-practice`} kind="practice"><section className="practice-panel">
     <header className="practice-heading project-practice-heading"><p className="text-sm text-muted-foreground">我的工程 · {project.version} · 修订 {revision} · {draft.status === 'saved' ? '已保存' : draft.status === 'saving' ? '正在保存' : draft.status === 'loading' ? '读取中' : '未保存'}</p><h2>代码与运行结果</h2><ProjectModelControls /><ProjectExport project={project} /></header>
-    {showConversations && <ProjectConversations state={conversations} disabled={!desktop || running || checking || evaluating} onCreate={() => { if (conversations.store.create()) { setResult(null); setEvents([]); setSnapshot(null); setSessionNotice(''); } }} onSelect={id => { if (conversations.store.select(id)) { setResult(null); setEvents([]); setSnapshot(null); setSessionNotice(''); } }} onRetry={conversations.store.retry} />}
+    <ProjectConversations state={conversations} disabled={!desktop || running || checking || evaluating} onCreate={() => { if (conversations.store.create()) { setResult(null); setEvents([]); setSnapshot(null); setSessionNotice(''); } }} onSelect={id => { if (conversations.store.select(id)) { setResult(null); setEvents([]); setSnapshot(null); setSessionNotice(''); } }} onRetry={conversations.store.retry} />
     {sessionNotice && <p role="status" className="px-4 text-sm">{sessionNotice}</p>}
     <label className="practice-settings flex items-center gap-3 px-4">当前文件<select className="rounded border bg-background px-3 py-2" aria-label="工程文件" value={file} onChange={event => { setFile(event.target.value); setLocation(null); setGuideLocation(null); setCheckSource(null); setGuideMessage(''); }}>{Object.keys(project.files).map(path => <option key={path}>{path}</option>)}</select></label>
     {lesson?.modelErrors && models.mode === 'simulated' && <div className="practice-settings px-4"><ProjectModelScenario value={scenario} onChange={setScenario} /></div>}
@@ -186,9 +185,11 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
         {desktop && <ProjectRunControls input={input} onInput={setInput} running={running || checking} disabled={!ready || !conversations.record || evaluating} onRun={() => void run()} onStop={() => { batch.current?.abort(); active.current?.stop(); }} />}
       </>} results={<div className="result-content" aria-live="polite">
         <h2 className="font-semibold">运行结果</h2>
-        {desktop && (lesson?.check.startsWith('task-')||lesson?.check.startsWith('retry-')||lesson?.check.startsWith('circuit-')) && <ProjectTasks question={input} disabled={running||checking||!ready||evaluating} io={taskIO} execute={command=>run(undefined,command)} />}
-        {desktop && lesson?.check.startsWith('preference-') && <ProjectPreferences question={input} disabled={running||checking||!ready||!conversations.record||evaluating} execute={command=>run(undefined,command,true)} />}
-        {desktop && project.files['src/report-approval.ts'] && <ProjectReportControls question={input} disabled={running||checking||!ready||evaluating} io={reportIO} execute={command=>run(undefined,command)} />}
+        <details><summary>工程业务操作</summary><p>下面的操作运行当前个人源码，需要工程已接通对应命令。回看早期课时不会移除已经写好的能力。</p>
+          <ProjectTasks ownerScope question={input} disabled={!desktop||running||checking||!ready||evaluating} io={taskIO} execute={command=>run(undefined,command)} />
+          <ProjectPreferences question={input} disabled={!desktop||running||checking||!ready||!conversations.record||evaluating} execute={command=>run(undefined,command)} />
+          <ProjectReportControls ownerScope question={input} disabled={!desktop||running||checking||!ready||evaluating} io={reportIO} execute={command=>run(undefined,command)} />
+        </details>
         {snapshot?.kind === 'reference' ? <p className="stale-result">参考工程使用临时会话与临时偏好，不读取或更新个人记录；你的工程文件未被替换。</p> : stale && <p className="stale-result">结果已过期：工程、输入或场景已修改，以下结果来自启动时的版本。</p>}
         {!desktop ? <><p>参考工程的示例结果，未在手机执行。</p><pre>{typeof lesson?.sampleOutput === 'string' ? lesson.sampleOutput : JSON.stringify(lesson?.sampleOutput ?? { message: '你好，学习者。' }, null, 2)}</pre></> : <>
           <ProjectRunOutput result={result} events={events} running={running}>

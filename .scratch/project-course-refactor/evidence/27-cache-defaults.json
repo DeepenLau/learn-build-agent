@@ -1,0 +1,44 @@
+[
+  {
+    "id": "cache-read-queries",
+    "status": "completed",
+    "files": 67,
+    "bytes": 137710
+  },
+  {
+    "id": "expire-read-cache",
+    "status": "completed",
+    "files": 67,
+    "bytes": 137831
+  },
+  {
+    "id": "bind-cache-data-version",
+    "status": "completed",
+    "files": 67,
+    "bytes": 138560
+  },
+  {
+    "id": "bound-query-concurrency",
+    "status": "completed",
+    "files": 68,
+    "bytes": 139535
+  },
+  {
+    "id": "share-inflight-queries",
+    "status": "completed",
+    "files": 68,
+    "bytes": 139861
+  },
+  {
+    "id": "cancel-queued-queries",
+    "status": "completed",
+    "files": 68,
+    "bytes": 140141
+  },
+  {
+    "id": "query-cache-challenge",
+    "status": "completed",
+    "files": 68,
+    "bytes": 140141
+  }
+]

@@ -30,7 +30,8 @@
     "accept:mcp-http": "pnpm prepare:export && tsx scripts/accept-project-mcp-http.ts",
     "accept:query-cache": "pnpm prepare:export && tsx scripts/accept-project-query-cache.ts",
     "accept:hostile": "pnpm prepare:export && tsx scripts/accept-project-hostile.ts",
-    "accept:evaluation": "pnpm prepare:export && tsx scripts/accept-project-evaluation.ts"
+    "accept:evaluation": "pnpm prepare:export && tsx scripts/accept-project-evaluation.ts",
+    "accept:circuit": "pnpm prepare:export && tsx scripts/accept-project-circuit.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

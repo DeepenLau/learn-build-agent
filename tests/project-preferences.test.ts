@@ -151,3 +151,14 @@ test('actual saved memory and verified rolling summary share the existing input 
  const first=last!.events!.find(event=>event.kind==='model-request')!.input as ModelRequest;
  assert.match(JSON.stringify(first.input),/context_summary/);assert.match(JSON.stringify(first.input),/summary-style/);assert.equal(first.max_output_tokens,2048);assert.ok(!first.instructions!.includes('summary-style'));assert.ok(!JSON.stringify(state).includes('retrieved_memory'));assert.ok(!JSON.stringify(state).includes('summary-style'));
 });
+test('recall requests trusted time only for relevant entries and still excludes expired matches',async()=>{
+ let database=emptyPreferenceDatabase(),now=1000,contexts=0;
+ const store=new PreferenceStore({async transact(change){const next=structuredClone(database),value=change(next);database=next;return structuredClone(value);}},()=>now);
+ const delegate=store.handler(correctedPreferenceProject.id,'clock-probe');
+ const run=(input:unknown)=>executeSandbox({project:correctedPreferenceProject,input},{preference:async(operation,args)=>{if(operation==='context')contexts++;return delegate(operation,args);}});
+ const empty=await run({action:'recall-memory',query:'销售'});assert.equal(empty.status,'completed',empty.error);assert.equal(contexts,0);assert.equal((empty.value as {memory:{status:string}}).memory.status,'no_match');
+ await run({action:'remember',id:'trip-style',kind:'preference',key:'report_length',value:'brief',keywords:['旅行'],explicit:true,reusable:true,ttlMs:1000});
+ contexts=0;const unrelated=await run({action:'recall-memory',query:'销售'});assert.equal(unrelated.status,'completed');assert.equal(contexts,0);
+ const matching=await run({action:'recall-memory',query:'旅行'});assert.equal((matching.value as {memory:{status:string}}).memory.status,'matched');assert.equal(contexts,1);
+ now=3000;const expired=await run({action:'recall-memory',query:'旅行'});assert.equal((expired.value as {memory:{status:string;entries:unknown[];expiredIds:string[]}}).memory.status,'expired');assert.deepEqual((expired.value as {memory:{expiredIds:string[]}}).memory.expiredIds,['trip-style']);assert.equal(contexts,2);
+});

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "classify-retry-failure",
+    "status": "completed",
+    "files": 63,
+    "bytes": 129784
+  },
+  {
+    "id": "wait-within-retry-budget",
+    "status": "completed",
+    "files": 63,
+    "bytes": 129723
+  },
+  {
+    "id": "carry-retry-allowance",
+    "status": "completed",
+    "files": 63,
+    "bytes": 129729
+  },
+  {
+    "id": "handoff-verified-results",
+    "status": "completed",
+    "files": 63,
+    "bytes": 129748
+  },
+  {
+    "id": "retry-handoff-challenge",
+    "status": "completed",
+    "files": 63,
+    "bytes": 129748
+  }
+]

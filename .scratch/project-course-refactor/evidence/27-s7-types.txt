@@ -1,0 +1,13 @@
+bounded-analysis-contract starter analysis-start-v2: 0 error(s)
+bounded-analysis-contract reference analysis-wired-v2: 0 error(s)
+bounded-analysis-artifact starter analysis-wired-v2: 0 error(s)
+bounded-analysis-artifact reference analysis-checked-v2: 0 error(s)
+bounded-analysis-errors starter analysis-checked-v2: 0 error(s)
+bounded-analysis-errors reference analysis-checked-v2: 0 error(s)
+bounded-analysis-resources starter analysis-checked-v2: 0 error(s)
+bounded-analysis-resources reference analysis-checked-v2: 0 error(s)
+bounded-analysis-stop starter analysis-checked-v2: 0 error(s)
+bounded-analysis-stop reference analysis-checked-v2: 0 error(s)
+bounded-analysis-challenge starter analysis-wired-v2: 0 error(s)
+bounded-analysis-challenge reference analysis-checked-v2: 0 error(s)
+{"lessons":6,"variants":12,"uniqueSourceVersions":3,"errors":0}

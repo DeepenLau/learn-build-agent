@@ -3,27 +3,27 @@ import type {ProjectSource} from '../execution/types';
 import {taskSequenceStarter,taskSequenceProject,taskSerializableStarter,taskSerializableProject,taskCheckpointStarter,taskCheckpointProject,taskRecoveryStarter,taskRecoveryProject,taskApprovalStarter,taskApprovalProject,taskRecoveryChallenge,durableTaskProject} from './task-projects';
 const code=(project:ProjectSource,file:string,from?:string,until?:string):GuideBlock=>{const lines=project.files[file].trimEnd().split('\n'),start=from?lines.findIndex(line=>line.startsWith(from)):0,end=until?lines.findIndex((line,index)=>index>start&&line.startsWith(until)):lines.length;if(start<0||end<=start)throw new Error('失效的任务恢复引用');return {kind:'code',version:'reference',file,startLine:start+1,endLine:end};};
 const sample={report:{title:'销售事实报告',body:'以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。',facts:[{status:'found',amountCents:120000,rowIds:['s5'],filters:{month:'2026-10',region:'华东',channel:'online'},dataset:'course-sales-v1',unit:'分'}]}};
-const common={stage:'S5',version:'1',checksVersion:'1',status:'published' as const,streaming:true,input:'2026-10华东线上销售额',sampleOutput:sample,sampleResult:sample};
+const common={stage:'S5',version:'2',checksVersion:'2',status:'published' as const,streaming:true,input:'2026-10华东线上销售额',sampleInput:{action:'preview-report',question:'2026-10华东线上销售额'},sampleOutput:sample,sampleResult:sample};
 export const taskLessons:ProjectLesson[]=[
- {...common,id:'sequence-report-task',title:'按执行位置推进查询与报告',order:700,check:'task-order',starter:taskSequenceStarter,reference:taskSequenceProject,prerequisites:['完成报告生成与审批，能找到 runAgent、parseReport 和 streamAnswer'],legacyTopics:['1.2','3.1','5.1','5.2','5.3'],blocks:[
-  {kind:'observe',text:'先普通运行原报告工程，观察查询、工具回执、报告请求的先后。接好本课 task 命令后点“开始任务”：起点的循环只走一轮，停在 report，已有查询事实但还没有正文。完成后最多走两轮，停在 approval；本课只保留本次返回值，刷新后还不能恢复。'},
+ {...common,id:'sequence-report-task',title:'按执行位置推进查询与报告',order:700,check:'task-order',starter:taskSequenceStarter,reference:taskSequenceProject,prerequisites:['完成“关联旧值并保存偏好纠正”和报告生成与审批；能找到 answerQuestion、composeReport 与 runReportCommand'],legacyTopics:['1.2','3.1','5.1','5.2','5.3'],blocks:[
+  {kind:'observe',text:'先点“生成报告预览”，观察查询、工具回执、报告请求的先后。普通“运行”继续用于聊天、追问与偏好命令。接好本课 task 命令后点“开始任务”：起点的循环只走一轮，停在 report，已有查询事实但还没有正文。完成后最多走两轮，停在 approval；本课只保留本次返回值，刷新后还不能恢复。'},
   {kind:'text',text:'Agent 循环让模型决定调用哪些工具；这里的任务流程由程序规定下一阶段。query 取得事实，report 使用已有事实写正文，approval 等人决定。查询失败或比较缺一期时进入 blocked，不能拿缺失的依据继续生成。已有查询是报告的前置条件；受限分析在后续 S7 展开，通用 DAG 调度属于选修，本组不依赖工作流框架。'},
-  {kind:'task',text:'补入 task-progress.ts 和 task-run.ts。已有 report.ts 需要把 generateReport 后半段拆成 composeReport(question, facts, adapters)，让 generateReport 调用它；保留自己的 parseReport、reportInstructions、输入预算与流式 helper。这样恢复报告时能直接传入旧事实，不再调用 runAgent 查询。补文件不会修改 report.ts。'},
-  code(taskSequenceProject,'src/report.ts','export async function generateReport'),{kind:'diff',file:'src/report.ts'},
-  {kind:'task',text:'main 导入 runTaskCommand，在原报告命令之前识别 action 以 task- 开头的对象。普通字符串、prepare 与 task-start.question 都沿用自己的问题守卫和 prompt；registerSales 仍注册一次。contracts 本课保持原样，task-run 只在内存中组织进度。'},
+  {kind:'task',text:'补入 task-progress.ts、task-run.ts 和已提供的 task-context.ts。前一阶段的 report.ts 已导出 composeReport(question, facts, adapters)：恢复时直接传入保存的事实，不重新查询。保留自己的 parseReport、报告提示、预算与流式 helper，无需再次拆分报告函数。task-context 复用已学过的来源摘要，在开始任务时记住原问题的历史范围；本课只实现执行位置的有限循环。'},
+  code(taskSequenceProject,'src/report.ts','export async function composeReport'),
+  {kind:'task',text:'main 导入 runTaskCommand，在原报告命令之前识别 action 以 task- 开头的对象。保留普通字符串、偏好命令、preview-report 与原审批命令；task-start.question 也经过自己的问题守卫，查询继续使用个人 prompt。每个需要查询的入口注册一次 registerSales。contracts 本课保持原样，task-run 只在内存中组织进度。'},
   code(taskSequenceProject,'src/main.ts'),{kind:'diff',file:'src/main.ts'},
-  {kind:'task',text:'advanceProgress 已把前课的查询和报告函数接到两个分支；本课完成 runProgress 的有限循环。每轮先检查位置，只有 query 或 report 才继续，最多两轮。不要把 report 放到 query 前，也不要在 approval 或 blocked 中反复调用模型。'},
+  {kind:'task',text:'advanceProgress 已把前课的 answerQuestion 与 composeReport 接到两个分支；本课完成 runProgress 的有限循环。每轮先检查位置，只有 query 或 report 才继续，最多两轮。不要把 report 放到 query 前，也不要在 approval 或 blocked 中反复调用模型。'},
   code(taskSequenceProject,'src/task-progress.ts'),{kind:'diff',file:'src/task-progress.ts'},
   {kind:'observe',text:'检查分别运行正常查询和工具失败。前者实际先出现 query_sales，再出现 compose-report；后者停在 blocked，没有报告请求。界面上的读取和继续按钮会在后面的保存课接通，当前返回 approval 不代表已经登记审批或持久保存。'}, {kind:'check'},
  ]},
  {...common,id:'serialize-task-state',title:'只把可恢复的数据写进 JSON',order:710,check:'task-json',starter:taskSerializableStarter,reference:taskSerializableProject,prerequisites:['能按 query、report、approval、blocked 说明任务的下一步'],legacyTopics:['5.4','5.7','13.2'],blocks:[
-  {kind:'observe',text:'开始一次任务，展开返回的 json。它应包含 schema、任务 ID、原问题、工程版本与源码摘要、原运行模式、事实、位置和报告。它仍是返回的 JSON，不是已写入存储的检查点。'},
-  {kind:'text',text:'AbortSignal、Worker、连接、计时器和当前请求 ID 属于临时资源，下一次运行重新建立。配置只保留非秘密的 provider/model 身份；Key、整个配置对象及运行资源不能放进任务状态。长期偏好、对话历史、学习代码检查点也使用各自的记录。'},
-  {kind:'task',text:'补入 task-contract.ts 和 task-snapshot.ts。在 contracts 中导入 TaskAdapter 并增加可选 task 字段；本课只用 context 读取宿主捕获的工程身份、时间与非秘密运行信息。lock/load/save/list 已作为存储接口提供，下一课再使用。'},
+  {kind:'observe',text:'开始一次任务，展开返回的 json。它应包含 schema、任务 ID、原问题、queryContext、工程版本与源码摘要、原运行模式、事实、位置和报告。queryContext 只保留开始任务时的来源摘要，旧金额标记为历史，执行 query 时仍须重新查询。它仍是返回的 JSON，不是已写入存储的检查点。'},
+  {kind:'text',text:'AbortSignal、Worker、连接、计时器和当前请求 ID 属于临时资源，下一次运行重新建立。配置只保留非秘密的 provider/model 身份；Key、整个配置对象及运行资源不能放进任务状态。长期偏好、完整对话历史、学习代码检查点使用各自的记录。任务只携带解释原问题所需的历史摘要，不复制整段对话，也不在恢复时借用刚切换的新会话。'},
+  {kind:'task',text:'补入 task-contract.ts 和 task-snapshot.ts；task-context.ts 继续提供摘要读取与校验。在 contracts 中导入 TaskAdapter 并增加可选 task 字段；本课只用 context 读取宿主捕获的工程身份、时间与非秘密运行信息。lock/load/save/list 已作为存储接口提供，下一课再使用。'},
   code(taskSerializableProject,'src/task-contract.ts'),{kind:'diff',file:'src/contracts.ts'},
   {kind:'task',text:'把 task-run 的内存入口接到 createTaskState 与 readTaskState：先逐字段构造初始记录，再合入 runProgress 的结果，校验后 JSON.stringify。保留 main 的个人问题守卫；本课新增 task-validate 仅用于检查 JSON 解码与字段规则，不执行任务。'},
   code(taskSerializableProject,'src/task-run.ts'),{kind:'diff',file:'src/task-run.ts'},
-  {kind:'task',text:'起点的 readTaskState 只是类型断言。改用 taskSchema.safeParse，并在读取指定任务时核对 id。严格拒绝未知结构版本、缺字段、额外密钥/资源，以及 query 却已有报告、report 却没有事实等矛盾。报告仍调用已有 parseReport 对照保存的事实，不能只判断 JSON 能解析。'},
+  {kind:'task',text:'起点的 readTaskState 只是类型断言。改用 taskSchema.safeParse，并在读取指定任务时核对 id。严格拒绝未知结构版本、缺字段、额外密钥/资源、丢失来源的 queryContext，以及 query 却已有报告、report 却没有事实等矛盾。报告仍调用已有 parseReport 对照保存的事实，不能只判断 JSON 能解析。'},
   code(taskSerializableProject,'src/task-snapshot.ts'),{kind:'diff',file:'src/task-snapshot.ts'},
   {kind:'observe',text:'检查将合法输出、坏 JSON、旧 schema、错位置、额外 apiKey 和金额不同的报告分别送回同一入口。失败后不会清空记录或把 unknown 强转成可恢复状态；当前 schema 通过也不表示它适合另一份源码，源码与配置复核在恢复课展开。'}, {kind:'check'},
  ]},
@@ -33,7 +33,7 @@ export const taskLessons:ProjectLesson[]=[
   {kind:'task',text:'将已有 task-run 的临时 task-start/task-validate 入口改成 task-start、task-inspect、task-resume。已有 main 和 TaskAdapter 接线保留。先 lock 指定任务，再 load；start 用 revision 0 保存初始状态，inspect 校验后只读，resume 只推进允许的阶段。task-snapshot 与 task-progress 继续复用，不重写查询或模型正文。源码与模式校验先提供，本课只接实际保存，下一课拆解这些校验。'},
   code(taskCheckpointProject,'src/task-run.ts'),{kind:'diff',file:'src/task-run.ts'},
   {kind:'task',text:'在每次阶段完成后 await io.save(id, envelope.revision, state)，并使用实际返回的 revision。查询完成后保存事实及 report 位置；报告完成后保存正文及 approval 位置。只有 save 成功才返回 persisted: true。不要只增加局部 revision，或在写入完成前宣布可恢复。'},
-  {kind:'observe',text:'查询保存后刷新，读取同一任务，再继续一次。新运行应只有报告请求，没有 query_sales。检查会在恢复时注入另一批金额，报告仍使用此前已保存的 1000 分及 a/b 来源；需要重新查询时应明确开始新任务。'},
+  {kind:'observe',text:'先用普通聊天查询“2026-10华东线上销售额”，再以“那上个月呢”开始任务。切换到另一会话查线下数据，然后恢复原任务，应仍查询 9 月线上；查询不会追加到新会话。查询保存后刷新，读取同一任务，再继续一次。新运行应只有报告请求，没有 query_sales。检查会在恢复时注入另一批金额，报告仍使用此前已保存的 1000 分及 a/b 来源；需要重新查询时应明确开始新任务。'},
   {kind:'text',text:'如果只读查询已经返回、检查点保存却失败，程序不能保证下次不重做这次查询。界面必须显示失败并保留旧检查点。报告交付的稳定效果记录在后两课单独处理；不能把文件操作当作可随意重复的查询。'}, {kind:'check'},
  ]},
  {...common,id:'validate-task-resume',title:'核对源码与配置后再恢复',order:730,check:'task-resume',starter:taskRecoveryStarter,reference:taskRecoveryProject,prerequisites:['能刷新后读回 query/report 检查点，并解释 revision 的作用'],legacyTopics:['4.14','5.7','12.8','16.4'],blocks:[
@@ -60,6 +60,6 @@ export const taskLessons:ProjectLesson[]=[
   {kind:'observe',text:'先在网页保存查询或待审批报告，真正刷新后继续；再下载自己的当前工程，在独立目录建立任务，真正停止并启动新 Node 进程后继续。分别核对已有事实、正文、审批期限、模型/工具次数和实际文件。这里是在两种环境分别恢复各自任务；代码包不携带私人任务，批准不跨宿主继承。'},
   {kind:'task',text:'在交付已发生但确认记录丢失的场景中，保留 unknown 与人工核对提示。检查会确认重复恢复没有再次调用交付端。并发继续同一任务时，运行锁只能允许一个推进；新运行重新获取锁，不把旧 Worker、Signal 或计时器塞进检查点。'},
   {kind:'details',title:'进程硬退出后如何处理锁',text:'本地锁记录 PID 与随机 token。已确认旧进程死亡时，宿主复核当前 owner 后回收；活进程锁不会被删除。短暂未写完整的 owner 会有界等待；持续损坏或无法确认所有者时保留锁并报出路径。先停止该目录所有服务，保留锁文件备份，再按提示移走锁后启动，不能盲删仍在运行的锁。'},
-  {kind:'text',text:'本组继续使用已有查询与报告解释依赖和恢复，不要求先实现受限分析、生产数据库或工作流框架。模拟只验证请求、事实、状态与效果边界；模型正文仍由用户审读。偏好影响报告的完整组合会在最终项目挑战中核对。'}, {kind:'check'},
+  {kind:'text',text:'本组继续使用已有查询与报告解释依赖和恢复，不要求先实现受限分析、生产数据库或工作流框架。模拟只验证请求、事实、状态与效果边界；模型正文仍由用户审读。报告继续使用当前有效的表达偏好；已保存的正文恢复时不重新生成。若之后纠正了偏好并希望改变报告，应明确开始新任务，重新预览和审批。'}, {kind:'check'},
  ]},
 ];

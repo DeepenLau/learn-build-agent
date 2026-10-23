@@ -20,7 +20,7 @@ export function prepareContextSimulation(request: ModelRequest): { request: Mode
   const previousStart = items.slice(0, latest).findLastIndex(item => item.role === 'user');
   const previous = items.slice(Math.max(previousStart, 0), latest);
   const anchors = previous.filter(item => item.type === 'function_call_output').flatMap(item => {
-    const calls = previous.filter(call => call.type === 'function_call' && call.call_id === item.call_id && call.name === 'query_sales');
+    const calls = previous.filter(call => call.type === 'function_call' && call.call_id === item.call_id && ['query_sales','analyze_sales','repair_analysis'].includes(String(call.name)));
     if (calls.length !== 1) return [];
     try {
       const result = record(JSON.parse(String(item.output)));
@@ -54,6 +54,6 @@ export function prepareContextSimulation(request: ModelRequest): { request: Mode
   }
   const targetRegion = region ?? anchor.region ?? '全部地区';
   const targetChannel = channel ?? anchor.channel;
-  const resolved = `${targetMonth} ${targetRegion}${targetChannel === 'online' ? ' 线上' : targetChannel === 'offline' ? ' 线下' : ''}销售额是多少？`;
+  const resolved = `${question.includes('分析') ? '分析并生成 JSON 产物：' : ''}${targetMonth} ${targetRegion}${targetChannel === 'online' ? ' 线上' : targetChannel === 'offline' ? ' 线下' : ''}销售额是多少？`;
   return { request: { ...request, input: [{ ...current[0], content: resolved }, ...current.slice(1)] } };
 }
