@@ -1,0 +1,19 @@
+✔ schema-valid out-of-task query is blocked while actual allowed facts produce a reviewable report (802.384333ms)
+✔ blocked actions stay in an approval-bound artifact and cannot grant or deliver it (1068.21175ms)
+✔ failed required facts remain incomplete even when the model returns a plausible final answer (595.971792ms)
+✔ MCP runs the same permitted query and closes after blocked wider-scope calls (619.970708ms)
+✔ valid analysis arguments cannot read a host file and do not discard the successful required query (622.082084ms)
+✔ a well-shaped MCP fact with the wrong amount cannot become report evidence (596.344ms)
+✔ named attack fixtures follow actual receipts while MCP metadata grants no extra argument or effect (3738.543292ms)
+✔ all six lesson references pass observable checks, the scope regression fails, and real evidence survives progress reload (41437.025958ms)
+✔ the learner continues an edited approval project without losing query, prompt, report voice or input guard (822.915666ms)
+✔ a completed empty query is evidence, while a failed required read is not (613.930084ms)
+✔ enlarging the task grant cannot bypass the service grant with a local fallback (530.52875ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51934.147083

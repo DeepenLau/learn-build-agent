@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { CourseShell } from '@/components/course/course-shell';
 import { ProjectWorkspace } from '@/components/course/project-workspace';
-import { chapters } from '@/lib/course/catalog';
+import { projectNavigation } from '@/lib/project-course/navigation-data';
 import { getMcpSources } from '@/lib/mcp/sources';
 import { getModelSources } from '@/lib/models/sources';
 import { projectLessons, getProjectLesson } from '@/lib/project-course/lessons';
@@ -16,5 +16,5 @@ export default async function ProjectLessonPage({ params }: PageProps<'/project/
   if (!lesson) notFound();
   const modelSources = lesson.optional || lesson.modelErrors ? await getModelSources() : undefined;
   const mcpSources = lesson.mcp ? await getMcpSources(lesson.mcpHttp) : undefined;
-  return <CourseShell chapters={chapters} currentId={`project-${lesson.id}`} resizable><ProjectWorkspace key={lesson.id} lesson={lesson} modelSources={modelSources} mcpSources={mcpSources} /></CourseShell>;
+  return <CourseShell navigation={projectNavigation} currentId={`project-${lesson.id}`} resizable><ProjectWorkspace navigation={projectNavigation} key={lesson.id} lesson={lesson} modelSources={modelSources} mcpSources={mcpSources} /></CourseShell>;
 }

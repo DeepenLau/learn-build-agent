@@ -1,0 +1,12 @@
+✔ opening an old draft preserves the exact current code, every archived revision and the original record (0.719041ms)
+✔ missing, unreadable and corrupt legacy drafts remain distinct and never write or delete storage (0.16975ms)
+✔ archived lessons show original learning material and new locations without mounting an editor, runner or completion action (5.782875ms)
+✔ unpublished old lessons keep their original planning status without pretending an exercise exists (2.172708ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 352.82425

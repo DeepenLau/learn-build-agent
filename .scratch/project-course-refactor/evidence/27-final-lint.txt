@@ -1,0 +1,6 @@
+$ eslint
+
+/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/src/components/course/project-workspace.tsx
+  16:10  warning  'CourseLink' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (0 errors, 1 warning)

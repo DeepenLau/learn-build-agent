@@ -29,7 +29,8 @@ test('evaluation checks publish the whole plan before preparing fixtures and can
 
 test('the comparison lesson catches a regression in the current normal report, not only defects in its grader',async()=>{
  const lesson=evaluationLessons.find(lesson=>lesson.id==='evaluation-comparison')!;
- const project={...lesson.reference,files:{...lesson.reference.files,'src/main.ts':lesson.reference.files['src/main.ts'].replace('  return { report };',"  const first=report.facts[0]; if ('amountCents' in first && first.amountCents!==null) first.amountCents++;\n  return { report };")}};
+ const project={...lesson.reference,files:{...lesson.reference.files,'src/main.ts':lesson.reference.files['src/main.ts'].replace('    return {report,evidence};',"    const first=report.facts[0]; if ('amountCents' in first && first.amountCents!==null) first.amountCents++;\n    return {report,evidence};")}};
+ assert.notEqual(project.files['src/main.ts'],lesson.reference.files['src/main.ts']);
  const report=await runProjectChecks(lesson,{project,revision:1});assert.notEqual(report.status,'passed');
 });
 
@@ -37,10 +38,11 @@ import {evaluationPersonalBefore,evaluationPersonalWired,evaluationPersonalAfter
 test('the personal report project first wires one sample, then adds five without replacing its existing guard or prompt',async()=>{
  for(const[project,count]of [[evaluationPersonalWired,1],[evaluationPersonalAfter,6]] as const){const result=await executeSandbox({project,input:{evaluation:'plan'},budget:{timeMs:5000,outputChars:16000}});assert.equal(result.status,'completed');assert.equal((result.value as {samples:unknown[]}).samples.length,count);}
  assert.equal(evaluationPersonalAfter.files['src/prompt.ts'],evaluationPersonalBefore.files['src/prompt.ts']);assert.equal(evaluationPersonalAfter.files['src/main.ts'],evaluationPersonalWired.files['src/main.ts']);
- const guarded=await executeSandbox({project:evaluationPersonalAfter,input:'x'.repeat(401),budget:{timeMs:5000,outputChars:16000}});assert.equal(guarded.status,'failed');assert.match(guarded.error!,/personal_input_limit/);assert.ok(!guarded.events?.some(event=>event.kind==='model-request'));
+ const guarded=await executeSandbox({project:evaluationPersonalAfter,input:' 私密问题 ',budget:{timeMs:5000,outputChars:16000}});assert.equal(guarded.status,'failed');assert.match(guarded.error!,/personal_input_guard/);assert.ok(!guarded.events?.some(event=>event.kind==='model-request'));
 });
 
 test('the current business check uses the same scoped report capability and rejects a swallowed preview delivery denial',async()=>{
- const lesson=evaluationLessons.find(lesson=>lesson.id==='evaluation-comparison')!;const project={...lesson.reference,files:{...lesson.reference.files,'src/main.ts':lesson.reference.files['src/main.ts'].replace('  return { report };',"  try { await adapters.report!.deliver('missing-report',0); } catch {}\n  return { report };")}};
+ const lesson=evaluationLessons.find(lesson=>lesson.id==='evaluation-comparison')!;const project={...lesson.reference,files:{...lesson.reference.files,'src/main.ts':lesson.reference.files['src/main.ts'].replace('    return {report,evidence};',"    try { await adapters.report!.deliver('missing-report',0); } catch {}\n    return {report,evidence};")}};
+ assert.notEqual(project.files['src/main.ts'],lesson.reference.files['src/main.ts']);
  const report=await runProjectChecks(lesson,{project,revision:1});assert.equal(report.rows.find(row=>row.id==='actual-normal')?.passed,false);assert.notEqual(report.status,'passed');
 });

@@ -1,0 +1,1 @@
+{"lessons":6,"validReferences":9}
