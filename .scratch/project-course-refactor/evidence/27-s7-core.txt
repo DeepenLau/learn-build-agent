@@ -1,0 +1,48 @@
+✖ the learner agent executes model-provided analysis and returns independently checked artifact facts to the same call (485.031625ms)
+✔ analysis groups permitted rows and independently distinguishes cents, row counts and item quantities (388.147209ms)
+✔ analysis refuses well-shaped invented money, quantities and source ids and reports ordinary stderr separately (1990.756167ms)
+✖ real mode sends SDK-produced code through the same analysis boundary and returns its actual receipt without simulation fallback (151.684833ms)
+✔ a registered tool really executes TypeScript analysis and receives a readable artifact under the original call id (83.748375ms)
+✔ analysis receives a frozen task snapshot and no parent capabilities, including through the guest Function constructor (14.241875ms)
+✔ compile and runtime failures retain the exact immutable analysis source instead of using the parent file location (21.807375ms)
+✔ CPU, promise jobs, memory and output are bounded by the parent run and a later run is clean (1915.082625ms)
+✔ stopping an active analysis releases it without a late artifact or a poisoned next run (72.145ms)
+✔ analysis scope expires with its tool call and MCP query isolation never receives it (22.982625ms)
+✔ real file, network and synthetic credential attempts cannot cross the analysis boundary (80.781334ms)
+✔ analysis attempts share the parent ledger and catching a limit cannot publish a fallback final result (11.110958ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 10
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6277.194333
+
+✖ failing tests:
+
+test at tests/project-analysis-course.test.ts:8:1
+✖ the learner agent executes model-provided analysis and returns independently checked artifact facts to the same call (485.031625ms)
+  TypeError: Cannot read properties of undefined (reading 'id')
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/tests/project-analysis-course.test.ts:24:77)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at tests/project-analysis-course.test.ts:63:1
+✖ real mode sends SDK-produced code through the same analysis boundary and returns its actual receipt without simulation fallback (151.684833ms)
+  AssertionError [ERR_ASSERTION]: stream_start_failed：network：无法连接模型服务，请检查网络与当前执行策略。
+  + actual - expected
+  
+  + 'failed'
+  - 'completed'
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/tests/project-analysis-course.test.ts:81:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

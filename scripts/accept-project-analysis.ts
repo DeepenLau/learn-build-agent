@@ -5,7 +5,7 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createProjectArchive } from '../src/lib/project-course/export';
-import { analysisProject } from '../src/lib/project-course/analysis-projects';
+import { analysisPersonalAfter as analysisProject } from '../tests/analysis-continuity';
 import { salesQueryCheckData } from '../src/lib/project-course/sales-query-checks';
 import { executeSandbox } from '../src/lib/execution/sandbox';
 import { simulateProjectModel } from '../src/lib/execution/project-simulation';
@@ -38,7 +38,7 @@ async function main(){
   for(let attempt=0;attempt<20;attempt++){try{process.kill(observedPid,0);}catch{break;}await new Promise(resolve=>setTimeout(resolve,25));}
   assert.throws(()=>process.kill(observedPid!,0));assert.equal((await run()).status,'completed');
   await stop();url=await start();const restarted=await run();assert.equal(restarted.status,'completed');assert.equal(artifact(restarted)?.sha256,createHash('sha256').update(await readFile(join(directory,'normal.json'))).digest('hex'));
-  console.log(JSON.stringify({directory,exactSourceFiles:Object.keys(analysisProject.files).length,cases:results,stop:{childPid:observedPid,childExited:true,noLateArtifact:true,nextRun:'completed'},newProcess:'completed',liveProviders:false},null,2));
+  console.log(JSON.stringify({directory,sourceKind:'personal-cumulative',sourceVersion:analysisProject.version,exactSourceFiles:Object.keys(analysisProject.files).length,cases:results,stop:{childPid:observedPid,childExited:true,noLateArtifact:true,nextRun:'completed'},newProcess:'completed',liveProviders:false},null,2));
  }finally{await stop();}
 }
 void main().catch(error=>{console.error(error);process.exitCode=1;});

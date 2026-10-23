@@ -22,3 +22,5 @@ Status: claimed
 S4→S5 累计接线与恢复已完成，见 [27-s5-validation.md](../evidence/27-s5-validation.md)。后续阶段仍在实施。
 
 S5→S6 累计 MCP、会话/观察/报告/任务组合已完成，见 [27-s6-validation.md](../evidence/27-s6-validation.md)。最终体验平台已隔离，完整后续链与新 UI 仍待接入。
+
+S6→S7 累计分析、来源摘要与个人独立包已完成，见 [27-s7-validation.md](../evidence/27-s7-validation.md)；统一源容量与字面 NUL 编译边界见 [27-source-capacity.md](../evidence/27-source-capacity.md)。S8 及之后与最终 UI 仍在实施。

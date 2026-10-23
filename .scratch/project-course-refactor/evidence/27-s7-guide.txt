@@ -1,0 +1,10 @@
+✔ analysis challenge checks actual artifacts, keeps the whole plan, and persists source and failure evidence (12701.912333ms)
+✔ analysis lessons expose accurate source ranges and accept equivalent dispatch while rejecting fixed answers (2170.186625ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15347.596667

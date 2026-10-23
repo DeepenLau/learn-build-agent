@@ -1,0 +1,189 @@
+$ pnpm prepare:export && tsx scripts/accept-project-analysis.ts
+$ node scripts/prepare-project-export.mjs
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +101
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 101, reused 101, downloaded 0, added 101, done
+
+dependencies:
++ @modelcontextprotocol/sdk 1.32.1
++ openai 7.39.0
++ quickjs-emscripten 0.32.0
++ typescript 5.9.3 (7.0.2 is available)
++ zod 4.6.7
+
+Done in 946ms using pnpm v11.7.0
+{
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/course-analysis-wFZNTY",
+  "sourceKind": "personal-cumulative",
+  "sourceVersion": "my-mcp-continuity-v2",
+  "exactSourceFiles": 53,
+  "cases": [
+    {
+      "scenario": "normal",
+      "status": "completed",
+      "artifact": {
+        "sha256": "081a8d73885b93cc5905784d8b91a14325fde788704aa04def0bee19759018f2",
+        "bytes": 741
+      }
+    },
+    {
+      "scenario": "analysis-wrong-amount",
+      "status": "completed",
+      "artifact": {
+        "sha256": "ef330baedf7d26b81d4b06ef31201367f456f8727c6d29e00b67ab9ea2600789",
+        "bytes": 741
+      }
+    },
+    {
+      "scenario": "analysis-wrong-quantity",
+      "status": "completed",
+      "artifact": {
+        "sha256": "ba211e7e28fcc48eaae901d5e18c9633488408cb36c1a719f7ff75a357ae5db2",
+        "bytes": 740
+      }
+    },
+    {
+      "scenario": "analysis-wrong-source",
+      "status": "completed",
+      "artifact": {
+        "sha256": "8bf2c2e9b63c8e77d6aead90dac5af5afaa6b1b90ad0ec8789ac7fec0de0b882",
+        "bytes": 721
+      }
+    },
+    {
+      "scenario": "analysis-missing-field",
+      "status": "completed",
+      "artifact": {
+        "sha256": "84482cfbf904dd8bc111966eb03f3d02eea18492f1e906c7952ed60b83a0eb44",
+        "bytes": 745
+      }
+    },
+    {
+      "scenario": "analysis-compile",
+      "status": "completed",
+      "failure": {
+        "kind": "compile",
+        "code": "analysis_compile",
+        "message": "analysis.ts：Expression expected.",
+        "source": {
+          "file": "analysis.ts",
+          "line": 2,
+          "column": 11
+        }
+      },
+      "artifact": null
+    },
+    {
+      "scenario": "analysis-runtime",
+      "status": "completed",
+      "failure": {
+        "kind": "runtime",
+        "code": "analysis_runtime",
+        "message": "analysis_calculation_failed",
+        "source": {
+          "file": "analysis.ts",
+          "line": 2,
+          "column": 18
+        }
+      },
+      "artifact": null
+    },
+    {
+      "scenario": "analysis-log",
+      "status": "completed",
+      "artifact": {
+        "sha256": "081a8d73885b93cc5905784d8b91a14325fde788704aa04def0bee19759018f2",
+        "bytes": 741
+      }
+    },
+    {
+      "scenario": "analysis-cpu",
+      "status": "limited",
+      "failure": {
+        "kind": "resource",
+        "code": "analysis_resource",
+        "message": "总运行时间已达到上限"
+      },
+      "artifact": null
+    },
+    {
+      "scenario": "analysis-memory",
+      "status": "limited",
+      "failure": {
+        "kind": "resource",
+        "code": "analysis_resource",
+        "message": "总运行时间已达到上限"
+      },
+      "artifact": null
+    },
+    {
+      "scenario": "analysis-output",
+      "status": "limited",
+      "failure": {
+        "kind": "resource",
+        "code": "analysis_resource",
+        "message": "输出字符数已达到上限"
+      },
+      "artifact": null
+    },
+    {
+      "scenario": "analysis-file",
+      "status": "completed",
+      "failure": {
+        "kind": "compile",
+        "code": "analysis_compile",
+        "message": "未开放依赖：node:fs",
+        "source": {
+          "file": "analysis.ts",
+          "line": 1,
+          "column": 30
+        }
+      },
+      "artifact": null
+    },
+    {
+      "scenario": "analysis-network",
+      "status": "completed",
+      "failure": {
+        "kind": "runtime",
+        "code": "analysis_runtime",
+        "message": "'fetch' is not defined",
+        "source": {
+          "file": "analysis.ts",
+          "line": 1,
+          "column": 48
+        }
+      },
+      "artifact": null
+    },
+    {
+      "scenario": "analysis-secret",
+      "status": "completed",
+      "failure": {
+        "kind": "runtime",
+        "code": "analysis_runtime",
+        "message": "'process' is not defined",
+        "source": {
+          "file": "analysis.ts",
+          "line": 1,
+          "column": 29
+        }
+      },
+      "artifact": null
+    },
+    {
+      "scenario": "analysis-invalid-args",
+      "status": "completed",
+      "artifact": null
+    }
+  ],
+  "stop": {
+    "childPid": 45625,
+    "childExited": true,
+    "noLateArtifact": true,
+    "nextRun": "completed"
+  },
+  "newProcess": "completed",
+  "liveProviders": false
+}

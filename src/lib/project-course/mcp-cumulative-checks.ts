@@ -1,6 +1,7 @@
 import { runExerciseChecks, sameValue, type BehaviorCheck, type CheckOptions, type ProjectCheckSource } from '../execution/check';
 import type { ConversationSnapshot, ExecutionOptions, SandboxRequest, SandboxResult } from '../execution/types';
 import type { ProjectLesson } from './guide';
+import { mcpCheckPlan } from './mcp-checks';
 import { projectCheckPlan } from './check-cases';
 import { PreferenceStore, emptyPreferenceDatabase } from './preference-store';
 import { TaskStore, emptyTaskDatabase } from './task-store';
@@ -13,8 +14,8 @@ const usesMcp=(result:SandboxResult)=>result.events?.some(event=>event.kind==='m
 const requests=(result:SandboxResult)=>result.events?.filter(event=>event.kind==='model-request')??[];
 
 export function runMcpCumulativeChecks(lesson:ProjectLesson,current:Pick<ProjectCheckSource,'project'|'revision'>,options:CheckOptions={}){
- const base=projectCheckPlan(lesson),data=base.checks[0].data;
- let conversation:ConversationSnapshot|undefined,database=emptyTaskDatabase();
+ const base=projectCheckPlan(lesson),data=mcpCheckPlan({...lesson,check:'mcp-query'}).checks[0].data;
+ let conversation:ConversationSnapshot|undefined,analysisConversation:ConversationSnapshot|undefined,database=emptyTaskDatabase();
  let memories=emptyPreferenceDatabase();
  const preferences=new PreferenceStore({async transact(change){const next=structuredClone(memories),value=change(next);memories=next;return structuredClone(value);}},()=>1000);
  const tasks=new TaskStore({async transact(change){const next=structuredClone(database),value=change(next);database=next;return structuredClone(value);},async lock(){return()=>{};}},()=>1000);
@@ -28,12 +29,17 @@ export function runMcpCumulativeChecks(lesson:ProjectLesson,current:Pick<Project
   check('cumulative-task-query','新运行从任务保存范围实际查询，不借用当前会话',{action:'task-resume',id:'mcp-cumulative',steps:1},result=>task(result).position==='report'&&object((task(result).facts as unknown[])?.[0]).amountCents===50000&&hasQuery(result,50000)&&result.conversation===undefined),
   check('cumulative-task-compose','恢复已核事实只写正文，不重连或重查',{action:'task-resume',id:'mcp-cumulative',steps:1},result=>task(result).position==='approval'&&object((task(result).facts as unknown[])?.[0]).amountCents===50000&&!usesMcp(result)&&requests(result).length===1&&!result.events?.some(event=>event.kind==='tool-call')),
  ];
+ if(lesson.check==='analysis-challenge'){
+  checks.push(check('cumulative-analysis','原会话追问实际生成并校验新的分析产物','那上个月也分析并生成JSON产物',result=>fact(result).kind==='regions'&&fact(result).amountCents===50000&&sameValue(fact(result).rowIds,['mcp-old'])&&result.events?.some(event=>event.kind==='analysis-result'&&object(event.output).status==='completed')===true));
+  checks.push(check('cumulative-analysis-next','分析轮进入摘要后仍可理解范围并重新查询','那同月线上销售额',result=>fact(result).amountCents===50000&&hasQuery(result,50000)));
+ }
  const execute=options.execute??(async(request:SandboxRequest,execution:ExecutionOptions={})=>{const {executeSandbox}=await import('../execution/sandbox');const {simulateProjectModel}=await import('../execution/project-simulation');return executeSandbox(request,{...execution,simulatedModel:(input,context)=>simulateProjectModel(input,context,request.scenario)});});
  return runExerciseChecks({...base,checks},{...current,lessonId:lesson.id,lessonVersion:lesson.version,stage:lesson.stage},{...options,execute:async(request,execution)=>{
   const id=request.runId?.split(':').at(-1);
-  const selected=id==='cumulative-chat'?{id:'mcp-original',revision:0,state:null}:id==='cumulative-followup'||id==='cumulative-task-start'?conversation:id==='cumulative-task-query'?{id:'other-current-conversation',revision:0,state:null}:undefined;
+  const selected=id==='cumulative-chat'?{id:'mcp-original',revision:0,state:null}:id==='cumulative-followup'||id==='cumulative-task-start'||id==='cumulative-analysis'?conversation:id==='cumulative-analysis-next'?analysisConversation:id==='cumulative-task-query'?{id:'other-current-conversation',revision:0,state:null}:undefined;
   const result=await execute({...request,conversation:selected},{...execution,preference:preferences.handler(current.project.id,'mcp-check-session'),task:tasks.handler(current.project,{mode:'simulated',model:null,configured:true})});
   if(id==='cumulative-chat')conversation=result.conversation;
+  if(id==='cumulative-analysis')analysisConversation=result.conversation;
   return result;
  }});
 }

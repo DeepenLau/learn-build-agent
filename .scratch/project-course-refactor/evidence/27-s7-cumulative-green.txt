@@ -1,0 +1,10 @@
+✔ the analysis stage retains MCP chat and actually analyzes the resolved follow-up scope (1356.656334ms)
+✔ personal MCP code adds analysis without replacing prior task, memory, query or main implementations (917.38175ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2627.129041

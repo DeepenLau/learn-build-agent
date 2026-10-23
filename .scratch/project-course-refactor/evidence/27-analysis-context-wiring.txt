@@ -1,0 +1,30 @@
+✖ the analysis stage retains MCP chat and actually analyzes the resolved follow-up scope (671.628291ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 987.482542
+
+✖ failing tests:
+
+test at tests/project-cumulative.test.ts:165:1
+✖ the analysis stage retains MCP chat and actually analyzes the resolved follow-up scope (671.628291ms)
+  AssertionError [ERR_ASSERTION]: stream_start_failed：simulation_scope：提供一至两个月份和一个渠道
+  + actual - expected
+  
+  + 'failed'
+  - 'completed'
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/tests/project-cumulative.test.ts:170:9)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

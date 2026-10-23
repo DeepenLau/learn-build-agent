@@ -160,3 +160,27 @@ test('MCP historical observations use the selected real query path before saving
  assert.equal(object(stored?.value).amountCents,1201);assert.deepEqual(object(stored?.value).rowIds,['oct-online']);
  assert.equal(object(stored?.source).kind,'tool-observation');
 });
+
+import { analysisProject } from '../src/lib/project-course/analysis-projects';
+test('the analysis stage retains MCP chat and actually analyzes the resolved follow-up scope',async()=>{
+ const first=await executeSandbox({project:analysisProject,input:'2026-10华东线上销售额',data,conversation:{id:'analysis-followup',revision:0,state:null},budget:projectModelBudget},{simulatedModel:simulateProjectModel});
+ assert.equal(first.status,'completed',first.error);assert.ok(first.conversation);
+ assert.ok(first.events?.some(event=>event.kind==='mcp-message'&&object(object(event.output).message).method==='tools/call'));
+ const next=await executeSandbox({project:analysisProject,input:'那上个月也分析一下并生成JSON产物',data,conversation:first.conversation,budget:projectModelBudget},{simulatedModel:simulateProjectModel});
+ assert.equal(next.status,'completed',next.error);assert.equal(firstFact(next.value).amountCents,901);assert.deepEqual(firstFact(next.value).rowIds,['sep-online']);
+ assert.equal(object((object(next.value).facts as unknown[])[0]).kind,'regions');
+ assert.ok(next.events?.some(event=>event.kind==='analysis-result'&&object(event.output).status==='completed'));
+ const request=object(next.events?.find(event=>event.kind==='model-request')?.input);
+ assert.ok(JSON.stringify(request.input).includes('那上个月也分析一下并生成JSON产物'),'the real model request retains the learner question');
+ const sameMonth=await executeSandbox({project:analysisProject,input:'那同月线下也分析',data,conversation:next.conversation,budget:projectModelBudget},{simulatedModel:simulateProjectModel});
+ assert.equal(sameMonth.status,'completed',sameMonth.error);assert.equal(firstFact(sameMonth.value).amountCents,99999);assert.deepEqual(firstFact(sameMonth.value).rowIds,['sep-offline']);
+});
+
+import { analysisPersonalBefore, analysisPersonalAfter } from './analysis-continuity';
+test('personal MCP code adds analysis without replacing prior task, memory, query or main implementations',async()=>{
+ for(const file of ['src/main.ts','src/task-run.ts','src/report.ts','src/memory.ts','src/sales-query.ts','src/sales-data.ts'])assert.equal(analysisPersonalAfter.files[file],analysisPersonalBefore.files[file],file);
+ const run=(input:unknown)=>executeSandbox({project:analysisPersonalAfter,input,budget:projectModelBudget},{simulatedModel:simulateProjectModel});
+ const query=await run('2026-10华东线上销售额');assert.equal(query.status,'completed',query.error);assert.equal(firstFact(query.value).amountCents,125000);assert.ok(query.events?.some(event=>event.kind==='mcp-message'&&object(object(event.output).message).method==='tools/call'));
+ const analysis=await run('分析2026-10华东线上销售额，生成JSON产物');assert.equal(analysis.status,'completed',analysis.error);assert.equal(firstFact(analysis.value).amountCents,125000);assert.ok(analysis.events?.some(event=>event.kind==='analysis-result'));
+ const denied=await run('私密问题');assert.equal(denied.status,'failed');assert.match(denied.error!,/personal_input_guard/);assert.equal(denied.events?.some(event=>event.kind==='model-request'||event.kind==='mcp-message'),false);
+});
