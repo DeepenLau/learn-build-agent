@@ -87,6 +87,8 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   runtime.setMemoryLimit(budget.memoryBytes); runtime.setMaxStackSize(512 * 1024);
   runtime.setInterruptHandler(() => !!limited || controller.signal.aborted || Date.now() >= deadline);
   const vm = runtime.newContext();
+  let wakeJobs: (() => void) | undefined;
+  let yieldChannel: MessageChannel | undefined;
   const pending = new Set<QuickJSDeferredPromise>();
   const streams = new Map<string, { queue: string[]; done: boolean; response?: ModelResponse; error?: Error; closed: boolean; controller: AbortController }>();
   let activeAnalysis: Promise<AnalysisResult> | undefined;
@@ -403,7 +405,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
           }
         }
         deferred.reject(handle); handle.dispose();
-      }).catch(()=>{ if(alive) limited ||= '桥接结果超过执行内存预算'; }).finally(()=>{pending.delete(deferred);deferred.dispose();});
+      }).catch(()=>{ if(alive) limited ||= '桥接结果超过执行内存预算'; }).finally(()=>{pending.delete(deferred);deferred.dispose();wakeJobs?.();});
       return deferred.handle;
     });
     vm.setProp(vm.global,'__courseDispatch',bridge); bridge.dispose();
@@ -472,6 +474,30 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
         };
       })()`, 'analysis-boundary.js'));
     }
+    async function yieldToHost() {
+      const scheduler = (globalThis as typeof globalThis & {scheduler?: {yield(): Promise<void>}}).scheduler;
+      if (scheduler?.yield) { await scheduler.yield(); return; }
+      await new Promise<void>(resolve => {
+        yieldChannel ??= new MessageChannel();
+        yieldChannel.port1.onmessage = () => resolve();
+        yieldChannel.port2.postMessage(null);
+      });
+    }
+    // Timer polling can consume real cooldowns while the guest is idle.
+    async function waitForHostResult() {
+      if (runtime.hasPendingJob() || controller.signal.aborted || Date.now() >= deadline) return;
+      await new Promise<void>(resolve => {
+        const done = () => {
+          clearTimeout(timer); controller.signal.removeEventListener('abort', done);
+          if (wakeJobs === done) wakeJobs = undefined;
+          resolve();
+        };
+        const timer = setTimeout(done, Math.max(1, deadline - Date.now()));
+        wakeJobs = done;
+        controller.signal.addEventListener('abort', done, {once: true});
+        if (runtime.hasPendingJob() || controller.signal.aborted) done();
+      });
+    }
     async function settle(promise: QuickJSHandle): Promise<QuickJSHandle> {
       for (;;) {
         ensureActive();
@@ -488,7 +514,8 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
           finally { state.error.dispose(); }
         }
         if (state.type === 'fulfilled') return state.notAPromise ? state.value.dup() : state.value;
-        await new Promise(resolve => setTimeout(resolve, 0));
+        await waitForHostResult();
+        await yieldToHost();
       }
     }
     if (request.project) {
@@ -520,6 +547,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     emit({kind:'error',label:'执行结束',error:reason,source:failureSource});
     return finish({status:controller.signal.aborted?'stopped':limited?'limited':'failed',error:reason,errorKind:'execution',source:failureSource,...(options.analysisOnly ? {failure:{kind:controller.signal.aborted?'cancel' as const:limited?'resource' as const:error instanceof ProjectCompileError?'compile' as const:'runtime' as const,code:controller.signal.aborted?'analysis_cancelled':limited?'analysis_resource':error instanceof ProjectCompileError?'analysis_compile':'analysis_runtime',message:reason,source:failureSource}} : {})});
   } finally {
+    yieldChannel?.port1.close(); yieldChannel?.port2.close();
     alive=false; controller.abort(); options.signal?.removeEventListener('abort',abort);
     if (activeAnalysis) { try { await activeAnalysis; } catch {} }
     analysisInvoke?.dispose();

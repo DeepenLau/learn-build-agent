@@ -124,7 +124,7 @@ export function ProjectExperience({ finalProject, stages }: { finalProject: Proj
   return <section className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8" aria-label="业务助理体验">
     <header className="space-y-3"><h1>体验业务助理</h1><p>选择成品或阶段参考，运行同一份 TypeScript 工程。体验区单独保存会话、偏好、报告、任务和评测记录，个人工程与学习记录保持原样。</p></header>
     <div className="flex flex-wrap items-center gap-3">
-      <label>当前工程<select className="ml-2 max-w-full rounded border bg-background px-3 py-2" aria-label="体验工程版本" disabled={occupied} value={selected.key} onChange={event => { if (!busy.current) { const choice = choices.find(item => item.key === event.target.value); setSelection(event.target.value); if (choice?.input !== undefined) setInput(choice.input); } }}>{choices.map(item => <option key={item.key} value={item.key}>{item.label} · {item.project.version}</option>)}</select></label>
+      <label className="flex min-w-0 max-w-full items-center gap-2"><span className="shrink-0">当前工程</span><select className="min-w-0 max-w-full rounded border bg-background px-3 py-2" aria-label="体验工程版本" disabled={occupied} value={selected.key} onChange={event => { if (!busy.current) { const choice = choices.find(item => item.key === event.target.value); setSelection(event.target.value); if (choice?.input !== undefined) setInput(choice.input); } }}>{choices.map(item => <option key={item.key} value={item.key}>{item.label} · {item.project.version}</option>)}</select></label>
       <Button variant="outline" disabled={occupied} onClick={() => void readMine()}>{reading ? '正在读取个人工程…' : '查看我的工程快照'}</Button>
       <CourseLink href="/project/first-model-request">从第一课开始编写</CourseLink>
       <ProjectExport project={selected.project} label="下载所选工程" />
