@@ -1,0 +1,21 @@
+✔ first experience render selects exact final props without reading or initializing personal storage (10.250667ms)
+✔ shared evaluation controls remain reachable for an old-version personal snapshot and honor the outer busy state (1.231125ms)
+✔ experience preferences use a durable independent namespace without changing the core project identity (0.913541ms)
+✔ personal and experience tasks with the same IDs have separate storage and run locks (3.060125ms)
+✔ approving an experience report never approves the same personal report ID (1.34225ms)
+✔ reading a personal source for experience never initializes, migrates or rewrites its draft (1.5325ms)
+✔ a real run saves only the experience conversation and a new context reads it back (44.032292ms)
+✔ experience source choices keep the supplied final, stage and personal implementations unchanged (0.181208ms)
+✔ experience evaluation history saves and reloads without reading or changing personal reports (48.550584ms)
+✔ experience task runs release their lease and reject a different source without replacing saved state (222.865417ms)
+✔ the course entrance leads to the shared final experience and the first project lesson (24.481167ms)
+✔ returning to an early lesson keeps the personal project operations visible and read-only before desktop hydration (29.374917ms)
+✔ the experience route selects the last published reference and offers actual stage sources without rewriting them (18.233792ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 861.055709

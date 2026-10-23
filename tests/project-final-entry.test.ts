@@ -24,6 +24,8 @@ test('returning to an early lesson keeps the personal project operations visible
   const shellProps = { chapters, currentId: 'project-' + lesson.id, resizable: true, children: createElement(ProjectWorkspace, { lesson }) };
   const workspace = createElement(CourseShell, shellProps);
   const html = renderToStaticMarkup(createElement(ModelProvider, null, createElement(ProjectLayout, null, workspace)));
+  assert.match(html, /href="\/experience">目标预览：最终业务助理/);
+  assert.doesNotMatch(html, /目标预览：旧版预置示例/);
   for (const name of ['项目会话', '跨会话偏好', '业务任务检查点', '报告预览与审批', '工程评测']) assert.ok(html.includes(`aria-label="${name}"`), `missing ${name}`);
   assert.match(html, /<button[^>]*disabled=""[^>]*>生成报告预览<\/button>/);
   assert.match(html, /<button[^>]*disabled=""[^>]*>固定模拟评测<\/button>/);
