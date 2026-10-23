@@ -1,0 +1,36 @@
+[
+  {
+    "name": "direct",
+    "source": "export function run(){return '\\0suffix';}",
+    "status": "completed",
+    "value": "",
+    "logs": []
+  },
+  {
+    "name": "nested",
+    "source": "export function run(){return {value:'\\0suffix'};}",
+    "status": "completed",
+    "value": {
+      "value": "\u0000suffix"
+    },
+    "logs": []
+  },
+  {
+    "name": "log",
+    "source": "export function run(){console.log('prefix\\0suffix');return {ok:true};}",
+    "status": "completed",
+    "value": {
+      "ok": true
+    },
+    "logs": [
+      "prefix"
+    ]
+  },
+  {
+    "name": "rejection",
+    "source": "export async function run(){throw 'prefix\\0suffix';}",
+    "status": "failed",
+    "logs": [],
+    "error": "\"prefix\""
+  }
+]

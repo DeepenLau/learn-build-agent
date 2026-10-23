@@ -16,8 +16,10 @@ import type { ProjectSource, SandboxResult } from '../src/lib/execution/types';
 const project: ProjectSource = {
   id: 'stream-boundary', version: '1', entry: 'src/main.ts',
   files: { 'src/main.ts': String.raw`export function run(input: string) {
+    if (input === 'return-nul') return '\0suffix';
     const count = input === 'chunk-control' ? 120 : 200;
-    for (let i = 0; i < count; i++) console.log('\u0001'.repeat(75));
+    const character = input === 'nul' ? '\0' : '\u0001';
+    for (let i = 0; i < count; i++) console.log(character.repeat(75));
     return { ok: true };
   }` },
 };
@@ -56,18 +58,31 @@ test('the actual exported client preserves legal escaped logs and agrees with th
   assert.equal(expected.logs.join('').length, 15000);
   const server = await serveProject(project), originalFetch = globalThis.fetch;
   try {
-    const jsonResponse = await originalFetch(server.url + '/api/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ runId: crypto.randomUUID(), input: 'full' }) });
-    assert.equal(jsonResponse.status, 200);
-    const json: SandboxResult = await jsonResponse.json();
-    assert.equal(json.status, 'completed');
-    assert.deepEqual(json.logs, expected.logs);
-    assert.equal(json.events?.length, expected.events?.length);
-    globalThis.fetch = (input, options) => originalFetch(new URL(String(input), server.url), options);
-    const streamed = await startStandaloneExecution('full', 'normal').result;
-    assert.equal(streamed.status, 'completed', streamed.error);
-    assert.deepEqual(streamed.value, { ok: true });
-    assert.deepEqual(streamed.logs, json.logs);
-    assert.deepEqual(streamed.events?.map(event => event.kind), json.events?.map(event => event.kind));
+    for (const input of ['full', 'nul', 'return-nul']) {
+      const expected = await executeSandbox({ project, input, budget: projectModelBudget });
+      assert.equal(expected.status, 'completed', expected.error);
+      const jsonResponse = await originalFetch(server.url + '/api/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ runId: crypto.randomUUID(), input }) });
+      assert.equal(jsonResponse.status, 200);
+      const json: SandboxResult = await jsonResponse.json();
+      assert.equal(json.status, 'completed');
+      assert.deepEqual(json.value, expected.value);
+      assert.deepEqual(json.logs, expected.logs);
+      assert.equal(json.events?.length, expected.events?.length);
+      const response = await originalFetch(server.url + '/api/run', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/x-ndjson' }, body: JSON.stringify({ runId: crypto.randomUUID(), input }) });
+      const messages = (await response.text()).trim().split('\n').map(line => JSON.parse(line));
+      const terminal = messages.at(-1).result;
+      assert.equal(terminal.status, 'completed');
+      assert.equal(terminal.events, undefined);
+      assert.equal(terminal.logs, undefined);
+      assert.equal(terminal.outputText, undefined);
+      assert.equal(messages.filter(message => message.type === 'event').length, expected.events?.length);
+      globalThis.fetch = (input, options) => originalFetch(new URL(String(input), server.url), options);
+      const streamed = await startStandaloneExecution(input, 'normal').result;
+      assert.equal(streamed.status, 'completed', streamed.error);
+      assert.deepEqual(streamed.value, expected.value);
+      assert.deepEqual(streamed.logs, json.logs);
+      assert.deepEqual(streamed.events?.map(event => event.kind), json.events?.map(event => event.kind));
+    }
   } finally { globalThis.fetch = originalFetch; await server.close(); }
 });
 
@@ -79,7 +94,7 @@ function byteStream(chunks: Uint8Array[]) {
 }
 
 test('the same actual output evidence survives separate, fragmented and coalesced network messages', async () => {
-  const runId = crypto.randomUUID();
+  const runId = '00000000-0000-4000-8000-000000000001';
   const actual = await executeSandbox({ project, input: 'chunk-control', runId, budget: projectModelBudget });
   assert.equal(actual.status, 'completed');
   // Preserve the previous server's full terminal envelope as a valid protocol input.
@@ -88,7 +103,7 @@ test('the same actual output evidence survives separate, fragmented and coalesce
   assert.ok(lines.every(line => line.length < 200000));
   assert.ok(bytes.length > 200000);
   const originalFetch = globalThis.fetch, originalId = crypto.randomUUID;
-  crypto.randomUUID = () => runId;
+  crypto.randomUUID = (): typeof runId => runId;
   try {
     for (const chunks of [lines.map(line => Buffer.from(line)), Array.from({ length: Math.ceil(bytes.length / 1024) }, (_, index) => bytes.subarray(index * 1024, (index + 1) * 1024)), [bytes]]) {
       assert.deepEqual(Buffer.concat(chunks), bytes);

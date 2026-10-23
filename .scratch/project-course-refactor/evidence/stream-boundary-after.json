@@ -1,0 +1,717 @@
+{
+  "commit": "029843e237703367d22f57b691285d65ff2640d3",
+  "directory": "/tmp/project-stream-boundary-JQ8NaT",
+  "archiveSha256": "656ebbd94115f09e948c2bc2684fff3bff9fd321d8210b7b432810aeeaed25fe",
+  "source": {
+    "id": "stream-boundary",
+    "version": "1",
+    "entry": "src/main.ts",
+    "files": {
+      "src/main.ts": "export function run(input: string) {\n  if(input==='return-nul')return '\\0suffix';\n  const count = input === 'chunk-control' ? 120 : 200;\n  for (let i = 0; i < count; i++) console.log((input==='nul'?'\\0':'\\u0001').repeat(75));\n  return { ok: true };\n}\n"
+    }
+  },
+  "budget": {
+    "timeMs": 5000,
+    "outputChars": 16000,
+    "memoryBytes": 16777216,
+    "maxSteps": 24,
+    "maxRequests": 8,
+    "maxOutputTokens": 4000
+  },
+  "nulProbe": {
+    "source": {
+      "id": "stream-boundary",
+      "version": "nul-probe",
+      "entry": "src/main.ts",
+      "files": {
+        "src/main.ts": "export function run(input: string) {\n  if(input==='return-nul')return '\\0suffix';\n  const count = input === 'chunk-control' ? 120 : 200;\n  for (let i = 0; i < count; i++) console.log((input==='nul'?'\\0':'\\0').repeat(75));\n  return { ok: true };\n}\n"
+      }
+    },
+    "webRuntime": {
+      "status": "completed",
+      "value": {
+        "ok": true
+      },
+      "logs": 200,
+      "events": 201,
+      "logChars": 15000
+    }
+  },
+  "webRuntime": {
+    "status": "completed",
+    "value": {
+      "ok": true
+    },
+    "logs": 200,
+    "events": 201,
+    "logChars": 15000
+  },
+  "cases": [
+    {
+      "input": "full",
+      "runId": "ce95f9d2-c030-4613-a21f-3236bfbc8b0d",
+      "bytes": 151323,
+      "chars": 149315,
+      "sha256": "6c189621a418d71e9106dd9260f102915d81e7f1be2a40e888a4cbd1e3b9a060",
+      "networkChunkBytes": [
+        304,
+        749,
+        7494,
+        6008,
+        1502,
+        1502,
+        2253,
+        2253,
+        1502,
+        3004,
+        751,
+        1502,
+        751,
+        1502,
+        1502,
+        1502,
+        751,
+        751,
+        751,
+        751,
+        751,
+        751,
+        751,
+        751,
+        751,
+        751,
+        751,
+        1502,
+        751,
+        751,
+        751,
+        751,
+        751,
+        751,
+        751,
+        751,
+        751,
+        751,
+        1502,
+        751,
+        2253,
+        751,
+        1502,
+        1502,
+        1502,
+        2253,
+        1502,
+        2253,
+        751,
+        4506,
+        751,
+        3008,
+        1506,
+        753,
+        3012,
+        753,
+        3012,
+        753,
+        3012,
+        753,
+        753,
+        3765,
+        753,
+        3012,
+        4518,
+        1506,
+        2259,
+        1506,
+        753,
+        2259,
+        2259,
+        753,
+        1506,
+        3012,
+        753,
+        753,
+        2259,
+        1506,
+        1506,
+        3012,
+        3012,
+        2259,
+        1506,
+        753,
+        753,
+        2259,
+        3012,
+        1506,
+        2259,
+        1506,
+        1506,
+        1506,
+        753,
+        258,
+        377
+      ],
+      "lineCount": 203,
+      "maxLineChars": 742,
+      "maxLineBytes": 752,
+      "finalLineChars": 376,
+      "finalLineBytes": 376,
+      "terminal": {
+        "status": "completed",
+        "value": {
+          "ok": true
+        }
+      },
+      "direct": {
+        "status": "completed",
+        "value": {
+          "ok": true
+        },
+        "logs": 200,
+        "events": 201,
+        "logChars": 15000
+      },
+      "jsonApi": {
+        "status": "completed",
+        "value": {
+          "ok": true
+        },
+        "logs": 200,
+        "events": 201,
+        "logChars": 15000
+      },
+      "liveClient": {
+        "status": "completed",
+        "value": {
+          "ok": true
+        },
+        "logs": 200,
+        "events": 201,
+        "logChars": 15000
+      },
+      "replays": [
+        {
+          "mode": "lines",
+          "chunkCount": 203,
+          "inputBytesSha256": "6c189621a418d71e9106dd9260f102915d81e7f1be2a40e888a4cbd1e3b9a060",
+          "result": {
+            "status": "completed",
+            "value": {
+              "ok": true
+            },
+            "logs": 200,
+            "events": 201,
+            "logChars": 15000
+          }
+        },
+        {
+          "mode": "1024-bytes",
+          "chunkCount": 148,
+          "inputBytesSha256": "6c189621a418d71e9106dd9260f102915d81e7f1be2a40e888a4cbd1e3b9a060",
+          "result": {
+            "status": "completed",
+            "value": {
+              "ok": true
+            },
+            "logs": 200,
+            "events": 201,
+            "logChars": 15000
+          }
+        },
+        {
+          "mode": "coalesced",
+          "chunkCount": 1,
+          "inputBytesSha256": "6c189621a418d71e9106dd9260f102915d81e7f1be2a40e888a4cbd1e3b9a060",
+          "result": {
+            "status": "completed",
+            "value": {
+              "ok": true
+            },
+            "logs": 200,
+            "events": 201,
+            "logChars": 15000
+          }
+        }
+      ]
+    },
+    {
+      "input": "chunk-control",
+      "runId": "317c6d5f-6636-419f-9669-184557adae11",
+      "bytes": 91101,
+      "chars": 89893,
+      "sha256": "01ac4c74dc920f1520b15f17e962881718515f5d04b79cb8344645d4ecbb5268",
+      "networkChunkBytes": [
+        313,
+        1498,
+        749,
+        1498,
+        1498,
+        749,
+        749,
+        751,
+        1502,
+        1502,
+        751,
+        1502,
+        1502,
+        751,
+        751,
+        751,
+        751,
+        751,
+        751,
+        2253,
+        1502,
+        1502,
+        1502,
+        2253,
+        751,
+        751,
+        1502,
+        751,
+        1502,
+        751,
+        751,
+        751,
+        751,
+        751,
+        1502,
+        751,
+        1502,
+        1502,
+        1502,
+        2253,
+        751,
+        1502,
+        751,
+        1502,
+        751,
+        1502,
+        1502,
+        2253,
+        1502,
+        1502,
+        1502,
+        2253,
+        1502,
+        1502,
+        751,
+        2253,
+        2253,
+        751,
+        2253,
+        2259,
+        1506,
+        753,
+        1506,
+        1506,
+        2259,
+        753,
+        753,
+        753,
+        753,
+        753,
+        1506,
+        753,
+        258,
+        386
+      ],
+      "lineCount": 123,
+      "maxLineChars": 742,
+      "maxLineBytes": 752,
+      "finalLineChars": 385,
+      "finalLineBytes": 385,
+      "terminal": {
+        "status": "completed",
+        "value": {
+          "ok": true
+        }
+      },
+      "direct": {
+        "status": "completed",
+        "value": {
+          "ok": true
+        },
+        "logs": 120,
+        "events": 121,
+        "logChars": 9000
+      },
+      "jsonApi": {
+        "status": "completed",
+        "value": {
+          "ok": true
+        },
+        "logs": 120,
+        "events": 121,
+        "logChars": 9000
+      },
+      "liveClient": {
+        "status": "completed",
+        "value": {
+          "ok": true
+        },
+        "logs": 120,
+        "events": 121,
+        "logChars": 9000
+      },
+      "replays": [
+        {
+          "mode": "lines",
+          "chunkCount": 123,
+          "inputBytesSha256": "01ac4c74dc920f1520b15f17e962881718515f5d04b79cb8344645d4ecbb5268",
+          "result": {
+            "status": "completed",
+            "value": {
+              "ok": true
+            },
+            "logs": 120,
+            "events": 121,
+            "logChars": 9000
+          }
+        },
+        {
+          "mode": "1024-bytes",
+          "chunkCount": 89,
+          "inputBytesSha256": "01ac4c74dc920f1520b15f17e962881718515f5d04b79cb8344645d4ecbb5268",
+          "result": {
+            "status": "completed",
+            "value": {
+              "ok": true
+            },
+            "logs": 120,
+            "events": 121,
+            "logChars": 9000
+          }
+        },
+        {
+          "mode": "coalesced",
+          "chunkCount": 1,
+          "inputBytesSha256": "01ac4c74dc920f1520b15f17e962881718515f5d04b79cb8344645d4ecbb5268",
+          "result": {
+            "status": "completed",
+            "value": {
+              "ok": true
+            },
+            "logs": 120,
+            "events": 121,
+            "logChars": 9000
+          }
+        }
+      ]
+    },
+    {
+      "input": "nul",
+      "runId": "03fa4d5c-2042-4882-80c7-3080f7672042",
+      "bytes": 151321,
+      "chars": 149313,
+      "sha256": "a7e88db4ccf56ca429267ccc3bf744f25b6f1d34498efb687c598679090e4aa5",
+      "networkChunkBytes": [
+        303,
+        749,
+        1498,
+        749,
+        749,
+        1498,
+        749,
+        749,
+        751,
+        751,
+        751,
+        751,
+        1502,
+        751,
+        751,
+        751,
+        751,
+        751,
+        751,
+        751,
+        751,
+        1502,
+        1502,
+        751,
+        751,
+        3004,
+        2253,
+        1502,
+        751,
+        751,
+        751,
+        1502,
+        751,
+        751,
+        12016,
+        3755,
+        751,
+        751,
+        2253,
+        1502,
+        751,
+        1502,
+        1502,
+        1502,
+        1502,
+        1502,
+        1502,
+        1502,
+        751,
+        751,
+        1502,
+        751,
+        1502,
+        751,
+        751,
+        751,
+        1504,
+        753,
+        1506,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        1506,
+        1506,
+        2259,
+        1506,
+        753,
+        1506,
+        753,
+        1506,
+        753,
+        753,
+        753,
+        1506,
+        753,
+        1506,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        1506,
+        753,
+        2259,
+        2259,
+        753,
+        1506,
+        2259,
+        1506,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        1506,
+        753,
+        753,
+        753,
+        753,
+        753,
+        753,
+        1506,
+        1506,
+        1506,
+        1506,
+        753,
+        753,
+        753,
+        753,
+        1506,
+        753,
+        258,
+        376
+      ],
+      "lineCount": 203,
+      "maxLineChars": 742,
+      "maxLineBytes": 752,
+      "finalLineChars": 375,
+      "finalLineBytes": 375,
+      "terminal": {
+        "status": "completed",
+        "value": {
+          "ok": true
+        }
+      },
+      "direct": {
+        "status": "completed",
+        "value": {
+          "ok": true
+        },
+        "logs": 200,
+        "events": 201,
+        "logChars": 15000
+      },
+      "jsonApi": {
+        "status": "completed",
+        "value": {
+          "ok": true
+        },
+        "logs": 200,
+        "events": 201,
+        "logChars": 15000
+      },
+      "liveClient": {
+        "status": "completed",
+        "value": {
+          "ok": true
+        },
+        "logs": 200,
+        "events": 201,
+        "logChars": 15000
+      },
+      "replays": [
+        {
+          "mode": "lines",
+          "chunkCount": 203,
+          "inputBytesSha256": "a7e88db4ccf56ca429267ccc3bf744f25b6f1d34498efb687c598679090e4aa5",
+          "result": {
+            "status": "completed",
+            "value": {
+              "ok": true
+            },
+            "logs": 200,
+            "events": 201,
+            "logChars": 15000
+          }
+        },
+        {
+          "mode": "1024-bytes",
+          "chunkCount": 148,
+          "inputBytesSha256": "a7e88db4ccf56ca429267ccc3bf744f25b6f1d34498efb687c598679090e4aa5",
+          "result": {
+            "status": "completed",
+            "value": {
+              "ok": true
+            },
+            "logs": 200,
+            "events": 201,
+            "logChars": 15000
+          }
+        },
+        {
+          "mode": "coalesced",
+          "chunkCount": 1,
+          "inputBytesSha256": "a7e88db4ccf56ca429267ccc3bf744f25b6f1d34498efb687c598679090e4aa5",
+          "result": {
+            "status": "completed",
+            "value": {
+              "ok": true
+            },
+            "logs": 200,
+            "events": 201,
+            "logChars": 15000
+          }
+        }
+      ]
+    },
+    {
+      "input": "return-nul",
+      "runId": "2386e062-18f0-43ba-905c-f2ed4d3bc297",
+      "bytes": 953,
+      "chars": 945,
+      "sha256": "1031bbb1226486ed6b48f11fd879b3158999710720919f96d3fb8927d9127cec",
+      "networkChunkBytes": [
+        310,
+        257,
+        386
+      ],
+      "lineCount": 3,
+      "maxLineChars": 385,
+      "maxLineBytes": 385,
+      "finalLineChars": 385,
+      "finalLineBytes": 385,
+      "terminal": {
+        "status": "completed",
+        "value": "\u0000suffix"
+      },
+      "direct": {
+        "status": "completed",
+        "value": "\u0000suffix",
+        "logs": 0,
+        "events": 1,
+        "logChars": 0
+      },
+      "jsonApi": {
+        "status": "completed",
+        "value": "\u0000suffix",
+        "logs": 0,
+        "events": 1,
+        "logChars": 0
+      },
+      "liveClient": {
+        "status": "completed",
+        "value": "\u0000suffix",
+        "logs": 0,
+        "events": 1,
+        "logChars": 0
+      },
+      "replays": [
+        {
+          "mode": "lines",
+          "chunkCount": 3,
+          "inputBytesSha256": "1031bbb1226486ed6b48f11fd879b3158999710720919f96d3fb8927d9127cec",
+          "result": {
+            "status": "completed",
+            "value": "\u0000suffix",
+            "logs": 0,
+            "events": 1,
+            "logChars": 0
+          }
+        },
+        {
+          "mode": "1024-bytes",
+          "chunkCount": 1,
+          "inputBytesSha256": "1031bbb1226486ed6b48f11fd879b3158999710720919f96d3fb8927d9127cec",
+          "result": {
+            "status": "completed",
+            "value": "\u0000suffix",
+            "logs": 0,
+            "events": 1,
+            "logChars": 0
+          }
+        },
+        {
+          "mode": "coalesced",
+          "chunkCount": 1,
+          "inputBytesSha256": "1031bbb1226486ed6b48f11fd879b3158999710720919f96d3fb8927d9127cec",
+          "result": {
+            "status": "completed",
+            "value": "\u0000suffix",
+            "logs": 0,
+            "events": 1,
+            "logChars": 0
+          }
+        }
+      ]
+    }
+  ],
+  "service": "http://127.0.0.1:63549",
+  "assertions": {
+    "runtimeWithinBudget": true,
+    "actualExportServerMatchesSource": true,
+    "allActualClientsMatchRuntimeAndJson": true,
+    "streamFinalOmitsDuplicateEvidence": true,
+    "allChunkModesCompleted": true
+  },
+  "serverStopped": true,
+  "serverStderr": ""
+}

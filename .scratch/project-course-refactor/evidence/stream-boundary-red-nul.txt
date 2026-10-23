@@ -1,0 +1,30 @@
+✖ primitive VM strings retain NUL and Unicode in returns, logs and rejections (67.537209ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 490.727125
+
+✖ failing tests:
+
+test at tests/execution-string.test.ts:6:1
+✖ primitive VM strings retain NUL and Unicode in returns, logs and rejections (67.537209ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + ''
+  - '\x00汉字🙂\ud800suffix'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-stream-boundary/learn-build-agent/tests/execution-string.test.ts:11:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: '\x00汉字🙂\ud800suffix',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
