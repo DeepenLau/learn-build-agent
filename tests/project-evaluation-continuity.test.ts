@@ -75,3 +75,18 @@ test('equivalent regional facts from real isolated analysis and a bound repair a
     assert.equal((reviewed.value as {passed:boolean}[])[0].passed,false,field);
   }
 });
+
+
+import {evaluationCompleteProject} from '../src/lib/project-course/evaluation-projects';
+test('the final fixed task sample requires persisted owner scope and material audit in its approved file',async()=>{
+  const planned=await executeSandbox({project:evaluationCompleteProject,input:{evaluation:'plan'}},{mcp:null});
+  assert.equal(planned.status,'completed',planned.error);
+  const plan=planned.value as {version:string;rulesVersion:string;samples:import('../src/lib/project-course/evaluation').EvaluationSample[]};
+  const report=await runProjectEvaluation({rules:evaluationCompleteProject,frozenPlan:{...plan,samples:plan.samples.filter(sample=>sample.id==='task')},candidates:[{label:'最终累计',project:evaluationCompleteProject},{label:'缺少材料授权阶段',project:circuitProject}]});
+  assert.deepEqual(report.rows.map(row=>row.passed),[true,false],JSON.stringify(report.rows));
+  const run=structuredClone(report.runs[0]);
+  const artifact=JSON.parse(run.effects.files[0].content);delete artifact.evidence;run.effects.files[0].content=JSON.stringify(artifact);
+  const graded=await executeSandbox({project:evaluationCompleteProject,input:{evaluation:'review'},data:{runs:[run],samples:report.plan.samples}},{mcp:null});
+  assert.equal(graded.status,'completed',graded.error);
+  assert.equal((graded.value as {passed:boolean}[])[0].passed,false,'the approved file must carry the same saved owner/material evidence');
+});

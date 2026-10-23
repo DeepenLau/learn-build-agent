@@ -27,3 +27,9 @@
 - 个人S9续作已改为从hostilePersonalAfter只添加评测文件和入口；实际包验收脚本改用正式executeStandaloneEvaluation并保留原个人输入守卫。该脚本尚待25合入后运行，不能把准备工作当包验收通过。
 
 受保存队列/时钟优化影响的串行共享组在`/tmp/project-course-27-circuit-shared-final.txt`为66项64通过：两项partial课程检查因非等价backup额外耗步进入真实handoff，已交根代理独立修正固定教学夹具并保留该预算边界；不放宽24步。
+
+## 最终累计任务审计
+
+合入25核心后，默认task样本显式传owner grant和外部材料。实际最终工程通过，缺少该阶段的circuit工程被拒；删除已批准文件中的evidence原本误通过，已补独立评分：TaskState、持久记录和文件携带相同grant/materials/actions/errors，动作与实际模型调用/回执配对，材料在assistant数据消息中。
+
+`/tmp/project-course-27-evaluation-audit-{red,green}.txt`记录红绿；`/tmp/project-course-27-evaluation-final-core.txt`在最终累计源码上27/27通过，包含原16项评分/回放/存储/取消、6项隔离夹具和5项新增累计边界。最终课程checks、实际包、完整语义类型/lint/build交根代理收尾；没有新增浏览器验收。
