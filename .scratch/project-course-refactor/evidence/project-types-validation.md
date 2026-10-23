@@ -24,3 +24,9 @@ Status: 独立支撑切片完成，不认领或关闭30。
 - `pnpm lint`、`pnpm build` 各自退出0（`project-types-lint.log`、`project-types-build.log`）；build包括runtime生成及宿主TypeScript检查。`git diff --check` 通过。Node24.16.0、pnpm11.7.0，依赖为工作树内私有克隆，没有修改共享依赖或锁文件。
 
 这份结果覆盖当前已发布参考数据中的源码语义，不证明学习者个人草稿、运行行为、入口契约、隔离边界或Monaco交互已经通过。27/29增加或修改阶段源码后，应使用同一正式命令重新检查；本切片不代替30完整学习路径验收。
+
+## 合入前元数据缓存补修
+
+父通过公开 inspectProjectLessons 复现：starter 身份合法，reference 源码相同但 id 含空格，旧缓存仍返回 errors=0。`project-types-red-metadata.log` 保留此失败（期望1实际0）。现每个变体先调用共享 readProjectSource 校验，再允许使用按entry/files缓存的语义结果；身份错误不进入缓存，也不会污染后来合法的相同源码。
+
+新增控制同时覆盖非法id和非法version，以及合法/非法变体的两种顺序；相同源码仍只语义检查一次。专项最终3/3、lint退出0（`project-types-green-metadata.log`、`project-types-lint-metadata.log`）。此修复未改变Program或模块解析配置；按根代理要求没有重复全量types/build，上述104课全量及构建结果仍明确对应2f76761。

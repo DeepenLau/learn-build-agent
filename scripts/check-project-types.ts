@@ -10,6 +10,7 @@ import { zodDeclarations } from '../src/lib/execution/generated/zod-declarations
 import type { ProjectSource } from '../src/lib/execution/types';
 import type { ProjectLesson } from '../src/lib/project-course/guide';
 import { projectLessons } from '../src/lib/project-course/lessons';
+import { readProjectSource } from '../src/lib/project-course/source';
 
 export interface ProjectTypeDiagnostic {
   file: string; line: number | null; column: number | null; code: number | 'project'; message: string;
@@ -77,8 +78,14 @@ export function inspectProjectLessons(lessons: readonly CourseProjects[]) {
       const files = Object.keys(project.files).sort();
       const source = JSON.stringify({ entry: project.entry, files: files.map(file => [file, project.files[file]]) });
       const sourceDigest = digest(source);
-      let diagnostics = cache.get(source);
-      if (!diagnostics) { diagnostics = inspectProjectTypes(project); cache.set(source, diagnostics); }
+      let diagnostics: ProjectTypeDiagnostic[];
+      try {
+        readProjectSource(project);
+        diagnostics = cache.get(source) ?? inspectProjectTypes(project);
+        if (!cache.has(source)) cache.set(source, diagnostics);
+      } catch (error) {
+        diagnostics = [{ file: project.entry, line: null, column: null, code: 'project', message: error instanceof Error ? error.message : String(error) }];
+      }
       const versionKey = JSON.stringify([project.id, project.version]);
       const version = versions.get(versionKey) ?? { projectId: project.id, version: project.version, sources: new Set<string>(), variants: [] };
       version.sources.add(source);

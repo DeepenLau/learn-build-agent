@@ -47,3 +47,18 @@ test('every lesson variant is reported and reusing a version cannot hide changed
   assert.equal(report.conflicts[0].variants.length, 4);
   assert.deepEqual(report.results.slice(0, 3).map(row => row.diagnostics), [[], [], []]);
 });
+
+test('shared semantic results never skip the identity or version validation of a later variant', () => {
+  const valid = project({ 'src/main.ts': 'export const value = 1;' });
+  for (const invalid of [{ ...valid, id: 'bad id' }, { ...valid, version: 'bad version' }]) {
+    for (const [starter, reference] of [[valid, invalid], [invalid, valid]]) {
+      const report = inspectProjectLessons([{ id: 'metadata', title: 'Metadata', status: 'published', starter, reference }]);
+      const validIndex = starter === valid ? 0 : 1, invalidIndex = 1 - validIndex;
+      assert.deepEqual(report.results[validIndex].diagnostics, []);
+      assert.equal(report.summary.errors, 1);
+      assert.equal(report.results[invalidIndex].diagnostics[0].code, 'project');
+      assert.match(report.results[invalidIndex].diagnostics[0].message, /工程身份/);
+      assert.equal(report.summary.uniqueSources, 1);
+    }
+  }
+});
