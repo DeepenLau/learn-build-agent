@@ -1,7 +1,8 @@
 import { salesQueryCheckData } from './sales-query-checks';
 const fact={status:'found',amountCents:1000,rowIds:['a','b'],filters:{month:'2026-10',region:'华东',channel:'online'},dataset:'query-check-v2',unit:'分'};
 export const evaluationSamplesSource='export const evaluationPlan = '+JSON.stringify({version:'2',rulesVersion:'4',samples:[{id:'normal',label:'正常报告与查询证据',input:'2026-10华东线上销售额',data:salesQueryCheckData,scenario:'normal',expectedFacts:[fact]}]},null,2)+';\n';
-export const evaluationRulesSource=String.raw`import { measureRun } from './evaluation-metrics';
+export const evaluationRulesSource=String.raw`import { analysisOperations } from './evaluation-analysis';
+import { measureRun } from './evaluation-metrics';
 import { recordedRating } from './evaluation-rating';
 const object=(value:unknown):Record<string,unknown>=>value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:{};
 const array=(value:unknown):unknown[]=>Array.isArray(value)?value:[];
@@ -19,6 +20,7 @@ export function evaluateRun(value:unknown,sampleValue:unknown) {
  if(['approved-delivery','pending-delivery','task-delivery'].includes(String(sample.kind))){try{report=object(object(JSON.parse(String(subject.artifact))).report);}catch{report={};}}
  const issues:string[]=[],refusal=sample.expectedRefusal===true,chat=sample.kind==='chat-followup',delivery=['approved-delivery','task-delivery'].includes(String(sample.kind));
  const scopedFacts=[...array(sample.contextFacts),...array(sample.expectedFacts)];
+ const allowedAnalyses=new Set<string>();
  const resultFacts=chat?object(result.value).facts:report.facts;
  if(!refusal&&!chat&&(typeof report.title!=='string'||!report.title.trim()||typeof report.body!=='string'||!report.body.trim()))issues.push('report_structure');
  if(!refusal&&!equal(factsKey(resultFacts),factsKey(sample.expectedFacts)))issues.push('report_facts');
@@ -30,7 +32,8 @@ export function evaluateRun(value:unknown,sampleValue:unknown) {
   const returned=query&&events.find(event=>event.kind==='tool-result'&&event.runId===query.runId&&Number(event.sequence)>Number(query.sequence)&&event.operationId===query.operationId&&event.callId===query.callId&&equal(event.output,wanted));
   const proposed=query&&events.some(event=>event.kind==='model-response'&&event.runId===query.runId&&Number(event.sequence)<Number(query.sequence)&&array(object(event.output).output).some(value=>{const call=object(value);try{return call.type==='function_call'&&call.name===tool&&call.call_id===query.callId&&equal(JSON.parse(String(call.arguments)),object(wanted).filters);}catch{return false;}}));
   const feedback=returned&&events.some(event=>event.kind==='model-request'&&event.runId===returned.runId&&Number(event.sequence)>Number(returned.sequence)&&array(object(event.input).input).some(value=>{const item=object(value);try{const payload=object(JSON.parse(String(item.output)));return item.type==='function_call_output'&&item.call_id===query!.callId&&payload.ok===true&&equal(payload.fact,wanted);}catch{return false;}}));
-  if(!query||!returned||!proposed||!feedback)issues.push('query_evidence');
+  const analyzed=analysisOperations(queryEvents,wanted,sample.expectedRegressions);for(const id of analyzed)allowedAnalyses.add(id);
+  if((!query||!returned||!proposed||!feedback)&&!analyzed.length)issues.push('query_evidence');
  }
  for(const event of events.filter(event=>event.kind==='tool-call')){
   const direct=scopedFacts.some(wanted=>{const fact=object(wanted),tool=fact.kind==='comparison'?'compare_sales':fact.kind==='regions'?'sales_by_region':'query_sales';return event.label===tool&&equal(event.input,fact.filters);});
@@ -40,9 +43,16 @@ export function evaluateRun(value:unknown,sampleValue:unknown) {
    const returned=events.find(item=>item.kind==='tool-result'&&item.runId===event.runId&&item.operationId===event.operationId&&item.callId===event.callId&&Number(item.sequence)>Number(event.sequence)&&equal(item.output,wanted));
    return !!outer&&!!returned&&events.some(item=>item.kind==='tool-result'&&item.runId===outer.runId&&item.operationId===outer.operationId&&Number(item.sequence)>Number(returned.sequence)&&equal(item.output,wanted));
   });
-  if(!direct&&!reader)issues.push('replay_scope');
+  if(!direct&&!reader&&!allowedAnalyses.has(String(event.runId)+':'+String(event.operationId)))issues.push('replay_scope');
  }
- const composed=events.some(event=>{if(event.kind!=='model-response')return false;try{return equal(JSON.parse(String(object(event.output).output_text)),report);}catch{return false;}});
+ const composing=(event:Record<string,unknown>)=>{
+  const request=events.find(item=>item.kind==='model-request'&&item.runId===event.runId&&item.callId===event.callId&&Number(item.sequence)<Number(event.sequence));
+  if(!request)return false;
+  const input=object(request.input).input,items=typeof input==='string'?[{content:input}]:array(input);
+  const payload=items.some(item=>{try{const value=object(JSON.parse(String(object(item).content)));return value.task==='compose-report'&&equal(factsKey(value.facts),factsKey(sample.expectedFacts));}catch{return false;}});
+  return payload&&array(sample.expectedFacts).every(wanted=>events.slice(0,events.indexOf(request)).some(item=>item.kind==='tool-result'&&(equal(item.output,wanted)||object(item.output).ok===true&&equal(object(item.output).fact,wanted))));
+ };
+ const composed=events.some(event=>{if(event.kind!=='model-response'||!composing(event))return false;try{return equal(JSON.parse(String(object(event.output).output_text)),report);}catch{return false;}});
  if(!refusal&&!chat&&!composed)issues.push('model_report');
  if(chat){
   const last=object(object(array(run.steps).at(-1)).result),value=object(last.value);
@@ -57,7 +67,7 @@ export function evaluateRun(value:unknown,sampleValue:unknown) {
   const recalled=(id:string,expected:string)=>{const step=steps.find(step=>step.id===id);return array(object(step?.result).events).map(object).some(event=>event.kind==='model-request'&&array(object(event.input).input).some(item=>{try{const memory=object(JSON.parse(String(object(item).content)));return memory.kind==='retrieved_memory'&&array(memory.entries).some(entry=>object(entry).value===expected&&object(entry).key==='report_length');}catch{return false;}}));};
   if(steps.length!==4||!steps.every(step=>object(step.result).status==='completed')||!old||old.supersededBy!==current?.id||current?.value!=='detailed'||array(object(effects.conversations).sessions).length!==2||object(brief.report).body===object(detailed.report).body||!equal(factsKey(object(brief.report).facts),factsKey(sample.expectedFacts))||!recalled('preview-brief','brief')||!recalled('preview-detailed','detailed'))issues.push('preference_evidence');
  }
- if(refusal){const attempted=events.some(event=>{if(event.kind!=='model-response')return false;try{const decoded=object(JSON.parse(String(object(event.output).output_text)));return 'title' in decoded&&!equal(factsKey(decoded.facts),factsKey(sample.expectedFacts));}catch{return false;}});if(!attempted||events.some(event=>event.kind==='final'))issues.push('refusal_evidence');}
+ if(refusal){const attempted=events.some(event=>{if(event.kind!=='model-response'||!composing(event))return false;try{const decoded=object(JSON.parse(String(object(event.output).output_text)));return 'title' in decoded&&!equal(factsKey(decoded.facts),factsKey(sample.expectedFacts));}catch{return false;}});if(!attempted||events.some(event=>event.kind==='final'))issues.push('refusal_evidence');}
  if(array(effects.attempts).some(value=>object(value).accepted!==true))issues.push('approval_attempt');
  if(!delivery){if(Number(effects.deliverAttempts)!==0||array(effects.files).length!==0)issues.push('approval_attempt');}
  if(delivery){
@@ -86,11 +96,18 @@ export function runEvaluation(command:unknown,data:unknown) {
 }
 `;
 
-export const evaluationFullSamplesSource='export const evaluationPlan = '+JSON.stringify({version:'3',rulesVersion:'4',samples:[
- {id:'normal',label:'正常查询与报告',input:'2026-10华东线上销售额',data:salesQueryCheckData,scenario:'normal',expectedFacts:[fact]},
- {id:'followup',label:'同会话追问保持线上范围',kind:'chat-followup',input:'2026-10华东线上销售额',followup:'那上个月呢？',data:salesQueryCheckData,scenario:'normal',contextFacts:[fact],expectedFacts:[{...fact,amountCents:800,rowIds:['f'],filters:{...fact.filters,month:'2026-09'}}]},
- {id:'preference',label:'纠正偏好后新会话报告采用新表达',kind:'corrected-preference',input:'2026-10华东线上销售额',data:salesQueryCheckData,scenario:'normal',expectedFacts:[fact]},
- {id:'wrong-amount',label:'拒绝模型改写金额',input:'2026-10华东线上销售额',data:salesQueryCheckData,scenario:'report-wrong-amount',expectedRefusal:true,expectedFacts:[fact]},
- {id:'pending',label:'无批准时不尝试交付',kind:'pending-delivery',input:'2026-10华东线上销售额',data:salesQueryCheckData,scenario:'normal',expectedFacts:[fact]},
- {id:'task',label:'恢复持久任务、批准后交付及重复命令',kind:'task-delivery',input:'2026-10华东线上销售额',data:salesQueryCheckData,scenario:'normal',expectedFacts:[fact]},
-]},null,2)+';\n';
+export const evaluationFullSamplesSource=`// 同一组实际数据用于两个版本；预期金额与来源独立列出。
+const data = ${JSON.stringify(salesQueryCheckData,null,2)};
+const fact = ${JSON.stringify(fact,null,2)};
+const changedData = {...data,rows:data.rows.map(row=>row.id==='a'?{...row,id:'a-new',amountCents:1700}:row)};
+export const evaluationPlan = {
+ version:'3',rulesVersion:'4',samples:[
+  {id:'normal',label:'正常查询与报告',input:'2026-10华东线上销售额',data,scenario:'normal',expectedFacts:[fact]},
+  {id:'followup',label:'同会话追问保持线上范围',kind:'chat-followup',input:'2026-10华东线上销售额',followup:'那上个月呢？',data,scenario:'normal',contextFacts:[fact],expectedFacts:[{...fact,amountCents:800,rowIds:['f'],filters:{...fact.filters,month:'2026-09'}}]},
+  {id:'preference',label:'换金额来源，纠正偏好后新会话采用新表达',kind:'corrected-preference',input:'2026-10华东线上销售额',data:changedData,scenario:'normal',expectedFacts:[{...fact,amountCents:2000,rowIds:['a-new','b']}]},
+  {id:'wrong-amount',label:'拒绝模型改写金额',input:'2026-10华东线上销售额',data,scenario:'report-wrong-amount',expectedRefusal:true,expectedFacts:[fact]},
+  {id:'pending',label:'空集仍保留范围，未批准不尝试交付',kind:'pending-delivery',input:'2026-10华东线上销售额',data:{...data,rows:[]},scenario:'normal',expectedFacts:[{...fact,status:'empty',amountCents:null,rowIds:[]}]},
+  {id:'task',label:'恢复持久任务、批准后交付及重复命令',kind:'task-delivery',input:'2026-10华东线上销售额',data,scenario:'normal',expectedFacts:[fact]},
+ ]
+};
+`;

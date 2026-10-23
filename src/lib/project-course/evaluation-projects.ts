@@ -1,10 +1,11 @@
+import {evaluationAnalysisSource} from './evaluation-analysis-source';
 import { evaluationMetricsSource,evaluationRatingSource } from './evaluation-metrics-source';
 import type { ProjectSource } from '../execution/types';
 import { hostileReportProject } from './hostile-projects';
 import { evaluationFullSamplesSource,evaluationSamplesSource,evaluationRulesSource,evaluationEntrySource } from './evaluation-source';
 const previous = hostileReportProject;
 export const evaluationProject:ProjectSource={...previous,version:'evaluation-evidence-v2',files:{...previous.files,
- 'src/evaluation-metrics.ts':evaluationMetricsSource,'src/evaluation-rating.ts':evaluationRatingSource,'src/evaluation-samples.ts':evaluationSamplesSource,'src/evaluation-rules.ts':evaluationRulesSource,'src/evaluation.ts':evaluationEntrySource,
+ 'src/evaluation-analysis.ts':evaluationAnalysisSource,'src/evaluation-metrics.ts':evaluationMetricsSource,'src/evaluation-rating.ts':evaluationRatingSource,'src/evaluation-samples.ts':evaluationSamplesSource,'src/evaluation-rules.ts':evaluationRulesSource,'src/evaluation.ts':evaluationEntrySource,
  'src/main.ts':"import { runEvaluation } from './evaluation';\n"+previous.files['src/main.ts'].replace('export async function run(input: unknown, adapters: Adapters) {',"export async function run(input: unknown, adapters: Adapters) {\n  if (input && typeof input === 'object' && 'evaluation' in input) return runEvaluation(input, adapters.data);"),
 }};
 

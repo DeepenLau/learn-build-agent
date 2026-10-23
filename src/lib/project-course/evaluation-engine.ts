@@ -8,7 +8,7 @@ export interface EvaluationRun { candidate: string; sampleId: string; state:'pen
 export interface EvaluationRow { candidate: string; sampleId: string; passed: boolean; outcome: string; issues: string[];metrics?:EvaluationMetrics;rating?:EvaluationRating }
 export interface EvaluationMetrics {wallMs:number|null;modelMs:number|null;toolMs:number|null;waitMs:number|null;requests:number;usage:{source:'simulated';inputTokens:number|null;outputTokens:number|null;totalTokens:number|null};billedCost:null}
 export interface EvaluationRating {source:'course-record';rubricVersion:string;matched:boolean;modelScore:number|null;humanScore:number|null;disagreement:boolean;reason:string}
-export interface EvaluationSample { enabled?:boolean; expectedRefusal?:boolean;kind?:'preview'|'approved-delivery'|'pending-delivery'|'chat-followup'|'corrected-preference'|'task-delivery'; followup?:string; contextFacts?:unknown[]; grant?:unknown; id:string;label:string;input:string;data:unknown;scenario:ProjectScenario;expectedFacts:unknown[] }
+export interface EvaluationSample { enabled?:boolean; expectedRefusal?:boolean;kind?:'preview'|'approved-delivery'|'pending-delivery'|'chat-followup'|'corrected-preference'|'task-delivery'; followup?:string; contextFacts?:unknown[]; expectedRegressions?:unknown[]; grant?:unknown; id:string;label:string;input:string;data:unknown;scenario:ProjectScenario;expectedFacts:unknown[] }
 export interface EvaluationPlan { version:string;rulesVersion:string;samples:EvaluationSample[] }
 const object=(value:unknown):Record<string,unknown>=>value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:{};
 export const evaluationPlanMaxChars=24000;
@@ -17,6 +17,7 @@ export function readEvaluationPlan(value:unknown):EvaluationPlan {
  if(typeof plan.version!=='string'||typeof plan.rulesVersion!=='string'||!Array.isArray(plan.samples)||!plan.samples.length||plan.samples.length>6||JSON.stringify(plan).length>evaluationPlanMaxChars)throw new Error('evaluation_plan');
  const ids=new Set<string>();
  for(const raw of plan.samples){const sample=object(raw);if(typeof sample.id!=='string'||!/^[a-z0-9-]{1,50}$/.test(sample.id)||ids.has(sample.id)||typeof sample.label!=='string'||typeof sample.input!=='string'||sample.input.length>2000||!['normal','loop-reversed','loop-sequential','report-wrong-amount','report-missing-source'].includes(String(sample.scenario))||sample.enabled!==undefined&&typeof sample.enabled!=='boolean'||sample.kind!==undefined&&!['preview','approved-delivery','pending-delivery','chat-followup','corrected-preference','task-delivery'].includes(String(sample.kind))||!Array.isArray(sample.expectedFacts))throw new Error('evaluation_sample');
+  if(sample.expectedRegressions!==undefined&&!Array.isArray(sample.expectedRegressions))throw new Error('evaluation_regressions');
   if(sample.contextFacts!==undefined&&(!Array.isArray(sample.contextFacts)||sample.kind!=='chat-followup'))throw new Error('evaluation_context');
   if(sample.kind==='chat-followup'?(typeof sample.followup!=='string'||!sample.followup.trim()||sample.followup.length>2000):sample.followup!==undefined)throw new Error('evaluation_followup');ids.add(sample.id);}
  return structuredClone(plan) as unknown as EvaluationPlan;

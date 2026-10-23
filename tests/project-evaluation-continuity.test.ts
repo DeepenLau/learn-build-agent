@@ -20,6 +20,10 @@ test('the editable rules accept actual cumulative MCP and cache dependencies whi
   assert.ok(result.runs[0].result?.events?.some(event => event.kind === 'mcp-message' && JSON.stringify(event.output).includes('tools/call')));
   assert.ok(result.runs[0].result?.events?.some(event => event.kind === 'tool-call' && event.label === 'query_sales_read'));
   assert.ok(result.rows[1].issues.includes('query_evidence'));
+  const missingComposition=structuredClone(result.runs[0]);
+  missingComposition.steps[0].result.events=missingComposition.steps[0].result.events?.filter(event=>!(event.kind==='model-request'&&JSON.stringify(event.input).includes('compose-report')));
+  const graded=await executeSandbox({project:evaluationProject,input:{evaluation:'review'},data:{runs:[missingComposition],samples:result.plan.samples}},{mcp:null});
+  assert.equal((graded.value as {passed:boolean}[])[0].passed,false,'a matching paragraph still needs its actual composition request');
 });
 
 import { salesQueryCheckData } from '../src/lib/project-course/sales-query-checks';
@@ -44,5 +48,30 @@ test('cumulative evaluation grades follow-up, corrected preference and durable a
     if(run.sampleId==='followup') assert.equal(run.effects.conversations?.sessions[0].revision, 2);
     if(run.sampleId==='preference') assert.equal(run.effects.conversations?.sessions.length, 2);
     if(run.sampleId==='task') { assert.equal(run.effects.files.length,1); assert.equal(run.effects.deliverAttempts,1); }
+  }
+});
+
+test('equivalent regional facts from real isolated analysis and a bound repair are accepted with immutable artifacts', async () => {
+  const data={dataset:'evaluation-analysis-v1',rows:[{id:'known-source',month:'2026-10',region:'华东',channel:'online',product:'A',amountCents:7300,quantity:4}]};
+  const fact={kind:'regions',status:'found',amountCents:7300,rowCount:1,quantity:4,groups:[{region:'华东',amountCents:7300,rowCount:1,quantity:4,rowIds:['known-source']}],rowIds:['known-source'],filters:{month:'2026-10',region:'华东',channel:'online'},dataset:'evaluation-analysis-v1',unit:'分'};
+  const expectedRegressions=[
+    {kind:'regions',status:'empty',amountCents:null,rowCount:0,quantity:0,groups:[],rowIds:[],filters:{month:'2026-09',region:'华南',channel:'offline'},dataset:'analysis-regression-empty-v1',unit:'分'},
+    {kind:'regions',status:'found',amountCents:0,rowCount:1,quantity:1,groups:[{region:'华南',amountCents:0,rowCount:1,quantity:1,rowIds:['known-zero']}],rowIds:['known-zero'],filters:{month:'2026-09',region:'华南',channel:'online'},dataset:'analysis-regression-zero-v1',unit:'分'},
+  ];
+  const plan={version:'analysis-path',rulesVersion:'4',samples:[{id:'analysis',label:'analysis',input:'分析2026-10华东线上销售额',data,scenario:'normal',expectedFacts:[fact],expectedRegressions}]};
+  const rules={...evaluationProject,files:{...evaluationProject.files,'src/evaluation-samples.ts':'export const evaluationPlan='+JSON.stringify(plan)+';'}};
+  const result=await runProjectEvaluation({rules,candidates:[{label:'原表达',project:circuitProject},{label:'等价表达',project:{...circuitProject,files:{...circuitProject.files,'src/analysis-review.ts':circuitProject.files['src/analysis-review.ts'].replace("fields:['current.fact']","fields:['current.fact'].slice()")}}}]});
+  assert.ok(result.runs.every(run=>run.result?.status==='completed'),JSON.stringify(result.runs.map(run=>[run.result?.status,run.result?.error])));
+  assert.ok(result.rows.every(row=>row.passed),JSON.stringify(result.rows));
+  for(const run of result.runs)assert.equal(run.steps[0].result.events?.filter(event=>event.kind==='analysis-result').length,2);
+  for(const field of ['snapshot','artifact','malformed-fact']){
+    const changed=structuredClone(result.runs[0]);
+    for(const event of changed.steps[0].result.events??[]){
+      if(field==='malformed-fact'&&event.kind==='tool-result'&&(event.output as {ok?:boolean}).ok===true)((event.output as {fact:Record<string,unknown>}).fact).rowIds=[{toString:'trap'},{}];
+      else if(event.kind==='analysis-result')delete (event.output as Record<string,unknown>)[field];
+    }
+    const reviewed=await executeSandbox({project:rules,input:{evaluation:'review'},data:{runs:[changed],samples:result.plan.samples}},{mcp:null});
+    assert.equal(reviewed.status,'completed',field+': '+reviewed.error);
+    assert.equal((reviewed.value as {passed:boolean}[])[0].passed,false,field);
   }
 });

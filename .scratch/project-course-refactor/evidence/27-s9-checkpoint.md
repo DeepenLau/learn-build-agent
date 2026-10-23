@@ -16,3 +16,14 @@
 - `/tmp/project-course-27-evaluation-injection-green.txt`：修正两处注入位置后2项通过，实际越界查询与未批交付均产生证据且被拒。
 
 待完成：合25后最终六例/导读默认值/个人最小续作/实际双端包、课程checks；最后统一语义类型、lint、build及受影响公共回归。没有浏览器操作，界面欠验仍保留给30。
+
+## 分析与原边界续作
+
+- 默认六例仍保留原边界：偏好例同时换成a-new/2000分，未批准例使用empty/null/空来源；共同数据是普通可编辑const，执行得到的完整计划仍逐例冻结。
+- 额外候选回归实际执行两次受限分析（原错误+绑定修复）。新增evaluation-analysis.ts核对模型调用、宿主start/end快照、产物id/hash/content、单行patch/baseDigest、相同dataDigest和两份独立回归预期；允许得到同一RegionFact的合理路径。
+- `/tmp/project-course-27-evaluation-analysis-red.txt`记录旧规则误拒；`/tmp/project-course-27-evaluation-analysis-malformed-red.txt`记录坏rowIds导致评分异常，随后按字段类型处理为业务失败。
+- `/tmp/project-course-27-evaluation-composition-red.txt`记录仅有相同模型报告、却无实际compose请求仍误通过；现在要求实际请求配对并携带此前取得的预期事实。
+- `/tmp/project-course-27-evaluation-composition-green.txt`：4项公开回归通过，包含真实累计6case、2个分析候选及删除快照/产物/坏事实等反例。这里候选是已交付circuit累计源码；25最终源合入后的必要复验仍未完成。
+- 个人S9续作已改为从hostilePersonalAfter只添加评测文件和入口；实际包验收脚本改用正式executeStandaloneEvaluation并保留原个人输入守卫。该脚本尚待25合入后运行，不能把准备工作当包验收通过。
+
+受保存队列/时钟优化影响的串行共享组在`/tmp/project-course-27-circuit-shared-final.txt`为66项64通过：两项partial课程检查因非等价backup额外耗步进入真实handoff，已交根代理独立修正固定教学夹具并保留该预算边界；不放宽24步。
