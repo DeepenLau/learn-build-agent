@@ -1,0 +1,9 @@
+✔ ordinary circuit checks accept a valid extra model step instead of fixing the reference request count (968.478958ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1508.123625

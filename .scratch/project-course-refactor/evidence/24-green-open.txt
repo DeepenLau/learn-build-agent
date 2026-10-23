@@ -1,0 +1,10 @@
+✔ a real MCP temporary service failure reaches editable code as a safe typed failure (161.248667ms)
+✔ two actual temporary MCP failures open one service and the next query does not amplify it (182.931917ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 800.179583

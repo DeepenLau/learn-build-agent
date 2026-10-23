@@ -1,0 +1,1647 @@
+{
+  "request": {
+    "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+    "input": {
+      "action": "task-resume",
+      "id": "partial",
+      "steps": 1
+    },
+    "scenario": "mcp-circuit-region",
+    "mode": "simulated",
+    "data": {
+      "primary": {
+        "dataset": "export-circuit-v1",
+        "rows": [
+          {
+            "id": "export-east",
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online",
+            "product": "A",
+            "amountCents": 7300,
+            "quantity": 2
+          },
+          {
+            "id": "export-south",
+            "month": "2026-10",
+            "region": "华南",
+            "channel": "online",
+            "product": "B",
+            "amountCents": 4200,
+            "quantity": 1
+          },
+          {
+            "id": "excluded-offline",
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "offline",
+            "product": "C",
+            "amountCents": 9900,
+            "quantity": 1
+          }
+        ]
+      },
+      "backup": null
+    }
+  },
+  "result": {
+    "status": "completed",
+    "value": {
+      "task": {
+        "retry": {
+          "schema": 1,
+          "status": "ready",
+          "firstError": {
+            "code": "fallback_unavailable"
+          },
+          "toolAttempts": [
+            {
+              "name": "query_sales",
+              "callId": "query_1_e4bc34e0",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "name": "query_sales",
+              "callId": "query_1_22e82cc5",
+              "status": "failed",
+              "failure": {
+                "code": "fallback_unavailable"
+              }
+            }
+          ],
+          "used": {
+            "timeMs": 1077,
+            "outputChars": 479,
+            "maxOutputTokens": 948,
+            "maxRequests": 2,
+            "maxSteps": 18,
+            "maxAnalysisAttempts": 0
+          },
+          "attempts": [
+            {
+              "number": 1,
+              "stage": "query",
+              "operation": "model",
+              "status": "succeeded",
+              "failure": null
+            },
+            {
+              "number": 2,
+              "stage": "query",
+              "operation": "model",
+              "status": "succeeded",
+              "failure": null
+            }
+          ],
+          "facts": [
+            {
+              "status": "found",
+              "amountCents": 7300,
+              "rowIds": [
+                "export-east"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "export-circuit-v1",
+              "unit": "分"
+            }
+          ],
+          "handoff": null
+        },
+        "circuit": {
+          "schema": 1,
+          "phase": "closed",
+          "consecutiveFailures": 1,
+          "remoteAttempts": 2,
+          "probes": 0,
+          "probeAfter": null,
+          "firstFailure": "mcp_unavailable",
+          "observations": [
+            {
+              "callId": "query_1_e4bc34e0",
+              "route": "primary",
+              "query": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "ok": true,
+              "code": null
+            },
+            {
+              "callId": "query_1_22e82cc5",
+              "route": "primary",
+              "query": {
+                "month": "2026-10",
+                "region": "华南",
+                "channel": "online"
+              },
+              "ok": false,
+              "code": "mcp_unavailable"
+            },
+            {
+              "callId": "query_1_22e82cc5",
+              "route": "backup",
+              "query": {
+                "month": "2026-10",
+                "region": "华南",
+                "channel": "online"
+              },
+              "ok": false,
+              "code": "fallback_unavailable"
+            }
+          ]
+        },
+        "missing": [
+          {
+            "callId": "query_1_22e82cc5",
+            "code": "fallback_unavailable",
+            "filters": {
+              "month": "2026-10",
+              "region": "华南",
+              "channel": "online"
+            }
+          }
+        ],
+        "schema": 1,
+        "id": "partial",
+        "project": {
+          "projectId": "business-assistant",
+          "version": "circuit-complete-v1",
+          "sourceDigest": "0786a6f4f698b2e534deda2a18f4d549c7d694eadd0dcba520065d7e250a4863"
+        },
+        "runtime": {
+          "mode": "simulated",
+          "model": null
+        },
+        "question": "2026-10华东和华南线上销售额",
+        "createdAt": 1792726974061,
+        "updatedAt": 1792726974383,
+        "position": "partial-report",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 7300,
+            "rowIds": [
+              "export-east"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "export-circuit-v1",
+            "unit": "分"
+          }
+        ],
+        "report": null,
+        "approval": null
+      },
+      "revision": 9,
+      "persisted": true
+    },
+    "logs": [],
+    "events": [
+      {
+        "kind": "mcp-message",
+        "label": "MCP 发送",
+        "output": {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-11-25",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "business-assistant",
+                "version": "1.0.0"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 0
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 19,
+          "column": 53
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 1,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:1",
+        "elapsedMs": 248
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 收到",
+        "output": {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 0,
+            "result": {
+              "protocolVersion": "2025-11-25",
+              "capabilities": {
+                "tools": {}
+              },
+              "serverInfo": {
+                "name": "course-sales-query",
+                "version": "1.0.0"
+              }
+            }
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 19,
+          "column": 53
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 2,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:2",
+        "elapsedMs": 264
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 发送",
+        "output": {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "notifications/initialized",
+            "jsonrpc": "2.0"
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 19,
+          "column": 53
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 3,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:3",
+        "elapsedMs": 265
+      },
+      {
+        "kind": "mcp-state",
+        "label": "MCP 操作完成",
+        "input": {
+          "method": "initialize",
+          "transport": "http"
+        },
+        "output": {
+          "transport": "http",
+          "serverInfo": {
+            "name": "course-sales-query",
+            "version": "1.0.0"
+          },
+          "capabilities": {
+            "tools": {}
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 19,
+          "column": 53
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 4,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:4",
+        "elapsedMs": 268
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 发送",
+        "output": {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "tools/list",
+            "jsonrpc": "2.0",
+            "id": 1
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 24,
+          "column": 86
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 5,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:5",
+        "elapsedMs": 269
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 收到",
+        "output": {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "tools": [
+                {
+                  "name": "query_sales",
+                  "description": "按月份、可选地区与渠道的交集只读查询课程记录，金额单位分，保留筛选条件和来源。",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                      },
+                      "region": {
+                        "type": "string",
+                        "enum": [
+                          "华东",
+                          "华南",
+                          "华北"
+                        ]
+                      },
+                      "channel": {
+                        "type": "string",
+                        "enum": [
+                          "online",
+                          "offline"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "month"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 24,
+          "column": 86
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 6,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:6",
+        "elapsedMs": 581
+      },
+      {
+        "kind": "mcp-state",
+        "label": "MCP 操作完成",
+        "input": {
+          "method": "tools/list"
+        },
+        "output": {
+          "tools": [
+            {
+              "name": "query_sales",
+              "description": "按月份、可选地区与渠道的交集只读查询课程记录，金额单位分，保留筛选条件和来源。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "region": {
+                    "type": "string",
+                    "enum": [
+                      "华东",
+                      "华南",
+                      "华北"
+                    ]
+                  },
+                  "channel": {
+                    "type": "string",
+                    "enum": [
+                      "online",
+                      "offline"
+                    ]
+                  }
+                },
+                "required": [
+                  "month"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ]
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 24,
+          "column": 86
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 7,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:7",
+        "elapsedMs": 582
+      },
+      {
+        "kind": "model-request",
+        "label": "模型请求",
+        "callId": "afb8ba65-666d-4198-8709-f7761618e3fd:model:1",
+        "input": {
+          "input": "2026-10华东和华南线上销售额",
+          "instructions": "保持我的简短表达。你是业务助理。查询使用 query_sales；地区排名使用 sales_by_region；两月比较先用 query_sales 取得两期同范围事实，再调用 compare_sales 由程序计算；省略地区或渠道时不额外收窄。保留筛选条件、单位与来源，按实际工具事实组织说明。收到工具回执后只输出 JSON：{answer:非空文本,facts:原样事实数组,errors:[{callId,code}]}；空结果说明未找到记录，失败说明无法查询，不编造金额。直接提供销售摘要 JSON 时沿用 region/amountCents/source 格式。分析并生成JSON产物时调用 analyze_sales，由你生成独立 TS 片段 export function analyze(data)，读取冻结的已授权记录，按地区汇总金额、条数、件数并返回完整地区事实。分析失败按原 call_id 说明错误，产物生成不代表字段已核对；只用工具确认后的事实。收到可修复分析错误后，用原analysisId/baseDigest请求repair_analysis，只改失败表达式；原错误仍保留在最终errors，不因修复而抹去。只有新工具回执确认事实才能加入facts。",
+          "tools": [
+            {
+              "type": "function",
+              "name": "sales_by_region",
+              "description": "先筛月份及可选地区、渠道，再按地区汇总金额（分）、记录条数与商品件数，按金额降序返回来源。",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "region": {
+                    "type": "string",
+                    "enum": [
+                      "华东",
+                      "华南",
+                      "华北"
+                    ]
+                  },
+                  "channel": {
+                    "type": "string",
+                    "enum": [
+                      "online",
+                      "offline"
+                    ]
+                  }
+                },
+                "required": [
+                  "month"
+                ],
+                "additionalProperties": false
+              },
+              "strict": false
+            },
+            {
+              "type": "function",
+              "name": "compare_sales",
+              "description": "先用 query_sales 取得同地区和渠道的两期事实，再按明确的 beforeMonth/afterMonth 计算差额与增长比值。基期0不计算增幅，缺事实或空集返回未完成。不能提供或改写金额。",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "beforeMonth": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "afterMonth": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "region": {
+                    "type": "string",
+                    "enum": [
+                      "华东",
+                      "华南",
+                      "华北"
+                    ]
+                  },
+                  "channel": {
+                    "type": "string",
+                    "enum": [
+                      "online",
+                      "offline"
+                    ]
+                  }
+                },
+                "required": [
+                  "beforeMonth",
+                  "afterMonth"
+                ],
+                "additionalProperties": false
+              },
+              "strict": false
+            },
+            {
+              "type": "function",
+              "name": "analyze_sales",
+              "description": "为指定月份和可选地区/渠道生成受限 TypeScript 分析。code 必须导出 analyze(data)，只能读取已筛选的冻结 data.rows，返回地区汇总 JSON：kind=regions、status、amountCents、rowCount、quantity、groups、rowIds、filters、dataset、unit；groups 按金额降序、同金额按地区名称排序，每组包含 region、amountCents、rowCount、quantity、rowIds。不得访问文件、网络、凭据或其它工具；空集金额为null，单位为分。实际执行后独立核对产物。",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "filters": {
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                      },
+                      "region": {
+                        "type": "string",
+                        "enum": [
+                          "华东",
+                          "华南",
+                          "华北"
+                        ]
+                      },
+                      "channel": {
+                        "type": "string",
+                        "enum": [
+                          "online",
+                          "offline"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "month"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "required": [
+                  "filters",
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              "strict": false
+            },
+            {
+              "type": "function",
+              "name": "repair_analysis",
+              "description": "仅修复本次失败分析片段。使用失败回执的 analysisId 和 baseDigest，target固定analysis.ts；find必须唯一匹配原片段中的一处单行文本，replace仅改这处。不能传数据、权限、预算、工程文件或系统命令。程序实际重跑并独立核对，声称已修复不算成功。",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "analysisId": {
+                    "type": "string"
+                  },
+                  "baseDigest": {
+                    "type": "string"
+                  },
+                  "target": {
+                    "type": "string",
+                    "enum": [
+                      "analysis.ts"
+                    ]
+                  },
+                  "find": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "replace": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "analysisId",
+                  "baseDigest",
+                  "target",
+                  "find",
+                  "replace"
+                ],
+                "additionalProperties": false
+              },
+              "strict": false
+            },
+            {
+              "type": "function",
+              "name": "query_sales",
+              "description": "按月份、可选地区与渠道的交集只读查询课程记录，金额单位分，保留筛选条件和来源。",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "region": {
+                    "type": "string",
+                    "enum": [
+                      "华东",
+                      "华南",
+                      "华北"
+                    ]
+                  },
+                  "channel": {
+                    "type": "string",
+                    "enum": [
+                      "online",
+                      "offline"
+                    ]
+                  }
+                },
+                "required": [
+                  "month"
+                ],
+                "additionalProperties": false
+              },
+              "strict": false
+            }
+          ],
+          "max_output_tokens": 2048,
+          "stream": true
+        },
+        "source": {
+          "file": "src/retry-run.ts",
+          "line": 31,
+          "column": 42
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 8,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:8",
+        "elapsedMs": 597
+      },
+      {
+        "kind": "text-delta",
+        "label": "流式片段",
+        "callId": "afb8ba65-666d-4198-8709-f7761618e3fd:model:1",
+        "output": "正在按查",
+        "source": {
+          "file": "src/retry-run.ts",
+          "line": 31,
+          "column": 42
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 9,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:9",
+        "elapsedMs": 628
+      },
+      {
+        "kind": "text-delta",
+        "label": "流式片段",
+        "callId": "afb8ba65-666d-4198-8709-f7761618e3fd:model:1",
+        "output": "询范围读",
+        "source": {
+          "file": "src/retry-run.ts",
+          "line": 31,
+          "column": 42
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 10,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:10",
+        "elapsedMs": 658
+      },
+      {
+        "kind": "text-delta",
+        "label": "流式片段",
+        "callId": "afb8ba65-666d-4198-8709-f7761618e3fd:model:1",
+        "output": "取课程记",
+        "source": {
+          "file": "src/retry-run.ts",
+          "line": 31,
+          "column": 42
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 11,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:11",
+        "elapsedMs": 688
+      },
+      {
+        "kind": "text-delta",
+        "label": "流式片段",
+        "callId": "afb8ba65-666d-4198-8709-f7761618e3fd:model:1",
+        "output": "录。",
+        "source": {
+          "file": "src/retry-run.ts",
+          "line": 31,
+          "column": 42
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 12,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:12",
+        "elapsedMs": 719
+      },
+      {
+        "kind": "model-response",
+        "label": "模型返回",
+        "callId": "afb8ba65-666d-4198-8709-f7761618e3fd:model:1",
+        "output": {
+          "output_text": "正在按查询范围读取课程记录。",
+          "output": [
+            {
+              "type": "reasoning",
+              "id": "query-context-1-0",
+              "summary": []
+            },
+            {
+              "type": "message",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "正在按查询范围读取课程记录。"
+                }
+              ]
+            },
+            {
+              "type": "function_call",
+              "name": "query_sales",
+              "call_id": "query_1_e4bc34e0",
+              "arguments": "{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"}"
+            },
+            {
+              "type": "function_call",
+              "name": "query_sales",
+              "call_id": "query_1_22e82cc5",
+              "arguments": "{\"month\":\"2026-10\",\"region\":\"华南\",\"channel\":\"online\"}"
+            }
+          ]
+        },
+        "durationMs": 122,
+        "source": {
+          "file": "src/retry-run.ts",
+          "line": 31,
+          "column": 42
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 13,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:13",
+        "elapsedMs": 719
+      },
+      {
+        "kind": "tool-call",
+        "label": "query_sales",
+        "operationId": "afb8ba65-666d-4198-8709-f7761618e3fd:tool:10",
+        "callId": "query_1_e4bc34e0",
+        "input": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "source": {
+          "file": "src/retry-run.ts",
+          "line": 44,
+          "column": 32
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 14,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:14",
+        "elapsedMs": 734
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 发送",
+        "output": {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 2
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 34,
+          "column": 37
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 15,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:15",
+        "elapsedMs": 737
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 收到",
+        "output": {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"status\":\"found\",\"amountCents\":7300,\"rowIds\":[\"export-east\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"export-circuit-v1\",\"unit\":\"分\"}"
+                }
+              ],
+              "structuredContent": {
+                "status": "found",
+                "amountCents": 7300,
+                "rowIds": [
+                  "export-east"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "export-circuit-v1",
+                "unit": "分"
+              }
+            }
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 34,
+          "column": 37
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 16,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:16",
+        "elapsedMs": 1035
+      },
+      {
+        "kind": "mcp-state",
+        "label": "MCP 操作完成",
+        "input": {
+          "method": "tools/call",
+          "params": {
+            "name": "query_sales",
+            "arguments": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            }
+          }
+        },
+        "output": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"status\":\"found\",\"amountCents\":7300,\"rowIds\":[\"export-east\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"export-circuit-v1\",\"unit\":\"分\"}"
+            }
+          ],
+          "structuredContent": {
+            "status": "found",
+            "amountCents": 7300,
+            "rowIds": [
+              "export-east"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "export-circuit-v1",
+            "unit": "分"
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 34,
+          "column": 37
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 17,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:17",
+        "elapsedMs": 1035
+      },
+      {
+        "kind": "tool-result",
+        "label": "query_sales 返回",
+        "operationId": "afb8ba65-666d-4198-8709-f7761618e3fd:tool:10",
+        "callId": "query_1_e4bc34e0",
+        "output": {
+          "status": "found",
+          "amountCents": 7300,
+          "rowIds": [
+            "export-east"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "export-circuit-v1",
+          "unit": "分"
+        },
+        "durationMs": 302,
+        "source": {
+          "file": "src/retry-run.ts",
+          "line": 44,
+          "column": 32
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 18,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:18",
+        "elapsedMs": 1036
+      },
+      {
+        "kind": "tool-call",
+        "label": "query_sales",
+        "operationId": "afb8ba65-666d-4198-8709-f7761618e3fd:tool:13",
+        "callId": "query_1_22e82cc5",
+        "input": {
+          "month": "2026-10",
+          "region": "华南",
+          "channel": "online"
+        },
+        "source": {
+          "file": "src/retry-run.ts",
+          "line": 44,
+          "column": 32
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 19,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:19",
+        "elapsedMs": 1049
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 发送",
+        "output": {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-10",
+                "region": "华南",
+                "channel": "online"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 3
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 34,
+          "column": 37
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 20,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:20",
+        "elapsedMs": 1052
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 收到",
+        "output": {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "error": {
+              "code": -32005,
+              "message": "协议错误；外部异常详情未写入执行记录。"
+            },
+            "redacted": [
+              "error.message",
+              "error.data"
+            ]
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 34,
+          "column": 37
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 21,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:21",
+        "elapsedMs": 1054
+      },
+      {
+        "kind": "error",
+        "label": "query_sales 失败",
+        "operationId": "afb8ba65-666d-4198-8709-f7761618e3fd:tool:13",
+        "callId": "query_1_22e82cc5",
+        "error": "fallback_unavailable",
+        "durationMs": 7,
+        "source": {
+          "file": "src/retry-run.ts",
+          "line": 44,
+          "column": 32
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 22,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:22",
+        "elapsedMs": 1056
+      },
+      {
+        "kind": "model-request",
+        "label": "模型请求",
+        "callId": "afb8ba65-666d-4198-8709-f7761618e3fd:model:2",
+        "input": {
+          "input": [
+            {
+              "role": "user",
+              "content": "2026-10华东和华南线上销售额"
+            },
+            {
+              "type": "reasoning",
+              "id": "query-context-1-0",
+              "summary": []
+            },
+            {
+              "type": "message",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "正在按查询范围读取课程记录。"
+                }
+              ]
+            },
+            {
+              "type": "function_call",
+              "name": "query_sales",
+              "call_id": "query_1_e4bc34e0",
+              "arguments": "{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"}"
+            },
+            {
+              "type": "function_call",
+              "name": "query_sales",
+              "call_id": "query_1_22e82cc5",
+              "arguments": "{\"month\":\"2026-10\",\"region\":\"华南\",\"channel\":\"online\"}"
+            },
+            {
+              "type": "function_call_output",
+              "call_id": "query_1_e4bc34e0",
+              "output": "{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7300,\"rowIds\":[\"export-east\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"export-circuit-v1\",\"unit\":\"分\"}}"
+            },
+            {
+              "type": "function_call_output",
+              "call_id": "query_1_22e82cc5",
+              "output": "{\"ok\":false,\"code\":\"fallback_unavailable\"}"
+            }
+          ],
+          "instructions": "保持我的简短表达。你是业务助理。查询使用 query_sales；地区排名使用 sales_by_region；两月比较先用 query_sales 取得两期同范围事实，再调用 compare_sales 由程序计算；省略地区或渠道时不额外收窄。保留筛选条件、单位与来源，按实际工具事实组织说明。收到工具回执后只输出 JSON：{answer:非空文本,facts:原样事实数组,errors:[{callId,code}]}；空结果说明未找到记录，失败说明无法查询，不编造金额。直接提供销售摘要 JSON 时沿用 region/amountCents/source 格式。分析并生成JSON产物时调用 analyze_sales，由你生成独立 TS 片段 export function analyze(data)，读取冻结的已授权记录，按地区汇总金额、条数、件数并返回完整地区事实。分析失败按原 call_id 说明错误，产物生成不代表字段已核对；只用工具确认后的事实。收到可修复分析错误后，用原analysisId/baseDigest请求repair_analysis，只改失败表达式；原错误仍保留在最终errors，不因修复而抹去。只有新工具回执确认事实才能加入facts。",
+          "tools": [
+            {
+              "type": "function",
+              "name": "sales_by_region",
+              "description": "先筛月份及可选地区、渠道，再按地区汇总金额（分）、记录条数与商品件数，按金额降序返回来源。",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "region": {
+                    "type": "string",
+                    "enum": [
+                      "华东",
+                      "华南",
+                      "华北"
+                    ]
+                  },
+                  "channel": {
+                    "type": "string",
+                    "enum": [
+                      "online",
+                      "offline"
+                    ]
+                  }
+                },
+                "required": [
+                  "month"
+                ],
+                "additionalProperties": false
+              },
+              "strict": false
+            },
+            {
+              "type": "function",
+              "name": "compare_sales",
+              "description": "先用 query_sales 取得同地区和渠道的两期事实，再按明确的 beforeMonth/afterMonth 计算差额与增长比值。基期0不计算增幅，缺事实或空集返回未完成。不能提供或改写金额。",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "beforeMonth": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "afterMonth": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "region": {
+                    "type": "string",
+                    "enum": [
+                      "华东",
+                      "华南",
+                      "华北"
+                    ]
+                  },
+                  "channel": {
+                    "type": "string",
+                    "enum": [
+                      "online",
+                      "offline"
+                    ]
+                  }
+                },
+                "required": [
+                  "beforeMonth",
+                  "afterMonth"
+                ],
+                "additionalProperties": false
+              },
+              "strict": false
+            },
+            {
+              "type": "function",
+              "name": "analyze_sales",
+              "description": "为指定月份和可选地区/渠道生成受限 TypeScript 分析。code 必须导出 analyze(data)，只能读取已筛选的冻结 data.rows，返回地区汇总 JSON：kind=regions、status、amountCents、rowCount、quantity、groups、rowIds、filters、dataset、unit；groups 按金额降序、同金额按地区名称排序，每组包含 region、amountCents、rowCount、quantity、rowIds。不得访问文件、网络、凭据或其它工具；空集金额为null，单位为分。实际执行后独立核对产物。",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "filters": {
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                      },
+                      "region": {
+                        "type": "string",
+                        "enum": [
+                          "华东",
+                          "华南",
+                          "华北"
+                        ]
+                      },
+                      "channel": {
+                        "type": "string",
+                        "enum": [
+                          "online",
+                          "offline"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "month"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "required": [
+                  "filters",
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              "strict": false
+            },
+            {
+              "type": "function",
+              "name": "repair_analysis",
+              "description": "仅修复本次失败分析片段。使用失败回执的 analysisId 和 baseDigest，target固定analysis.ts；find必须唯一匹配原片段中的一处单行文本，replace仅改这处。不能传数据、权限、预算、工程文件或系统命令。程序实际重跑并独立核对，声称已修复不算成功。",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "analysisId": {
+                    "type": "string"
+                  },
+                  "baseDigest": {
+                    "type": "string"
+                  },
+                  "target": {
+                    "type": "string",
+                    "enum": [
+                      "analysis.ts"
+                    ]
+                  },
+                  "find": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "replace": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "analysisId",
+                  "baseDigest",
+                  "target",
+                  "find",
+                  "replace"
+                ],
+                "additionalProperties": false
+              },
+              "strict": false
+            },
+            {
+              "type": "function",
+              "name": "query_sales",
+              "description": "按月份、可选地区与渠道的交集只读查询课程记录，金额单位分，保留筛选条件和来源。",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "region": {
+                    "type": "string",
+                    "enum": [
+                      "华东",
+                      "华南",
+                      "华北"
+                    ]
+                  },
+                  "channel": {
+                    "type": "string",
+                    "enum": [
+                      "online",
+                      "offline"
+                    ]
+                  }
+                },
+                "required": [
+                  "month"
+                ],
+                "additionalProperties": false
+              },
+              "strict": false
+            }
+          ],
+          "max_output_tokens": 2048,
+          "stream": true
+        },
+        "source": {
+          "file": "src/retry-run.ts",
+          "line": 31,
+          "column": 42
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 23,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:23",
+        "elapsedMs": 1081
+      },
+      {
+        "kind": "text-delta",
+        "label": "流式片段",
+        "callId": "afb8ba65-666d-4198-8709-f7761618e3fd:model:2",
+        "output": "{\"answer\":\"部分查询失败，已取得的事实保留。\",\"facts\":[{\"status\":\"found\",\"amountCents\":",
+        "source": {
+          "file": "src/retry-run.ts",
+          "line": 31,
+          "column": 42
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 24,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:24",
+        "elapsedMs": 1111
+      },
+      {
+        "kind": "text-delta",
+        "label": "流式片段",
+        "callId": "afb8ba65-666d-4198-8709-f7761618e3fd:model:2",
+        "output": "7300,\"rowIds\":[\"export-east\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华",
+        "source": {
+          "file": "src/retry-run.ts",
+          "line": 31,
+          "column": 42
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 25,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:25",
+        "elapsedMs": 1140
+      },
+      {
+        "kind": "text-delta",
+        "label": "流式片段",
+        "callId": "afb8ba65-666d-4198-8709-f7761618e3fd:model:2",
+        "output": "东\",\"channel\":\"online\"},\"dataset\":\"export-circuit-v1\",\"unit\":\"分\"}],\"err",
+        "source": {
+          "file": "src/retry-run.ts",
+          "line": 31,
+          "column": 42
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 26,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:26",
+        "elapsedMs": 1171
+      },
+      {
+        "kind": "text-delta",
+        "label": "流式片段",
+        "callId": "afb8ba65-666d-4198-8709-f7761618e3fd:model:2",
+        "output": "ors\":[{\"callId\":\"query_1_22e82cc5\",\"code\":\"fallback_unavailable\"}]}",
+        "source": {
+          "file": "src/retry-run.ts",
+          "line": 31,
+          "column": 42
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 27,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:27",
+        "elapsedMs": 1201
+      },
+      {
+        "kind": "model-response",
+        "label": "模型返回",
+        "callId": "afb8ba65-666d-4198-8709-f7761618e3fd:model:2",
+        "output": {
+          "output_text": "{\"answer\":\"部分查询失败，已取得的事实保留。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7300,\"rowIds\":[\"export-east\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"export-circuit-v1\",\"unit\":\"分\"}],\"errors\":[{\"callId\":\"query_1_22e82cc5\",\"code\":\"fallback_unavailable\"}]}",
+          "output": [
+            {
+              "type": "message",
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "output_text",
+                  "text": "{\"answer\":\"部分查询失败，已取得的事实保留。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7300,\"rowIds\":[\"export-east\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"export-circuit-v1\",\"unit\":\"分\"}],\"errors\":[{\"callId\":\"query_1_22e82cc5\",\"code\":\"fallback_unavailable\"}]}"
+                }
+              ]
+            }
+          ]
+        },
+        "durationMs": 120,
+        "source": {
+          "file": "src/retry-run.ts",
+          "line": 31,
+          "column": 42
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 28,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:28",
+        "elapsedMs": 1201
+      },
+      {
+        "kind": "mcp-state",
+        "label": "MCP 操作完成",
+        "input": {
+          "method": "terminate"
+        },
+        "output": {
+          "terminated": true,
+          "transport": "http"
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 43,
+          "column": 65
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 29,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:29",
+        "elapsedMs": 1221
+      },
+      {
+        "kind": "mcp-state",
+        "label": "MCP 操作完成",
+        "input": {
+          "method": "close"
+        },
+        "output": {
+          "closed": true,
+          "transport": "http"
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 44,
+          "column": 52
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 30,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:30",
+        "elapsedMs": 1225
+      },
+      {
+        "kind": "final",
+        "label": "最终返回",
+        "output": {
+          "task": {
+            "retry": {
+              "schema": 1,
+              "status": "ready",
+              "firstError": {
+                "code": "fallback_unavailable"
+              },
+              "toolAttempts": [
+                {
+                  "name": "query_sales",
+                  "callId": "query_1_e4bc34e0",
+                  "status": "succeeded",
+                  "failure": null
+                },
+                {
+                  "name": "query_sales",
+                  "callId": "query_1_22e82cc5",
+                  "status": "failed",
+                  "failure": {
+                    "code": "fallback_unavailable"
+                  }
+                }
+              ],
+              "used": {
+                "timeMs": 1077,
+                "outputChars": 479,
+                "maxOutputTokens": 948,
+                "maxRequests": 2,
+                "maxSteps": 18,
+                "maxAnalysisAttempts": 0
+              },
+              "attempts": [
+                {
+                  "number": 1,
+                  "stage": "query",
+                  "operation": "model",
+                  "status": "succeeded",
+                  "failure": null
+                },
+                {
+                  "number": 2,
+                  "stage": "query",
+                  "operation": "model",
+                  "status": "succeeded",
+                  "failure": null
+                }
+              ],
+              "facts": [
+                {
+                  "status": "found",
+                  "amountCents": 7300,
+                  "rowIds": [
+                    "export-east"
+                  ],
+                  "filters": {
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online"
+                  },
+                  "dataset": "export-circuit-v1",
+                  "unit": "分"
+                }
+              ],
+              "handoff": null
+            },
+            "circuit": {
+              "schema": 1,
+              "phase": "closed",
+              "consecutiveFailures": 1,
+              "remoteAttempts": 2,
+              "probes": 0,
+              "probeAfter": null,
+              "firstFailure": "mcp_unavailable",
+              "observations": [
+                {
+                  "callId": "query_1_e4bc34e0",
+                  "route": "primary",
+                  "query": {
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online"
+                  },
+                  "ok": true,
+                  "code": null
+                },
+                {
+                  "callId": "query_1_22e82cc5",
+                  "route": "primary",
+                  "query": {
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online"
+                  },
+                  "ok": false,
+                  "code": "mcp_unavailable"
+                },
+                {
+                  "callId": "query_1_22e82cc5",
+                  "route": "backup",
+                  "query": {
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online"
+                  },
+                  "ok": false,
+                  "code": "fallback_unavailable"
+                }
+              ]
+            },
+            "missing": [
+              {
+                "callId": "query_1_22e82cc5",
+                "code": "fallback_unavailable",
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华南",
+                  "channel": "online"
+                }
+              }
+            ],
+            "schema": 1,
+            "id": "partial",
+            "project": {
+              "projectId": "business-assistant",
+              "version": "circuit-complete-v1",
+              "sourceDigest": "0786a6f4f698b2e534deda2a18f4d549c7d694eadd0dcba520065d7e250a4863"
+            },
+            "runtime": {
+              "mode": "simulated",
+              "model": null
+            },
+            "question": "2026-10华东和华南线上销售额",
+            "createdAt": 1792726974061,
+            "updatedAt": 1792726974383,
+            "position": "partial-report",
+            "facts": [
+              {
+                "status": "found",
+                "amountCents": 7300,
+                "rowIds": [
+                  "export-east"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "export-circuit-v1",
+                "unit": "分"
+              }
+            ],
+            "report": null,
+            "approval": null
+          },
+          "revision": 9,
+          "persisted": true
+        },
+        "runId": "afb8ba65-666d-4198-8709-f7761618e3fd",
+        "sequence": 31,
+        "id": "afb8ba65-666d-4198-8709-f7761618e3fd:31",
+        "elapsedMs": 1236
+      }
+    ],
+    "outputText": "正在按查询范围读取课程记录。{\"answer\":\"部分查询失败，已取得的事实保留。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7300,\"rowIds\":[\"export-east\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"export-circuit-v1\",\"unit\":\"分\"}],\"errors\":[{\"callId\":\"query_1_22e82cc5\",\"code\":\"fallback_unavailable\"}]}",
+    "elapsedMs": 1405,
+    "projectSnapshot": {
+      "id": "afb8ba65-666d-4198-8709-f7761618e3fd",
+      "projectId": "business-assistant",
+      "version": "circuit-complete-v1",
+      "sourceDigest": "0786a6f4f698b2e534deda2a18f4d549c7d694eadd0dcba520065d7e250a4863",
+      "input": {
+        "action": "task-resume",
+        "id": "partial",
+        "steps": 1
+      },
+      "data": {
+        "primary": {
+          "dataset": "export-circuit-v1",
+          "rows": [
+            {
+              "id": "export-east",
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online",
+              "product": "A",
+              "amountCents": 7300,
+              "quantity": 2
+            },
+            {
+              "id": "export-south",
+              "month": "2026-10",
+              "region": "华南",
+              "channel": "online",
+              "product": "B",
+              "amountCents": 4200,
+              "quantity": 1
+            },
+            {
+              "id": "excluded-offline",
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "offline",
+              "product": "C",
+              "amountCents": 9900,
+              "quantity": 1
+            }
+          ]
+        },
+        "backup": null
+      },
+      "scenario": "mcp-circuit-region",
+      "mode": "simulated"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+✔ a personal preceding project keeps its guard, prompt, query and report style through the documented circuit wiring (946.956542ms)
+✔ the public checks accept the continued personal implementation and expose the incomplete challenge (16592.834333ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17979.643625

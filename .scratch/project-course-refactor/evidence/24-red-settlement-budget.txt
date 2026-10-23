@@ -1,0 +1,30 @@
+✖ MCP cleanup and checkpoint settlement keep their reserved steps when two mirror reads consume the run budget (791.32525ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1326.399458
+
+✖ failing tests:
+
+test at tests/project-circuit.test.ts:78:1
+✖ MCP cleanup and checkpoint settlement keep their reserved steps when two mirror reads consume the run budget (791.32525ms)
+  AssertionError [ERR_ASSERTION]: 执行步数已达到上限
+  + actual - expected
+  
+  + 'limited'
+  - 'completed'
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-24/learn-build-agent/tests/project-circuit.test.ts:79:679)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'limited',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

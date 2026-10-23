@@ -1,0 +1,11 @@
+✔ task inspection never connects MCP, while non-equivalent results become a checked partial report and terminal handoff (987.793083ms)
+✔ cumulative model allowance stops before writing a partial report and cannot be renewed by resume (690.386209ms)
+✔ MCP cleanup and checkpoint settlement keep their reserved steps when two mirror reads consume the run budget (360.574042ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2495.758375

@@ -1,0 +1,10 @@
+✔ task inspection never connects MCP, while non-equivalent results become a checked partial report and terminal handoff (962.486542ms)
+✔ partial-report verification accepts reordered complete missing items but rejects omission, duplication and changed scope (319.293083ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1817.037584

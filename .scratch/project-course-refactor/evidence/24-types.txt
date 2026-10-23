@@ -1,0 +1,13 @@
+open-failing-service starter circuit-open-start-v1: 0 error(s)
+open-failing-service reference circuit-open-v1: 0 error(s)
+probe-cooled-service starter circuit-probe-start-v1: 0 error(s)
+probe-cooled-service reference circuit-probe-v1: 0 error(s)
+verify-query-fallback starter circuit-fallback-start-v1: 0 error(s)
+verify-query-fallback reference circuit-fallback-v1: 0 error(s)
+keep-partial-report starter circuit-partial-start-v1: 0 error(s)
+keep-partial-report reference circuit-partial-v1: 0 error(s)
+circuit-budget-challenge starter circuit-challenge-v1: 0 error(s)
+circuit-budget-challenge reference circuit-complete-v1: 0 error(s)
+personal-circuit-continuation starter sales-comparison-v1: 0 error(s)
+personal-circuit-continuation reference circuit-complete-v1: 0 error(s)
+{"lessons":6,"variants":12,"uniqueSourceVersions":11,"errors":0}

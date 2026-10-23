@@ -1,0 +1,24 @@
+{
+  "origin": "http://localhost:4124",
+  "route": "/project/circuit-budget-challenge",
+  "browser": "Chrome (CUA selected browser 2)",
+  "status": "partial-evidence-before-later-origin-denial",
+  "completed": [
+    "Normal first navigation permitted by CUA and page loaded.",
+    "Selected retry-handoff-challenge reference as starting project.",
+    "Edited main/prompt/sales-query/report via actual Monaco keyboard and paste.",
+    "Ran personalized predecessor: 120000 cents, s5, course-sales-v1, online; trace exposed personal prompt and report instruction.",
+    "Saved code checkpoint and used Add provided files (15 missing MCP/circuit files).",
+    "Edited 12 existing modules for documented circuit wiring and corrected challenge fallback via Monaco; revision 19, TypeScript diagnostics available.",
+    "Clicked final Run; only in-progress page state returned before root reported origin denial."
+  ],
+  "notVerified": [
+    "Final circuit UI result",
+    "UI behavior checks",
+    "Browser task refresh/partial-report recovery",
+    "Download button and actual browser-downloaded archive",
+    "Screenshots/visual layout/mobile QA"
+  ],
+  "permissionBoundary": "Root subsequently reported independent IAB visit to the same origin denied by saved permission/managed policy. Immediately stopped every further UI operation, without alternative browser/origin/port. Existing reference/continuation public API and independent Node export tests are separate evidence, not substitutes for the missing UI checks.",
+  "privateData": "Only course fixture/project text. No credentials or external recipient."
+}

@@ -1,0 +1,13 @@
+✔ open-failing-service has runnable preceding/reference versions and honest code references (1601.263583ms)
+✔ probe-cooled-service has runnable preceding/reference versions and honest code references (1086.506625ms)
+✔ verify-query-fallback has runnable preceding/reference versions and honest code references (907.718084ms)
+✔ keep-partial-report has runnable preceding/reference versions and honest code references (849.269667ms)
+✔ circuit-budget-challenge has runnable preceding/reference versions and honest code references (924.768ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5975.440958

@@ -1,0 +1,243 @@
+{
+  "scope": "Actual archive from the personal continuation fixture; public standalone APIs, real MCP HTTP and stdio child services, real server process restarts. No browser, no real provider. No repository changes or generated-asset rebuild.",
+  "started": "2026-10-23T03:42:53.086Z",
+  "commit": "32891030227150a0786cea5ca8c12a42d04ee2a6",
+  "runs": [
+    {
+      "label": "guard",
+      "path": "/private/tmp/project-course-24-export-QLstyT/guard.json",
+      "status": "failed",
+      "error": "personal_input_guard",
+      "modelRequests": 0,
+      "mcpMessages": 0,
+      "mcpCalls": 0,
+      "toolCalls": 0,
+      "pid": 15357
+    },
+    {
+      "label": "partial-start",
+      "path": "/private/tmp/project-course-24-export-QLstyT/partial-start.json",
+      "status": "completed",
+      "modelRequests": 0,
+      "mcpMessages": 0,
+      "mcpCalls": 0,
+      "toolCalls": 0,
+      "pid": 15357
+    },
+    {
+      "label": "partial-query",
+      "path": "/private/tmp/project-course-24-export-QLstyT/partial-query.json",
+      "status": "completed",
+      "modelRequests": 2,
+      "mcpMessages": 9,
+      "mcpCalls": 2,
+      "toolCalls": 2,
+      "pid": 15357
+    },
+    {
+      "label": "partial-inspect-after-restart",
+      "path": "/private/tmp/project-course-24-export-QLstyT/partial-inspect-after-restart.json",
+      "status": "completed",
+      "modelRequests": 0,
+      "mcpMessages": 0,
+      "mcpCalls": 0,
+      "toolCalls": 0,
+      "pid": 15443
+    },
+    {
+      "label": "partial-compose-after-restart",
+      "path": "/private/tmp/project-course-24-export-QLstyT/partial-compose-after-restart.json",
+      "status": "completed",
+      "modelRequests": 1,
+      "mcpMessages": 0,
+      "mcpCalls": 0,
+      "toolCalls": 0,
+      "pid": 15443
+    },
+    {
+      "label": "partial-repeat-after-second-restart",
+      "path": "/private/tmp/project-course-24-export-QLstyT/partial-repeat-after-second-restart.json",
+      "status": "completed",
+      "modelRequests": 0,
+      "mcpMessages": 0,
+      "mcpCalls": 0,
+      "toolCalls": 0,
+      "pid": 15501
+    },
+    {
+      "label": "partial-approval-denied",
+      "path": "/private/tmp/project-course-24-export-QLstyT/partial-approval-denied.json",
+      "status": "failed",
+      "error": "partial_handoff：部分结果需要人工处理，未提出完整报告审批",
+      "modelRequests": 0,
+      "mcpMessages": 0,
+      "mcpCalls": 0,
+      "toolCalls": 0,
+      "pid": 15501
+    },
+    {
+      "label": "complete-start",
+      "path": "/private/tmp/project-course-24-export-QLstyT/complete-start.json",
+      "status": "completed",
+      "modelRequests": 0,
+      "mcpMessages": 0,
+      "mcpCalls": 0,
+      "toolCalls": 0,
+      "pid": 15501
+    },
+    {
+      "label": "complete-query",
+      "path": "/private/tmp/project-course-24-export-QLstyT/complete-query.json",
+      "status": "completed",
+      "modelRequests": 2,
+      "mcpMessages": 7,
+      "mcpCalls": 1,
+      "toolCalls": 1,
+      "pid": 15501
+    },
+    {
+      "label": "complete-report",
+      "path": "/private/tmp/project-course-24-export-QLstyT/complete-report.json",
+      "status": "completed",
+      "modelRequests": 1,
+      "mcpMessages": 0,
+      "mcpCalls": 0,
+      "toolCalls": 0,
+      "pid": 15501
+    },
+    {
+      "label": "complete-pending",
+      "path": "/private/tmp/project-course-24-export-QLstyT/complete-pending.json",
+      "status": "completed",
+      "modelRequests": 0,
+      "mcpMessages": 0,
+      "mcpCalls": 0,
+      "toolCalls": 0,
+      "pid": 15501
+    },
+    {
+      "label": "complete-delivery",
+      "path": "/private/tmp/project-course-24-export-QLstyT/complete-delivery.json",
+      "status": "completed",
+      "modelRequests": 0,
+      "mcpMessages": 0,
+      "mcpCalls": 0,
+      "toolCalls": 0,
+      "pid": 15501
+    },
+    {
+      "label": "complete-repeat-after-restart",
+      "path": "/private/tmp/project-course-24-export-QLstyT/complete-repeat-after-restart.json",
+      "status": "completed",
+      "modelRequests": 0,
+      "mcpMessages": 0,
+      "mcpCalls": 0,
+      "toolCalls": 0,
+      "pid": 15645
+    },
+    {
+      "label": "actual-http-cooldown-probe",
+      "path": "/private/tmp/project-course-24-export-QLstyT/actual-http-cooldown-probe.json",
+      "status": "completed",
+      "modelRequests": 0,
+      "mcpMessages": 13,
+      "mcpCalls": 4,
+      "toolCalls": 8,
+      "pid": 15645
+    },
+    {
+      "label": "actual-stdio-outage",
+      "path": "/private/tmp/project-course-24-export-QLstyT/actual-stdio-outage.json",
+      "status": "completed",
+      "modelRequests": 0,
+      "mcpMessages": 9,
+      "mcpCalls": 2,
+      "toolCalls": 6,
+      "pid": 15645
+    },
+    {
+      "label": "source-restored-inspect",
+      "path": "/private/tmp/project-course-24-export-QLstyT/source-restored-inspect.json",
+      "status": "completed",
+      "modelRequests": 0,
+      "mcpMessages": 0,
+      "mcpCalls": 0,
+      "toolCalls": 0,
+      "pid": 15645
+    }
+  ],
+  "processes": [
+    {
+      "pid": 15357,
+      "url": "http://127.0.0.1:56231",
+      "logPath": "/private/tmp/project-course-24-export-QLstyT/server-1.log",
+      "started": "2026-10-23T03:42:53.369Z",
+      "exitCode": 0,
+      "signal": null,
+      "closed": "2026-10-23T03:42:55.491Z"
+    },
+    {
+      "pid": 15443,
+      "url": "http://127.0.0.1:56259",
+      "logPath": "/private/tmp/project-course-24-export-QLstyT/server-2.log",
+      "started": "2026-10-23T03:42:55.631Z",
+      "exitCode": 0,
+      "signal": null,
+      "closed": "2026-10-23T03:42:56.425Z"
+    },
+    {
+      "pid": 15501,
+      "url": "http://127.0.0.1:56264",
+      "logPath": "/private/tmp/project-course-24-export-QLstyT/server-3.log",
+      "started": "2026-10-23T03:42:56.532Z",
+      "exitCode": 0,
+      "signal": null,
+      "closed": "2026-10-23T03:43:00.692Z"
+    },
+    {
+      "pid": 15645,
+      "url": "http://127.0.0.1:56290",
+      "logPath": "/private/tmp/project-course-24-export-QLstyT/server-4.log",
+      "started": "2026-10-23T03:43:00.815Z",
+      "exitCode": 0,
+      "signal": null,
+      "closed": "2026-10-23T03:43:04.510Z"
+    }
+  ],
+  "checks": [
+    "Every selected project and base source is byte-identical; archive contains no private task/report/preference records.",
+    "Partial query checkpoint survives a real process restart; report uses saved 7300-cent fact despite changed request data and never reconnects MCP.",
+    "Second restart returns identical partial handoff and allowance, with byte-identical TaskJSON.",
+    "Same exact package completes the normal report and trusted review flow; actual file equals approved artifact.",
+    "Another restart reuses the confirmed receipt and leaves exactly one report file.",
+    "Actual exported HTTP cooldown has one probe and four MCP calls; separate documented stdio lab opens after two failures. Transport source restored byte-for-byte."
+  ],
+  "directory": "/private/tmp/project-course-24-export-QLstyT",
+  "archive": {
+    "path": "/private/tmp/project-course-24-export-QLstyT/project.tar",
+    "bytes": 1018880,
+    "sha256": "880738e5950c20c7d6ecbfc860eb32339c41bb3c43688284d218d20a02778963"
+  },
+  "project": {
+    "projectId": "business-assistant",
+    "version": "circuit-complete-v1",
+    "sourceDigest": "0786a6f4f698b2e534deda2a18f4d549c7d694eadd0dcba520065d7e250a4863"
+  },
+  "files": 51,
+  "initialTransport": "http",
+  "deliveredFile": {
+    "path": "/private/tmp/project-course-24-export-QLstyT/.course-reports/report-859c0493fa6f7aec8fdeb9e2.json",
+    "bytes": 927,
+    "sha256": "c2fcd9d620298b72b5c02bbc367a70bcba59ee5a0c4e85aae4d63811bcfd7397",
+    "receipt": {
+      "key": "859c0493fa6f7aec8fdeb9e2f19589be394e588a255684ef7f0262d24d46d8e9",
+      "status": "confirmed",
+      "filename": "report-859c0493fa6f7aec8fdeb9e2.json",
+      "message": "本地服务已写入并读回核对文件；浏览器下载需要另行核对。"
+    }
+  },
+  "finalTaskRecords": "/private/tmp/project-course-24-export-QLstyT/.course-tasks/records.json",
+  "finalTaskSha256": "ff92312275bc2ade4d541c05fd1814359566b02b6b7f8d407a0c20bbc4d17f65",
+  "passed": true,
+  "finished": "2026-10-23T03:43:04.510Z"
+}

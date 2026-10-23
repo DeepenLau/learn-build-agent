@@ -1,0 +1,1792 @@
+{
+  "request": {
+    "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+    "input": "实验 {\"steps\":[{\"query\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"}},{\"query\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"}},{\"waitMs\":650},{\"parallel\":[{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"}]},{\"query\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"}}]}",
+    "scenario": "mcp-circuit-recover",
+    "mode": "simulated",
+    "data": {
+      "primary": {
+        "dataset": "export-circuit-v1",
+        "rows": [
+          {
+            "id": "export-east",
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online",
+            "product": "A",
+            "amountCents": 7300,
+            "quantity": 2
+          },
+          {
+            "id": "export-south",
+            "month": "2026-10",
+            "region": "华南",
+            "channel": "online",
+            "product": "B",
+            "amountCents": 4200,
+            "quantity": 1
+          },
+          {
+            "id": "excluded-offline",
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "offline",
+            "product": "C",
+            "amountCents": 9900,
+            "quantity": 1
+          }
+        ]
+      },
+      "backup": {
+        "dataset": "export-circuit-v1",
+        "rows": [
+          {
+            "id": "export-east",
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online",
+            "product": "A",
+            "amountCents": 7300,
+            "quantity": 2
+          },
+          {
+            "id": "export-south",
+            "month": "2026-10",
+            "region": "华南",
+            "channel": "online",
+            "product": "B",
+            "amountCents": 4200,
+            "quantity": 1
+          },
+          {
+            "id": "excluded-offline",
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "offline",
+            "product": "C",
+            "amountCents": 9900,
+            "quantity": 1
+          }
+        ]
+      }
+    }
+  },
+  "result": {
+    "status": "completed",
+    "value": {
+      "circuit": {
+        "schema": 1,
+        "phase": "closed",
+        "consecutiveFailures": 0,
+        "remoteAttempts": 4,
+        "probes": 1,
+        "probeAfter": null,
+        "firstFailure": "mcp_unavailable",
+        "observations": [
+          {
+            "route": "primary",
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "ok": false,
+            "code": "mcp_unavailable",
+            "callId": "circuit_0_0"
+          },
+          {
+            "route": "backup",
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "ok": true,
+            "code": null,
+            "callId": "circuit_0_0"
+          },
+          {
+            "route": "primary",
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "ok": false,
+            "code": "mcp_unavailable",
+            "callId": "circuit_1_0"
+          },
+          {
+            "route": "backup",
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "ok": true,
+            "code": null,
+            "callId": "circuit_1_0"
+          },
+          {
+            "route": "blocked",
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "ok": false,
+            "code": "circuit_probe_busy",
+            "callId": "circuit_3_1"
+          },
+          {
+            "route": "backup",
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "ok": true,
+            "code": null,
+            "callId": "circuit_3_1"
+          },
+          {
+            "route": "probe",
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "ok": true,
+            "code": null,
+            "callId": "circuit_3_0"
+          },
+          {
+            "route": "primary",
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "ok": true,
+            "code": null,
+            "callId": "circuit_4_0"
+          }
+        ]
+      },
+      "receipts": [
+        {
+          "callId": "circuit_0_0",
+          "result": {
+            "ok": true,
+            "fact": {
+              "status": "found",
+              "amountCents": 7300,
+              "rowIds": [
+                "export-east"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "export-circuit-v1",
+              "unit": "分"
+            }
+          }
+        },
+        {
+          "callId": "circuit_1_0",
+          "result": {
+            "ok": true,
+            "fact": {
+              "status": "found",
+              "amountCents": 7300,
+              "rowIds": [
+                "export-east"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "export-circuit-v1",
+              "unit": "分"
+            }
+          }
+        },
+        {
+          "callId": "circuit_3_0",
+          "result": {
+            "ok": true,
+            "fact": {
+              "status": "found",
+              "amountCents": 7300,
+              "rowIds": [
+                "export-east"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "export-circuit-v1",
+              "unit": "分"
+            }
+          }
+        },
+        {
+          "callId": "circuit_3_1",
+          "result": {
+            "ok": true,
+            "fact": {
+              "status": "found",
+              "amountCents": 7300,
+              "rowIds": [
+                "export-east"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "export-circuit-v1",
+              "unit": "分"
+            }
+          }
+        },
+        {
+          "callId": "circuit_4_0",
+          "result": {
+            "ok": true,
+            "fact": {
+              "status": "found",
+              "amountCents": 7300,
+              "rowIds": [
+                "export-east"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "export-circuit-v1",
+              "unit": "分"
+            }
+          }
+        }
+      ],
+      "facts": [
+        {
+          "status": "found",
+          "amountCents": 7300,
+          "rowIds": [
+            "export-east"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "export-circuit-v1",
+          "unit": "分"
+        },
+        {
+          "status": "found",
+          "amountCents": 7300,
+          "rowIds": [
+            "export-east"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "export-circuit-v1",
+          "unit": "分"
+        },
+        {
+          "status": "found",
+          "amountCents": 7300,
+          "rowIds": [
+            "export-east"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "export-circuit-v1",
+          "unit": "分"
+        },
+        {
+          "status": "found",
+          "amountCents": 7300,
+          "rowIds": [
+            "export-east"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "export-circuit-v1",
+          "unit": "分"
+        },
+        {
+          "status": "found",
+          "amountCents": 7300,
+          "rowIds": [
+            "export-east"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "export-circuit-v1",
+          "unit": "分"
+        }
+      ],
+      "missing": []
+    },
+    "logs": [],
+    "events": [
+      {
+        "kind": "mcp-message",
+        "label": "MCP 发送",
+        "output": {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-11-25",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "business-assistant",
+                "version": "1.0.0"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 0
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 19,
+          "column": 53
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 1,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:1",
+        "elapsedMs": 247
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 收到",
+        "output": {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 0,
+            "result": {
+              "protocolVersion": "2025-11-25",
+              "capabilities": {
+                "tools": {}
+              },
+              "serverInfo": {
+                "name": "course-sales-query",
+                "version": "1.0.0"
+              }
+            }
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 19,
+          "column": 53
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 2,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:2",
+        "elapsedMs": 263
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 发送",
+        "output": {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "notifications/initialized",
+            "jsonrpc": "2.0"
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 19,
+          "column": 53
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 3,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:3",
+        "elapsedMs": 264
+      },
+      {
+        "kind": "mcp-state",
+        "label": "MCP 操作完成",
+        "input": {
+          "method": "initialize",
+          "transport": "http"
+        },
+        "output": {
+          "transport": "http",
+          "serverInfo": {
+            "name": "course-sales-query",
+            "version": "1.0.0"
+          },
+          "capabilities": {
+            "tools": {}
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 19,
+          "column": 53
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 4,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:4",
+        "elapsedMs": 267
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 发送",
+        "output": {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "tools/list",
+            "jsonrpc": "2.0",
+            "id": 1
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 24,
+          "column": 86
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 5,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:5",
+        "elapsedMs": 269
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 收到",
+        "output": {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "tools": [
+                {
+                  "name": "query_sales",
+                  "description": "按月份、可选地区与渠道的交集只读查询课程记录，金额单位分，保留筛选条件和来源。",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                      },
+                      "region": {
+                        "type": "string",
+                        "enum": [
+                          "华东",
+                          "华南",
+                          "华北"
+                        ]
+                      },
+                      "channel": {
+                        "type": "string",
+                        "enum": [
+                          "online",
+                          "offline"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "month"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 24,
+          "column": 86
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 6,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:6",
+        "elapsedMs": 651
+      },
+      {
+        "kind": "mcp-state",
+        "label": "MCP 操作完成",
+        "input": {
+          "method": "tools/list"
+        },
+        "output": {
+          "tools": [
+            {
+              "name": "query_sales",
+              "description": "按月份、可选地区与渠道的交集只读查询课程记录，金额单位分，保留筛选条件和来源。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  },
+                  "region": {
+                    "type": "string",
+                    "enum": [
+                      "华东",
+                      "华南",
+                      "华北"
+                    ]
+                  },
+                  "channel": {
+                    "type": "string",
+                    "enum": [
+                      "online",
+                      "offline"
+                    ]
+                  }
+                },
+                "required": [
+                  "month"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ]
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 24,
+          "column": 86
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 7,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:7",
+        "elapsedMs": 651
+      },
+      {
+        "kind": "tool-call",
+        "label": "query_sales",
+        "operationId": "7eecd842-5a75-499c-8854-83fb4f5471ca:tool:3",
+        "callId": "circuit_0_0",
+        "input": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "source": {
+          "file": "src/tools.ts",
+          "line": 23,
+          "column": 36
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 8,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:8",
+        "elapsedMs": 653
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 发送",
+        "output": {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 2
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 34,
+          "column": 37
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 9,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:9",
+        "elapsedMs": 658
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 收到",
+        "output": {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "error": {
+              "code": -32005,
+              "message": "协议错误；外部异常详情未写入执行记录。"
+            },
+            "redacted": [
+              "error.message",
+              "error.data"
+            ]
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 34,
+          "column": 37
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 10,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:10",
+        "elapsedMs": 661
+      },
+      {
+        "kind": "tool-call",
+        "label": "query_sales_backup",
+        "operationId": "7eecd842-5a75-499c-8854-83fb4f5471ca:tool:5",
+        "callId": "backup-read-1",
+        "input": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "source": {
+          "file": "src/circuit-fallback.ts",
+          "line": 18,
+          "column": 35
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 11,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:11",
+        "elapsedMs": 664
+      },
+      {
+        "kind": "tool-result",
+        "label": "query_sales_backup 返回",
+        "operationId": "7eecd842-5a75-499c-8854-83fb4f5471ca:tool:5",
+        "callId": "backup-read-1",
+        "output": {
+          "candidate": {
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "export-circuit-v1",
+            "unit": "分",
+            "status": "found",
+            "amountCents": 7300,
+            "rowIds": [
+              "export-east"
+            ]
+          }
+        },
+        "durationMs": 2,
+        "source": {
+          "file": "src/circuit-fallback.ts",
+          "line": 18,
+          "column": 35
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 12,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:12",
+        "elapsedMs": 666
+      },
+      {
+        "kind": "tool-result",
+        "label": "query_sales 返回",
+        "operationId": "7eecd842-5a75-499c-8854-83fb4f5471ca:tool:3",
+        "callId": "circuit_0_0",
+        "output": {
+          "status": "found",
+          "amountCents": 7300,
+          "rowIds": [
+            "export-east"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "export-circuit-v1",
+          "unit": "分"
+        },
+        "durationMs": 14,
+        "source": {
+          "file": "src/tools.ts",
+          "line": 23,
+          "column": 36
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 13,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:13",
+        "elapsedMs": 667
+      },
+      {
+        "kind": "tool-call",
+        "label": "query_sales",
+        "operationId": "7eecd842-5a75-499c-8854-83fb4f5471ca:tool:6",
+        "callId": "circuit_1_0",
+        "input": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "source": {
+          "file": "src/tools.ts",
+          "line": 23,
+          "column": 36
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 14,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:14",
+        "elapsedMs": 669
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 发送",
+        "output": {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 3
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 34,
+          "column": 37
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 15,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:15",
+        "elapsedMs": 672
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 收到",
+        "output": {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "error": {
+              "code": -32005,
+              "message": "协议错误；外部异常详情未写入执行记录。"
+            },
+            "redacted": [
+              "error.message",
+              "error.data"
+            ]
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 34,
+          "column": 37
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 16,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:16",
+        "elapsedMs": 674
+      },
+      {
+        "kind": "tool-call",
+        "label": "query_sales_backup",
+        "operationId": "7eecd842-5a75-499c-8854-83fb4f5471ca:tool:8",
+        "callId": "backup-read-2",
+        "input": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "source": {
+          "file": "src/circuit-fallback.ts",
+          "line": 18,
+          "column": 35
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 17,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:17",
+        "elapsedMs": 677
+      },
+      {
+        "kind": "tool-result",
+        "label": "query_sales_backup 返回",
+        "operationId": "7eecd842-5a75-499c-8854-83fb4f5471ca:tool:8",
+        "callId": "backup-read-2",
+        "output": {
+          "candidate": {
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "export-circuit-v1",
+            "unit": "分",
+            "status": "found",
+            "amountCents": 7300,
+            "rowIds": [
+              "export-east"
+            ]
+          }
+        },
+        "durationMs": 1,
+        "source": {
+          "file": "src/circuit-fallback.ts",
+          "line": 18,
+          "column": 35
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 18,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:18",
+        "elapsedMs": 678
+      },
+      {
+        "kind": "tool-result",
+        "label": "query_sales 返回",
+        "operationId": "7eecd842-5a75-499c-8854-83fb4f5471ca:tool:6",
+        "callId": "circuit_1_0",
+        "output": {
+          "status": "found",
+          "amountCents": 7300,
+          "rowIds": [
+            "export-east"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "export-circuit-v1",
+          "unit": "分"
+        },
+        "durationMs": 11,
+        "source": {
+          "file": "src/tools.ts",
+          "line": 23,
+          "column": 36
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 19,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:19",
+        "elapsedMs": 680
+      },
+      {
+        "kind": "wait-start",
+        "label": "开始等待",
+        "input": {
+          "ms": 650
+        },
+        "source": {
+          "file": "src/circuit-lab.ts",
+          "line": 11,
+          "column": 44
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 20,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:20",
+        "elapsedMs": 681
+      },
+      {
+        "kind": "wait-end",
+        "label": "等待结束",
+        "output": {
+          "status": "completed"
+        },
+        "durationMs": 650,
+        "source": {
+          "file": "src/circuit-lab.ts",
+          "line": 11,
+          "column": 44
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 21,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:21",
+        "elapsedMs": 1331
+      },
+      {
+        "kind": "tool-call",
+        "label": "query_sales",
+        "operationId": "7eecd842-5a75-499c-8854-83fb4f5471ca:tool:10",
+        "callId": "circuit_3_0",
+        "input": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "source": {
+          "file": "src/tools.ts",
+          "line": 23,
+          "column": 36
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 22,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:22",
+        "elapsedMs": 1332
+      },
+      {
+        "kind": "tool-call",
+        "label": "query_sales",
+        "operationId": "7eecd842-5a75-499c-8854-83fb4f5471ca:tool:11",
+        "callId": "circuit_3_1",
+        "input": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "source": {
+          "file": "src/tools.ts",
+          "line": 23,
+          "column": 36
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 23,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:23",
+        "elapsedMs": 1332
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 发送",
+        "output": {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 4
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 34,
+          "column": 37
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 24,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:24",
+        "elapsedMs": 1335
+      },
+      {
+        "kind": "tool-call",
+        "label": "query_sales_backup",
+        "operationId": "7eecd842-5a75-499c-8854-83fb4f5471ca:tool:13",
+        "callId": "backup-read-3",
+        "input": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "source": {
+          "file": "src/circuit-fallback.ts",
+          "line": 18,
+          "column": 35
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 25,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:25",
+        "elapsedMs": 1337
+      },
+      {
+        "kind": "tool-result",
+        "label": "query_sales_backup 返回",
+        "operationId": "7eecd842-5a75-499c-8854-83fb4f5471ca:tool:13",
+        "callId": "backup-read-3",
+        "output": {
+          "candidate": {
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "export-circuit-v1",
+            "unit": "分",
+            "status": "found",
+            "amountCents": 7300,
+            "rowIds": [
+              "export-east"
+            ]
+          }
+        },
+        "durationMs": 1,
+        "source": {
+          "file": "src/circuit-fallback.ts",
+          "line": 18,
+          "column": 35
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 26,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:26",
+        "elapsedMs": 1338
+      },
+      {
+        "kind": "tool-result",
+        "label": "query_sales 返回",
+        "operationId": "7eecd842-5a75-499c-8854-83fb4f5471ca:tool:11",
+        "callId": "circuit_3_1",
+        "output": {
+          "status": "found",
+          "amountCents": 7300,
+          "rowIds": [
+            "export-east"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "export-circuit-v1",
+          "unit": "分"
+        },
+        "durationMs": 8,
+        "source": {
+          "file": "src/tools.ts",
+          "line": 23,
+          "column": 36
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 27,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:27",
+        "elapsedMs": 1340
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 收到",
+        "output": {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"status\":\"found\",\"amountCents\":7300,\"rowIds\":[\"export-east\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"export-circuit-v1\",\"unit\":\"分\"}"
+                }
+              ],
+              "structuredContent": {
+                "status": "found",
+                "amountCents": 7300,
+                "rowIds": [
+                  "export-east"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "export-circuit-v1",
+                "unit": "分"
+              }
+            }
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 34,
+          "column": 37
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 28,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:28",
+        "elapsedMs": 1640
+      },
+      {
+        "kind": "mcp-state",
+        "label": "MCP 操作完成",
+        "input": {
+          "method": "tools/call",
+          "params": {
+            "name": "query_sales",
+            "arguments": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            }
+          }
+        },
+        "output": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"status\":\"found\",\"amountCents\":7300,\"rowIds\":[\"export-east\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"export-circuit-v1\",\"unit\":\"分\"}"
+            }
+          ],
+          "structuredContent": {
+            "status": "found",
+            "amountCents": 7300,
+            "rowIds": [
+              "export-east"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "export-circuit-v1",
+            "unit": "分"
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 34,
+          "column": 37
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 29,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:29",
+        "elapsedMs": 1640
+      },
+      {
+        "kind": "tool-result",
+        "label": "query_sales 返回",
+        "operationId": "7eecd842-5a75-499c-8854-83fb4f5471ca:tool:10",
+        "callId": "circuit_3_0",
+        "output": {
+          "status": "found",
+          "amountCents": 7300,
+          "rowIds": [
+            "export-east"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "export-circuit-v1",
+          "unit": "分"
+        },
+        "durationMs": 309,
+        "source": {
+          "file": "src/tools.ts",
+          "line": 23,
+          "column": 36
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 30,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:30",
+        "elapsedMs": 1641
+      },
+      {
+        "kind": "tool-call",
+        "label": "query_sales",
+        "operationId": "7eecd842-5a75-499c-8854-83fb4f5471ca:tool:14",
+        "callId": "circuit_4_0",
+        "input": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "source": {
+          "file": "src/tools.ts",
+          "line": 23,
+          "column": 36
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 31,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:31",
+        "elapsedMs": 1642
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 发送",
+        "output": {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 5
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 34,
+          "column": 37
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 32,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:32",
+        "elapsedMs": 1645
+      },
+      {
+        "kind": "mcp-message",
+        "label": "MCP 收到",
+        "output": {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"status\":\"found\",\"amountCents\":7300,\"rowIds\":[\"export-east\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"export-circuit-v1\",\"unit\":\"分\"}"
+                }
+              ],
+              "structuredContent": {
+                "status": "found",
+                "amountCents": 7300,
+                "rowIds": [
+                  "export-east"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "export-circuit-v1",
+                "unit": "分"
+              }
+            }
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 34,
+          "column": 37
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 33,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:33",
+        "elapsedMs": 1948
+      },
+      {
+        "kind": "mcp-state",
+        "label": "MCP 操作完成",
+        "input": {
+          "method": "tools/call",
+          "params": {
+            "name": "query_sales",
+            "arguments": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            }
+          }
+        },
+        "output": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"status\":\"found\",\"amountCents\":7300,\"rowIds\":[\"export-east\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"export-circuit-v1\",\"unit\":\"分\"}"
+            }
+          ],
+          "structuredContent": {
+            "status": "found",
+            "amountCents": 7300,
+            "rowIds": [
+              "export-east"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "export-circuit-v1",
+            "unit": "分"
+          }
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 34,
+          "column": 37
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 34,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:34",
+        "elapsedMs": 1948
+      },
+      {
+        "kind": "tool-result",
+        "label": "query_sales 返回",
+        "operationId": "7eecd842-5a75-499c-8854-83fb4f5471ca:tool:14",
+        "callId": "circuit_4_0",
+        "output": {
+          "status": "found",
+          "amountCents": 7300,
+          "rowIds": [
+            "export-east"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "export-circuit-v1",
+          "unit": "分"
+        },
+        "durationMs": 307,
+        "source": {
+          "file": "src/tools.ts",
+          "line": 23,
+          "column": 36
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 35,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:35",
+        "elapsedMs": 1949
+      },
+      {
+        "kind": "mcp-state",
+        "label": "MCP 操作完成",
+        "input": {
+          "method": "terminate"
+        },
+        "output": {
+          "terminated": true,
+          "transport": "http"
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 43,
+          "column": 65
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 36,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:36",
+        "elapsedMs": 1951
+      },
+      {
+        "kind": "mcp-state",
+        "label": "MCP 操作完成",
+        "input": {
+          "method": "close"
+        },
+        "output": {
+          "closed": true,
+          "transport": "http"
+        },
+        "source": {
+          "file": "src/mcp-client.ts",
+          "line": 44,
+          "column": 52
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 37,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:37",
+        "elapsedMs": 1956
+      },
+      {
+        "kind": "final",
+        "label": "最终返回",
+        "output": {
+          "circuit": {
+            "schema": 1,
+            "phase": "closed",
+            "consecutiveFailures": 0,
+            "remoteAttempts": 4,
+            "probes": 1,
+            "probeAfter": null,
+            "firstFailure": "mcp_unavailable",
+            "observations": [
+              {
+                "route": "primary",
+                "query": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "ok": false,
+                "code": "mcp_unavailable",
+                "callId": "circuit_0_0"
+              },
+              {
+                "route": "backup",
+                "query": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "ok": true,
+                "code": null,
+                "callId": "circuit_0_0"
+              },
+              {
+                "route": "primary",
+                "query": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "ok": false,
+                "code": "mcp_unavailable",
+                "callId": "circuit_1_0"
+              },
+              {
+                "route": "backup",
+                "query": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "ok": true,
+                "code": null,
+                "callId": "circuit_1_0"
+              },
+              {
+                "route": "blocked",
+                "query": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "ok": false,
+                "code": "circuit_probe_busy",
+                "callId": "circuit_3_1"
+              },
+              {
+                "route": "backup",
+                "query": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "ok": true,
+                "code": null,
+                "callId": "circuit_3_1"
+              },
+              {
+                "route": "probe",
+                "query": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "ok": true,
+                "code": null,
+                "callId": "circuit_3_0"
+              },
+              {
+                "route": "primary",
+                "query": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "ok": true,
+                "code": null,
+                "callId": "circuit_4_0"
+              }
+            ]
+          },
+          "receipts": [
+            {
+              "callId": "circuit_0_0",
+              "result": {
+                "ok": true,
+                "fact": {
+                  "status": "found",
+                  "amountCents": 7300,
+                  "rowIds": [
+                    "export-east"
+                  ],
+                  "filters": {
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online"
+                  },
+                  "dataset": "export-circuit-v1",
+                  "unit": "分"
+                }
+              }
+            },
+            {
+              "callId": "circuit_1_0",
+              "result": {
+                "ok": true,
+                "fact": {
+                  "status": "found",
+                  "amountCents": 7300,
+                  "rowIds": [
+                    "export-east"
+                  ],
+                  "filters": {
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online"
+                  },
+                  "dataset": "export-circuit-v1",
+                  "unit": "分"
+                }
+              }
+            },
+            {
+              "callId": "circuit_3_0",
+              "result": {
+                "ok": true,
+                "fact": {
+                  "status": "found",
+                  "amountCents": 7300,
+                  "rowIds": [
+                    "export-east"
+                  ],
+                  "filters": {
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online"
+                  },
+                  "dataset": "export-circuit-v1",
+                  "unit": "分"
+                }
+              }
+            },
+            {
+              "callId": "circuit_3_1",
+              "result": {
+                "ok": true,
+                "fact": {
+                  "status": "found",
+                  "amountCents": 7300,
+                  "rowIds": [
+                    "export-east"
+                  ],
+                  "filters": {
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online"
+                  },
+                  "dataset": "export-circuit-v1",
+                  "unit": "分"
+                }
+              }
+            },
+            {
+              "callId": "circuit_4_0",
+              "result": {
+                "ok": true,
+                "fact": {
+                  "status": "found",
+                  "amountCents": 7300,
+                  "rowIds": [
+                    "export-east"
+                  ],
+                  "filters": {
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online"
+                  },
+                  "dataset": "export-circuit-v1",
+                  "unit": "分"
+                }
+              }
+            }
+          ],
+          "facts": [
+            {
+              "status": "found",
+              "amountCents": 7300,
+              "rowIds": [
+                "export-east"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "export-circuit-v1",
+              "unit": "分"
+            },
+            {
+              "status": "found",
+              "amountCents": 7300,
+              "rowIds": [
+                "export-east"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "export-circuit-v1",
+              "unit": "分"
+            },
+            {
+              "status": "found",
+              "amountCents": 7300,
+              "rowIds": [
+                "export-east"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "export-circuit-v1",
+              "unit": "分"
+            },
+            {
+              "status": "found",
+              "amountCents": 7300,
+              "rowIds": [
+                "export-east"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "export-circuit-v1",
+              "unit": "分"
+            },
+            {
+              "status": "found",
+              "amountCents": 7300,
+              "rowIds": [
+                "export-east"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "export-circuit-v1",
+              "unit": "分"
+            }
+          ],
+          "missing": []
+        },
+        "runId": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+        "sequence": 38,
+        "id": "7eecd842-5a75-499c-8854-83fb4f5471ca:38",
+        "elapsedMs": 1957
+      }
+    ],
+    "outputText": "",
+    "elapsedMs": 2197,
+    "projectSnapshot": {
+      "id": "7eecd842-5a75-499c-8854-83fb4f5471ca",
+      "projectId": "business-assistant",
+      "version": "circuit-complete-v1",
+      "sourceDigest": "0786a6f4f698b2e534deda2a18f4d549c7d694eadd0dcba520065d7e250a4863",
+      "input": "实验 {\"steps\":[{\"query\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"}},{\"query\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"}},{\"waitMs\":650},{\"parallel\":[{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"}]},{\"query\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"}}]}",
+      "data": {
+        "primary": {
+          "dataset": "export-circuit-v1",
+          "rows": [
+            {
+              "id": "export-east",
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online",
+              "product": "A",
+              "amountCents": 7300,
+              "quantity": 2
+            },
+            {
+              "id": "export-south",
+              "month": "2026-10",
+              "region": "华南",
+              "channel": "online",
+              "product": "B",
+              "amountCents": 4200,
+              "quantity": 1
+            },
+            {
+              "id": "excluded-offline",
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "offline",
+              "product": "C",
+              "amountCents": 9900,
+              "quantity": 1
+            }
+          ]
+        },
+        "backup": {
+          "dataset": "export-circuit-v1",
+          "rows": [
+            {
+              "id": "export-east",
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online",
+              "product": "A",
+              "amountCents": 7300,
+              "quantity": 2
+            },
+            {
+              "id": "export-south",
+              "month": "2026-10",
+              "region": "华南",
+              "channel": "online",
+              "product": "B",
+              "amountCents": 4200,
+              "quantity": 1
+            },
+            {
+              "id": "excluded-offline",
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "offline",
+              "product": "C",
+              "amountCents": 9900,
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      "scenario": "mcp-circuit-recover",
+      "mode": "simulated"
+    }
+  }
+}

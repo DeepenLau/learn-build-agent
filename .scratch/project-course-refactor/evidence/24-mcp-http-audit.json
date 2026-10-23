@@ -1,0 +1,819 @@
+{
+  "started": "2026-10-23T02:26:32.548Z",
+  "finished": "2026-10-23T02:26:34.163Z",
+  "commit": "f4f3bba048c02f5d663fc17c098b3fbb9f475065",
+  "project": {
+    "projectId": "business-assistant",
+    "version": "circuit-complete-v1",
+    "sourceDigest": "610582d1c805d4b650f9f6129b948895d71e79cbc76378b41c4bcb6669fe9880"
+  },
+  "scope": "Real loopback HTTP MCP SDK and QuickJS execution in this process. No browser or provider. No generated asset rebuild.",
+  "sourceHashesAtStart": {
+    "src/lib/mcp/availability.ts": "c1e4297b1c71618684b17e53e7d2207bde9f007612e99586b4188c79e7a917d9",
+    "src/lib/mcp/client.ts": "23f4afb50455d1e0fb04168b408cf60a91315a42abfac49c0cfefb70418a94b2",
+    "src/lib/mcp/server.ts": "8a754dc990cb8a62cab39a6bf5afd128e77aaab5cf8410354c0aee466bc77838",
+    "src/lib/mcp/types.ts": "d2cd6ea6835368d60b904686f76674cf6a5db8aa1b378cf40fdcbab4368dfe8a",
+    "src/lib/mcp/scope.ts": "5374d2171aad7e425936b973c84b9940e49d6997cec7197b1401dcc852756317",
+    "src/lib/mcp/diagnostics.ts": "0d434a651b680a3cfb031710cff59629f655efe8bc3a0bf51e7bbf0f4da6622c",
+    "src/lib/mcp/http-client.ts": "01914827cc7c3523666bf9f4ac9c60eab692cbfffd14a8595196da3269d08ba1",
+    "src/lib/mcp/http-server.ts": "8ef37e72af6ce6f5f0be5f0c1f5473ee28ac80ddf6f8a9358517c630f155e9b8",
+    "src/lib/execution/sandbox.ts": "55970710105fc18a7e418ade2860de569b7b6a8712fa7be3c550aec033a152cf",
+    "src/lib/project-course/circuit-projects.ts": "3d96d0172d2b99a986806352ed1e83ce3addc91495e7100f76ffd4843b6a872d",
+    "src/lib/project-course/circuit-source.ts": "1fac70f9e056f0fc1ddc733935f8564d2038301310daef935d66ec4330957213"
+  },
+  "sourceHashesAtEnd": {
+    "src/lib/mcp/availability.ts": "c1e4297b1c71618684b17e53e7d2207bde9f007612e99586b4188c79e7a917d9",
+    "src/lib/mcp/client.ts": "23f4afb50455d1e0fb04168b408cf60a91315a42abfac49c0cfefb70418a94b2",
+    "src/lib/mcp/server.ts": "8a754dc990cb8a62cab39a6bf5afd128e77aaab5cf8410354c0aee466bc77838",
+    "src/lib/mcp/types.ts": "d2cd6ea6835368d60b904686f76674cf6a5db8aa1b378cf40fdcbab4368dfe8a",
+    "src/lib/mcp/scope.ts": "5374d2171aad7e425936b973c84b9940e49d6997cec7197b1401dcc852756317",
+    "src/lib/mcp/diagnostics.ts": "0d434a651b680a3cfb031710cff59629f655efe8bc3a0bf51e7bbf0f4da6622c",
+    "src/lib/mcp/http-client.ts": "01914827cc7c3523666bf9f4ac9c60eab692cbfffd14a8595196da3269d08ba1",
+    "src/lib/mcp/http-server.ts": "8ef37e72af6ce6f5f0be5f0c1f5473ee28ac80ddf6f8a9358517c630f155e9b8",
+    "src/lib/execution/sandbox.ts": "55970710105fc18a7e418ade2860de569b7b6a8712fa7be3c550aec033a152cf",
+    "src/lib/project-course/circuit-projects.ts": "3d96d0172d2b99a986806352ed1e83ce3addc91495e7100f76ffd4843b6a872d",
+    "src/lib/project-course/circuit-source.ts": "1fac70f9e056f0fc1ddc733935f8564d2038301310daef935d66ec4330957213"
+  },
+  "changedDuringRun": [],
+  "cases": [
+    {
+      "name": "typed-outage-and-permission",
+      "initialized": {
+        "transport": "http",
+        "serverInfo": {
+          "name": "course-sales-query",
+          "version": "1.0.0"
+        },
+        "capabilities": {
+          "tools": {}
+        }
+      },
+      "outage": {
+        "name": "McpBoundaryError",
+        "code": "mcp_unavailable",
+        "message": "mcp_unavailable：课程查询服务暂时不可用。"
+      },
+      "permission": {
+        "name": "McpBoundaryError",
+        "code": "mcp_permission",
+        "message": "mcp_permission：查询超出本次服务授权范围。"
+      },
+      "terminated": {
+        "terminated": true,
+        "transport": "http"
+      },
+      "closed": {
+        "closed": true,
+        "transport": "http"
+      },
+      "guestQueryExecutions": 0,
+      "messages": [
+        {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-11-25",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "business-assistant",
+                "version": "1.0.0"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 0
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 0,
+            "result": {
+              "protocolVersion": "2025-11-25",
+              "capabilities": {
+                "tools": {}
+              },
+              "serverInfo": {
+                "name": "course-sales-query",
+                "version": "1.0.0"
+              }
+            }
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "notifications/initialized",
+            "jsonrpc": "2.0"
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "tools/list",
+            "jsonrpc": "2.0",
+            "id": 1
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "tools": [
+                {
+                  "name": "query_sales",
+                  "description": "按月份、可选地区与渠道的交集只读查询课程记录，金额单位分，保留筛选条件和来源。",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                      },
+                      "region": {
+                        "type": "string",
+                        "enum": [
+                          "华东",
+                          "华南",
+                          "华北"
+                        ]
+                      },
+                      "channel": {
+                        "type": "string",
+                        "enum": [
+                          "online",
+                          "offline"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "month"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 2
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "error": {
+              "code": -32005,
+              "message": "协议错误；外部异常详情未写入执行记录。"
+            },
+            "redacted": [
+              "error.message",
+              "error.data"
+            ]
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-11",
+                "region": "华东",
+                "channel": "online"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 3
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "error": {
+              "code": -32003,
+              "message": "协议错误；外部异常详情未写入执行记录。"
+            },
+            "redacted": [
+              "error.message",
+              "error.data"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleanup",
+      "disposeCount": 1,
+      "listenerClosed": true
+    },
+    {
+      "name": "actual-service-window-recovers",
+      "waitMs": 727,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"status\":\"found\",\"amountCents\":7300,\"rowIds\":[\"audit-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"http-audit-24-v1\",\"unit\":\"分\"}"
+          }
+        ],
+        "structuredContent": {
+          "status": "found",
+          "amountCents": 7300,
+          "rowIds": [
+            "audit-online"
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "http-audit-24-v1",
+          "unit": "分"
+        }
+      },
+      "guestQueryExecutions": 1,
+      "messages": [
+        {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-11-25",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "business-assistant",
+                "version": "1.0.0"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 0
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 0,
+            "result": {
+              "protocolVersion": "2025-11-25",
+              "capabilities": {
+                "tools": {}
+              },
+              "serverInfo": {
+                "name": "course-sales-query",
+                "version": "1.0.0"
+              }
+            }
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "notifications/initialized",
+            "jsonrpc": "2.0"
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "tools/list",
+            "jsonrpc": "2.0",
+            "id": 1
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "tools": [
+                {
+                  "name": "query_sales",
+                  "description": "按月份、可选地区与渠道的交集只读查询课程记录，金额单位分，保留筛选条件和来源。",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                      },
+                      "region": {
+                        "type": "string",
+                        "enum": [
+                          "华东",
+                          "华南",
+                          "华北"
+                        ]
+                      },
+                      "channel": {
+                        "type": "string",
+                        "enum": [
+                          "online",
+                          "offline"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "month"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 2
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "error": {
+              "code": -32005,
+              "message": "协议错误；外部异常详情未写入执行记录。"
+            },
+            "redacted": [
+              "error.message",
+              "error.data"
+            ]
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 3
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"status\":\"found\",\"amountCents\":7300,\"rowIds\":[\"audit-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"http-audit-24-v1\",\"unit\":\"分\"}"
+                }
+              ],
+              "structuredContent": {
+                "status": "found",
+                "amountCents": 7300,
+                "rowIds": [
+                  "audit-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "http-audit-24-v1",
+                "unit": "分"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "editable-core-through-http",
+      "status": "completed",
+      "value": {
+        "circuit": {
+          "schema": 1,
+          "phase": "open",
+          "consecutiveFailures": 2,
+          "remoteAttempts": 2,
+          "probes": 0,
+          "probeAfter": 1792722394743,
+          "firstFailure": "mcp_unavailable",
+          "observations": [
+            {
+              "route": "primary",
+              "query": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "ok": false,
+              "code": "mcp_unavailable"
+            },
+            {
+              "route": "backup",
+              "query": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "ok": true,
+              "code": null
+            },
+            {
+              "route": "primary",
+              "query": {
+                "month": "2026-09",
+                "region": "华东",
+                "channel": "online"
+              },
+              "ok": false,
+              "code": "mcp_unavailable"
+            },
+            {
+              "route": "backup",
+              "query": {
+                "month": "2026-09",
+                "region": "华东",
+                "channel": "online"
+              },
+              "ok": true,
+              "code": null
+            },
+            {
+              "route": "blocked",
+              "query": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "ok": false,
+              "code": "circuit_open"
+            },
+            {
+              "route": "backup",
+              "query": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "ok": true,
+              "code": null
+            }
+          ]
+        },
+        "receipts": [
+          {
+            "callId": "circuit_0_0",
+            "result": {
+              "ok": true,
+              "fact": {
+                "status": "found",
+                "amountCents": 7300,
+                "rowIds": [
+                  "audit-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "http-audit-24-v1",
+                "unit": "分"
+              }
+            }
+          },
+          {
+            "callId": "circuit_1_0",
+            "result": {
+              "ok": true,
+              "fact": {
+                "status": "empty",
+                "amountCents": null,
+                "rowIds": [],
+                "filters": {
+                  "month": "2026-09",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "http-audit-24-v1",
+                "unit": "分"
+              }
+            }
+          },
+          {
+            "callId": "circuit_2_0",
+            "result": {
+              "ok": true,
+              "fact": {
+                "status": "found",
+                "amountCents": 7300,
+                "rowIds": [
+                  "audit-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "http-audit-24-v1",
+                "unit": "分"
+              }
+            }
+          }
+        ],
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 7300,
+            "rowIds": [
+              "audit-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "http-audit-24-v1",
+            "unit": "分"
+          },
+          {
+            "status": "empty",
+            "amountCents": null,
+            "rowIds": [],
+            "filters": {
+              "month": "2026-09",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "http-audit-24-v1",
+            "unit": "分"
+          },
+          {
+            "status": "found",
+            "amountCents": 7300,
+            "rowIds": [
+              "audit-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "http-audit-24-v1",
+            "unit": "分"
+          }
+        ],
+        "missing": []
+      },
+      "eventKinds": [
+        "mcp-message",
+        "mcp-message",
+        "mcp-message",
+        "mcp-state",
+        "mcp-message",
+        "mcp-message",
+        "mcp-state",
+        "tool-call",
+        "mcp-message",
+        "mcp-message",
+        "tool-call",
+        "tool-result",
+        "tool-result",
+        "tool-call",
+        "mcp-message",
+        "mcp-message",
+        "tool-call",
+        "tool-result",
+        "tool-result",
+        "tool-call",
+        "tool-call",
+        "tool-result",
+        "tool-result",
+        "mcp-state",
+        "mcp-state",
+        "final"
+      ],
+      "actualMcpCalls": 2,
+      "messages": [
+        {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-11-25",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "business-assistant",
+                "version": "1.0.0"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 0
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 0,
+            "result": {
+              "protocolVersion": "2025-11-25",
+              "capabilities": {
+                "tools": {}
+              },
+              "serverInfo": {
+                "name": "course-sales-query",
+                "version": "1.0.0"
+              }
+            }
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "notifications/initialized",
+            "jsonrpc": "2.0"
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "tools/list",
+            "jsonrpc": "2.0",
+            "id": 1
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "tools": [
+                {
+                  "name": "query_sales",
+                  "description": "按月份、可选地区与渠道的交集只读查询课程记录，金额单位分，保留筛选条件和来源。",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                      },
+                      "region": {
+                        "type": "string",
+                        "enum": [
+                          "华东",
+                          "华南",
+                          "华北"
+                        ]
+                      },
+                      "channel": {
+                        "type": "string",
+                        "enum": [
+                          "online",
+                          "offline"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "month"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 2
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "error": {
+              "code": -32005,
+              "message": "协议错误；外部异常详情未写入执行记录。"
+            },
+            "redacted": [
+              "error.message",
+              "error.data"
+            ]
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "sent",
+          "message": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-09",
+                "region": "华东",
+                "channel": "online"
+              }
+            },
+            "jsonrpc": "2.0",
+            "id": 3
+          }
+        },
+        {
+          "transport": "http",
+          "direction": "received",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "error": {
+              "code": -32005,
+              "message": "协议错误；外部异常详情未写入执行记录。"
+            },
+            "redacted": [
+              "error.message",
+              "error.data"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
