@@ -1,0 +1,19 @@
+✖ valid evaluation snapshots may share one network chunk without exceeding the per-message limit (921.590042ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1395.650958
+
+✖ failing tests:
+
+test at tests/standalone-transport.test.ts:106:1
+✖ valid evaluation snapshots may share one network chunk without exceeding the per-message limit (921.590042ms)
+  Error: 评测报告超过传输上限
+      at executeStandaloneEvaluation (/Users/deepen/.codex/worktrees/project-course-stream-boundary/learn-build-agent/src/lib/project-course/standalone/evaluation-transport.ts:6:516)
+      at async TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-stream-boundary/learn-build-agent/tests/standalone-transport.test.ts:120:22)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)

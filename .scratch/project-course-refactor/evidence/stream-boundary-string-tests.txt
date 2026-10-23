@@ -1,0 +1,10 @@
+✔ primitive VM strings retain NUL and Unicode in returns, logs and rejections (57.316ms)
+✔ NUL strings still consume the existing log and serialized-output budgets (36.278083ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 516.358375

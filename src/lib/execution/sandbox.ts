@@ -93,12 +93,20 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
   let analysisAttempts = 0;
   const analysisInputs = new Map<string, Awaited<ReturnType<typeof prepareAnalysis>>>();
   let analysisInvoke: QuickJSHandle | undefined;
+  let stringifyString: QuickJSHandle | undefined;
   let ownedMcp: Promise<McpConnection> | undefined;
   const completedTools = new Map<string,{name:string;value:unknown}>();
   const guestCalls = new Map<string, { name: string; callId: string; started: number; source?: SourceLocation }>();
   const compiled = ts.transpileModule(request.code ?? '', { fileName: 'lesson.ts', compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None, sourceMap: true, inlineSources: true }, reportDiagnostics: true });
   const mapping = compiled.sourceMapText ? new TraceMap(compiled.sourceMapText) : undefined;
   let projectCompilation: ReturnType<typeof compileProject> | undefined;
+  function dumpValue(handle: QuickJSHandle) {
+    if (vm.typeof(handle) !== 'string') return vm.dump(handle);
+    // getString reads a zero-terminated C string. JSON escapes NUL before that boundary.
+    const encoded = vm.unwrapResult(vm.callFunction(stringifyString!, vm.undefined, handle));
+    try { return JSON.parse(vm.getString(encoded)); }
+    finally { encoded.dispose(); }
+  }
   function source(stack: unknown): SourceLocation | undefined {
     if (typeof stack !== 'string') return;
     if (projectCompilation) return projectCompilation.source(stack);
@@ -353,6 +361,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     throw new Error('本课未开放此能力');
   }
   try {
+    stringifyString = vm.unwrapResult(vm.evalCode('JSON.stringify', 'string-boundary.js'));
     if (request.project) {
       projectCompilation = compileProject(request.project, { presetZod: !options.analysisOnly });
       runtime.setModuleLoader(projectCompilation.load, projectCompilation.resolve);
@@ -360,7 +369,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     const syntaxError = compiled.diagnostics?.find(d => d.category === ts.DiagnosticCategory.Error && d.code !== 1108);
     if (syntaxError) throw new Error(ts.flattenDiagnosticMessageText(syntaxError.messageText, '\n'));
     const log = vm.newFunction('log', (stack, ...args) => {
-      ensureActive(); const text = args.map(arg => { const value = vm.dump(arg); return typeof value === 'string' ? value : serialize(value); }).join(' ');
+      ensureActive(); const text = args.map(arg => { const value = dumpValue(arg); return typeof value === 'string' ? value : serialize(value); }).join(' ');
       charge(text); if (logs.length >= 200) limit('日志条数已达到上限');
       emit({ kind: 'log', label: '控制台输出', output: text, source: source(vm.getString(stack)) }); logs.push(text);
     });
@@ -466,13 +475,13 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
         if (runtime.hasPendingJob()) {
           const jobs = runtime.executePendingJobs(32);
           if (jobs.error) {
-            try { const error = jobs.error.context.dump(jobs.error); failureSource = source(error?.stack); throw new Error(typeof error?.message === 'string' ? error.message : serialize(error)); }
+            try { const error = dumpValue(jobs.error); failureSource = source(error?.stack); throw new Error(typeof error?.message === 'string' ? error.message : serialize(error)); }
             finally { jobs.error.dispose(); }
           }
         }
         const state = vm.getPromiseState(promise);
         if (state.type === 'rejected') {
-          try { const error = vm.dump(state.error); failureSource = source(error?.stack); throw new Error(typeof error?.message === 'string' ? error.message : serialize(error)); }
+          try { const error = dumpValue(state.error); failureSource = source(error?.stack); throw new Error(typeof error?.message === 'string' ? error.message : serialize(error)); }
           finally { state.error.dispose(); }
         }
         if (state.type === 'fulfilled') return state.notAPromise ? state.value.dup() : state.value;
@@ -483,7 +492,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       // Settle module loading separately so a failed run cannot retain its import promise.
       const loadedModule = vm.evalCode(options.mcpQuery ? mcpQueryEntry : `import { ${options.analysisOnly ? 'analyze as run' : 'run'} } from ${serialize('./' + request.project.entry)}; globalThis.__projectRun = run;`, 'project-runner.js', { type: 'module' });
       if (loadedModule.error) {
-        try { const error = vm.dump(loadedModule.error); failureSource = source(error?.stack); throw new Error(typeof error?.message === 'string' ? error.message : serialize(error)); }
+        try { const error = dumpValue(loadedModule.error); failureSource = source(error?.stack); throw new Error(typeof error?.message === 'string' ? error.message : serialize(error)); }
         finally { loadedModule.error.dispose(); }
       }
       try { (await settle(loadedModule.value)).dispose(); } finally { loadedModule.value.dispose(); }
@@ -496,7 +505,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       : `(async () => {\n${compiled.outputText}\n})()`, request.project ? 'project-runner.js' : 'lesson.js')); } finally { analysisRun?.dispose(); }
     try {
       const result = await settle(promise);
-      try { const dumped = vm.dump(result); const value = options.analysisOnly ? JSON.parse(dumped) : dumped; charge(serialize(value)); ensureActive(); emit({ kind: 'final', label: '最终返回', output: value }); return finish({ status: 'completed', value, ...(savedConversation ? { conversation: savedConversation } : {}) }); }
+      try { const dumped = dumpValue(result); const value = options.analysisOnly ? JSON.parse(dumped) : dumped; charge(serialize(value)); ensureActive(); emit({ kind: 'final', label: '最终返回', output: value }); return finish({ status: 'completed', value, ...(savedConversation ? { conversation: savedConversation } : {}) }); }
       finally { result.dispose(); }
     } finally { promise.dispose(); }
   } catch (error) {
@@ -511,6 +520,7 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     alive=false; controller.abort(); options.signal?.removeEventListener('abort',abort);
     if (activeAnalysis) { try { await activeAnalysis; } catch {} }
     analysisInvoke?.dispose();
+    stringifyString?.dispose();
     for(const deferred of pending) deferred.dispose();
     pending.clear(); streams.clear(); vm.dispose(); runtime.dispose();
     await options.task?.close?.();

@@ -10,6 +10,8 @@
 
 ## Decisions-so-far
 
+- 2026-10-23，[独立输出边界补修](evidence/stream-boundary-validation.md)已合入：流式终态不重复发送已累积证据，按消息行限制 NDJSON 而不受网络分块影响；共享 QuickJS 边界保留 primitive string 中的 NUL，原输出与资源额度不变。实际包、同字节分块和公开字符串边界已有验证；不新增任务计数，也不替代 30 的 UI 欠验。
+
 - 2026-10-23，[工程记录容量修复](evidence/record-storage-validation.md)已合入：草稿、完整检查点和验收记录使用异步 IndexedDB，迁移保留旧原文，事务内比较后写入防止旧页面覆盖新记录；92 课/184 检查点的 30 MB 累计保存与刷新已在独立 origin 验证。原 4100 容量失败现场仍待根代理补验，不新增任务计数。
 - 2026-10-23，[26: 工程评测与版本比较](issues/26-evaluation-and-version-comparison.md)按本票八项功能要求完成并收口为 resolved：七课、两份实际源码比较、冻结计划、独立效果夹具与历史记录已有个人 UI、公开回放及真实 Node 包证据。末版 UI 重放和桌面/手机验收仍受保存权限策略阻止，完整欠验移交 [30](issues/30-complete-learning-journey.md)，未豁免；整体规格未完成，27 仍等待 24。范围见[验证记录](evidence/26-validation.md)。
 

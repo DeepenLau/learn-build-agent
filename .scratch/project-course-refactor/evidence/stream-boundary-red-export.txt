@@ -1,0 +1,31 @@
+✖ the actual exported client preserves legal escaped logs and agrees with the JSON API (708.541917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1145.306458
+
+✖ failing tests:
+
+test at tests/standalone-transport.test.ts:49:1
+✖ the actual exported client preserves legal escaped logs and agrees with the JSON API (708.541917ms)
+  AssertionError [ERR_ASSERTION]: 运行消息超过上限
+  + actual - expected
+
+  + 'failed'
+  - 'completed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-stream-boundary/learn-build-agent/tests/standalone-transport.test.ts:64:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,14 @@
+✔ the actual exported client preserves legal escaped logs and agrees with the JSON API (822.986916ms)
+✔ the same actual output evidence survives separate, fragmented and coalesced network messages (17.4025ms)
+✔ valid evaluation snapshots may share one network chunk without exceeding the per-message limit (834.400625ms)
+✔ a genuinely oversized or interrupted execution message retains earlier evidence (0.97975ms)
+✔ stopping the public execution transport keeps evidence received before the stop (0.307916ms)
+✔ evaluation interruption and oversized lines retain progress, and cancellation keeps the stopped report (777.205209ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3016.38025

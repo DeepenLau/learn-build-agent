@@ -1,0 +1,34 @@
+✔ primitive VM strings retain NUL and Unicode in returns, logs and rejections (67.743333ms)
+✔ NUL strings still consume the existing log and serialized-output budgets (40.156958ms)
+✔ openai: lesson 0.11 streams across guest, host, proxy and SDK without a redundant stream flag (80.897292ms)
+✔ deepseek: lesson 0.11 streams across guest, host, proxy and SDK without a redundant stream flag (16.996917ms)
+✔ openai: explicit false cannot disable course.stream semantics (14.809917ms)
+✔ openai: course.model preserves ordinary default and explicit streaming behavior (28.383333ms)
+✔ openai: stopping the full stream chain retains partial text and cancels SDK dispatch (10.145ms)
+✔ deepseek: explicit false cannot disable course.stream semantics (12.896625ms)
+✔ deepseek: course.model preserves ordinary default and explicit streaming behavior (27.28075ms)
+✔ deepseek: stopping the full stream chain retains partial text and cancels SDK dispatch (8.860334ms)
+✔ a project runs its current imported TypeScript module without a course global (65.1695ms)
+✔ project imports are confined to its own files and the preset dependency (17.383875ms)
+✔ projects keep host capabilities inaccessible and preserve cancellation and resource limits (76.419875ms)
+✔ project errors and actual adapter events locate the imported TypeScript source (24.880958ms)
+✔ a running project captures files and input before asynchronous startup (35.795625ms)
+✔ a blocked import points to its original module specifier without running guest code (7.711625ms)
+✔ project cancellation retains received output and ignores a late model response (30.317208ms)
+✔ project time, output and memory limits retain earlier evidence and a fresh run recovers (2049.596042ms)
+✔ project entry waits for imported module initialization before calling run (13.792042ms)
+✔ an imported module initialization error keeps its own source location (10.687166ms)
+✔ the actual exported client preserves legal escaped logs and agrees with the JSON API (5557.480583ms)
+✔ the same actual output evidence survives separate, fragmented and coalesced network messages (20.82325ms)
+✔ valid evaluation snapshots may share one network chunk without exceeding the per-message limit (964.34475ms)
+✔ a genuinely oversized or interrupted execution message retains earlier evidence (2.099666ms)
+✔ stopping the public execution transport keeps evidence received before the stop (1.311375ms)
+✔ evaluation interruption and oversized lines retain progress, and cancellation keeps the stopped report (1408.754375ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12701.6785
