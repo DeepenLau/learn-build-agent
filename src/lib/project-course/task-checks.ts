@@ -1,5 +1,5 @@
 import {runExerciseChecks,sameValue,type BehaviorCheck,type CheckOptions,type ProjectCheckSource} from '../execution/check';
-import type {ExecutionOptions,ModelRequest,SandboxRequest,SandboxResult} from '../execution/types';
+import type {ConversationSnapshot,ExecutionOptions,ModelRequest,SandboxRequest,SandboxResult} from '../execution/types';
 import type {ProjectLesson} from './guide';
 import {TaskStore,emptyTaskDatabase} from './task-store';
 import type {TaskHandler} from './task-types';
@@ -12,7 +12,7 @@ const facts=(result:SandboxResult)=>Array.isArray(task(result).facts)?(task(resu
 const stages=['task-order','task-json','task-checkpoint','task-resume','task-approval','task-challenge'];
 export async function runTaskChecks(lesson:ProjectLesson,current:Pick<ProjectCheckSource,'project'|'revision'>,options:CheckOptions={}){
  current={...current,project:structuredClone(current.project)};
- const stage=stages.indexOf(lesson.check),checks:BehaviorCheck[]=[];let database=emptyTaskDatabase(),ledger=emptyReportLedger(),now=1000,saves=0,deliveries=0,effects=0,effectMode:'confirmed'|'unknown'='confirmed';
+ const stage=stages.indexOf(lesson.check),checks:BehaviorCheck[]=[];let originalContext:ConversationSnapshot|undefined,otherContext:ConversationSnapshot|undefined;let database=emptyTaskDatabase(),ledger=emptyReportLedger(),now=1000,saves=0,deliveries=0,effects=0,effectMode:'confirmed'|'unknown'='confirmed';
  const leases=new Set<string>(),store=new TaskStore({async transact(change){const draft=structuredClone(database),value=change(draft);database=draft;return structuredClone(value);},async lock(key){if(leases.has(key))return null;leases.add(key);return()=>{leases.delete(key);};}},()=>now);
  const reports=new ReportStore({async transact(change){const draft=structuredClone(ledger),value=change(draft);ledger=draft;return structuredClone(value);}},async()=>{effects++;return {status:effectMode,message:effectMode==='unknown'?'已派发但确认丢失，请人工核对':'课程本地交付夹具已确认'};},()=>now);
  const entry=(id='query-task')=>database.projects[current.project.id]?.[id];
@@ -72,6 +72,12 @@ export async function runTaskChecks(lesson:ProjectLesson,current:Pick<ProjectChe
   pass('unknown-repeat','再次恢复未知交付不再调用交付端',resume('unknown-task',2),result=>task(result).position==='needs-review'&&effects===2&&deliveries===0&&requests(result).length===0);
   fail('unknown-request','未知效果不能靠重新批准盲目再发',{action:'task-request',id:'unknown-task',requestId:'retry-unknown',ttlMs:60000},'task_effect_recorded');
  }
+ if(stage>=2){
+  pass('context-anchor','普通聊天保留月份、渠道与来源上下文','2026-10华东线上销售额',result=>object((object(result.value).facts as unknown[])?.[0]).amountCents===1000&&!!result.conversation);
+  pass('context-start','开始任务时冻结追问上下文，不调用模型',{action:'task-start',id:'context-task',question:'那上个月呢'},result=>task(result).position==='query'&&requests(result).length===0&&saves===1);
+  pass('context-change','另一会话的线下查询不会改写原任务范围','2026-09华东线下销售额',result=>object((object(result.value).facts as unknown[])?.[0]).amountCents===4000&&!!result.conversation);
+  pass('context-resume','恢复原追问仍实际查询线上来源，不写入当前会话',resume('context-task'),result=>task(result).position==='report'&&facts(result)[0]?.amountCents===800&&sameValue(facts(result)[0]?.rowIds,['f'])&&result.conversation===undefined&&result.events?.some(event=>event.kind==='tool-result'&&object(event.output).amountCents===800)===true);
+ }
  const underlying=options.execute??(async(request:SandboxRequest,execution:ExecutionOptions={})=>{const {executeSandbox}=await import('../execution/sandbox');const {simulateProjectModel}=await import('../execution/project-simulation');return executeSandbox(request,{...execution,simulatedModel:(input,context)=>simulateProjectModel(input,context,request.scenario)});});
  return runExerciseChecks({version:lesson.version,checksVersion:lesson.checksVersion,budget:{timeMs:5000,outputChars:32000},checks},{...current,lessonId:lesson.id,lessonVersion:lesson.version,stage:lesson.stage},{...options,execute:async(request,execution)=>{
   const check=request.runId?.split(':').at(-1)??'';saves=0;deliveries=0;effectMode=check==='unknown-deliver'?'unknown':'confirmed';
@@ -85,6 +91,11 @@ export async function runTaskChecks(lesson:ProjectLesson,current:Pick<ProjectChe
    if(operation==='load'&&value){const copy=structuredClone(value) as {state:Record<string,unknown>};if(check==='bad-version')copy.state.schema=2;if(check==='missing-field')delete copy.state.question;if(check==='bad-position')copy.state.position='query';if(check==='bad-id')copy.state.id='other';if(check==='changed-source')object(copy.state.project).sourceDigest='0'.repeat(64);if(['real-inspect','real-block'].includes(check))copy.state.runtime={mode:'real',model:{provider:'openai',model:'saved-real-model'}};return copy;}
    return value;
   };wrapped.close=handler.close;
-  const report=reports.handler(current.project);return underlying(request,{...execution,task:wrapped,report:async(operation,args)=>{if(operation==='deliver')deliveries++;return report(operation,args);}});
+  const report=reports.handler(current.project);
+  const conversation=check==='context-anchor'?{id:'task-original-context',revision:0,state:null}:check==='context-start'?originalContext:check==='context-change'?{id:'task-other-context',revision:0,state:null}:check==='context-resume'?otherContext:undefined;
+  const result=await underlying({...request,conversation},{...execution,task:wrapped,report:async(operation,args)=>{if(operation==='deliver')deliveries++;return report(operation,args);}});
+  if(check==='context-anchor')originalContext=result.conversation;
+  if(check==='context-change')otherContext=result.conversation;
+  return result;
  }});
 }

@@ -77,3 +77,49 @@ test('the report lesson check rejects a disconnected corrected-preference reques
   assert.equal(checked.status, 'failed');
   assert.equal(checked.rows.find(row => row.id === 'corrected-report-preference')?.passed, false);
 });
+
+import { durableTaskProject } from '../src/lib/project-course/task-projects';
+import { TaskStore, emptyTaskDatabase } from '../src/lib/project-course/task-store';
+
+test('the task stage keeps chat and resumes its saved facts in a fresh task store', async () => {
+  let database = emptyTaskDatabase();
+  const storage = { async transact<T>(change: (current: typeof database) => T) { const draft = structuredClone(database), value = change(draft); database = draft; return structuredClone(value); }, async lock() { return () => {}; } };
+  let tasks = new TaskStore(storage, () => 1000);
+  const run = (input: unknown) => executeSandbox({ project: durableTaskProject, input, data, budget: projectModelBudget }, { task: tasks.handler(durableTaskProject, { mode: 'simulated', model: null, configured: true }), simulatedModel: simulateProjectModel });
+  const chat = await run('2026-10华东线上销售额');
+  assert.equal(chat.status, 'completed', chat.error);
+  assert.equal(firstFact(chat.value).amountCents, 1201);
+  const started = await run({ action: 'task-start', id: 'cumulative-task', question: '2026-10华东线上销售额' });
+  assert.equal(started.status, 'completed', started.error);
+  assert.equal((await run({ action: 'task-resume', id: 'cumulative-task', steps: 1 })).status, 'completed');
+  tasks = new TaskStore(storage, () => 1001);
+  const resumed = await run({ action: 'task-resume', id: 'cumulative-task', steps: 1 });
+  assert.equal(resumed.status, 'completed', resumed.error);
+  assert.equal(object(object(resumed.value).task).position, 'approval');
+  assert.equal(firstFact(object(resumed.value).task).amountCents, 1201);
+  assert.equal(resumed.events?.filter(event => event.kind === 'tool-call').length, 0);
+});
+
+import type { ConversationSnapshot } from '../src/lib/execution/types';
+
+test('a resumed task interprets its original follow-up independently of the newly selected conversation', async () => {
+  let database = emptyTaskDatabase();
+  const storage = { async transact<T>(change: (current: typeof database) => T) { const draft = structuredClone(database), value = change(draft); database = draft; return structuredClone(value); }, async lock() { return () => {}; } };
+  let tasks = new TaskStore(storage, () => 1000);
+  const run = (input: unknown, conversation?: ConversationSnapshot) => executeSandbox({ project: durableTaskProject, input, data, conversation, budget: projectModelBudget }, { task: tasks.handler(durableTaskProject, { mode: 'simulated', model: null, configured: true }), simulatedModel: simulateProjectModel });
+  const original = await run('2026-10华东线上销售额', { id: 'original-task-question', revision: 0, state: null });
+  assert.equal(original.status, 'completed', original.error);
+  const started = await run({ action: 'task-start', id: 'frozen-question', question: '那上个月呢' }, original.conversation);
+  assert.equal(started.status, 'completed', started.error);
+  assert.equal(started.events?.some(event => event.kind === 'model-request'), false);
+  const another = await run('2026-09华东线下销售额', { id: 'another-conversation', revision: 0, state: null });
+  assert.equal(another.status, 'completed', another.error);
+  tasks = new TaskStore(storage, () => 1001);
+  const resumed = await run({ action: 'task-resume', id: 'frozen-question', steps: 1 }, another.conversation);
+  assert.equal(resumed.status, 'completed', resumed.error);
+  const task = object(object(resumed.value).task);
+  assert.equal(task.position, 'report');
+  assert.equal(firstFact(task).amountCents, 901);
+  assert.deepEqual(firstFact(task).rowIds, ['sep-online']);
+  assert.equal(resumed.conversation, undefined, 'task progress cannot append its old question into the newly selected conversation');
+});

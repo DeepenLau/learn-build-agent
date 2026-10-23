@@ -18,3 +18,5 @@ Status: claimed
 ## Comments
 
 首个S3→S4累计切片已完成核心、参考/起点、导读与检查，见[27-s4-validation.md](../evidence/27-s4-validation.md)。后续阶段、最终体验和整包组合仍待实施，状态保持claimed。
+
+S4→S5 累计接线与恢复已完成，见 [27-s5-validation.md](../evidence/27-s5-validation.md)。后续阶段仍在实施。

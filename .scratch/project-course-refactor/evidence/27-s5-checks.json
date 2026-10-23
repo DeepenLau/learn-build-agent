@@ -1,0 +1,592 @@
+[
+  {
+    "id": "sequence-report-task",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "ordered",
+        "passed": true
+      },
+      {
+        "id": "failed-query",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "report": {
+        "title": "销售事实报告",
+        "body": "以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 120000,
+            "rowIds": [
+              "s5"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "course-sales-v1",
+            "unit": "分"
+          }
+        ]
+      }
+    },
+    "files": 39,
+    "sourceBytes": 71989
+  },
+  {
+    "id": "serialize-task-state",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "ordered",
+        "passed": true
+      },
+      {
+        "id": "failed-query",
+        "passed": true
+      },
+      {
+        "id": "json-snapshot",
+        "passed": true
+      },
+      {
+        "id": "json-roundtrip",
+        "passed": true
+      },
+      {
+        "id": "json-version",
+        "passed": true
+      },
+      {
+        "id": "json-position",
+        "passed": true
+      },
+      {
+        "id": "json-resource",
+        "passed": true
+      },
+      {
+        "id": "json-report",
+        "passed": true
+      },
+      {
+        "id": "json-text",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "report": {
+        "title": "销售事实报告",
+        "body": "以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 120000,
+            "rowIds": [
+              "s5"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "course-sales-v1",
+            "unit": "分"
+          }
+        ]
+      }
+    },
+    "files": 41,
+    "sourceBytes": 76622
+  },
+  {
+    "id": "save-task-checkpoint",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "start",
+        "passed": true
+      },
+      {
+        "id": "query",
+        "passed": true
+      },
+      {
+        "id": "fresh-read",
+        "passed": true
+      },
+      {
+        "id": "compose-only",
+        "passed": true
+      },
+      {
+        "id": "report-read",
+        "passed": true
+      },
+      {
+        "id": "context-anchor",
+        "passed": true
+      },
+      {
+        "id": "context-start",
+        "passed": true
+      },
+      {
+        "id": "context-change",
+        "passed": true
+      },
+      {
+        "id": "context-resume",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "report": {
+        "title": "销售事实报告",
+        "body": "以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 120000,
+            "rowIds": [
+              "s5"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "course-sales-v1",
+            "unit": "分"
+          }
+        ]
+      }
+    },
+    "files": 41,
+    "sourceBytes": 78200
+  },
+  {
+    "id": "validate-task-resume",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "start",
+        "passed": true
+      },
+      {
+        "id": "query",
+        "passed": true
+      },
+      {
+        "id": "fresh-read",
+        "passed": true
+      },
+      {
+        "id": "bad-version",
+        "passed": true
+      },
+      {
+        "id": "missing-field",
+        "passed": true
+      },
+      {
+        "id": "bad-position",
+        "passed": true
+      },
+      {
+        "id": "bad-id",
+        "passed": true
+      },
+      {
+        "id": "changed-source",
+        "passed": true
+      },
+      {
+        "id": "real-inspect",
+        "passed": true
+      },
+      {
+        "id": "real-block",
+        "passed": true
+      },
+      {
+        "id": "compose-only",
+        "passed": true
+      },
+      {
+        "id": "report-read",
+        "passed": true
+      },
+      {
+        "id": "save-error",
+        "passed": true
+      },
+      {
+        "id": "context-anchor",
+        "passed": true
+      },
+      {
+        "id": "context-start",
+        "passed": true
+      },
+      {
+        "id": "context-change",
+        "passed": true
+      },
+      {
+        "id": "context-resume",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "report": {
+        "title": "销售事实报告",
+        "body": "以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 120000,
+            "rowIds": [
+              "s5"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "course-sales-v1",
+            "unit": "分"
+          }
+        ]
+      }
+    },
+    "files": 41,
+    "sourceBytes": 78200
+  },
+  {
+    "id": "resume-report-approval",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "start",
+        "passed": true
+      },
+      {
+        "id": "query",
+        "passed": true
+      },
+      {
+        "id": "fresh-read",
+        "passed": true
+      },
+      {
+        "id": "bad-version",
+        "passed": true
+      },
+      {
+        "id": "missing-field",
+        "passed": true
+      },
+      {
+        "id": "bad-position",
+        "passed": true
+      },
+      {
+        "id": "bad-id",
+        "passed": true
+      },
+      {
+        "id": "changed-source",
+        "passed": true
+      },
+      {
+        "id": "real-inspect",
+        "passed": true
+      },
+      {
+        "id": "real-block",
+        "passed": true
+      },
+      {
+        "id": "compose-only",
+        "passed": true
+      },
+      {
+        "id": "report-read",
+        "passed": true
+      },
+      {
+        "id": "save-error",
+        "passed": true
+      },
+      {
+        "id": "pending",
+        "passed": true
+      },
+      {
+        "id": "reject",
+        "passed": true
+      },
+      {
+        "id": "renew-rejected",
+        "passed": true
+      },
+      {
+        "id": "approve",
+        "passed": true
+      },
+      {
+        "id": "revoke",
+        "passed": true
+      },
+      {
+        "id": "renew-revoked",
+        "passed": true
+      },
+      {
+        "id": "cancel",
+        "passed": true
+      },
+      {
+        "id": "renew-cancelled",
+        "passed": true
+      },
+      {
+        "id": "expire",
+        "passed": true
+      },
+      {
+        "id": "renew-expired",
+        "passed": true
+      },
+      {
+        "id": "deliver",
+        "passed": true
+      },
+      {
+        "id": "repeat",
+        "passed": true
+      },
+      {
+        "id": "context-anchor",
+        "passed": true
+      },
+      {
+        "id": "context-start",
+        "passed": true
+      },
+      {
+        "id": "context-change",
+        "passed": true
+      },
+      {
+        "id": "context-resume",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "report": {
+        "title": "销售事实报告",
+        "body": "以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 120000,
+            "rowIds": [
+              "s5"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "course-sales-v1",
+            "unit": "分"
+          }
+        ]
+      }
+    },
+    "files": 42,
+    "sourceBytes": 83875
+  },
+  {
+    "id": "recover-task-without-replay",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "start",
+        "passed": true
+      },
+      {
+        "id": "query",
+        "passed": true
+      },
+      {
+        "id": "fresh-read",
+        "passed": true
+      },
+      {
+        "id": "bad-version",
+        "passed": true
+      },
+      {
+        "id": "missing-field",
+        "passed": true
+      },
+      {
+        "id": "bad-position",
+        "passed": true
+      },
+      {
+        "id": "bad-id",
+        "passed": true
+      },
+      {
+        "id": "changed-source",
+        "passed": true
+      },
+      {
+        "id": "real-inspect",
+        "passed": true
+      },
+      {
+        "id": "real-block",
+        "passed": true
+      },
+      {
+        "id": "compose-only",
+        "passed": true
+      },
+      {
+        "id": "report-read",
+        "passed": true
+      },
+      {
+        "id": "save-error",
+        "passed": true
+      },
+      {
+        "id": "pending",
+        "passed": true
+      },
+      {
+        "id": "reject",
+        "passed": true
+      },
+      {
+        "id": "renew-rejected",
+        "passed": true
+      },
+      {
+        "id": "approve",
+        "passed": true
+      },
+      {
+        "id": "revoke",
+        "passed": true
+      },
+      {
+        "id": "renew-revoked",
+        "passed": true
+      },
+      {
+        "id": "cancel",
+        "passed": true
+      },
+      {
+        "id": "renew-cancelled",
+        "passed": true
+      },
+      {
+        "id": "expire",
+        "passed": true
+      },
+      {
+        "id": "renew-expired",
+        "passed": true
+      },
+      {
+        "id": "deliver",
+        "passed": true
+      },
+      {
+        "id": "repeat",
+        "passed": true
+      },
+      {
+        "id": "unknown-start",
+        "passed": true
+      },
+      {
+        "id": "unknown-query-report",
+        "passed": true
+      },
+      {
+        "id": "unknown-proposal",
+        "passed": true
+      },
+      {
+        "id": "unknown-deliver",
+        "passed": true
+      },
+      {
+        "id": "unknown-repeat",
+        "passed": true
+      },
+      {
+        "id": "unknown-request",
+        "passed": true
+      },
+      {
+        "id": "context-anchor",
+        "passed": true
+      },
+      {
+        "id": "context-start",
+        "passed": true
+      },
+      {
+        "id": "context-change",
+        "passed": true
+      },
+      {
+        "id": "context-resume",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "report": {
+        "title": "销售事实报告",
+        "body": "以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。",
+        "facts": [
+          {
+            "status": "found",
+            "amountCents": 120000,
+            "rowIds": [
+              "s5"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "course-sales-v1",
+            "unit": "分"
+          }
+        ]
+      }
+    },
+    "files": 42,
+    "sourceBytes": 83875
+  }
+]

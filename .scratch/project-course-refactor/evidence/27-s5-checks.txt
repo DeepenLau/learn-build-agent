@@ -1,0 +1,6 @@
+sequence-report-task passed 2 completed
+serialize-task-state passed 9 completed
+save-task-checkpoint passed 9 completed
+validate-task-resume passed 17 completed
+resume-report-approval passed 29 completed
+recover-task-without-replay passed 35 completed

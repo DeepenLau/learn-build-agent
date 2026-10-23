@@ -2,11 +2,14 @@ export const taskProgressSource=String.raw`import type { Adapters } from './cont
 import type { Fact } from './sales-query-contract';
 import type { Report } from './report';
 import { composeReport } from './report';
-import { runAgent } from './agent';
-export interface TaskProgress {position:string;facts:Fact[];report:Report|null}
+import { answerQuestion } from './conversation';
+import { captureTaskContext, type TaskContext } from './task-context';
+export interface TaskProgress {position:string;facts:Fact[];report:Report|null;queryContext?:TaskContext}
 export async function advanceProgress(state:TaskProgress,question:string,adapters:Adapters,instructions:string):Promise<TaskProgress>{
  if(state.position==='query'){
-  const result=await runAgent(question,adapters,instructions);
+  const context=state.queryContext??null;
+  const scoped={...adapters,session:{id:context?.id??'task-question',load:async()=>context,save:async()=>{}}};
+  const result=await answerQuestion(question,scoped,instructions);
   const complete='facts' in result&&result.facts.length>0&&result.errors.length===0&&!result.facts.some(fact=>'kind' in fact&&fact.kind==='comparison'&&fact.status==='incomplete');
   return {...state,facts:'facts' in result?result.facts:[],position:complete?'report':'blocked'};
  }
@@ -17,7 +20,7 @@ export async function advanceProgress(state:TaskProgress,question:string,adapter
  return state;
 }
 export async function runProgress(question:string,adapters:Adapters,instructions:string){
- let state:TaskProgress={position:'query',facts:[],report:null};
+ let state:TaskProgress={position:'query',facts:[],report:null,queryContext:await captureTaskContext(adapters)};
  for(let step=0;step<2;step++){
   if(!['query','report'].includes(state.position))break;
   state=await advanceProgress(state,question,adapters,instructions);
@@ -36,15 +39,16 @@ export async function runTaskCommand(input:unknown,adapters:Adapters,instruction
 `;
 export const taskSnapshotSource=String.raw`import type { TaskAdapter,TaskState } from './task-contract';
 import { taskSchema } from './task-contract';
+import type { TaskContext } from './task-context';
 export function readTaskState(value:unknown,id?:string):TaskState{
  const parsed=taskSchema.safeParse(value);
  if(!parsed.success||id!==undefined&&parsed.data.id!==id)throw new Error('task_invalid：检查点字段或执行位置无效，原记录未覆盖');
  return parsed.data;
 }
-export async function createTaskState(id:string,question:string,io:TaskAdapter):Promise<TaskState>{
+export async function createTaskState(id:string,question:string,io:TaskAdapter,queryContext:TaskContext=null):Promise<TaskState>{
  const context=await io.context();
  if(context.runtime.mode==='real'&&(!context.runtime.configured||!context.runtime.model))throw new Error('task_configuration：开始真实任务需要有效的当前模型配置');
- return readTaskState({schema:1,id,question,project:{projectId:context.projectId,version:context.version,sourceDigest:context.sourceDigest},runtime:{mode:context.runtime.mode,model:context.runtime.model},createdAt:context.now,updatedAt:context.now,position:'query',facts:[],report:null,approval:null},id);
+ return readTaskState({schema:1,id,question,queryContext,project:{projectId:context.projectId,version:context.version,sourceDigest:context.sourceDigest},runtime:{mode:context.runtime.mode,model:context.runtime.model},createdAt:context.now,updatedAt:context.now,position:'query',facts:[],report:null,approval:null},id);
 }
 `;
 export const taskJsonSource=String.raw`import { z } from 'zod';

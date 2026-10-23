@@ -1,11 +1,12 @@
 export const taskContractSource=String.raw`import { z } from 'zod';
 import { factSchema } from './sales-query-contract';
+import { taskContextSchema } from './task-context';
 import { reportSchema,parseReport } from './report';
 export const taskId=z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
 export const taskIdentity=z.object({projectId:z.string(),version:z.string(),sourceDigest:z.string().regex(/^[a-f0-9]{64}$/)}).strict();
 export const taskRuntime=z.object({mode:z.enum(['simulated','real']),model:z.object({provider:z.enum(['openai','deepseek']),model:z.string().min(1).max(120)}).strict().nullable()}).strict().refine(runtime=>runtime.mode==='simulated'?runtime.model===null:runtime.model!==null,'运行模式与模型身份不一致');
 export const taskApproval=z.object({id:z.string(),requestId:z.string(),binding:z.string().regex(/^[a-f0-9]{64}$/),expiresAt:z.number().int(),status:z.enum(['pending','approved','rejected','expired','revoked','cancelled']),effect:z.object({key:z.string().regex(/^[a-f0-9]{64}$/),status:z.enum(['requested','confirmed','unknown','not_started']),filename:z.string(),message:z.string()}).strict().nullable()}).strict();
-export const taskSchema=z.object({schema:z.literal(1),id:taskId,project:taskIdentity,runtime:taskRuntime,question:z.string().trim().min(1).max(1000),createdAt:z.number().int().nonnegative(),updatedAt:z.number().int().nonnegative(),position:z.enum(['query','report','approval','delivery','complete','needs-review','blocked']),facts:z.array(factSchema).max(20),report:reportSchema.nullable(),approval:taskApproval.nullable()}).strict().superRefine((state,ctx)=>{
+export const taskSchema=z.object({schema:z.literal(1),id:taskId,project:taskIdentity,runtime:taskRuntime,question:z.string().trim().min(1).max(1000),queryContext:taskContextSchema,createdAt:z.number().int().nonnegative(),updatedAt:z.number().int().nonnegative(),position:z.enum(['query','report','approval','delivery','complete','needs-review','blocked']),facts:z.array(factSchema).max(20),report:reportSchema.nullable(),approval:taskApproval.nullable()}).strict().superRefine((state,ctx)=>{
  const invalid=()=>ctx.addIssue({code:z.ZodIssueCode.custom,message:'执行位置与已核事实/报告不一致'});
  if(state.position==='query'&&(state.facts.length||state.report||state.approval))invalid();
  if(state.position==='report'&&(!state.facts.length||state.report||state.approval))invalid();
@@ -28,6 +29,7 @@ export const taskRunSource=String.raw`import { z } from 'zod';
 import type { Adapters } from './contracts';
 import { taskId,taskSchema,type TaskAdapter } from './task-contract';
 import { advanceProgress } from './task-progress';
+import { captureTaskContext } from './task-context';
 import { createTaskState,readTaskState } from './task-snapshot';
 import { approvalSnapshot,ensureTaskReport,readTaskReport } from './task-approval';
 import { runReportCommand } from './report-approval';
@@ -44,7 +46,7 @@ export async function runTaskCommand(input:unknown,adapters:Adapters & {task?:Ta
  let envelope=await io.load(command.id);
  if(command.action==='task-start'){
   if(envelope)throw new Error('task_exists：请选择新任务标识');
-  const state=await createTaskState(command.id,command.question,io);
+  const state=await createTaskState(command.id,command.question,io,await captureTaskContext(adapters));
   envelope=await io.save(command.id,0,taskSchema.parse(state));return {task:state,revision:envelope.revision,persisted:true};
  }
  if(!envelope)throw new Error('task_missing');
