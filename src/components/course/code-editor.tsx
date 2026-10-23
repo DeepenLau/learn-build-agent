@@ -86,6 +86,14 @@ export function CodeEditor({ code, onChange, declarations, onReady, highlight, f
   useEffect(() => {
     const monaco = monacoRef.current;
     if (!monaco || !files || !filePath) return;
+    // Cached models override extra libs after checkpoint restores; keep their undo history.
+    for (const [path, content] of Object.entries(files)) {
+      const model = monaco.editor.getModel(monaco.Uri.parse(path));
+      if (!model || model === editorRef.current?.getModel() || model.getValue() === content) continue;
+      model.pushStackElement();
+      model.pushEditOperations(null, [{ range: model.getFullModelRange(), text: content, forceMoveMarkers: true }], () => null);
+      model.pushStackElement();
+    }
     monaco.typescript.typescriptDefaults.setExtraLibs([...(declarations ? [{ content: declarations, filePath: 'file:///course.d.ts' }] : []), ...Object.entries(files).filter(([path]) => path !== filePath).map(([path, content]) => ({ content, filePath: path }))]);
   }, [files, filePath, generation, declarations]);
   async function verifyLanguageService(retry = false) {
