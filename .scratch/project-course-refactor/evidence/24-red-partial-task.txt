@@ -14,10 +14,10 @@ test at tests/project-circuit.test.ts:39:1
 ✖ task inspection never connects MCP, while non-equivalent results become a checked partial report and terminal handoff (206.51225ms)
   AssertionError [ERR_ASSERTION]: not a function
   + actual - expected
-  
+
   + 'failed'
   - 'completed'
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-24/learn-build-agent/tests/project-circuit.test.ts:43:96)
       at async Test.run (node:internal/test_runner/test:1313:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {

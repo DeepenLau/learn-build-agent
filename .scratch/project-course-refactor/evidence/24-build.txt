@@ -11,9 +11,9 @@ $ node scripts/prepare-runtime.mjs
   Finished TypeScript in 3.0s ...
   Collecting page data using 9 workers ...
   Generating static pages using 9 workers (0/321) ...
-  Generating static pages using 9 workers (80/321) 
-  Generating static pages using 9 workers (160/321) 
-  Generating static pages using 9 workers (240/321) 
+  Generating static pages using 9 workers (80/321)
+  Generating static pages using 9 workers (160/321)
+  Generating static pages using 9 workers (240/321)
 ✓ Generating static pages using 9 workers (321/321) in 2.2s
   Finalizing page optimization ...
 
@@ -38,4 +38,3 @@ Route (app)
 ○  (Static)             prerendered as static content
 ◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
 ƒ  (Dynamic)            server-rendered on demand
-

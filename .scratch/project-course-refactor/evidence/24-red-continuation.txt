@@ -14,10 +14,10 @@ test at tests/project-circuit-continuation.test.ts:9:1
 ✖ a personal preceding project keeps its guard, prompt, query and report style through the documented circuit wiring (396.442542ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
-  
+
   + undefined
   - 'complete'
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-24/learn-build-agent/tests/project-circuit-continuation.test.ts:12:223)
       at async Test.run (node:internal/test_runner/test:1313:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
