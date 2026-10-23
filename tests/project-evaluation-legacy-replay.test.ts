@@ -77,3 +77,33 @@ test('the exported HTTP client and server preserve the saved text preview contra
  }finally{server.kill('SIGTERM');await exited;}
  assert.throws(()=>process.kill(server.pid!,0),{code:'ESRCH'});
 });
+
+import {runProjectEvaluation as executeEvaluation} from '../src/lib/project-course/evaluation';
+import {EvaluationHistory} from '../src/lib/project-course/evaluation-history';
+
+test('cancelling and saving a legacy replay preserves the input contract for samples not yet run',async()=>{
+ const original=readEvaluationReport(JSON.parse(await readFile(new URL('../.scratch/project-course-refactor/evidence/26-browser-replay.json',import.meta.url),'utf8')));
+ const context=createEvaluationReplay(original,3),controller=new AbortController();
+ let timer:ReturnType<typeof setTimeout>|undefined;
+ const cancelled=await executeEvaluation({rules:context.rules,frozenPlan:context.plan,textPreviewSamples:context.textPreviewSamples,candidates:original.sources},{signal:controller.signal,onProgress:()=>{timer??=setTimeout(()=>controller.abort(),5);}});
+ if(timer)clearTimeout(timer);
+ assert.equal(cancelled.status,'stopped');assert.equal(cancelled.rows.length,12);
+ assert.ok(cancelled.rows.some(row=>row.outcome==='cancelled'));assert.ok(cancelled.rows.some(row=>row.outcome==='skipped'));
+ let raw:string|null=null;const storage={getItem:()=>raw,setItem:(_key:string,value:string)=>{raw=value;}};
+ const history=new EvaluationHistory(storage);await history.load();assert.equal(await history.save(cancelled),true);
+ const reloaded=new EvaluationHistory(storage);await reloaded.load();const saved=reloaded.getSnapshot().reports[0];
+ const replay=await replayProjectEvaluation(saved,saved.rows.findIndex(row=>row.outcome==='cancelled'),original.sources[1].project);
+ assert.deepEqual(replay.rows.map(row=>row.passed),original.rows.map(row=>row.passed));
+ assert.deepEqual(replay.rows.map(row=>row.outcome),original.rows.map(row=>row.outcome));
+ assert.equal(replay.planDigest,original.planDigest);assert.deepEqual(replay.plan,original.plan);
+ assert.deepEqual(replay.sources.map(source=>source.sourceDigest),original.sources.map(source=>source.sourceDigest));
+});
+
+test('unknown historical preview inputs and inconsistent saved input contracts are rejected',async()=>{
+ const original=readEvaluationReport(JSON.parse(await readFile(new URL('../.scratch/project-course-refactor/evidence/26-browser-replay.json',import.meta.url),'utf8')));
+ const missing=structuredClone(original);missing.runs[1].steps=[];
+ assert.throws(()=>createEvaluationReplay(missing,3),/evaluation_replay_input_missing/);
+ assert.throws(()=>readEvaluationReport({...original,textPreviewSamples:['pending']}),/evaluation_replay_input/);
+ assert.throws(()=>readEvaluationReport({...original,textPreviewSamples:'normal'}),/evaluation_replay_input/);
+ assert.throws(()=>createEvaluationReplay({...original,textPreviewSamples:[]},3),/evaluation_replay_input/);
+});

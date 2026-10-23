@@ -32,7 +32,7 @@ export function validEvaluationRow(value:unknown):value is EvaluationRow {
 export interface ProjectEvaluation {
  id:string;mode:'simulated'; status:'running'|'complete'|'stopped'; plan:EvaluationPlan;planDigest:string;
  rules:{project:ProjectSource;sourceDigest:string}; sources:(EvaluationCandidate&{sourceDigest:string})[];
- runs:EvaluationRun[];rows:EvaluationRow[];
+ runs:EvaluationRun[];rows:EvaluationRow[];textPreviewSamples?:string[];
 }
 export interface EvaluationOptions {
  execute?:(request:SandboxRequest,options?:ExecutionOptions)=>Promise<SandboxResult>;
@@ -40,6 +40,10 @@ export interface EvaluationOptions {
 }
 export interface EvaluationReplay {plan:EvaluationPlan;rules:ProjectSource;source:ProjectSource;textPreviewSamples?:string[]}
 export interface EvaluationInput {rules:ProjectSource;candidates:EvaluationCandidate[];frozenPlan?:EvaluationPlan;textPreviewSamples?:string[]}
+export function readEvaluationTextPreviews(value:unknown,plan:EvaluationPlan):string[]{
+ if(!Array.isArray(value)||value.length>plan.samples.length||new Set(value).size!==value.length||value.some(id=>!plan.samples.some(sample=>sample.id===id&&(sample.kind??'preview')==='preview'&&sample.grant===undefined)))throw new Error('evaluation_replay_input');
+ return [...value];
+}
 export async function runProjectEvaluation(input:EvaluationInput,options:EvaluationOptions={}):Promise<ProjectEvaluation> {
  if(input.candidates.length!==2||input.candidates.some(candidate=>!candidate.label.trim()||candidate.label.length>100)||new Set(input.candidates.map(candidate=>candidate.label)).size!==2)throw new Error('evaluation_candidates');
  const rules=readProjectSource(input.rules),sources=input.candidates.map(candidate=>({label:candidate.label,project:readProjectSource(candidate.project)}));
@@ -47,11 +51,10 @@ export async function runProjectEvaluation(input:EvaluationInput,options:Evaluat
  let plan:EvaluationPlan;
  if(input.frozenPlan!==undefined)plan=readEvaluationPlan(input.frozenPlan);
  else{const planned=await execute({project:rules,input:{evaluation:'plan'},mode:'simulated',budget:projectModelBudget},{signal:options.signal,mcp:null});if(planned.status!=='completed')throw new Error('evaluation_plan_failed');plan=readEvaluationPlan(planned.value);}
- const textPreviews=input.textPreviewSamples??[];
- if(!Array.isArray(textPreviews)||textPreviews.length>plan.samples.length||new Set(textPreviews).size!==textPreviews.length||textPreviews.some(id=>!plan.samples.some(sample=>sample.id===id&&(sample.kind??'preview')==='preview'&&sample.grant===undefined)))throw new Error('evaluation_replay_input');
+ const textPreviews=readEvaluationTextPreviews(input.textPreviewSamples??[],plan);
  const runs:EvaluationRun[]=sources.flatMap(source=>plan.samples.map(sample=>({candidate:source.label,sampleId:sample.id,state:'pending',result:null,steps:[],effects:emptyEvaluationEffects(),wallMs:null})));
  const rows:EvaluationRow[]=runs.map(run=>({candidate:run.candidate,sampleId:run.sampleId,passed:false,outcome:'pending',issues:[]}));
- const report:ProjectEvaluation={id:crypto.randomUUID(),mode:'simulated',status:'running',plan,planDigest:await reportDigest(plan),rules:{project:rules,...await reportIdentity(rules)},sources:await Promise.all(sources.map(async source=>({...source,...await reportIdentity(source.project)}))),runs,rows};
+ const report:ProjectEvaluation={id:crypto.randomUUID(),mode:'simulated',status:'running',plan,textPreviewSamples:textPreviews,planDigest:await reportDigest(plan),rules:{project:rules,...await reportIdentity(rules)},sources:await Promise.all(sources.map(async source=>({...source,...await reportIdentity(source.project)}))),runs,rows};
  const publish=()=>options.onProgress?.(structuredClone(report));
  publish();
  for(let index=0;index<runs.length;index++){
@@ -75,11 +78,12 @@ export async function runProjectEvaluation(input:EvaluationInput,options:Evaluat
 export function createEvaluationReplay(report:ProjectEvaluation,index:number):EvaluationReplay {
  const run=report.runs[index],source=run&&report.sources.find(source=>source.label===run.candidate);
  if(!source||!report.rows[index]||report.rows[index].passed)throw new Error('请选择一条未通过的原样本');
- const plan=readEvaluationPlan(report.plan),textPreviewSamples:string[]=[];
+ const plan=readEvaluationPlan(report.plan),textPreviewSamples:string[]=[],recorded=report.textPreviewSamples===undefined?undefined:readEvaluationTextPreviews(report.textPreviewSamples,plan);
  for(const sample of plan.samples){
   if((sample.kind??'preview')!=='preview')continue;
   const step=report.runs.find(item=>item.candidate===source.label&&item.sampleId===sample.id)?.steps.find(item=>item.id==='preview');
-  if(!step)continue;
+  if(!step){if(recorded===undefined&&sample.enabled!==false)throw new Error('evaluation_replay_input_missing');continue;}
+  if(recorded!==undefined&&recorded.includes(sample.id)!==(typeof step.input==='string'))throw new Error('evaluation_replay_input');
   if(typeof step.input==='string'){
    if(step.input!==sample.input||sample.grant!==undefined)throw new Error('evaluation_replay_input');
    textPreviewSamples.push(sample.id);
@@ -88,7 +92,7 @@ export function createEvaluationReplay(report:ProjectEvaluation,index:number):Ev
    if(input.action!=='preview-report'||input.question!==sample.input||JSON.stringify(input.grant)!==JSON.stringify(sample.grant))throw new Error('evaluation_replay_input');
   }
  }
- return{rules:report.rules.project,source:source.project,plan,textPreviewSamples};
+ return{rules:report.rules.project,source:source.project,plan,textPreviewSamples:recorded??textPreviewSamples};
 }
 
 export function replayProjectEvaluation(report:ProjectEvaluation,index:number,current:ProjectSource,options:EvaluationOptions={}) {

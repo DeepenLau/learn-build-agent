@@ -1,4 +1,4 @@
-import {readEvaluationPlan,validEvaluationRow} from './evaluation-engine';
+import {readEvaluationPlan,readEvaluationTextPreviews,validEvaluationRow} from './evaluation-engine';
 import type { ProjectEvaluation } from './evaluation';
 import { readProjectSource } from './source';
 export const evaluationHistoryKey='business-assistant:project-evaluations:v1';
@@ -7,7 +7,7 @@ export function readEvaluationReport(value:unknown):ProjectEvaluation {
  if(!value||typeof value!=='object')throw new Error('评测报告格式无效');
  const report=value as ProjectEvaluation;
  if(report.mode!=='simulated'||!['complete','stopped'].includes(report.status)||!report.plan||!Array.isArray(report.plan.samples)||report.plan.samples.length<1||report.plan.samples.length>6||!Array.isArray(report.sources)||report.sources.length!==2||!Array.isArray(report.runs)||!Array.isArray(report.rows)||report.runs.length!==report.plan.samples.length*2||report.rows.length!==report.runs.length||typeof report.planDigest!=='string')throw new Error('评测报告格式无效');
- readEvaluationPlan(report.plan);if(!report.rows.every(validEvaluationRow)||!report.sources.every(source=>typeof source.label==='string'))throw new Error('evaluation_record_shape');
+ readEvaluationPlan(report.plan);if(report.textPreviewSamples!==undefined)readEvaluationTextPreviews(report.textPreviewSamples,report.plan);if(!report.rows.every(validEvaluationRow)||!report.sources.every(source=>typeof source.label==='string'))throw new Error('evaluation_record_shape');
  readProjectSource(report.rules.project);for(const source of report.sources)readProjectSource(source.project);
  for(const[index,run]of report.runs.entries())if(run.candidate!==report.sources[Math.floor(index/report.plan.samples.length)].label||run.sampleId!==report.plan.samples[index%report.plan.samples.length].id||report.rows[index].candidate!==run.candidate||report.rows[index].sampleId!==run.sampleId||!Array.isArray(run.steps))throw new Error('评测计划与记录不一致');
  return {...structuredClone(report),id:typeof report.id==='string'?report.id:crypto.randomUUID()};
