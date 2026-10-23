@@ -1,5 +1,5 @@
 import { ContextStore } from './context-store';
-import type { RecordStorage } from './record-storage';
+import { createBrowserRecordStorage, type RecordStorage } from './record-storage';
 import { projectDraftKey, readProjectDraftRecord, type ProjectDraft } from './drafts';
 import type { ProjectSource } from '../execution/types';
 
@@ -26,6 +26,13 @@ export function createExperienceContext(storage: () => Pick<Storage, 'getItem' |
     getItem: key => storage().getItem(key + ':experience'),
     setItem: (key, value) => storage().setItem(key + ':experience', value),
   }));
+}
+
+export function createExperienceEvaluationStorage(storage: Pick<RecordStorage, 'getItem' | 'setItem'> = createBrowserRecordStorage()) {
+  return {
+    getItem: (key: string) => storage.getItem(key + ':experience'),
+    setItem: (key: string, value: string) => storage.setItem(key + ':experience', value),
+  };
 }
 
 export function experienceSources(finalProject: ProjectSource, stages: readonly ExperienceStageSource[], personal?: ProjectDraft) {

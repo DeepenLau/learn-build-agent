@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/button';
 import { startExecution } from '@/lib/execution/client';
 import type { ProjectSource, SandboxResult, TraceEvent } from '@/lib/execution/types';
@@ -10,7 +10,7 @@ import { createBrowserRecordStorage } from '@/lib/project-course/record-storage'
 import { browserPreferenceStore } from '@/lib/project-course/preference-browser';
 import { browserReportStore } from '@/lib/project-course/report-browser';
 import { browserTaskStore } from '@/lib/project-course/task-browser';
-import { createExperienceContext, experienceSources, readPersonalProject, type ExperienceStageSource, type PersonalProjectRead } from '@/lib/project-course/experience';
+import { createExperienceContext, createExperienceEvaluationStorage, experienceSources, readPersonalProject, type ExperienceStageSource, type PersonalProjectRead } from '@/lib/project-course/experience';
 import { CourseLink } from './course-link';
 import { useModelSettings } from './model-settings';
 import { ProjectModelControls } from './project-model-controls';
@@ -20,6 +20,7 @@ import { ProjectPreferences } from './project-preferences';
 import { ProjectReportControls } from './project-report-controls';
 import { ProjectTasks } from './project-tasks';
 import { ProjectExport } from './project-export';
+import { ProjectEvaluation } from './project-evaluation';
 
 type Snapshot = { label: string; signature: string; project: ProjectSource; input: unknown; mode: 'simulated' | 'real'; model?: { provider: string; model: string } };
 function subscribeDesktop(listener: () => void) {
@@ -36,6 +37,7 @@ export function ProjectExperience({ finalProject, stages }: { finalProject: Proj
   const [reports] = useState(() => browserReportStore('experience'));
   const [tasks] = useState(() => browserTaskStore('experience'));
   const [draftStorage] = useState(() => createBrowserRecordStorage());
+  const [evaluationStorage] = useState(() => { const storage = createExperienceEvaluationStorage(); return () => storage; });
   const [personal, setPersonal] = useState<PersonalProjectRead | null>(null);
   const [personalDraft, setPersonalDraft] = useState<ProjectDraft>();
   const [reading, setReading] = useState(false);
@@ -47,6 +49,7 @@ export function ProjectExperience({ finalProject, stages }: { finalProject: Proj
   const file = Object.hasOwn(selected.project.files, selectedFile) ? selectedFile : selected.project.entry;
   const [input, setInput] = useState('2026-10华东线上销售额');
   const [running, setRunning] = useState(false);
+  const [evaluating, setEvaluating] = useState(false), [reviewing, setReviewing] = useState(false);
   const [result, setResult] = useState<SandboxResult | null>(null);
   const [events, setEvents] = useState<TraceEvent[]>([]);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
@@ -54,8 +57,15 @@ export function ProjectExperience({ finalProject, stages }: { finalProject: Proj
   const active = useRef<ReturnType<typeof startExecution> | null>(null);
   const busy = useRef(false), mounted = useRef(true);
   const desktop = useSyncExternalStore(subscribeDesktop, () => matchMedia('(min-width: 900px)').matches, () => false);
-  const disabled = !desktop || running || reading || !conversations.record;
-  const reportIO = useMemo(() => ({ list: () => reports.list(), review: (...args: Parameters<typeof reports.review>) => reports.review(...args) }), [reports]);
+  const occupied = running || reading || reviewing || evaluating;
+  const disabled = !desktop || occupied || !conversations.record;
+  const onEvaluationBusy = useCallback((value: boolean) => { busy.current = value; if (mounted.current) setEvaluating(value); }, []);
+  const reportIO = useMemo(() => ({ list: () => reports.list(), review: async (...args: Parameters<typeof reports.review>) => {
+    if (busy.current) throw new Error('请先等待当前运行或评测结束。');
+    busy.current = true; setReviewing(true);
+    try { return await reports.review(...args); }
+    finally { busy.current = false; if (mounted.current) setReviewing(false); }
+  } }), [reports]);
   const taskIO = useMemo(() => ({ list: () => tasks.list(selected.project.id), reports: reportIO }), [tasks, selected.project.id, reportIO]);
 
   useEffect(() => {
@@ -111,10 +121,10 @@ export function ProjectExperience({ finalProject, stages }: { finalProject: Proj
   }
 
   return <section className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8" aria-label="业务助理体验">
-    <header className="space-y-3"><h1>体验业务助理</h1><p>选择成品或阶段参考，运行同一份 TypeScript 工程。体验区单独保存会话、偏好、报告和任务，个人工程与学习记录保持原样。</p></header>
+    <header className="space-y-3"><h1>体验业务助理</h1><p>选择成品或阶段参考，运行同一份 TypeScript 工程。体验区单独保存会话、偏好、报告、任务和评测记录，个人工程与学习记录保持原样。</p></header>
     <div className="flex flex-wrap items-center gap-3">
-      <label>当前工程<select className="ml-2 max-w-full rounded border bg-background px-3 py-2" aria-label="体验工程版本" disabled={running || reading} value={selected.key} onChange={event => { if (!busy.current) setSelection(event.target.value); }}>{choices.map(item => <option key={item.key} value={item.key}>{item.label} · {item.project.version}</option>)}</select></label>
-      <Button variant="outline" disabled={running || reading} onClick={() => void readMine()}>{reading ? '正在读取个人工程…' : '查看我的工程快照'}</Button>
+      <label>当前工程<select className="ml-2 max-w-full rounded border bg-background px-3 py-2" aria-label="体验工程版本" disabled={occupied} value={selected.key} onChange={event => { if (!busy.current) setSelection(event.target.value); }}>{choices.map(item => <option key={item.key} value={item.key}>{item.label} · {item.project.version}</option>)}</select></label>
+      <Button variant="outline" disabled={occupied} onClick={() => void readMine()}>{reading ? '正在读取个人工程…' : '查看我的工程快照'}</Button>
       <CourseLink href="/project/first-model-request">从第一课开始编写</CourseLink>
       <ProjectExport project={selected.project} label="下载所选工程" />
     </div>
@@ -127,9 +137,12 @@ export function ProjectExperience({ finalProject, stages }: { finalProject: Proj
     {!desktop && <p>手机可查看源码和已有记录。请在电脑上运行与操作。</p>}
     {desktop && <ProjectRunControls input={input} onInput={setInput} running={running} disabled={disabled} onRun={() => void run()} onStop={() => active.current?.stop()} />}
     <p className="text-sm text-muted-foreground">下面的操作在所选工程接通对应命令后可用。切换源码会保留体验记录；旧报告和任务仍绑定原源码，请选回对应版本处理。</p>
-    <details><summary>偏好与历史观察</summary><ProjectPreferences key={selected.key} question={input} disabled={disabled} execute={command => run(command)} /></details>
-    <details><summary>报告预览与审批</summary><ProjectReportControls key={selected.key} question={input} disabled={disabled} io={reportIO} execute={command => run(command)} /></details>
-    <details><summary>业务任务与恢复</summary><ProjectTasks key={selected.key} question={input} disabled={disabled} io={taskIO} execute={command => run(command)} /></details>
+    <fieldset disabled={disabled} className="min-w-0 space-y-3" aria-label="体验业务操作">
+      <details><summary>偏好与历史观察</summary><ProjectPreferences key={selected.key} question={input} disabled={disabled} execute={command => run(command)} /></details>
+      <details><summary>报告预览与审批</summary><ProjectReportControls key={selected.key} question={input} disabled={disabled} io={reportIO} execute={command => run(command)} /></details>
+      <details><summary>业务任务与恢复</summary><ProjectTasks key={selected.key} question={input} disabled={disabled} io={taskIO} execute={command => run(command)} /></details>
+    </fieldset>
+    <details><summary>工程评测与版本比较</summary><p>所选工程接通评测命令后，可与基准源码运行同一组样本。评测固定使用模拟响应，记录单独保存在体验区。</p><ProjectEvaluation project={selected.project} checkpoints={choices.map(choice => ({ id: choice.key, label: choice.label, draft: { project: choice.project } }))} disabled={!desktop || occupied} onBusy={onEvaluationBusy} storage={evaluationStorage} /></details>
     {notice && <p role="status">{notice}</p>}
     <section aria-live="polite"><h2>运行结果</h2>
       {snapshot && <p>{snapshot.label} · {snapshot.project.version} · {snapshot.mode === 'real' ? `真实模式 · ${snapshot.model?.provider ?? '未配置'} / ${snapshot.model?.model ?? '未配置'}` : '模拟响应'} · 输入：{typeof snapshot.input === 'string' ? snapshot.input : JSON.stringify(snapshot.input)}</p>}

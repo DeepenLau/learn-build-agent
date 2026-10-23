@@ -154,6 +154,32 @@ test('experience source choices keep the supplied final, stage and personal impl
 
 import { durableTaskProject } from '../src/lib/project-course/task-projects';
 import { projectModelBudget } from '../src/lib/models/project';
+import { createExperienceEvaluationStorage } from '../src/lib/project-course/experience';
+import { EvaluationHistory, evaluationHistoryKey } from '../src/lib/project-course/evaluation-history';
+import { runProjectEvaluation } from '../src/lib/project-course/evaluation';
+
+test('experience evaluation history saves and reloads without reading or changing personal reports', async () => {
+  const records = new Map<string, string>(), reads: string[] = [], writes: string[] = [];
+  const personal = '{"version":1,"reports":[],"owner":"personal-untouched"}';
+  records.set(evaluationHistoryKey, personal);
+  const storage = { getItem: async (key: string) => { reads.push(key); return records.get(key) ?? null; }, setItem: async (key: string, value: string) => { writes.push(key); records.set(key, value); } };
+  const history = new EvaluationHistory(createExperienceEvaluationStorage(storage));
+  await history.load();
+  assert.deepEqual(reads, [evaluationHistoryKey + ':experience']);
+  const project = { ...source, files: { 'main.ts': `export function run(input,adapters) {
+    if (input.evaluation==='plan') return {version:'1',rulesVersion:'1',samples:[{id:'one',label:'one',input:'query',data:{},scenario:'normal',expectedFacts:[]}]};
+    if (input.evaluation==='review') return adapters.data.runs.map(run=>({candidate:run.candidate,sampleId:run.sampleId,passed:false,outcome:'failed',issues:['fixture']}));
+    return {report:{title:'test',body:'test',facts:[]}};
+  }` } };
+  const report = await runProjectEvaluation({ rules: project, candidates: [{ label: 'before', project }, { label: 'current', project }] });
+  assert.equal(await history.save(report), true);
+  const reloaded = new EvaluationHistory(createExperienceEvaluationStorage(storage));
+  await reloaded.load();
+  assert.deepEqual(reloaded.getSnapshot().reports[0], report);
+  assert.ok(reads.every(key => key === evaluationHistoryKey + ':experience'));
+  assert.deepEqual(writes, [evaluationHistoryKey + ':experience']);
+  assert.equal(records.get(evaluationHistoryKey), personal);
+});
 
 test('experience task runs release their lease and reject a different source without replacing saved state', async () => {
   const browser = browserStorage(), key = 'agent-lab:task-checkpoints:v1';
