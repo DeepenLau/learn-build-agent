@@ -71,8 +71,8 @@ export function CodeEditor({ code, onChange, declarations, onReady, highlight, f
       if (!active) return;
       clearTimeout(timeout);
       loader.config({ monaco });
-      // Monaco 0.57 has no ES2022 enum; an undefined target silently selects older libraries.
-      monaco.typescript.typescriptDefaults.setCompilerOptions({ target: monaco.typescript.ScriptTarget.ES2020, allowNonTsExtensions: true, strict: true });
+      // Monaco 0.57 lacks an ES2022 target enum; select the runtime libraries explicitly.
+      monaco.typescript.typescriptDefaults.setCompilerOptions({ target: monaco.typescript.ScriptTarget.ES2020, lib: ['es2022', 'dom'], allowNonTsExtensions: true, strict: true });
       // The sandbox wraps the script in async: top-level return/await/for-await are valid there.
       monaco.typescript.typescriptDefaults.setDiagnosticsOptions({ diagnosticCodesToIgnore: [1108, 1375, 1378, 1431, 1432] });
       monaco.typescript.typescriptDefaults.setExtraLibs(declarations ? [{ content: declarations, filePath: 'file:///course.d.ts' }] : []);
