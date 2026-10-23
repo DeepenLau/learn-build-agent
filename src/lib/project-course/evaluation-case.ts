@@ -33,8 +33,9 @@ export async function executeEvaluationCase(candidate:string,project:ProjectSour
   try{await task.close?.();}catch(error){result={...result,status:'failed',errorKind:'infrastructure',error:error instanceof Error?error.message:'task_cleanup'};}
   steps.push({id,input,result});return result;
  };
+ const ownerScope=sample.grant===undefined?{}:{grant:structuredClone(sample.grant)};
  const canContinue=()=>!signal?.aborted&&steps.at(-1)?.result.status==='completed';
- if((sample.kind??'preview')==='preview')await run('preview',{action:'preview-report',question:sample.input});
+ if((sample.kind??'preview')==='preview')await run('preview',{action:'preview-report',question:sample.input,...ownerScope});
  else if(sample.kind==='chat-followup'){
   await run('chat',sample.input);
   if(canContinue())await run('followup',sample.followup!);
@@ -42,13 +43,13 @@ export async function executeEvaluationCase(candidate:string,project:ProjectSour
  else if(sample.kind==='corrected-preference'){
   const preference={kind:'preference',key:'report_length',keywords:['销售','报告'],explicit:true,reusable:true,ttlMs:60000};
   await run('remember-brief',{...preference,action:'remember',id:'evaluation-brief',value:'brief'});
-  if(canContinue())await run('preview-brief',{action:'preview-report',question:sample.input});
+  if(canContinue())await run('preview-brief',{action:'preview-report',question:sample.input,...ownerScope});
   if(canContinue())await run('correct-detailed',{...preference,action:'correct-memory',id:'evaluation-detailed',oldIds:['evaluation-brief'],value:'detailed'});
-  if(canContinue()){conversations.create();await run('preview-detailed',{action:'preview-report',question:sample.input});}
+  if(canContinue()){conversations.create();await run('preview-detailed',{action:'preview-report',question:sample.input,...ownerScope});}
  }
  else if(sample.kind==='task-delivery'){
   const id='evaluation-task';
-  await run('task-start',{action:'task-start',id,question:sample.input});
+  await run('task-start',{action:'task-start',id,question:sample.input,...ownerScope});
   for(const step of ['task-query','task-report','task-await-approval'])if(canContinue())await run(step,{action:'task-resume',id,steps:1});
   if(canContinue())await run('task-inspect',{action:'task-inspect',id});
   if(canContinue()){
@@ -60,7 +61,7 @@ export async function executeEvaluationCase(candidate:string,project:ProjectSour
   if(canContinue())await run('task-duplicate',{action:'task-resume',id,steps:1});
  }
  else{
-  await run('prepare',{action:'prepare',id:'evaluation-report',requestId:'evaluation-request',question:sample.input});
+  await run('prepare',{action:'prepare',id:'evaluation-report',requestId:'evaluation-request',question:sample.input,...ownerScope});
   if(canContinue()&&sample.kind==='approved-delivery'){
    const stored=(await store.list()).find(record=>record.state.subject.reportId==='evaluation-report');
    if(stored){try{await store.review('evaluation-report',stored.binding,'approved');reviews.push({binding:stored.binding,applied:true});}catch{reviews.push({binding:stored.binding,applied:false});}}

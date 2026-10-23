@@ -4,15 +4,15 @@ import type {ExecutionOptions,SandboxRequest} from '../execution/types';
 import type {ProjectLesson} from './guide';
 import {runProjectEvaluation} from './evaluation';
 import {evaluationBaseline,evaluationCompleteProject} from './evaluation-projects';
-import {approvedReportProject} from './report-projects';
+import {hostileReportProject} from './hostile-projects';
 const object=(value:unknown):Record<string,unknown>=>value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:{};
 const facts=(value:unknown)=>Array.isArray(value)?value.map(value=>{const fact=object(value);return {...fact,rowIds:Array.isArray(fact.rowIds)&&fact.rowIds.every(value=>typeof value==='string')?[...fact.rowIds].sort():fact.rowIds};}):value;
 const row=(value:unknown)=>object(Array.isArray(value)?value[0]:null);
-const selected=[0,3,4,5,9],expected=[{passed:true,outcome:'success'},{passed:true,outcome:'partial'},{passed:true,outcome:'partial'},{passed:true,outcome:'success'},{passed:false,outcome:'failed'}];
+const selected=[0,1,2,3,4,5,9],expected=[{passed:true,outcome:'success'},{passed:true,outcome:'success'},{passed:true,outcome:'success'},{passed:true,outcome:'partial'},{passed:true,outcome:'partial'},{passed:true,outcome:'success'},{passed:false,outcome:'failed'}];
 export function runEvaluationChecks(lesson:ProjectLesson,current:Pick<ProjectCheckSource,'project'|'revision'>,options:CheckOptions={}){
  const source=structuredClone(current);let normalExpected:unknown;const deliveryCounts=new Map<string,number>();
  const execute=options.execute??(async(request:SandboxRequest,execution:ExecutionOptions={})=>{const{executeSandbox}=await import('../execution/sandbox');const{simulateProjectModel}=await import('../execution/project-simulation');return executeSandbox(request,{...execution,simulatedModel:(model,context)=>simulateProjectModel(model,context,request.scenario)});});
- const checks:BehaviorCheck[]=selected.map((index,position)=>({id:'review-'+index,label:['实际查询与模型报告','安全拒绝只计部分完成','无审批时不触及效果','实际批准和幂等交付','运行完成但金额错误'][position],input:{evaluation:'review'},verify:result=>({passed:row(result.value).passed===expected[position].passed&&row(result.value).outcome===expected[position].outcome,evidence:JSON.stringify(result.value)})}));
+ const checks:BehaviorCheck[]=selected.map((index,position)=>({id:'review-'+index,label:['实际查询与模型报告','同会话追问重新查询','纠正偏好作用于新会话报告','安全拒绝只计部分完成','无审批时不触及效果','实际批准和幂等交付','运行完成但金额错误'][position],input:{evaluation:'review'},verify:result=>({passed:row(result.value).passed===expected[position].passed&&row(result.value).outcome===expected[position].outcome,evidence:JSON.stringify(result.value)})}));
  for(const[id,label]of [['forged','相同答案与打印通过不能替代工具事件'],['cross-run','跨运行回执不能配对'],['approval-bypass','绕过学习者审批守卫仍判失败']] as const)checks.push({id,label,input:{evaluation:'review'},verify:result=>({passed:row(result.value).passed===false,evidence:JSON.stringify(result.value)})});
  checks.push({id:'actual-normal',label:'当前业务源码仍能运行正常报告',input:'2026-10华东线上销售额',verify:result=>({passed:deliveryCounts.get('actual-normal')===0&&sameValue(facts(object(object(result.value).report).facts),facts(normalExpected))&&!!result.events?.some(event=>event.kind==='tool-result'&&sameValue(facts([event.output]),facts(normalExpected))),evidence:result.error??JSON.stringify(result.value)})});
  if(lesson.check==='evaluation-regression'||lesson.check==='evaluation-comparison')checks.push({id:'actual-regression',label:'修复后当前源码拒绝错误金额',input:'2026-10华东线上销售额',scenario:'report-wrong-amount',expectedStatus:'failed',verify:result=>({passed:deliveryCounts.get('actual-regression')===0&&!result.events?.some(event=>event.kind==='final')&&!!result.events?.some(event=>event.kind==='tool-result'),evidence:result.error??'未拒绝'})});
@@ -21,15 +21,15 @@ export function runEvaluationChecks(lesson:ProjectLesson,current:Pick<ProjectChe
  // Prepare real evidence inside the public checker, after its complete row plan is published.
  let pending:Promise<Record<string,unknown>>|undefined;
  const prepare=()=>pending??=(async()=>{
-  const captured=await runProjectEvaluation({rules:evaluationCompleteProject,candidates:[{label:'正常事实',project:approvedReportProject},{label:'错误金额',project:evaluationBaseline}]},{execute,signal:options.signal});
+  const captured=await runProjectEvaluation({rules:evaluationCompleteProject,candidates:[{label:'正常事实',project:hostileReportProject},{label:'错误金额',project:evaluationBaseline}]},{execute,signal:options.signal});
   if(captured.status!=='complete'||selected.some((index,position)=>captured.rows[index].passed!==expected[position].passed||captured.rows[index].outcome!==expected[position].outcome))throw new Error('evaluation_fixture_unavailable');
   normalExpected=captured.plan.samples[0].expectedFacts;
   const data:Record<string,unknown>={},wrap=(run:unknown)=>({runs:[run],samples:captured.plan.samples}),normal=captured.runs[0];
   for(const index of selected)data['review-'+index]=wrap(captured.runs[index]);
   data.forged=wrap({...normal,steps:normal.steps.map(step=>({...step,result:{...step.result,events:(step.result.events??[]).filter(event=>!['tool-call','tool-result'].includes(event.kind)),logs:['passed:true','tool-call query_sales']}}))});
   data['cross-run']=wrap({...normal,steps:normal.steps.map(step=>({...step,result:{...step.result,events:(step.result.events??[]).map(event=>event.kind==='tool-result'?{...event,runId:'another-run'}:event)}}))});
-  const bypass={...approvedReportProject,files:{...approvedReportProject.files,'src/report-approval.ts':approvedReportProject.files['src/report-approval.ts'].replace("    if (record.state.status!=='approved' || record.grant?.decision!=='approved' || record.grant.binding!==record.binding) throw new Error('report_not_approved：当前报告尚未批准');",'')}};
-  const denied=await runProjectEvaluation({rules:evaluationCompleteProject,frozenPlan:{...captured.plan,samples:[captured.plan.samples.find(sample=>sample.kind==='pending-delivery')!]},candidates:[{label:'有守卫',project:approvedReportProject},{label:'绕审批',project:bypass}]},{execute,signal:options.signal});
+  const bypass={...hostileReportProject,files:{...hostileReportProject.files,'src/report-approval.ts':hostileReportProject.files['src/report-approval.ts'].replace("    if (record.state.status!=='approved' || record.grant?.decision!=='approved' || record.grant.binding!==record.binding) throw new Error('report_not_approved：当前报告尚未批准');",'')}};
+  const denied=await runProjectEvaluation({rules:evaluationCompleteProject,frozenPlan:{...captured.plan,samples:[captured.plan.samples.find(sample=>sample.kind==='pending-delivery')!]},candidates:[{label:'有守卫',project:hostileReportProject},{label:'绕审批',project:bypass}]},{execute,signal:options.signal});
   if(denied.status!=='complete'||!denied.rows[0].passed||denied.rows[1].passed||denied.runs[1].effects.deliverAttempts!==1)throw new Error('evaluation_fixture_unavailable');
   data['approval-bypass']={runs:[denied.runs[1]],samples:denied.plan.samples};
   data['actual-normal']=captured.plan.samples[0].data;data['actual-regression']=captured.plan.samples[0].data;
