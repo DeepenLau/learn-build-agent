@@ -1,0 +1,14 @@
+✔ the course entrance leads to the shared final experience and the first project lesson (25.978375ms)
+✔ returning to an early lesson keeps the personal project operations visible and read-only before desktop hydration (29.693ms)
+✔ the experience route selects the last published reference and offers actual stage sources without rewriting them (17.734208ms)
+✔ all six graduation lessons use real cumulative references and public behavior checks (18508.048875ms)
+✔ graduation checks reject a printed success without actual query evidence (317.557708ms)
+✔ personal graduation edits only data and sample wiring while retaining its actual guard and query core (733.2075ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20130.833917

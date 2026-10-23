@@ -1,0 +1,20 @@
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +101
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 101, reused 100, downloaded 0, added 100
+Progress: resolved 101, reused 100, downloaded 1, added 101, done
+
+dependencies:
++ @modelcontextprotocol/sdk 1.32.1
++ openai 7.39.0
++ quickjs-emscripten 0.32.0
++ typescript 5.9.3 (7.0.2 is available)
++ zod 4.6.7
+
+Done in 1.6s using pnpm v11.7.0
+$ node verify.mjs http://127.0.0.1:56655 graduation-evaluation.json
+评测状态：complete；固定模拟，没有使用真实模型 Key。
+base 基准版本：规则通过 5/6；{"success":4,"partial":1,"failed":1,"cancelled":0,"skipped":0,"infrastructure":0}
+当前工程：规则通过 6/6；{"success":4,"partial":2,"failed":0,"cancelled":0,"skipped":0,"infrastructure":0}
+已保存 graduation-evaluation.json；已有同名文件不会覆盖。未完成记录须按原状态解释。
+{"directory":"/tmp/accept-graduation-HchVzi","processes":3,"sourceFiles":86,"sourceBytes":192846,"evaluationRows":12,"currentPassed":6,"resultFile":"/tmp/accept-graduation-HchVzi/.course-reports/report-5de509b889aafc11c3835f57.json","actualFileCount":1,"passed":true}
