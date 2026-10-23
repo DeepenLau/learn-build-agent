@@ -31,7 +31,8 @@
     "accept:query-cache": "pnpm prepare:export && tsx scripts/accept-project-query-cache.ts",
     "accept:hostile": "pnpm prepare:export && tsx scripts/accept-project-hostile.ts",
     "accept:evaluation": "pnpm prepare:export && tsx scripts/accept-project-evaluation.ts",
-    "accept:circuit": "pnpm prepare:export && tsx scripts/accept-project-circuit.mjs"
+    "accept:circuit": "pnpm prepare:export && tsx scripts/accept-project-circuit.mjs",
+    "accept:graduation": "pnpm prepare:export && tsx scripts/accept-project-graduation.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
