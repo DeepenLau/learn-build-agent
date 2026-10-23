@@ -15,9 +15,9 @@
 test at tests/project-type-audit.test.ts:51:1
 ✖ shared semantic results never skip the identity or version validation of a later variant (20.84125ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   0 !== 1
-  
+
       at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-validation/learn-build-agent/tests/project-type-audit.test.ts:56:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1306:25)

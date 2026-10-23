@@ -10,6 +10,8 @@
 
 ## Decisions-so-far
 
+- 2026-10-23，[正式多文件工程类型审计](evidence/project-types-validation.md)已合入：`pnpm check:projects` 使用实际 zod/v3 声明与运行时导入解析，保留每课变体和版本冲突；每份变体先校验身份再复用语义结果，非法 id/version 不会被相同源码缓存掩盖。此为验收支撑，不改变票据状态或代替运行、UI 验收；27～30 后续使用同一命令复查源码。
+
 - 2026-10-23，[24: 基础熔断、替代工具与部分交付](issues/24-circuit-breaker-and-fallback.md)按功能范围完成：五课用安全 MCP 错误驱动暂停与单次探测，备用事实核对授权和来源，partial/handoff 保留缺项且不进入完整审批。实际独立包、重启与同字节完整报告见[证据](evidence/24-export.md)；个人 UI 仅完成修订 19 前的接线，后续结果/检查/刷新/下载/截图欠验已移交 [30](issues/30-complete-learning-journey.md)。27 的依赖已全部完成，可开始整合。
 
 - 2026-10-23，[独立输出边界补修](evidence/stream-boundary-validation.md)已合入：流式终态不重复发送已累积证据，按消息行限制 NDJSON 而不受网络分块影响；共享 QuickJS 边界保留 primitive string 中的 NUL，原输出与资源额度不变。实际包、同字节分块和公开字符串边界已有验证；不新增任务计数，也不替代 30 的 UI 欠验。
