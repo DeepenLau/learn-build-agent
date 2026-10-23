@@ -1,0 +1,15 @@
+✔ running and saving a project enforce the same UTF-8 source limit (1.285916ms)
+✔ project loading, execution and export agree at identity, file and legal size boundaries (105.350958ms)
+✔ a rejected UTF-8 draft keeps the saved source and accepts an edit back to the exact limit (1.448333ms)
+✔ the exported server validates the same files before starting a run (1604.686542ms)
+✔ legacy code keeps its character limit and ordinary runtime failures keep their status (15.177625ms)
+✔ case-conflicting provided files cannot replace or overwrite a saved project (0.649792ms)
+✔ legal mixed-case names survive a real archive extraction with distinct imported values (33.679709ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2081.46775

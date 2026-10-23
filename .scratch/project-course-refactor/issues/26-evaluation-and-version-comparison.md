@@ -31,3 +31,7 @@ Status: claimed
 最终评测/课程/导出专项 32/32、14 份模板语义类型、lint、build 和两进程 `accept:evaluation` 均通过，每条命令分别核对退出码。未批准交付被吞错的反例也已由实际效果记录和课程检查覆盖。
 
 合入了正式记录存储 42f4a2d 和集成 f4f3bba；保留异步检查点、重试控件及任务/MCP 清理。地图由 merger 更新。
+
+## Comments
+
+- 2026-10-23：代码与正式记录存储已顺序合入集成；50 项组合与 7 项源码边界、lint/build/runtime/diffcheck 通过。最终 UI 验收仍待权限恢复，保持 claimed，见[合并记录](../evidence/storage-26-merge-validation.md)。
