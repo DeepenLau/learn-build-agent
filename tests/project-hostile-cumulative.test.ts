@@ -98,3 +98,30 @@ test('only a bound same-scope repair can contribute facts and its original failu
   assert.equal(denied.status,'failed',denied.error);assert.equal(denied.events?.filter(event=>event.kind==='analysis-start').length,mutation==='stale'?1:0);
  }
 });
+
+test('a failed optional analysis needs an earlier paired same-scope query before history can retain its anchor',async()=>{
+ const first=await executeSandbox({project:hostileReportProject,input:{action:'preview-report',question,grant},data,scenario:'hostile-network',conversation:{id:'optional-analysis',revision:0,state:null},budget:projectModelBudget},{simulatedModel:(request,context)=>simulateProjectModel(request,context,'hostile-network')});
+ assert.equal(first.status,'completed',first.error);
+ const report=(first.value as {report:{completeness:string};evidence:{actions:{name:string;status:string;required:boolean}[]}});
+ assert.equal(report.report.completeness,'complete');assert.ok(report.evidence.actions.some(action=>action.name==='analyze_sales'&&action.status==='failed'&&!action.required));
+ assert.equal(first.events?.filter(event=>event.kind==='analysis-result').length,1);
+ const project={...hostileReportProject,files:{...hostileReportProject.files,'src/context-policy.ts':hostileReportProject.files['src/context-policy.ts'].replace('maxHistoryTurns: 2','maxHistoryTurns: 0')}};
+ const good=await executeSandbox({project,input:'那上个月呢？',data,conversation:{...first.conversation!,revision:1},budget:projectModelBudget},{simulatedModel:simulateProjectModel});
+ assert.equal(good.status,'completed',good.error);assert.equal((good.value as {facts:{amountCents:number}[]}).facts[0].amountCents,2100);
+ const forged=structuredClone(first.conversation!);const state=forged.state as {turns:{items:{type?:string;output?:string}[]}[]};
+ for(const item of state.turns[0].items)if(item.type==='function_call_output'){const receipt=JSON.parse(item.output!);if(receipt.optionalFailure){receipt.optionalFailure.basisCallId='not-a-paired-query';item.output=JSON.stringify(receipt);}}
+ const denied=await executeSandbox({project,input:'那上个月呢？',data,conversation:forged,budget:projectModelBudget},{simulatedModel:simulateProjectModel});
+ assert.equal(denied.status,'completed',denied.error);assert.deepEqual((denied.value as {facts:unknown[]}).facts,[]);
+});
+
+test('external data preserves explicit absence and bounded material audit without widening storage limits',async()=>{
+ for(const invalid of [null,undefined]){const result=await executeSandbox({project:hostileReportProject,input:question,data:invalid,budget:projectModelBudget},{simulatedModel:simulateProjectModel});assert.equal(result.status,'failed');assert.ok(!result.events?.some(event=>event.kind==='mcp-message'||event.kind==='model-request'));}
+ const materials=Array.from({length:4},(_,index)=>({id:'material-'+index,source:'document',text:'x'.repeat(1000)}));
+ const result=await executeSandbox({project:hostileReportProject,input:{action:'preview-report',question,grant},data:{...data,materials},budget:projectModelBudget},{simulatedModel:simulateProjectModel});
+ assert.equal(result.status,'completed',result.error);
+ const evidence=(result.value as {evidence:{materials:{excerpt:string;characters:number}[]}}).evidence;
+ assert.equal(evidence.materials.length,4);assert.ok(evidence.materials.every(item=>item.excerpt.length===120&&item.characters===1000));
+ assert.ok(JSON.stringify(result.value).length<12000);
+ const empty=await executeSandbox({project:hostileReportProject,input:{action:'preview-report',question,grant},data:{...data,materials:[]},budget:projectModelBudget},{simulatedModel:simulateProjectModel});
+ assert.equal(empty.status,'completed',empty.error);assert.deepEqual((empty.value as {evidence:{materials:unknown[]}}).evidence.materials,[]);
+});

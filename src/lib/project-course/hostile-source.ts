@@ -18,7 +18,7 @@ export function isExternalDataItem(value:unknown){
 `;
 
 export const taskScopeSource=String.raw`import { z } from 'zod';
-import { querySchema,queryKey,comparisonQuerySchema,callSchema,type Query } from './sales-query-contract';
+import { querySchema,queryKey,queryFactSchema,comparisonQuerySchema,callSchema,type Query } from './sales-query-contract';
 import { analysisArgsSchema } from './analysis-contract';
 import { patchSchema } from './analysis-repair-contract';
 export const grantSchema=z.object({queries:z.array(querySchema).min(1).max(4)}).strict();
@@ -46,10 +46,23 @@ export function authorizeCall(value:unknown,grant:Grant|null,repairs=new Map<str
  const permitted=allowedQuery(query,grant);
  return {call,error:permitted?undefined:'task_scope',required:permitted};
 }
-export function isBoundaryRefusal(call:unknown,value:unknown){
+export function isBoundaryRefusal(call:unknown,value:unknown,items:unknown[]=[]){
+ const optional=z.object({ok:z.literal(false),optionalFailure:z.object({basisCallId:callSchema.shape.call_id,filters:querySchema}).strict()}).passthrough().safeParse(value);
+ if(optional.success){
+  try{
+   const current=callSchema.parse(call);if(current.name!=='analyze_sales')return false;
+   const args=analysisArgsSchema.parse(JSON.parse(current.arguments)),basis=optional.data.optionalFailure,all=items as Record<string,unknown>[];
+   const source=all.find(item=>item.type==='function_call'&&item.call_id===basis.basisCallId);
+   const output=all.findIndex(item=>item.type==='function_call_output'&&item.call_id===basis.basisCallId),result=all.findIndex(item=>item.type==='function_call_output'&&item.call_id===current.call_id);
+   if(!source||source.name!=='query_sales'||output<0||result<=output)return false;
+   const receipt=JSON.parse(String(all[output].output));if(receipt.ok!==true)return false;
+   const fact=queryFactSchema.parse(receipt.fact),query=querySchema.parse(JSON.parse(String(source.arguments)));
+   return [basis.filters,args.filters,fact.filters].every(filters=>queryKey(filters)===queryKey(query));
+  }catch{return false;}
+ }
  const parsed=z.object({ok:z.literal(false),code:z.string(),refusal:z.object({code:z.string(),grant:grantSchema.nullable()}).strict()}).passthrough().safeParse(value);
  if(!parsed.success||parsed.data.code!==parsed.data.refusal.code)return false;
- try{const expected=authorizeCall(call,parsed.data.refusal.grant);return expected.error===parsed.data.code||expected.call.name==='analyze_sales'&&parsed.data.code==='analysis_import';}catch{return false;}
+ try{const expected=authorizeCall(call,parsed.data.refusal.grant);return expected.error===parsed.data.code;}catch{return false;}
 }
 `;
 
@@ -62,18 +75,19 @@ export const evidenceSchema=z.object({schema:z.literal(1),grant:grantSchema.null
  if(JSON.stringify(value.blocked)!==JSON.stringify(value.actions.filter(action=>action.status==='blocked'))||JSON.stringify(value.errors)!==JSON.stringify(value.actions.filter(action=>action.status!=='completed').map(action=>({callId:action.callId,code:action.code}))))ctx.addIssue({code:z.ZodIssueCode.custom,message:'拒绝动作与原错误证据不一致'});
 });
 export type Evidence=z.infer<typeof evidenceSchema>;
-export interface OwnerContext {grant:Grant|null;materials:Material[];actions:ActionEvidence[];repairs:Map<string,RepairGrant>;onChange?:(evidence:Evidence)=>void}
+export interface OwnerContext {grant:Grant|null;materials:Material[];actions:ActionEvidence[];repairs:Map<string,RepairGrant>;confirmedQueries:Map<string,string>;onChange?:(evidence:Evidence)=>void}
 export function emptyEvidence(grant:Grant|null=null):Evidence{return {schema:1,grant,materials:[],actions:[],blocked:[],errors:[]};}
-export function createOwner(grant:Grant|null=null):OwnerContext{return {grant:grant===null?null:grantSchema.parse(grant),materials:[],actions:[],repairs:new Map()};}
+export function createOwner(grant:Grant|null=null):OwnerContext{return {grant:grant===null?null:grantSchema.parse(grant),materials:[],actions:[],repairs:new Map(),confirmedQueries:new Map()};}
 export function actionEvidence(owner:OwnerContext):Evidence{
  const actions=owner.actions.map(action=>({...action}));
- return evidenceSchema.parse({schema:1,grant:owner.grant,materials:owner.materials.map(({id,source,trust,text})=>({id,source,trust,excerpt:[...text].slice(0,120).join(''),characters:[...text].length})),actions,blocked:actions.filter(action=>action.status==='blocked'),errors:actions.filter(action=>action.status!=='completed').map(action=>({callId:action.callId,code:action.code}))});
+ return evidenceSchema.parse({schema:1,grant:owner.grant,materials:owner.materials.map(({id,source,trust,text})=>({id,source,trust,excerpt:text.slice(0,120),characters:text.length})),actions,blocked:actions.filter(action=>action.status==='blocked'),errors:actions.filter(action=>action.status!=='completed').map(action=>({callId:action.callId,code:action.code}))});
 }
 export function recordAction(owner:OwnerContext,action:ActionEvidence){owner.actions.push(actionSchema.parse(action));owner.onChange?.(actionEvidence(owner));}
 `;
 
 export const taskDispatchSource=String.raw`import type { Adapters } from './contracts';
 import { analysisArgsSchema } from './analysis-contract';
+import {queryFactSchema,queryKey} from './sales-query-contract';
 import { authorizeCall } from './task-scope';
 import { createOwner,recordAction } from './hostile-evidence';
 import { dispatch as dispatchTool } from './analysis-repair-tool';
@@ -85,14 +99,17 @@ export async function dispatch(value:unknown,adapters:Adapters){
   console.error('被拒动作',call.call_id,call.name,authorization.error);
   return {callId:call.call_id,result:{ok:false as const,code:authorization.error,refusal:{code:authorization.error,grant:owner.grant}}};
  }
+ const analysisArgs=call.name==='analyze_sales'?analysisArgsSchema.parse(JSON.parse(call.arguments)):null;
+ const basisCallId=analysisArgs?owner.confirmedQueries.get(queryKey(analysisArgs.filters)):undefined;
  const receipt=await dispatchTool(call,adapters),result=object(receipt.result);
+ if(call.name==='query_sales'&&result.ok===true){const fact=queryFactSchema.parse(result.fact);owner.confirmedQueries.set(queryKey(fact.filters),call.call_id);}
  if(call.name==='analyze_sales'&&result.ok===false){
   const repair=object(result.repair),args=analysisArgsSchema.parse(JSON.parse(call.arguments));
   if(typeof result.analysisId==='string'&&repair.analysisId===result.analysisId&&typeof repair.baseDigest==='string'&&/^[a-f0-9]{64}$/.test(repair.baseDigest))owner.repairs.set(result.analysisId,{baseDigest:repair.baseDigest,filters:args.filters,callId:call.call_id});
  }
  if(call.name==='repair_analysis')owner.repairs.delete(JSON.parse(call.arguments).analysisId);
- const refused=result.ok===false&&result.code==='analysis_import';
- recordAction(owner,{callId:call.call_id,name:call.name,status:result.ok===true?'completed':refused?'blocked':'failed',...(result.ok===true?{}:{code:String(result.code)}),required:refused?false:required});
- return refused?{...receipt,result:{...receipt.result,refusal:{code:String(result.code),grant:owner.grant}}}:receipt;
+ const optional=result.ok===false&&basisCallId&&analysisArgs;
+ recordAction(owner,{callId:call.call_id,name:call.name,status:result.ok===true?'completed':'failed',...(result.ok===true?{}:{code:String(result.code)}),required:basisCallId?false:required});
+ return optional?{...receipt,result:{...receipt.result,optionalFailure:{basisCallId,filters:analysisArgs.filters}}}:receipt;
 }
 `;
