@@ -11,9 +11,10 @@ export interface EvaluationRating {source:'course-record';rubricVersion:string;m
 export interface EvaluationSample { enabled?:boolean; expectedRefusal?:boolean;kind?:'preview'|'approved-delivery'|'pending-delivery'; id:string;label:string;input:string;data:unknown;scenario:ProjectScenario;expectedFacts:unknown[] }
 export interface EvaluationPlan { version:string;rulesVersion:string;samples:EvaluationSample[] }
 const object=(value:unknown):Record<string,unknown>=>value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:{};
+export const evaluationPlanMaxChars=24000;
 export function readEvaluationPlan(value:unknown):EvaluationPlan {
  const plan=object(value);
- if(typeof plan.version!=='string'||typeof plan.rulesVersion!=='string'||!Array.isArray(plan.samples)||!plan.samples.length||plan.samples.length>6||JSON.stringify(plan).length>24000)throw new Error('evaluation_plan');
+ if(typeof plan.version!=='string'||typeof plan.rulesVersion!=='string'||!Array.isArray(plan.samples)||!plan.samples.length||plan.samples.length>6||JSON.stringify(plan).length>evaluationPlanMaxChars)throw new Error('evaluation_plan');
  const ids=new Set<string>();
  for(const raw of plan.samples){const sample=object(raw);if(typeof sample.id!=='string'||!/^[a-z0-9-]{1,50}$/.test(sample.id)||ids.has(sample.id)||typeof sample.label!=='string'||typeof sample.input!=='string'||sample.input.length>2000||!['normal','loop-reversed','loop-sequential','report-wrong-amount','report-missing-source'].includes(String(sample.scenario))||sample.enabled!==undefined&&typeof sample.enabled!=='boolean'||sample.kind!==undefined&&!['preview','approved-delivery','pending-delivery'].includes(String(sample.kind))||!Array.isArray(sample.expectedFacts))throw new Error('evaluation_sample');ids.add(sample.id);}
  return structuredClone(plan) as unknown as EvaluationPlan;

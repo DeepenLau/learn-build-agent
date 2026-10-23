@@ -1,3 +1,4 @@
+import { projectSourceLimits } from '../src/lib/project-course/source';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { executeSandbox } from '../src/lib/execution/sandbox';
@@ -68,12 +69,12 @@ test('stopping during an MCP call suppresses late results and a fresh run remain
   const next=await executeSandbox({project:mcpProbeProject,input:'probe',data:mcpProbeData,budget:{timeMs:5000}});assert.equal(next.status,'completed',next.error);
 });
 
-test('MCP retains the public 64-file and 100 KB source allowance',async()=>{
+test('MCP retains the entire public source allowance without charging its internal runner',async()=>{
   const files:Record<string,string>={...mcpProbeProject.files};
-  for(let i=Object.keys(files).length;i<64;i++)files[`src/padding-${i}.ts`]='// supplied padding\n';
+  for(let i=Object.keys(files).length;i<projectSourceLimits.files;i++)files[`src/padding-${i}.ts`]='// supplied padding\n';
   const last=Object.keys(files).at(-1)!;
   const size=Object.values(files).reduce((total,code)=>total+new TextEncoder().encode(code).length,0);
-  files[last]+='//'+ 'x'.repeat(100000-size-2);
+  files[last]+='//'+ 'x'.repeat(projectSourceLimits.codeBytes-size-2);
   const result=await executeSandbox({project:{...mcpProbeProject,files},input:'probe',data:mcpProbeData,budget:{timeMs:5000}});
   assert.equal(result.status,'completed',result.error);
 });

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { executeSandbox } from '../src/lib/execution/sandbox';
 import { createProjectArchive } from '../src/lib/project-course/export';
-import { readProjectSource } from '../src/lib/project-course/source';
+import { readProjectSource, projectSourceLimits } from '../src/lib/project-course/source';
 import type { ProjectSource } from '../src/lib/execution/types';
 
 const entry = 'src/main.ts';
@@ -10,14 +10,14 @@ const source = 'export function run() { return "ok"; }';
 const project = (code = source): ProjectSource => ({ id: 'business-assistant', version: 'v1', entry, files: { [entry]: code } });
 
 test('running and saving a project enforce the same UTF-8 source limit', async () => {
-  const oversized = project('/*' + '中'.repeat(34000) + '*/\n' + source);
-  assert.equal(Buffer.byteLength(oversized.files[entry]), 102043);
-  assert.throws(() => readProjectSource(oversized), /100 KB/);
-  await assert.rejects(createProjectArchive(oversized), /100 KB/);
+  const oversized = project('/*' + '中'.repeat(Math.ceil(projectSourceLimits.codeBytes/3)) + '*/\n' + source);
+  assert.ok(Buffer.byteLength(oversized.files[entry]) > projectSourceLimits.codeBytes);
+  assert.throws(() => readProjectSource(oversized), /200 KB/);
+  await assert.rejects(createProjectArchive(oversized), /200 KB/);
   const result = await executeSandbox({ project: oversized });
   assert.equal(result.status, 'limited');
   assert.equal(result.value, undefined);
-  assert.match(result.error!, /100 KB/);
+  assert.match(result.error!, /200 KB/);
 });
 
 import { sourceBoundaryCases } from './project-source-cases';
@@ -50,7 +50,7 @@ test('a rejected UTF-8 draft keeps the saved source and accepts an edit back to 
   assert.equal(await store.flush(), false);
   assert.equal(storage.getItem(projectDraftKey), before);
   const exact = sourceBoundaryCases.find(item => item.name === 'UTF-8 exact limit')!.project.files[entry];
-  assert.equal(Buffer.byteLength(exact), 100000);
+  assert.equal(Buffer.byteLength(exact), projectSourceLimits.codeBytes);
   store.edit(entry, exact); assert.equal(await store.flush(), true);
   const reopened = new ProjectDraftStore(() => storage);
   await reopened.load({ lessonId: 'source-boundary', stage: 'S1', kind: 'starter', project: project() });
@@ -108,6 +108,10 @@ test('the exported server validates the same files before starting a run', { tim
         assert.equal(result.error, error, item.name);
       }
     }
+    const nulSource='/*\0*/'+source;
+    await writeFile(join(directory,'project.tar'),await createProjectArchive(project(nulSource)));execFileSync('tar',['-xf','project.tar'],{cwd:directory});
+    const nul=await run();assert.equal(nul.status,'failed');assert.match(nul.error,/不支持字面 NUL/);assert.deepEqual(nul.source,{file:entry,line:1,column:3});
+    assert.equal(await readFile(join(directory,'project',entry),'utf8'),nulSource);
     await rm(join(directory, 'project'), { recursive: true, force: true }); await mkdir(join(directory, 'project/src'), { recursive: true });
     await writeFile(join(directory, 'outside.ts'), 'export function run() { return "outside sentinel"; }');
     await symlink(join(directory, 'outside.ts'), join(directory, 'project', entry));
@@ -125,7 +129,7 @@ test('the exported server validates the same files before starting a run', { tim
 });
 
 test('legacy code keeps its character limit and ordinary runtime failures keep their status', async () => {
-  const legacy = '/*' + '中'.repeat(34000) + '*/ return 42;';
+  const legacy = '/*' + '中'.repeat(Math.ceil(projectSourceLimits.codeBytes/3)) + '*/ return 42;';
   assert.equal((await executeSandbox({ code: legacy })).value, 42);
   assert.equal((await executeSandbox({ code: ' '.repeat(100001) })).status, 'limited');
   assert.equal((await executeSandbox({ project: project('export function run() { throw new Error("broken"); }') })).status, 'failed');
@@ -163,4 +167,31 @@ test('legal mixed-case names survive a real archive extraction with distinct imp
     assert.deepEqual(files,original.files,'every physical source keeps its exact bytes and manifest spelling');
     const result=await executeSandbox({project:readProjectSource({...manifest,files})});assert.equal(result.status,'completed',result.error);assert.deepEqual(result.value,expected);
   } finally {await rm(directory,{recursive:true,force:true});}
+});
+
+
+test('the cumulative allowance runs and exports 96 files with 200000 UTF-8 source bytes',async()=>{
+ const files:Record<string,string>={[entry]:source,...Object.fromEntries(Array.from({length:95},(_,index)=>['src/part'+index+'.ts','export {};']))};
+ const used=Object.values(files).reduce((total,value)=>total+Buffer.byteLength(value),0);
+ files[entry]='/*'+'\u0001'.repeat(200000-used-4)+'*/'+source;
+ const current={...project(),files};
+ assert.equal(Object.values(files).reduce((total,value)=>total+Buffer.byteLength(value),0),200000);
+ const result=await executeSandbox({project:current,budget:{timeMs:5000}});
+ assert.equal(result.status,'completed',result.error);assert.equal(result.value,'ok');
+ assert.deepEqual(readProjectSource(current),current);
+ assert.ok((await createProjectArchive(current)).length>200000);
+});
+
+test('literal NUL has an exact compile diagnostic while the original draft stays saveable and exportable',async()=>{
+ const original='// first\n/*中😀\0*/ export function run(){return "ok";}',current=project(original);
+ const result=await executeSandbox({project:current});
+ assert.equal(result.status,'failed');assert.match(result.error!,/不支持字面 NUL.*转义/);
+ assert.deepEqual(result.source,{file:entry,line:2,column:6});assert.deepEqual(readProjectSource(current),current);
+ assert.ok((await createProjectArchive(current)).includes(Buffer.from(original)));
+ const records=new Map<string,string>(),storage={getItem:(key:string)=>records.get(key)??null,setItem:(key:string,value:string)=>{records.set(key,value);}};
+ const store=new ProjectDraftStore(()=>storage);await store.load({lessonId:'nul-source',stage:'S1',kind:'starter',project:current});
+ assert.equal(store.getSnapshot().status,'saved');assert.equal(await store.flush(),true);
+ const raw=records.get(projectDraftKey)!;const reopened=new ProjectDraftStore(()=>storage);await reopened.load({lessonId:'nul-source',stage:'S1',kind:'starter',project:project()});
+ assert.equal(reopened.getSnapshot().status,'saved');assert.equal(reopened.getSnapshot().record!.current.project.files[entry],original);assert.equal(records.get(projectDraftKey),raw);
+ const escaped=await executeSandbox({project:project('export function run(){return "\\0suffix";}')});assert.equal(escaped.status,'completed',escaped.error);assert.equal(escaped.value,'\0suffix');
 });

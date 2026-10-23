@@ -1,4 +1,4 @@
-import {runProjectEvaluation,readEvaluationPlan} from './evaluation.mjs';
+import {runProjectEvaluation,readEvaluationPlan,evaluationPlanMaxChars} from './evaluation.mjs';
 import { createFileTaskStore } from './tasks.mjs';
 import { createFilePreferenceStore } from './preferences.mjs';
 import { createFileReportStore, reportIdentity } from './reports.mjs';
@@ -9,7 +9,7 @@ import { readFile, realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, sep } from 'node:path';
 import { fork } from 'node:child_process';
-import { readProjectSource, ProjectSourceError, ProjectSourceLimitError } from './source.mjs';
+import { readProjectSource, projectPairRequestBytes, ProjectSourceError, ProjectSourceLimitError } from './source.mjs';
 import { createStandaloneModel, readModelConfig, modelErrorCode, modelErrorTiming, projectModelBudget } from './model.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -138,7 +138,7 @@ const server = createServer(async (request, response) => {
     if (request.method === 'GET' && asset) { response.writeHead(200, { 'content-type': asset[1], 'cache-control': 'no-store' }); response.end(await readFile(resolve(root, asset[0]))); return; }
     if (request.method !== 'POST' || !['/api/run', '/api/evaluate', '/api/stop', '/api/conversations','/api/reports/review'].includes(request.url) || request.headers['content-type'] !== 'application/json') { response.writeHead(404).end(); return; }
     const chunks = []; let size = 0;
-    for await (const chunk of request) { size += chunk.length; if (size > (request.url==='/api/evaluate'?1300000:16000)) { response.writeHead(413).end(); return; } chunks.push(chunk); }
+    for await (const chunk of request) { size += chunk.length; if (size > (request.url==='/api/evaluate'?projectPairRequestBytes+evaluationPlanMaxChars*3+1024:16000)) { response.writeHead(413).end(); return; } chunks.push(chunk); }
     const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     if (request.url === '/api/conversations') {
       conversations.load();

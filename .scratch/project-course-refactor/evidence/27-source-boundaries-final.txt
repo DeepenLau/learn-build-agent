@@ -1,0 +1,22 @@
+✔ the exported package preserves selected source files and excludes unrelated private state (18.405042ms)
+✔ export rejects outside paths while allowing a broken draft to be rescued unchanged (1.321417ms)
+✔ export keeps an independently editable baseline under base without narrowing valid project paths (11.660583ms)
+✔ running and saving a project enforce the same UTF-8 source limit (1.893709ms)
+✔ project loading, execution and export agree at identity, file and legal size boundaries (121.129875ms)
+✔ a rejected UTF-8 draft keeps the saved source and accepts an edit back to the exact limit (1.747ms)
+✔ the exported server validates the same files before starting a run (2000.116834ms)
+✔ legacy code keeps its character limit and ordinary runtime failures keep their status (15.73375ms)
+✔ case-conflicting provided files cannot replace or overwrite a saved project (0.733291ms)
+✔ legal mixed-case names survive a real archive extraction with distinct imported values (40.51575ms)
+✔ the cumulative allowance runs and exports 96 files with 200000 UTF-8 source bytes (46.092417ms)
+✔ literal NUL has an exact compile diagnostic while the original draft stays saveable and exportable (7.813875ms)
+✔ the Web export endpoint preserves two full legal sources at worst JSON expansion (59.723208ms)
+✔ the standalone replay accepts two maximum sources plus its frozen UTF-8 plan and rejects a truly larger body (206.363042ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3081.864791
