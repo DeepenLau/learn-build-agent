@@ -44,6 +44,7 @@ export function ProjectExperience({ finalProject, stages }: { finalProject: Proj
   const [selection, setSelection] = useState('final');
   const choices = useMemo(() => experienceSources(finalProject, stages, personalDraft), [finalProject, stages, personalDraft]);
   const selected = choices.find(item => item.key === selection) ?? choices[0];
+  const selectedStage = stages.find(stage => 'stage:' + stage.id === selected.key);
   const signature = useMemo(() => JSON.stringify(selected.project), [selected.project]);
   const [selectedFile, setSelectedFile] = useState(finalProject.entry);
   const file = Object.hasOwn(selected.project.files, selectedFile) ? selectedFile : selected.project.entry;
@@ -123,7 +124,7 @@ export function ProjectExperience({ finalProject, stages }: { finalProject: Proj
   return <section className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8" aria-label="业务助理体验">
     <header className="space-y-3"><h1>体验业务助理</h1><p>选择成品或阶段参考，运行同一份 TypeScript 工程。体验区单独保存会话、偏好、报告、任务和评测记录，个人工程与学习记录保持原样。</p></header>
     <div className="flex flex-wrap items-center gap-3">
-      <label>当前工程<select className="ml-2 max-w-full rounded border bg-background px-3 py-2" aria-label="体验工程版本" disabled={occupied} value={selected.key} onChange={event => { if (!busy.current) setSelection(event.target.value); }}>{choices.map(item => <option key={item.key} value={item.key}>{item.label} · {item.project.version}</option>)}</select></label>
+      <label>当前工程<select className="ml-2 max-w-full rounded border bg-background px-3 py-2" aria-label="体验工程版本" disabled={occupied} value={selected.key} onChange={event => { if (!busy.current) { const choice = choices.find(item => item.key === event.target.value); setSelection(event.target.value); if (choice?.input !== undefined) setInput(choice.input); } }}>{choices.map(item => <option key={item.key} value={item.key}>{item.label} · {item.project.version}</option>)}</select></label>
       <Button variant="outline" disabled={occupied} onClick={() => void readMine()}>{reading ? '正在读取个人工程…' : '查看我的工程快照'}</Button>
       <CourseLink href="/project/first-model-request">从第一课开始编写</CourseLink>
       <ProjectExport project={selected.project} label="下载所选工程" />
@@ -131,6 +132,7 @@ export function ProjectExperience({ finalProject, stages }: { finalProject: Proj
     {personal?.status === 'missing' && <p>{personalDraft ? '当前存储中没有个人工程，仍保留上次读取的只读快照。' : '尚未保存个人工程。第一课会从最小起点开始。'}</p>}
     {personal?.status === 'failed' && <div role="alert"><p>{personal.error}</p>{personal.originalRaw !== null && <Button variant="outline" onClick={downloadOriginal}>导出个人工程原文</Button>}</div>}
     {selected.key === 'personal' && <p>这里运行的是已保存的个人源码快照，体验记录单独保存。课程中的修改保存后可再次读取；继续编辑请回到课程工作区。</p>}
+    {selectedStage && <p><CourseLink href={`/project/${selectedStage.id}`}>查看 {selectedStage.stage} 的阶段验收与代码导读</CourseLink></p>}
     <details><summary>查看所选工程源码 · {selected.project.version}</summary><label className="block my-3">文件<select className="ml-2 rounded border bg-background px-2 py-1" aria-label="体验源码文件" value={file} onChange={event => setSelectedFile(event.target.value)}>{Object.keys(selected.project.files).map(path => <option key={path} value={path}>{path}</option>)}</select></label><pre className="max-h-96 overflow-auto whitespace-pre-wrap break-all rounded border p-3">{selected.project.files[file]}</pre></details>
     <ProjectModelControls />
     <ProjectConversations state={conversations} disabled={disabled} onCreate={() => { if (!busy.current) context.create(); }} onSelect={id => { if (!busy.current) context.select(id); }} onRetry={context.retry} />

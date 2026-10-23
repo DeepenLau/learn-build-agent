@@ -3,7 +3,7 @@ import { createBrowserRecordStorage, type RecordStorage } from './record-storage
 import { projectDraftKey, readProjectDraftRecord, type ProjectDraft } from './drafts';
 import type { ProjectSource } from '../execution/types';
 
-export interface ExperienceStageSource { id: string; label: string; stage: string; project: ProjectSource }
+export interface ExperienceStageSource { id: string; label: string; stage: string; project: ProjectSource; input?: string }
 export type PersonalProjectRead =
   | { status: 'missing' }
   | { status: 'ready'; draft: ProjectDraft }
@@ -37,8 +37,8 @@ export function createExperienceEvaluationStorage(storage: Pick<RecordStorage, '
 
 export function experienceSources(finalProject: ProjectSource, stages: readonly ExperienceStageSource[], personal?: ProjectDraft) {
   return [
-    { key: 'final', label: '最终成品', project: finalProject },
-    ...stages.map(item => ({ key: 'stage:' + item.id, label: `${item.stage} · ${item.label}`, project: item.project })),
-    ...(personal ? [{ key: 'personal', label: `我的工程快照 · 修订 ${personal.revision}`, project: personal.project }] : []),
+    { key: 'final', label: '最终成品', project: finalProject, input: '2026-10华东线上销售额' },
+    ...stages.map(item => ({ key: 'stage:' + item.id, label: `${item.stage} · ${item.label}`, project: item.project, input: item.input })),
+    ...(personal ? [{ key: 'personal', label: `我的工程快照 · 修订 ${personal.revision}`, project: personal.project, input: undefined }] : []),
   ];
 }

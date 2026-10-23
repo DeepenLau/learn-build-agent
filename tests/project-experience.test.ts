@@ -140,12 +140,13 @@ import { experienceSources } from '../src/lib/project-course/experience';
 
 test('experience source choices keep the supplied final, stage and personal implementations unchanged', () => {
   const finalProject = { ...source, version: 'final-v1', files: { 'main.ts': 'export function run(){return "final";}' } };
-  const stage = { id: 'final', label: '阶段参考', stage: 'S2', project: source };
+  const stage = { id: 'final', label: '阶段参考', stage: 'S2', project: source, input: '{"amountCents":47000}' };
   const draft = { project: { ...source, version: 'mine-v1', files: { 'main.ts': 'export function run(){return "my edited answer";}' } }, base: { lessonId: 'first-model-request', stage: 'S1', kind: 'starter' as const, project: source }, revision: 4, updatedAt: '2026-10-23' };
   const before = structuredClone({ finalProject, stage, draft });
   const choices = experienceSources(finalProject, [stage], draft);
   assert.equal(choices.find(item => item.key === 'final')?.project, finalProject);
   assert.equal(choices.find(item => item.key === 'stage:final')?.project, source);
+  assert.equal(choices.find(item => item.key === 'stage:final')?.input, stage.input);
   assert.equal(choices.find(item => item.key === 'personal')?.project, draft.project);
   assert.deepEqual({ finalProject, stage, draft }, before);
   assert.ok(choices.every(item => item.project.id === 'business-assistant'));
