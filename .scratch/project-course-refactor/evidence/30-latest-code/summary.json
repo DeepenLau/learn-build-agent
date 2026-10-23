@@ -1,0 +1,94 @@
+{
+  "head": "5d9feca1e58833371466798ead7cceccec2c2d19",
+  "start": 1792777571.622643,
+  "testFiles": [
+    "tests/project-retry.test.ts",
+    "tests/project-retry-continuity.test.ts",
+    "tests/project-retry-export.test.ts",
+    "tests/project-evaluation.test.ts",
+    "tests/project-evaluation-continuity.test.ts",
+    "tests/project-evaluation-legacy-replay.test.ts",
+    "tests/project-graduation.test.ts",
+    "tests/project-graduation-export.test.ts",
+    "/tmp/project-course-latest-code-final-cancel.test.mts"
+  ],
+  "runs": [
+    {
+      "command": [
+        "pnpm",
+        "exec",
+        "tsx",
+        "/tmp/project-course-latest-code-assets.mts"
+      ],
+      "exitCode": 0,
+      "log": "/tmp/project-course-latest-code-assets-check.txt"
+    },
+    {
+      "command": [
+        "pnpm",
+        "exec",
+        "tsx",
+        "--test",
+        "--test-concurrency=1",
+        "tests/project-retry.test.ts",
+        "tests/project-retry-continuity.test.ts",
+        "tests/project-retry-export.test.ts",
+        "tests/project-evaluation.test.ts",
+        "tests/project-evaluation-continuity.test.ts",
+        "tests/project-evaluation-legacy-replay.test.ts",
+        "tests/project-graduation.test.ts",
+        "tests/project-graduation-export.test.ts",
+        "/tmp/project-course-latest-code-final-cancel.test.mts"
+      ],
+      "exitCode": 1,
+      "log": "/tmp/project-course-latest-code-tests.txt"
+    }
+  ],
+  "writesToRepository": false,
+  "fullRepositorySuite": false,
+  "end": 1792777760.673043,
+  "headAfter": "5d9feca1e58833371466798ead7cceccec2c2d19",
+  "gitStatusAfter": "",
+  "repositoryTests": {
+    "passed": 53,
+    "failed": 0,
+    "files": 8,
+    "singleSerialRun": true
+  },
+  "extraCurrentFinalProjectTest": {
+    "passed": 1,
+    "failed": 0,
+    "initialHarnessErrors": [
+      "Expected preview instead of public preview-report command",
+      "Filtered original labels after replay API uses fixed replay labels"
+    ],
+    "redLogs": [
+      "/tmp/project-course-latest-code-final-cancel-red.txt",
+      "/tmp/project-course-latest-code-final-cancel-red-label.txt"
+    ],
+    "greenLog": "/tmp/project-course-latest-code-final-cancel-green.txt",
+    "result": "/tmp/project-course-latest-code-final-cancel.json"
+  },
+  "summary": "53 existing current-code tests passed in one serial run; 1 additional current finalProject cancellation/save/replay check passed after correcting temporary harness assertions. No product defect or edit. Main command exit 1 is retained because its temporary assertion failed before correction.",
+  "processCleanup": {
+    "testProcessExited": true,
+    "relevantExportProcessCwdRemaining": [],
+    "lsofExit": 0
+  },
+  "latestFinalProject": {
+    "newReport": true,
+    "currentRulesPass": "6/6",
+    "currentBusinessSuccess": "4/6",
+    "safePartial": "2/6",
+    "previousRulesPass": "5/6",
+    "cancelRows": 12,
+    "cancelled": 1,
+    "skipped": 11,
+    "savedReloaded": true,
+    "replayAll12Rows": true,
+    "sourceDigests": [
+      "9188e193f156f9943885fdfa330d08aee0c43e356954c6243df706cea2e28c6e",
+      "143d517a4ae64d72c3377cfb56c525c883cce08b53d656245ee78491ec4fd6fd"
+    ]
+  }
+}

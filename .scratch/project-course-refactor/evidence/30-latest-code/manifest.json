@@ -1,0 +1,68 @@
+[
+  {
+    "file": "report.txt.gz",
+    "originalName": "report.txt",
+    "rawBytes": 2431,
+    "sha256": "45458acf41021b1f9f1b8858b7ca6c1e02015218b9fdec3ca34ddf7e2b46acd1"
+  },
+  {
+    "file": "summary.json",
+    "originalName": "summary.json",
+    "rawBytes": 3164,
+    "sha256": "0691163b7cd0023df67cff1533f84fa3e95504c8d51e1b1016bdec5851429f6f"
+  },
+  {
+    "file": "tests.txt.gz",
+    "originalName": "tests.txt",
+    "rawBytes": 7285,
+    "sha256": "6a3eee64aa9c4a65656311a1a74cfb425efe295cbf73900d2af5b77aad895e0e"
+  },
+  {
+    "file": "assets.json",
+    "originalName": "assets.json",
+    "rawBytes": 573,
+    "sha256": "611e2ea9004a495d64de5971bf1617d208ebf1123cd57845b7bafc997e578b9d"
+  },
+  {
+    "file": "final-cancel.json",
+    "originalName": "final-cancel.json",
+    "rawBytes": 13426,
+    "sha256": "6d14be960de0646977e19bf4993781eb843abc2719efff829a0409e07118870a"
+  },
+  {
+    "file": "final-cancel-green.txt.gz",
+    "originalName": "final-cancel-green.txt",
+    "rawBytes": 444,
+    "sha256": "aa1dd7c97174560c59f488dbb0e2d7f375e96b3b199b93ba57d3355bd6eaafca"
+  },
+  {
+    "file": "final-cancel-red.txt.gz",
+    "originalName": "final-cancel-red.txt",
+    "rawBytes": 1073,
+    "sha256": "53e65fccd056e76a3e3b43993b4c229cf413eaeeb8c3f5a5909247a5edbb2684"
+  },
+  {
+    "file": "final-cancel-red-label.txt.gz",
+    "originalName": "final-cancel-red-label.txt",
+    "rawBytes": 987,
+    "sha256": "a1a78c3e49bef3f1a2b902f747111b55b23a1c5aa2c52ad6cf39dd2827865ddc"
+  },
+  {
+    "file": "final-cancel.test.mts.gz",
+    "originalName": "final-cancel.test.mts",
+    "rawBytes": 4488,
+    "sha256": "8553f701ba852cfe617bd5b285538f7a8e55e7049c4a182d3a8b8f6bb7560a9a"
+  },
+  {
+    "file": "assets.mts.gz",
+    "originalName": "assets.mts",
+    "rawBytes": 1627,
+    "sha256": "05fee52e1211f7456c5c358640251071da8b8dff3bb0cf422ba79038f8dc538d"
+  },
+  {
+    "file": "assets-check.txt.gz",
+    "originalName": "assets-check.txt",
+    "rawBytes": 95,
+    "sha256": "ef69cf327f35cdd70e4bbf4ea3483469cc6324e60c0e8e2fbc5409b255b0c09f"
+  }
+]

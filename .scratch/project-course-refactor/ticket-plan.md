@@ -1,6 +1,6 @@
 # 新课程任务索引
 
-状态：30个任务均已resolved。完整路径与用户要求的原22/26记录替代验收已完成，具体证据和未验证边界见[最终验收](evidence/30-alternative/closure.md)。工作树归档请求已排队，移除结果尚待应用确认。
+状态：30个任务均已resolved。完整路径与用户要求的原22/26记录替代验收已完成，具体证据和未验证边界见[最终验收](evidence/30-alternative/closure.md)。工作树清理也已核实完成；最新代码复验和最终清理证据见[完成记录](evidence/30-latest-code/README.md)。
 
 ## 执行约定
 

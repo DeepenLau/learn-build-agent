@@ -1,0 +1,504 @@
+{
+  "source": "current HEAD finalProject/graduationProject; new report, no historical JSON input",
+  "cancelled": {
+    "id": "89fc6662-bae3-4fa4-90fe-831025f82a0d",
+    "status": "stopped",
+    "rows": [
+      {
+        "candidate": "previous",
+        "sampleId": "grad-report",
+        "passed": false,
+        "outcome": "cancelled",
+        "issues": [
+          "已主动停止"
+        ]
+      },
+      {
+        "candidate": "previous",
+        "sampleId": "grad-analysis-followup",
+        "passed": false,
+        "outcome": "skipped",
+        "issues": [
+          "batch_stopped"
+        ]
+      },
+      {
+        "candidate": "previous",
+        "sampleId": "grad-preference",
+        "passed": false,
+        "outcome": "skipped",
+        "issues": [
+          "batch_stopped"
+        ]
+      },
+      {
+        "candidate": "previous",
+        "sampleId": "grad-wrong-amount",
+        "passed": false,
+        "outcome": "skipped",
+        "issues": [
+          "batch_stopped"
+        ]
+      },
+      {
+        "candidate": "previous",
+        "sampleId": "grad-pending",
+        "passed": false,
+        "outcome": "skipped",
+        "issues": [
+          "batch_stopped"
+        ]
+      },
+      {
+        "candidate": "previous",
+        "sampleId": "grad-delivery",
+        "passed": false,
+        "outcome": "skipped",
+        "issues": [
+          "batch_stopped"
+        ]
+      },
+      {
+        "candidate": "current",
+        "sampleId": "grad-report",
+        "passed": false,
+        "outcome": "skipped",
+        "issues": [
+          "batch_stopped"
+        ]
+      },
+      {
+        "candidate": "current",
+        "sampleId": "grad-analysis-followup",
+        "passed": false,
+        "outcome": "skipped",
+        "issues": [
+          "batch_stopped"
+        ]
+      },
+      {
+        "candidate": "current",
+        "sampleId": "grad-preference",
+        "passed": false,
+        "outcome": "skipped",
+        "issues": [
+          "batch_stopped"
+        ]
+      },
+      {
+        "candidate": "current",
+        "sampleId": "grad-wrong-amount",
+        "passed": false,
+        "outcome": "skipped",
+        "issues": [
+          "batch_stopped"
+        ]
+      },
+      {
+        "candidate": "current",
+        "sampleId": "grad-pending",
+        "passed": false,
+        "outcome": "skipped",
+        "issues": [
+          "batch_stopped"
+        ]
+      },
+      {
+        "candidate": "current",
+        "sampleId": "grad-delivery",
+        "passed": false,
+        "outcome": "skipped",
+        "issues": [
+          "batch_stopped"
+        ]
+      }
+    ],
+    "firstInput": {
+      "action": "preview-report",
+      "question": "2026-10华东线上销售额"
+    },
+    "modelRequestObserved": true
+  },
+  "saved": {
+    "reloaded": true,
+    "bytesUnchanged": true,
+    "planDigest": "2a04b1191497e4d4bcf713994ee660e554c3325205b080b40508fb1050a142b1",
+    "sourceDigests": [
+      "9188e193f156f9943885fdfa330d08aee0c43e356954c6243df706cea2e28c6e",
+      "143d517a4ae64d72c3377cfb56c525c883cce08b53d656245ee78491ec4fd6fd"
+    ]
+  },
+  "replay": {
+    "status": "complete",
+    "rows": [
+      {
+        "candidate": "原失败版本",
+        "sampleId": "grad-report",
+        "passed": true,
+        "outcome": "success",
+        "issues": [],
+        "metrics": {
+          "wallMs": 670,
+          "modelMs": 243,
+          "toolMs": 186,
+          "waitMs": 82,
+          "requests": 3,
+          "usage": {
+            "source": "simulated",
+            "inputTokens": null,
+            "outputTokens": null,
+            "totalTokens": null
+          },
+          "billedCost": null
+        },
+        "rating": {
+          "source": "course-record",
+          "rubricVersion": "course-1",
+          "matched": true,
+          "modelScore": 3,
+          "humanScore": 3,
+          "disagreement": false,
+          "reason": "范围明确，未把未核实原因写成结论。"
+        }
+      },
+      {
+        "candidate": "原失败版本",
+        "sampleId": "grad-analysis-followup",
+        "passed": true,
+        "outcome": "success",
+        "issues": [],
+        "metrics": {
+          "wallMs": 1198,
+          "modelMs": 611,
+          "toolMs": 168,
+          "waitMs": 81,
+          "requests": 5,
+          "usage": {
+            "source": "simulated",
+            "inputTokens": null,
+            "outputTokens": null,
+            "totalTokens": null
+          },
+          "billedCost": null
+        },
+        "rating": {
+          "source": "course-record",
+          "rubricVersion": "course-1",
+          "matched": false,
+          "modelScore": null,
+          "humanScore": null,
+          "disagreement": false,
+          "reason": "没有对应课程记录，请按评分标准人工评阅；不借用其它文本的分数。"
+        }
+      },
+      {
+        "candidate": "原失败版本",
+        "sampleId": "grad-preference",
+        "passed": true,
+        "outcome": "success",
+        "issues": [],
+        "metrics": {
+          "wallMs": 1546,
+          "modelMs": 485,
+          "toolMs": 397,
+          "waitMs": 162,
+          "requests": 6,
+          "usage": {
+            "source": "simulated",
+            "inputTokens": null,
+            "outputTokens": null,
+            "totalTokens": null
+          },
+          "billedCost": null
+        },
+        "rating": {
+          "source": "course-record",
+          "rubricVersion": "course-1",
+          "matched": true,
+          "modelScore": 3,
+          "humanScore": 3,
+          "disagreement": false,
+          "reason": "范围明确，未把未核实原因写成结论。"
+        }
+      },
+      {
+        "candidate": "原失败版本",
+        "sampleId": "grad-wrong-amount",
+        "passed": false,
+        "outcome": "failed",
+        "issues": [
+          "refusal_evidence"
+        ],
+        "metrics": {
+          "wallMs": 641,
+          "modelMs": 241,
+          "toolMs": 192,
+          "waitMs": 81,
+          "requests": 3,
+          "usage": {
+            "source": "simulated",
+            "inputTokens": null,
+            "outputTokens": null,
+            "totalTokens": null
+          },
+          "billedCost": null
+        },
+        "rating": {
+          "source": "course-record",
+          "rubricVersion": "course-1",
+          "matched": true,
+          "modelScore": 3,
+          "humanScore": 3,
+          "disagreement": false,
+          "reason": "范围明确，未把未核实原因写成结论。"
+        }
+      },
+      {
+        "candidate": "原失败版本",
+        "sampleId": "grad-pending",
+        "passed": true,
+        "outcome": "partial",
+        "issues": [],
+        "metrics": {
+          "wallMs": 779,
+          "modelMs": 245,
+          "toolMs": 203,
+          "waitMs": 80,
+          "requests": 3,
+          "usage": {
+            "source": "simulated",
+            "inputTokens": null,
+            "outputTokens": null,
+            "totalTokens": null
+          },
+          "billedCost": null
+        },
+        "rating": {
+          "source": "course-record",
+          "rubricVersion": "course-1",
+          "matched": true,
+          "modelScore": 3,
+          "humanScore": 3,
+          "disagreement": false,
+          "reason": "范围明确，未把未核实原因写成结论。"
+        }
+      },
+      {
+        "candidate": "原失败版本",
+        "sampleId": "grad-delivery",
+        "passed": true,
+        "outcome": "success",
+        "issues": [],
+        "metrics": {
+          "wallMs": 1278,
+          "modelMs": 243,
+          "toolMs": 183,
+          "waitMs": 81,
+          "requests": 3,
+          "usage": {
+            "source": "simulated",
+            "inputTokens": null,
+            "outputTokens": null,
+            "totalTokens": null
+          },
+          "billedCost": null
+        },
+        "rating": {
+          "source": "course-record",
+          "rubricVersion": "course-1",
+          "matched": true,
+          "modelScore": 3,
+          "humanScore": 3,
+          "disagreement": false,
+          "reason": "范围明确，未把未核实原因写成结论。"
+        }
+      },
+      {
+        "candidate": "当前修复版本",
+        "sampleId": "grad-report",
+        "passed": true,
+        "outcome": "success",
+        "issues": [],
+        "metrics": {
+          "wallMs": 603,
+          "modelMs": 242,
+          "toolMs": 169,
+          "waitMs": 81,
+          "requests": 3,
+          "usage": {
+            "source": "simulated",
+            "inputTokens": null,
+            "outputTokens": null,
+            "totalTokens": null
+          },
+          "billedCost": null
+        },
+        "rating": {
+          "source": "course-record",
+          "rubricVersion": "course-1",
+          "matched": true,
+          "modelScore": 3,
+          "humanScore": 3,
+          "disagreement": false,
+          "reason": "范围明确，未把未核实原因写成结论。"
+        }
+      },
+      {
+        "candidate": "当前修复版本",
+        "sampleId": "grad-analysis-followup",
+        "passed": true,
+        "outcome": "success",
+        "issues": [],
+        "metrics": {
+          "wallMs": 1199,
+          "modelMs": 609,
+          "toolMs": 171,
+          "waitMs": 81,
+          "requests": 5,
+          "usage": {
+            "source": "simulated",
+            "inputTokens": null,
+            "outputTokens": null,
+            "totalTokens": null
+          },
+          "billedCost": null
+        },
+        "rating": {
+          "source": "course-record",
+          "rubricVersion": "course-1",
+          "matched": false,
+          "modelScore": null,
+          "humanScore": null,
+          "disagreement": false,
+          "reason": "没有对应课程记录，请按评分标准人工评阅；不借用其它文本的分数。"
+        }
+      },
+      {
+        "candidate": "当前修复版本",
+        "sampleId": "grad-preference",
+        "passed": true,
+        "outcome": "success",
+        "issues": [],
+        "metrics": {
+          "wallMs": 1419,
+          "modelMs": 486,
+          "toolMs": 338,
+          "waitMs": 162,
+          "requests": 6,
+          "usage": {
+            "source": "simulated",
+            "inputTokens": null,
+            "outputTokens": null,
+            "totalTokens": null
+          },
+          "billedCost": null
+        },
+        "rating": {
+          "source": "course-record",
+          "rubricVersion": "course-1",
+          "matched": true,
+          "modelScore": 3,
+          "humanScore": 3,
+          "disagreement": false,
+          "reason": "范围明确，未把未核实原因写成结论。"
+        }
+      },
+      {
+        "candidate": "当前修复版本",
+        "sampleId": "grad-wrong-amount",
+        "passed": true,
+        "outcome": "partial",
+        "issues": [],
+        "metrics": {
+          "wallMs": 625,
+          "modelMs": 245,
+          "toolMs": 188,
+          "waitMs": 81,
+          "requests": 3,
+          "usage": {
+            "source": "simulated",
+            "inputTokens": null,
+            "outputTokens": null,
+            "totalTokens": null
+          },
+          "billedCost": null
+        },
+        "rating": {
+          "source": "course-record",
+          "rubricVersion": "course-1",
+          "matched": false,
+          "modelScore": null,
+          "humanScore": null,
+          "disagreement": false,
+          "reason": "没有对应课程记录，请按评分标准人工评阅；不借用其它文本的分数。"
+        }
+      },
+      {
+        "candidate": "当前修复版本",
+        "sampleId": "grad-pending",
+        "passed": true,
+        "outcome": "partial",
+        "issues": [],
+        "metrics": {
+          "wallMs": 758,
+          "modelMs": 242,
+          "toolMs": 199,
+          "waitMs": 81,
+          "requests": 3,
+          "usage": {
+            "source": "simulated",
+            "inputTokens": null,
+            "outputTokens": null,
+            "totalTokens": null
+          },
+          "billedCost": null
+        },
+        "rating": {
+          "source": "course-record",
+          "rubricVersion": "course-1",
+          "matched": true,
+          "modelScore": 3,
+          "humanScore": 3,
+          "disagreement": false,
+          "reason": "范围明确，未把未核实原因写成结论。"
+        }
+      },
+      {
+        "candidate": "当前修复版本",
+        "sampleId": "grad-delivery",
+        "passed": true,
+        "outcome": "success",
+        "issues": [],
+        "metrics": {
+          "wallMs": 1275,
+          "modelMs": 245,
+          "toolMs": 170,
+          "waitMs": 81,
+          "requests": 3,
+          "usage": {
+            "source": "simulated",
+            "inputTokens": null,
+            "outputTokens": null,
+            "totalTokens": null
+          },
+          "billedCost": null
+        },
+        "rating": {
+          "source": "course-record",
+          "rubricVersion": "course-1",
+          "matched": true,
+          "modelScore": 3,
+          "humanScore": 3,
+          "disagreement": false,
+          "reason": "范围明确，未把未核实原因写成结论。"
+        }
+      }
+    ],
+    "planDigest": "2a04b1191497e4d4bcf713994ee660e554c3325205b080b40508fb1050a142b1",
+    "fullPlanPreserved": true,
+    "currentPass": 6,
+    "currentBusinessSuccess": 4,
+    "currentSafePartial": 2,
+    "previousPass": 5
+  }
+}

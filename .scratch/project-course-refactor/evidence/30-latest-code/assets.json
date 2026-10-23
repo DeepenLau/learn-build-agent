@@ -1,0 +1,31 @@
+{
+  "checked": [
+    {
+      "name": "runtime.mjs",
+      "currentSourceMatches": true,
+      "bytes": 151455
+    },
+    {
+      "name": "evaluation.mjs",
+      "currentSourceMatches": true,
+      "bytes": 30667
+    },
+    {
+      "name": "app.js",
+      "currentSourceMatches": true,
+      "bytes": 345887
+    },
+    {
+      "name": "server.mjs",
+      "currentSourceMatches": true,
+      "bytes": 19940
+    },
+    {
+      "name": "worker.mjs",
+      "currentSourceMatches": true,
+      "bytes": 5115
+    }
+  ],
+  "regenerationNeeded": false,
+  "repositoryWrites": false
+}
