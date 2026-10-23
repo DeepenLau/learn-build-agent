@@ -43,9 +43,10 @@ export function createSalesMcpServer(query: McpQueryRunner, scenario: McpScenari
         if(scenario==='mcp-protocol-error')throw new McpError(ErrorCode.InvalidParams,'Teaching protocol rejection.');
         if (scenario === 'mcp-tool-failure')
             return { isError: true, content: [{ type: 'text', text: JSON.stringify({ ok: false, code: 'data_unavailable' }) }] };
-        if(scenario==='mcp-slow-query')await new Promise<void>((resolve,reject)=>{
+        // Keep recovered teaching probes in flight so simultaneous cache misses can observe half-open.
+        if(scenario==='mcp-slow-query'||scenario==='mcp-circuit-recover')await new Promise<void>((resolve,reject)=>{
             const abort=()=>{clearTimeout(timer);reject(new McpError(ErrorCode.RequestTimeout,'Query wait cancelled.'));};
-            const timer=setTimeout(()=>{extra.signal.removeEventListener('abort',abort);resolve();},6000);
+            const timer=setTimeout(()=>{extra.signal.removeEventListener('abort',abort);resolve();},scenario==='mcp-circuit-recover'?50:6000);
             extra.signal.addEventListener('abort',abort,{once:true});if(extra.signal.aborted)abort();
         });
         const result = asRecord(await boundedQuery({ kind: 'call', name: request.params.name, arguments: request.params.arguments ?? {} }, extra.signal));

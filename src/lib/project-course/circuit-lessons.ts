@@ -27,7 +27,7 @@ const probing=lab([{query:east},{query:before},{waitMs:650},{parallel:[south,off
 const healthyAfterProbe=lab([{query:east},{query:before},{waitMs:650},{query:south},{query:healthy}]);
 const failedProbe=lab([{query:east},{query:before},{waitMs:650},{query:south},{waitMs:650},{query:healthy}]);
 const sample={report:{completeness:'complete',missing:[],title:'销售事实报告',body:'以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。',facts:[{status:'found',amountCents:120000,rowIds:['s5'],filters:east,dataset:'course-sales-v1',unit:'分'}]}};
-const common={stage:'S8',version:'2',checksVersion:'2',mcp:true,mcpHttp:true,queryCache:true,status:'published' as const,streaming:true,input:'2026-10华东线上销售额',sampleInput:{action:'preview-report',question:'2026-10华东线上销售额'},sampleOutput:sample,sampleResult:sample};
+const common={stage:'S8',version:'2',checksVersion:'3',mcp:true,mcpHttp:true,queryCache:true,status:'published' as const,streaming:true,input:'2026-10华东线上销售额',sampleInput:{action:'preview-report',question:'2026-10华东线上销售额'},sampleOutput:sample,sampleResult:sample};
 
 export const circuitLessons:ProjectLesson[]=[
  {...common,id:'open-failing-service',title:'让持续失败的服务暂停调用',order:1400,check:'circuit-open',starter:circuitOpenStarter,reference:circuitOpenProject,
@@ -59,7 +59,7 @@ export const circuitLessons:ProjectLesson[]=[
  prerequisites:['能根据安全错误分类计数，并在两次暂时失败后暂停主服务调用'],legacyTopics:['14.3'],blocks:[
   {kind:'observe',text:'先选择服务恢复故障，再运行：'+probing+'。两次失败后等待 650 ms，然后同时发起两个不同范围的查询。完成本课后只能有一个请求成为 probe；它的真实结果决定服务恢复还是继续暂停。这些键都不同，不能把缓存命中或single-flight当作半开拦截。'},
   {kind:'observe',text:'再用一个独立实验核对恢复后的普通读取：'+healthyAfterProbe+'。这次不加并发的被拦请求，最后一个新范围应真实调用已恢复主服务。两次实验分别核对并发资格与恢复后的读取，都使用原24步上限。'},
-  {kind:'text',text:'本工程冷却 600 ms，课程恢复夹具的故障窗口为 500 ms。时间到只说明可以尝试一次，状态仍保持 open，直到下一条查询取得探测资格。half-open 表示这次探测正在进行；其它同时到达的查询不能再创建探测。'},
+  {kind:'text',text:'本工程冷却 600 ms，课程恢复夹具的故障窗口为 500 ms；恢复后的查询再等待 50 ms，让并发实验能观察到尚未完成的探测。这是受控故障场景的延迟，不代表真实服务速度。时间到只说明可以尝试一次，状态仍保持 open，直到下一条查询取得探测资格。half-open 表示这次探测正在进行；其它同时到达的查询不能再创建探测。'},
   {kind:'task',text:'上一版在 open 时立即返回。把这条提前结束改为按 probeAfter、probes 与剩余额度判断。符合条件时，先同步写 half-open 并增加 probes，再 await 后续操作。这样另一个并发查询读到 half-open 时会被拦住。每条自动链最多 1 次 probe、4 次主服务调用，创建另一个 helper 不能把这些已用次数清零。'},
   code(circuitProbeProject,'src/circuit-read.ts','  async read(','   try{'),{kind:'diff',file:'src/circuit-read.ts'},
   {kind:'task',text:'探测成功后才写 closed、清零 consecutiveFailures 并清除 probeAfter。探测仍失败就重新写 open 和冷却时间，保留失败记录；本链的一次探测已经用完，后续等待不能补发第二次。权限或协议拒绝也不能当作恢复成功。'},
@@ -85,6 +85,7 @@ export const circuitLessons:ProjectLesson[]=[
  prerequisites:['会拒绝不等价镜像，并保留已经核验的事实与失败回执'],legacyTopics:['14.7'],blocks:[
   {kind:'observe',text:'先点“生成报告预览”，使用“2026-10华东线上销售额”，核对 report.completeness 为 complete、missing 为空。再准备主来源可查、镜像不可用的场景：先保存当前工程检查点，在 circuit-sources.ts 的普通数据分支把 return {primary:value,backup:value} 改为 return {primary:value,backup:null}，另存“无镜像观察版”，选择只让华南查询失败的课程故障。然后新建任务，输入“2026-10华东和华南线上销售额”。先继续查询，再读取保存的状态。观察结束后恢复 backup:value 并运行完整检查；旧任务仍绑定观察版源码，回看时恢复对应代码检查点。'},
   {kind:'text',text:'完成缺项接线后，华东查询已成功、华南仍缺事实时，任务先保存 partial-report。下一阶段让模型依据已有事实和缺项写正文，完成后保存 partial 并进入 handoff。当前返回的是“部分结果，待人工处理”，尚未生成或交付已批准文件。'},
+  {kind:'text',text:'本次部分报告实验关闭镜像，给查询终答和保存留出额度。若额外执行备用读取与核验，可能在完成查询轮之前就耗尽预算；这时保留已取得事实并交接，不应声称已经进入 partial-report。行为检查分别验证这两条路径。'},
   {kind:'task',text:'missingSchema 与 missingFor 已提供。它们先用当前完整轮的query-outcome核对已完成修复，再从尚未解决的错误保留callId/code；原首错仍留在轨迹与重试账本。随后按相同 callId 找到最近失败观察的 filters。没有可确认条件时写 null，不能补猜范围。未完成的比较期间也要列入 missing。成功事实原样保留，不用失败结果填零或凑出完整比较。'},
   code(circuitPartialProject,'src/circuit-report.ts'),
   {kind:'task',text:'在已有 generateReport 中，保留“没有已核事实就结束”的判断，移除对所有非空 missing 直接抛错的分支，把 missingFor 的结果交给 composeReport。报告的 completeness/missing 字段、模型请求和校验已提供：parseReport 核对原金额、来源及完整缺项条目的出现次数，允许重排，拒绝遗漏、重复或改条件；missing 非空只能是 partial。保留这些规则和自写正文指令，模型继续负责生成正文。'},

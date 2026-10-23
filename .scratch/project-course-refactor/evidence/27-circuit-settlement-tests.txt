@@ -1,0 +1,12 @@
+✔ the public checks accept the continued personal implementation and expose the incomplete challenge (29035.850167ms)
+✔ cooldown alone never closes the circuit and a probe must restore actual reads at new cache keys (3483.436125ms)
+✔ stopping a real probe leaves an unfinished intent and a new run cannot obtain another probe allowance (1657.810542ms)
+✔ all circuit lessons verify their current project through actual MCP and task boundaries (50982.711791ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86386.961417
