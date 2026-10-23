@@ -23,6 +23,7 @@ pnpm dev
 pnpm test
 pnpm accept:course
 pnpm check:lessons
+pnpm check:projects
 pnpm lint
 pnpm build
 pnpm start
@@ -30,6 +31,7 @@ pnpm start
 
 - `accept:course` 对照 `docs/course-outline.md` 检查目录、唯一标识、版本、内容与课时引用，并在真实隔离环境逐课执行 64 份参考实现和 64 份故障样例。默认写入 `.scratch/online-course/evidence/12-course-report.json`；也可传输出路径：`pnpm accept:course /tmp/course-report.json`。结构错误、异常执行或故障样例意外通过会以非零状态退出。
 - `check:lessons` 检查全部 128 份起点与参考代码的 TypeScript 语义，使用与编辑器相同的课程类型声明。
+- `check:projects` 检查所有已发布新版课时的多文件起点与参考工程。使用 strict、ES2022、运行时导入规则和实际 `zod/v3` 声明，不引入 DOM/Node 类型；源码语义错误或同一工程版本对应不同源码时返回非零。默认报告写入系统临时目录的 `project-course-type-audit.json`，也可指定 `pnpm check:projects /tmp/project-types.json`。相同完整源码只编译一次，报告仍保留每课两种版本及文件位置。控制组可用 `pnpm prepare:zod && pnpm exec tsx --test tests/project-type-audit.test.ts` 单独运行。该命令不执行学习者代码，不代替行为验收或浏览器编辑器检查。
 - `tests/browser-*.mjs` 是浏览器流程检查模块，接收已有 Ego Page 和本地服务地址。使用共享任务空间串行执行；不要与其他浏览器操作并发。它们包括编辑、运行、验收、导航、资源失败、存储与模型传输替身验证。
 - 验收记录在 `.scratch/online-course/evidence/`。真实 OpenAI/DeepSeek 联网和真人 10 分钟试学单独记录，自动测试不会宣称这些已通过。
 
