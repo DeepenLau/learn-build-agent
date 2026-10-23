@@ -23,6 +23,7 @@
 
 - `tests/project-graduation-guide.test.ts` + `project-final-entry.test.ts`：6测试通过；六课共28行行为检查。最终导出/入口4测试也通过。
 - 毕业全六例、历史保存与冻结完整回放通过；实际包脚本 `pnpm accept:graduation` 的主体命令exit0，执行记录见[实际包日志](29-native.txt)。
+- 三项最终审查修复的4个针对性回归全部通过：[日志](29-review-final.txt)。
 - 六课12个变体及实际个人续作语义类型0错误/0版本冲突：[报告](29-final-types.json)。最终host tsc exit0，lint exit0且无警告。
 - Next build exit0发生在最后三项审查修复之前：[日志](29-build-before-review-fixes.txt)。根任务负责修复后的最终整合build；本票不把旧build写成覆盖最后UI改动。
 - 没有调用真实供应商、发送外部报告、云部署或浏览器操作。真实MCP、QuickJS片段、Node文件与进程恢复分别有证据；模拟模型质量、真人试学和未做UI路径不宣称通过。
