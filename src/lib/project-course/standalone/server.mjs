@@ -178,7 +178,11 @@ const server = createServer(async (request, response) => {
     response.once('close', () => active.get(value.runId)?.());
     const result = await runProject(value.input, value.runId, value.scenario ?? 'normal', value.mode ?? 'simulated', streamed ? event => write({ type: 'event', event }) : undefined, streamed ? snapshot => write({ type: 'snapshot', snapshot }) : undefined, Object.hasOwn(value, 'data') ? { data: value.data } : {}, conversation);
     if (response.destroyed) return;
-    if (streamed) { write({ type: 'result', result }); response.end(); }
+    if (streamed) {
+      const terminal = { ...result };
+      delete terminal.events; delete terminal.logs; delete terminal.outputText;
+      write({ type: 'result', result: terminal }); response.end();
+    }
     else { response.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); response.end(JSON.stringify(result)); }
   } catch { if (!response.headersSent) response.writeHead(400); response.end('请求或工程文件无效，请检查 project.json 与 project/。'); }
 });

@@ -1,0 +1,260 @@
+{
+  "commit": "a0691a6c43f4428888c40def5387150652eac5ec",
+  "directory": "/tmp/project-stream-boundary-niSzd5",
+  "archiveSha256": "84e85bf8e6b13ee1a605c2a29369c01da2d4c4c8cc126bd142129ec083b09692",
+  "source": {
+    "id": "stream-boundary",
+    "version": "1",
+    "entry": "src/main.ts",
+    "files": {
+      "src/main.ts": "export function run(input: string) {\n  const count = input === 'chunk-control' ? 120 : 200;\n  for (let i = 0; i < count; i++) console.log('\\u0001'.repeat(75));\n  return { ok: true };\n}\n"
+    }
+  },
+  "budget": {
+    "timeMs": 5000,
+    "outputChars": 16000,
+    "memoryBytes": 16777216,
+    "maxSteps": 24,
+    "maxRequests": 8,
+    "maxOutputTokens": 4000
+  },
+  "nulProbe": {
+    "source": {
+      "id": "stream-boundary",
+      "version": "nul-probe",
+      "entry": "src/main.ts",
+      "files": {
+        "src/main.ts": "export function run(input: string) {\n  const count = input === 'chunk-control' ? 120 : 200;\n  for (let i = 0; i < count; i++) console.log('\\0'.repeat(75));\n  return { ok: true };\n}\n"
+      }
+    },
+    "webRuntime": {
+      "status": "completed",
+      "value": {
+        "ok": true
+      },
+      "logs": 200,
+      "events": 201,
+      "logChars": 0
+    }
+  },
+  "webRuntime": {
+    "status": "completed",
+    "value": {
+      "ok": true
+    },
+    "logs": 200,
+    "events": 201,
+    "logChars": 15000
+  },
+  "cases": [
+    {
+      "input": "full",
+      "runId": "1afc42dc-a714-4121-9e9f-2ef5f177a873",
+      "bytes": 378129,
+      "chars": 374113,
+      "sha256": "d59def8bddd720749b2618f94af6d17d9c5b5bddafe7966dd7b579431ec73f97",
+      "networkChunkBytes": [
+        304,
+        749,
+        25518,
+        30791,
+        36851,
+        56733,
+        65529,
+        65536,
+        65536,
+        30582
+      ],
+      "lineCount": 203,
+      "maxLineChars": 225174,
+      "maxLineBytes": 227182,
+      "finalLineChars": 225174,
+      "finalLineBytes": 227182,
+      "terminal": {
+        "status": "completed",
+        "value": {
+          "ok": true
+        },
+        "logs": 200,
+        "events": 201,
+        "logChars": 15000
+      },
+      "jsonApi": {
+        "status": "completed",
+        "value": {
+          "ok": true
+        },
+        "logs": 200,
+        "events": 201,
+        "logChars": 15000
+      },
+      "liveClient": {
+        "status": "failed",
+        "error": "运行消息超过上限",
+        "errorKind": "infrastructure",
+        "logs": 200,
+        "events": 201,
+        "logChars": 15000
+      },
+      "replays": [
+        {
+          "mode": "lines",
+          "chunkCount": 203,
+          "inputBytesSha256": "d59def8bddd720749b2618f94af6d17d9c5b5bddafe7966dd7b579431ec73f97",
+          "result": {
+            "status": "failed",
+            "error": "运行消息超过上限",
+            "errorKind": "infrastructure",
+            "logs": 200,
+            "events": 201,
+            "logChars": 15000
+          }
+        },
+        {
+          "mode": "1024-bytes",
+          "chunkCount": 370,
+          "inputBytesSha256": "d59def8bddd720749b2618f94af6d17d9c5b5bddafe7966dd7b579431ec73f97",
+          "result": {
+            "status": "failed",
+            "error": "运行消息超过上限",
+            "errorKind": "infrastructure",
+            "logs": 200,
+            "events": 201,
+            "logChars": 15000
+          }
+        },
+        {
+          "mode": "coalesced",
+          "chunkCount": 1,
+          "inputBytesSha256": "d59def8bddd720749b2618f94af6d17d9c5b5bddafe7966dd7b579431ec73f97",
+          "result": {
+            "status": "failed",
+            "error": "运行消息超过上限",
+            "errorKind": "infrastructure",
+            "logs": 0,
+            "events": 0,
+            "logChars": 0
+          }
+        }
+      ],
+      "candidateFinalWithoutRepeatedEventsLogs": {
+        "chars": 392,
+        "utf8Bytes": 392,
+        "onlyMeasurement": true
+      }
+    },
+    {
+      "input": "chunk-control",
+      "runId": "73337b9a-5a25-4422-ad00-636584ed5e27",
+      "bytes": 227187,
+      "chars": 224771,
+      "sha256": "08e5ac7f980739f78641c24af615ff4354e9c8eb4917898d2ed4898167acbabf",
+      "networkChunkBytes": [
+        313,
+        749,
+        6743,
+        751,
+        4506,
+        5257,
+        6759,
+        10514,
+        12767,
+        15771,
+        26327,
+        258,
+        65529,
+        65536,
+        5407
+      ],
+      "lineCount": 123,
+      "maxLineChars": 135263,
+      "maxLineBytes": 136471,
+      "finalLineChars": 135263,
+      "finalLineBytes": 136471,
+      "terminal": {
+        "status": "completed",
+        "value": {
+          "ok": true
+        },
+        "logs": 120,
+        "events": 121,
+        "logChars": 9000
+      },
+      "jsonApi": {
+        "status": "completed",
+        "value": {
+          "ok": true
+        },
+        "logs": 120,
+        "events": 121,
+        "logChars": 9000
+      },
+      "liveClient": {
+        "status": "completed",
+        "value": {
+          "ok": true
+        },
+        "logs": 120,
+        "events": 121,
+        "logChars": 9000
+      },
+      "replays": [
+        {
+          "mode": "lines",
+          "chunkCount": 123,
+          "inputBytesSha256": "08e5ac7f980739f78641c24af615ff4354e9c8eb4917898d2ed4898167acbabf",
+          "result": {
+            "status": "completed",
+            "value": {
+              "ok": true
+            },
+            "logs": 120,
+            "events": 121,
+            "logChars": 9000
+          }
+        },
+        {
+          "mode": "1024-bytes",
+          "chunkCount": 222,
+          "inputBytesSha256": "08e5ac7f980739f78641c24af615ff4354e9c8eb4917898d2ed4898167acbabf",
+          "result": {
+            "status": "completed",
+            "value": {
+              "ok": true
+            },
+            "logs": 120,
+            "events": 121,
+            "logChars": 9000
+          }
+        },
+        {
+          "mode": "coalesced",
+          "chunkCount": 1,
+          "inputBytesSha256": "08e5ac7f980739f78641c24af615ff4354e9c8eb4917898d2ed4898167acbabf",
+          "result": {
+            "status": "failed",
+            "error": "运行消息超过上限",
+            "errorKind": "infrastructure",
+            "logs": 0,
+            "events": 0,
+            "logChars": 0
+          }
+        }
+      ],
+      "candidateFinalWithoutRepeatedEventsLogs": {
+        "chars": 401,
+        "utf8Bytes": 401,
+        "onlyMeasurement": true
+      }
+    }
+  ],
+  "service": "http://127.0.0.1:57144",
+  "assertions": {
+    "runtimeWithinBudget": true,
+    "actualExportServerMatchesSource": true,
+    "fullTerminalLineExceedsClientLimit": true,
+    "identicalControlBytesProduceChunkDependentStatus": true
+  },
+  "serverStopped": true,
+  "serverStderr": ""
+}

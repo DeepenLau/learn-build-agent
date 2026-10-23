@@ -1,0 +1,30 @@
+✖ the same actual output evidence survives separate, fragmented and coalesced network messages (57.545708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 448.863083
+
+✖ failing tests:
+
+test at tests/standalone-transport.test.ts:78:1
+✖ the same actual output evidence survives separate, fragmented and coalesced network messages (57.545708ms)
+  AssertionError [ERR_ASSERTION]: 运行消息超过上限
+  + actual - expected
+
+  + 'failed'
+  - 'completed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-stream-boundary/learn-build-agent/tests/standalone-transport.test.ts:94:14)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

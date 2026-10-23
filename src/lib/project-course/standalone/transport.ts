@@ -28,9 +28,9 @@ export function startStandaloneExecution(input: unknown, scenario: ProjectScenar
         const { done, value } = await reader.read();
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
-        if (buffer.length > 200_000) throw new Error('运行消息超过上限');
         let newline;
         while ((newline = buffer.indexOf('\n')) >= 0) {
+          if (newline > 200_000) throw new Error('运行消息超过上限');
           const message = JSON.parse(buffer.slice(0, newline)); buffer = buffer.slice(newline + 1);
           if (settled || message.runId !== runId) continue;
           if (message.type === 'snapshot') { projectSnapshot = message.snapshot; continue; }
@@ -44,6 +44,7 @@ export function startStandaloneExecution(input: unknown, scenario: ProjectScenar
             options.onEvent?.(event);
           } else if (message.type === 'result') finish(cancelled ? { status: 'stopped', error: '已主动停止；已收到的片段已保留' } : message.result);
         }
+        if (buffer.length > 200_000) throw new Error('运行消息超过上限');
       }
       if (!settled && !cancelled) throw new Error('运行连接提前结束；已保留收到的片段');
     } catch (error) {
