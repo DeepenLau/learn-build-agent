@@ -11,7 +11,7 @@ import { instructionProject } from '../src/lib/project-course/stage-one';
 import { streamingRecoveryProject } from '../src/lib/project-course/streaming';
 import type { ProjectSource } from '../src/lib/execution/types';
 
-async function accept(project: ProjectSource, file: string, changed: string, expected: unknown, editedExpected: unknown, streaming = false) {
+async function accept(project: ProjectSource, file: string, changed: string, expected: unknown, editedExpected: unknown, options: { requiresModel?: boolean; streaming?: boolean } = {}) {
   const directory = await mkdtemp(join(tmpdir(), 'course-standalone-'));
   await writeFile(join(directory, 'project.tar'), await createProjectArchive(project));
   execFileSync('tar', ['-xf', 'project.tar'], { cwd: directory });
@@ -27,8 +27,15 @@ async function accept(project: ProjectSource, file: string, changed: string, exp
     });
     assert.deepEqual(await (await fetch(`${url}/api/model-config`)).json(), { configured: false });
     const unconfigured = await (await fetch(`${url}/api/run`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ runId: 'unconfigured-real', input: '开发者', mode: 'real' }) })).json();
-    assert.equal(unconfigured.status, 'failed'); assert.match(unconfigured.error, /configuration/);
-    assert.equal(unconfigured.events.length, 0); assert.equal(unconfigured.projectSnapshot.mode, 'real');
+    if (options.requiresModel) {
+      assert.equal(unconfigured.status, 'failed'); assert.match(unconfigured.error, /configuration/);
+      assert.equal(unconfigured.events.filter((event: { kind: string }) => event.kind === 'model-request').length, 1);
+      assert.equal(unconfigured.events.some((event: { kind: string }) => event.kind === 'model-response' || event.kind === 'final'), false);
+    } else {
+      assert.equal(unconfigured.status, 'completed'); assert.deepEqual(unconfigured.value, expected);
+      assert.equal(unconfigured.events.some((event: { kind: string }) => event.kind === 'model-request'), false);
+    }
+    assert.equal(unconfigured.projectSnapshot.mode, 'real');
     const run = async (runId: string) => {
       const response = await fetch(`${url}/api/run`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ runId, input: '开发者' }) });
       assert.equal(response.status, 200); return response.json();
@@ -60,12 +67,12 @@ async function accept(project: ProjectSource, file: string, changed: string, exp
     await writeFile(join(directory, 'project', project.entry), project.files[project.entry]);
     assert.equal((await run('after-stop')).status, 'completed');
     const streamEvidence = [];
-    if (streaming) for (const scenario of ['normal', 'stream-start-failure', 'stream-interrupted', 'stop']) {
+    if (options.streaming) for (const scenario of ['normal', 'stream-start-failure', 'stream-interrupted', 'stop']) {
       const runId = `stream-${scenario}`;
       const response = await fetch(`${url}/api/run`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/x-ndjson' }, body: JSON.stringify({ runId, input: '观察逐段输出与中断保留', scenario: scenario === 'stop' ? 'normal' : scenario }) });
       assert.equal(response.status, 200);
       const reader = response.body!.getReader(), decoder = new TextDecoder();
-      let buffer = '', deltas = 0, terminal: { status: string; outputText: string } | undefined;
+      let buffer = '', outputText = '', deltas = 0, terminal: { status: string } | undefined;
       const eventKinds: string[] = [];
       for (;;) {
         const chunk = await reader.read();
@@ -80,6 +87,7 @@ async function accept(project: ProjectSource, file: string, changed: string, exp
             eventKinds.push(message.event.kind);
             if (message.event.kind === 'text-delta') {
               deltas++;
+              outputText += String(message.event.output);
               if (scenario === 'stop' && deltas === 1) await fetch(`${url}/api/stop`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ runId }) });
             }
           } else if (message.type === 'result') terminal = message.result;
@@ -88,7 +96,7 @@ async function accept(project: ProjectSource, file: string, changed: string, exp
       assert.equal(terminal?.status, scenario === 'normal' ? 'completed' : scenario === 'stop' ? 'stopped' : 'failed');
       if (scenario === 'stream-start-failure') assert.equal(deltas, 0);
       if (scenario === 'stream-interrupted') assert.equal(deltas, 2);
-      if (scenario !== 'stream-start-failure') assert.ok(deltas > 0 && terminal!.outputText.length > 0);
+      if (scenario !== 'stream-start-failure') assert.ok(deltas > 0 && outputText.length > 0);
       if (scenario !== 'normal') assert.equal(eventKinds.includes('model-response') || eventKinds.includes('final'), false);
       streamEvidence.push({ scenario, deltas, status: terminal!.status });
     }
@@ -98,7 +106,7 @@ async function accept(project: ProjectSource, file: string, changed: string, exp
 async function main() {
   const greeting = { ...minimalProject, files: { ...minimalProject.files, 'src/greeting.ts': `export function greet(name: string) { return '欢迎，' + name; }` } };
   await accept(greeting, 'src/greeting.ts', `export function greet(name: string) { return '已修改，' + name; }`, { message: '欢迎，开发者' }, { message: '已修改，开发者' });
-  await accept(instructionProject, 'src/prompt.ts', `export const instructions = '只输出给定来源。';`, { answer: '模拟回答：开发者\n收到的指令：你是业务助理，只根据给定记录，用列表回答。' }, { answer: '模拟回答：开发者\n收到的指令：只输出给定来源。' });
-  await accept(streamingRecoveryProject, 'src/prompt.ts', `export const instructions = '只输出给定来源。';`, { answer: '模拟回答：开发者\n收到的指令：你是业务助理，只根据给定记录，用列表回答。' }, { answer: '模拟回答：开发者\n收到的指令：只输出给定来源。' }, true);
+  await accept(instructionProject, 'src/prompt.ts', `export const instructions = '只输出给定来源。';`, { answer: '模拟回答：开发者\n收到的指令：你是业务助理，只根据给定记录，用列表回答。' }, { answer: '模拟回答：开发者\n收到的指令：只输出给定来源。' }, { requiresModel: true });
+  await accept(streamingRecoveryProject, 'src/prompt.ts', `export const instructions = '只输出给定来源。';`, { answer: '模拟回答：开发者\n收到的指令：你是业务助理，只根据给定记录，用列表回答。' }, { answer: '模拟回答：开发者\n收到的指令：只输出给定来源。' }, { requiresModel: true, streaming: true });
 }
 void main().catch(error => { console.error(error); process.exitCode = 1; });
