@@ -1,0 +1,5 @@
+$ node verify.mjs
+评测状态：complete；固定模拟，没有使用真实模型 Key。
+base 基准版本：规则通过 5/6；{"success":4,"partial":1,"failed":1,"cancelled":0,"skipped":0,"infrastructure":0}
+当前工程：规则通过 6/6；{"success":4,"partial":2,"failed":0,"cancelled":0,"skipped":0,"infrastructure":0}
+已保存 evaluation-1792770475577.json；已有同名文件不会覆盖。未完成记录须按原状态解释。

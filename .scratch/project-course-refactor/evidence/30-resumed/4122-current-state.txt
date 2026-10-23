@@ -1,0 +1,161 @@
+- link "跳至课时内容":
+  - /url: "#course-content"
+- banner:
+  - button "打开学习目录":
+  - 'link "{} Agent Lab"':
+    - /url: /
+    - generic: "{}"
+    - strong: Agent Lab
+  - button "模型配置":
+  - generic: 外观主题
+  - combobox "外观主题":
+    - option "跟随系统" [selected]
+    - option "浅色"
+    - option "深色"
+- main:
+  - article:
+    - navigation "工程课时导航":
+      - link "多文件起点":
+        - /url: /project
+      - link "全部阶段与课时":
+        - /url: /curriculum
+      - link "上一主线课：把事实与不确定影响交给人核对":
+        - /url: /project/handoff-verified-results
+      - link "下一主线课：复用已经完成的只读查询":
+        - /url: /project/cache-read-queries
+    - paragraph: 页面沿用你上次编辑的工程。导读中的“起点”指本课参考起点，可在下方“工程草稿与检查点”中对照，或保留当前工程后切换。
+    - paragraph: S8 · 处理失败与控制成本 · 约 10 分钟，待试学校准
+    - heading "重建环境后不重开失败链" [level=1]
+    - paragraph: 前置：能保存带事实和影响范围的交接记录，并复核幂等交付
+    - strong: 先运行并观察
+    - paragraph: 故障起点在读取 handoff 或 running 后清空次数与余额。先让网络连续失败，再刷新读取并继续：旧失败链可能重新请求。修复后，即使换正常场景、换错误文案或重建运行环境，也不能重新领取这条链的次数。
+    - strong: 本次修改
+    - paragraph: 删除清空 retry 状态的分支，保留已保存尝试、消耗与成果；handoff 直接返回，running 只生成注明不确定消耗的交接。检查会在实际等待时停止，随后从新沙箱恢复，并核对没有新的模型、工具或等待事件。
+    - generic "对照本课改动：src/task-run.ts"
+    - paragraph: 参考 · src/task-run.ts:1–82
+    - generic "展开本课片段 · 82 行"
+    - generic "完整文件：src/task-run.ts"
+    - strong: 本次修改
+    - paragraph: 使用自己的工程完成两组独立实验：网页创建任务、查询后故障、真实刷新再读；下载当前代码，在独立目录创建任务、故障后真正退出 Node，再启动新进程读同一记录。分别核对原问题、事实、首错、次数及没有重复效果。导出包不含任务私密记录，批准不跨宿主继承。
+    - paragraph: 再用变化数据和正常空集验证查询与报告仍由现有核心执行。分析失败只能进入原片段修复，权限与资源上限保持不变；有效修复可以继续生成报告，原首错仍留在账本。两次分析后继续失败就留下证据。当前小样例能在原额度内完成，较长片段、数据与状态仍可能达到真实上限；此时保留已保存的事实并交接，不保证所有最大字段组合都能一次跑完。等待、分析、模型和输出共用当前运行限制，不能在 catch 中新建一轮执行器绕过。
+    - heading "核对当前工程" [level=2]
+    - paragraph: 检查始终使用模拟场景，不使用真实模型配置。每项核对当前工程的实际运行；全部通过且代码未变时保存工程检查点，阅读标记仍由你自己决定。
+    - button "检查本课行为" [disabled]
+    - button "运行参考版本" [disabled]
+    - heading "预置 MCP SDK 两端代码" [level=2]
+    - paragraph: 以下是实际运行的可信脚手架，只读展示。可编辑的 mcp-client.ts / mcp-service.ts 使用 adapters.mcp 接入它们；QuickJS 不导入 Node SDK。网页用内存协议模拟，下载后按工程选择实际 HTTP 或 stdio；HTTP 的会话终止与连接关闭分别处理。
+    - generic "协议错误轨迹：保留配对与代码，省略异常详情"
+    - generic "SDK Client：初始化、发现、调用与关闭"
+    - generic "SDK Server：协议能力与工具注册"
+    - generic "固定 stdio 命令与环境边界"
+    - generic "stdio 服务进程与隔离查询入口"
+    - generic "捕获当前查询源码与运行预算"
+    - generic "在 QuickJS 中加载你的注册与查询模块"
+    - generic "HTTP Client：固定目标、会话终止与连接关闭"
+    - generic "HTTP Server：授权、独立会话与资源释放"
+    - generic "固定 HTTP 服务进程与私有启动信息"
+    - generic "HTTP 服务进程与同一隔离查询"
+    - generic "课程服务授权的数据与只读范围"
+    - generic "文档与网页投毒样本（合成资料）"
+    - region "新版学习记录":
+      - heading "本课学习记录" [level=2]
+      - button "标记本课已读"
+      - status: 学习记录已保存
+      - paragraph: 阅读标记只记录你读过本课。工程是否通过，查看上方模拟行为验收。
+      - paragraph: 本课用于继续编写的参考版本：尚未选用。
+      - paragraph: 选择参考、恢复代码检查点和标记已读都不会补记验收通过。学习记录保存在当前浏览器。
+      - button "导出迁移前原文"
+      - button "导出新版学习记录"
+    - region "工程草稿与检查点":
+      - heading "工程草稿与检查点" [level=2]
+      - status: 工程已自动保存 · 编辑修订 10
+      - paragraph: 当前基准：S7 / analysis-checked-v1。跨课继续使用这份工程，回看旧课不会恢复旧代码。
+      - paragraph: 工程检查点保存代码；业务任务的执行位置会在任务恢复课单独保存。记录仅在当前浏览器，清除站点数据会丢失。
+      - button "导出工程记录备份"
+      - button "导出迁移前原文"
+      - status: 参考版本已更新：analysis-checked-v1 → analysis-checked-v2。你的文件没有自动合并；下方保留旧基准，可对照后再选择新版本。
+      - paragraph: 本课另行提供这些文件：src/context-session.ts、src/context-prompt.ts、src/context-policy.ts、src/context-budget.ts、src/context-compact.ts、src/context-summary.ts、src/context-memory.ts、src/memory-contract.ts、src/memory.ts、src/memory-observation.ts、src/memory-recall.ts、src/memory-context.ts、src/memory-budget.ts、src/memory-correct.ts、src/report-preference.ts、src/conversation.ts、src/report.ts、src/report-contract.ts、src/report-approval.ts、src/task-context.ts、src/task-progress.ts、src/task-snapshot.ts、src/task-approval.ts、src/task-contract.ts、src/task-run.ts、src/mcp-service.ts、src/mcp-client.ts、src/mcp-result.ts、src/mcp-mode.ts、src/queries.ts、src/mcp-transport.ts、src/mcp-errors.ts、src/mcp-scope.ts、src/analysis-history.ts、src/query-outcome.ts、src/retry-contract.ts、src/retry-policy.ts、src/retry-run.ts。补入只添加缺失文件，已有实现保留；本课修改范围见代码导读。
+      - button "补入本课提供的文件" [disabled]
+      - generic "参考版本与完整工程对照"
+      - button "保存本课工程检查点" [disabled]
+      - paragraph: 完成本课修改后可保存代码检查点。保存不代表验收通过，也不修改阅读记录。
+      - generic "已保存工程检查点（2）"
+    - generic "工程评测与版本比较"
+    - option "课程旧版：未核对报告事实 · evaluation-before-fact-check-v2" [selected]
+    - option "切换前：analysis-wired-v1 · analysis-wired-v1"
+    - option "修复分析并证明已有行为未回归 · 通过规则 1 · analysis-checked-v1"
+  - paragraph: 我的工程 · analysis-checked-v1 · 修订 10 · 已保存
+  - heading "代码与运行结果" [level=2]
+  - text: 下次运行
+  - combobox "下次运行模式":
+    - option "模拟响应" [selected]
+    - option "真实调用（先配置）" [disabled]
+  - status: 无需 Key · 可先用模拟练习
+  - generic: 切换只影响下次运行；规则检查始终使用模拟响应。
+  - paragraph: 配置不会发起请求。运行当前工程会使用所选模式；课程行为检查始终模拟，不验证供应商质量。
+  - button "下载当前工程":
+    - text: 下载当前工程
+  - status
+  - region "项目会话":
+    - text: 当前会话
+    - combobox "当前会话" [disabled]:
+      - option "会话 1" [selected]
+    - button "新建空会话" [disabled]
+    - status: 会话已保存 · 修订 0
+    - paragraph: 会话保存完整对话轮；新建会话不改工程代码。
+    - generic "查看已保存会话内容"
+  - text: 当前文件
+  - combobox "工程文件":
+    - option "src/main.ts" [selected]
+    - option "src/greeting.ts"
+    - option "src/contracts.ts"
+    - option "src/prompt.ts"
+    - option "src/model.ts"
+    - option "src/budget.ts"
+    - option "src/answer.ts"
+    - option "src/sales-data.ts"
+    - option "src/tool-contract.ts"
+    - option "src/query-sales.ts"
+    - option "src/tools.ts"
+    - option "src/grounded-answer.ts"
+    - option "src/decision.ts"
+    - option "src/agent.ts"
+    - option "src/limits.ts"
+    - option "src/sales-query-contract.ts"
+    - option "src/sales-query.ts"
+    - option "src/analysis-contract.ts"
+    - option "src/analysis-tool.ts"
+    - option "src/analysis-run.ts"
+    - option "src/analysis-regressions.ts"
+    - option "src/analysis-review.ts"
+    - option "src/analysis-repair-contract.ts"
+    - option "src/analysis-patch.ts"
+    - option "src/analysis-repair-tool.ts"
+  - paragraph: 网页 MCP：SDK 内存协议模拟。下载工程按 mcp-transport.ts 选择实际 HTTP 或 stdio 服务，运行同一查询。
+  - text: 模拟重试场景
+  - combobox "模拟重试场景":
+    - option "正常请求" [selected]
+    - option "网络持续失败"
+    - option "有查询事实后断线"
+    - option "仅报告请求断线"
+    - option "权限拒绝"
+    - option "每次限流建议等待 1150 ms"
+    - option "建议等待等于剩余预算"
+    - option "建议等待超过剩余预算"
+    - option "限流未给出等待时间"
+  - text: 故障绑定当前请求类型；重试仍实际等待并执行同一工程。
+  - paragraph: 手机可阅读源码。请在电脑上编辑和运行。
+  - generic: "import { registerAnalysis } from './analysis-repair-tool'; import type { Adapters } from './contracts'; import { instructions } from './prompt'; import { registerSales } from './tools'; import { runAgent } from './agent'; export async function run(input: string, adapters: Adapters) { if (input === 'personal-block') throw new Error('personal_guard'); registerSales(adapters); registerAnalysis(adapters); return runAgent(input, adapters, instructions); }"
+  - heading "运行结果" [level=2]
+  - generic "工程业务操作"
+  - option "报告长度" [selected]
+  - option "报告格式"
+  - option "回答语言"
+  - option "简短" [selected]
+  - option "详细"
+  - option "1 分钟"
+  - option "7 天" [selected]
+  - option "30 天"
+  - paragraph: 参考工程的示例结果，未在手机执行。
+  - generic: "{ \"report\": { \"title\": \"销售事实报告\", \"body\": \"以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。\", \"facts\": [ { \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ] } }"
+- alert

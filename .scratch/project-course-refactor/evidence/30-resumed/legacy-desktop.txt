@@ -1,0 +1,225 @@
+- link "跳至课时内容":
+  - /url: "#course-content"
+- banner:
+  - button "收起课程目录" [expanded]:
+  - 'link "{} Agent Lab 从 0 到 1 构建 Agent"':
+    - /url: /
+    - generic: "{}"
+    - strong: Agent Lab
+    - generic: 从 0 到 1 构建 Agent
+  - generic: 无需登录，打开即学
+  - link "课程总览":
+    - /url: /
+    - generic: 课程总览
+  - generic: 旧版只读归档
+  - generic: 外观主题
+  - combobox "外观主题":
+    - option "跟随系统" [selected]
+    - option "浅色"
+    - option "深色"
+- main:
+  - complementary:
+    - navigation "学习目录":
+      - link "旧版只读归档 17 章":
+        - /url: /archive
+        - text: 旧版只读归档
+        - generic: 17 章
+      - strong: 旧版基础课手动标记
+      - generic: 1/64
+      - progressbar "旧版基础课手动完成记录"
+      - paragraph: 手动完成记录，与练习验收分开。仅保存在当前浏览器，清除站点数据后可能丢失。
+      - textbox "搜索学习目录":
+        - /placeholder: 章节、课时或课号
+      - generic "00 认识 Agent 与第一次模型调用":
+        - generic: "00"
+        - generic: 认识 Agent 与第一次模型调用
+      - list:
+        - link "0.1 认识课程目标与业务助理项目 已上线":
+          - /url: /lessons/0.1
+          - generic: "0.1"
+          - text: 认识课程目标与业务助理项目
+          - generic: 已上线
+        - link "0.2 区分大模型、聊天机器人、工作流与 Agent 已上线 · 已手动完成":
+          - /url: /lessons/0.2
+          - generic: "0.2"
+          - text: 区分大模型、聊天机器人、工作流与 Agent
+          - generic: 已上线 · 已手动完成
+        - link "0.3 运行第一次网页练习并查看结果 已上线":
+          - /url: /lessons/0.3
+          - generic: "0.3"
+          - text: 运行第一次网页练习并查看结果
+          - generic: 已上线
+        - link "0.4 区分模拟响应与真实模型调用 已上线":
+          - /url: /lessons/0.4
+          - generic: "0.4"
+          - text: 区分模拟响应与真实模型调用
+          - generic: 已上线
+        - link "0.5 使用 TypeScript SDK 构造最小 Responses 请求 已上线":
+          - /url: /lessons/0.5
+          - generic: "0.5"
+          - text: 使用 TypeScript SDK 构造最小 Responses 请求
+          - generic: 已上线
+        - link "0.6 设置指令与用户输入，观察输出变化 已上线":
+          - /url: /lessons/0.6
+          - generic: "0.6"
+          - text: 设置指令与用户输入，观察输出变化
+          - generic: 已上线
+        - link "0.7 认识 Token、上下文窗口与输出长度 已上线":
+          - /url: /lessons/0.7
+          - generic: "0.7"
+          - text: 认识 Token、上下文窗口与输出长度
+          - generic: 已上线
+        - link "0.8 读取流式输出并主动停止请求 已上线":
+          - /url: /lessons/0.8
+          - generic: "0.8"
+          - text: 读取流式输出并主动停止请求
+          - generic: 已上线
+        - link "0.9 获取结构化输出并检查字段 已上线":
+          - /url: /lessons/0.9
+          - generic: "0.9"
+          - text: 获取结构化输出并检查字段
+          - generic: 已上线
+        - link "0.10 配置 OpenAI 真实调用并核对返回结果 选做 · 已上线":
+          - /url: /lessons/0.10
+          - generic: "0.10"
+          - text: 配置 OpenAI 真实调用并核对返回结果
+          - generic: 选做 · 已上线
+        - link "0.11 配置 DeepSeek 的 Key、服务地址和模型名 选做 · 已上线":
+          - /url: /lessons/0.11
+          - generic: "0.11"
+          - text: 配置 DeepSeek 的 Key、服务地址和模型名
+          - generic: 选做 · 已上线
+        - link "0.12 从错误信息定位第一次调用失败 已上线":
+          - /url: /lessons/0.12
+          - generic: "0.12"
+          - text: 从错误信息定位第一次调用失败
+          - generic: 已上线
+        - link "0.13 阶段挑战：修改输入与输出要求，验证一次完整调用 已上线":
+          - /url: /lessons/0.13
+          - generic: "0.13"
+          - text: 阶段挑战：修改输入与输出要求，验证一次完整调用
+          - generic: 已上线
+      - generic "01 实现最小 Agent 循环":
+        - generic: "01"
+        - generic: 实现最小 Agent 循环
+      - generic "02 设计和实现函数工具":
+        - generic: "02"
+        - generic: 设计和实现函数工具
+      - generic "03 管理会话与上下文":
+        - generic: "03"
+        - generic: 管理会话与上下文
+      - generic "04 错误处理与调试":
+        - generic: "04"
+        - generic: 错误处理与调试
+      - generic "05 工作流与持久化执行":
+        - generic: "05"
+        - generic: 工作流与持久化执行
+      - generic "06 MCP 与外部工具接入":
+        - generic: "06"
+        - generic: MCP 与外部工具接入
+      - generic "07 操作网页与电脑界面":
+        - generic: "07"
+        - generic: 操作网页与电脑界面
+      - generic "08 长期记忆与检索":
+        - generic: "08"
+        - generic: 长期记忆与检索
+      - generic "09 沙箱与代码执行":
+        - generic: "09"
+        - generic: 沙箱与代码执行
+      - generic "10 Agent 安全防护":
+        - generic: "10"
+        - generic: Agent 安全防护
+      - generic "11 人工审批与等待恢复":
+        - generic: "11"
+        - generic: 人工审批与等待恢复
+      - generic "12 自我纠错与有限重试":
+        - generic: "12"
+        - generic: 自我纠错与有限重试
+      - generic "13 执行轨迹与评测":
+        - generic: "13"
+        - generic: 执行轨迹与评测
+      - generic "14 降级、容错与成本控制":
+        - generic: "14"
+        - generic: 降级、容错与成本控制
+      - generic "15 多 Agent 协作":
+        - generic: "15"
+        - generic: 多 Agent 协作
+      - generic "16 完整项目交付与公开复盘":
+        - generic: "16"
+        - generic: 完整项目交付与公开复盘
+      - paragraph: 这里保留旧版发布状态和原手动标记；归档页面不再修改标记。
+  - article "旧版课时只读归档":
+    - paragraph: 旧版只读归档 · 原已发布课时
+    - heading "0.2 区分大模型、聊天机器人、工作流与 Agent" [level=1]
+    - paragraph: 这里保留旧版内容和个人草稿，不再运行或编辑旧练习。正文中的操作说明是历史记录。
+    - link "进入新版工程课程":
+      - /url: /project/first-model-request
+    - region "对应的新知识位置":
+      - heading "对应的新知识位置" [level=2]
+      - paragraph: 主线 · 原知识点：区分大模型、聊天机器人、工作流与 Agent
+      - paragraph: 对照单次模型请求、聊天界面、固定工作流与 Agent 闭环，按谁决定下一步、行动结果是否回到模型分类；用固定多次请求和无聊天界面的闭环检验判断，避免按界面或调用次数分类。
+      - list:
+        - link "S1 · 发出一次模型请求":
+          - /url: /project/first-model-request
+        - generic "对应源码与行为检查"
+        - link "S2 · 观察模型提出的查询请求":
+          - /url: /project/describe-sales-tool
+        - generic "对应源码与行为检查"
+    - region "旧版个人草稿归档":
+      - heading "旧版个人草稿" [level=2]
+      - paragraph: 只读取当前浏览器的旧记录，保留当前稿和所有历史稿。查看或导出不会改写记录，也不会转成新版工程。
+      - paragraph: 旧版曾手动标记完成。旧版标记不代表新版工程已通过验收。旧版练习验收结果未持久保存。
+      - button "重新读取旧稿"
+      - button "导出完整旧记录原文" [active]
+      - generic "查看完整旧记录原文"
+      - generic "当前旧稿 · 课时 v1 / 练习 v1.1 / 规则 v1"
+      - paragraph: 保存时间：2026-10-22T07:04:56.072Z
+      - generic "当前旧稿源码": "// archive-proof: project-course-20261022 // 逐条判断执行方式：谁决定下一步，以及行动结果是否交回模型。 return course.data.map(record => { // 按行为分类；是否显示聊天气泡并不能决定架构。 let kind: string; if (record.decisionOwner === \"model\" && record.feedback) kind = \"agent-loop\"; else if (record.decisionOwner === \"program\") kind = \"workflow\"; else if (record.conversation) kind = \"chatbot\"; else kind = \"model-call\"; return { id: record.id, kind }; });"
+      - button "导出当前旧稿"
+    - heading "原课时目标" [level=2]
+    - paragraph: 看谁决定下一步、执行结果有没有交回模型，区分四种执行方式。
+    - paragraph: 原前置知识：已体验 0.1 中的查询过程，看到工具结果如何交回模型
+    - heading "四个词描述不同层面" [level=2]
+    - paragraph:
+      - text: 大模型负责接收输入、生成输出。聊天机器人是使用对话界面的产品，通常会保存消息，但不一定有工具。工作流
+      - strong: 由程序预先决定步骤或分支
+      - text: 。Agent 循环会把当前情况交给模型，
+      - strong: 由模型选择行动或结束，程序执行行动后再反馈结果
+      - text: 。
+    - paragraph: 0.1 演示过的过程可以帮助你理解这些词；那里的模型选择由教学规则模拟。真实项目中，这些名称可以同时描述一个产品：Agent 可以出现在聊天界面里，也可以由工作流调用。本节根据执行记录判断它属于哪一类，不要求编写 Agent。
+    - heading "看谁决定下一步" [level=2]
+    - paragraph:
+      - text: 比较两条记录：query_sales → model:format 的查询步骤由程序预先安排；model:choose query → tool:sales → model:finish 则由模型先选择查询，再根据查询结果决定是否结束。
+      - strong: 判断的依据是模型有没有选择下一步、有没有收到行动结果，不能只看调用次数或文字像不像人。
+    - paragraph: 练习数据已经用 decisionOwner 和 feedback 标明谁做决定、有没有反馈，steps 列出相应步骤，方便你核对。实际项目不会自动带着这些标注；要判断系统怎样工作，需要查看控制流程的代码和执行器记录的调用过程。
+    - code: "if (record.decisionOwner === \"model\" && record.feedback) { kind = \"agent-loop\"; }"
+    - heading "动手：分类并解释一个反例" [level=2]
+    - paragraph:
+      - text: 先读「本课输入」里的四条记录，判断每条属于哪一类。起点把多轮对话都归为 Agent，你可以对照前面的条件，
+      - strong: 按控制权和反馈修改规则
+      - text: 。对编辑器还不熟悉时，可以先记录分类结果，学完 0.3 再回来运行检查。
+    - paragraph: 替换记录里有固定两次模型调用的工作流，以及没有聊天界面的 Agent。它们分别应为 workflow 与 agent-loop；不要背诵数组下标或根据 conversation 一项判断。
+    - heading "完成条件" [level=2]
+    - paragraph: 四条原记录按次序返回 model-call、chatbot、workflow、agent-loop；顺序打乱、新增固定模型链后仍分类正确。说明为什么“第二次模型调用”不能单独证明系统是 Agent。
+    - paragraph: 这一节没有向模型发送请求，只检查你能否正确分类这些简化记录。因此，检查结果不代表模型本身的决策能力。第 1 章会带你实现完整的反馈循环。
+    - region "旧版练习资料":
+      - heading "旧版练习资料" [level=2]
+      - generic "练习起点"
+      - generic "参考实现"
+      - generic "故障示例"
+      - generic "练习提示"
+      - generic "本课输入"
+      - generic "原验收规则 v1"
+      - generic "参考示例结果（未执行）"
+    - navigation "课时导航":
+      - link "上一节：0.1 认识课程目标与业务助理项目":
+        - /url: /lessons/0.1
+        - text: 上一节
+        - generic: 0.1 认识课程目标与业务助理项目
+      - link "下一节：0.3 运行第一次网页练习并查看结果":
+        - /url: /lessons/0.3
+        - text: 下一节
+        - generic: 0.3 运行第一次网页练习并查看结果
+- alert: 旧版课时与草稿归档
+- alert
+- alert

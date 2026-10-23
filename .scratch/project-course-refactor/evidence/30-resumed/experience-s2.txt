@@ -1,0 +1,228 @@
+- link "跳至课时内容":
+  - /url: "#course-content"
+- banner:
+  - button "收起课程目录" [expanded]:
+  - 'link "{} Agent Lab 从 0 到 1 构建 Agent"':
+    - /url: /
+    - generic: "{}"
+    - strong: Agent Lab
+    - generic: 从 0 到 1 构建 Agent
+  - generic: 无需登录，打开即学
+  - link "课程总览":
+    - /url: /
+    - generic: 课程总览
+  - button "模型配置":
+    - generic: 模型配置
+  - generic: 外观主题
+  - combobox "外观主题":
+    - option "跟随系统" [selected]
+    - option "浅色"
+    - option "深色"
+- main:
+  - complementary:
+    - navigation "工程主线目录":
+      - link "新版课程目录 主线 108 课":
+        - /url: /curriculum
+        - text: 新版课程目录
+        - generic: 主线 108 课
+      - paragraph: 每课延续同一工程。阅读、参考使用和当前代码验收分别记录，可自由跳课。
+      - textbox "搜索工程目录":
+        - /placeholder: 标题、阶段或原课号
+      - generic "S1 跑通最小助理":
+        - generic: S1
+        - generic: 跑通最小助理
+      - list:
+        - link "发出一次模型请求 已上线":
+          - /url: /project/first-model-request
+          - text: 发出一次模型请求
+          - generic: 已上线
+        - link "把指令与本次输入分开 已上线":
+          - /url: /project/model-instructions
+          - text: 把指令与本次输入分开
+          - generic: 已上线
+        - link "边接收边显示回答 已上线":
+          - /url: /project/stream-text
+          - text: 边接收边显示回答
+          - generic: 已上线
+        - link "分清断流、停止与完整回答 已上线":
+          - /url: /project/stream-interruption
+          - text: 分清断流、停止与完整回答
+          - generic: 已上线
+        - link "在调用前留出输出预算 已上线":
+          - /url: /project/request-budget
+          - text: 在调用前留出输出预算
+          - generic: 已上线
+        - link "把模型返回解码为 JSON 已上线":
+          - /url: /project/parse-model-json
+          - text: 把模型返回解码为 JSON
+          - generic: 已上线
+        - link "检查金额与来源字段 已上线":
+          - /url: /project/validate-model-fields
+          - text: 检查金额与来源字段
+          - generic: 已上线
+        - link "换一批记录检查结构化回答 已上线":
+          - /url: /project/structured-answer-challenge
+          - text: 换一批记录检查结构化回答
+          - generic: 已上线
+        - link "根据模型失败证据决定下一步 已上线":
+          - /url: /project/model-failure-evidence
+          - text: 根据模型失败证据决定下一步
+          - generic: 已上线
+      - generic "S2 用工具回答销售问题":
+        - generic: S2
+        - generic: 用工具回答销售问题
+      - generic "S3 连续追问与偏好":
+        - generic: S3
+        - generic: 连续追问与偏好
+      - generic "S4 生成并批准报告":
+        - generic: S4
+        - generic: 生成并批准报告
+      - generic "S5 中断后继续任务":
+        - generic: S5
+        - generic: 中断后继续任务
+      - generic "S6 接入外部工具服务":
+        - generic: S6
+        - generic: 接入外部工具服务
+      - generic "S7 增加受限分析工具":
+        - generic: S7
+        - generic: 增加受限分析工具
+      - generic "S8 处理失败与控制成本":
+        - generic: S8
+        - generic: 处理失败与控制成本
+      - generic "S9 比较不同工程版本":
+        - generic: S9
+        - generic: 比较不同工程版本
+      - generic "S10 独立交付与毕业挑战":
+        - generic: S10
+        - generic: 独立交付与毕业挑战
+      - generic "E0 可跳过的模型配置":
+        - generic: E0
+        - generic: 可跳过的模型配置
+      - link "按原知识点查新版位置":
+        - /url: /knowledge-map
+      - link "选修与后续课程":
+        - /url: /curriculum#electives
+      - link "旧版课时与草稿归档":
+        - /url: /archive
+  - region "业务助理体验":
+    - heading "体验业务助理" [level=1]
+    - paragraph: 选择成品或阶段参考，运行同一份 TypeScript 工程。体验区单独保存会话、偏好、报告、任务和评测记录，个人工程与学习记录保持原样。
+    - text: 当前工程
+    - combobox "体验工程版本":
+      - option "最终成品 · graduation-complete-v1"
+      - option "S1 · 跑通最小助理 · structured-v1"
+      - option "S2 · 用工具回答销售问题 · sales-comparison-v1" [selected]
+      - option "S3 · 连续追问与偏好 · preference-corrected-v1"
+      - option "S4 · 生成并批准报告 · report-approval-v2"
+      - option "S5 · 中断后继续任务 · task-durable-v2"
+      - option "S6 · 接入外部工具服务 · mcp-scope-v2"
+      - option "S7 · 增加受限分析工具 · analysis-checked-v2"
+      - option "S8 · 处理失败与控制成本 · hostile-report-v2"
+      - option "S9 · 比较不同工程版本 · evaluation-complete-v2"
+      - option "S10 · 独立交付与毕业挑战 · graduation-complete-v1"
+    - button "查看我的工程快照"
+    - link "从第一课开始编写":
+      - /url: /project/first-model-request
+    - button "下载所选工程":
+      - text: 下载所选工程
+    - status
+    - paragraph:
+      - link "查看 S2 的阶段验收与代码导读":
+        - /url: /project/debug-sales-query
+    - generic "查看所选工程源码 · sales-comparison-v1"
+    - option "src/main.ts" [selected]
+    - option "src/greeting.ts"
+    - option "src/contracts.ts"
+    - option "src/prompt.ts"
+    - option "src/model.ts"
+    - option "src/budget.ts"
+    - option "src/answer.ts"
+    - option "src/sales-data.ts"
+    - option "src/tool-contract.ts"
+    - option "src/query-sales.ts"
+    - option "src/tools.ts"
+    - option "src/grounded-answer.ts"
+    - option "src/decision.ts"
+    - option "src/agent.ts"
+    - option "src/limits.ts"
+    - option "src/sales-query-contract.ts"
+    - option "src/sales-query.ts"
+    - text: 下次运行
+    - combobox "下次运行模式":
+      - option "模拟响应" [selected]
+      - option "真实调用（先配置）" [disabled]
+    - status: 无需 Key · 可先用模拟练习
+    - generic: 切换只影响下次运行；规则检查始终使用模拟响应。
+    - paragraph: 配置不会发起请求。运行当前工程会使用所选模式；课程行为检查始终模拟，不验证供应商质量。
+    - region "项目会话":
+      - text: 当前会话
+      - combobox "当前会话":
+        - option "会话 1" [selected]
+      - button "新建空会话"
+      - status: 会话已保存 · 修订 2
+      - paragraph: 会话保存完整对话轮；新建会话不改工程代码。
+      - generic "查看已保存会话内容"
+    - text: 输入
+    - textbox "工程输入": 2026-10华东线上销售额
+    - button "运行工程" [active]:
+      - text: 运行工程
+    - paragraph: 下面的操作在所选工程接通对应命令后可用。切换源码会保留体验记录；旧报告和任务仍绑定原源码，请选回对应版本处理。
+    - group "体验业务操作":
+      - generic "偏好与历史观察"
+      - option "报告长度" [selected]
+      - option "报告格式"
+      - option "回答语言"
+      - option "简短" [selected]
+      - option "详细"
+      - option "1 分钟"
+      - option "7 天" [selected]
+      - option "30 天"
+      - generic "报告预览与审批"
+      - option "9d3debf3-2892-4ba8-bf2d-49d2cacbf52e · 版本 1" [selected]
+      - generic "业务任务与恢复"
+      - region "业务任务检查点":
+        - heading "业务任务检查点" [level=3]
+        - paragraph: 任务记录保存执行位置与已有事实。工程检查点保存代码；偏好和对话各自保留。刷新后先读取任务，继续时由当前 TypeScript 核心检查版本、配置和授权。
+        - checkbox "明确限定新任务查询"
+        - text: 明确限定新任务查询
+        - paragraph: 勾选后只允许按这些完整条件查询。范围随新任务保存；恢复旧任务继续使用它原来的授权。
+        - button "开始任务"
+        - button "刷新任务列表"
+        - text: 任务记录
+        - combobox "任务记录":
+          - option "dd9eb124-c693-45b8-9767-c8a505ab4f8e · 修订 9" [selected]
+        - button "读取任务检查点"
+        - button "继续一个阶段"
+        - button "最多继续两个阶段"
+        - button "为此任务重新请求审批"
+        - paragraph: 网页刷新与独立包的新进程分别恢复各自任务。下载工程不携带任务、密钥或批准；批准不跨宿主继承。
+    - generic "工程评测与版本比较"
+    - option "课程旧版：未核对报告事实 · evaluation-before-fact-check-v2" [selected]
+    - option "最终成品 · graduation-complete-v1"
+    - option "S1 · 跑通最小助理 · structured-v1"
+    - option "S2 · 用工具回答销售问题 · sales-comparison-v1"
+    - option "S3 · 连续追问与偏好 · preference-corrected-v1"
+    - option "S4 · 生成并批准报告 · report-approval-v2"
+    - option "S5 · 中断后继续任务 · task-durable-v2"
+    - option "S6 · 接入外部工具服务 · mcp-scope-v2"
+    - option "S7 · 增加受限分析工具 · analysis-checked-v2"
+    - option "S8 · 处理失败与控制成本 · hostile-report-v2"
+    - option "S9 · 比较不同工程版本 · evaluation-complete-v2"
+    - option "S10 · 独立交付与毕业挑战 · graduation-complete-v1"
+    - heading "运行结果" [level=2]
+    - paragraph: S2 · 用工具回答销售问题 · sales-comparison-v1 · 模拟响应 · 输入：2026-10华东线上销售额
+    - paragraph: 运行完成
+    - heading "流式片段（已完整接收）" [level=3]
+    - generic: "正在按查询范围读取课程记录。{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":120000,\"rowIds\":[\"s5\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"course-sales-v1\",\"unit\":\"分\"}],\"errors\":[]}"
+    - heading "助理回答" [level=3]
+    - generic: 已根据查询事实组织说明，金额单位为分。
+    - region "查询依据":
+      - heading "查询依据" [level=3]
+      - generic: "[ { \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ]"
+    - generic "返回对象"
+    - generic "已收到的工具结果 · 1"
+    - list:
+      - paragraph: query_sales 返回 · query_1_e4bc34e0 · 工具已返回
+      - generic: "{ \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" }"
+    - generic "完整执行轨迹"
+- alert

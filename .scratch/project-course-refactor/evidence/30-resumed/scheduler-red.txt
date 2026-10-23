@@ -1,0 +1,4 @@
+pnpm exec tsx --test tests/execution-scheduling.test.ts
+Before fix: 2 tests, 1 passed, 1 failed.
+Consecutive query regression: 3 MCP calls !== expected 2 (2757 ms).
+Pending Promise deadline/cancellation passed (182 ms).

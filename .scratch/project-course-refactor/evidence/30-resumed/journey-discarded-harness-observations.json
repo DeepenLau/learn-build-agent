@@ -1,0 +1,69 @@
+{
+  "reason": "Initial helper captured its old lesson index; only first-model-request was actually visited. Discarded rows must not count as passes.",
+  "rows": [
+    {
+      "index": 2,
+      "id": "model-instructions",
+      "stage": "S1",
+      "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 2 · 3/3 项通过",
+      "edits": [
+        {
+          "file": "src/main.ts",
+          "sha256": "d988b0a8a3dd5dd678739e8b8e7416c4de25bf76c851b9a7f3494892638918b5"
+        },
+        {
+          "file": "src/prompt.ts",
+          "sha256": "d9c84ad69c4bc4eef9557abcfd793d178b1906f9704f8d9d89bbd9dcd7d65f04"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "id": "stream-text",
+      "stage": "S1",
+      "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 2 · 3/3 项通过",
+      "edits": [
+        {
+          "file": "src/main.ts",
+          "sha256": "780c03c238f1b1398728fa350dba67077a1aca34660a37ad5764399d8ab0a901"
+        },
+        {
+          "file": "src/contracts.ts",
+          "sha256": "770fb855fd2ec07b71aed56a2398600a0db1e4e4c0ca9db8c1f1e5365899619e"
+        },
+        {
+          "file": "src/model.ts",
+          "sha256": "458f6cb670db9f65ac085e73808525168d4aa633fbde1492916293c71da0a50b"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "id": "stream-interruption",
+      "stage": "S1",
+      "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 2 · 3/3 项通过",
+      "edits": [
+        {
+          "file": "src/model.ts",
+          "sha256": "034c7ff2490a3c564be3deb67743306c75b075788c51f7f5f97a980c2efec4ae"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "id": "request-budget",
+      "stage": "S1",
+      "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 2 · 3/3 项通过",
+      "edits": [
+        {
+          "file": "src/main.ts",
+          "sha256": "82c6be7f38fa411bfcfff64777166832f0bf9ee8423a51b2ad2d2a7bac4a68cb"
+        },
+        {
+          "file": "src/budget.ts",
+          "sha256": "b80c0c22b106a23df01361645e5f46d198e70251aac63a377ba5c79f510a7e85"
+        }
+      ]
+    }
+  ]
+}

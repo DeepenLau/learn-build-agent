@@ -1,0 +1,6 @@
+{
+  "surface": "Original Chrome 4124 Monaco",
+  "method": "Browser native composition and commit",
+  "expected": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n\n// 输入法验证",
+  "actual": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n\n// 输入法验证"
+}

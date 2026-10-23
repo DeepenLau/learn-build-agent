@@ -1,0 +1,52 @@
+[
+  {
+    "stage": 1,
+    "input": "{\"region\":\"华南\",\"amountCents\":47000,\"source\":\"south-02\"}",
+    "result": "- heading \"运行结果\" [level=2]\n    - paragraph: \"S1 · 跑通最小助理 · structured-v1 · 模拟响应 · 输入：{\\\"region\\\":\\\"华南\\\",\\\"amountCents\\\":47000,\\\"source\\\":\\\"south-02\\\"}\"\n    - paragraph: 运行完成\n    - heading \"流式片段（已完整接收）\" [level=3]\n    - generic: \"{\\\"region\\\":\\\"华南\\\",\\\"amountCents\\\":47000,\\\"source\\\":\\\"south-02\\\"}\"\n    - generic: \"{ \\\"answer\\\": { \\\"region\\\": \\\"华南\\\", \\\"amountCents\\\": 47000, \\\"source\\\": \\\"south-02\\\" } }\"\n    - generic \"完整执行轨迹\"\n- alert"
+  },
+  {
+    "stage": 2,
+    "input": "2026-10华东线上销售额",
+    "result": "- heading \"运行结果\" [level=2]\n    - paragraph: S2 · 用工具回答销售问题 · sales-comparison-v1 · 模拟响应 · 输入：2026-10华东线上销售额\n    - paragraph: 运行完成\n    - heading \"流式片段（已完整接收）\" [level=3]\n    - generic: \"正在按查询范围读取课程记录。{\\\"answer\\\":\\\"已根据查询事实组织说明，金额单位为分。\\\",\\\"facts\\\":[{\\\"status\\\":\\\"found\\\",\\\"amountCents\\\":120000,\\\"rowIds\\\":[\\\"s5\\\"],\\\"filters\\\":{\\\"month\\\":\\\"2026-10\\\",\\\"region\\\":\\\"华东\\\",\\\"channel\\\":\\\"online\\\"},\\\"dataset\\\":\\\"course-sales-v1\\\",\\\"unit\\\":\\\"分\\\"}],\\\"errors\\\":[]}\"\n    - heading \"助理回答\" [level=3]\n    - generic: 已根据查询事实组织说明，金额单位为分。\n    - region \"查询依据\":\n      - heading \"查询依据\" [level=3]\n      - generic: \"[ { \\\"status\\\": \\\"found\\\", \\\"amountCents\\\": 120000, \\\"rowIds\\\": [ \\\"s5\\\" ], \\\"filters\\\": { \\\"month\\\": \\\"2026-1"
+  },
+  {
+    "stage": 3,
+    "input": "2026-10华东线上销售额",
+    "result": "- heading \"运行结果\" [level=2]\n    - paragraph: S3 · 连续追问与偏好 · preference-corrected-v1 · 模拟响应 · 输入：2026-10华东线上销售额\n    - paragraph: 运行完成\n    - generic: \"记忆召回 {\\\"status\\\":\\\"no_match\\\",\\\"candidateIds\\\":[],\\\"expiredIds\\\":[],\\\"conflicts\\\":[]}\"\n    - heading \"流式片段（已完整接收）\" [level=3]\n    - generic: \"正在按查询范围读取课程记录。{\\\"answer\\\":\\\"已根据查询事实组织说明，金额单位为分。\\\",\\\"facts\\\":[{\\\"status\\\":\\\"found\\\",\\\"amountCents\\\":120000,\\\"rowIds\\\":[\\\"s5\\\"],\\\"filters\\\":{\\\"month\\\":\\\"2026-10\\\",\\\"region\\\":\\\"华东\\\",\\\"channel\\\":\\\"online\\\"},\\\"dataset\\\":\\\"course-sales-v1\\\",\\\"unit\\\":\\\"分\\\"}],\\\"errors\\\":[]}\"\n    - heading \"助理回答\" [level=3]\n    - generic: 已根据查询事实组织说明，金额单位为分。\n    - region \"查询依据\":\n      - heading \"查询依据\" [level=3]\n      - generic: \"[ { \\"
+  },
+  {
+    "stage": 4,
+    "completed": true,
+    "failed": false
+  },
+  {
+    "stage": 5,
+    "completed": true,
+    "failed": false
+  },
+  {
+    "stage": 6,
+    "completed": true,
+    "failed": false
+  },
+  {
+    "stage": 7,
+    "completed": true,
+    "failed": false
+  },
+  {
+    "stage": 8,
+    "completed": true,
+    "failed": false
+  },
+  {
+    "stage": 9,
+    "completed": true,
+    "failed": false
+  },
+  {
+    "stage": 10,
+    "completed": true,
+    "failed": false
+  }
+]

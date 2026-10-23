@@ -1,0 +1,16 @@
+{
+  "pidBefore": 99752,
+  "pidAfter": 31373,
+  "taskId": "41f50214-45c2-441a-9353-9cf2b7cfb7a0",
+  "beforePosition": "report",
+  "afterPosition": "complete",
+  "sameFacts": true,
+  "queryAttempts": 1,
+  "effect": {
+    "key": "c6c85e28863338ff37940bdc4e57c38cbb08607887ea8436c5454f2910be2c7e",
+    "status": "confirmed",
+    "filename": "report-c6c85e28863338ff37940bdc.json",
+    "message": "本地服务已写入并读回核对文件；浏览器下载需要另行核对。"
+  },
+  "reportFile": "final-package-report.json"
+}

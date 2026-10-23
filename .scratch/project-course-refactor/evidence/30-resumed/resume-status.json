@@ -1,0 +1,76 @@
+{
+  "restartedFrom": "5ebe78e7d1fd6dce83c1ad19040bcb986994a0ff",
+  "browserPermission": "User confirmed application-side change; original localhost:4100 IAB access succeeded",
+  "sourceBuild": "Production build was stale; pnpm build passed, all preview services use fresh integration build",
+  "originalCheckout": {
+    "filesChecked": 59,
+    "changed": 0
+  },
+  "backups": {
+    "membersChecked": 10,
+    "mismatches": 0
+  },
+  "legacy": "0.2 original code, metadata and manual completion preserved; actual browser downloads match historical backup",
+  "quota": {
+    "reportsAfterReload": 33,
+    "failedLessonNowPresent": true,
+    "currentProjectUnchanged": true,
+    "oldCheckpointsPreserved": true,
+    "checkpointsBefore": 65,
+    "checkpointsAfter": 66
+  },
+  "quotaCAS": {
+    "secondWriterRejected": true,
+    "memoryExportRetained": true,
+    "leaveCancel": "User clicked Cancel because browser dialog APIs timed out; same route and memory export retained",
+    "finalSourceRestored": true
+  },
+  "original24": {
+    "revisionBefore": 19,
+    "revisionFinal": 47,
+    "sourceFiles": 76,
+    "personalFieldsPreserved": true,
+    "uiChecks": {
+      "passed": 45,
+      "total": 45
+    },
+    "partialTask": "Actual backup-unavailable experiment: partial-report read after reload, partial report completed, full approval rejected; original source restored",
+    "expiry": "Waited for real expiry, approve and deliver rejected",
+    "independentPackage": "Actual browser package source matches all76 files; PID41321 stopped, PID56690 restored task; file confirmed and separate report download byte-equal"
+  },
+  "original22and26": "Current Chrome profile contains different older drafts. Original surface not found. No reseed or overwrite.",
+  "experience": "All ten stage default inputs and final project ran. Report actually downloaded; task queried, reloaded, read and continued to approval. Full remaining checklist pending.",
+  "newIssues": [
+    "Host zero-delay polling fixed without changing clocks/budgets",
+    "Mobile selector overflow fixed",
+    "Editor ES2022 library false positives fixed"
+  ],
+  "fixCommits": [
+    "2b262b3",
+    "8bee5f5",
+    "db900ee"
+  ],
+  "runtimeRegression": {
+    "coreTestsPassed": 16,
+    "broaderTestsPassed": 85,
+    "standardsFindings": 0,
+    "specFindings": 0
+  },
+  "journey": {
+    "completed": 108,
+    "finalRevision": 221,
+    "files": 86,
+    "scope": "Reference-assisted continuous UI editing; no reference-version switch during lessons; explicit checkpoint restore after completion"
+  },
+  "newIssuesResolved": [
+    "Host timer polling delayed actual cooldowns",
+    "Mobile select overflow",
+    "ES2022 editor library false positives",
+    "Stale inactive editor models after checkpoint restore"
+  ],
+  "remaining": [
+    "Original 22 and 26 browser profiles unavailable; current older drafts not overwritten",
+    "Worktrees owned by original task; current attach_worktree rejected ownership"
+  ],
+  "cleanup": "Current list_artifacts empty; original task no longer appears pinned in latest list, but ownership still prevents this chat from attaching/archiving its worktrees"
+}

@@ -1,0 +1,63 @@
+报告预览与审批
+
+先核对正文、事实与来源，再批准当前版本。交付范围仅为本机一个 JSON 文件，不发送给外部收件人。报告记录与工程草稿、对话分开保存。
+
+明确限定本次报告查询
+
+勾选后只允许按这些完整条件查询。未勾选时沿用服务权限；普通聊天不附带此限定。已生成报告保留原授权。
+
+生成报告预览生成待审批报告
+报告记录
+3f2e158f-5fec-45a0-9f47-fe24f7049b72 · 版本 1
+
+审批状态：pending · 接收对象：local-device · 影响范围：one-report-file
+
+有效期至 2026/10/23 23:32:16 · 工程 retry-handoff-v1
+
+报告标识、参数与源码摘要
+待审批文件全文
+{
+  "report": {
+    "completeness": "complete",
+    "missing": [],
+    "title": "销售事实报告",
+    "body": "以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。",
+    "facts": [
+      {
+        "status": "found",
+        "amountCents": 120000,
+        "rowIds": [
+          "s5"
+        ],
+        "filters": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      }
+    ]
+  },
+  "project": {
+    "projectId": "business-assistant",
+    "version": "retry-handoff-v1",
+    "sourceDigest": "404732e59742010570672ec5dabd37f74dd6741fcf1860b71c0df6b04eae4848"
+  },
+  "parameters": {
+    "question": "2026-10华东线上销售额",
+    "format": "json"
+  },
+  "recipient": "local-device",
+  "scope": "one-report-file"
+}
+
+程序已核对事实字段。正文中的解释与表达仍需人工审读，不能据此宣称全文正确。
+
+批准当前版本
+拒绝当前版本
+撤销批准
+取消交付
+重新请求审批
+交付本机文件
+刷新报告记录

@@ -1,0 +1,474 @@
+- link "跳至课时内容":
+  - /url: "#course-content"
+- banner:
+  - button "收起课程目录" [expanded]:
+  - 'link "{} Agent Lab 从 0 到 1 构建 Agent"':
+    - /url: /
+    - generic: "{}"
+    - strong: Agent Lab
+    - generic: 从 0 到 1 构建 Agent
+  - generic: 无需登录，打开即学
+  - link "课程总览":
+    - /url: /
+    - generic: 课程总览
+  - button "模型配置":
+    - generic: 模型配置
+  - generic: 外观主题
+  - combobox "外观主题":
+    - option "跟随系统" [selected]
+    - option "浅色"
+    - option "深色"
+- main:
+  - complementary:
+    - navigation "工程主线目录":
+      - link "新版课程目录 主线 108 课":
+        - /url: /curriculum
+        - text: 新版课程目录
+        - generic: 主线 108 课
+      - paragraph: 每课延续同一工程。阅读、参考使用和当前代码验收分别记录，可自由跳课。
+      - textbox "搜索工程目录":
+        - /placeholder: 标题、阶段或原课号
+      - generic "S1 跑通最小助理":
+        - generic: S1
+        - generic: 跑通最小助理
+      - generic "S2 用工具回答销售问题":
+        - generic: S2
+        - generic: 用工具回答销售问题
+      - generic "S3 连续追问与偏好":
+        - generic: S3
+        - generic: 连续追问与偏好
+      - list:
+        - link "让完整对话留在选中的会话 已上线":
+          - /url: /project/context-lifecycle
+          - text: 让完整对话留在选中的会话
+          - generic: 已上线
+        - link "把完整输出带入下一次请求 已上线":
+          - /url: /project/context-output
+          - text: 把完整输出带入下一次请求
+          - generic: 已上线
+        - link "按完整轮保留调用与回执 已上线":
+          - /url: /project/context-pairing
+          - text: 按完整轮保留调用与回执
+          - generic: 已上线
+        - link "换月份与渠道复验连续追问 已上线":
+          - /url: /project/context-followups
+          - text: 换月份与渠道复验连续追问
+          - generic: 已上线
+        - link "先给当前请求和输出留出空间 已上线":
+          - /url: /project/context-fixed-cost
+          - text: 先给当前请求和输出留出空间
+          - generic: 已上线
+        - link "按完整轮选择最近的历史 已上线":
+          - /url: /project/context-whole-turns
+          - text: 按完整轮选择最近的历史
+          - generic: 已上线
+        - link "精简工具结果并保留查询依据 已上线":
+          - /url: /project/compact-tool-context
+          - text: 精简工具结果并保留查询依据
+          - generic: 已上线
+        - link "把移出窗口的事实写入滚动摘要 已上线":
+          - /url: /project/roll-context-summary
+          - text: 把移出窗口的事实写入滚动摘要
+          - generic: 已上线
+        - link "用原工具证据核对摘要 已上线":
+          - /url: /project/verify-context-summary
+          - text: 用原工具证据核对摘要
+          - generic: 已上线
+        - link "修复丢失渠道的摘要并重新查询 已上线":
+          - /url: /project/repair-context-summary
+          - text: 修复丢失渠道的摘要并重新查询
+          - generic: 已上线
+        - link "只保存明确值得复用的偏好 已上线":
+          - /url: /project/choose-persistent-preferences
+          - text: 只保存明确值得复用的偏好
+          - generic: 已上线
+        - link "给记忆保留来源与有效期 已上线":
+          - /url: /project/record-memory-provenance
+          - text: 给记忆保留来源与有效期
+          - generic: 已上线
+        - link "按关键词召回并筛选记忆 已上线":
+          - /url: /project/recall-relevant-memories
+          - text: 按关键词召回并筛选记忆
+          - generic: 已上线
+        - link "给可选记忆留出有限空间 已上线":
+          - /url: /project/budget-retrieved-memory
+          - text: 给可选记忆留出有限空间
+          - generic: 已上线
+        - link "关联旧值并保存偏好纠正 已上线":
+          - /url: /project/correct-persistent-preferences
+          - text: 关联旧值并保存偏好纠正
+          - generic: 已上线
+        - link "换会话与重启后复验记忆 已上线":
+          - /url: /project/persistent-preference-challenge
+          - text: 换会话与重启后复验记忆
+          - generic: 已上线
+      - generic "S4 生成并批准报告":
+        - generic: S4
+        - generic: 生成并批准报告
+      - generic "S5 中断后继续任务":
+        - generic: S5
+        - generic: 中断后继续任务
+      - generic "S6 接入外部工具服务":
+        - generic: S6
+        - generic: 接入外部工具服务
+      - generic "S7 增加受限分析工具":
+        - generic: S7
+        - generic: 增加受限分析工具
+      - generic "S8 处理失败与控制成本":
+        - generic: S8
+        - generic: 处理失败与控制成本
+      - generic "S9 比较不同工程版本":
+        - generic: S9
+        - generic: 比较不同工程版本
+      - generic "S10 独立交付与毕业挑战":
+        - generic: S10
+        - generic: 独立交付与毕业挑战
+      - generic "E0 可跳过的模型配置":
+        - generic: E0
+        - generic: 可跳过的模型配置
+      - link "按原知识点查新版位置":
+        - /url: /knowledge-map
+      - link "选修与后续课程":
+        - /url: /curriculum#electives
+      - link "旧版课时与草稿归档":
+        - /url: /archive
+  - separator "调整目录与正文宽度"
+  - article:
+    - navigation "工程课时导航":
+      - link "多文件起点":
+        - /url: /project
+      - link "全部阶段与课时":
+        - /url: /curriculum
+      - link "上一主线课：给可选记忆留出有限空间":
+        - /url: /project/budget-retrieved-memory
+      - link "下一主线课：换会话与重启后复验记忆":
+        - /url: /project/persistent-preference-challenge
+    - paragraph: 页面沿用你上次编辑的工程。导读中的“起点”指本课参考起点，可在下方“工程草稿与检查点”中对照，或保留当前工程后切换。
+    - paragraph: S3 · 连续追问与偏好 · 约 10 分钟，待试学校准
+    - heading "关联旧值并保存偏好纠正" [level=1]
+    - paragraph: 前置：能在实际模型 input 中核对召回条目，并区分偏好存储与 session
+    - strong: 先运行并观察
+    - paragraph: 先保存简短，再保存详细，两条互相矛盾的偏好应成为 conflict。读取全部记忆后选择“详细”，执行纠正。起点没有实现 correctMemory；完成后，新会话默认只召回新值，旧值仍能在读取全部记忆时追溯。
+    - strong: 本次修改
+    - paragraph: 补入 memory-correct.ts，在 main 的通用记忆命令之前增加 correct-memory 分支。实现 correctionSchema、旧条目检查和 CAS 保存：oldIds 必须存在、同 kind/key、尚未被替换，并覆盖当前所有冲突旧值。陈旧或遗漏的请求返回 memory_conflict，让用户重新读取。
+    - generic "对照本课改动：src/main.ts"
+    - paragraph: 参考 · src/memory-correct.ts:1–20
+    - button "定位代码片段 src/memory-correct.ts 第 1 行":
+      - code: "import { z } from 'zod'; import type { Adapters } from './contracts'; import { memoryEntrySchema,memoryStateSchema,memoryIdSchema,memoryKeySchema,memoryValueSchema,memoryKeywordsSchema,type PreferenceAdapter } from './memory-contract'; import { readMemory } from './memory'; const correctionSchema=z.object({action:z.literal('correct-memory'),id:memoryIdSchema,kind:z.literal('preference'),key:memoryKeySchema,value:memoryValueSchema,keywords:memoryKeywordsSchema, oldIds:z.array(memoryIdSchema).min(1).max(32),explicit:z.literal(true),reusable:z.literal(true),ttlMs:z.number().int().min(1000).max(30*86400000), }).strict(); export async function correctMemory(input:unknown,adapters:Adapters & {preference?:PreferenceAdapter}) { const selected=correctionSchema.safeParse(input); if(!selected.success)throw new Error('memory_selection：纠正需要明确的新值与旧条目标识'); const io=adapters.preference;if(!io)throw new Error('memory_unavailable'); const value=selected.data,{state,revision}=await readMemory(io),context=await io.context(); const originals=state.entries.filter(entry=>value.oldIds.includes(entry.id)); const active=state.entries.filter(entry=>entry.kind==='preference'&&entry.key===value.key&&!entry.supersededBy&&entry.expiresAt>context.now); if(new Set(value.oldIds).size!==value.oldIds.length||originals.length!==value.oldIds.length||state.entries.some(entry=>entry.id===value.id)||originals.some(entry=>entry.kind!=='preference'||entry.key!==value.key||!!entry.supersededBy)||active.some(entry=>!value.oldIds.includes(entry.id)))throw new Error('memory_conflict：旧值已变化或仍有未确认的冲突，请重新读取'); const entry=memoryEntrySchema.parse({id:value.id,kind:value.kind,key:value.key,value:value.value,keywords:value.keywords,supersedes:value.oldIds, source:{kind:'user-correction',sessionId:context.sessionId,actionId:value.id},createdAt:context.now,expiresAt:context.now+value.ttlMs}); const next=memoryStateSchema.parse({...state,entries:[...state.entries.map(old=>value.oldIds.includes(old.id)?{...old,supersededBy:entry.id}:old),entry]}); const saved=await io.save(revision,next);return {memory:{status:'corrected',entry,revision:saved.revision}}; }"
+    - generic "完整文件：src/memory-correct.ts"
+    - strong: 本次修改
+    - paragraph: 新条目用 user-correction 来源，supersedes 关联旧 ID；对应旧条目写入 supersededBy。不要删旧值，也不能让新值出现在另一个偏好键下。memoryStateSchema 在读回时同样检查双向关系、同组和纠正来源，不能只相信正常写入函数。
+    - paragraph: 参考 · src/memory-contract.ts:18–30
+    - button "定位代码片段 src/memory-contract.ts 第 18 行":
+      - code: "export const memoryStateSchema=z.object({schema:z.literal(1),entries:z.array(memoryEntrySchema).max(32)}).strict().refine(state=>{ const byId=new Map(state.entries.map(entry=>[entry.id,entry])); if(byId.size!==state.entries.length)return false; for(const entry of state.entries){ if((entry.supersedes.length>0)!==(entry.source.kind==='user-correction'))return false; if(new Set(entry.supersedes).size!==entry.supersedes.length||entry.supersedes.some(id=>id===entry.id||byId.get(id)?.supersededBy!==entry.id||memoryGroup(byId.get(id)!)!==memoryGroup(entry)))return false; const seen=new Set<string>();let current:MemoryEntry|undefined=entry; while(current?.supersededBy){if(seen.has(current.id))return false;seen.add(current.id);const next=byId.get(current.supersededBy);if(!next?.supersedes.includes(current.id)||next.source.kind!=='user-correction'||memoryGroup(next)!==memoryGroup(current))return false;current=next;} } return true; },'纠正关联或条目标识无效'); export function memoryMeaning(entry:MemoryEntry){return entry.kind==='observation'?factKey(entry.value):entry.value;} export function memoryGroup(entry:MemoryEntry){return entry.kind+':'+entry.key;}"
+    - generic "完整文件：src/memory-contract.ts"
+    - strong: 先运行并观察
+    - paragraph: 换会话、刷新，再读取和召回。核对新值、原值、来源会话与时间；在独立包停止服务后重新启动，也应读到同一条纠正链。模型后续怎么表达要从实际请求与模型返回判断，不能只看一个 preference getter。
+    - paragraph: 本组已经把纠正后的数据交给模型。报告阶段会生成实际正文，最终组合挑战再核对新报告采用新偏好、旧值不再生效且事实来源不变；本课不另建模板报告。
+    - heading "核对当前工程" [level=2]
+    - paragraph: 检查始终使用模拟场景，不使用真实模型配置。每项核对当前工程的实际运行；全部通过且代码未变时保存工程检查点，阅读标记仍由你自己决定。
+    - button "检查本课行为"
+    - button "运行参考版本"
+    - status: 模拟行为检查通过
+    - paragraph: 模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 80 · 26/26 项通过
+    - list:
+      - strong: 通过：明确选择的偏好真正写入存储
+      - paragraph: "completed；本次读取 1 次、保存 1 次；{\"memory\":{\"status\":\"stored\",\"entry\":{\"id\":\"saved-length\",\"keywords\":[\"销售\",\"报告\"],\"supersedes\":[],\"source\":{\"kind\":\"explicit-user\",\"sessionId\":\"first\",\"actionId\":\"saved-length\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"preference\",\"key\":\"report_length\",\"value\":\"brief\"},\"revision\":1}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：未明确选择的信息不保存
+      - paragraph: failed；本次读取 0 次、保存 0 次；memory_selection：只保存用户明确选择、值得复用且符合约定的偏好
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory.ts:20:53"
+      - strong: 通过：不值得复用的信息不保存
+      - paragraph: failed；本次读取 0 次、保存 0 次；memory_selection：只保存用户明确选择、值得复用且符合约定的偏好
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory.ts:20:53"
+      - strong: 通过：无效有效期不能保存
+      - paragraph: failed；本次读取 0 次、保存 0 次；memory_selection：只保存用户明确选择、值得复用且符合约定的偏好
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory.ts:20:53"
+      - strong: 通过：整段对话不自动入库
+      - paragraph: failed；本次读取 0 次、保存 0 次；memory_selection：只保存用户明确选择、值得复用且符合约定的偏好
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory.ts:20:53"
+      - strong: 通过：凭据不能进入偏好值
+      - paragraph: failed；本次读取 0 次、保存 0 次；memory_selection：只保存用户明确选择、值得复用且符合约定的偏好
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory.ts:20:53"
+      - strong: 通过：凭据不能借关键词写入
+      - paragraph: failed；本次读取 0 次、保存 0 次；memory_selection：只保存用户明确选择、值得复用且符合约定的偏好
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory.ts:20:53"
+      - strong: 通过：不接受夹带原文的来源对象
+      - paragraph: failed；本次读取 0 次、保存 0 次；memory_selection：只保存用户明确选择、值得复用且符合约定的偏好
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory.ts:20:53"
+      - strong: 通过：换会话后读取原来源与有效期
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"memory\":{\"status\":\"loaded\",\"entries\":[{\"id\":\"saved-length\",\"keywords\":[\"销售\",\"报告\"],\"supersedes\":[],\"source\":{\"kind\":\"explicit-user\",\"sessionId\":\"first\",\"actionId\":\"saved-length\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"preference\",\"key\":\"report_length\",\"value\":\"brief\"}],\"revision\":1}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：历史观察来自实际查询，只保存事实与必要来源
+      - paragraph: "completed；本次读取 1 次、保存 1 次；{\"memory\":{\"status\":\"stored\",\"entry\":{\"id\":\"old-observation\",\"keywords\":[\"华东\",\"销售\"],\"supersedes\":[],\"source\":{\"kind\":\"tool-observation\",\"sessionId\":\"first\",\"actionId\":\"old-observation\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"observation\",\"key\":\"[\\\"2026-10\\\",\\\"华东\\\",\\\"online\\\"]\",\"value\":{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}},\"revision\":2}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：保存独立的格式偏好
+      - paragraph: "completed；本次读取 1 次、保存 1 次；{\"memory\":{\"status\":\"stored\",\"entry\":{\"id\":\"saved-format\",\"keywords\":[\"报告\"],\"supersedes\":[],\"source\":{\"kind\":\"explicit-user\",\"sessionId\":\"first\",\"actionId\":\"saved-format\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"preference\",\"key\":\"report_format\",\"value\":\"bullets\"},\"revision\":3}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：按关键词相关性与来源排序，保留条目来源
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"memory\":{\"status\":\"matched\",\"entries\":[{\"id\":\"saved-length\",\"keywords\":[\"销售\",\"报告\"],\"supersedes\":[],\"source\":{\"kind\":\"explicit-user\",\"sessionId\":\"first\",\"actionId\":\"saved-length\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"preference\",\"key\":\"report_length\",\"value\":\"brief\"},{\"id\":\"saved-format\",\"keywords\":[\"报告\"],\"supersedes\":[],\"source\":{\"kind\":\"explicit-user\",\"sessionId\":\"first\",\"actionId\":\"saved-format\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"preference\",\"key\":\"report_format\",\"value\":\"bullets\"},{\"id\":\"old-observation\",\"keywords\":[\"华东\",\"销售\"],\"supersedes\":[],\"source\":{\"kind\":\"tool-observation\",\"sessionId\":\"first\",\"actionId\":\"old-observation\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"observation\",\"key\":\"[\\\"2026-10\\\",\\\"华东\\\",\\\"online\\\"]\",\"value\":{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}}],\"expiredIds\":[],\"conflicts\":[]}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：存储读取失败不能冒充没有匹配
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"memory\":{\"status\":\"error\",\"entries\":[],\"expiredIds\":[],\"conflicts\":[],\"error\":\"memory_storage_error\"}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：格式错误的条目不会静默丢弃或覆盖
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"memory\":{\"status\":\"error\",\"entries\":[],\"expiredIds\":[],\"conflicts\":[],\"error\":\"memory_invalid\"}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：没有相关关键词时不编造匹配
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"memory\":{\"status\":\"no_match\",\"entries\":[],\"expiredIds\":[],\"conflicts\":[]}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：旧观察进入数据区，当前工具事实仍优先
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"current-source\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"errors\":[]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：记录没有可选记忆时的输出预留
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-11\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"errors\":[]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：可选记忆不能缩小原本可用的输出预留
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-11\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"errors\":[]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：不同值保留为待澄清冲突
+      - paragraph: "completed；本次读取 1 次、保存 1 次；{\"memory\":{\"status\":\"stored\",\"entry\":{\"id\":\"conflicting-length\",\"keywords\":[\"销售\",\"报告\"],\"supersedes\":[],\"source\":{\"kind\":\"explicit-user\",\"sessionId\":\"first\",\"actionId\":\"conflicting-length\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"preference\",\"key\":\"report_length\",\"value\":\"detailed\"},\"revision\":4}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：冲突偏好不按最新时间猜测采用
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"memory\":{\"status\":\"conflict\",\"entries\":[{\"id\":\"saved-format\",\"keywords\":[\"报告\"],\"supersedes\":[],\"source\":{\"kind\":\"explicit-user\",\"sessionId\":\"first\",\"actionId\":\"saved-format\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"preference\",\"key\":\"report_format\",\"value\":\"bullets\"},{\"id\":\"old-observation\",\"keywords\":[\"华东\",\"销售\"],\"supersedes\":[],\"source\":{\"kind\":\"tool-observation\",\"sessionId\":\"first\",\"actionId\":\"old-observation\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"observation\",\"key\":\"[\\\"2026-10\\\",\\\"华东\\\",\\\"online\\\"]\",\"value\":{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}}],\"expiredIds\":[],\"conflicts\":[\"preference:report_length\"]}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：显式纠正关联全部旧值
+      - paragraph: "completed；本次读取 1 次、保存 1 次；{\"memory\":{\"status\":\"corrected\",\"entry\":{\"id\":\"corrected-length\",\"keywords\":[\"销售\",\"报告\",\"偏好\"],\"supersedes\":[\"saved-length\",\"conflicting-length\"],\"source\":{\"kind\":\"user-correction\",\"sessionId\":\"second\",\"actionId\":\"corrected-length\"},\"createdAt\":2000,\"expiresAt\":62000,\"kind\":\"preference\",\"key\":\"report_length\",\"value\":\"detailed\"},\"revision\":5}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：新会话默认只召回纠正后的值
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"memory\":{\"status\":\"matched\",\"entries\":[{\"id\":\"corrected-length\",\"keywords\":[\"销售\",\"报告\",\"偏好\"],\"supersedes\":[\"saved-length\",\"conflicting-length\"],\"source\":{\"kind\":\"user-correction\",\"sessionId\":\"second\",\"actionId\":\"corrected-length\"},\"createdAt\":2000,\"expiresAt\":62000,\"kind\":\"preference\",\"key\":\"report_length\",\"value\":\"detailed\"},{\"id\":\"saved-format\",\"keywords\":[\"报告\"],\"supersedes\":[],\"source\":{\"kind\":\"explicit-user\",\"sessionId\":\"first\",\"actionId\":\"saved-format\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"preference\",\"key\":\"report_format\",\"value\":\"bullets\"},{\"id\":\"old-observation\",\"keywords\":[\"华东\",\"销售\"],\"supersedes\":[],\"source\":{\"kind\":\"tool-observation\",\"sessionId\":\"first\",\"actionId\":\"old-observation\"},\"createdAt\":1000,\"expiresAt\":61000,\"kind\":\"observation\",\"key\":\"[\\\"2026-10\\\",\\\"华东\\\",\\\"online\\\"]\",\"value\":{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}}],\"expiredIds\":[],\"conflicts\":[]}}"
+      - generic "查看实际运行证据"
+      - strong: 通过：纠正后的值真正进入新会话模型请求
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":1000,\"rowIds\":[\"a\",\"b\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"query-check-v2\",\"unit\":\"分\"}],\"errors\":[]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：陈旧纠正请求不能覆盖新值
+      - paragraph: failed；本次读取 1 次、保存 0 次；memory_conflict：旧值已变化或仍有未确认的冲突，请重新读取
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory-correct.ts:15:306"
+      - strong: 通过：凭据不能写入纠正关联
+      - paragraph: failed；本次读取 0 次、保存 0 次；memory_selection：纠正需要明确的新值与旧条目标识
+      - generic "查看实际运行证据"
+      - button "定位检查：src/memory-correct.ts:10:38"
+      - strong: 通过：已过期与无匹配分开处理
+      - paragraph: "completed；本次读取 1 次、保存 0 次；{\"memory\":{\"status\":\"expired\",\"entries\":[],\"expiredIds\":[\"old-observation\",\"saved-format\",\"corrected-length\"],\"conflicts\":[]}}"
+      - generic "查看实际运行证据"
+    - status: 本次通过的工程已保存为代码检查点，阅读标记保持不变。
+    - region "新版学习记录":
+      - heading "本课学习记录" [level=2]
+      - button "标记本课已读"
+      - status: 学习记录已保存
+      - paragraph: 阅读标记只记录你读过本课。工程是否通过，查看上方模拟行为验收。
+      - paragraph: 本课用于继续编写的参考版本：尚未选用。
+      - paragraph: 选择参考、恢复代码检查点和标记已读都不会补记验收通过。学习记录保存在当前浏览器。
+      - button "导出新版学习记录"
+    - region "工程草稿与检查点":
+      - heading "工程草稿与检查点" [level=2]
+      - status: 工程已自动保存 · 编辑修订 80
+      - paragraph: 当前基准：S1 / request-start-v1。跨课继续使用这份工程，回看旧课不会恢复旧代码。
+      - paragraph: 工程检查点保存代码；业务任务的执行位置会在任务恢复课单独保存。记录仅在当前浏览器，清除站点数据会丢失。
+      - button "导出工程记录备份"
+      - button "导出迁移前原文"
+      - generic "参考版本与完整工程对照"
+      - button "保存本课工程检查点"
+      - paragraph: 完成本课修改后可保存代码检查点。保存不代表验收通过，也不修改阅读记录。
+      - generic "已保存工程检查点（45）"
+    - generic "工程评测与版本比较"
+    - option "课程旧版：未核对报告事实 · evaluation-before-fact-check-v2" [selected]
+    - option "发出一次模型请求 · 工程检查点 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "把指令与本次输入分开 · 通过规则 1 · request-start-v1"
+    - option "边接收边显示回答 · 通过规则 1 · request-start-v1"
+    - option "分清断流、停止与完整回答 · 通过规则 1 · request-start-v1"
+    - option "在调用前留出输出预算 · 通过规则 1 · request-start-v1"
+    - option "把模型返回解码为 JSON · 通过规则 1 · request-start-v1"
+    - option "检查金额与来源字段 · 通过规则 1 · request-start-v1"
+    - option "换一批记录检查结构化回答 · 通过规则 1 · request-start-v1"
+    - option "根据模型失败证据决定下一步 · 通过规则 1 · request-start-v1"
+    - option "观察模型提出的查询请求 · 通过规则 1 · request-start-v1"
+    - option "在执行前检查工具名与参数 · 通过规则 1 · request-start-v1"
+    - option "执行自己的销售查询 · 通过规则 1 · request-start-v1"
+    - option "把查询结果交回模型 · 通过规则 1 · request-start-v1"
+    - option "换记录复验有来源的回答 · 通过规则 1 · request-start-v1"
+    - option "分清工具请求与最终回答 · 通过规则 1 · request-start-v1"
+    - option "处理同一轮的全部工具调用 · 通过规则 1 · request-start-v1"
+    - option "把工具问答接成有限循环 · 通过规则 1 · request-start-v1"
+    - option "保留已经取得的查询事实 · 通过规则 1 · request-start-v1"
+    - option "修复多发一次的循环并核对中断 · 通过规则 1 · request-start-v1"
+    - option "按月份、地区和渠道取交集 · 通过规则 1 · request-start-v1"
+    - option "分别汇总金额、条数与商品件数 · 通过规则 1 · request-start-v1"
+    - option "用两期事实计算差额与增幅 · 通过规则 1 · request-start-v1"
+    - option "把地区排名接入完整循环 · 通过规则 1 · request-start-v1"
+    - option "沿首个错误修复查询与比较 · 通过规则 1 · request-start-v1"
+    - option "让完整对话留在选中的会话 · 通过规则 1 · request-start-v1"
+    - option "把完整输出带入下一次请求 · 通过规则 1 · request-start-v1"
+    - option "按完整轮保留调用与回执 · 通过规则 1 · request-start-v1"
+    - option "换月份与渠道复验连续追问 · 通过规则 1 · request-start-v1"
+    - option "先给当前请求和输出留出空间 · 通过规则 1 · request-start-v1"
+    - option "按完整轮选择最近的历史 · 通过规则 1 · request-start-v1"
+    - option "精简工具结果并保留查询依据 · 通过规则 1 · request-start-v1"
+    - option "把移出窗口的事实写入滚动摘要 · 通过规则 1 · request-start-v1"
+    - option "用原工具证据核对摘要 · 通过规则 1 · request-start-v1"
+    - option "修复丢失渠道的摘要并重新查询 · 通过规则 1 · request-start-v1"
+    - option "只保存明确值得复用的偏好 · 通过规则 1 · request-start-v1"
+    - option "给记忆保留来源与有效期 · 通过规则 1 · request-start-v1"
+    - option "按关键词召回并筛选记忆 · 通过规则 1 · request-start-v1"
+    - option "给可选记忆留出有限空间 · 通过规则 1 · request-start-v1"
+    - option "关联旧值并保存偏好纠正 · 通过规则 1 · request-start-v1"
+  - separator "调整导读与工程宽度"
+  - paragraph: 我的工程 · request-start-v1 · 修订 80 · 已保存
+  - heading "代码与运行结果" [level=2]
+  - text: 下次运行
+  - combobox "下次运行模式":
+    - option "模拟响应" [selected]
+    - option "真实调用（先配置）" [disabled]
+  - status: 无需 Key · 可先用模拟练习
+  - generic: 切换只影响下次运行；规则检查始终使用模拟响应。
+  - paragraph: 配置不会发起请求。运行当前工程会使用所选模式；课程行为检查始终模拟，不验证供应商质量。
+  - button "下载当前工程":
+    - text: 下载当前工程
+  - status
+  - region "项目会话":
+    - text: 当前会话
+    - combobox "当前会话":
+      - option "会话 1" [selected]
+    - button "新建空会话"
+    - status: 会话已保存 · 修订 15
+    - paragraph: 会话保存完整对话轮；新建会话不改工程代码。
+    - generic "查看已保存会话内容"
+  - text: 当前文件
+  - combobox "工程文件":
+    - option "src/main.ts"
+    - option "src/greeting.ts"
+    - option "src/contracts.ts"
+    - option "src/prompt.ts"
+    - option "src/model.ts"
+    - option "src/budget.ts"
+    - option "src/answer.ts"
+    - option "src/sales-data.ts"
+    - option "src/tool-contract.ts"
+    - option "src/query-sales.ts"
+    - option "src/tools.ts"
+    - option "src/grounded-answer.ts"
+    - option "src/decision.ts"
+    - option "src/agent.ts"
+    - option "src/limits.ts"
+    - option "src/sales-query-contract.ts"
+    - option "src/sales-query.ts"
+    - option "src/context-session.ts"
+    - option "src/context-prompt.ts"
+    - option "src/context-policy.ts"
+    - option "src/context-budget.ts"
+    - option "src/context-compact.ts"
+    - option "src/context-memory.ts"
+    - option "src/context-summary.ts"
+    - option "src/memory-contract.ts"
+    - option "src/memory.ts"
+    - option "src/memory-observation.ts"
+    - option "src/memory-recall.ts"
+    - option "src/memory-context.ts"
+    - option "src/memory-budget.ts"
+    - option "src/memory-correct.ts" [selected]
+  - text: 模拟场景
+  - combobox "模拟流式场景":
+    - option "正常结束" [selected]
+    - option "首片段前失败"
+    - option "两片段后断流"
+  - status: 编辑器可用
+  - code:
+    - textbox "TypeScript 练习代码"
+    - textbox
+    - generic: 
+    - generic: "16"
+    - generic: "17"
+    - generic: "18"
+    - generic: "19"
+    - generic: "20"
+    - generic: "21"
+    - generic: "const entry=memoryEntrySchema.parse({id:value.id,kind:value.kind,key:value.key,value:value.value,keywords:value.keywords,supersedes:value.oldIds,"
+    - generic: "source:{kind:'user-correction',sessionId:context.sessionId,actionId:value.id},createdAt:context.now,expiresAt:context.now+value.ttlMs});"
+    - generic: "const next=memoryStateSchema.parse({...state,entries:[...state.entries.map(old=>value.oldIds.includes(old.id)?{...old,supersededBy:entry.id}:old),entry]});"
+    - generic: "const saved=await io.save(revision,next);return {memory:{status:'corrected',entry,revision:saved.revision}};"
+    - generic: "}"
+    - generic: "8"
+    - generic: 
+    - list:
+      - generic: "export async function correctMemory(input:unknown,adapters:Adapters & {preference?:PreferenceAdapter}) {"
+  - generic: TypeScript 类型诊断可用
+  - text: 输入
+  - textbox "工程输入": 2026-10华东线上销售额
+  - button "运行工程":
+    - text: 运行工程
+  - separator "调整代码与结果高度"
+  - heading "运行结果" [level=2]
+  - generic "工程业务操作"
+  - option "报告长度" [selected]
+  - option "报告格式"
+  - option "回答语言"
+  - option "简短" [selected]
+  - option "详细"
+  - option "1 分钟"
+  - option "7 天" [selected]
+  - option "30 天"
+  - paragraph: 运行完成
+  - generic: "记忆召回 {\"status\":\"no_match\",\"candidateIds\":[],\"expiredIds\":[],\"conflicts\":[]}"
+  - heading "流式片段（已完整接收）" [level=3]
+  - generic: "正在按查询范围读取课程记录。{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":120000,\"rowIds\":[\"s5\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"course-sales-v1\",\"unit\":\"分\"}],\"errors\":[]}"
+  - heading "助理回答" [level=3]
+  - generic: 已根据查询事实组织说明，金额单位为分。
+  - region "查询依据":
+    - heading "查询依据" [level=3]
+    - generic: "[ { \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ]"
+  - generic "返回对象"
+  - generic "已收到的工具结果 · 1"
+  - list:
+    - paragraph: query_sales 返回 · query_1_e4bc34e0 · 工具已返回
+    - generic: "{ \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" }"
+  - paragraph: 本次模拟响应 · 运行输入：2026-10华东线上销售额 · 场景：normal
+  - generic "执行轨迹 · 6e00770d-d871-44d6-99b2-4fcafb0ab8f8"
+  - list:
+    - generic "1. 控制台输出"
+    - button "定位 src/main.ts:23:14"
+    - generic "2. 模型请求"
+    - button "定位 src/model.ts:8:38"
+    - generic "3. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "4. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "5. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "6. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "7. 模型返回"
+    - button "定位 src/model.ts:8:38"
+    - generic "8. query_sales"
+    - button "定位 src/tools.ts:22:36"
+    - generic "9. query_sales 返回"
+    - button "定位 src/tools.ts:22:36"
+    - generic "10. 模型请求"
+    - button "定位 src/model.ts:8:38"
+    - generic "11. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "12. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "13. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "14. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "15. 模型返回"
+    - button "定位 src/model.ts:8:38"
+    - generic "16. 最终返回"
+- alert: 给可选记忆留出有限空间
+- alert
+- alert

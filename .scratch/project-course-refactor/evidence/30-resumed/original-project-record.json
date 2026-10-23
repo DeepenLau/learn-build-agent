@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "current": {
+    "project": {
+      "id": "business-assistant",
+      "version": "request-start-v1",
+      "entry": "src/main.ts",
+      "files": {
+        "src/main.ts": "import { greet } from './greeting';\n\nexport function run(name: string) {\n  const message = greet(name);\n  console.log(message);\n  return { message };\n}\n",
+        "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+        "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+      }
+    },
+    "base": {
+      "lessonId": "first-model-request",
+      "stage": "S1",
+      "kind": "starter",
+      "project": {
+        "id": "business-assistant",
+        "version": "request-start-v1",
+        "entry": "src/main.ts",
+        "files": {
+          "src/main.ts": "import { greet } from './greeting';\n\nexport function run(name: string) {\n  const message = greet(name);\n  console.log(message);\n  return { message };\n}\n",
+          "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+          "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+        }
+      }
+    },
+    "revision": 0,
+    "updatedAt": "2026-10-22T04:08:29.377Z"
+  },
+  "checkpoints": []
+}

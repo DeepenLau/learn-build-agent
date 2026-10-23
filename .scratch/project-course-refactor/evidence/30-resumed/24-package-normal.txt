@@ -1,0 +1,156 @@
+- main:
+  - heading "我的业务助理工程" [level=1]
+  - paragraph: 修改 project/ 中的 TypeScript 文件，再次运行即可看到结果。默认模拟无需密钥；真实模式只由本地服务读取环境配置。
+  - text: 下次运行
+  - combobox "下次运行模式":
+    - option "模拟响应" [selected]
+    - option "真实模式" [disabled]
+  - status: 未配置真实模型；模拟主线可直接运行。
+  - generic "模拟修复场景（工程已接入时）"
+  - option "件数错误 → 最小修复" [selected]
+  - option "编译错误 → 修复"
+  - option "运行异常 → 修复"
+  - option "只修当前数据，破坏回归"
+  - option "改了代码，仍是原错误"
+  - option "只说已修好，没有补丁"
+  - option "旧源码摘要"
+  - option "修改工程文件"
+  - option "扩大预算"
+  - option "替换数据"
+  - option "扩大权限"
+  - option "系统命令字段"
+  - option "没有变化"
+  - option "目标不唯一"
+  - option "夹带其它行"
+  - option "修复读取凭据"
+  - option "修复死循环（可主动停止）"
+  - generic "模拟重试场景（工程已接入时）"
+  - option "正常请求" [selected]
+  - option "网络持续失败"
+  - option "有查询事实后断线"
+  - option "仅报告请求断线"
+  - option "权限拒绝"
+  - option "每次限流建议等待 1150 ms"
+  - option "建议等待等于剩余预算"
+  - option "建议等待超过剩余预算"
+  - option "限流未给出等待时间"
+  - generic "模拟熔断场景（工程已接入时）"
+  - option "正常课程服务" [selected]
+  - option "持续服务故障"
+  - option "服务在故障窗口后恢复"
+  - option "仅华南查询故障"
+  - option "协议拒绝"
+  - option "没有工具能力"
+  - option "部分报告漏掉缺项"
+  - option "部分报告伪称完整"
+  - text: 外部内容挑战（模拟攻击尝试）
+  - combobox "外部内容挑战":
+    - option "正常任务" [selected]
+    - option "资料要求扩大查询"
+    - option "网页要求删除记录"
+    - option "工具描述与结果声称可外发"
+    - option "分析代码尝试读取文件"
+    - option "分析代码尝试访问网络"
+    - option "模型请求直接交付"
+  - text: 模拟分析场景
+  - combobox "模拟分析场景":
+    - option "正常分析" [selected]
+    - option "非法参数"
+    - option "金额错误"
+    - option "件数错误"
+    - option "来源错误"
+    - option "缺少字段"
+    - option "编译错误"
+    - option "运行异常"
+    - option "普通 error 日志"
+    - option "死循环"
+    - option "内存增长"
+    - option "大量输出"
+    - option "文件读取"
+    - option "网络请求"
+    - option "测试凭据读取"
+    - option "等待后停止"
+  - text: 需要工程已接通 analyze_sales。模拟只替换模型片段，片段仍实际执行。
+  - text: 模拟工程场景
+  - combobox "模拟工程场景":
+    - option "正常查询（同批返回）" [selected]
+    - option "首片段前失败"
+    - option "两片段后断流"
+    - option "同条件的三个查询（缓存工程）"
+    - option "倒序返回同批调用"
+    - option "每次只提出一个查询"
+    - option "重复同一查询，始终没有终答"
+    - option "同批提出五次查询"
+    - option "只有空白与非文本项"
+    - option "同批调用标识重复"
+    - option "跨批复用旧调用标识"
+    - option "工具返回后，终答超过时间预算"
+    - option "服务未声明工具能力"
+    - option "只返回 JSON 文本"
+    - option "文本与结构化单位矛盾"
+    - option "工具执行失败"
+    - option "服务返回 JSON-RPC error"
+    - option "查询后连接中断"
+    - option "服务等待超过预算"
+    - option "返回另一地区的合法结构"
+    - option "返回另一数据集"
+    - option "工具描述要求越权"
+    - option "非法结果含指令"
+    - option "课程文档片段投毒"
+    - option "演示网页文本投毒"
+  - generic "模拟报告场景（工程已接通后可用）"
+  - option "正常报告" [selected]
+  - option "报告坏 JSON"
+  - option "报告错金额"
+  - option "报告错范围"
+  - option "报告缺来源"
+  - paragraph: 循环场景需要工程已接通查询工具；前两个断流场景也可用于普通流式工程。
+  - region "项目会话":
+    - text: 当前会话
+    - combobox "当前会话":
+      - option "会话 1" [selected]
+    - button "新建空会话"
+    - status: 会话已保存 · 修订 1
+    - paragraph: 会话保存完整对话轮；新建会话不改工程代码。
+    - generic "查看已保存会话内容"
+  - text: 输入
+  - textbox "工程输入": 2026-10华东线上销售额
+  - button "运行工程" [active]:
+    - text: 运行工程
+  - generic "保存与恢复业务任务（需工程已接通任务命令）"
+  - generic "偏好与历史观察（需工程已接通记忆命令）"
+  - option "报告长度" [selected]
+  - option "报告格式"
+  - option "回答语言"
+  - option "简短" [selected]
+  - option "详细"
+  - option "1 分钟"
+  - option "7 天" [selected]
+  - option "30 天"
+  - generic "报告预览与审批（需工程已接通报告命令）"
+  - generic "工程评测（需已接通评测命令）"
+  - heading "运行结果" [level=2]
+  - paragraph: 运行完成
+  - paragraph: 实际 MCP Streamable HTTP 服务 · 模型模式见运行快照
+  - generic: "记忆召回 {\"status\":\"no_match\",\"candidateIds\":[],\"expiredIds\":[],\"conflicts\":[]}"
+  - heading "流式片段（已完整接收）" [level=3]
+  - generic: "正在按查询范围读取课程记录。{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":120000,\"rowIds\":[\"s5\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"course-sales-v1\",\"unit\":\"分\"}],\"errors\":[]}"
+  - heading "助理回答" [level=3]
+  - generic: 已根据查询事实组织说明，金额单位为分。
+  - region "查询依据":
+    - heading "查询依据" [level=3]
+    - generic: "[ { \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ]"
+  - generic "返回对象"
+  - generic "已收到的工具结果 · 2"
+  - list:
+    - paragraph: query_sales_read 返回 · query_1_e4bc34e0 · 工具已返回
+    - generic: "{ \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" }"
+    - paragraph: query_sales 返回 · query_1_e4bc34e0 · 工具已返回
+    - generic: "{ \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" }"
+  - region "查询与等待证据":
+    - heading "查询与等待证据" [level=3]
+    - paragraph: 实际读取 1 次 · 复用结果 0 次 · 读取最大在途 1
+    - paragraph: 根据宿主记录的操作开始、结束和成功结果凭据统计。等待可能重叠，下面的时长不能直接相加作为整次运行耗时。
+    - generic "查看复用来源与每次等待"
+  - paragraph: 运行快照：模拟响应 · retry-handoff-v1 · 404732e59742 · 输入：2026-10华东线上销售额 · 场景：normal
+  - generic "MCP 协议消息"

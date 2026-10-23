@@ -1,0 +1,192 @@
+业务任务检查点
+
+任务记录保存执行位置与已有事实。工程检查点保存代码；偏好和对话各自保留。刷新后先读取任务，继续时由当前 TypeScript 核心检查版本、配置和授权。
+
+明确限定新任务查询
+
+勾选后只允许按这些完整条件查询。范围随新任务保存；恢复旧任务继续使用它原来的授权。
+
+开始任务
+刷新任务列表
+任务记录
+b0009149-b8e5-4e2b-aa3f-373f7ed47eef · 修订 7
+读取任务检查点
+继续一个阶段
+最多继续两个阶段
+为此任务重新请求审批
+
+核心返回位置：partial-report · 原运行模式：simulated
+
+任务 JSON 与已保存事实
+{
+  "retry": {
+    "schema": 1,
+    "status": "ready",
+    "firstError": {
+      "code": "fallback_unavailable"
+    },
+    "toolAttempts": [
+      {
+        "name": "query_sales",
+        "callId": "query_1_e4bc34e0",
+        "status": "succeeded",
+        "failure": null
+      },
+      {
+        "name": "query_sales",
+        "callId": "query_1_22e82cc5",
+        "status": "failed",
+        "failure": {
+          "code": "fallback_unavailable"
+        }
+      }
+    ],
+    "used": {
+      "timeMs": 1725,
+      "outputChars": 1684,
+      "maxOutputTokens": 939,
+      "maxRequests": 2,
+      "maxSteps": 21,
+      "maxAnalysisAttempts": 0
+    },
+    "attempts": [
+      {
+        "number": 1,
+        "stage": "query",
+        "operation": "model",
+        "status": "succeeded",
+        "failure": null
+      },
+      {
+        "number": 2,
+        "stage": "query",
+        "operation": "model",
+        "status": "succeeded",
+        "failure": null
+      }
+    ],
+    "facts": [
+      {
+        "status": "found",
+        "amountCents": 120000,
+        "rowIds": [
+          "s5"
+        ],
+        "filters": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "course-sales-v1",
+        "unit": "分"
+      }
+    ],
+    "handoff": null
+  },
+  "circuit": {
+    "schema": 1,
+    "phase": "closed",
+    "consecutiveFailures": 1,
+    "remoteAttempts": 2,
+    "probes": 0,
+    "probeAfter": null,
+    "firstFailure": "mcp_unavailable",
+    "observations": [
+      {
+        "callId": "query_1_e4bc34e0",
+        "route": "primary",
+        "query": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "ok": true,
+        "code": null
+      },
+      {
+        "callId": "query_1_22e82cc5",
+        "route": "primary",
+        "query": {
+          "month": "2026-10",
+          "region": "华南",
+          "channel": "online"
+        },
+        "ok": false,
+        "code": "mcp_unavailable"
+      },
+      {
+        "callId": "query_1_22e82cc5",
+        "route": "backup",
+        "query": {
+          "month": "2026-10",
+          "region": "华南",
+          "channel": "online"
+        },
+        "ok": false,
+        "code": "fallback_unavailable"
+      }
+    ]
+  },
+  "missing": [
+    {
+      "callId": "query_1_22e82cc5",
+      "code": "fallback_unavailable",
+      "filters": {
+        "month": "2026-10",
+        "region": "华南",
+        "channel": "online"
+      }
+    }
+  ],
+  "schema": 1,
+  "id": "b0009149-b8e5-4e2b-aa3f-373f7ed47eef",
+  "project": {
+    "projectId": "business-assistant",
+    "version": "retry-handoff-v1",
+    "sourceDigest": "f2a34ef699140141ce07dae80b277c4d23ed764fadde2a73b8efbfbc61061940"
+  },
+  "runtime": {
+    "mode": "simulated",
+    "model": null
+  },
+  "question": "2026-10华东和华南线上销售额",
+  "queryContext": {
+    "schema": 2,
+    "id": "66f9ad54-9d5b-473c-aaae-af1390706ccb",
+    "next": 0,
+    "turns": [],
+    "summary": {
+      "schema": 1,
+      "facts": [],
+      "evidence": [],
+      "needsRequery": true,
+      "certainty": "historical",
+      "omitted": 0,
+      "unresolved": [],
+      "latestUnresolved": false
+    }
+  },
+  "createdAt": 1792767700359,
+  "updatedAt": 1792767726933,
+  "position": "partial-report",
+  "facts": [
+    {
+      "status": "found",
+      "amountCents": 120000,
+      "rowIds": [
+        "s5"
+      ],
+      "filters": {
+        "month": "2026-10",
+        "region": "华东",
+        "channel": "online"
+      },
+      "dataset": "course-sales-v1",
+      "unit": "分"
+    }
+  ],
+  "report": null,
+  "approval": null
+}
+
+网页刷新与独立包的新进程分别恢复各自任务。下载工程不携带任务、密钥或批准；批准不跨宿主继承。

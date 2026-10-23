@@ -1,0 +1,11 @@
+{
+  "result": {
+    "type": "object",
+    "value": {
+      "afterHasData": true,
+      "beforeHasData": false,
+      "beforeLines": 10,
+      "diagnosticCodes": []
+    }
+  }
+}

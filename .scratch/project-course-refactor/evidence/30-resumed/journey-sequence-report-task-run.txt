@@ -1,0 +1,361 @@
+- link "跳至课时内容":
+  - /url: "#course-content"
+- banner:
+  - button "收起课程目录" [expanded]:
+  - 'link "{} Agent Lab 从 0 到 1 构建 Agent"':
+    - /url: /
+    - generic: "{}"
+    - strong: Agent Lab
+    - generic: 从 0 到 1 构建 Agent
+  - generic: 无需登录，打开即学
+  - link "课程总览":
+    - /url: /
+    - generic: 课程总览
+  - button "模型配置":
+    - generic: 模型配置
+  - generic: 外观主题
+  - combobox "外观主题":
+    - option "跟随系统" [selected]
+    - option "浅色"
+    - option "深色"
+- main:
+  - complementary:
+    - navigation "工程主线目录":
+      - link "新版课程目录 主线 108 课":
+        - /url: /curriculum
+        - text: 新版课程目录
+        - generic: 主线 108 课
+      - paragraph: 每课延续同一工程。阅读、参考使用和当前代码验收分别记录，可自由跳课。
+      - textbox "搜索工程目录":
+        - /placeholder: 标题、阶段或原课号
+      - generic "S1 跑通最小助理":
+        - generic: S1
+        - generic: 跑通最小助理
+      - generic "S2 用工具回答销售问题":
+        - generic: S2
+        - generic: 用工具回答销售问题
+      - generic "S3 连续追问与偏好":
+        - generic: S3
+        - generic: 连续追问与偏好
+      - generic "S4 生成并批准报告":
+        - generic: S4
+        - generic: 生成并批准报告
+      - generic "S5 中断后继续任务":
+        - generic: S5
+        - generic: 中断后继续任务
+      - list:
+        - link "按执行位置推进查询与报告 已上线":
+          - /url: /project/sequence-report-task
+          - text: 按执行位置推进查询与报告
+          - generic: 已上线
+        - link "只把可恢复的数据写进 JSON 已上线":
+          - /url: /project/serialize-task-state
+          - text: 只把可恢复的数据写进 JSON
+          - generic: 已上线
+        - link "保存下一步并从新运行读回 已上线":
+          - /url: /project/save-task-checkpoint
+          - text: 保存下一步并从新运行读回
+          - generic: 已上线
+        - link "核对源码与配置后再恢复 已上线":
+          - /url: /project/validate-task-resume
+          - text: 核对源码与配置后再恢复
+          - generic: 已上线
+        - link "恢复待审批报告并复核当前决定 已上线":
+          - /url: /project/resume-report-approval
+          - text: 恢复待审批报告并复核当前决定
+          - generic: 已上线
+        - link "重建运行环境并核对未知交付 已上线":
+          - /url: /project/recover-task-without-replay
+          - text: 重建运行环境并核对未知交付
+          - generic: 已上线
+      - generic "S6 接入外部工具服务":
+        - generic: S6
+        - generic: 接入外部工具服务
+      - generic "S7 增加受限分析工具":
+        - generic: S7
+        - generic: 增加受限分析工具
+      - generic "S8 处理失败与控制成本":
+        - generic: S8
+        - generic: 处理失败与控制成本
+      - generic "S9 比较不同工程版本":
+        - generic: S9
+        - generic: 比较不同工程版本
+      - generic "S10 独立交付与毕业挑战":
+        - generic: S10
+        - generic: 独立交付与毕业挑战
+      - generic "E0 可跳过的模型配置":
+        - generic: E0
+        - generic: 可跳过的模型配置
+      - link "按原知识点查新版位置":
+        - /url: /knowledge-map
+      - link "选修与后续课程":
+        - /url: /curriculum#electives
+      - link "旧版课时与草稿归档":
+        - /url: /archive
+  - separator "调整目录与正文宽度"
+  - article:
+    - navigation "工程课时导航":
+      - link "多文件起点":
+        - /url: /project
+      - link "全部阶段与课时":
+        - /url: /curriculum
+      - link "上一主线课：交付已批准报告并核对实际文件":
+        - /url: /project/deliver-approved-report
+      - link "下一主线课：只把可恢复的数据写进 JSON":
+        - /url: /project/serialize-task-state
+    - paragraph: 页面沿用你上次编辑的工程。导读中的“起点”指本课参考起点，可在下方“工程草稿与检查点”中对照，或保留当前工程后切换。
+    - paragraph: S5 · 中断后继续任务 · 约 10 分钟，待试学校准
+    - heading "按执行位置推进查询与报告" [level=1]
+    - paragraph: 前置：完成“关联旧值并保存偏好纠正”和报告生成与审批；能找到 answerQuestion、composeReport 与 runReportCommand
+    - strong: 先运行并观察
+    - paragraph: 先点“生成报告预览”，观察查询、工具回执、报告请求的先后。普通“运行”继续用于聊天、追问与偏好命令。接好本课 task 命令后点“开始任务”：起点的循环只走一轮，停在 report，已有查询事实但还没有正文。完成后最多走两轮，停在 approval；本课只保留本次返回值，刷新后还不能恢复。
+    - paragraph: Agent 循环让模型决定调用哪些工具；这里的任务流程由程序规定下一阶段。query 取得事实，report 使用已有事实写正文，approval 等人决定。查询失败或比较缺一期时进入 blocked，不能拿缺失的依据继续生成。已有查询是报告的前置条件；受限分析在后续 S7 展开，通用 DAG 调度属于选修，本组不依赖工作流框架。
+    - strong: 本次修改
+    - paragraph: 补入 task-progress.ts、task-run.ts 和已提供的 task-context.ts。前一阶段的 report.ts 已导出 composeReport(question, facts, adapters)：恢复时直接传入保存的事实，不重新查询。保留自己的 parseReport、报告提示、预算与流式 helper，无需再次拆分报告函数。task-context 复用已学过的来源摘要，在开始任务时记住原问题的历史范围；本课只实现执行位置的有限循环。
+    - paragraph: 参考 · src/report.ts:34–41
+    - button "定位代码片段 src/report.ts 第 34 行":
+      - code: "export async function composeReport(question:string,facts:Fact[],adapters:Adapters) { const request = await buildReportRequest({task:'compose-report',question,facts}, adapters, reportInstructions); const response = await streamAnswer(request, adapters); const report = parseReport(response.output_text, facts); return { report, expected: facts }; } export const reportInstructions = '依据给定 facts 写报告，只输出 JSON：{title:非空标题,body:报告正文,facts:原样事实数组}。正文由你撰写，保留单位与筛选范围，不推测未经查询的原因；基期为零时说明无法计算增幅。不得改写金额、范围或来源。程序仅核对事实字段，正文表达仍需用户审读。';"
+    - generic "完整文件：src/report.ts"
+    - strong: 本次修改
+    - paragraph: main 导入 runTaskCommand，在原报告命令之前识别 action 以 task- 开头的对象。保留普通字符串、偏好命令、preview-report 与原审批命令；task-start.question 也经过自己的问题守卫，查询继续使用个人 prompt。每个需要查询的入口注册一次 registerSales。contracts 本课保持原样，task-run 只在内存中组织进度。
+    - paragraph: 参考 · src/main.ts:1–37
+    - generic "展开本课片段 · 37 行"
+    - generic "完整文件：src/main.ts"
+    - generic "对照本课改动：src/main.ts"
+    - strong: 本次修改
+    - paragraph: advanceProgress 已把前课的 answerQuestion 与 composeReport 接到两个分支；本课完成 runProgress 的有限循环。每轮先检查位置，只有 query 或 report 才继续，最多两轮。不要把 report 放到 query 前，也不要在 approval 或 blocked 中反复调用模型。
+    - paragraph: 参考 · src/task-progress.ts:1–29
+    - generic "展开本课片段 · 29 行"
+    - generic "完整文件：src/task-progress.ts"
+    - generic "对照本课改动：src/task-progress.ts"
+    - strong: 先运行并观察
+    - paragraph: 检查分别运行正常查询和工具失败。前者实际先出现 query_sales，再出现 compose-report；后者停在 blocked，没有报告请求。界面上的读取和继续按钮会在后面的保存课接通，当前返回 approval 不代表已经登记审批或持久保存。
+    - heading "核对当前工程" [level=2]
+    - paragraph: 检查始终使用模拟场景，不使用真实模型配置。每项核对当前工程的实际运行；全部通过且代码未变时保存工程检查点，阅读标记仍由你自己决定。
+    - button "检查本课行为"
+    - button "运行参考版本"
+    - region "新版学习记录":
+      - heading "本课学习记录" [level=2]
+      - button "标记本课已读"
+      - status: 学习记录已保存
+      - paragraph: 阅读标记只记录你读过本课。工程是否通过，查看上方模拟行为验收。
+      - paragraph: 本课用于继续编写的参考版本：尚未选用。
+      - paragraph: 选择参考、恢复代码检查点和标记已读都不会补记验收通过。学习记录保存在当前浏览器。
+      - button "导出新版学习记录"
+    - region "工程草稿与检查点":
+      - heading "工程草稿与检查点" [level=2]
+      - status: 工程已自动保存 · 编辑修订 94
+      - paragraph: 当前基准：S1 / request-start-v1。跨课继续使用这份工程，回看旧课不会恢复旧代码。
+      - paragraph: 工程检查点保存代码；业务任务的执行位置会在任务恢复课单独保存。记录仅在当前浏览器，清除站点数据会丢失。
+      - button "导出工程记录备份"
+      - button "导出迁移前原文"
+      - generic "参考版本与完整工程对照"
+      - button "保存本课工程检查点"
+      - paragraph: 完成本课修改后可保存代码检查点。保存不代表验收通过，也不修改阅读记录。
+      - generic "已保存工程检查点（51）"
+    - generic "工程评测与版本比较"
+    - option "课程旧版：未核对报告事实 · evaluation-before-fact-check-v2" [selected]
+    - option "发出一次模型请求 · 工程检查点 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "把指令与本次输入分开 · 通过规则 1 · request-start-v1"
+    - option "边接收边显示回答 · 通过规则 1 · request-start-v1"
+    - option "分清断流、停止与完整回答 · 通过规则 1 · request-start-v1"
+    - option "在调用前留出输出预算 · 通过规则 1 · request-start-v1"
+    - option "把模型返回解码为 JSON · 通过规则 1 · request-start-v1"
+    - option "检查金额与来源字段 · 通过规则 1 · request-start-v1"
+    - option "换一批记录检查结构化回答 · 通过规则 1 · request-start-v1"
+    - option "根据模型失败证据决定下一步 · 通过规则 1 · request-start-v1"
+    - option "观察模型提出的查询请求 · 通过规则 1 · request-start-v1"
+    - option "在执行前检查工具名与参数 · 通过规则 1 · request-start-v1"
+    - option "执行自己的销售查询 · 通过规则 1 · request-start-v1"
+    - option "把查询结果交回模型 · 通过规则 1 · request-start-v1"
+    - option "换记录复验有来源的回答 · 通过规则 1 · request-start-v1"
+    - option "分清工具请求与最终回答 · 通过规则 1 · request-start-v1"
+    - option "处理同一轮的全部工具调用 · 通过规则 1 · request-start-v1"
+    - option "把工具问答接成有限循环 · 通过规则 1 · request-start-v1"
+    - option "保留已经取得的查询事实 · 通过规则 1 · request-start-v1"
+    - option "修复多发一次的循环并核对中断 · 通过规则 1 · request-start-v1"
+    - option "按月份、地区和渠道取交集 · 通过规则 1 · request-start-v1"
+    - option "分别汇总金额、条数与商品件数 · 通过规则 1 · request-start-v1"
+    - option "用两期事实计算差额与增幅 · 通过规则 1 · request-start-v1"
+    - option "把地区排名接入完整循环 · 通过规则 1 · request-start-v1"
+    - option "沿首个错误修复查询与比较 · 通过规则 1 · request-start-v1"
+    - option "让完整对话留在选中的会话 · 通过规则 1 · request-start-v1"
+    - option "把完整输出带入下一次请求 · 通过规则 1 · request-start-v1"
+    - option "按完整轮保留调用与回执 · 通过规则 1 · request-start-v1"
+    - option "换月份与渠道复验连续追问 · 通过规则 1 · request-start-v1"
+    - option "先给当前请求和输出留出空间 · 通过规则 1 · request-start-v1"
+    - option "按完整轮选择最近的历史 · 通过规则 1 · request-start-v1"
+    - option "精简工具结果并保留查询依据 · 通过规则 1 · request-start-v1"
+    - option "把移出窗口的事实写入滚动摘要 · 通过规则 1 · request-start-v1"
+    - option "用原工具证据核对摘要 · 通过规则 1 · request-start-v1"
+    - option "修复丢失渠道的摘要并重新查询 · 通过规则 1 · request-start-v1"
+    - option "只保存明确值得复用的偏好 · 通过规则 1 · request-start-v1"
+    - option "给记忆保留来源与有效期 · 通过规则 1 · request-start-v1"
+    - option "按关键词召回并筛选记忆 · 通过规则 1 · request-start-v1"
+    - option "给可选记忆留出有限空间 · 通过规则 1 · request-start-v1"
+    - option "关联旧值并保存偏好纠正 · 通过规则 1 · request-start-v1"
+    - option "换会话与重启后复验记忆 · 通过规则 1 · request-start-v1"
+    - option "让模型依据查询事实写报告 · 通过规则 2 · request-start-v1"
+    - option "拦住结构正确但事实错误的报告 · 通过规则 2 · request-start-v1"
+    - option "为一份具体报告提出审批 · 通过规则 2 · request-start-v1"
+    - option "处理批准、拒绝、撤销和过期 · 通过规则 2 · request-start-v1"
+    - option "交付已批准报告并核对实际文件 · 通过规则 2 · request-start-v1"
+  - separator "调整导读与工程宽度"
+  - paragraph: 我的工程 · request-start-v1 · 修订 94 · 已保存
+  - heading "代码与运行结果" [level=2]
+  - text: 下次运行
+  - combobox "下次运行模式":
+    - option "模拟响应" [selected]
+    - option "真实调用（先配置）" [disabled]
+  - status: 无需 Key · 可先用模拟练习
+  - generic: 切换只影响下次运行；规则检查始终使用模拟响应。
+  - paragraph: 配置不会发起请求。运行当前工程会使用所选模式；课程行为检查始终模拟，不验证供应商质量。
+  - button "下载当前工程":
+    - text: 下载当前工程
+  - status
+  - region "项目会话":
+    - text: 当前会话
+    - combobox "当前会话":
+      - option "会话 1" [selected]
+    - button "新建空会话"
+    - status: 会话已保存 · 修订 22
+    - paragraph: 会话保存完整对话轮；新建会话不改工程代码。
+    - generic "查看已保存会话内容"
+  - text: 当前文件
+  - combobox "工程文件":
+    - option "src/main.ts"
+    - option "src/greeting.ts"
+    - option "src/contracts.ts"
+    - option "src/prompt.ts"
+    - option "src/model.ts"
+    - option "src/budget.ts"
+    - option "src/answer.ts"
+    - option "src/sales-data.ts"
+    - option "src/tool-contract.ts"
+    - option "src/query-sales.ts"
+    - option "src/tools.ts"
+    - option "src/grounded-answer.ts"
+    - option "src/decision.ts"
+    - option "src/agent.ts"
+    - option "src/limits.ts"
+    - option "src/sales-query-contract.ts"
+    - option "src/sales-query.ts"
+    - option "src/context-session.ts"
+    - option "src/context-prompt.ts"
+    - option "src/context-policy.ts"
+    - option "src/context-budget.ts"
+    - option "src/context-compact.ts"
+    - option "src/context-memory.ts"
+    - option "src/context-summary.ts"
+    - option "src/memory-contract.ts"
+    - option "src/memory.ts"
+    - option "src/memory-observation.ts"
+    - option "src/memory-recall.ts"
+    - option "src/memory-context.ts"
+    - option "src/memory-budget.ts"
+    - option "src/memory-correct.ts"
+    - option "src/report-preference.ts"
+    - option "src/conversation.ts"
+    - option "src/report.ts"
+    - option "src/report-contract.ts"
+    - option "src/report-approval.ts"
+    - option "src/task-run.ts"
+    - option "src/task-context.ts"
+    - option "src/task-progress.ts" [selected]
+  - text: 模拟场景
+  - combobox "模拟流式场景":
+    - option "正常结束" [selected]
+    - option "首片段前失败"
+    - option "两片段后断流"
+  - status: 编辑器可用
+  - code:
+    - textbox "TypeScript 练习代码"
+    - textbox
+    - generic: "25"
+    - generic: "26"
+    - generic: "27"
+    - generic: "28"
+    - generic: "29"
+    - generic: "30"
+    - generic: if(!['query','report'].includes(state.position))break;
+    - generic: state=await advanceProgress(state,question,adapters,instructions);
+    - generic: "}"
+    - generic: return state;
+    - generic: "}"
+    - generic: "22"
+    - generic: 
+    - list:
+      - generic: "export async function runProgress(question:string,adapters:Adapters,instructions:string){"
+  - generic: TypeScript 类型诊断可用
+  - text: 输入
+  - textbox "工程输入": 2026-10华东线上销售额
+  - button "运行工程" [active]:
+    - text: 运行工程
+  - separator "调整代码与结果高度"
+  - heading "运行结果" [level=2]
+  - generic "工程业务操作"
+  - option "报告长度" [selected]
+  - option "报告格式"
+  - option "回答语言"
+  - option "简短" [selected]
+  - option "详细"
+  - option "1 分钟"
+  - option "7 天" [selected]
+  - option "30 天"
+  - paragraph: 运行完成
+  - generic: "记忆召回 {\"status\":\"no_match\",\"candidateIds\":[],\"expiredIds\":[],\"conflicts\":[]}"
+  - heading "流式片段（已完整接收）" [level=3]
+  - generic: "正在按查询范围读取课程记录。{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":120000,\"rowIds\":[\"s5\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"course-sales-v1\",\"unit\":\"分\"}],\"errors\":[]}"
+  - heading "助理回答" [level=3]
+  - generic: 已根据查询事实组织说明，金额单位为分。
+  - region "查询依据":
+    - heading "查询依据" [level=3]
+    - generic: "[ { \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ]"
+  - generic "返回对象"
+  - generic "已收到的工具结果 · 1"
+  - list:
+    - paragraph: query_sales 返回 · query_1_e4bc34e0 · 工具已返回
+    - generic: "{ \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" }"
+  - paragraph: 本次模拟响应 · 运行输入：2026-10华东线上销售额 · 场景：normal
+  - generic "执行轨迹 · bf169177-91ea-4cac-ba8e-d33e1deb476e"
+  - list:
+    - generic "1. 控制台输出"
+    - button "定位 src/conversation.ts:16:14"
+    - generic "2. 模型请求"
+    - button "定位 src/model.ts:8:38"
+    - generic "3. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "4. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "5. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "6. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "7. 模型返回"
+    - button "定位 src/model.ts:8:38"
+    - generic "8. query_sales"
+    - button "定位 src/tools.ts:22:36"
+    - generic "9. query_sales 返回"
+    - button "定位 src/tools.ts:22:36"
+    - generic "10. 模型请求"
+    - button "定位 src/model.ts:8:38"
+    - generic "11. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "12. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "13. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "14. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "15. 模型返回"
+    - button "定位 src/model.ts:8:38"
+    - generic "16. 最终返回"
+- alert: 交付已批准报告并核对实际文件
+- alert
+- alert

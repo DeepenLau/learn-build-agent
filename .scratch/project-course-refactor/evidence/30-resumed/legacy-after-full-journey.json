@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "lessonId": "0.2",
+  "lessonTitle": "区分大模型、聊天机器人、工作流与 Agent",
+  "code": "// archive-proof: project-course-20261022\n// 逐条判断执行方式：谁决定下一步，以及行动结果是否交回模型。\nreturn course.data.map(record => {\n  // 按行为分类；是否显示聊天气泡并不能决定架构。\n  let kind: string;\n  if (record.decisionOwner === \"model\" && record.feedback) kind = \"agent-loop\";\n  else if (record.decisionOwner === \"program\") kind = \"workflow\";\n  else if (record.conversation) kind = \"chatbot\";\n  else kind = \"model-call\";\n  return { id: record.id, kind };\n});\n",
+  "lessonVersion": "1",
+  "exerciseVersion": "1.1",
+  "checksVersion": "1",
+  "updatedAt": "2026-10-22T07:04:56.072Z"
+}

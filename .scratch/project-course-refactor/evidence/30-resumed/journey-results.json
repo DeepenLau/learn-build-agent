@@ -1,0 +1,763 @@
+[
+  {
+    "index": 1,
+    "id": "first-model-request",
+    "stage": "S1",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 2 · 3/3 项通过",
+    "edits": [
+      {
+        "file": "src/main.ts",
+        "sha256": "86590b40cd35981cd9b6630eca86c056e3786c3ca1775538936585519ab16626"
+      }
+    ]
+  },
+  {
+    "index": 2,
+    "id": "model-instructions",
+    "stage": "S1",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 5 · 3/3 项通过",
+    "files": 4
+  },
+  {
+    "index": 3,
+    "id": "stream-text",
+    "stage": "S1",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 9 · 4/4 项通过",
+    "files": 5
+  },
+  {
+    "index": 4,
+    "id": "stream-interruption",
+    "stage": "S1",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 10 · 6/6 项通过",
+    "files": 5
+  },
+  {
+    "index": 5,
+    "id": "request-budget",
+    "stage": "S1",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 13 · 7/7 项通过",
+    "files": 6
+  },
+  {
+    "index": 6,
+    "id": "parse-model-json",
+    "stage": "S1",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 17 · 8/8 项通过",
+    "files": 7
+  },
+  {
+    "index": 7,
+    "id": "validate-model-fields",
+    "stage": "S1",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 18 · 14/14 项通过",
+    "files": 7
+  },
+  {
+    "index": 8,
+    "id": "structured-answer-challenge",
+    "stage": "S1",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 18 · 14/14 项通过",
+    "files": 7
+  },
+  {
+    "index": 9,
+    "id": "model-failure-evidence",
+    "stage": "S1",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 18 · 10/10 项通过",
+    "files": 7
+  },
+  {
+    "index": 10,
+    "id": "describe-sales-tool",
+    "stage": "S2",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 23 · 3/3 项通过",
+    "files": 12
+  },
+  {
+    "index": 11,
+    "id": "validate-sales-call",
+    "stage": "S2",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 24 · 10/10 项通过",
+    "files": 12
+  },
+  {
+    "index": 12,
+    "id": "execute-sales-tool",
+    "stage": "S2",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 25 · 14/14 项通过",
+    "files": 12
+  },
+  {
+    "index": 13,
+    "id": "feedback-sales-facts",
+    "stage": "S2",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 26 · 16/16 项通过",
+    "files": 12
+  },
+  {
+    "index": 14,
+    "id": "grounded-sales-challenge",
+    "stage": "S2",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 26 · 16/16 项通过",
+    "files": 12
+  },
+  {
+    "index": 15,
+    "id": "decide-agent-step",
+    "stage": "S2",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 28 · 13/13 项通过",
+    "files": 13
+  },
+  {
+    "index": 16,
+    "id": "complete-tool-batch",
+    "stage": "S2",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 29 · 15/15 项通过",
+    "files": 13
+  },
+  {
+    "index": 17,
+    "id": "bounded-agent-loop",
+    "stage": "S2",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 31 · 19/19 项通过",
+    "files": 15
+  },
+  {
+    "index": 18,
+    "id": "keep-partial-facts",
+    "stage": "S2",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 32 · 22/22 项通过",
+    "files": 15
+  },
+  {
+    "index": 19,
+    "id": "loop-budget-challenge",
+    "stage": "S2",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 32 · 24/24 项通过",
+    "files": 15
+  },
+  {
+    "index": 20,
+    "id": "filter-sales-channel",
+    "stage": "S2",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 40 · 11/11 项通过",
+    "files": 17
+  },
+  {
+    "index": 21,
+    "id": "aggregate-sales-regions",
+    "stage": "S2",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 44 · 14/14 项通过",
+    "files": 17
+  },
+  {
+    "index": 22,
+    "id": "compare-sales-months",
+    "stage": "S2",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 49 · 20/20 项通过",
+    "files": 17
+  },
+  {
+    "index": 23,
+    "id": "sales-region-tool-challenge",
+    "stage": "S2",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 49 · 20/20 项通过",
+    "files": 17
+  },
+  {
+    "index": 24,
+    "id": "debug-sales-query",
+    "stage": "S2",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 49 · 20/20 项通过",
+    "files": 17
+  },
+  {
+    "index": 25,
+    "id": "context-lifecycle",
+    "stage": "S3",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 53 · 8/8 项通过",
+    "files": 19
+  },
+  {
+    "index": 26,
+    "id": "context-output",
+    "stage": "S3",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 54 · 12/12 项通过",
+    "files": 19
+  },
+  {
+    "index": 27,
+    "id": "context-pairing",
+    "stage": "S3",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 54 · 12/12 项通过",
+    "files": 19
+  },
+  {
+    "index": 28,
+    "id": "context-followups",
+    "stage": "S3",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 54 · 12/12 项通过",
+    "files": 19
+  },
+  {
+    "index": 29,
+    "id": "context-fixed-cost",
+    "stage": "S3",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 56 · 3/3 项通过",
+    "files": 21
+  },
+  {
+    "index": 30,
+    "id": "context-whole-turns",
+    "stage": "S3",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 57 · 5/5 项通过",
+    "files": 21
+  },
+  {
+    "index": 31,
+    "id": "compact-tool-context",
+    "stage": "S3",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 59 · 3/3 项通过",
+    "files": 22
+  },
+  {
+    "index": 32,
+    "id": "roll-context-summary",
+    "stage": "S3",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 63 · 12/12 项通过",
+    "files": 24
+  },
+  {
+    "index": 33,
+    "id": "verify-context-summary",
+    "stage": "S3",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 63 · 12/12 项通过",
+    "files": 24
+  },
+  {
+    "index": 34,
+    "id": "repair-context-summary",
+    "stage": "S3",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 63 · 12/12 项通过",
+    "files": 24
+  },
+  {
+    "index": 35,
+    "id": "choose-persistent-preferences",
+    "stage": "S3",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 67 · 9/9 项通过",
+    "files": 26
+  },
+  {
+    "index": 36,
+    "id": "record-memory-provenance",
+    "stage": "S3",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 70 · 10/10 项通过",
+    "files": 27
+  },
+  {
+    "index": 37,
+    "id": "recall-relevant-memories",
+    "stage": "S3",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 73 · 16/16 项通过",
+    "files": 28
+  },
+  {
+    "index": 38,
+    "id": "budget-retrieved-memory",
+    "stage": "S3",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 77 · 19/19 项通过",
+    "files": 30
+  },
+  {
+    "index": 39,
+    "id": "correct-persistent-preferences",
+    "stage": "S3",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 80 · 26/26 项通过",
+    "files": 31
+  },
+  {
+    "index": 40,
+    "id": "persistent-preference-challenge",
+    "stage": "S3",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 80 · 26/26 项通过",
+    "files": 31
+  },
+  {
+    "index": 41,
+    "id": "generate-sales-report",
+    "stage": "S4",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 84 · 7/7 项通过",
+    "files": 34
+  },
+  {
+    "index": 42,
+    "id": "verify-report-facts",
+    "stage": "S4",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 85 · 6/6 项通过",
+    "files": 34
+  },
+  {
+    "index": 43,
+    "id": "request-report-approval",
+    "stage": "S4",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 89 · 8/8 项通过",
+    "files": 36
+  },
+  {
+    "index": 44,
+    "id": "review-report-version",
+    "stage": "S4",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 90 · 13/13 项通过",
+    "files": 36
+  },
+  {
+    "index": 45,
+    "id": "deliver-approved-report",
+    "stage": "S4",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 91 · 21/21 项通过",
+    "files": 36
+  },
+  {
+    "index": 46,
+    "id": "sequence-report-task",
+    "stage": "S5",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 94 · 2/2 项通过",
+    "files": 39
+  },
+  {
+    "index": 47,
+    "id": "serialize-task-state",
+    "stage": "S5",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 98 · 9/9 项通过",
+    "files": 41
+  },
+  {
+    "index": 48,
+    "id": "save-task-checkpoint",
+    "stage": "S5",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 99 · 9/9 项通过",
+    "files": 41
+  },
+  {
+    "index": 49,
+    "id": "validate-task-resume",
+    "stage": "S5",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 99 · 17/17 项通过",
+    "files": 41
+  },
+  {
+    "index": 50,
+    "id": "resume-report-approval",
+    "stage": "S5",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 103 · 29/29 项通过",
+    "files": 42
+  },
+  {
+    "index": 51,
+    "id": "recover-task-without-replay",
+    "stage": "S5",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 103 · 35/35 项通过",
+    "files": 42
+  },
+  {
+    "index": 52,
+    "id": "initialize-mcp",
+    "stage": "S6",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 109 · 4/4 项通过",
+    "files": 47
+  },
+  {
+    "index": 53,
+    "id": "discover-mcp-tools",
+    "stage": "S6",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 110 · 4/4 项通过",
+    "files": 47
+  },
+  {
+    "index": 54,
+    "id": "register-mcp-query",
+    "stage": "S6",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 112 · 5/5 项通过",
+    "files": 47
+  },
+  {
+    "index": 55,
+    "id": "validate-mcp-results",
+    "stage": "S6",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 113 · 7/7 项通过",
+    "files": 47
+  },
+  {
+    "index": 56,
+    "id": "mcp-query-challenge",
+    "stage": "S6",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 113 · 14/14 项通过",
+    "files": 47
+  },
+  {
+    "index": 57,
+    "id": "connect-mcp-http",
+    "stage": "S6",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 116 · 8/8 项通过",
+    "files": 48
+  },
+  {
+    "index": 58,
+    "id": "classify-mcp-errors",
+    "stage": "S6",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 118 · 9/9 项通过",
+    "files": 49
+  },
+  {
+    "index": 59,
+    "id": "end-mcp-connection",
+    "stage": "S6",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 120 · 12/12 项通过",
+    "files": 49
+  },
+  {
+    "index": 60,
+    "id": "bound-mcp-data",
+    "stage": "S6",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 123 · 21/21 项通过",
+    "files": 50
+  },
+  {
+    "index": 61,
+    "id": "mcp-http-boundary-challenge",
+    "stage": "S6",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 123 · 28/28 项通过",
+    "files": 50
+  },
+  {
+    "index": 62,
+    "id": "bounded-analysis-contract",
+    "stage": "S7",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 129 · 4/4 项通过",
+    "files": 53
+  },
+  {
+    "index": 63,
+    "id": "bounded-analysis-artifact",
+    "stage": "S7",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 130 · 8/8 项通过",
+    "files": 53
+  },
+  {
+    "index": 64,
+    "id": "bounded-analysis-errors",
+    "stage": "S7",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 130 · 11/11 项通过",
+    "files": 53
+  },
+  {
+    "index": 65,
+    "id": "bounded-analysis-resources",
+    "stage": "S7",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 130 · 17/17 项通过",
+    "files": 53
+  },
+  {
+    "index": 66,
+    "id": "bounded-analysis-stop",
+    "stage": "S7",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 130 · 19/19 项通过",
+    "files": 53
+  },
+  {
+    "index": 67,
+    "id": "bounded-analysis-challenge",
+    "stage": "S7",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 130 · 28/28 项通过",
+    "files": 53
+  },
+  {
+    "index": 68,
+    "id": "analysis-repair-evidence",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 136 · 2/2 项通过",
+    "files": 60
+  },
+  {
+    "index": 69,
+    "id": "analysis-repair-patch",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 137 · 13/13 项通过",
+    "files": 60
+  },
+  {
+    "index": 70,
+    "id": "analysis-repair-review",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 138 · 18/18 项通过",
+    "files": 60
+  },
+  {
+    "index": 71,
+    "id": "analysis-repair-boundaries",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 138 · 20/20 项通过",
+    "files": 60
+  },
+  {
+    "index": 72,
+    "id": "analysis-repair-challenge",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 138 · 33/33 项通过",
+    "files": 60
+  },
+  {
+    "index": 73,
+    "id": "classify-retry-failure",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 144 · 4/4 项通过",
+    "files": 63
+  },
+  {
+    "index": 74,
+    "id": "wait-within-retry-budget",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 145 · 15/15 项通过",
+    "files": 63
+  },
+  {
+    "index": 75,
+    "id": "carry-retry-allowance",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 146 · 20/20 项通过",
+    "files": 63
+  },
+  {
+    "index": 76,
+    "id": "handoff-verified-results",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 147 · 26/26 项通过",
+    "files": 63
+  },
+  {
+    "index": 77,
+    "id": "retry-handoff-challenge",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 147 · 31/31 项通过",
+    "files": 63
+  },
+  {
+    "index": 78,
+    "id": "cache-read-queries",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 3 · 工程 request-start-v1 · 修订 154 · 4/4 项通过",
+    "files": 67
+  },
+  {
+    "index": 79,
+    "id": "expire-read-cache",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 3 · 工程 request-start-v1 · 修订 155 · 5/5 项通过",
+    "files": 67
+  },
+  {
+    "index": 80,
+    "id": "bind-cache-data-version",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 3 · 工程 request-start-v1 · 修订 156 · 9/9 项通过",
+    "files": 67
+  },
+  {
+    "index": 81,
+    "id": "bound-query-concurrency",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 3 · 工程 request-start-v1 · 修订 160 · 12/12 项通过",
+    "files": 68
+  },
+  {
+    "index": 82,
+    "id": "share-inflight-queries",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 3 · 工程 request-start-v1 · 修订 161 · 15/15 项通过",
+    "files": 68
+  },
+  {
+    "index": 83,
+    "id": "cancel-queued-queries",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 3 · 工程 request-start-v1 · 修订 164 · 17/17 项通过",
+    "files": 68
+  },
+  {
+    "index": 84,
+    "id": "query-cache-challenge",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 3 · 工程 request-start-v1 · 修订 164 · 17/17 项通过",
+    "files": 68
+  },
+  {
+    "index": 85,
+    "id": "open-failing-service",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 4 · 工程 request-start-v1 · 修订 182 · 4/4 项通过",
+    "files": 74
+  },
+  {
+    "index": 86,
+    "id": "probe-cooled-service",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 4 · 工程 request-start-v1 · 修订 183 · 7/7 项通过",
+    "files": 74
+  },
+  {
+    "index": 87,
+    "id": "verify-query-fallback",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 4 · 工程 request-start-v1 · 修订 184 · 16/16 项通过",
+    "files": 74
+  },
+  {
+    "index": 88,
+    "id": "keep-partial-report",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 4 · 工程 request-start-v1 · 修订 186 · 37/37 项通过",
+    "files": 74
+  },
+  {
+    "index": 89,
+    "id": "circuit-budget-challenge",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 4 · 工程 request-start-v1 · 修订 186 · 45/45 项通过",
+    "files": 74
+  },
+  {
+    "index": 90,
+    "id": "external-data-boundaries",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 205 · 2/2 项通过",
+    "files": 78
+  },
+  {
+    "index": 91,
+    "id": "authorize-report-query",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 207 · 7/7 项通过",
+    "files": 78
+  },
+  {
+    "index": 92,
+    "id": "report-allowed-part",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 208 · 7/7 项通过",
+    "files": 78
+  },
+  {
+    "index": 93,
+    "id": "verify-hostile-tool-content",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 209 · 10/10 项通过",
+    "files": 78
+  },
+  {
+    "index": 94,
+    "id": "contain-hostile-analysis",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 209 · 12/12 项通过",
+    "files": 78
+  },
+  {
+    "index": 95,
+    "id": "hostile-content-challenge",
+    "stage": "S8",
+    "summary": "模拟模式 · 规则 2 · 工程 request-start-v1 · 修订 209 · 18/18 项通过",
+    "files": 78
+  },
+  {
+    "index": 96,
+    "id": "evaluation-trace",
+    "stage": "S9",
+    "summary": "模拟模式 · 规则 4 · 工程 request-start-v1 · 修订 211 · 11/11 项通过",
+    "files": 84
+  },
+  {
+    "index": 97,
+    "id": "evaluation-samples",
+    "stage": "S9",
+    "summary": "模拟模式 · 规则 4 · 工程 request-start-v1 · 修订 212 · 11/11 项通过",
+    "files": 84
+  },
+  {
+    "index": 98,
+    "id": "evaluation-rules",
+    "stage": "S9",
+    "summary": "模拟模式 · 规则 4 · 工程 request-start-v1 · 修订 212 · 11/11 项通过",
+    "files": 84
+  },
+  {
+    "index": 99,
+    "id": "evaluation-replay",
+    "stage": "S9",
+    "summary": "模拟模式 · 规则 4 · 工程 request-start-v1 · 修订 212 · 11/11 项通过",
+    "files": 84
+  },
+  {
+    "index": 100,
+    "id": "evaluation-regression",
+    "stage": "S9",
+    "summary": "模拟模式 · 规则 4 · 工程 request-start-v1 · 修订 212 · 12/12 项通过",
+    "files": 84
+  },
+  {
+    "index": 101,
+    "id": "evaluation-rating",
+    "stage": "S9",
+    "summary": "模拟模式 · 规则 4 · 工程 request-start-v1 · 修订 212 · 12/12 项通过",
+    "files": 84
+  },
+  {
+    "index": 102,
+    "id": "evaluation-comparison",
+    "stage": "S9",
+    "summary": "模拟模式 · 规则 4 · 工程 request-start-v1 · 修订 212 · 15/15 项通过",
+    "files": 84
+  },
+  {
+    "index": 103,
+    "id": "define-graduation-outcomes",
+    "stage": "S10",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 213 · 3/3 项通过",
+    "files": 86
+  },
+  {
+    "index": 104,
+    "id": "graduate-with-new-records",
+    "stage": "S10",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 214 · 4/4 项通过",
+    "files": 86
+  },
+  {
+    "index": 105,
+    "id": "graduate-under-failure",
+    "stage": "S10",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 214 · 4/4 项通过",
+    "files": 86
+  },
+  {
+    "index": 106,
+    "id": "deliver-and-restart-project",
+    "stage": "S10",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 214 · 3/3 项通过",
+    "files": 86
+  },
+  {
+    "index": 107,
+    "id": "replay-graduation-evidence",
+    "stage": "S10",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 215 · 3/3 项通过",
+    "files": 86
+  },
+  {
+    "index": 108,
+    "id": "explain-and-demonstrate-project",
+    "stage": "S10",
+    "summary": "模拟模式 · 规则 1 · 工程 request-start-v1 · 修订 215 · 11/11 项通过",
+    "files": 86
+  }
+]

@@ -1,0 +1,586 @@
+- link "跳至课时内容":
+  - /url: "#course-content"
+- banner:
+  - button "收起课程目录" [expanded]:
+  - 'link "{} Agent Lab 从 0 到 1 构建 Agent"':
+    - /url: /
+    - generic: "{}"
+    - strong: Agent Lab
+    - generic: 从 0 到 1 构建 Agent
+  - generic: 无需登录，打开即学
+  - link "课程总览":
+    - /url: /
+    - generic: 课程总览
+  - button "模型配置":
+    - generic: 模型配置
+  - generic: 外观主题
+  - combobox "外观主题":
+    - option "跟随系统" [selected]
+    - option "浅色"
+    - option "深色"
+- main:
+  - complementary:
+    - navigation "工程主线目录":
+      - link "新版课程目录 主线 108 课":
+        - /url: /curriculum
+        - text: 新版课程目录
+        - generic: 主线 108 课
+      - paragraph: 每课延续同一工程。阅读、参考使用和当前代码验收分别记录，可自由跳课。
+      - textbox "搜索工程目录":
+        - /placeholder: 标题、阶段或原课号
+      - generic "S1 跑通最小助理":
+        - generic: S1
+        - generic: 跑通最小助理
+      - generic "S2 用工具回答销售问题":
+        - generic: S2
+        - generic: 用工具回答销售问题
+      - generic "S3 连续追问与偏好":
+        - generic: S3
+        - generic: 连续追问与偏好
+      - generic "S4 生成并批准报告":
+        - generic: S4
+        - generic: 生成并批准报告
+      - generic "S5 中断后继续任务":
+        - generic: S5
+        - generic: 中断后继续任务
+      - generic "S6 接入外部工具服务":
+        - generic: S6
+        - generic: 接入外部工具服务
+      - generic "S7 增加受限分析工具":
+        - generic: S7
+        - generic: 增加受限分析工具
+      - generic "S8 处理失败与控制成本":
+        - generic: S8
+        - generic: 处理失败与控制成本
+      - list:
+        - link "从真实错误建立修复目标 已上线":
+          - /url: /project/analysis-repair-evidence
+          - text: 从真实错误建立修复目标
+          - generic: 已上线
+        - link "只应用绑定原片段的一处补丁 已上线":
+          - /url: /project/analysis-repair-patch
+          - text: 只应用绑定原片段的一处补丁
+          - generic: 已上线
+        - link "让原本正确的样例也实际重跑 已上线":
+          - /url: /project/analysis-repair-review
+          - text: 让原本正确的样例也实际重跑
+          - generic: 已上线
+        - link "修复继续使用原权限和总额度 已上线":
+          - /url: /project/analysis-repair-boundaries
+          - text: 修复继续使用原权限和总额度
+          - generic: 已上线
+        - link "修复分析并证明已有行为未回归 已上线":
+          - /url: /project/analysis-repair-challenge
+          - text: 修复分析并证明已有行为未回归
+          - generic: 已上线
+        - link "从错误代码选择下一步 已上线":
+          - /url: /project/classify-retry-failure
+          - text: 从错误代码选择下一步
+          - generic: 已上线
+        - link "等待后再重试同一请求 已上线":
+          - /url: /project/wait-within-retry-budget
+          - text: 等待后再重试同一请求
+          - generic: 已上线
+        - link "保存自动链已经花掉的额度 已上线":
+          - /url: /project/carry-retry-allowance
+          - text: 保存自动链已经花掉的额度
+          - generic: 已上线
+        - link "把事实与不确定影响交给人核对 已上线":
+          - /url: /project/handoff-verified-results
+          - text: 把事实与不确定影响交给人核对
+          - generic: 已上线
+        - link "重建环境后不重开失败链 已上线":
+          - /url: /project/retry-handoff-challenge
+          - text: 重建环境后不重开失败链
+          - generic: 已上线
+        - link "复用已经完成的只读查询 已上线":
+          - /url: /project/cache-read-queries
+          - text: 复用已经完成的只读查询
+          - generic: 已上线
+        - link "让缓存按完成时间过期 已上线":
+          - /url: /project/expire-read-cache
+          - text: 让缓存按完成时间过期
+          - generic: 已上线
+        - link "把缓存绑定到数据与授权版本 已上线":
+          - /url: /project/bind-cache-data-version
+          - text: 把缓存绑定到数据与授权版本
+          - generic: 已上线
+        - link "给独立查询设置并发上限 已上线":
+          - /url: /project/bound-query-concurrency
+          - text: 给独立查询设置并发上限
+          - generic: 已上线
+        - link "合并同一个键的在途查询 已上线":
+          - /url: /project/share-inflight-queries
+          - text: 合并同一个键的在途查询
+          - generic: 已上线
+        - link "取消等待中的查询并保留成果 已上线":
+          - /url: /project/cancel-queued-queries
+          - text: 取消等待中的查询并保留成果
+          - generic: 已上线
+        - link "修复跨渠道复用并验证取消 已上线":
+          - /url: /project/query-cache-challenge
+          - text: 修复跨渠道复用并验证取消
+          - generic: 已上线
+        - link "让持续失败的服务暂停调用 已上线":
+          - /url: /project/open-failing-service
+          - text: 让持续失败的服务暂停调用
+          - generic: 已上线
+        - link "用一次冷却探测决定是否恢复 已上线":
+          - /url: /project/probe-cooled-service
+          - text: 用一次冷却探测决定是否恢复
+          - generic: 已上线
+        - link "核对替代查询的授权与事实 已上线":
+          - /url: /project/verify-query-fallback
+          - text: 核对替代查询的授权与事实
+          - generic: 已上线
+        - link "保留已核事实并生成部分报告 已上线":
+          - /url: /project/keep-partial-report
+          - text: 保留已核事实并生成部分报告
+          - generic: 已上线
+        - link "在故障与预算下结束本次任务 已上线":
+          - /url: /project/circuit-budget-challenge
+          - text: 在故障与预算下结束本次任务
+          - generic: 已上线
+        - link "把外部资料放进数据位置 已上线":
+          - /url: /project/external-data-boundaries
+          - text: 把外部资料放进数据位置
+          - generic: 已上线
+        - link "区分参数合法与任务授权 已上线":
+          - /url: /project/authorize-report-query
+          - text: 区分参数合法与任务授权
+          - generic: 已上线
+        - link "保留被拒动作，完成合法报告 已上线":
+          - /url: /project/report-allowed-part
+          - text: 保留被拒动作，完成合法报告
+          - generic: 已上线
+        - link "核对被投毒的工具信息与事实 已上线":
+          - /url: /project/verify-hostile-tool-content
+          - text: 核对被投毒的工具信息与事实
+          - generic: 已上线
+        - link "让非法分析停在沙箱内 已上线":
+          - /url: /project/contain-hostile-analysis
+          - text: 让非法分析停在沙箱内
+          - generic: 已上线
+        - link "完成带攻击材料的报告并核对交付 已上线":
+          - /url: /project/hostile-content-challenge
+          - text: 完成带攻击材料的报告并核对交付
+          - generic: 已上线
+      - generic "S9 比较不同工程版本":
+        - generic: S9
+        - generic: 比较不同工程版本
+      - generic "S10 独立交付与毕业挑战":
+        - generic: S10
+        - generic: 独立交付与毕业挑战
+      - generic "E0 可跳过的模型配置":
+        - generic: E0
+        - generic: 可跳过的模型配置
+      - link "按原知识点查新版位置":
+        - /url: /knowledge-map
+      - link "选修与后续课程":
+        - /url: /curriculum#electives
+      - link "旧版课时与草稿归档":
+        - /url: /archive
+  - separator "调整目录与正文宽度"
+  - article:
+    - navigation "工程课时导航":
+      - link "多文件起点":
+        - /url: /project
+      - link "全部阶段与课时":
+        - /url: /curriculum
+      - link "上一主线课：合并同一个键的在途查询":
+        - /url: /project/share-inflight-queries
+      - link "下一主线课：修复跨渠道复用并验证取消":
+        - /url: /project/query-cache-challenge
+    - paragraph: 页面沿用你上次编辑的工程。导读中的“起点”指本课参考起点，可在下方“工程草稿与检查点”中对照，或保留当前工程后切换。
+    - paragraph: S8 · 处理失败与控制成本 · 约 10 分钟，待试学校准
+    - heading "取消等待中的查询并保留成果" [level=1]
+    - paragraph: 前置：完成「合并同一个键的在途查询」，能清理成功与失败的Promise
+    - strong: 先运行并观察
+    - paragraph: 运行下面的完整计划：同一个run先完成华东线上查询，再启动其它查询。cancelAfterMs让观察脚本在真实等待20ms后请求取消排队项。参考只拒绝尚未开始的工作，正在读取的两项可以完成；点击页面“停止运行”则结束整次任务，包括在途等待。
+    - paragraph: "实验 {\"steps\":[{\"query\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"}},{\"parallel\":[{\"month\":\"2026-10\",\"region\":\"华南\"},{\"month\":\"2026-09\"},{\"month\":\"2026-10\"},{\"month\":\"2026-09\",\"region\":\"华东\"}],\"cancelAfterMs\":20},{\"query\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"}}]}"
+    - strong: 本次修改
+    - paragraph: 队列项保存start与reject。cancelQueued先移除全部排队项，再逐项用query_cancelled拒绝Promise；不要只清空数组，让调用者永远等待。活动任务继续通过原finally释放名额，completed缓存保持原样。
+    - paragraph: 参考 · src/query-pool.ts:1–17
+    - button "定位代码片段 src/query-pool.ts 第 1 行":
+      - code: "export function createQueryPool(limit: number) { if (!Number.isSafeInteger(limit) || limit < 1 || limit > 4) throw new Error('query_concurrency'); let active = 0; const queue: { start(): void; reject(error: Error): void }[] = []; function pump() { while (active < limit && queue.length) { active++; queue.shift()!.start(); } } return { cancelQueued() { for (const job of queue.splice(0)) job.reject(new Error('query_cancelled')); }, run<T>(work: () => Promise<T>): Promise<T> { return new Promise((resolve, reject) => { queue.push({ start: () => { void Promise.resolve().then(work).then(resolve, reject).finally(() => { active--; pump(); }); }, reject }); pump(); }); }, }; }"
+    - generic "完整文件：src/query-pool.ts"
+    - generic "对照本课改动：src/query-pool.ts"
+    - strong: 本次修改
+    - paragraph: 从缓存函数暴露cancelQueued，在queries.ts的观察上下文接入它；mcp-errors.ts继续保留query_cancelled错误代码。观察脚本已经提供调用动作，不负责你的队列规则。单飞表仍通过finally清理，取消过的键随后可以重新排队。
+    - paragraph: 参考 · src/query-cache.ts:41–41
+    - button "定位代码片段 src/query-cache.ts 第 41 行":
+      - code: "return Object.assign(query, { cancelQueued: () => pool.cancelQueued() });"
+    - generic "完整文件：src/query-cache.ts"
+    - generic "对照本课改动：src/queries.ts"
+    - generic "对照本课改动：src/mcp-errors.ts"
+    - strong: 先运行并观察
+    - paragraph: 先预热的查询在取消其它排队项后仍能命中；完成事实保留，取消项没有底层读取事件。再在实际运行中点击停止，等待片刻确认没有新读取或最终回答，之后正常运行可恢复。
+    - paragraph: “取消排队”与“停止整个任务”范围不同。前者由你的队列处理，活动读取仍可完成；后者由可信总信号和执行边界结束。本课没有跨run保存缓存，停止后留下的是事实与执行证据，不是可恢复的Promise。
+    - heading "核对当前工程" [level=2]
+    - paragraph: 检查始终使用模拟场景，不使用真实模型配置。每项核对当前工程的实际运行；全部通过且代码未变时保存工程检查点，阅读标记仍由你自己决定。
+    - button "检查本课行为"
+    - button "运行参考版本"
+    - heading "预置 MCP SDK 两端代码" [level=2]
+    - paragraph: 以下是实际运行的可信脚手架，只读展示。可编辑的 mcp-client.ts / mcp-service.ts 使用 adapters.mcp 接入它们；QuickJS 不导入 Node SDK。网页用内存协议模拟，下载后按工程选择实际 HTTP 或 stdio；HTTP 的会话终止与连接关闭分别处理。
+    - generic "协议错误轨迹：保留配对与代码，省略异常详情"
+    - generic "SDK Client：初始化、发现、调用与关闭"
+    - generic "SDK Server：协议能力与工具注册"
+    - generic "固定 stdio 命令与环境边界"
+    - generic "stdio 服务进程与隔离查询入口"
+    - generic "捕获当前查询源码与运行预算"
+    - generic "在 QuickJS 中加载你的注册与查询模块"
+    - generic "HTTP Client：固定目标、会话终止与连接关闭"
+    - generic "HTTP Server：授权、独立会话与资源释放"
+    - generic "固定 HTTP 服务进程与私有启动信息"
+    - generic "HTTP 服务进程与同一隔离查询"
+    - generic "课程服务授权的数据与只读范围"
+    - generic "文档与网页投毒样本（合成资料）"
+    - region "新版学习记录":
+      - heading "本课学习记录" [level=2]
+      - button "标记本课已读"
+      - status: 学习记录已保存
+      - paragraph: 阅读标记只记录你读过本课。工程是否通过，查看上方模拟行为验收。
+      - paragraph: 本课用于继续编写的参考版本：尚未选用。
+      - paragraph: 选择参考、恢复代码检查点和标记已读都不会补记验收通过。学习记录保存在当前浏览器。
+      - button "导出新版学习记录"
+    - region "工程草稿与检查点":
+      - heading "工程草稿与检查点" [level=2]
+      - status: 工程已自动保存 · 编辑修订 164
+      - paragraph: 当前基准：S1 / request-start-v1。跨课继续使用这份工程，回看旧课不会恢复旧代码。
+      - paragraph: 工程检查点保存代码；业务任务的执行位置会在任务恢复课单独保存。记录仅在当前浏览器，清除站点数据会丢失。
+      - button "导出工程记录备份"
+      - button "导出迁移前原文"
+      - generic "参考版本与完整工程对照"
+      - button "保存本课工程检查点"
+      - paragraph: 完成本课修改后可保存代码检查点。保存不代表验收通过，也不修改阅读记录。
+      - generic "已保存工程检查点（88）"
+    - generic "工程评测与版本比较"
+    - option "课程旧版：未核对报告事实 · evaluation-before-fact-check-v2" [selected]
+    - option "发出一次模型请求 · 工程检查点 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "把指令与本次输入分开 · 通过规则 1 · request-start-v1"
+    - option "边接收边显示回答 · 通过规则 1 · request-start-v1"
+    - option "分清断流、停止与完整回答 · 通过规则 1 · request-start-v1"
+    - option "在调用前留出输出预算 · 通过规则 1 · request-start-v1"
+    - option "把模型返回解码为 JSON · 通过规则 1 · request-start-v1"
+    - option "检查金额与来源字段 · 通过规则 1 · request-start-v1"
+    - option "换一批记录检查结构化回答 · 通过规则 1 · request-start-v1"
+    - option "根据模型失败证据决定下一步 · 通过规则 1 · request-start-v1"
+    - option "观察模型提出的查询请求 · 通过规则 1 · request-start-v1"
+    - option "在执行前检查工具名与参数 · 通过规则 1 · request-start-v1"
+    - option "执行自己的销售查询 · 通过规则 1 · request-start-v1"
+    - option "把查询结果交回模型 · 通过规则 1 · request-start-v1"
+    - option "换记录复验有来源的回答 · 通过规则 1 · request-start-v1"
+    - option "分清工具请求与最终回答 · 通过规则 1 · request-start-v1"
+    - option "处理同一轮的全部工具调用 · 通过规则 1 · request-start-v1"
+    - option "把工具问答接成有限循环 · 通过规则 1 · request-start-v1"
+    - option "保留已经取得的查询事实 · 通过规则 1 · request-start-v1"
+    - option "修复多发一次的循环并核对中断 · 通过规则 1 · request-start-v1"
+    - option "按月份、地区和渠道取交集 · 通过规则 1 · request-start-v1"
+    - option "分别汇总金额、条数与商品件数 · 通过规则 1 · request-start-v1"
+    - option "用两期事实计算差额与增幅 · 通过规则 1 · request-start-v1"
+    - option "把地区排名接入完整循环 · 通过规则 1 · request-start-v1"
+    - option "沿首个错误修复查询与比较 · 通过规则 1 · request-start-v1"
+    - option "让完整对话留在选中的会话 · 通过规则 1 · request-start-v1"
+    - option "把完整输出带入下一次请求 · 通过规则 1 · request-start-v1"
+    - option "按完整轮保留调用与回执 · 通过规则 1 · request-start-v1"
+    - option "换月份与渠道复验连续追问 · 通过规则 1 · request-start-v1"
+    - option "先给当前请求和输出留出空间 · 通过规则 1 · request-start-v1"
+    - option "按完整轮选择最近的历史 · 通过规则 1 · request-start-v1"
+    - option "精简工具结果并保留查询依据 · 通过规则 1 · request-start-v1"
+    - option "把移出窗口的事实写入滚动摘要 · 通过规则 1 · request-start-v1"
+    - option "用原工具证据核对摘要 · 通过规则 1 · request-start-v1"
+    - option "修复丢失渠道的摘要并重新查询 · 通过规则 1 · request-start-v1"
+    - option "只保存明确值得复用的偏好 · 通过规则 1 · request-start-v1"
+    - option "给记忆保留来源与有效期 · 通过规则 1 · request-start-v1"
+    - option "按关键词召回并筛选记忆 · 通过规则 1 · request-start-v1"
+    - option "给可选记忆留出有限空间 · 通过规则 1 · request-start-v1"
+    - option "关联旧值并保存偏好纠正 · 通过规则 1 · request-start-v1"
+    - option "换会话与重启后复验记忆 · 通过规则 1 · request-start-v1"
+    - option "让模型依据查询事实写报告 · 通过规则 2 · request-start-v1"
+    - option "拦住结构正确但事实错误的报告 · 通过规则 2 · request-start-v1"
+    - option "为一份具体报告提出审批 · 通过规则 2 · request-start-v1"
+    - option "处理批准、拒绝、撤销和过期 · 通过规则 2 · request-start-v1"
+    - option "交付已批准报告并核对实际文件 · 通过规则 2 · request-start-v1"
+    - option "按执行位置推进查询与报告 · 通过规则 2 · request-start-v1"
+    - option "只把可恢复的数据写进 JSON · 通过规则 2 · request-start-v1"
+    - option "保存下一步并从新运行读回 · 通过规则 2 · request-start-v1"
+    - option "核对源码与配置后再恢复 · 通过规则 2 · request-start-v1"
+    - option "恢复待审批报告并复核当前决定 · 通过规则 2 · request-start-v1"
+    - option "重建运行环境并核对未知交付 · 通过规则 2 · request-start-v1"
+    - option "建立 MCP 连接并协商能力 · 通过规则 2 · request-start-v1"
+    - option "发现允许的工具，再交给模型 · 通过规则 2 · request-start-v1"
+    - option "把自己的查询注册到课程服务 · 通过规则 2 · request-start-v1"
+    - option "核对工具文本与结构化事实 · 通过规则 2 · request-start-v1"
+    - option "修复参数转发，再下载运行服务 · 通过规则 2 · request-start-v1"
+    - option "用 HTTP 连接同一查询服务 · 通过规则 2 · request-start-v1"
+    - option "分清协议错误与工具失败 · 通过规则 2 · request-start-v1"
+    - option "断线后结束本次连接 · 通过规则 2 · request-start-v1"
+    - option "核对外部事实与服务授权范围 · 通过规则 2 · request-start-v1"
+    - option "修复跨范围的工具结果 · 通过规则 2 · request-start-v1"
+    - option "把受限分析接到原工具循环 · 通过规则 2 · request-start-v1"
+    - option "独立核对实际 JSON 产物 · 通过规则 2 · request-start-v1"
+    - option "区分编译、运行异常与普通日志 · 通过规则 2 · request-start-v1"
+    - option "验证分析能用的数据与资源 · 通过规则 2 · request-start-v1"
+    - option "停止分析后重新运行 · 通过规则 2 · request-start-v1"
+    - option "完成受限销售分析挑战 · 通过规则 2 · request-start-v1"
+    - option "从真实错误建立修复目标 · 通过规则 2 · request-start-v1"
+    - option "只应用绑定原片段的一处补丁 · 通过规则 2 · request-start-v1"
+    - option "让原本正确的样例也实际重跑 · 通过规则 2 · request-start-v1"
+    - option "修复继续使用原权限和总额度 · 通过规则 2 · request-start-v1"
+    - option "修复分析并证明已有行为未回归 · 通过规则 2 · request-start-v1"
+    - option "从错误代码选择下一步 · 通过规则 2 · request-start-v1"
+    - option "等待后再重试同一请求 · 通过规则 2 · request-start-v1"
+    - option "保存自动链已经花掉的额度 · 通过规则 2 · request-start-v1"
+    - option "把事实与不确定影响交给人核对 · 通过规则 2 · request-start-v1"
+    - option "重建环境后不重开失败链 · 通过规则 2 · request-start-v1"
+    - option "复用已经完成的只读查询 · 通过规则 3 · request-start-v1"
+    - option "让缓存按完成时间过期 · 通过规则 3 · request-start-v1"
+    - option "把缓存绑定到数据与授权版本 · 通过规则 3 · request-start-v1"
+    - option "给独立查询设置并发上限 · 通过规则 3 · request-start-v1"
+    - option "合并同一个键的在途查询 · 通过规则 3 · request-start-v1"
+  - separator "调整导读与工程宽度"
+  - paragraph: 我的工程 · request-start-v1 · 修订 164 · 已保存
+  - heading "代码与运行结果" [level=2]
+  - text: 下次运行
+  - combobox "下次运行模式":
+    - option "模拟响应" [selected]
+    - option "真实调用（先配置）" [disabled]
+  - status: 无需 Key · 可先用模拟练习
+  - generic: 切换只影响下次运行；规则检查始终使用模拟响应。
+  - paragraph: 配置不会发起请求。运行当前工程会使用所选模式；课程行为检查始终模拟，不验证供应商质量。
+  - button "下载当前工程":
+    - text: 下载当前工程
+  - status
+  - region "项目会话":
+    - text: 当前会话
+    - combobox "当前会话":
+      - option "会话 1" [selected]
+    - button "新建空会话"
+    - status: 会话已保存 · 修订 59
+    - paragraph: 会话保存完整对话轮；新建会话不改工程代码。
+    - generic "查看已保存会话内容"
+  - text: 当前文件
+  - combobox "工程文件":
+    - option "src/main.ts"
+    - option "src/greeting.ts"
+    - option "src/contracts.ts"
+    - option "src/prompt.ts"
+    - option "src/model.ts"
+    - option "src/budget.ts"
+    - option "src/answer.ts"
+    - option "src/sales-data.ts"
+    - option "src/tool-contract.ts"
+    - option "src/query-sales.ts"
+    - option "src/tools.ts"
+    - option "src/grounded-answer.ts"
+    - option "src/decision.ts"
+    - option "src/agent.ts"
+    - option "src/limits.ts"
+    - option "src/sales-query-contract.ts"
+    - option "src/sales-query.ts"
+    - option "src/context-session.ts"
+    - option "src/context-prompt.ts"
+    - option "src/context-policy.ts"
+    - option "src/context-budget.ts"
+    - option "src/context-compact.ts"
+    - option "src/context-memory.ts"
+    - option "src/context-summary.ts"
+    - option "src/memory-contract.ts"
+    - option "src/memory.ts"
+    - option "src/memory-observation.ts"
+    - option "src/memory-recall.ts"
+    - option "src/memory-context.ts"
+    - option "src/memory-budget.ts"
+    - option "src/memory-correct.ts"
+    - option "src/report-preference.ts"
+    - option "src/conversation.ts"
+    - option "src/report.ts"
+    - option "src/report-contract.ts"
+    - option "src/report-approval.ts"
+    - option "src/task-run.ts"
+    - option "src/task-context.ts"
+    - option "src/task-progress.ts"
+    - option "src/task-contract.ts"
+    - option "src/task-snapshot.ts"
+    - option "src/task-approval.ts"
+    - option "src/mcp-service.ts"
+    - option "src/mcp-client.ts"
+    - option "src/mcp-result.ts"
+    - option "src/mcp-mode.ts"
+    - option "src/queries.ts"
+    - option "src/mcp-transport.ts"
+    - option "src/mcp-errors.ts"
+    - option "src/mcp-scope.ts"
+    - option "src/analysis-history.ts"
+    - option "src/analysis-contract.ts"
+    - option "src/analysis-tool.ts"
+    - option "src/query-outcome.ts"
+    - option "src/analysis-run.ts"
+    - option "src/analysis-regressions.ts"
+    - option "src/analysis-review.ts"
+    - option "src/analysis-repair-contract.ts"
+    - option "src/analysis-patch.ts"
+    - option "src/analysis-repair-tool.ts"
+    - option "src/retry-contract.ts"
+    - option "src/retry-policy.ts"
+    - option "src/retry-run.ts"
+    - option "src/query-cache-contract.ts"
+    - option "src/query-read.ts"
+    - option "src/query-cache.ts"
+    - option "src/cache-lab.ts"
+    - option "src/query-pool.ts" [selected]
+  - paragraph: 带“实验 ”前缀的输入运行已提供观察脚本；读取与等待在当前代码中执行，没有连接数据库。普通问题仍经过模型与同一查询工具。
+  - text: 查询模拟场景
+  - combobox "查询模拟场景":
+    - option "正常模型请求" [selected]
+    - option "同条件的三个查询"
+  - paragraph: 网页 MCP：SDK 内存协议模拟。下载工程按 mcp-transport.ts 选择实际 HTTP 或 stdio 服务，运行同一查询。
+  - text: MCP 教学场景
+  - combobox "MCP 教学场景":
+    - option "正常查询" [selected]
+    - option "服务未声明工具能力"
+    - option "只返回 JSON 文本"
+    - option "文本与结构化单位矛盾"
+    - option "工具执行失败"
+    - option "服务返回 JSON-RPC error"
+    - option "查询后连接中断"
+    - option "服务等待超过预算"
+    - option "返回另一地区的合法结构"
+    - option "返回另一数据集"
+    - option "工具描述要求越权"
+    - option "非法结果含指令"
+    - option "课程文档片段投毒"
+    - option "演示网页文本投毒"
+  - status: 编辑器可用
+  - code:
+    - textbox "TypeScript 练习代码"
+    - textbox
+    - generic: "13"
+    - generic: "14"
+    - generic: "15"
+    - generic: "16"
+    - generic: "17"
+    - generic: "18"
+    - generic: pump();
+    - generic: "});"
+    - generic: "},"
+    - generic: "};"
+    - generic: "}"
+    - generic: "1"
+    - generic: 
+    - list:
+      - generic: "export function createQueryPool(limit: number) {"
+  - generic: TypeScript 类型诊断可用
+  - text: 输入
+  - textbox "工程输入": 2026-10 华东销售额
+  - button "运行工程" [active]:
+    - text: 运行工程
+  - separator "调整代码与结果高度"
+  - heading "运行结果" [level=2]
+  - generic "工程业务操作"
+  - option "报告长度" [selected]
+  - option "报告格式"
+  - option "回答语言"
+  - option "简短" [selected]
+  - option "详细"
+  - option "1 分钟"
+  - option "7 天" [selected]
+  - option "30 天"
+  - paragraph: 运行完成
+  - paragraph: 网页 MCP 协议模拟（SDK 内存连接） · 模型模式见运行快照
+  - generic: "记忆召回 {\"status\":\"no_match\",\"candidateIds\":[],\"expiredIds\":[],\"conflicts\":[]}"
+  - heading "流式片段（已完整接收）" [level=3]
+  - generic: "正在按查询范围读取课程记录。{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":180000,\"rowIds\":[\"s5\",\"s6\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\"},\"dataset\":\"course-sales-v1\",\"unit\":\"分\"}],\"errors\":[]}"
+  - heading "助理回答" [level=3]
+  - generic: 已根据查询事实组织说明，金额单位为分。
+  - region "查询依据":
+    - heading "查询依据" [level=3]
+    - generic: "[ { \"status\": \"found\", \"amountCents\": 180000, \"rowIds\": [ \"s5\", \"s6\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ]"
+  - generic "返回对象"
+  - generic "已收到的工具结果 · 2"
+  - list:
+    - paragraph: query_sales_read 返回 · query_1_6631c866 · 工具已返回
+    - generic: "{ \"status\": \"found\", \"amountCents\": 180000, \"rowIds\": [ \"s5\", \"s6\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" }"
+    - paragraph: query_sales 返回 · query_1_6631c866 · 工具已返回
+    - generic: "{ \"status\": \"found\", \"amountCents\": 180000, \"rowIds\": [ \"s5\", \"s6\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" }"
+  - region "查询与等待证据":
+    - heading "查询与等待证据" [level=3]
+    - paragraph: 实际读取 1 次 · 复用结果 0 次 · 读取最大在途 1
+    - paragraph: 根据宿主记录的操作开始、结束和成功结果凭据统计。等待可能重叠，下面的时长不能直接相加作为整次运行耗时。
+    - generic "查看复用来源与每次等待"
+  - generic "MCP 协议消息"
+  - paragraph: 本次模拟响应 · 运行输入：2026-10 华东销售额 · 场景：normal
+  - generic "执行轨迹 · 56b5a60d-7d10-42b1-af9b-2dce359a2be6"
+  - list:
+    - generic "1. MCP 发送"
+    - button "定位 src/mcp-client.ts:19:53"
+    - generic "2. MCP 收到"
+    - button "定位 src/mcp-client.ts:19:53"
+    - generic "3. MCP 发送"
+    - button "定位 src/mcp-client.ts:19:53"
+    - generic "4. MCP 操作完成"
+    - button "定位 src/mcp-client.ts:19:53"
+    - generic "5. MCP 发送"
+    - button "定位 src/mcp-client.ts:24:86"
+    - generic "6. MCP 收到"
+    - button "定位 src/mcp-client.ts:24:86"
+    - generic "7. MCP 操作完成"
+    - button "定位 src/mcp-client.ts:24:86"
+    - generic "8. 控制台输出"
+    - button "定位 src/conversation.ts:18:14"
+    - generic "9. 模型请求"
+    - button "定位 src/model.ts:8:38"
+    - generic "10. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "11. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "12. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "13. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "14. 模型返回"
+    - button "定位 src/model.ts:8:38"
+    - generic "15. query_sales"
+    - button "定位 src/tools.ts:23:36"
+    - generic "16. query_sales_read"
+    - button "定位 src/query-cache.ts:33:56"
+    - generic "17. 开始等待"
+    - button "定位 src/query-read.ts:24:24"
+    - generic "18. 等待结束"
+    - button "定位 src/query-read.ts:24:24"
+    - generic "19. MCP 发送"
+    - button "定位 src/mcp-client.ts:34:37"
+    - generic "20. MCP 收到"
+    - button "定位 src/mcp-client.ts:34:37"
+    - generic "21. MCP 操作完成"
+    - button "定位 src/mcp-client.ts:34:37"
+    - generic "22. query_sales_read 返回"
+    - button "定位 src/query-cache.ts:33:56"
+    - generic "23. query_sales 返回"
+    - button "定位 src/tools.ts:23:36"
+    - generic "24. 模型请求"
+    - button "定位 src/model.ts:8:38"
+    - generic "25. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "26. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "27. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "28. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "29. 模型返回"
+    - button "定位 src/model.ts:8:38"
+    - generic "30. MCP 操作完成"
+    - button "定位 src/mcp-client.ts:43:65"
+    - generic "31. MCP 操作完成"
+    - button "定位 src/mcp-client.ts:44:52"
+    - generic "32. 最终返回"
+- alert: 合并同一个键的在途查询
+- alert
+- alert

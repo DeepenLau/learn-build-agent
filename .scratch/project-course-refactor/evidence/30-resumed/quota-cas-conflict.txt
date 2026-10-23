@@ -1,0 +1,357 @@
+- link "跳至课时内容":
+  - /url: "#course-content"
+- banner:
+  - button "收起课程目录" [expanded]:
+  - 'link "{} Agent Lab 从 0 到 1 构建 Agent"':
+    - /url: /
+    - generic: "{}"
+    - strong: Agent Lab
+    - generic: 从 0 到 1 构建 Agent
+  - generic: 无需登录，打开即学
+  - link "课程总览":
+    - /url: /
+    - generic: 课程总览
+  - button "模型配置":
+    - generic: 模型配置
+  - generic: 外观主题
+  - combobox "外观主题":
+    - option "跟随系统" [selected]
+    - option "浅色"
+    - option "深色"
+- main:
+  - complementary:
+    - navigation "工程主线目录":
+      - link "新版课程目录 主线 108 课":
+        - /url: /curriculum
+        - text: 新版课程目录
+        - generic: 主线 108 课
+      - paragraph: 每课延续同一工程。阅读、参考使用和当前代码验收分别记录，可自由跳课。
+      - textbox "搜索工程目录":
+        - /placeholder: 标题、阶段或原课号
+      - generic "S1 跑通最小助理":
+        - generic: S1
+        - generic: 跑通最小助理
+      - generic "S2 用工具回答销售问题":
+        - generic: S2
+        - generic: 用工具回答销售问题
+      - generic "S3 连续追问与偏好":
+        - generic: S3
+        - generic: 连续追问与偏好
+      - list:
+        - link "让完整对话留在选中的会话 已上线":
+          - /url: /project/context-lifecycle
+          - text: 让完整对话留在选中的会话
+          - generic: 已上线
+        - link "把完整输出带入下一次请求 已上线":
+          - /url: /project/context-output
+          - text: 把完整输出带入下一次请求
+          - generic: 已上线
+        - link "按完整轮保留调用与回执 已上线":
+          - /url: /project/context-pairing
+          - text: 按完整轮保留调用与回执
+          - generic: 已上线
+        - link "换月份与渠道复验连续追问 已上线":
+          - /url: /project/context-followups
+          - text: 换月份与渠道复验连续追问
+          - generic: 已上线
+        - link "先给当前请求和输出留出空间 已上线":
+          - /url: /project/context-fixed-cost
+          - text: 先给当前请求和输出留出空间
+          - generic: 已上线
+        - link "按完整轮选择最近的历史 已上线":
+          - /url: /project/context-whole-turns
+          - text: 按完整轮选择最近的历史
+          - generic: 已上线
+        - link "精简工具结果并保留查询依据 已上线":
+          - /url: /project/compact-tool-context
+          - text: 精简工具结果并保留查询依据
+          - generic: 已上线
+        - link "把移出窗口的事实写入滚动摘要 已上线":
+          - /url: /project/roll-context-summary
+          - text: 把移出窗口的事实写入滚动摘要
+          - generic: 已上线
+        - link "用原工具证据核对摘要 已上线":
+          - /url: /project/verify-context-summary
+          - text: 用原工具证据核对摘要
+          - generic: 已上线
+        - link "修复丢失渠道的摘要并重新查询 已上线":
+          - /url: /project/repair-context-summary
+          - text: 修复丢失渠道的摘要并重新查询
+          - generic: 已上线
+        - link "只保存明确值得复用的偏好 已上线":
+          - /url: /project/choose-persistent-preferences
+          - text: 只保存明确值得复用的偏好
+          - generic: 已上线
+        - link "给记忆保留来源与有效期 已上线":
+          - /url: /project/record-memory-provenance
+          - text: 给记忆保留来源与有效期
+          - generic: 已上线
+        - link "按关键词召回并筛选记忆 已上线":
+          - /url: /project/recall-relevant-memories
+          - text: 按关键词召回并筛选记忆
+          - generic: 已上线
+        - link "给可选记忆留出有限空间 已上线":
+          - /url: /project/budget-retrieved-memory
+          - text: 给可选记忆留出有限空间
+          - generic: 已上线
+        - link "关联旧值并保存偏好纠正 已上线":
+          - /url: /project/correct-persistent-preferences
+          - text: 关联旧值并保存偏好纠正
+          - generic: 已上线
+        - link "换会话与重启后复验记忆 已上线":
+          - /url: /project/persistent-preference-challenge
+          - text: 换会话与重启后复验记忆
+          - generic: 已上线
+      - generic "S4 生成并批准报告":
+        - generic: S4
+        - generic: 生成并批准报告
+      - generic "S5 中断后继续任务":
+        - generic: S5
+        - generic: 中断后继续任务
+      - generic "S6 接入外部工具服务":
+        - generic: S6
+        - generic: 接入外部工具服务
+      - generic "S7 增加受限分析工具":
+        - generic: S7
+        - generic: 增加受限分析工具
+      - generic "S8 处理失败与控制成本":
+        - generic: S8
+        - generic: 处理失败与控制成本
+      - generic "S9 比较不同工程版本":
+        - generic: S9
+        - generic: 比较不同工程版本
+      - generic "S10 独立交付与毕业挑战":
+        - generic: S10
+        - generic: 独立交付与毕业挑战
+      - generic "E0 可跳过的模型配置":
+        - generic: E0
+        - generic: 可跳过的模型配置
+      - link "按原知识点查新版位置":
+        - /url: /knowledge-map
+      - link "选修与后续课程":
+        - /url: /curriculum#electives
+      - link "旧版课时与草稿归档":
+        - /url: /archive
+  - separator "调整目录与正文宽度"
+  - article:
+    - navigation "工程课时导航":
+      - link "多文件起点":
+        - /url: /project
+      - link "全部阶段与课时":
+        - /url: /curriculum
+      - link "上一主线课：按完整轮选择最近的历史":
+        - /url: /project/context-whole-turns
+      - link "下一主线课：把移出窗口的事实写入滚动摘要":
+        - /url: /project/roll-context-summary
+    - paragraph: 页面沿用你上次编辑的工程。导读中的“起点”指本课参考起点，可在下方“工程草稿与检查点”中对照，或保留当前工程后切换。
+    - paragraph: S3 · 连续追问与偏好 · 约 10 分钟，待试学校准
+    - heading "精简工具结果并保留查询依据" [level=1]
+    - paragraph: 前置：完成「按完整轮选择最近的历史」，能在实际请求中找到配对的工具回执
+    - strong: 先运行并观察
+    - paragraph: 先检查实际请求里的工具结果。当前查询已经很简洁；为了观察区别，可在 agent.ts 写入回执的 JSON 中临时加入 displayExplanation 长说明，再运行一次。后续请求应能减少这段重复展示文字，原始会话记录仍保留它。
+    - strong: 本次修改
+    - paragraph: 补入已提供的 context-compact.ts。在 context-budget.ts 导入 compactItems，并在估算和选轮前用它处理输入数组。它仅精简能通过既有事实 Schema 的工具结果，保留 ok、完整 fact，或失败 code；其它无法识别的回执原样保留并继续计入预算。不要重新生成 call_id，不改调用参数，也不把结果文本拼进 instructions。
+    - paragraph: 参考 · src/context-compact.ts:1–16
+    - button "定位代码片段 src/context-compact.ts 第 1 行":
+      - code: "import { factSchema } from './sales-query-contract'; export function compactItems(items: unknown[]): unknown[] { return items.map(value => { if (!value || typeof value !== 'object' || !('type' in value) || value.type !== 'function_call_output' || !('output' in value) || typeof value.output !== 'string') return value; let result: { ok?: unknown; fact?: unknown; code?: unknown }; try { result = JSON.parse(value.output); } catch { return value; } if (!result || typeof result !== 'object') return value; if (result.ok === true) { const fact = factSchema.safeParse(result.fact); if (fact.success) return { ...value, output: JSON.stringify({ ok: true, fact: fact.data }) }; } if (result.ok === false && typeof result.code === 'string') return { ...value, output: JSON.stringify({ ok: false, code: result.code }) }; return value; }); }"
+    - generic "完整文件：src/context-compact.ts"
+    - generic "对照本课改动：src/context-budget.ts"
+    - paragraph: 条件、单位、金额和来源属于依据。地区排名的条数与件数、比较的两期事实及零基期原因也不能省略。只删除 displayExplanation 这类展示字段；若原工具返回含未识别的新事实字段，先更新事实契约，再决定哪些可以精简。
+    - strong: 先运行并观察
+    - paragraph: 查看下一条实际模型请求：长说明应消失，月份、地区、渠道、金额和 rowIds 保持一致。展开已保存会话，原输出仍在。检查会换金额和来源，直接比较实际请求中的精简结果；界面文字变短但请求没变，仍会失败。
+    - heading "核对当前工程" [level=2]
+    - paragraph: 检查始终使用模拟场景，不使用真实模型配置。每项核对当前工程的实际运行；全部通过且代码未变时保存工程检查点，阅读标记仍由你自己决定。
+    - button "检查本课行为"
+    - button "运行参考版本"
+    - status: 工程或规则已变化，检查结果已过期。
+    - paragraph: 模拟模式 · 规则 1 · 工程 context-compact-v1 · 修订 33 · 3/3 项通过
+    - list:
+      - strong: 通过：当前问题、固定规则与工具仍执行真实查询
+      - paragraph: "completed；2 次请求；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":17001,\"rowIds\":[\"aug-online\"],\"filters\":{\"month\":\"2026-08\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"summary-checks\",\"unit\":\"分\"}],\"errors\":[]}"
+      - generic "查看实际运行证据"
+      - strong: 通过：固定成本占满窗口时不派发
+      - paragraph: failed；0 次请求；budget_error：固定指令、当前轮、工具和摘要已占满窗口
+      - generic "查看实际运行证据"
+      - button "定位检查：src/context-budget.ts:28:38"
+      - strong: 通过：精简的是下一请求，条件和来源仍在
+      - paragraph: "completed；1 次请求；{\"answer\":\"可以按月份、地区和渠道查询课程记录，汇总地区并比较两期事实。\",\"facts\":[],\"errors\":[]}"
+      - generic "查看实际运行证据"
+    - region "新版学习记录":
+      - heading "本课学习记录" [level=2]
+      - button "标记本课已读"
+      - status: 学习记录已保存
+      - paragraph: 阅读标记只记录你读过本课。工程是否通过，查看上方模拟行为验收。
+      - paragraph: 本课用于继续编写的参考版本：实现 context-compact-v1（修订 33）。
+      - paragraph: 选择参考、恢复代码检查点和标记已读都不会补记验收通过。学习记录保存在当前浏览器。
+      - button "导出迁移前原文"
+      - button "导出新版学习记录"
+    - region "工程草稿与检查点":
+      - heading "工程草稿与检查点" [level=2]
+      - status: 工程尚未保存 · 编辑修订 34
+      - paragraph: 当前基准：S3 / context-compact-v1。跨课继续使用这份工程，回看旧课不会恢复旧代码。
+      - paragraph: 工程检查点保存代码；业务任务的执行位置会在任务恢复课单独保存。记录仅在当前浏览器，清除站点数据会丢失。
+      - alert:
+        - paragraph: 工程保存失败，当前编辑仍在页面，请导出备份后重试。
+        - button "重试保存工程"
+      - button "导出工程记录备份"
+      - button "导出迁移前原文"
+      - generic "参考版本与完整工程对照"
+      - button "保存本课工程检查点"
+      - paragraph: 完成本课修改后可保存代码检查点。保存不代表验收通过，也不修改阅读记录。
+      - generic "已保存工程检查点（66）"
+    - generic "工程评测与版本比较"
+    - option "课程旧版：未核对报告事实 · evaluation-before-fact-check-v2" [selected]
+    - option "切换前：request-start-v1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-v1"
+    - option "切换前：request-v1 · request-v1"
+    - option "把指令与本次输入分开 · 通过规则 1 · instructions-v1"
+    - option "切换前：instructions-v1 · instructions-v1"
+    - option "边接收边显示回答 · 通过规则 1 · stream-v1"
+    - option "切换前：stream-v1 · stream-v1"
+    - option "分清断流、停止与完整回答 · 通过规则 1 · stream-errors-v1"
+    - option "切换前：stream-errors-v1 · stream-errors-v1"
+    - option "在调用前留出输出预算 · 通过规则 1 · budget-v1"
+    - option "切换前：budget-v1 · budget-v1"
+    - option "把模型返回解码为 JSON · 通过规则 1 · parse-v1"
+    - option "切换前：parse-v1 · parse-v1"
+    - option "检查金额与来源字段 · 通过规则 1 · structured-v1"
+    - option "切换前：structured-v1 · structured-v1"
+    - option "换一批记录检查结构化回答 · 通过规则 1 · structured-v1"
+    - option "切换前：structured-v1 · structured-v1"
+    - option "配置 OpenAI 并观察一次响应 · 通过规则 1 · structured-v1"
+    - option "切换前：structured-v1 · structured-v1"
+    - option "配置 DeepSeek 并观察一次响应 · 通过规则 1 · structured-v1"
+    - option "切换前：structured-v1 · structured-v1"
+    - option "根据模型失败证据决定下一步 · 通过规则 1 · structured-v1"
+    - option "切换前：structured-v1 · structured-v1"
+    - option "观察模型提出的查询请求 · 通过规则 1 · sales-description-v1"
+    - option "切换前：sales-description-v1 · sales-description-v1"
+    - option "在执行前检查工具名与参数 · 通过规则 1 · sales-validation-v1"
+    - option "切换前：sales-validation-v1 · sales-validation-v1"
+    - option "执行自己的销售查询 · 通过规则 1 · sales-execution-v1"
+    - option "切换前：sales-execution-v1 · sales-execution-v1"
+    - option "把查询结果交回模型 · 通过规则 1 · sales-feedback-v1"
+    - option "切换前：sales-feedback-v1 · sales-feedback-v1"
+    - option "换记录复验有来源的回答 · 通过规则 1 · sales-feedback-v1"
+    - option "切换前：sales-feedback-v1 · sales-feedback-v1"
+    - option "分清工具请求与最终回答 · 通过规则 1 · agent-decision-v1"
+    - option "切换前：agent-decision-v1 · agent-decision-v1"
+    - option "处理同一轮的全部工具调用 · 通过规则 1 · agent-batch-v1"
+    - option "切换前：agent-batch-v1 · agent-batch-v1"
+    - option "把工具问答接成有限循环 · 通过规则 1 · agent-loop-v1"
+    - option "切换前：agent-loop-v1 · agent-loop-v1"
+    - option "保留已经取得的查询事实 · 通过规则 1 · agent-partial-v1"
+    - option "切换前：agent-partial-v1 · agent-partial-v1"
+    - option "修复多发一次的循环并核对中断 · 通过规则 1 · agent-partial-v1"
+    - option "切换前：agent-partial-v1 · agent-partial-v1"
+    - option "按月份、地区和渠道取交集 · 通过规则 1 · sales-channel-v1"
+    - option "切换前：sales-channel-v1 · sales-channel-v1"
+    - option "分别汇总金额、条数与商品件数 · 通过规则 1 · sales-regions-v1"
+    - option "切换前：sales-regions-v1 · sales-regions-v1"
+    - option "用两期事实计算差额与增幅 · 通过规则 1 · sales-comparison-v1"
+    - option "切换前：sales-comparison-v1 · sales-comparison-v1"
+    - option "把地区排名接入完整循环 · 通过规则 1 · sales-comparison-v1"
+    - option "切换前：sales-comparison-v1 · sales-comparison-v1"
+    - option "沿首个错误修复查询与比较 · 通过规则 1 · sales-comparison-v1"
+    - option "切换前：sales-comparison-v1 · sales-comparison-v1"
+    - option "让完整对话留在选中的会话 · 通过规则 1 · context-lifecycle-v1"
+    - option "切换前：context-lifecycle-v1 · context-lifecycle-v1"
+    - option "把完整输出带入下一次请求 · 通过规则 1 · context-complete-v1"
+    - option "切换前：context-complete-v1 · context-complete-v1"
+    - option "按完整轮保留调用与回执 · 通过规则 1 · context-complete-v1"
+    - option "切换前：context-complete-v1 · context-complete-v1"
+    - option "换月份与渠道复验连续追问 · 通过规则 1 · context-complete-v1"
+    - option "切换前：context-complete-v1 · context-complete-v1"
+    - option "先给当前请求和输出留出空间 · 通过规则 1 · context-fixed-v1"
+    - option "切换前：context-fixed-v1 · context-fixed-v1"
+    - option "按完整轮选择最近的历史 · 通过规则 1 · context-budget-v1"
+    - option "切换前：context-budget-v1 · context-budget-v1"
+    - option "精简工具结果并保留查询依据 · 通过规则 1 · context-compact-v1"
+  - separator "调整导读与工程宽度"
+  - paragraph: 我的工程 · context-compact-v1 · 修订 34 · 未保存
+  - heading "代码与运行结果" [level=2]
+  - text: 下次运行
+  - combobox "下次运行模式":
+    - option "模拟响应" [selected]
+    - option "真实调用（先配置）" [disabled]
+  - status: 无需 Key · 可先用模拟练习
+  - generic: 切换只影响下次运行；规则检查始终使用模拟响应。
+  - paragraph: 配置不会发起请求。运行当前工程会使用所选模式；课程行为检查始终模拟，不验证供应商质量。
+  - button "下载当前工程":
+    - text: 下载当前工程
+  - status
+  - region "项目会话":
+    - text: 当前会话
+    - combobox "当前会话":
+      - option "会话 1" [selected]
+    - button "新建空会话"
+    - status: 会话已保存 · 修订 0
+    - paragraph: 会话保存完整对话轮；新建会话不改工程代码。
+    - generic "查看已保存会话内容"
+  - text: 当前文件
+  - combobox "工程文件":
+    - option "src/main.ts" [selected]
+    - option "src/greeting.ts"
+    - option "src/contracts.ts"
+    - option "src/prompt.ts"
+    - option "src/model.ts"
+    - option "src/budget.ts"
+    - option "src/answer.ts"
+    - option "src/sales-data.ts"
+    - option "src/tool-contract.ts"
+    - option "src/query-sales.ts"
+    - option "src/tools.ts"
+    - option "src/grounded-answer.ts"
+    - option "src/decision.ts"
+    - option "src/agent.ts"
+    - option "src/limits.ts"
+    - option "src/sales-query-contract.ts"
+    - option "src/sales-query.ts"
+    - option "src/context-session.ts"
+    - option "src/context-prompt.ts"
+    - option "src/context-policy.ts"
+    - option "src/context-budget.ts"
+    - option "src/context-compact.ts"
+  - text: 模拟场景
+  - combobox "模拟流式场景":
+    - option "正常结束" [selected]
+    - option "首片段前失败"
+    - option "两片段后断流"
+  - status: 编辑器可用
+  - code:
+    - textbox "TypeScript 练习代码" [active]
+    - textbox
+    - generic: "14"
+    - generic: "15"
+    - generic: "16"
+    - generic: "17"
+    - generic: "18"
+    - generic: "19"
+    - generic: await adapters.session?.save(appendTurn(session, completed));
+    - generic: return answer;
+    - generic: "}"
+    - generic: // qa-30-writer-b
+    - generic: "8"
+    - generic: 
+    - list:
+      - generic: "export async function run(input: string, adapters: Adapters) {"
+  - generic: TypeScript 类型诊断可用
+  - text: 输入
+  - textbox "工程输入": 2026-10 华东线上销售额
+  - button "运行工程":
+    - text: 运行工程
+  - separator "调整代码与结果高度"
+  - heading "运行结果" [level=2]
+  - generic "工程业务操作"
+  - option "报告长度" [selected]
+  - option "报告格式"
+  - option "回答语言"
+  - option "简短" [selected]
+  - option "详细"
+  - option "1 分钟"
+  - option "7 天" [selected]
+  - option "30 天"
+  - paragraph: 尚未运行
+- alert
+- alert
+- alert

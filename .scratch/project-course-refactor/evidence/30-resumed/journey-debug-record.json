@@ -1,0 +1,286 @@
+{
+  "schema": 1,
+  "current": {
+    "project": {
+      "id": "business-assistant",
+      "version": "request-start-v1",
+      "entry": "src/main.ts",
+      "files": {
+        "src/main.ts": "import type { Adapters } from './contracts';\n\nexport async function run(input: string, adapters: Adapters) {\n  if (input === 'qa-30-private') throw new Error('personal_guard: qa-30-private');\n  if (!input.trim()) throw new Error('请输入问题');\n  const response = await adapters.model({ input, max_output_tokens: 512 });\n  return { answer: response.output_text };\n}\n",
+        "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+        "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+      }
+    },
+    "base": {
+      "lessonId": "first-model-request",
+      "stage": "S1",
+      "kind": "starter",
+      "project": {
+        "id": "business-assistant",
+        "version": "request-start-v1",
+        "entry": "src/main.ts",
+        "files": {
+          "src/main.ts": "import { greet } from './greeting';\n\nexport function run(name: string) {\n  const message = greet(name);\n  console.log(message);\n  return { message };\n}\n",
+          "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+          "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+        }
+      }
+    },
+    "revision": 2,
+    "updatedAt": "2026-10-23T14:34:03.405Z"
+  },
+  "checkpoints": [
+    {
+      "id": "86e8fda2-1249-42d1-9051-90655b11ce02",
+      "label": "发出一次模型请求 · 工程检查点",
+      "lessonId": "first-model-request",
+      "reason": "manual",
+      "savedAt": "2026-10-23T14:32:42.732Z",
+      "draft": {
+        "project": {
+          "id": "business-assistant",
+          "version": "request-start-v1",
+          "entry": "src/main.ts",
+          "files": {
+            "src/main.ts": "import { greet } from './greeting';\n\nexport function run(name: string) {\n  const message = greet(name);\n  console.log(message);\n  return { message };\n}\n",
+            "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+            "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+          }
+        },
+        "base": {
+          "lessonId": "first-model-request",
+          "stage": "S1",
+          "kind": "starter",
+          "project": {
+            "id": "business-assistant",
+            "version": "request-start-v1",
+            "entry": "src/main.ts",
+            "files": {
+              "src/main.ts": "import { greet } from './greeting';\n\nexport function run(name: string) {\n  const message = greet(name);\n  console.log(message);\n  return { message };\n}\n",
+              "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+              "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+            }
+          }
+        },
+        "revision": 0,
+        "updatedAt": "2026-10-22T04:08:29.377Z"
+      }
+    },
+    {
+      "id": "d21c437e-65cf-4e9b-84bf-fa012f05cadf",
+      "label": "发出一次模型请求 · 通过规则 1",
+      "lessonId": "first-model-request",
+      "reason": "manual",
+      "savedAt": "2026-10-23T14:34:04.620Z",
+      "draft": {
+        "project": {
+          "id": "business-assistant",
+          "version": "request-start-v1",
+          "entry": "src/main.ts",
+          "files": {
+            "src/main.ts": "import type { Adapters } from './contracts';\n\nexport async function run(input: string, adapters: Adapters) {\n  if (input === 'qa-30-private') throw new Error('personal_guard: qa-30-private');\n  if (!input.trim()) throw new Error('请输入问题');\n  const response = await adapters.model({ input, max_output_tokens: 512 });\n  return { answer: response.output_text };\n}\n",
+            "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+            "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+          }
+        },
+        "base": {
+          "lessonId": "first-model-request",
+          "stage": "S1",
+          "kind": "starter",
+          "project": {
+            "id": "business-assistant",
+            "version": "request-start-v1",
+            "entry": "src/main.ts",
+            "files": {
+              "src/main.ts": "import { greet } from './greeting';\n\nexport function run(name: string) {\n  const message = greet(name);\n  console.log(message);\n  return { message };\n}\n",
+              "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+              "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+            }
+          }
+        },
+        "revision": 2,
+        "updatedAt": "2026-10-23T14:34:03.405Z"
+      }
+    },
+    {
+      "id": "63686ad5-26a7-450a-ab04-13305e517f2e",
+      "label": "发出一次模型请求 · 通过规则 1",
+      "lessonId": "first-model-request",
+      "reason": "manual",
+      "savedAt": "2026-10-23T14:34:30.478Z",
+      "draft": {
+        "project": {
+          "id": "business-assistant",
+          "version": "request-start-v1",
+          "entry": "src/main.ts",
+          "files": {
+            "src/main.ts": "import type { Adapters } from './contracts';\n\nexport async function run(input: string, adapters: Adapters) {\n  if (input === 'qa-30-private') throw new Error('personal_guard: qa-30-private');\n  if (!input.trim()) throw new Error('请输入问题');\n  const response = await adapters.model({ input, max_output_tokens: 512 });\n  return { answer: response.output_text };\n}\n",
+            "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+            "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+          }
+        },
+        "base": {
+          "lessonId": "first-model-request",
+          "stage": "S1",
+          "kind": "starter",
+          "project": {
+            "id": "business-assistant",
+            "version": "request-start-v1",
+            "entry": "src/main.ts",
+            "files": {
+              "src/main.ts": "import { greet } from './greeting';\n\nexport function run(name: string) {\n  const message = greet(name);\n  console.log(message);\n  return { message };\n}\n",
+              "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+              "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+            }
+          }
+        },
+        "revision": 2,
+        "updatedAt": "2026-10-23T14:34:03.405Z"
+      }
+    },
+    {
+      "id": "bd0041a8-0a8b-4c2b-b800-183718b91a7f",
+      "label": "发出一次模型请求 · 通过规则 1",
+      "lessonId": "first-model-request",
+      "reason": "manual",
+      "savedAt": "2026-10-23T14:35:27.491Z",
+      "draft": {
+        "project": {
+          "id": "business-assistant",
+          "version": "request-start-v1",
+          "entry": "src/main.ts",
+          "files": {
+            "src/main.ts": "import type { Adapters } from './contracts';\n\nexport async function run(input: string, adapters: Adapters) {\n  if (input === 'qa-30-private') throw new Error('personal_guard: qa-30-private');\n  if (!input.trim()) throw new Error('请输入问题');\n  const response = await adapters.model({ input, max_output_tokens: 512 });\n  return { answer: response.output_text };\n}\n",
+            "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+            "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+          }
+        },
+        "base": {
+          "lessonId": "first-model-request",
+          "stage": "S1",
+          "kind": "starter",
+          "project": {
+            "id": "business-assistant",
+            "version": "request-start-v1",
+            "entry": "src/main.ts",
+            "files": {
+              "src/main.ts": "import { greet } from './greeting';\n\nexport function run(name: string) {\n  const message = greet(name);\n  console.log(message);\n  return { message };\n}\n",
+              "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+              "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+            }
+          }
+        },
+        "revision": 2,
+        "updatedAt": "2026-10-23T14:34:03.405Z"
+      }
+    },
+    {
+      "id": "6e8dc5de-d8c0-49c4-a63e-f0a5e4333885",
+      "label": "发出一次模型请求 · 通过规则 1",
+      "lessonId": "first-model-request",
+      "reason": "manual",
+      "savedAt": "2026-10-23T14:35:29.115Z",
+      "draft": {
+        "project": {
+          "id": "business-assistant",
+          "version": "request-start-v1",
+          "entry": "src/main.ts",
+          "files": {
+            "src/main.ts": "import type { Adapters } from './contracts';\n\nexport async function run(input: string, adapters: Adapters) {\n  if (input === 'qa-30-private') throw new Error('personal_guard: qa-30-private');\n  if (!input.trim()) throw new Error('请输入问题');\n  const response = await adapters.model({ input, max_output_tokens: 512 });\n  return { answer: response.output_text };\n}\n",
+            "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+            "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+          }
+        },
+        "base": {
+          "lessonId": "first-model-request",
+          "stage": "S1",
+          "kind": "starter",
+          "project": {
+            "id": "business-assistant",
+            "version": "request-start-v1",
+            "entry": "src/main.ts",
+            "files": {
+              "src/main.ts": "import { greet } from './greeting';\n\nexport function run(name: string) {\n  const message = greet(name);\n  console.log(message);\n  return { message };\n}\n",
+              "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+              "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+            }
+          }
+        },
+        "revision": 2,
+        "updatedAt": "2026-10-23T14:34:03.405Z"
+      }
+    },
+    {
+      "id": "f4242c31-b016-4d1d-b494-2ab227cc1db8",
+      "label": "发出一次模型请求 · 通过规则 1",
+      "lessonId": "first-model-request",
+      "reason": "manual",
+      "savedAt": "2026-10-23T14:35:30.716Z",
+      "draft": {
+        "project": {
+          "id": "business-assistant",
+          "version": "request-start-v1",
+          "entry": "src/main.ts",
+          "files": {
+            "src/main.ts": "import type { Adapters } from './contracts';\n\nexport async function run(input: string, adapters: Adapters) {\n  if (input === 'qa-30-private') throw new Error('personal_guard: qa-30-private');\n  if (!input.trim()) throw new Error('请输入问题');\n  const response = await adapters.model({ input, max_output_tokens: 512 });\n  return { answer: response.output_text };\n}\n",
+            "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+            "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+          }
+        },
+        "base": {
+          "lessonId": "first-model-request",
+          "stage": "S1",
+          "kind": "starter",
+          "project": {
+            "id": "business-assistant",
+            "version": "request-start-v1",
+            "entry": "src/main.ts",
+            "files": {
+              "src/main.ts": "import { greet } from './greeting';\n\nexport function run(name: string) {\n  const message = greet(name);\n  console.log(message);\n  return { message };\n}\n",
+              "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+              "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+            }
+          }
+        },
+        "revision": 2,
+        "updatedAt": "2026-10-23T14:34:03.405Z"
+      }
+    },
+    {
+      "id": "ea387183-83b6-4c33-879c-eaa584a74256",
+      "label": "发出一次模型请求 · 通过规则 1",
+      "lessonId": "first-model-request",
+      "reason": "manual",
+      "savedAt": "2026-10-23T14:35:32.343Z",
+      "draft": {
+        "project": {
+          "id": "business-assistant",
+          "version": "request-start-v1",
+          "entry": "src/main.ts",
+          "files": {
+            "src/main.ts": "import type { Adapters } from './contracts';\n\nexport async function run(input: string, adapters: Adapters) {\n  if (input === 'qa-30-private') throw new Error('personal_guard: qa-30-private');\n  if (!input.trim()) throw new Error('请输入问题');\n  const response = await adapters.model({ input, max_output_tokens: 512 });\n  return { answer: response.output_text };\n}\n",
+            "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+            "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+          }
+        },
+        "base": {
+          "lessonId": "first-model-request",
+          "stage": "S1",
+          "kind": "starter",
+          "project": {
+            "id": "business-assistant",
+            "version": "request-start-v1",
+            "entry": "src/main.ts",
+            "files": {
+              "src/main.ts": "import { greet } from './greeting';\n\nexport function run(name: string) {\n  const message = greet(name);\n  console.log(message);\n  return { message };\n}\n",
+              "src/greeting.ts": "export function greet(name: string) {\n  return '你好，' + name + '。';\n}\n",
+              "src/contracts.ts": "export interface ModelRequest {\n  input: string;\n  instructions?: string;\n  max_output_tokens: number;\n}\nexport interface ModelResponse { output_text: string }\nexport interface Adapters {\n  model(request: ModelRequest): Promise<ModelResponse>;\n}\n"
+            }
+          }
+        },
+        "revision": 2,
+        "updatedAt": "2026-10-23T14:34:03.405Z"
+      }
+    }
+  ]
+}

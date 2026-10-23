@@ -1,0 +1,17 @@
+{
+  "refreshByteEqual": true,
+  "replayPlanEqual": true,
+  "replayPlanDigestEqual": true,
+  "replayRows": 12,
+  "replayPassed": 11,
+  "cancelStatus": "stopped",
+  "cancelRows": 12,
+  "cancelPassed": 9,
+  "cancelOutcomes": {
+    "success": 7,
+    "failed": 1,
+    "partial": 2,
+    "cancelled": 1,
+    "skipped": 1
+  }
+}

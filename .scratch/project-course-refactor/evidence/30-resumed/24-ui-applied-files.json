@@ -1,0 +1,58 @@
+[
+  {
+    "file": "src/contracts.ts",
+    "status": "正在保存工程…  · 编辑修订  21"
+  },
+  {
+    "file": "src/budget.ts",
+    "status": "正在保存工程…  · 编辑修订  22"
+  },
+  {
+    "file": "src/agent.ts",
+    "status": "正在保存工程…  · 编辑修订  23"
+  },
+  {
+    "file": "src/report.ts",
+    "status": "正在保存工程…  · 编辑修订  24"
+  },
+  {
+    "file": "src/report-approval.ts",
+    "status": "正在保存工程…  · 编辑修订  25"
+  },
+  {
+    "file": "src/task-progress.ts",
+    "status": "正在保存工程…  · 编辑修订  26"
+  },
+  {
+    "file": "src/task-snapshot.ts",
+    "status": "正在保存工程…  · 编辑修订  27"
+  },
+  {
+    "file": "src/task-contract.ts",
+    "status": "正在保存工程…  · 编辑修订  28"
+  },
+  {
+    "file": "src/task-run.ts",
+    "status": "正在保存工程…  · 编辑修订  29"
+  },
+  {
+    "file": "src/retry-contract.ts",
+    "status": "正在保存工程…  · 编辑修订  30"
+  },
+  {
+    "file": "src/retry-run.ts",
+    "status": "正在保存工程…  · 编辑修订  31"
+  },
+  {
+    "file": "src/circuit-contract.ts",
+    "status": "正在保存工程…  · 编辑修订  32"
+  },
+  {
+    "file": "src/circuit-report.ts",
+    "status": "正在保存工程…  · 编辑修订  33"
+  },
+  {
+    "file": "src/circuit-main.ts",
+    "status": "正在保存工程…  · 编辑修订  34"
+  }
+]

@@ -35,3 +35,7 @@
 官方入口：在当前对话输入 `/` 并选择反馈，可选择附带当前会话。此文件仅准备反馈，未向外发送日志或创建公开问题。
 
 依据：[Browser](https://learn.chatgpt.com/docs/browser)、[Managed configuration](https://learn.chatgpt.com/docs/enterprise/managed-configuration)、[Feedback and logs](https://learn.chatgpt.com/docs/reference/troubleshooting#feedback-and-logs)。
+
+## 2026-10-24 已恢复访问
+
+用户确认应用侧有修复或设置变化后，同一 localhost:4100 IAB 来源成功打开；原容量来源和4124也已补验。原22/26的可用Chrome配置只有较早草稿，原配置未定位，属于新的现场连续性缺口。最新范围以[续办验收](30-resumed-validation.md)为准，不再要求重复授予浏览器权限。

@@ -1,0 +1,374 @@
+- link "跳至课时内容":
+  - /url: "#course-content"
+- banner:
+  - button "收起课程目录" [expanded]:
+  - 'link "{} Agent Lab 从 0 到 1 构建 Agent"':
+    - /url: /
+    - generic: "{}"
+    - strong: Agent Lab
+    - generic: 从 0 到 1 构建 Agent
+  - generic: 无需登录，打开即学
+  - link "课程总览":
+    - /url: /
+    - generic: 课程总览
+  - button "模型配置":
+    - generic: 模型配置
+  - generic: 外观主题
+  - combobox "外观主题":
+    - option "跟随系统" [selected]
+    - option "浅色"
+    - option "深色"
+- main:
+  - complementary:
+    - navigation "工程主线目录":
+      - link "新版课程目录 主线 108 课":
+        - /url: /curriculum
+        - text: 新版课程目录
+        - generic: 主线 108 课
+      - paragraph: 每课延续同一工程。阅读、参考使用和当前代码验收分别记录，可自由跳课。
+      - textbox "搜索工程目录":
+        - /placeholder: 标题、阶段或原课号
+      - generic "S1 跑通最小助理":
+        - generic: S1
+        - generic: 跑通最小助理
+      - generic "S2 用工具回答销售问题":
+        - generic: S2
+        - generic: 用工具回答销售问题
+      - list:
+        - link "观察模型提出的查询请求 已上线":
+          - /url: /project/describe-sales-tool
+          - text: 观察模型提出的查询请求
+          - generic: 已上线
+        - link "在执行前检查工具名与参数 已上线":
+          - /url: /project/validate-sales-call
+          - text: 在执行前检查工具名与参数
+          - generic: 已上线
+        - link "执行自己的销售查询 已上线":
+          - /url: /project/execute-sales-tool
+          - text: 执行自己的销售查询
+          - generic: 已上线
+        - link "把查询结果交回模型 已上线":
+          - /url: /project/feedback-sales-facts
+          - text: 把查询结果交回模型
+          - generic: 已上线
+        - link "换记录复验有来源的回答 已上线":
+          - /url: /project/grounded-sales-challenge
+          - text: 换记录复验有来源的回答
+          - generic: 已上线
+        - link "分清工具请求与最终回答 已上线":
+          - /url: /project/decide-agent-step
+          - text: 分清工具请求与最终回答
+          - generic: 已上线
+        - link "处理同一轮的全部工具调用 已上线":
+          - /url: /project/complete-tool-batch
+          - text: 处理同一轮的全部工具调用
+          - generic: 已上线
+        - link "把工具问答接成有限循环 已上线":
+          - /url: /project/bounded-agent-loop
+          - text: 把工具问答接成有限循环
+          - generic: 已上线
+        - link "保留已经取得的查询事实 已上线":
+          - /url: /project/keep-partial-facts
+          - text: 保留已经取得的查询事实
+          - generic: 已上线
+        - link "修复多发一次的循环并核对中断 已上线":
+          - /url: /project/loop-budget-challenge
+          - text: 修复多发一次的循环并核对中断
+          - generic: 已上线
+        - link "按月份、地区和渠道取交集 已上线":
+          - /url: /project/filter-sales-channel
+          - text: 按月份、地区和渠道取交集
+          - generic: 已上线
+        - link "分别汇总金额、条数与商品件数 已上线":
+          - /url: /project/aggregate-sales-regions
+          - text: 分别汇总金额、条数与商品件数
+          - generic: 已上线
+        - link "用两期事实计算差额与增幅 已上线":
+          - /url: /project/compare-sales-months
+          - text: 用两期事实计算差额与增幅
+          - generic: 已上线
+        - link "把地区排名接入完整循环 已上线":
+          - /url: /project/sales-region-tool-challenge
+          - text: 把地区排名接入完整循环
+          - generic: 已上线
+        - link "沿首个错误修复查询与比较 已上线":
+          - /url: /project/debug-sales-query
+          - text: 沿首个错误修复查询与比较
+          - generic: 已上线
+      - generic "S3 连续追问与偏好":
+        - generic: S3
+        - generic: 连续追问与偏好
+      - generic "S4 生成并批准报告":
+        - generic: S4
+        - generic: 生成并批准报告
+      - generic "S5 中断后继续任务":
+        - generic: S5
+        - generic: 中断后继续任务
+      - generic "S6 接入外部工具服务":
+        - generic: S6
+        - generic: 接入外部工具服务
+      - generic "S7 增加受限分析工具":
+        - generic: S7
+        - generic: 增加受限分析工具
+      - generic "S8 处理失败与控制成本":
+        - generic: S8
+        - generic: 处理失败与控制成本
+      - generic "S9 比较不同工程版本":
+        - generic: S9
+        - generic: 比较不同工程版本
+      - generic "S10 独立交付与毕业挑战":
+        - generic: S10
+        - generic: 独立交付与毕业挑战
+      - generic "E0 可跳过的模型配置":
+        - generic: E0
+        - generic: 可跳过的模型配置
+      - link "按原知识点查新版位置":
+        - /url: /knowledge-map
+      - link "选修与后续课程":
+        - /url: /curriculum#electives
+      - link "旧版课时与草稿归档":
+        - /url: /archive
+  - separator "调整目录与正文宽度"
+  - article:
+    - navigation "工程课时导航":
+      - link "多文件起点":
+        - /url: /project
+      - link "全部阶段与课时":
+        - /url: /curriculum
+      - link "上一主线课：分别汇总金额、条数与商品件数":
+        - /url: /project/aggregate-sales-regions
+      - link "下一主线课：把地区排名接入完整循环":
+        - /url: /project/sales-region-tool-challenge
+    - paragraph: 页面沿用你上次编辑的工程。导读中的“起点”指本课参考起点，可在下方“工程草稿与检查点”中对照，或保留当前工程后切换。
+    - paragraph: S2 · 用工具回答销售问题 · 约 10 分钟，待试学校准
+    - heading "用两期事实计算差额与增幅" [level=1]
+    - paragraph: 前置：完成「分别汇总金额、条数与商品件数」，能按查询范围找到一份事实
+    - strong: 先运行并观察
+    - paragraph: 先查一个月的华东线上数据。接好本课代码后，再输入“比较 2026-09 和 2026-10 华东线上销售额”。模型应先取得两份查询事实，再请求 compare_sales。默认记录为 s1 的 100000 分与 s5 的 120000 分，程序差额为 20000 分，增长比值为 0.2。
+    - paragraph: 增长比值 0.2 表示 20%，不是 0.2%。核心保存未格式化的比值，展示时再转成百分数。beforeMonth 与 afterMonth 明确先后，地区、渠道和数据集必须一致；查询顺序不能决定谁是基期。
+    - strong: 本次修改
+    - paragraph: 在 sales-query.ts 增加 compareSales，按月份与完整地区/渠道条件找 before、after。两期都 found 且基期非零时计算 deltaCents 与 growthRate；基期有记录但为 0，差额仍可计算，增长率为 null。空期或缺少事实时返回 incomplete，保留已有事实与缺失月份，不把缺失值填成 0。
+    - paragraph: 参考 · src/sales-query.ts:41–53
+    - button "定位代码片段 src/sales-query.ts 第 41 行":
+      - code: "export function compareSales(facts: readonly QueryFact[], query: ComparisonQuery): ComparisonFact { const find = (month: string) => facts.find(fact => queryKey(fact.filters) === queryKey({ month, ...(query.region !== undefined ? { region: query.region } : {}), ...(query.channel !== undefined ? { channel: query.channel } : {}) })) ?? null; const before = find(query.beforeMonth), after = find(query.afterMonth); if (before && after && before.dataset !== after.dataset) throw new Error('comparison_scope'); const missingMonths = [!before || before.status === 'empty' ? query.beforeMonth : '', !after || after.status === 'empty' ? query.afterMonth : ''].filter(Boolean); const base = { kind: 'comparison' as const, before, after, filters: query, dataset: before?.dataset ?? after?.dataset ?? null, unit: '分' as const, rowIds: [...(before?.rowIds ?? []), ...(after?.rowIds ?? [])], missingMonths }; if (!before || !after) return { ...base, status: 'incomplete', deltaCents: null, growthRate: null, reason: 'missing_fact' }; if (before.status === 'empty' || after.status === 'empty') return { ...base, status: 'incomplete', deltaCents: null, growthRate: null, reason: 'empty_period' }; const deltaCents = after.amountCents - before.amountCents; if (before.amountCents === 0) return { ...base, status: 'zero_base', deltaCents, growthRate: null, reason: 'zero_base' }; return { ...base, status: 'ready', deltaCents, growthRate: deltaCents / before.amountCents, reason: null }; }"
+    - generic "完整文件：src/sales-query.ts"
+    - generic "对照本课改动：src/sales-query.ts"
+    - strong: 本次修改
+    - paragraph: 在 tools.ts 的 registerSales 中建立本次运行的 facts Map。query_sales 真正返回后先通过 queryFactSchema，再按 queryKey 保存；compare_sales 只读取这份 Map，不接受模型传来的金额。把 comparisonTool 加入 salesTools，并注册 compareSales。保留原有输入守卫与查询实现。
+    - paragraph: 参考 · src/tools.ts:6–16
+    - button "定位代码片段 src/tools.ts 第 6 行":
+      - code: "export function registerSales(adapters: Adapters) { const data = adapters.hasData ? adapters.data : salesFixture; const facts = new Map<string, QueryFact>(); adapters.registerTool(queryTool.name, args => { const fact = queryFactSchema.parse(querySales(data, querySchema.parse(args))); facts.set(queryKey(fact.filters), fact); return fact; }); if (salesTools.some(tool => tool.name === regionTool.name)) adapters.registerTool(regionTool.name, args => salesByRegion(data, querySchema.parse(args))); if (salesTools.some(tool => tool.name === comparisonTool.name)) adapters.registerTool(comparisonTool.name, args => compareSales([...facts.values()], comparisonQuerySchema.parse(args))); }"
+    - generic "完整文件：src/tools.ts"
+    - generic "对照本课改动：src/tools.ts"
+    - strong: 本次修改
+    - paragraph: "将已有 limits.ts 调整为 modelRequests: 4、toolCalls: 6、steps: 10，容纳两期查询拆批、比较及终答。prompt 增加“比较前先取得同范围的两期事实，再调用 compare_sales”，保留已有角色和终答字段约定。所有请求仍经过原预算和 streamAnswer。"
+    - paragraph: 参考 · src/limits.ts:1–1
+    - button "定位代码片段 src/limits.ts 第 1 行":
+      - code: "export const limits = { modelRequests: 4, toolCalls: 6, steps: 10 };"
+    - generic "完整文件：src/limits.ts"
+    - strong: 先运行并观察
+    - paragraph: "用正常同批、倒序同批和分批查询复验。三种路径都应保留同一份 before/after、20000 分差额与 0.2 比值。把基期记录改成 0，再删除这期记录，最后用 failMonth: \"2026-10\" 注入后期读取失败，核对 zero_base、empty_period 与 missing_fact 的区别。"
+    - paragraph: 第二期失败时，终答保留第一期事实、原调用的失败回执与未完成比较。“运行完成”不表示两期比较已成功。比较值由程序生成后回传模型，模型负责说明；后续报告继续核对这份事实，不能另用模板金额覆盖它。
+    - heading "核对当前工程" [level=2]
+    - paragraph: 检查始终使用模拟场景，不使用真实模型配置。每项核对当前工程的实际运行；全部通过且代码未变时保存工程检查点，阅读标记仍由你自己决定。
+    - button "检查本课行为"
+    - button "运行参考版本"
+    - region "新版学习记录":
+      - heading "本课学习记录" [level=2]
+      - button "标记本课已读"
+      - status: 学习记录已保存
+      - paragraph: 阅读标记只记录你读过本课。工程是否通过，查看上方模拟行为验收。
+      - paragraph: 本课用于继续编写的参考版本：尚未选用。
+      - paragraph: 选择参考、恢复代码检查点和标记已读都不会补记验收通过。学习记录保存在当前浏览器。
+      - button "导出新版学习记录"
+    - region "工程草稿与检查点":
+      - heading "工程草稿与检查点" [level=2]
+      - status: 工程已自动保存 · 编辑修订 49
+      - paragraph: 当前基准：S1 / request-start-v1。跨课继续使用这份工程，回看旧课不会恢复旧代码。
+      - paragraph: 工程检查点保存代码；业务任务的执行位置会在任务恢复课单独保存。记录仅在当前浏览器，清除站点数据会丢失。
+      - button "导出工程记录备份"
+      - button "导出迁移前原文"
+      - generic "参考版本与完整工程对照"
+      - button "保存本课工程检查点"
+      - paragraph: 完成本课修改后可保存代码检查点。保存不代表验收通过，也不修改阅读记录。
+      - generic "已保存工程检查点（27）"
+    - generic "工程评测与版本比较"
+    - option "课程旧版：未核对报告事实 · evaluation-before-fact-check-v2" [selected]
+    - option "发出一次模型请求 · 工程检查点 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "发出一次模型请求 · 通过规则 1 · request-start-v1"
+    - option "把指令与本次输入分开 · 通过规则 1 · request-start-v1"
+    - option "边接收边显示回答 · 通过规则 1 · request-start-v1"
+    - option "分清断流、停止与完整回答 · 通过规则 1 · request-start-v1"
+    - option "在调用前留出输出预算 · 通过规则 1 · request-start-v1"
+    - option "把模型返回解码为 JSON · 通过规则 1 · request-start-v1"
+    - option "检查金额与来源字段 · 通过规则 1 · request-start-v1"
+    - option "换一批记录检查结构化回答 · 通过规则 1 · request-start-v1"
+    - option "根据模型失败证据决定下一步 · 通过规则 1 · request-start-v1"
+    - option "观察模型提出的查询请求 · 通过规则 1 · request-start-v1"
+    - option "在执行前检查工具名与参数 · 通过规则 1 · request-start-v1"
+    - option "执行自己的销售查询 · 通过规则 1 · request-start-v1"
+    - option "把查询结果交回模型 · 通过规则 1 · request-start-v1"
+    - option "换记录复验有来源的回答 · 通过规则 1 · request-start-v1"
+    - option "分清工具请求与最终回答 · 通过规则 1 · request-start-v1"
+    - option "处理同一轮的全部工具调用 · 通过规则 1 · request-start-v1"
+    - option "把工具问答接成有限循环 · 通过规则 1 · request-start-v1"
+    - option "保留已经取得的查询事实 · 通过规则 1 · request-start-v1"
+    - option "修复多发一次的循环并核对中断 · 通过规则 1 · request-start-v1"
+    - option "按月份、地区和渠道取交集 · 通过规则 1 · request-start-v1"
+    - option "分别汇总金额、条数与商品件数 · 通过规则 1 · request-start-v1"
+  - separator "调整导读与工程宽度"
+  - paragraph: 我的工程 · request-start-v1 · 修订 49 · 已保存
+  - heading "代码与运行结果" [level=2]
+  - text: 下次运行
+  - combobox "下次运行模式":
+    - option "模拟响应" [selected]
+    - option "真实调用（先配置）" [disabled]
+  - status: 无需 Key · 可先用模拟练习
+  - generic: 切换只影响下次运行；规则检查始终使用模拟响应。
+  - paragraph: 配置不会发起请求。运行当前工程会使用所选模式；课程行为检查始终模拟，不验证供应商质量。
+  - button "下载当前工程":
+    - text: 下载当前工程
+  - status
+  - region "项目会话":
+    - text: 当前会话
+    - combobox "当前会话":
+      - option "会话 1" [selected]
+    - button "新建空会话"
+    - status: 会话已保存 · 修订 0
+    - paragraph: 会话保存完整对话轮；新建会话不改工程代码。
+    - generic "查看已保存会话内容"
+  - status: 本次工程尚未保存完整对话轮；会话内容未变。
+  - text: 当前文件
+  - combobox "工程文件":
+    - option "src/main.ts"
+    - option "src/greeting.ts"
+    - option "src/contracts.ts"
+    - option "src/prompt.ts"
+    - option "src/model.ts"
+    - option "src/budget.ts"
+    - option "src/answer.ts"
+    - option "src/sales-data.ts"
+    - option "src/tool-contract.ts"
+    - option "src/query-sales.ts"
+    - option "src/tools.ts"
+    - option "src/grounded-answer.ts"
+    - option "src/decision.ts"
+    - option "src/agent.ts"
+    - option "src/limits.ts"
+    - option "src/sales-query-contract.ts"
+    - option "src/sales-query.ts" [selected]
+  - text: 模拟工程场景
+  - combobox "模拟工程场景":
+    - option "正常查询（同批返回）" [selected]
+    - option "首片段前失败"
+    - option "两片段后断流"
+    - option "同条件的三个查询（缓存工程）"
+    - option "倒序返回同批调用"
+    - option "每次只提出一个查询"
+    - option "重复同一查询，始终没有终答"
+    - option "同批提出五次查询"
+    - option "只有空白与非文本项"
+    - option "同批调用标识重复"
+    - option "跨批复用旧调用标识"
+    - option "工具返回后，终答超过时间预算"
+    - option "服务未声明工具能力"
+    - option "只返回 JSON 文本"
+    - option "文本与结构化单位矛盾"
+    - option "工具执行失败"
+    - option "服务返回 JSON-RPC error"
+    - option "查询后连接中断"
+    - option "服务等待超过预算"
+    - option "返回另一地区的合法结构"
+    - option "返回另一数据集"
+    - option "工具描述要求越权"
+    - option "非法结果含指令"
+    - option "课程文档片段投毒"
+    - option "演示网页文本投毒"
+  - status: 编辑器可用
+  - code:
+    - textbox "TypeScript 练习代码"
+    - textbox
+    - generic: "49"
+    - generic: "50"
+    - generic: "51"
+    - generic: "52"
+    - generic: "53"
+    - generic: "54"
+    - generic: "if (before.status === 'empty' || after.status === 'empty') return { ...base, status: 'incomplete', deltaCents: null, growthRate: null, reason: 'empty_period' };"
+    - generic: const deltaCents = after.amountCents - before.amountCents;
+    - generic: "if (before.amountCents === 0) return { ...base, status: 'zero_base', deltaCents, growthRate: null, reason: 'zero_base' };"
+    - generic: "return { ...base, status: 'ready', deltaCents, growthRate: deltaCents / before.amountCents, reason: null };"
+    - generic: "}"
+    - generic: "41"
+    - generic: 
+    - list:
+      - generic: "export function compareSales(facts: readonly QueryFact[], query: ComparisonQuery): ComparisonFact {"
+  - generic: TypeScript 类型诊断可用
+  - text: 输入
+  - textbox "工程输入": 2026-10华东线上销售额
+  - button "运行工程" [active]:
+    - text: 运行工程
+  - separator "调整代码与结果高度"
+  - heading "运行结果" [level=2]
+  - generic "工程业务操作"
+  - option "报告长度" [selected]
+  - option "报告格式"
+  - option "回答语言"
+  - option "简短" [selected]
+  - option "详细"
+  - option "1 分钟"
+  - option "7 天" [selected]
+  - option "30 天"
+  - paragraph: 运行完成
+  - heading "流式片段（已完整接收）" [level=3]
+  - generic: "正在按查询范围读取课程记录。{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":120000,\"rowIds\":[\"s5\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"course-sales-v1\",\"unit\":\"分\"}],\"errors\":[]}"
+  - heading "助理回答" [level=3]
+  - generic: 已根据查询事实组织说明，金额单位为分。
+  - region "查询依据":
+    - heading "查询依据" [level=3]
+    - generic: "[ { \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" } ]"
+  - generic "返回对象"
+  - generic "已收到的工具结果 · 1"
+  - list:
+    - paragraph: query_sales 返回 · query_1_e4bc34e0 · 工具已返回
+    - generic: "{ \"status\": \"found\", \"amountCents\": 120000, \"rowIds\": [ \"s5\" ], \"filters\": { \"month\": \"2026-10\", \"region\": \"华东\", \"channel\": \"online\" }, \"dataset\": \"course-sales-v1\", \"unit\": \"分\" }"
+  - paragraph: 本次模拟响应 · 运行输入：2026-10华东线上销售额 · 场景：normal
+  - generic "执行轨迹 · d0acd745-6816-4ae9-9202-94b94080c237"
+  - list:
+    - generic "1. 模型请求"
+    - button "定位 src/model.ts:8:38"
+    - generic "2. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "3. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "4. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "5. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "6. 模型返回"
+    - button "定位 src/model.ts:8:38"
+    - generic "7. query_sales"
+    - button "定位 src/tools.ts:22:36"
+    - generic "8. query_sales 返回"
+    - button "定位 src/tools.ts:22:36"
+    - generic "9. 模型请求"
+    - button "定位 src/model.ts:8:38"
+    - generic "10. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "11. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "12. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "13. 流式片段"
+    - button "定位 src/model.ts:8:38"
+    - generic "14. 模型返回"
+    - button "定位 src/model.ts:8:38"
+    - generic "15. 最终返回"
+- alert: 分别汇总金额、条数与商品件数
+- alert
+- alert
