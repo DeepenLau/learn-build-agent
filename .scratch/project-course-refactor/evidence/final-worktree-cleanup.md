@@ -19,3 +19,5 @@
 19个旧候选已按应用附件的精确identityKey调用archive_worktree，本次修复工作树在合入、测试与进程退出后也已调用，合计20个请求。全部仅返回queued，尚无可恢复归档完成回执，实际移除未确认。原聊天当前未置顶且能够找到自己的附件，不能继续将当前原因写为置顶或另一个聊天的归属拒绝。
 
 审计及19个旧请求回执见[清理审计](30-alternative/cleanup-audit.json)、[请求列表](30-alternative/archive-requests.json)。本次修复树identityKey为project-course-30-legacy-replay/learn-build-agent，最新请求同样queued。没有使用原始Git或文件删除绕过应用；集成工作树、原目录与其他任务工作树继续保留。
+
+最终复核：project-course-30-legacy-replay已出现在archived_worktree附件中，且不在Git工作树清单；本次修复树的可恢复归档已确认。19个旧候选仍在，其中01在附件元数据更新后再请求一次仍返回queued。当前Git清单剩20个本任务工作树（含保留的integration），旧候选移除未确认；不继续重复请求或绕过应用。
