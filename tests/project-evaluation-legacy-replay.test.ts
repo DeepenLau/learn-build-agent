@@ -17,3 +17,63 @@ test('replaying a saved text preview preserves its actual input and distinguishe
  for(const index of [0,1,2,3,6,7,8,9])assert.equal(replay.runs[index].steps[0].input,original.runs[index].steps[0].input);
  assert.equal(JSON.stringify(original),before);
 });
+
+import {gunzipSync} from 'node:zlib';
+import {createEvaluationReplay,runProjectEvaluation} from '../src/lib/project-course/evaluation-engine';
+
+test('the saved final personal graduation report keeps command previews when replayed again',async()=>{
+ const original=readEvaluationReport(JSON.parse(gunzipSync(await readFile(new URL('../.scratch/project-course-refactor/evidence/30-resumed/journey-evaluation-replay.json.gz',import.meta.url))).toString()));
+ assert.deepEqual(createEvaluationReplay(original,3).textPreviewSamples,[]);
+ const replay=await replayProjectEvaluation(original,3,original.sources[1].project);
+ assert.deepEqual(replay.rows.map(row=>row.passed),original.rows.map(row=>row.passed));
+ assert.deepEqual(replay.rows.map(row=>row.outcome),original.rows.map(row=>row.outcome));
+ assert.deepEqual(replay.plan,original.plan);assert.equal(replay.planDigest,original.planDigest);
+ assert.deepEqual(replay.sources.map(source=>source.sourceDigest),original.sources.map(source=>source.sourceDigest));
+ for(const index of [0,3,6,9])assert.deepEqual(replay.runs[index].steps[0].input,original.runs[index].steps[0].input);
+});
+
+test('replay accepts only known preview sample IDs and rejects changed recorded questions before dispatch',async()=>{
+ const original=readEvaluationReport(JSON.parse(await readFile(new URL('../.scratch/project-course-refactor/evidence/26-browser-replay.json',import.meta.url),'utf8')));
+ const input={rules:original.rules.project,frozenPlan:original.plan,candidates:original.sources};
+ let dispatches=0;
+ for(const value of [['missing'],['pending'],['normal','normal'],['normal',{action:'deliver'}],'normal']){
+  await assert.rejects(runProjectEvaluation({...input,textPreviewSamples:value as string[]},{execute:async()=>{dispatches++;throw new Error('must not dispatch');}}),/evaluation_replay_input/);
+ }
+ const altered=structuredClone(original);altered.runs[0].steps[0].input='different question';
+ assert.throws(()=>replayProjectEvaluation(altered,3,original.sources[1].project),/evaluation_replay_input/);
+ const granted=structuredClone(original);granted.plan.samples[0].grant={queries:[]};
+ assert.throws(()=>createEvaluationReplay(granted,3),/evaluation_replay_input/);
+ assert.equal(dispatches,0);
+});
+
+import {spawn,execFileSync} from 'node:child_process';
+import {mkdtemp,writeFile,symlink} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {createProjectArchive} from '../src/lib/project-course/export';
+import {executeStandaloneEvaluation} from '../src/lib/project-course/standalone/evaluation-transport';
+
+test('the exported HTTP client and server preserve the saved text preview contract',{timeout:120000},async()=>{
+ const original=readEvaluationReport(JSON.parse(await readFile(new URL('../.scratch/project-course-refactor/evidence/26-browser-replay.json',import.meta.url),'utf8')));
+ const directory=await mkdtemp(join(tmpdir(),'course-legacy-evaluation-'));
+ await writeFile(join(directory,'project.tar'),await createProjectArchive(original.sources[1].project,original.sources[0].project));
+ execFileSync('tar',['-xf','project.tar'],{cwd:directory});await symlink(resolve('node_modules'),join(directory,'node_modules'),'dir');
+ const server=spawn(process.execPath,['server.mjs'],{cwd:directory,env:{NODE_ENV:'test',PORT:'0'},stdio:['ignore','pipe','pipe']});
+ const exited=new Promise(resolve=>server.once('exit',resolve));let stderr='';server.stderr.on('data',data=>stderr+=data);
+ try{
+  const url=await new Promise<string>((done,fail)=>{const timer=setTimeout(()=>fail(new Error('server startup timeout: '+stderr)),10000);server.stdout.on('data',data=>{const match=String(data).match(/http:\/\/127\.0\.0\.1:\d+/);if(match){clearTimeout(timer);done(match[0]);}});server.once('exit',code=>{clearTimeout(timer);fail(new Error('server exit '+code+': '+stderr));});});
+  const fetchOriginal=globalThis.fetch;
+  try{
+   globalThis.fetch=(input,init)=>fetchOriginal(typeof input==='string'&&input.startsWith('/')?url+input:input,init);
+   const replay=await executeStandaloneEvaluation({},createEvaluationReplay(original,3));
+   assert.deepEqual(replay.rows.map(row=>row.passed),original.rows.map(row=>row.passed));
+   assert.deepEqual(replay.rows.map(row=>row.outcome),original.rows.map(row=>row.outcome));
+   assert.equal(replay.planDigest,original.planDigest);assert.deepEqual(replay.plan,original.plan);
+   assert.deepEqual(replay.sources.map(source=>source.sourceDigest),original.sources.map(source=>source.sourceDigest));
+   for(const index of [0,1,2,3,6,7,8,9])assert.equal(replay.runs[index].steps[0].input,original.runs[index].steps[0].input);
+   await assert.rejects(executeStandaloneEvaluation({},{...createEvaluationReplay(original,3),textPreviewSamples:['pending']}),/evaluation_replay_input/);
+  }finally{globalThis.fetch=fetchOriginal;}
+  assert.equal(stderr,'');
+ }finally{server.kill('SIGTERM');await exited;}
+ assert.throws(()=>process.kill(server.pid!,0),{code:'ESRCH'});
+});
