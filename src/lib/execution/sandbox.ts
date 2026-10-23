@@ -1,3 +1,4 @@
+import {McpBoundaryError,isMcpErrorCode} from '../mcp/types';
 import { waitForDuration } from './wait';
 import { prepareAnalysis, analysisResult } from '../analysis/analysis';
 import type { AnalysisResult } from '../analysis/types';
@@ -379,7 +380,9 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
         deferred.resolve(handle); handle.dispose();
       }, error => {
         if (!alive) return;
-        const handle = vm.newError(String(error instanceof Error ? error.message : error).slice(0,500));
+        const safeError=error instanceof McpBoundaryError?new McpBoundaryError(isMcpErrorCode(error.code)?error.code:'mcp_connection'):error;
+        const handle = vm.newError(String(safeError instanceof Error ? safeError.message : safeError).slice(0,500));
+        if(safeError instanceof McpBoundaryError){const field=vm.newString(safeError.code);vm.setProp(handle,'code',field);field.dispose();}
         if(error instanceof ModelError){
           for(const [key,value] of Object.entries({code:error.code,...modelErrorTiming(error)})){
             if(value===undefined)continue;

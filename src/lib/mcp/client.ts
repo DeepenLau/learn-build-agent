@@ -1,3 +1,4 @@
+import {MCP_UNAVAILABLE_CODE} from './availability';
 import {mcpTraceMessage,safeMcpToolResult} from './diagnostics';
 import {MCP_PERMISSION_CODE} from './scope';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -85,7 +86,7 @@ export function createMcpClient(transport: Transport, kind: McpTransportKind, di
                     throw error;
                 if (context.signal.aborted)
                     throw new McpBoundaryError('mcp_stopped');
-                throw new McpBoundaryError(error instanceof McpError ? (error.code === ErrorCode.RequestTimeout ? 'mcp_timeout' : error.code === ErrorCode.ConnectionClosed ? 'mcp_connection' : error.code === MCP_PERMISSION_CODE ? 'mcp_permission' : 'mcp_protocol') : 'mcp_connection');
+                throw new McpBoundaryError(error instanceof McpError ? (error.code === ErrorCode.RequestTimeout ? 'mcp_timeout' : error.code === ErrorCode.ConnectionClosed ? 'mcp_connection' : error.code === MCP_UNAVAILABLE_CODE ? 'mcp_unavailable' : error.code === MCP_PERMISSION_CODE ? 'mcp_permission' : 'mcp_protocol') : 'mcp_connection');
             }
         } };
 }

@@ -1,6 +1,6 @@
 # 24: 基础熔断、替代工具与部分交付
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 

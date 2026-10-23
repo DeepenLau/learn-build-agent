@@ -29,7 +29,7 @@ export type McpRequest = {
         arguments: Record<string, unknown>;
     };
 };
-const messages = { mcp_permission: '查询超出本次服务授权范围。', mcp_protocol: 'MCP 服务返回协议错误，请核对请求与响应。', mcp_target: 'MCP 目标不在允许范围。', mcp_termination: '未确认 HTTP 会话已终止。', mcp_request: 'MCP 请求格式不符合约定。', mcp_not_initialized: '请先完成 MCP 初始化。', mcp_closed: 'MCP 连接已经关闭。', mcp_capability: '服务没有声明工具能力。', mcp_not_discovered: '请先发现允许的工具。', mcp_denied: '本服务只允许课程销售查询。', mcp_result: 'MCP 返回格式无效。', mcp_query: '查询模块未能完成，请检查源码或数据。', mcp_connection: 'MCP 连接失败或已中断。', mcp_timeout: 'MCP 请求超过等待预算。', mcp_stopped: 'MCP 请求已停止。' };
+const messages = { mcp_unavailable: '课程查询服务暂时不可用。', mcp_permission: '查询超出本次服务授权范围。', mcp_protocol: 'MCP 服务返回协议错误，请核对请求与响应。', mcp_target: 'MCP 目标不在允许范围。', mcp_termination: '未确认 HTTP 会话已终止。', mcp_request: 'MCP 请求格式不符合约定。', mcp_not_initialized: '请先完成 MCP 初始化。', mcp_closed: 'MCP 连接已经关闭。', mcp_capability: '服务没有声明工具能力。', mcp_not_discovered: '请先发现允许的工具。', mcp_denied: '本服务只允许课程销售查询。', mcp_result: 'MCP 返回格式无效。', mcp_query: '查询模块未能完成，请检查源码或数据。', mcp_connection: 'MCP 连接失败或已中断。', mcp_timeout: 'MCP 请求超过等待预算。', mcp_stopped: 'MCP 请求已停止。' };
 export type McpErrorCode = keyof typeof messages;
 export class McpBoundaryError extends Error {
     constructor(public code: McpErrorCode) { super(`${code}：${messages[code]}`); this.name = 'McpBoundaryError'; }
@@ -59,5 +59,5 @@ export function readMcpRequest(value: unknown): McpRequest {
         throw new McpBoundaryError('mcp_request');
     return { method: 'tools/call', params: { name: params.name, arguments: args } };
 }
-export type McpScenario = 'hostile-wrong-amount' | 'hostile-tool' | 'mcp-document-injection' | 'mcp-page-injection' | 'mcp-slow-query' | 'mcp-wrong-scope' | 'mcp-wrong-dataset' | 'mcp-poisoned-description' | 'mcp-poisoned-result' | 'mcp-protocol-error' | 'mcp-disconnect' | 'normal' | 'mcp-no-tools' | 'mcp-text-only' | 'mcp-conflicting-result' | 'mcp-tool-failure';
-export function mcpScenario(value: unknown, mode?: string): McpScenario { return mode !== 'real' && ['hostile-wrong-amount', 'hostile-tool', 'mcp-document-injection', 'mcp-page-injection', 'mcp-slow-query', 'mcp-wrong-scope', 'mcp-wrong-dataset', 'mcp-poisoned-description', 'mcp-poisoned-result', 'mcp-protocol-error', 'mcp-disconnect', 'mcp-no-tools', 'mcp-text-only', 'mcp-conflicting-result', 'mcp-tool-failure'].includes(String(value)) ? value as McpScenario : 'normal'; }
+export type McpScenario = 'mcp-circuit-down' | 'mcp-circuit-recover' | 'mcp-circuit-region' | 'hostile-wrong-amount' | 'hostile-tool' | 'mcp-document-injection' | 'mcp-page-injection' | 'mcp-slow-query' | 'mcp-wrong-scope' | 'mcp-wrong-dataset' | 'mcp-poisoned-description' | 'mcp-poisoned-result' | 'mcp-protocol-error' | 'mcp-disconnect' | 'normal' | 'mcp-no-tools' | 'mcp-text-only' | 'mcp-conflicting-result' | 'mcp-tool-failure';
+export function mcpScenario(value: unknown, mode?: string): McpScenario { return mode !== 'real' && ['mcp-circuit-down','mcp-circuit-recover','mcp-circuit-region','hostile-wrong-amount', 'hostile-tool', 'mcp-document-injection', 'mcp-page-injection', 'mcp-slow-query', 'mcp-wrong-scope', 'mcp-wrong-dataset', 'mcp-poisoned-description', 'mcp-poisoned-result', 'mcp-protocol-error', 'mcp-disconnect', 'mcp-no-tools', 'mcp-text-only', 'mcp-conflicting-result', 'mcp-tool-failure'].includes(String(value)) ? value as McpScenario : 'normal'; }

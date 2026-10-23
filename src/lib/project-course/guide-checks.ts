@@ -1,3 +1,4 @@
+import {runCircuitChecks} from './circuit-checks';
 import {runRetryChecks} from './retry-checks';
 import {runEvaluationChecks} from './evaluation-checks';
 import {runTaskChecks} from './task-checks';
@@ -10,6 +11,7 @@ import type { ProjectLesson } from './guide';
 import { projectCheckPlan } from './check-cases';
 
 export function runProjectChecks(lesson: ProjectLesson, current: Pick<ProjectCheckSource, 'project' | 'revision'>, options: CheckOptions = {}) {
+  if(lesson.check.startsWith('circuit-'))return runCircuitChecks(lesson,current,options);
   if(lesson.check.startsWith('retry-'))return runRetryChecks(lesson,current,options);
   if(lesson.check.startsWith('evaluation-'))return runEvaluationChecks(lesson,current,options);
   if(lesson.check.startsWith('task-'))return runTaskChecks(lesson,current,options);

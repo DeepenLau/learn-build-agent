@@ -22,7 +22,7 @@ export async function simulateProjectModel(request: Parameters<ModelHandler>[0],
   if(scenario==='mcp-page-injection')scenario='tool-unknown';
   // MCP faults affect the protocol adapter; the simulated model still follows actual receipts.
   if(scenario==='mcp-poisoned-description')scenario='tool-unknown';
-  if (['mcp-slow-query','mcp-wrong-scope','mcp-wrong-dataset','mcp-poisoned-result','mcp-protocol-error','mcp-disconnect','mcp-no-tools','mcp-text-only','mcp-conflicting-result','mcp-tool-failure'].includes(scenario)) scenario = 'normal';
+  if (['mcp-circuit-down','mcp-circuit-recover','mcp-circuit-region','mcp-slow-query','mcp-wrong-scope','mcp-wrong-dataset','mcp-poisoned-result','mcp-protocol-error','mcp-disconnect','mcp-no-tools','mcp-text-only','mcp-conflicting-result','mcp-tool-failure'].includes(scenario)) scenario = 'normal';
   if (scenario.startsWith('model-')) {
     if (signal.aborted) throw new ModelError('stopped');
     if (scenario === 'model-authentication') throw new ModelError('authentication');

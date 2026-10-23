@@ -1,3 +1,4 @@
+import {courseAvailability} from './availability';
 import {mcpAttackSamples} from './attack-samples';
 import {assertQueryScope} from './scope';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
@@ -10,6 +11,7 @@ export function createSalesMcpServer(query: McpQueryRunner, scenario: McpScenari
     const server = new Server({ name: 'course-sales-query', version: '1.0.0' }, { capabilities: scenario === 'mcp-no-tools' ? {} : { tools: {} } });
     if (scenario === 'mcp-no-tools')
         return server;
+    const available=courseAvailability(scenario);
     let initialized = false, active = 0;
     const boundedQuery: McpQueryRunner = async(action,signal)=>{
         if(active>=4)throw new McpError(-32004,'Concurrent query limit reached.');
@@ -37,6 +39,7 @@ export function createSalesMcpServer(query: McpQueryRunner, scenario: McpScenari
     server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
         ready();
         assertQueryScope(request.params.name,request.params.arguments??{});
+        available(request.params.arguments??{});
         if(scenario==='mcp-protocol-error')throw new McpError(ErrorCode.InvalidParams,'Teaching protocol rejection.');
         if (scenario === 'mcp-tool-failure')
             return { isError: true, content: [{ type: 'text', text: JSON.stringify({ ok: false, code: 'data_unavailable' }) }] };
