@@ -7,3 +7,5 @@
 > This worktree is protected by a pinned task or workspace.
 
 因此本轮未删除任何工作树，也未改动置顶状态。没有使用 `git worktree remove` 或文件删除绕过保护。完成的代码仍保存在 `codex/project-course-refactor` 集成分支，各工作树和其 Git 历史继续保留。解除置顶保护后才能使用应用的可恢复归档流程完成清理。
+
+2026-10-23 21:28（Asia/Shanghai）用户要求继续后，复核28工作树仍干净，忽略项只有可再生成文件；再次调用应用归档接口，仍返回相同置顶保护错误，未删除工作树。
