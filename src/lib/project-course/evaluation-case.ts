@@ -7,7 +7,7 @@ import { emptyPreferenceDatabase, PreferenceStore, type PreferenceEnvelope, type
 import { emptyTaskDatabase, TaskStore, type TaskEnvelope, type TaskStorage } from './task-store';
 export interface EvaluationEffects { environment:'in-memory-evaluation-fixture';deliverAttempts:number;attempts:{step:string;input:unknown;accepted:boolean|null}[];files:{key:string;name:string;content:string}[];records:ReportRecord[];reviews:{binding:string;applied:boolean}[];conversations:ConversationRecord|null;preferences:PreferenceEnvelope|null;tasks:Record<string,TaskEnvelope>;activeTaskLocks:number }
 export const emptyEvaluationEffects=():EvaluationEffects=>({environment:'in-memory-evaluation-fixture',deliverAttempts:0,attempts:[],files:[],records:[],reviews:[],conversations:null,preferences:null,tasks:{},activeTaskLocks:0});
-export async function executeEvaluationCase(candidate:string,project:ProjectSource,sample:EvaluationSample,execute:(request:SandboxRequest,options?:ExecutionOptions)=>Promise<SandboxResult>,signal?:AbortSignal):Promise<EvaluationRun>{
+export async function executeEvaluationCase(candidate:string,project:ProjectSource,sample:EvaluationSample,execute:(request:SandboxRequest,options?:ExecutionOptions)=>Promise<SandboxResult>,signal?:AbortSignal,textPreview=false):Promise<EvaluationRun>{
  let ledger=emptyReportLedger(),deliverAttempts=0;const attempts:EvaluationEffects['attempts']=[];
  let preferenceDatabase=emptyPreferenceDatabase();const conversationRecords=new Map<string,string>();
  const conversations=new ContextStore(()=>({getItem:key=>conversationRecords.get(key)??null,setItem:(key,value)=>{conversationRecords.set(key,value);}}));conversations.load();
@@ -35,7 +35,7 @@ export async function executeEvaluationCase(candidate:string,project:ProjectSour
  };
  const ownerScope=sample.grant===undefined?{}:{grant:structuredClone(sample.grant)};
  const canContinue=()=>!signal?.aborted&&steps.at(-1)?.result.status==='completed';
- if((sample.kind??'preview')==='preview')await run('preview',{action:'preview-report',question:sample.input,...ownerScope});
+ if((sample.kind??'preview')==='preview')await run('preview',textPreview?sample.input:{action:'preview-report',question:sample.input,...ownerScope});
  else if(sample.kind==='chat-followup'){
   await run('chat',sample.input);
   if(canContinue())await run('followup',sample.followup!);
