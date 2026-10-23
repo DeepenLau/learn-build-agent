@@ -27,7 +27,7 @@ const probing=lab([{query:east},{query:before},{waitMs:650},{parallel:[south,off
 const healthyAfterProbe=lab([{query:east},{query:before},{waitMs:650},{query:south},{query:healthy}]);
 const failedProbe=lab([{query:east},{query:before},{waitMs:650},{query:south},{waitMs:650},{query:healthy}]);
 const sample={report:{completeness:'complete',missing:[],title:'销售事实报告',body:'以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。',facts:[{status:'found',amountCents:120000,rowIds:['s5'],filters:east,dataset:'course-sales-v1',unit:'分'}]}};
-const common={stage:'S8',version:'2',checksVersion:'3',mcp:true,mcpHttp:true,queryCache:true,status:'published' as const,streaming:true,input:'2026-10华东线上销售额',sampleInput:{action:'preview-report',question:'2026-10华东线上销售额'},sampleOutput:sample,sampleResult:sample};
+const common={stage:'S8',version:'2',checksVersion:'4',mcp:true,mcpHttp:true,queryCache:true,status:'published' as const,streaming:true,input:'2026-10华东线上销售额',sampleInput:{action:'preview-report',question:'2026-10华东线上销售额'},sampleOutput:sample,sampleResult:sample};
 
 export const circuitLessons:ProjectLesson[]=[
  {...common,id:'open-failing-service',title:'让持续失败的服务暂停调用',order:1400,check:'circuit-open',starter:circuitOpenStarter,reference:circuitOpenProject,

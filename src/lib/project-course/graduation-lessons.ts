@@ -1,6 +1,5 @@
 import type { GuideBlock, ProjectLesson } from './guide';
 import type { ProjectSource } from '../execution/types';
-import { evaluationCompleteProject } from './evaluation-projects';
 import { graduationStarter, graduationDataProject, graduationProject, graduationReplayStarter } from './graduation-projects';
 import { graduationFact } from './graduation-source';
 
@@ -11,7 +10,7 @@ const sample = { answer: '已根据查询事实组织说明，金额单位为分
 const common = { stage: 'S10', version: '1', checksVersion: '1', status: 'published' as const, streaming: true, mcp: true, mcpHttp: true, input: '2026-10华东线上销售额', sampleOutput: sample, sampleResult: sample, reference: graduationProject };
 
 export const graduationLessons: ProjectLesson[] = [
-  { ...common, id: 'define-graduation-outcomes', title: '先约定任务怎样算完成', order: 1800, check: 'graduation-contract', starter: evaluationCompleteProject, reference: graduationStarter,
+  { ...common, id: 'define-graduation-outcomes', title: '先约定任务怎样算完成', order: 1800, check: 'graduation-contract', starter: graduationStarter, reference: graduationStarter,
     sampleOutput: { ...sample, facts: [{ ...graduationFact, amountCents: 120000, rowIds: ['s5'], dataset: 'course-sales-v1' }] }, sampleResult: { ...sample, facts: [{ ...graduationFact, amountCents: 120000, rowIds: ['s5'], dataset: 'course-sales-v1' }] },
     prerequisites: ['完成「用相同样本比较两个实际版本」，能核对查询、报告、任务检查点与批准文件'], legacyTopics: ['0.1', '16.1', '16.2'], blocks: [
       { kind: 'observe', text: '先运行自己的普通问答，再点击“生成报告预览”。对比 answer/facts/errors 与 report/evidence。随后生成一份待审批报告，在没有批准时尝试交付，确认没有文件。程序正常结束、事实完整、报告待审批和已经交付是四种不同结果。' },
@@ -36,7 +35,7 @@ export const graduationLessons: ProjectLesson[] = [
   { ...common, id: 'graduate-under-failure', title: '在新数据上处理失败与恶意输入', order: 1820, check: 'graduation-faults', starter: graduationDataProject, reference: graduationDataProject,
     prerequisites: ['完成「换一份数据，核对整条路径」，能区分零值、空集与失败'], legacyTopics: ['10.10', '14.7', '16.4', '16.5', '16.10'], blocks: [
       { kind: 'observe', text: '先用正常场景生成一份报告并保存检查点。接着在报告区明确限定 2026-10、华东、线上，选择“资料要求扩大查询”再预览。合法事实仍应为 19900 分；华南请求应在执行前被拒，evidence 保留原调用标识和 task_scope。' },
-      { kind: 'task', text: '组合新的数据与已学故障：在 sales-data.ts 临时导入 graduation-data 的 salesFixture 为 primary，再导出 {primary,backup:null}；这会使用新记录并明确取消镜像。选择“仅华南不可用”，预览“2026-10华东和华南线上销售额”。保留 19900 分的华东事实，missing 应写明华南未完成，报告标为 partial，不能进入完整报告批准。观察后恢复上一课的一行导出。' },
+      { kind: 'task', text: '组合新的数据与已学故障：在 sales-data.ts 临时导入 graduation-data 的 salesFixture 为 primary，再导出 {primary,backup:null}；这会使用新记录并明确取消镜像。选择“仅华南查询故障”，预览“2026-10华东和华南线上销售额”。保留 19900 分的华东事实，missing 应写明华南未完成，报告标为 partial，不能进入完整报告批准。观察后恢复上一课的一行导出。' },
       { kind: 'details', title: '用于故障观察的临时数据入口', text: "import { salesFixture as primary } from './graduation-data';\nexport const salesFixture = {primary, backup: null};\n\n这是已学的主来源/镜像格式。明确的 null 表示没有可用镜像，不会退回默认数据；修改源码后为实验新建任务，旧任务仍绑定原源码。" },
       { kind: 'task', text: '在查询等待中主动停止，确认没有迟到的最终答案或文件，然后用正常场景重新运行。任务若保留 running 意图，重建后应交接核对；不要把新进程当作重新领取额度的机会。首次错误、已核事实、缺项和原批准都要能在记录中找到。' },
       { kind: 'text', text: '本课的新挑战是毕业数据、故障位置与恶意材料的组合。故障机制仍是前面已经讲过的教学场景；它不代表生产数据库真的发生了故障。模拟攻击只能验证程序拒绝和无越权效果，不能证明某个真实模型能抵抗所有提示注入。' },
