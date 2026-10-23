@@ -37,6 +37,8 @@ function record(value: unknown): ProjectDraftRecord {
   return { schema: 1, current: draft(item.current), checkpoints };
 }
 
+export { record as readProjectDraftRecord };
+
 export class ProjectDraftStore {
   private readonly serverState: DraftState = { hasMigrationBackup:false, record: null, status: 'loading', error: null, originalRaw: null };
   private state = this.serverState;
