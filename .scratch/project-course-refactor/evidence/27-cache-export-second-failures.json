@@ -1,0 +1,11 @@
+{
+  "originalLog": "/tmp/project-course-27-cache-export-second.txt",
+  "failures": [
+    {
+      "id": "cancel-queued",
+      "status": "limited",
+      "error": "执行步数已达到上限",
+      "evidence": "limited；实际读取 5 次，复用 0 次，读取最大并发 2；执行步数已达到上限"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+✖ cache wraps actual MCP reads and keeps paired follow-ups and persisted task commands (464.340708ms)
+✖ changing the lab source cannot replace a captured MCP input and a new run reads the new snapshot (227.5605ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1131.929542
+
+✖ failing tests:
+
+test at tests/project-cache-cumulative.test.ts:17:1
+✖ cache wraps actual MCP reads and keeps paired follow-ups and persisted task commands (464.340708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/tests/project-cache-cumulative.test.ts:20:192)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/project-cache-cumulative.test.ts:26:1
+✖ changing the lab source cannot replace a captured MCP input and a new run reads the new snapshot (227.5605ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/tests/project-cache-cumulative.test.ts:30:94)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

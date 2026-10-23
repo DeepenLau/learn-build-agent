@@ -1,0 +1,10 @@
+✔ all cache lessons use actual behavior checks and reject a cross-channel reuse fault (63113.993833ms)
+✔ an edited cumulative retry project continues through cache wiring while retaining its own query and input guard (11568.188083ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75163.30575

@@ -26,3 +26,5 @@ S5→S6 累计 MCP、会话/观察/报告/任务组合已完成，见 [27-s6-val
 S6→S7 累计分析、来源摘要与个人独立包已完成，见 [27-s7-validation.md](../evidence/27-s7-validation.md)；统一源容量与字面 NUL 编译边界见 [27-source-capacity.md](../evidence/27-source-capacity.md)。S8 及之后与最终 UI 仍在实施。
 
 S7→S8 片段修复及随后重试/交接已累计，见 [27-s8-repair-validation.md](../evidence/27-s8-repair-validation.md) 与 [27-s8-retry-validation.md](../evidence/27-s8-retry-validation.md)。共享结构输出计费另见 [27-model-output-budget.md](../evidence/27-model-output-budget.md)。缓存及后续链、最终体验仍在实施。
+
+累计缓存已包住实际MCP读取，并完成个人导出与进程验收，见 [27-s8-cache-validation.md](../evidence/27-s8-cache-validation.md)。熔断、外部材料、评测与最终体验继续实施。

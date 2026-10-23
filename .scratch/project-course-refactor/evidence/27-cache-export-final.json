@@ -1,0 +1,5038 @@
+{
+  "directory": "/var/folders/p2/_ptpxvxs7wvc2_v6bvv2q7x00000gn/T/accept-query-cache-yKf2Ov",
+  "archive": "generated personal continuation",
+  "sourceFiles": 68,
+  "sourceBytesEqual": true,
+  "cleanOfflineInstall": true,
+  "checks": [
+    {
+      "id": "model-query",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 1 次，复用 0 次，读取最大并发 1；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[]}",
+      "metrics": {
+        "reads": 1,
+        "peak": 1,
+        "active": 0,
+        "reused": 0
+      }
+    },
+    {
+      "id": "repeat",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 1 次，复用 1 次，读取最大并发 1；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[],\"receipts\":[{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}}]}",
+      "metrics": {
+        "reads": 1,
+        "peak": 1,
+        "active": 0,
+        "reused": 1
+      },
+      "events": [
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "initialize",
+              "params": {
+                "protocolVersion": "2025-11-25",
+                "capabilities": {},
+                "clientInfo": {
+                  "name": "business-assistant",
+                  "version": "1.0.0"
+                }
+              },
+              "jsonrpc": "2.0",
+              "id": 0
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 19,
+            "column": 53
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 1,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:1",
+          "elapsedMs": 278
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 收到",
+          "output": {
+            "transport": "http",
+            "direction": "received",
+            "message": {
+              "jsonrpc": "2.0",
+              "id": 0,
+              "result": {
+                "protocolVersion": "2025-11-25",
+                "capabilities": {
+                  "tools": {}
+                },
+                "serverInfo": {
+                  "name": "course-sales-query",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 19,
+            "column": 53
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 2,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:2",
+          "elapsedMs": 287
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "notifications/initialized",
+              "jsonrpc": "2.0"
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 19,
+            "column": 53
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 3,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:3",
+          "elapsedMs": 287
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "initialize",
+            "transport": "http"
+          },
+          "output": {
+            "transport": "http",
+            "serverInfo": {
+              "name": "course-sales-query",
+              "version": "1.0.0"
+            },
+            "capabilities": {
+              "tools": {}
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 19,
+            "column": 53
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 4,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:4",
+          "elapsedMs": 289
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "tools/list",
+              "jsonrpc": "2.0",
+              "id": 1
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 24,
+            "column": 86
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 5,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:5",
+          "elapsedMs": 290
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 收到",
+          "output": {
+            "transport": "http",
+            "direction": "received",
+            "message": {
+              "jsonrpc": "2.0",
+              "id": 1,
+              "result": {
+                "tools": [
+                  {
+                    "name": "query_sales",
+                    "description": "按月份、可选地区与渠道的交集只读查询课程记录，金额单位分，保留筛选条件和来源。 我的 MCP 查询说明。",
+                    "inputSchema": {
+                      "type": "object",
+                      "properties": {
+                        "month": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                        },
+                        "region": {
+                          "type": "string",
+                          "enum": [
+                            "华东",
+                            "华南",
+                            "华北"
+                          ]
+                        },
+                        "channel": {
+                          "type": "string",
+                          "enum": [
+                            "online",
+                            "offline"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "month"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 24,
+            "column": 86
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 6,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:6",
+          "elapsedMs": 619
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "tools/list"
+          },
+          "output": {
+            "tools": [
+              {
+                "name": "query_sales",
+                "description": "按月份、可选地区与渠道的交集只读查询课程记录，金额单位分，保留筛选条件和来源。 我的 MCP 查询说明。",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "month": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                    },
+                    "region": {
+                      "type": "string",
+                      "enum": [
+                        "华东",
+                        "华南",
+                        "华北"
+                      ]
+                    },
+                    "channel": {
+                      "type": "string",
+                      "enum": [
+                        "online",
+                        "offline"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "month"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ]
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 24,
+            "column": 86
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 7,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:7",
+          "elapsedMs": 619
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "8775371f-7cbb-40ae-977a-92912654ffd1:tool:3",
+          "callId": "lab_0",
+          "input": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 8,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:8",
+          "elapsedMs": 623
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "8775371f-7cbb-40ae-977a-92912654ffd1:tool:4",
+          "callId": "lab_0",
+          "input": {
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 9,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:9",
+          "elapsedMs": 625
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 10,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:10",
+          "elapsedMs": 626
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 81,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 11,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:11",
+          "elapsedMs": 707
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "tools/call",
+              "params": {
+                "name": "query_sales",
+                "arguments": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                }
+              },
+              "jsonrpc": "2.0",
+              "id": 2
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 12,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:12",
+          "elapsedMs": 707
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 收到",
+          "output": {
+            "transport": "http",
+            "direction": "received",
+            "message": {
+              "jsonrpc": "2.0",
+              "id": 2,
+              "result": {
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}"
+                  }
+                ],
+                "structuredContent": {
+                  "status": "found",
+                  "amountCents": 7100,
+                  "rowIds": [
+                    "east-online"
+                  ],
+                  "filters": {
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online"
+                  },
+                  "dataset": "cache-rule-v1",
+                  "unit": "分"
+                }
+              }
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 13,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:13",
+          "elapsedMs": 1038
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              }
+            }
+          },
+          "output": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}"
+              }
+            ],
+            "structuredContent": {
+              "status": "found",
+              "amountCents": 7100,
+              "rowIds": [
+                "east-online"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "cache-rule-v1",
+              "unit": "分"
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 14,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:14",
+          "elapsedMs": 1038
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales_read 返回",
+          "operationId": "8775371f-7cbb-40ae-977a-92912654ffd1:tool:4",
+          "callId": "lab_0",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 415,
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 15,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:15",
+          "elapsedMs": 1040
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "8775371f-7cbb-40ae-977a-92912654ffd1:tool:3",
+          "callId": "lab_0",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 419,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 16,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:16",
+          "elapsedMs": 1042
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "8775371f-7cbb-40ae-977a-92912654ffd1:tool:7",
+          "callId": "lab_1",
+          "input": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 17,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:17",
+          "elapsedMs": 1043
+        },
+        {
+          "kind": "tool-reuse",
+          "label": "复用 query_sales_read",
+          "operationId": "8775371f-7cbb-40ae-977a-92912654ffd1:reuse:8",
+          "callId": "lab_1",
+          "output": {
+            "sourceOperationId": "8775371f-7cbb-40ae-977a-92912654ffd1:tool:4",
+            "value": {
+              "status": "found",
+              "amountCents": 7100,
+              "rowIds": [
+                "east-online"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "cache-rule-v1",
+              "unit": "分"
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 29,
+            "column": 73
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 18,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:18",
+          "elapsedMs": 1045
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "8775371f-7cbb-40ae-977a-92912654ffd1:tool:7",
+          "callId": "lab_1",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 3,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 19,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:19",
+          "elapsedMs": 1046
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "terminate"
+          },
+          "output": {
+            "terminated": true,
+            "transport": "http"
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 43,
+            "column": 65
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 20,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:20",
+          "elapsedMs": 1049
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "close"
+          },
+          "output": {
+            "closed": true,
+            "transport": "http"
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 44,
+            "column": 52
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 21,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:21",
+          "elapsedMs": 1053
+        },
+        {
+          "kind": "final",
+          "label": "最终返回",
+          "output": {
+            "answer": "已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。",
+            "facts": [
+              {
+                "status": "found",
+                "amountCents": 7100,
+                "rowIds": [
+                  "east-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              },
+              {
+                "status": "found",
+                "amountCents": 7100,
+                "rowIds": [
+                  "east-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              }
+            ],
+            "errors": [],
+            "receipts": [
+              {
+                "callId": "lab_0",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 7100,
+                    "rowIds": [
+                      "east-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10",
+                      "region": "华东",
+                      "channel": "online"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              },
+              {
+                "callId": "lab_1",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 7100,
+                    "rowIds": [
+                      "east-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10",
+                      "region": "华东",
+                      "channel": "online"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              }
+            ],
+            "observations": [
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_0",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 7100,
+                      "rowIds": [
+                        "east-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10",
+                        "region": "华东",
+                        "channel": "online"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              },
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_1",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 7100,
+                      "rowIds": [
+                        "east-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10",
+                        "region": "华东",
+                        "channel": "online"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "runId": "8775371f-7cbb-40ae-977a-92912654ffd1",
+          "sequence": 22,
+          "id": "8775371f-7cbb-40ae-977a-92912654ffd1:22",
+          "elapsedMs": 1054
+        }
+      ]
+    },
+    {
+      "id": "range-channel",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 3 次，复用 1 次，读取最大并发 1；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":2900,\"rowIds\":[\"east-offline\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"offline\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[],\"receipts\":[{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":2900,\"rowIds\":[\"east-offline\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"offline\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":2900,\"rowIds\":[\"east-offline\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"offline\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}}]}",
+      "metrics": {
+        "reads": 3,
+        "peak": 1,
+        "active": 0,
+        "reused": 1
+      }
+    },
+    {
+      "id": "zero-empty",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 2 次，复用 0 次，读取最大并发 1；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":0,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"empty\",\"amountCents\":null,\"rowIds\":[],\"filters\":{\"month\":\"2026-10\",\"region\":\"华北\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[],\"receipts\":[{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":0,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"empty\",\"amountCents\":null,\"rowIds\":[],\"filters\":{\"month\":\"2026-10\",\"region\":\"华北\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":0,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"empty\",\"amountCents\":null,\"rowIds\":[],\"filters\":{\"month\":\"2026-10\",\"region\":\"华北\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}}]}",
+      "metrics": {
+        "reads": 2,
+        "peak": 1,
+        "active": 0,
+        "reused": 0
+      }
+    },
+    {
+      "id": "ttl",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 2 次，复用 1 次，读取最大并发 1；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[],\"receipts\":[{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}}]}",
+      "metrics": {
+        "reads": 2,
+        "peak": 1,
+        "active": 0,
+        "reused": 1
+      },
+      "events": [
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "initialize",
+              "params": {
+                "protocolVersion": "2025-11-25",
+                "capabilities": {},
+                "clientInfo": {
+                  "name": "business-assistant",
+                  "version": "1.0.0"
+                }
+              },
+              "jsonrpc": "2.0",
+              "id": 0
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 19,
+            "column": 53
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 1,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:1",
+          "elapsedMs": 448
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 收到",
+          "output": {
+            "transport": "http",
+            "direction": "received",
+            "message": {
+              "jsonrpc": "2.0",
+              "id": 0,
+              "result": {
+                "protocolVersion": "2025-11-25",
+                "capabilities": {
+                  "tools": {}
+                },
+                "serverInfo": {
+                  "name": "course-sales-query",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 19,
+            "column": 53
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 2,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:2",
+          "elapsedMs": 458
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "notifications/initialized",
+              "jsonrpc": "2.0"
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 19,
+            "column": 53
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 3,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:3",
+          "elapsedMs": 458
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "initialize",
+            "transport": "http"
+          },
+          "output": {
+            "transport": "http",
+            "serverInfo": {
+              "name": "course-sales-query",
+              "version": "1.0.0"
+            },
+            "capabilities": {
+              "tools": {}
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 19,
+            "column": 53
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 4,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:4",
+          "elapsedMs": 459
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "tools/list",
+              "jsonrpc": "2.0",
+              "id": 1
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 24,
+            "column": 86
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 5,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:5",
+          "elapsedMs": 460
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 收到",
+          "output": {
+            "transport": "http",
+            "direction": "received",
+            "message": {
+              "jsonrpc": "2.0",
+              "id": 1,
+              "result": {
+                "tools": [
+                  {
+                    "name": "query_sales",
+                    "description": "按月份、可选地区与渠道的交集只读查询课程记录，金额单位分，保留筛选条件和来源。 我的 MCP 查询说明。",
+                    "inputSchema": {
+                      "type": "object",
+                      "properties": {
+                        "month": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                        },
+                        "region": {
+                          "type": "string",
+                          "enum": [
+                            "华东",
+                            "华南",
+                            "华北"
+                          ]
+                        },
+                        "channel": {
+                          "type": "string",
+                          "enum": [
+                            "online",
+                            "offline"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "month"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 24,
+            "column": 86
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 6,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:6",
+          "elapsedMs": 836
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "tools/list"
+          },
+          "output": {
+            "tools": [
+              {
+                "name": "query_sales",
+                "description": "按月份、可选地区与渠道的交集只读查询课程记录，金额单位分，保留筛选条件和来源。 我的 MCP 查询说明。",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "month": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                    },
+                    "region": {
+                      "type": "string",
+                      "enum": [
+                        "华东",
+                        "华南",
+                        "华北"
+                      ]
+                    },
+                    "channel": {
+                      "type": "string",
+                      "enum": [
+                        "online",
+                        "offline"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "month"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ]
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 24,
+            "column": 86
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 7,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:7",
+          "elapsedMs": 836
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "92b436a8-4fb0-47c0-89b3-4c3447176b75:tool:3",
+          "callId": "lab_0",
+          "input": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 8,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:8",
+          "elapsedMs": 839
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "92b436a8-4fb0-47c0-89b3-4c3447176b75:tool:4",
+          "callId": "lab_0",
+          "input": {
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 9,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:9",
+          "elapsedMs": 840
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 10,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:10",
+          "elapsedMs": 842
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 81,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 11,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:11",
+          "elapsedMs": 923
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "tools/call",
+              "params": {
+                "name": "query_sales",
+                "arguments": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                }
+              },
+              "jsonrpc": "2.0",
+              "id": 2
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 12,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:12",
+          "elapsedMs": 923
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 收到",
+          "output": {
+            "transport": "http",
+            "direction": "received",
+            "message": {
+              "jsonrpc": "2.0",
+              "id": 2,
+              "result": {
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}"
+                  }
+                ],
+                "structuredContent": {
+                  "status": "found",
+                  "amountCents": 7100,
+                  "rowIds": [
+                    "east-online"
+                  ],
+                  "filters": {
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online"
+                  },
+                  "dataset": "cache-rule-v1",
+                  "unit": "分"
+                }
+              }
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 13,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:13",
+          "elapsedMs": 1246
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              }
+            }
+          },
+          "output": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}"
+              }
+            ],
+            "structuredContent": {
+              "status": "found",
+              "amountCents": 7100,
+              "rowIds": [
+                "east-online"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "cache-rule-v1",
+              "unit": "分"
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 14,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:14",
+          "elapsedMs": 1246
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales_read 返回",
+          "operationId": "92b436a8-4fb0-47c0-89b3-4c3447176b75:tool:4",
+          "callId": "lab_0",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 408,
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 15,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:15",
+          "elapsedMs": 1248
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "92b436a8-4fb0-47c0-89b3-4c3447176b75:tool:3",
+          "callId": "lab_0",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 411,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 16,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:16",
+          "elapsedMs": 1250
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "92b436a8-4fb0-47c0-89b3-4c3447176b75:tool:7",
+          "callId": "lab_1",
+          "input": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 17,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:17",
+          "elapsedMs": 1251
+        },
+        {
+          "kind": "tool-reuse",
+          "label": "复用 query_sales_read",
+          "operationId": "92b436a8-4fb0-47c0-89b3-4c3447176b75:reuse:8",
+          "callId": "lab_1",
+          "output": {
+            "sourceOperationId": "92b436a8-4fb0-47c0-89b3-4c3447176b75:tool:4",
+            "value": {
+              "status": "found",
+              "amountCents": 7100,
+              "rowIds": [
+                "east-online"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "cache-rule-v1",
+              "unit": "分"
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 29,
+            "column": 73
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 18,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:18",
+          "elapsedMs": 1252
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "92b436a8-4fb0-47c0-89b3-4c3447176b75:tool:7",
+          "callId": "lab_1",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 3,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 19,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:19",
+          "elapsedMs": 1254
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 1200
+          },
+          "source": {
+            "file": "src/cache-lab.ts",
+            "line": 18,
+            "column": 50
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 20,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:20",
+          "elapsedMs": 1255
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 1200,
+          "source": {
+            "file": "src/cache-lab.ts",
+            "line": 18,
+            "column": 50
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 21,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:21",
+          "elapsedMs": 2455
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "92b436a8-4fb0-47c0-89b3-4c3447176b75:tool:10",
+          "callId": "lab_3",
+          "input": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 22,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:22",
+          "elapsedMs": 2456
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "92b436a8-4fb0-47c0-89b3-4c3447176b75:tool:11",
+          "callId": "lab_3",
+          "input": {
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 23,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:23",
+          "elapsedMs": 2458
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 24,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:24",
+          "elapsedMs": 2460
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 80,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 25,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:25",
+          "elapsedMs": 2540
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "tools/call",
+              "params": {
+                "name": "query_sales",
+                "arguments": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                }
+              },
+              "jsonrpc": "2.0",
+              "id": 3
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 26,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:26",
+          "elapsedMs": 2543
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 收到",
+          "output": {
+            "transport": "http",
+            "direction": "received",
+            "message": {
+              "jsonrpc": "2.0",
+              "id": 3,
+              "result": {
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}"
+                  }
+                ],
+                "structuredContent": {
+                  "status": "found",
+                  "amountCents": 7100,
+                  "rowIds": [
+                    "east-online"
+                  ],
+                  "filters": {
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online"
+                  },
+                  "dataset": "cache-rule-v1",
+                  "unit": "分"
+                }
+              }
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 27,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:27",
+          "elapsedMs": 2959
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              }
+            }
+          },
+          "output": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}"
+              }
+            ],
+            "structuredContent": {
+              "status": "found",
+              "amountCents": 7100,
+              "rowIds": [
+                "east-online"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "cache-rule-v1",
+              "unit": "分"
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 28,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:28",
+          "elapsedMs": 2959
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales_read 返回",
+          "operationId": "92b436a8-4fb0-47c0-89b3-4c3447176b75:tool:11",
+          "callId": "lab_3",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 501,
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 29,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:29",
+          "elapsedMs": 2959
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "92b436a8-4fb0-47c0-89b3-4c3447176b75:tool:10",
+          "callId": "lab_3",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 505,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 30,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:30",
+          "elapsedMs": 2961
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "terminate"
+          },
+          "output": {
+            "terminated": true,
+            "transport": "http"
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 43,
+            "column": 65
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 31,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:31",
+          "elapsedMs": 2964
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "close"
+          },
+          "output": {
+            "closed": true,
+            "transport": "http"
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 44,
+            "column": 52
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 32,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:32",
+          "elapsedMs": 2968
+        },
+        {
+          "kind": "final",
+          "label": "最终返回",
+          "output": {
+            "answer": "已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。",
+            "facts": [
+              {
+                "status": "found",
+                "amountCents": 7100,
+                "rowIds": [
+                  "east-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              },
+              {
+                "status": "found",
+                "amountCents": 7100,
+                "rowIds": [
+                  "east-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              },
+              {
+                "status": "found",
+                "amountCents": 7100,
+                "rowIds": [
+                  "east-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              }
+            ],
+            "errors": [],
+            "receipts": [
+              {
+                "callId": "lab_0",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 7100,
+                    "rowIds": [
+                      "east-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10",
+                      "region": "华东",
+                      "channel": "online"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              },
+              {
+                "callId": "lab_1",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 7100,
+                    "rowIds": [
+                      "east-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10",
+                      "region": "华东",
+                      "channel": "online"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              },
+              {
+                "callId": "lab_3",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 7100,
+                    "rowIds": [
+                      "east-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10",
+                      "region": "华东",
+                      "channel": "online"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              }
+            ],
+            "observations": [
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_0",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 7100,
+                      "rowIds": [
+                        "east-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10",
+                        "region": "华东",
+                        "channel": "online"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              },
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_1",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 7100,
+                      "rowIds": [
+                        "east-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10",
+                        "region": "华东",
+                        "channel": "online"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              },
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_3",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 7100,
+                      "rowIds": [
+                        "east-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10",
+                        "region": "华东",
+                        "channel": "online"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "runId": "92b436a8-4fb0-47c0-89b3-4c3447176b75",
+          "sequence": 33,
+          "id": "92b436a8-4fb0-47c0-89b3-4c3447176b75:33",
+          "elapsedMs": 2969
+        }
+      ]
+    },
+    {
+      "id": "version-grant",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 3 次，复用 1 次，读取最大并发 1；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[],\"errors\":[{\"callId\":\"lab_7\",\"result\":{\"ok\":false,\"code\":\"query_permission\"}}],\"receipts\":[{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_5\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_7\",\"result\":{\"ok\":false,\"code\":\"query_permission\"}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"2\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"2\",\"scope\":\"{\\\"id\\\":\\\"another-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_5\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"2\",\"scope\":\"{\\\"id\\\":\\\"another-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":[\\\"华南\\\"],\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_7\",\"result\":{\"ok\":false,\"code\":\"query_permission\"}}}]}",
+      "metrics": {
+        "reads": 3,
+        "peak": 1,
+        "active": 0,
+        "reused": 1
+      }
+    },
+    {
+      "id": "fresh-snapshot",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 1 次，复用 0 次，读取最大并发 1；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":9300,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[]}",
+      "metrics": {
+        "reads": 1,
+        "peak": 1,
+        "active": 0,
+        "reused": 0
+      }
+    },
+    {
+      "id": "changed-snapshot",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 2 次，复用 0 次，读取最大并发 1；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[],\"errors\":[{\"callId\":\"lab_2\",\"result\":{\"ok\":false,\"code\":\"cache_source_changed\"}}],\"receipts\":[{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_2\",\"result\":{\"ok\":false,\"code\":\"cache_source_changed\"}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"2\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_2\",\"result\":{\"ok\":false,\"code\":\"cache_source_changed\"}}}]}",
+      "metrics": {
+        "reads": 2,
+        "peak": 1,
+        "active": 0,
+        "reused": 0
+      }
+    },
+    {
+      "id": "unchanged-version",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 1 次，复用 1 次，读取最大并发 1；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[],\"errors\":[{\"callId\":\"lab_3\",\"result\":{\"ok\":false,\"code\":\"cache_version_conflict\"}}],\"receipts\":[{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_3\",\"result\":{\"ok\":false,\"code\":\"cache_version_conflict\"}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_3\",\"result\":{\"ok\":false,\"code\":\"cache_version_conflict\"}}}]}",
+      "metrics": {
+        "reads": 1,
+        "peak": 1,
+        "active": 0,
+        "reused": 1
+      }
+    },
+    {
+      "id": "pool",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 4 次，复用 0 次，读取最大并发 2；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":2900,\"rowIds\":[\"east-offline\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"offline\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[],\"receipts\":[{\"callId\":\"lab_0_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_0_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":2900,\"rowIds\":[\"east-offline\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"offline\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_0_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_0_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":2900,\"rowIds\":[\"east-offline\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"offline\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}}]}",
+      "metrics": {
+        "reads": 4,
+        "peak": 2,
+        "active": 0,
+        "reused": 0
+      }
+    },
+    {
+      "id": "model-batch",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 2 次，复用 0 次，读取最大并发 2；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":10000,\"rowIds\":[\"east-online\",\"east-offline\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[]}",
+      "metrics": {
+        "reads": 2,
+        "peak": 2,
+        "active": 0,
+        "reused": 0
+      }
+    },
+    {
+      "id": "partial-failure",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 3 次，复用 0 次，读取最大并发 2；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[{\"callId\":\"lab_0_1\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}}],\"receipts\":[{\"callId\":\"lab_0_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_0_1\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}},{\"callId\":\"lab_0_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_1\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}}]}",
+      "metrics": {
+        "reads": 3,
+        "peak": 2,
+        "active": 0,
+        "reused": 0
+      }
+    },
+    {
+      "id": "model-duplicate",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 1 次，复用 2 次，读取最大并发 1；{\"answer\":\"已根据查询事实组织说明，金额单位为分。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[]}",
+      "metrics": {
+        "reads": 1,
+        "peak": 1,
+        "active": 0,
+        "reused": 2
+      }
+    },
+    {
+      "id": "singleflight",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 1 次，复用 2 次，读取最大并发 1；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[],\"receipts\":[{\"callId\":\"lab_0_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_0_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_0_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}}]}",
+      "metrics": {
+        "reads": 1,
+        "peak": 1,
+        "active": 0,
+        "reused": 2
+      }
+    },
+    {
+      "id": "failed-promise",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 2 次，复用 0 次，读取最大并发 1；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[],\"errors\":[{\"callId\":\"lab_0_0\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}},{\"callId\":\"lab_0_1\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}},{\"callId\":\"lab_0_2\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}},{\"callId\":\"lab_1\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}}],\"receipts\":[{\"callId\":\"lab_0_0\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}},{\"callId\":\"lab_0_1\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}},{\"callId\":\"lab_0_2\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}},{\"callId\":\"lab_1\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_0\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_1\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0_2\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1\",\"result\":{\"ok\":false,\"code\":\"data_unavailable\"}}}]}",
+      "metrics": {
+        "reads": 2,
+        "peak": 1,
+        "active": 0,
+        "reused": 0
+      }
+    },
+    {
+      "id": "cancel-queued",
+      "state": "passed",
+      "status": "completed",
+      "evidence": "completed；实际读取 4 次，复用 1 次，读取最大并发 2；{\"answer\":\"已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。\",\"facts\":[{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"},{\"status\":\"found\",\"amountCents\":13300,\"rowIds\":[\"east-online\",\"east-offline\",\"south-online\"],\"filters\":{\"month\":\"2026-10\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}],\"errors\":[{\"callId\":\"lab_1_2\",\"result\":{\"ok\":false,\"code\":\"query_cancelled\"}}],\"receipts\":[{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_1_2\",\"result\":{\"ok\":false,\"code\":\"query_cancelled\"}},{\"callId\":\"lab_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}},{\"callId\":\"lab_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":13300,\"rowIds\":[\"east-online\",\"east-offline\",\"south-online\"],\"filters\":{\"month\":\"2026-10\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}],\"observations\":[{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1_0\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1_1\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_1_2\",\"result\":{\"ok\":false,\"code\":\"query_cancelled\"}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_2\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}},{\"version\":\"1\",\"scope\":\"{\\\"id\\\":\\\"course-reader\\\",\\\"version\\\":\\\"1\\\",\\\"months\\\":null,\\\"regions\\\":null,\\\"channels\\\":null}\",\"receipt\":{\"callId\":\"lab_3\",\"result\":{\"ok\":true,\"fact\":{\"status\":\"found\",\"amountCents\":13300,\"rowIds\":[\"east-online\",\"east-offline\",\"south-online\"],\"filters\":{\"month\":\"2026-10\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}}}}]}",
+      "metrics": {
+        "reads": 4,
+        "peak": 2,
+        "active": 0,
+        "reused": 1
+      },
+      "events": [
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "initialize",
+              "params": {
+                "protocolVersion": "2025-11-25",
+                "capabilities": {},
+                "clientInfo": {
+                  "name": "business-assistant",
+                  "version": "1.0.0"
+                }
+              },
+              "jsonrpc": "2.0",
+              "id": 0
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 19,
+            "column": 53
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 1,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:1",
+          "elapsedMs": 267
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 收到",
+          "output": {
+            "transport": "http",
+            "direction": "received",
+            "message": {
+              "jsonrpc": "2.0",
+              "id": 0,
+              "result": {
+                "protocolVersion": "2025-11-25",
+                "capabilities": {
+                  "tools": {}
+                },
+                "serverInfo": {
+                  "name": "course-sales-query",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 19,
+            "column": 53
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 2,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:2",
+          "elapsedMs": 276
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "notifications/initialized",
+              "jsonrpc": "2.0"
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 19,
+            "column": 53
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 3,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:3",
+          "elapsedMs": 276
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "initialize",
+            "transport": "http"
+          },
+          "output": {
+            "transport": "http",
+            "serverInfo": {
+              "name": "course-sales-query",
+              "version": "1.0.0"
+            },
+            "capabilities": {
+              "tools": {}
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 19,
+            "column": 53
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 4,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:4",
+          "elapsedMs": 278
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "tools/list",
+              "jsonrpc": "2.0",
+              "id": 1
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 24,
+            "column": 86
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 5,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:5",
+          "elapsedMs": 279
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 收到",
+          "output": {
+            "transport": "http",
+            "direction": "received",
+            "message": {
+              "jsonrpc": "2.0",
+              "id": 1,
+              "result": {
+                "tools": [
+                  {
+                    "name": "query_sales",
+                    "description": "按月份、可选地区与渠道的交集只读查询课程记录，金额单位分，保留筛选条件和来源。 我的 MCP 查询说明。",
+                    "inputSchema": {
+                      "type": "object",
+                      "properties": {
+                        "month": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                        },
+                        "region": {
+                          "type": "string",
+                          "enum": [
+                            "华东",
+                            "华南",
+                            "华北"
+                          ]
+                        },
+                        "channel": {
+                          "type": "string",
+                          "enum": [
+                            "online",
+                            "offline"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "month"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 24,
+            "column": 86
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 6,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:6",
+          "elapsedMs": 660
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "tools/list"
+          },
+          "output": {
+            "tools": [
+              {
+                "name": "query_sales",
+                "description": "按月份、可选地区与渠道的交集只读查询课程记录，金额单位分，保留筛选条件和来源。 我的 MCP 查询说明。",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "month": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                    },
+                    "region": {
+                      "type": "string",
+                      "enum": [
+                        "华东",
+                        "华南",
+                        "华北"
+                      ]
+                    },
+                    "channel": {
+                      "type": "string",
+                      "enum": [
+                        "online",
+                        "offline"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "month"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ]
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 24,
+            "column": 86
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 7,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:7",
+          "elapsedMs": 660
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:3",
+          "callId": "lab_0",
+          "input": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 8,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:8",
+          "elapsedMs": 663
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:4",
+          "callId": "lab_0",
+          "input": {
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 9,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:9",
+          "elapsedMs": 665
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 10,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:10",
+          "elapsedMs": 666
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 80,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 11,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:11",
+          "elapsedMs": 746
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "tools/call",
+              "params": {
+                "name": "query_sales",
+                "arguments": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                }
+              },
+              "jsonrpc": "2.0",
+              "id": 2
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 12,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:12",
+          "elapsedMs": 747
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 收到",
+          "output": {
+            "transport": "http",
+            "direction": "received",
+            "message": {
+              "jsonrpc": "2.0",
+              "id": 2,
+              "result": {
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}"
+                  }
+                ],
+                "structuredContent": {
+                  "status": "found",
+                  "amountCents": 7100,
+                  "rowIds": [
+                    "east-online"
+                  ],
+                  "filters": {
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online"
+                  },
+                  "dataset": "cache-rule-v1",
+                  "unit": "分"
+                }
+              }
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 13,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:13",
+          "elapsedMs": 1301
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              }
+            }
+          },
+          "output": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}"
+              }
+            ],
+            "structuredContent": {
+              "status": "found",
+              "amountCents": 7100,
+              "rowIds": [
+                "east-online"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "cache-rule-v1",
+              "unit": "分"
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 14,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:14",
+          "elapsedMs": 1301
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales_read 返回",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:4",
+          "callId": "lab_0",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 637,
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 15,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:15",
+          "elapsedMs": 1302
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:3",
+          "callId": "lab_0",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 641,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 16,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:16",
+          "elapsedMs": 1304
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:7",
+          "callId": "lab_1_0",
+          "input": {
+            "month": "2026-10",
+            "region": "华南"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 17,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:17",
+          "elapsedMs": 1305
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:8",
+          "callId": "lab_1_1",
+          "input": {
+            "month": "2026-09"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 18,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:18",
+          "elapsedMs": 1305
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:9",
+          "callId": "lab_1_2",
+          "input": {
+            "month": "2026-10"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 19,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:19",
+          "elapsedMs": 1305
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 20
+          },
+          "source": {
+            "file": "src/cache-lab.ts",
+            "line": 27,
+            "column": 68
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 20,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:20",
+          "elapsedMs": 1305
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:11",
+          "callId": "lab_1_0",
+          "input": {
+            "query": {
+              "month": "2026-10",
+              "region": "华南"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 21,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:21",
+          "elapsedMs": 1307
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:12",
+          "callId": "lab_1_1",
+          "input": {
+            "query": {
+              "month": "2026-09"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 22,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:22",
+          "elapsedMs": 1308
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 23,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:23",
+          "elapsedMs": 1309
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 24,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:24",
+          "elapsedMs": 1309
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 21,
+          "source": {
+            "file": "src/cache-lab.ts",
+            "line": 27,
+            "column": 68
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 25,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:25",
+          "elapsedMs": 1326
+        },
+        {
+          "kind": "error",
+          "label": "query_sales 失败",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:9",
+          "callId": "lab_1_2",
+          "error": "query_cancelled",
+          "durationMs": 21,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 26,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:26",
+          "elapsedMs": 1326
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 81,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 27,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:27",
+          "elapsedMs": 1390
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 81,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 28,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:28",
+          "elapsedMs": 1390
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "tools/call",
+              "params": {
+                "name": "query_sales",
+                "arguments": {
+                  "month": "2026-10",
+                  "region": "华南"
+                }
+              },
+              "jsonrpc": "2.0",
+              "id": 3
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 29,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:29",
+          "elapsedMs": 1391
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "tools/call",
+              "params": {
+                "name": "query_sales",
+                "arguments": {
+                  "month": "2026-09"
+                }
+              },
+              "jsonrpc": "2.0",
+              "id": 4
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 30,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:30",
+          "elapsedMs": 1391
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 收到",
+          "output": {
+            "transport": "http",
+            "direction": "received",
+            "message": {
+              "jsonrpc": "2.0",
+              "id": 3,
+              "result": {
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}"
+                  }
+                ],
+                "structuredContent": {
+                  "status": "found",
+                  "amountCents": 3300,
+                  "rowIds": [
+                    "south-online"
+                  ],
+                  "filters": {
+                    "month": "2026-10",
+                    "region": "华南"
+                  },
+                  "dataset": "cache-rule-v1",
+                  "unit": "分"
+                }
+              }
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 31,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:31",
+          "elapsedMs": 1817
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-10",
+                "region": "华南"
+              }
+            }
+          },
+          "output": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}"
+              }
+            ],
+            "structuredContent": {
+              "status": "found",
+              "amountCents": 3300,
+              "rowIds": [
+                "south-online"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华南"
+              },
+              "dataset": "cache-rule-v1",
+              "unit": "分"
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 32,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:32",
+          "elapsedMs": 1817
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales_read 返回",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:11",
+          "callId": "lab_1_0",
+          "output": {
+            "status": "found",
+            "amountCents": 3300,
+            "rowIds": [
+              "south-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华南"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 512,
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 33,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:33",
+          "elapsedMs": 1819
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:7",
+          "callId": "lab_1_0",
+          "output": {
+            "status": "found",
+            "amountCents": 3300,
+            "rowIds": [
+              "south-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华南"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 515,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 34,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:34",
+          "elapsedMs": 1820
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 收到",
+          "output": {
+            "transport": "http",
+            "direction": "received",
+            "message": {
+              "jsonrpc": "2.0",
+              "id": 4,
+              "result": {
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}"
+                  }
+                ],
+                "structuredContent": {
+                  "status": "found",
+                  "amountCents": 5000,
+                  "rowIds": [
+                    "before-east"
+                  ],
+                  "filters": {
+                    "month": "2026-09"
+                  },
+                  "dataset": "cache-rule-v1",
+                  "unit": "分"
+                }
+              }
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 35,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:35",
+          "elapsedMs": 1821
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-09"
+              }
+            }
+          },
+          "output": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"status\":\"found\",\"amountCents\":5000,\"rowIds\":[\"before-east\"],\"filters\":{\"month\":\"2026-09\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}"
+              }
+            ],
+            "structuredContent": {
+              "status": "found",
+              "amountCents": 5000,
+              "rowIds": [
+                "before-east"
+              ],
+              "filters": {
+                "month": "2026-09"
+              },
+              "dataset": "cache-rule-v1",
+              "unit": "分"
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 36,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:36",
+          "elapsedMs": 1821
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales_read 返回",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:12",
+          "callId": "lab_1_1",
+          "output": {
+            "status": "found",
+            "amountCents": 5000,
+            "rowIds": [
+              "before-east"
+            ],
+            "filters": {
+              "month": "2026-09"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 514,
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 37,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:37",
+          "elapsedMs": 1822
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:8",
+          "callId": "lab_1_1",
+          "output": {
+            "status": "found",
+            "amountCents": 5000,
+            "rowIds": [
+              "before-east"
+            ],
+            "filters": {
+              "month": "2026-09"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 518,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 38,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:38",
+          "elapsedMs": 1823
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:17",
+          "callId": "lab_2",
+          "input": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 39,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:39",
+          "elapsedMs": 1825
+        },
+        {
+          "kind": "tool-reuse",
+          "label": "复用 query_sales_read",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:reuse:18",
+          "callId": "lab_2",
+          "output": {
+            "sourceOperationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:4",
+            "value": {
+              "status": "found",
+              "amountCents": 7100,
+              "rowIds": [
+                "east-online"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华东",
+                "channel": "online"
+              },
+              "dataset": "cache-rule-v1",
+              "unit": "分"
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 29,
+            "column": 73
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 40,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:40",
+          "elapsedMs": 1826
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:17",
+          "callId": "lab_2",
+          "output": {
+            "status": "found",
+            "amountCents": 7100,
+            "rowIds": [
+              "east-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 1,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 41,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:41",
+          "elapsedMs": 1826
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:19",
+          "callId": "lab_3",
+          "input": {
+            "month": "2026-10"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 42,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:42",
+          "elapsedMs": 1828
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:20",
+          "callId": "lab_3",
+          "input": {
+            "query": {
+              "month": "2026-10"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 43,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:43",
+          "elapsedMs": 1829
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 44,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:44",
+          "elapsedMs": 1830
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 81,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 45,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:45",
+          "elapsedMs": 1911
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "tools/call",
+              "params": {
+                "name": "query_sales",
+                "arguments": {
+                  "month": "2026-10"
+                }
+              },
+              "jsonrpc": "2.0",
+              "id": 5
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 46,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:46",
+          "elapsedMs": 1912
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 收到",
+          "output": {
+            "transport": "http",
+            "direction": "received",
+            "message": {
+              "jsonrpc": "2.0",
+              "id": 5,
+              "result": {
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"status\":\"found\",\"amountCents\":13300,\"rowIds\":[\"east-online\",\"east-offline\",\"south-online\"],\"filters\":{\"month\":\"2026-10\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}"
+                  }
+                ],
+                "structuredContent": {
+                  "status": "found",
+                  "amountCents": 13300,
+                  "rowIds": [
+                    "east-online",
+                    "east-offline",
+                    "south-online"
+                  ],
+                  "filters": {
+                    "month": "2026-10"
+                  },
+                  "dataset": "cache-rule-v1",
+                  "unit": "分"
+                }
+              }
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 47,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:47",
+          "elapsedMs": 2248
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-10"
+              }
+            }
+          },
+          "output": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"status\":\"found\",\"amountCents\":13300,\"rowIds\":[\"east-online\",\"east-offline\",\"south-online\"],\"filters\":{\"month\":\"2026-10\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}"
+              }
+            ],
+            "structuredContent": {
+              "status": "found",
+              "amountCents": 13300,
+              "rowIds": [
+                "east-online",
+                "east-offline",
+                "south-online"
+              ],
+              "filters": {
+                "month": "2026-10"
+              },
+              "dataset": "cache-rule-v1",
+              "unit": "分"
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 48,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:48",
+          "elapsedMs": 2248
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales_read 返回",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:20",
+          "callId": "lab_3",
+          "output": {
+            "status": "found",
+            "amountCents": 13300,
+            "rowIds": [
+              "east-online",
+              "east-offline",
+              "south-online"
+            ],
+            "filters": {
+              "month": "2026-10"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 420,
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 49,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:49",
+          "elapsedMs": 2249
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales 返回",
+          "operationId": "3c092721-febe-4ffe-8df8-8216d37e782d:tool:19",
+          "callId": "lab_3",
+          "output": {
+            "status": "found",
+            "amountCents": 13300,
+            "rowIds": [
+              "east-online",
+              "east-offline",
+              "south-online"
+            ],
+            "filters": {
+              "month": "2026-10"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 422,
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 50,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:50",
+          "elapsedMs": 2250
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "terminate"
+          },
+          "output": {
+            "terminated": true,
+            "transport": "http"
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 43,
+            "column": 65
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 51,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:51",
+          "elapsedMs": 2253
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "close"
+          },
+          "output": {
+            "closed": true,
+            "transport": "http"
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 44,
+            "column": 52
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 52,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:52",
+          "elapsedMs": 2256
+        },
+        {
+          "kind": "final",
+          "label": "最终返回",
+          "output": {
+            "answer": "已运行观察脚本；facts 只列当前来源与授权的事实，旧结果保留在 observations。",
+            "facts": [
+              {
+                "status": "found",
+                "amountCents": 7100,
+                "rowIds": [
+                  "east-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              },
+              {
+                "status": "found",
+                "amountCents": 3300,
+                "rowIds": [
+                  "south-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华南"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              },
+              {
+                "status": "found",
+                "amountCents": 5000,
+                "rowIds": [
+                  "before-east"
+                ],
+                "filters": {
+                  "month": "2026-09"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              },
+              {
+                "status": "found",
+                "amountCents": 7100,
+                "rowIds": [
+                  "east-online"
+                ],
+                "filters": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              },
+              {
+                "status": "found",
+                "amountCents": 13300,
+                "rowIds": [
+                  "east-online",
+                  "east-offline",
+                  "south-online"
+                ],
+                "filters": {
+                  "month": "2026-10"
+                },
+                "dataset": "cache-rule-v1",
+                "unit": "分"
+              }
+            ],
+            "errors": [
+              {
+                "callId": "lab_1_2",
+                "result": {
+                  "ok": false,
+                  "code": "query_cancelled"
+                }
+              }
+            ],
+            "receipts": [
+              {
+                "callId": "lab_0",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 7100,
+                    "rowIds": [
+                      "east-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10",
+                      "region": "华东",
+                      "channel": "online"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              },
+              {
+                "callId": "lab_1_0",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 3300,
+                    "rowIds": [
+                      "south-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10",
+                      "region": "华南"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              },
+              {
+                "callId": "lab_1_1",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 5000,
+                    "rowIds": [
+                      "before-east"
+                    ],
+                    "filters": {
+                      "month": "2026-09"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              },
+              {
+                "callId": "lab_1_2",
+                "result": {
+                  "ok": false,
+                  "code": "query_cancelled"
+                }
+              },
+              {
+                "callId": "lab_2",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 7100,
+                    "rowIds": [
+                      "east-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10",
+                      "region": "华东",
+                      "channel": "online"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              },
+              {
+                "callId": "lab_3",
+                "result": {
+                  "ok": true,
+                  "fact": {
+                    "status": "found",
+                    "amountCents": 13300,
+                    "rowIds": [
+                      "east-online",
+                      "east-offline",
+                      "south-online"
+                    ],
+                    "filters": {
+                      "month": "2026-10"
+                    },
+                    "dataset": "cache-rule-v1",
+                    "unit": "分"
+                  }
+                }
+              }
+            ],
+            "observations": [
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_0",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 7100,
+                      "rowIds": [
+                        "east-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10",
+                        "region": "华东",
+                        "channel": "online"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              },
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_1_0",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 3300,
+                      "rowIds": [
+                        "south-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10",
+                        "region": "华南"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              },
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_1_1",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 5000,
+                      "rowIds": [
+                        "before-east"
+                      ],
+                      "filters": {
+                        "month": "2026-09"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              },
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_1_2",
+                  "result": {
+                    "ok": false,
+                    "code": "query_cancelled"
+                  }
+                }
+              },
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_2",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 7100,
+                      "rowIds": [
+                        "east-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10",
+                        "region": "华东",
+                        "channel": "online"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              },
+              {
+                "version": "1",
+                "scope": "{\"id\":\"course-reader\",\"version\":\"1\",\"months\":null,\"regions\":null,\"channels\":null}",
+                "receipt": {
+                  "callId": "lab_3",
+                  "result": {
+                    "ok": true,
+                    "fact": {
+                      "status": "found",
+                      "amountCents": 13300,
+                      "rowIds": [
+                        "east-online",
+                        "east-offline",
+                        "south-online"
+                      ],
+                      "filters": {
+                        "month": "2026-10"
+                      },
+                      "dataset": "cache-rule-v1",
+                      "unit": "分"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "runId": "3c092721-febe-4ffe-8df8-8216d37e782d",
+          "sequence": 53,
+          "id": "3c092721-febe-4ffe-8df8-8216d37e782d:53",
+          "elapsedMs": 2257
+        }
+      ]
+    },
+    {
+      "id": "stop-task",
+      "state": "passed",
+      "status": "stopped",
+      "evidence": "stopped；实际读取 2 次，复用 0 次，读取最大并发 2；已主动停止；已收到的片段已保留",
+      "metrics": {
+        "reads": 2,
+        "peak": 2,
+        "active": 1,
+        "reused": 0
+      },
+      "events": [
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "initialize",
+              "params": {
+                "protocolVersion": "2025-11-25",
+                "capabilities": {},
+                "clientInfo": {
+                  "name": "business-assistant",
+                  "version": "1.0.0"
+                }
+              },
+              "jsonrpc": "2.0",
+              "id": 0
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 19,
+            "column": 53
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 1,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:1",
+          "elapsedMs": 299
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 收到",
+          "output": {
+            "transport": "http",
+            "direction": "received",
+            "message": {
+              "jsonrpc": "2.0",
+              "id": 0,
+              "result": {
+                "protocolVersion": "2025-11-25",
+                "capabilities": {
+                  "tools": {}
+                },
+                "serverInfo": {
+                  "name": "course-sales-query",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 19,
+            "column": 53
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 2,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:2",
+          "elapsedMs": 310
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "notifications/initialized",
+              "jsonrpc": "2.0"
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 19,
+            "column": 53
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 3,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:3",
+          "elapsedMs": 310
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "initialize",
+            "transport": "http"
+          },
+          "output": {
+            "transport": "http",
+            "serverInfo": {
+              "name": "course-sales-query",
+              "version": "1.0.0"
+            },
+            "capabilities": {
+              "tools": {}
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 19,
+            "column": 53
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 4,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:4",
+          "elapsedMs": 311
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "tools/list",
+              "jsonrpc": "2.0",
+              "id": 1
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 24,
+            "column": 86
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 5,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:5",
+          "elapsedMs": 312
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 收到",
+          "output": {
+            "transport": "http",
+            "direction": "received",
+            "message": {
+              "jsonrpc": "2.0",
+              "id": 1,
+              "result": {
+                "tools": [
+                  {
+                    "name": "query_sales",
+                    "description": "按月份、可选地区与渠道的交集只读查询课程记录，金额单位分，保留筛选条件和来源。 我的 MCP 查询说明。",
+                    "inputSchema": {
+                      "type": "object",
+                      "properties": {
+                        "month": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                        },
+                        "region": {
+                          "type": "string",
+                          "enum": [
+                            "华东",
+                            "华南",
+                            "华北"
+                          ]
+                        },
+                        "channel": {
+                          "type": "string",
+                          "enum": [
+                            "online",
+                            "offline"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "month"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 24,
+            "column": 86
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 6,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:6",
+          "elapsedMs": 685
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "tools/list"
+          },
+          "output": {
+            "tools": [
+              {
+                "name": "query_sales",
+                "description": "按月份、可选地区与渠道的交集只读查询课程记录，金额单位分，保留筛选条件和来源。 我的 MCP 查询说明。",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "month": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                    },
+                    "region": {
+                      "type": "string",
+                      "enum": [
+                        "华东",
+                        "华南",
+                        "华北"
+                      ]
+                    },
+                    "channel": {
+                      "type": "string",
+                      "enum": [
+                        "online",
+                        "offline"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "month"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ]
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 24,
+            "column": 86
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 7,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:7",
+          "elapsedMs": 685
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "19809ed0-795f-43a6-9993-e867eb7bc645:tool:3",
+          "callId": "lab_0_0",
+          "input": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 8,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:8",
+          "elapsedMs": 689
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "19809ed0-795f-43a6-9993-e867eb7bc645:tool:4",
+          "callId": "lab_0_1",
+          "input": {
+            "month": "2026-10",
+            "region": "华南"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 9,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:9",
+          "elapsedMs": 689
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "19809ed0-795f-43a6-9993-e867eb7bc645:tool:5",
+          "callId": "lab_0_2",
+          "input": {
+            "month": "2026-09"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 10,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:10",
+          "elapsedMs": 689
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales",
+          "operationId": "19809ed0-795f-43a6-9993-e867eb7bc645:tool:6",
+          "callId": "lab_0_3",
+          "input": {
+            "month": "2026-10"
+          },
+          "source": {
+            "file": "src/tools.ts",
+            "line": 23,
+            "column": 36
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 11,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:11",
+          "elapsedMs": 689
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "19809ed0-795f-43a6-9993-e867eb7bc645:tool:7",
+          "callId": "lab_0_0",
+          "input": {
+            "query": {
+              "month": "2026-10",
+              "region": "华东",
+              "channel": "online"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 12,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:12",
+          "elapsedMs": 691
+        },
+        {
+          "kind": "tool-call",
+          "label": "query_sales_read",
+          "operationId": "19809ed0-795f-43a6-9993-e867eb7bc645:tool:8",
+          "callId": "lab_0_1",
+          "input": {
+            "query": {
+              "month": "2026-10",
+              "region": "华南"
+            },
+            "source": {
+              "version": "1",
+              "scope": {
+                "id": "course-reader",
+                "version": "1",
+                "months": null,
+                "regions": null,
+                "channels": null
+              },
+              "data": {
+                "dataset": "cache-rule-v1",
+                "rows": [
+                  {
+                    "id": "east-online",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 7100
+                  },
+                  {
+                    "id": "east-offline",
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "offline",
+                    "product": "b",
+                    "quantity": 2,
+                    "amountCents": 2900
+                  },
+                  {
+                    "id": "south-online",
+                    "month": "2026-10",
+                    "region": "华南",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 3300
+                  },
+                  {
+                    "id": "before-east",
+                    "month": "2026-09",
+                    "region": "华东",
+                    "channel": "online",
+                    "product": "a",
+                    "quantity": 1,
+                    "amountCents": 5000
+                  }
+                ]
+              },
+              "delayMs": 80
+            }
+          },
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 13,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:13",
+          "elapsedMs": 691
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 14,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:14",
+          "elapsedMs": 693
+        },
+        {
+          "kind": "wait-start",
+          "label": "开始等待",
+          "input": {
+            "ms": 80
+          },
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 15,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:15",
+          "elapsedMs": 693
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 81,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 16,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:16",
+          "elapsedMs": 774
+        },
+        {
+          "kind": "wait-end",
+          "label": "等待结束",
+          "output": {
+            "status": "completed"
+          },
+          "durationMs": 81,
+          "source": {
+            "file": "src/query-read.ts",
+            "line": 24,
+            "column": 24
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 17,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:17",
+          "elapsedMs": 774
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "tools/call",
+              "params": {
+                "name": "query_sales",
+                "arguments": {
+                  "month": "2026-10",
+                  "region": "华南"
+                }
+              },
+              "jsonrpc": "2.0",
+              "id": 2
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 18,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:18",
+          "elapsedMs": 774
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 发送",
+          "output": {
+            "transport": "http",
+            "direction": "sent",
+            "message": {
+              "method": "tools/call",
+              "params": {
+                "name": "query_sales",
+                "arguments": {
+                  "month": "2026-10",
+                  "region": "华东",
+                  "channel": "online"
+                }
+              },
+              "jsonrpc": "2.0",
+              "id": 3
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 19,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:19",
+          "elapsedMs": 775
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 收到",
+          "output": {
+            "transport": "http",
+            "direction": "received",
+            "message": {
+              "jsonrpc": "2.0",
+              "id": 2,
+              "result": {
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}"
+                  }
+                ],
+                "structuredContent": {
+                  "status": "found",
+                  "amountCents": 3300,
+                  "rowIds": [
+                    "south-online"
+                  ],
+                  "filters": {
+                    "month": "2026-10",
+                    "region": "华南"
+                  },
+                  "dataset": "cache-rule-v1",
+                  "unit": "分"
+                }
+              }
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 20,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:20",
+          "elapsedMs": 1161
+        },
+        {
+          "kind": "mcp-state",
+          "label": "MCP 操作完成",
+          "input": {
+            "method": "tools/call",
+            "params": {
+              "name": "query_sales",
+              "arguments": {
+                "month": "2026-10",
+                "region": "华南"
+              }
+            }
+          },
+          "output": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"status\":\"found\",\"amountCents\":3300,\"rowIds\":[\"south-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华南\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}"
+              }
+            ],
+            "structuredContent": {
+              "status": "found",
+              "amountCents": 3300,
+              "rowIds": [
+                "south-online"
+              ],
+              "filters": {
+                "month": "2026-10",
+                "region": "华南"
+              },
+              "dataset": "cache-rule-v1",
+              "unit": "分"
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 21,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:21",
+          "elapsedMs": 1161
+        },
+        {
+          "kind": "mcp-message",
+          "label": "MCP 收到",
+          "output": {
+            "transport": "http",
+            "direction": "received",
+            "message": {
+              "jsonrpc": "2.0",
+              "id": 3,
+              "result": {
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "{\"status\":\"found\",\"amountCents\":7100,\"rowIds\":[\"east-online\"],\"filters\":{\"month\":\"2026-10\",\"region\":\"华东\",\"channel\":\"online\"},\"dataset\":\"cache-rule-v1\",\"unit\":\"分\"}"
+                  }
+                ],
+                "structuredContent": {
+                  "status": "found",
+                  "amountCents": 7100,
+                  "rowIds": [
+                    "east-online"
+                  ],
+                  "filters": {
+                    "month": "2026-10",
+                    "region": "华东",
+                    "channel": "online"
+                  },
+                  "dataset": "cache-rule-v1",
+                  "unit": "分"
+                }
+              }
+            }
+          },
+          "source": {
+            "file": "src/mcp-client.ts",
+            "line": 34,
+            "column": 37
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 22,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:22",
+          "elapsedMs": 1162
+        },
+        {
+          "kind": "tool-result",
+          "label": "query_sales_read 返回",
+          "operationId": "19809ed0-795f-43a6-9993-e867eb7bc645:tool:8",
+          "callId": "lab_0_1",
+          "output": {
+            "status": "found",
+            "amountCents": 3300,
+            "rowIds": [
+              "south-online"
+            ],
+            "filters": {
+              "month": "2026-10",
+              "region": "华南"
+            },
+            "dataset": "cache-rule-v1",
+            "unit": "分"
+          },
+          "durationMs": 472,
+          "source": {
+            "file": "src/query-cache.ts",
+            "line": 33,
+            "column": 56
+          },
+          "runId": "19809ed0-795f-43a6-9993-e867eb7bc645",
+          "sequence": 23,
+          "id": "19809ed0-795f-43a6-9993-e867eb7bc645:23",
+          "elapsedMs": 1163
+        }
+      ]
+    }
+  ],
+  "normal": {
+    "answer": "已根据查询事实组织说明，金额单位为分。",
+    "facts": [
+      {
+        "status": "found",
+        "amountCents": 125000,
+        "rowIds": [
+          "s5"
+        ],
+        "filters": {
+          "month": "2026-10",
+          "region": "华东",
+          "channel": "online"
+        },
+        "dataset": "my-mcp-sales",
+        "unit": "分"
+      }
+    ],
+    "errors": []
+  },
+  "editedImportedQuery": true,
+  "restored": true,
+  "ownedProcessPids": [
+    25152,
+    25154,
+    25156,
+    25162,
+    25228,
+    25233,
+    25234,
+    25238,
+    25241,
+    25243,
+    25245,
+    25307,
+    25310,
+    25313,
+    25321,
+    25332,
+    25334,
+    25398,
+    25404,
+    25409,
+    25413,
+    25414,
+    25479,
+    25490,
+    25555,
+    25558,
+    25559,
+    25576,
+    25584,
+    25591,
+    25654,
+    25658,
+    25659,
+    25668,
+    25731,
+    25737,
+    25739,
+    25742,
+    25748,
+    25811,
+    25815,
+    25818,
+    25821,
+    25823,
+    25825,
+    25831,
+    25832,
+    25895,
+    25896,
+    25899,
+    25901,
+    25904,
+    25909,
+    25910,
+    25995,
+    26003,
+    26005,
+    26011,
+    26012,
+    26077,
+    26085,
+    26089,
+    26091,
+    26096,
+    26159,
+    26163,
+    26164,
+    26174,
+    26181,
+    26247,
+    26248,
+    26252,
+    26259,
+    26262,
+    26267,
+    26269,
+    26331,
+    26350,
+    26349,
+    26357,
+    26360,
+    26427,
+    26429,
+    26434,
+    26435,
+    26444,
+    26447,
+    26450,
+    26513,
+    26517,
+    26529,
+    26531,
+    26536,
+    26606,
+    26609,
+    26611,
+    26653
+  ],
+  "allOwnedProcessesExited": true,
+  "slowReads": "explicit delay before the actual selected MCP TypeScript reader; timers execute",
+  "liveProviders": false
+}

@@ -37,7 +37,7 @@ export const retryLessons:ProjectLesson[]=[
  {kind:'observe',text:'选择“有查询事实后断线”，开始新任务并继续。起点虽停止了请求，交接没有记录前面查询的事实。本课完成后，retry.facts 应保留 120000 分、2026-10 华东线上、s5 与 course-sales-v1；正文生成失败不抹去已经核验的工具成果。'},
  {kind:'task',text:'在包装后的 tool 返回处先记录 toolAttempts：调用名、callId、成功或安全错误代码；分析失败再保留原 analysisId。firstError 只记录最早的错误，不能被后续 unfinished 覆盖。然后校验 factSchema，按 factKey 去重，把事实与这次工具尝试在同一次保存中提交，再把原值返回原 dispatch。模型成功先记在本次内存账本，随后随工具结果、下一次派发意图或阶段结束一同保存；每次模型派发前仍须先保存 pending。普通查询返回事实对象，分析工具返回 ok/fact；两种都沿用现有事实契约。不要从模型叙述、console.log 或失败产物中补造事实。'},
  code(retryTaskProject,'src/retry-run.ts'),{kind:'diff',file:'src/retry-run.ts'},
- {kind:'text',text:'交接记录保留原任务、全部尝试、第一次安全错误、最后执行位置、未完成项以及已发生或无法确认的影响。全部尝试的代码仍在，不因后来修复成功而删除首错。这里的文件交付只发生在本机，课程不会向外部收件人发送。'},
+ {kind:'text',text:'交接记录保留原任务、全部尝试、第一次安全错误、最后执行位置、未完成项以及已发生或无法确认的影响。各次失败的错误代码仍保留，不因后来修复成功而删除首错。这里的文件交付只发生在本机，课程不会向外部收件人发送。'},
  {kind:'task',text:'继续复用已有 task-approval 与报告账本：confirmed 读取原回执；requested/unknown 保存 needs-review 和人工交接，不再次调用 deliver。只有明确 not_started 且当前批准、参数和有效期仍匹配时，才有资格重试同一稳定文件身份。认证、权限或过期不能借退避绕过。'},
  code(retryTaskProject,'src/task-run.ts'),
  {kind:'observe',text:'核对未知交付时的实际文件与原预览；重复继续不应出现新的交付调用或文件。若确认记录丢失，保留 unknown，不把“没看到成功”推断成“肯定没发生”。人工核对完成后的迁移或重新授权需要明确决定，本课不会自动清空未知记录。'}, {kind:'check'},

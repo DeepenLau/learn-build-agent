@@ -1,0 +1,10 @@
+✔ cache wraps actual MCP reads and keeps paired follow-ups and persisted task commands (2438.895917ms)
+✔ changing the lab source cannot replace a captured MCP input and a new run reads the new snapshot (902.707458ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3779.865625

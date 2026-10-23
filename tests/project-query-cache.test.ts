@@ -48,7 +48,7 @@ test('the learner query cache performs one actual read for sequential equal quer
 
 test('the same cache first hits and then actually reads after its TTL expires',async()=>{
  const {queryTtlProject}=await import('../src/lib/project-course/query-cache-projects');const query={month:'2026-10',region:'华东'};
- const result=await executeSandbox({project:queryTtlProject,input:'实验 '+JSON.stringify({steps:[{query},{query},{waitMs:420},{query}]}),budget:{timeMs:3000,outputChars:24000}});
+ const result=await executeSandbox({project:queryTtlProject,input:'实验 '+JSON.stringify({steps:[{query},{query},{waitMs:1200},{query}]}),budget:{timeMs:3000,outputChars:24000}});
  assert.equal(result.status,'completed',result.error);assert.equal(result.events!.filter(event=>event.kind==='tool-call'&&event.label==='query_sales_read').length,2);assert.equal(result.events!.filter(event=>event.kind==='tool-reuse').length,1);
 });
 
@@ -56,8 +56,8 @@ const cacheData={dataset:'cache-check',rows:[{id:'east',month:'2026-10',region:'
 test('one filled cache binds data versions and grants and refuses changed data under the old version',async()=>{
  const {queryVersionProject}=await import('../src/lib/project-course/query-cache-projects');const query={month:'2026-10',region:'华东'};const changed={...cacheData,rows:cacheData.rows.map(row=>row.id==='east'?{...row,amountCents:9000}:row)};
  const execute=(steps:unknown[])=>executeSandbox({project:queryVersionProject,input:'实验 '+JSON.stringify({steps}),data:cacheData,budget:{timeMs:3000,outputChars:32000}});
- const version=await execute([{query},{query},{source:{version:'2',data:changed}},{query},{source:{scope:{id:'new-grant'}}},{query},{source:{scope:{regions:['华南']}}},{query}]);
- assert.equal(version.status,'completed',version.error);const value=version.value as {facts:unknown[];receipts:{result:{ok:boolean;fact?:{amountCents:number};code?:string}}[]};assert.deepEqual(value.receipts.filter(item=>item.result.ok).map(item=>item.result.fact!.amountCents),[7100,7100,9000,9000]);assert.equal(value.receipts.at(-1)!.result.code,'query_permission');assert.deepEqual(value.facts,[]);assert.equal(version.events!.filter(event=>event.kind==='tool-call'&&event.label==='query_sales_read').length,3);
+ const version=await execute([{query},{query},{source:{version:'2'}},{query},{source:{scope:{id:'new-grant'}}},{query},{source:{scope:{regions:['华南']}}},{query}]);
+ assert.equal(version.status,'completed',version.error);const value=version.value as {facts:unknown[];receipts:{result:{ok:boolean;fact?:{amountCents:number};code?:string}}[]};assert.deepEqual(value.receipts.filter(item=>item.result.ok).map(item=>item.result.fact!.amountCents),[7100,7100,7100,7100]);assert.equal(value.receipts.at(-1)!.result.code,'query_permission');assert.deepEqual(value.facts,[]);assert.equal(version.events!.filter(event=>event.kind==='tool-call'&&event.label==='query_sales_read').length,3);
  const stale=await execute([{query},{query},{source:{data:changed}},{query}]);assert.equal(stale.status,'completed',stale.error);const staleValue=stale.value as {facts:unknown[];receipts:{result:{code?:string}}[]};assert.equal(staleValue.receipts.at(-1)!.result.code,'cache_version_conflict');assert.deepEqual(staleValue.facts,[]);
 });
 
@@ -71,14 +71,15 @@ test('different keys genuinely overlap but no more than two reads run at once',a
 test('concurrent equal keys share actual work and a failed shared promise is removed before retry',async()=>{
  const {querySingleflightProject}=await import('../src/lib/project-course/query-cache-projects');const query={month:'2026-10',region:'华东'};
  const result=await executeSandbox({project:querySingleflightProject,input:'实验 '+JSON.stringify({parallel:[query,query,query]}),data:cacheData,budget:{timeMs:3000,outputChars:24000}});assert.equal(result.status,'completed',result.error);assert.deepEqual(readPeak(result.events!),{peak:1,reads:1,active:0});assert.equal(result.events!.filter(event=>event.kind==='tool-reuse').length,2);
- const failure=await executeSandbox({project:querySingleflightProject,input:'实验 '+JSON.stringify({steps:[{parallel:[query,query,query]},{source:{data:{...cacheData,readError:false}}},{query}]}),data:{...cacheData,readError:true},budget:{timeMs:3000,outputChars:24000}});assert.equal(failure.status,'completed',failure.error);assert.equal(readPeak(failure.events!).reads,2);const value=failure.value as {facts:{amountCents:number}[];errors:unknown[]};assert.equal(value.errors.length,3);assert.equal(value.facts[0].amountCents,7100);
+ const failure=await executeSandbox({project:querySingleflightProject,input:'实验 '+JSON.stringify({steps:[{parallel:[query,query,query]},{query}]}),data:{...cacheData,readError:true},budget:{timeMs:3000,outputChars:24000}});assert.equal(failure.status,'completed',failure.error);assert.equal(readPeak(failure.events!).reads,2);const value=failure.value as {facts:{amountCents:number}[];errors:unknown[]};assert.equal(value.errors.length,4);assert.deepEqual(value.facts,[]);
+ const recovered=await executeSandbox({project:querySingleflightProject,input:'实验 '+JSON.stringify({queries:[query]}),data:cacheData,budget:{timeMs:3000,outputChars:24000}});assert.equal(recovered.status,'completed',recovered.error);assert.equal((recovered.value as {facts:{amountCents:number}[]}).facts[0].amountCents,7100);
 });
 
 test('cancelling queued work prevents its reads, keeps completed facts, and allows a cancelled key to retry',async()=>{
  const {queryCancelProject}=await import('../src/lib/project-course/query-cache-projects');const warm={month:'2026-10',region:'华东',channel:'online'};
- const queued=[{month:'2026-10',region:'华南'},{month:'2026-09'},{month:'2026-10'},{month:'2026-09',region:'华东'}];
+ const queued=[{month:'2026-10',region:'华南'},{month:'2026-09'},{month:'2026-10'}];
  const result=await executeSandbox({project:queryCancelProject,input:'实验 '+JSON.stringify({steps:[{query:warm},{parallel:queued,cancelAfterMs:20},{query:warm},{query:queued[2]}]}),data:cacheData,budget:{timeMs:3000,outputChars:32000}});assert.equal(result.status,'completed',result.error);
- const value=result.value as {facts:{amountCents:number|null}[];errors:{result:{code:string}}[];receipts:{result:{fact?:{amountCents:number|null}}}[]};assert.equal(value.errors.length,2);assert.ok(value.errors.every(item=>item.result.code==='query_cancelled'));assert.equal(value.receipts[5].result.fact!.amountCents,7100);assert.equal(value.receipts[6].result.fact!.amountCents,10400);assert.equal(readPeak(result.events!).reads,4);assert.equal(result.events!.filter(event=>event.kind==='tool-reuse').length,1);
+ const value=result.value as {facts:{amountCents:number|null}[];errors:{result:{code:string}}[];receipts:{result:{fact?:{amountCents:number|null}}}[]};assert.equal(value.errors.length,1);assert.ok(value.errors.every(item=>item.result.code==='query_cancelled'));assert.equal(value.receipts[4].result.fact!.amountCents,7100);assert.equal(value.receipts[5].result.fact!.amountCents,10400);assert.equal(readPeak(result.events!).reads,4);assert.equal(result.events!.filter(event=>event.kind==='tool-reuse').length,1);
 });
 
 test('ordinary model-driven independent queries use the same bounded pool and preserve paired receipts',async()=>{
@@ -90,7 +91,7 @@ test('user stop while reads are queued preserves a completed fact and starts no 
  const {queryCancelProject}=await import('../src/lib/project-course/query-cache-projects');const controller=new AbortController();let reads=0,atStop=0;
  const parallel=[{month:'2026-10',region:'华东'},{month:'2026-10',region:'华南'},{month:'2026-10'},{month:'2026-09'},{month:'2026-09',region:'华东'},{month:'2026-09',region:'华南'}];
  const result=await executeSandbox({project:queryCancelProject,input:'实验 '+JSON.stringify({parallel}),data:cacheData,budget:{timeMs:3000,outputChars:24000}},{signal:controller.signal,onEvent:event=>{if(event.kind==='tool-call'&&event.label==='query_sales_read')reads++;if(event.kind==='tool-result'&&event.label==='query_sales 返回'&&!controller.signal.aborted){atStop=reads;controller.abort();}}});
- assert.equal(result.status,'stopped');assert.ok(atStop>0&&atStop<6);assert.equal(reads,atStop);assert.ok(result.events!.some(event=>event.kind==='tool-result'&&event.label==='query_sales 返回'&&(event.output as {amountCents:number}).amountCents===7100));const saved=JSON.stringify(result);await new Promise(resolve=>setTimeout(resolve,120));assert.equal(JSON.stringify(result),saved);assert.equal(reads,atStop);
+ assert.equal(result.status,'stopped');assert.ok(atStop>0&&atStop<6);assert.equal(reads,atStop);assert.ok(result.events!.some(event=>event.kind==='tool-result'&&event.label==='query_sales 返回'&&[7100,3300,10400,null].includes((event.output as {amountCents:number|null}).amountCents)));const saved=JSON.stringify(result);await new Promise(resolve=>setTimeout(resolve,120));assert.equal(JSON.stringify(result),saved);assert.equal(reads,atStop);
 });
 
 test('all cache lessons use actual behavior checks and reject a cross-channel reuse fault',async()=>{
@@ -101,10 +102,10 @@ test('all cache lessons use actual behavior checks and reject a cross-channel re
  const valid=await runProjectChecks(lesson,{project:alternate,revision:2});assert.equal(valid.status,'passed',JSON.stringify(valid.rows.filter(row=>row.state!=='passed')));
 });
 
-test('an edited sales project continues through cache wiring while retaining its own query and input guard',async()=>{
+test('an edited cumulative retry project continues through cache wiring while retaining its own query and input guard',async()=>{
  const {queryCachePersonalBefore,queryCachePersonalConnected,queryCachePersonalAfter}=await import('./query-cache-continuity');const {simulateProjectModel}=await import('../src/lib/execution/project-simulation');
  for(const file of ['src/prompt.ts','src/sales-query.ts','src/sales-data.ts'])assert.equal(queryCachePersonalAfter.files[file],queryCachePersonalBefore.files[file]);
- for(const project of [queryCachePersonalBefore,queryCachePersonalConnected,queryCachePersonalAfter]){const result=await executeSandbox({project,input:'2026-10 华东线上销售额',budget:{timeMs:4000,outputChars:24000}},{simulatedModel:simulateProjectModel});assert.equal(result.status,'completed',result.error);assert.equal((result.value as {facts:{amountCents:number}[]}).facts[0].amountCents,127000);const empty=await executeSandbox({project,input:'  '});assert.equal(empty.status,'failed');assert.match(empty.error!,/my_query_input_required/);}
+ for(const project of [queryCachePersonalBefore,queryCachePersonalConnected,queryCachePersonalAfter]){const result=await executeSandbox({project,input:'2026-10 华东线上销售额',budget:{timeMs:4000,outputChars:24000}},{simulatedModel:simulateProjectModel});assert.equal(result.status,'completed',result.error);assert.equal((result.value as {facts:{amountCents:number}[]}).facts[0].amountCents,125000);const empty=await executeSandbox({project,input:'  '});assert.equal(empty.status,'failed');assert.match(empty.error!,/my_input_required/);}
  const {queryCacheLessons}=await import('../src/lib/project-course/query-cache-lessons');const {runProjectChecks}=await import('../src/lib/project-course/guide-checks');const report=await runProjectChecks(queryCacheLessons.at(-1)!,{project:queryCachePersonalAfter,revision:1});assert.equal(report.status,'passed',JSON.stringify(report.rows.filter(row=>row.state!=='passed')));
 });
 

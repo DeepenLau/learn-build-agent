@@ -1,0 +1,11 @@
+{
+  "originalLog": "/tmp/project-course-27-cache-export-final.txt",
+  "failures": [
+    {
+      "id": "stop-task",
+      "status": "stopped",
+      "error": "已主动停止；已收到的片段已保留",
+      "evidence": "stopped；实际读取 2 次，复用 0 次，读取最大并发 2；已主动停止；已收到的片段已保留"
+    }
+  ]
+}
