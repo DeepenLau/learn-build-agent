@@ -188,7 +188,7 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
         <h2 className="font-semibold">运行结果</h2>
         {desktop && (lesson?.check.startsWith('task-')||lesson?.check.startsWith('retry-')||lesson?.check.startsWith('circuit-')) && <ProjectTasks question={input} disabled={running||checking||!ready||evaluating} io={taskIO} execute={command=>run(undefined,command)} />}
         {desktop && lesson?.check.startsWith('preference-') && <ProjectPreferences question={input} disabled={running||checking||!ready||!conversations.record||evaluating} execute={command=>run(undefined,command,true)} />}
-        {desktop && project.files['src/report-approval.ts'] && <ProjectReportControls question={input} disabled={running||checking||!ready||evaluating} io={reportIO} execute={command=>run(undefined,command)} />}
+        {desktop && ['S4','S5','S6','S7','S8','S9','S10'].includes(lesson?.stage??'') && <ProjectReportControls approval={lesson?.check!=='report-contract'&&lesson?.check!=='report-facts'} question={input} disabled={running||checking||!ready||evaluating} io={reportIO} execute={command=>run(undefined,command)} />}
         {snapshot?.kind === 'reference' ? <p className="stale-result">参考工程使用临时会话与临时偏好，不读取或更新个人记录；你的工程文件未被替换。</p> : stale && <p className="stale-result">结果已过期：工程、输入或场景已修改，以下结果来自启动时的版本。</p>}
         {!desktop ? <><p>参考工程的示例结果，未在手机执行。</p><pre>{typeof lesson?.sampleOutput === 'string' ? lesson.sampleOutput : JSON.stringify(lesson?.sampleOutput ?? { message: '你好，学习者。' }, null, 2)}</pre></> : <>
           <ProjectRunOutput result={result} events={events} running={running}>
