@@ -18,7 +18,7 @@ Status: 独立支撑切片完成，不认领或关闭30。
 
 - `project-types-red-types.log`：正式检查入口尚未存在时控制组失败；实现后 `green-types.log` 通过。
 - `project-types-red-versions.log`：逐课报告/版本冲突入口未实现时失败；`green-versions.log` 最终 **2/2**，退出0。
-- 正控制：真实 v3 `.object/.number/.nonnegative/.strict` API，.js→.ts、显式.ts、父目录 index、合法相对路径规范化。
+- 正控制：真实 v3 `.number/.nonnegative/.parse` API，.js→.ts、显式.ts、父目录 index、合法相对路径规范化。
 - 负控制：v4-only `z.iso` 得到TS2339；跨文件 string→number 得到TS2322并定位main第2行；缺失模块、非法/越界路径、node:fs与未开放zod/v3导入被拒绝；document/process/fetch无环境声明；未引用文件的错误仍被检查。同version不同源码保留四个课时变体行，错误与冲突均可见，插入顺序不同的相同文件不误报冲突。
 - 全量仅运行一次 `pnpm check:projects /tmp/project-course-validation-types.json`：**104课、208起点/参考行、129唯一源码、137唯一工程版本，0诊断、0版本冲突**，退出0。编译器5.9.3；起止commit均为2f76761。`project-types-types.json` 保留逐课文件列表和结果，`types.log` 保留命令输出。
 - `pnpm lint`、`pnpm build` 各自退出0（`project-types-lint.log`、`project-types-build.log`）；build包括runtime生成及宿主TypeScript检查。`git diff --check` 通过。Node24.16.0、pnpm11.7.0，依赖为工作树内私有克隆，没有修改共享依赖或锁文件。
