@@ -32,3 +32,5 @@
 文本日志的可读副本仅清理行尾空白；原始字节已无损压缩保留，见[原始日志清单](log-originals.json)及26清单。
 
 2026-10-24 补充：按用户“直接使用最新代码验证”的要求，53项当前代码专项及当前成品新建评测/取消/保存/重放已通过，详见[最新完成记录](../30-latest-code/README.md)。原浏览器现场连续性仅作为历史证据边界，不再作为用户要求的后续验收条件。
+
+合入main时，将26的历史复验脚本run.mjs、worker.ts按原字节gzip存档，避免它们被当作项目源码参与lint和类型检查。原始SHA保持；复现时分别解压到临时目录的project-course-26-alternative-run.mjs和project-course-26-alternative-worker.ts，再按26说明运行。

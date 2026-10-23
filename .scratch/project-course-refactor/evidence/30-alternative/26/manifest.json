@@ -76,14 +76,18 @@
     "normalization": "trailing whitespace only in displayFile; original bytes retained in file"
   },
   {
-    "file": "worker.ts",
+    "file": "worker.ts.gz",
     "rawBytes": 7810,
-    "rawSha256": "75c87e69a6cf6932c2e34eae1c9d20fddfe4526ba52583fd322ffabc4e051588"
+    "rawSha256": "75c87e69a6cf6932c2e34eae1c9d20fddfe4526ba52583fd322ffabc4e051588",
+    "originalName": "worker.ts",
+    "encoding": "gzip"
   },
   {
-    "file": "run.mjs",
+    "file": "run.mjs.gz",
     "rawBytes": 1849,
-    "rawSha256": "992eebc9def6cb28552946f3fbe086d69b689752f134acc670046eb32f134c32"
+    "rawSha256": "992eebc9def6cb28552946f3fbe086d69b689752f134acc670046eb32f134c32",
+    "originalName": "run.mjs",
+    "encoding": "gzip"
   },
   {
     "file": "final-history.json.gz",
