@@ -28,7 +28,9 @@ files['src/conversation.ts']="import { withQueries } from './queries';\n"+files[
   .replace('  return answer;\n}', '  return answer;\n  });\n}');
 files['src/main.ts']="import { withQueries } from './queries';\n"+files['src/main.ts']
   .replace("import { registerSales } from './tools';\n",'').replaceAll('registerSales(adapters);','')
+  .replace('  input=personalQuestion(input);','  const question=personalQuestion(input);')
   .replace('  const session =','  return withQueries(adapters, async (adapters, tools) => {\n  const session =')
+  .replace('runAgent(input, adapters','runAgent(question, adapters').replace('query:input','query:question')
   .replace('{items:', '{tools,items:').replace('{ items:', '{ tools, items:')
   .replace('  return answer;\n}', '  return answer;\n  });\n}');
 export const mcpPersonalAfter:ProjectSource={...mcpPersonalBefore,files};

@@ -17,16 +17,14 @@ const data = { dataset: 'analysis-history', rows: [
 ] };
 type Item = Record<string, unknown>;
 async function actualTurn(project: ProjectSource) {
-  const requests: ModelRequest[] = [];
-  const result = await executeSandbox({ project, input: question, data, budget: { timeMs: 5000, outputChars: 32000 } }, {
-    simulatedModel: async (request, context) => { requests.push(structuredClone(request)); return simulateProjectModel(request, context); },
-  });
+  const result = await executeSandbox({ project, input: question, data, conversation:{id:'actual-analysis',revision:0,state:null}, budget: { timeMs: 5000, outputChars: 32000 } }, {simulatedModel:simulateProjectModel});
   assert.equal(result.status, 'completed', result.error);
   assert.ok(result.events?.some(event => event.kind === 'analysis-result'));
-  const items = structuredClone(requests.at(-1)!.input) as Item[];
-  items.push({ type: 'message', role: 'assistant', content: JSON.stringify(result.value) });
-  return { id: 'turn-0', items };
+  const session=result.conversation?.state as {turns:{id:string;items:Item[]}[]};
+  assert.ok(session?.turns.length, 'capture the actual stored complete turn, excluding request data prefixes');
+  return structuredClone(session.turns.at(-1)!);
 }
+
 function historicalProject() {
   const files = withAnalysisContext(contextSummaryProject.files);
   return { ...contextSummaryProject, files: { ...files,

@@ -12,7 +12,7 @@ import type { ProjectLesson } from './guide';
 import { projectCheckPlan } from './check-cases';
 
 export function runProjectChecks(lesson: ProjectLesson, current: Pick<ProjectCheckSource, 'project' | 'revision'>, options: CheckOptions = {}) {
-  if(['mcp-challenge','mcp-http-challenge','analysis-challenge'].includes(lesson.check))return runMcpCumulativeChecks(lesson,current,options);
+  if(['mcp-challenge','mcp-http-challenge','analysis-challenge','repair-challenge'].includes(lesson.check))return runMcpCumulativeChecks(lesson,current,options);
   if(lesson.check.startsWith('circuit-'))return runCircuitChecks(lesson,current,options);
   if(lesson.check.startsWith('retry-'))return runRetryChecks(lesson,current,options);
   if(lesson.check.startsWith('evaluation-'))return runEvaluationChecks(lesson,current,options);

@@ -1,0 +1,10 @@
+✔ a verified analysis repair keeps its first error but can complete a report and saved task (2021.0555ms)
+✔ repair claims and an independent failed query cannot advance a report or task (2219.346083ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4621.908167

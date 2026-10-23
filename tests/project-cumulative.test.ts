@@ -184,3 +184,45 @@ test('personal MCP code adds analysis without replacing prior task, memory, quer
  const analysis=await run('分析2026-10华东线上销售额，生成JSON产物');assert.equal(analysis.status,'completed',analysis.error);assert.equal(firstFact(analysis.value).amountCents,125000);assert.ok(analysis.events?.some(event=>event.kind==='analysis-result'));
  const denied=await run('私密问题');assert.equal(denied.status,'failed');assert.match(denied.error!,/personal_input_guard/);assert.equal(denied.events?.some(event=>event.kind==='model-request'||event.kind==='mcp-message'),false);
 });
+
+import { analysisRepairProject } from '../src/lib/project-course/analysis-repair-projects';
+test('a verified analysis repair keeps its first error but can complete a report and saved task',async()=>{
+ let database=emptyTaskDatabase();const tasks=new TaskStore({async transact(change){const next=structuredClone(database),value=change(next);database=next;return structuredClone(value);},async lock(){return()=>{};}},()=>1000);
+ const run=(input:unknown)=>executeSandbox({project:analysisRepairProject,input,data,budget:projectModelBudget},{task:tasks.handler(analysisRepairProject,{mode:'simulated',model:null,configured:true}),simulatedModel:simulateProjectModel});
+ const question='分析2026-10华东线上销售额，生成JSON产物',answer=await run(question);
+ assert.equal(answer.status,'completed',answer.error);assert.equal(answer.events?.filter(event=>event.kind==='analysis-result').length,2);
+ assert.equal(firstFact(answer.value).amountCents,1201);assert.equal(object((object(answer.value).errors as unknown[])[0]).code,'analysis_validation');
+ const report=await run({action:'preview-report',question});assert.equal(report.status,'completed',report.error);assert.equal(firstFact(object(report.value).report).amountCents,1201);
+ assert.equal((await run({action:'task-start',id:'repaired-task',question})).status,'completed');
+ const queried=await run({action:'task-resume',id:'repaired-task',steps:1});assert.equal(queried.status,'completed',queried.error);assert.equal(object(object(queried.value).task).position,'report');
+ assert.equal(queried.events?.filter(event=>event.kind==='analysis-result').length,2);assert.ok(queried.events?.some(event=>event.kind==='tool-result'&&object(event.output).code==='analysis_validation'));
+ const composed=await run({action:'task-resume',id:'repaired-task',steps:1});assert.equal(composed.status,'completed',composed.error);assert.equal(object(object(composed.value).task).position,'approval');assert.equal(composed.events?.some(event=>event.kind==='analysis-result'||event.kind==='tool-call'),false);
+});
+
+test('repair claims and an independent failed query cannot advance a report or task',async()=>{
+ for(const fault of ['claim','other-query'] as const){
+  let database=emptyTaskDatabase();const tasks=new TaskStore({async transact(change){const next=structuredClone(database),value=change(next);database=next;return structuredClone(value);},async lock(){return()=>{};}},()=>1000);
+  const run=(input:unknown)=>{let injected=false;return executeSandbox({project:analysisRepairProject,input,data:{...data,failRegion:'华南'},budget:projectModelBudget},{task:tasks.handler(analysisRepairProject,{mode:'simulated',model:null,configured:true}),simulatedModel:async(request,context)=>{
+   const result=await simulateProjectModel(request,context,fault==='claim'?'repair-claim':'normal');
+   if(fault==='other-query'&&!injected&&result.output.some(item=>item.type==='function_call'&&item.name==='analyze_sales')){injected=true;return{...result,output:[...result.output,{type:'function_call',call_id:'independent-failure',name:'query_sales',arguments:JSON.stringify({month:'2026-10',region:'华南',channel:'online'})}]};}
+   return result;
+  }});};
+  const question='分析2026-10华东线上销售额，生成JSON产物';
+  const report=await run({action:'preview-report',question});assert.equal(report.status,'failed',fault);assert.match(report.error!,/report_incomplete/);
+  assert.equal((await run({action:'task-start',id:'incomplete-'+fault,question})).status,'completed');
+  const queried=await run({action:'task-resume',id:'incomplete-'+fault,steps:1});assert.equal(queried.status,'completed',queried.error);assert.equal(object(object(queried.value).task).position,'blocked',fault);assert.equal(object(object(queried.value).task).report,null);
+  assert.equal(queried.events?.filter(event=>event.kind==='analysis-result').length,fault==='claim'?1:2);
+  if(fault==='other-query')assert.ok(queried.events?.some(event=>event.callId==='independent-failure'&&event.kind==='error'));
+ }
+});
+
+import { repairPersonalBefore, repairPersonalAfter } from './repair-continuity';
+test('personal analysis code continues to bounded repair and report completion without replacing its preceding business paths',async()=>{
+ for(const file of ['src/main.ts','src/task-run.ts','src/memory.ts','src/sales-query.ts','src/sales-data.ts','src/mcp-client.ts'])assert.equal(repairPersonalAfter.files[file],repairPersonalBefore.files[file],file);
+ const run=(input:unknown)=>executeSandbox({project:repairPersonalAfter,input,budget:projectModelBudget},{simulatedModel:simulateProjectModel});
+ const report=await run({action:'preview-report',question:'分析2026-10华东线上销售额并修复错误'});
+ assert.equal(report.status,'completed',report.error);assert.equal(firstFact(object(report.value).report).amountCents,125000);assert.equal(report.events?.filter(event=>event.kind==='analysis-result').length,2);
+ assert.match(object(report.events?.filter(event=>event.kind==='model-request').at(-1)?.input).instructions as string,/我的报告先写范围/);
+ const chat=await run('2026-10华东线上销售额');assert.equal(chat.status,'completed',chat.error);assert.equal(firstFact(chat.value).amountCents,125000);assert.ok(chat.events?.some(event=>event.kind==='mcp-message'&&object(object(event.output).message).method==='tools/call'));
+ const denied=await run('私密问题');assert.equal(denied.status,'failed');assert.match(denied.error!,/personal_input_guard/);assert.equal(denied.events?.some(event=>event.kind==='model-request'),false);
+});

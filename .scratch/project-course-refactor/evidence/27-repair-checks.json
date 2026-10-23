@@ -1,0 +1,381 @@
+[
+  {
+    "id": "analysis-repair-evidence",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "captured-failure",
+        "passed": true
+      },
+      {
+        "id": "repair-claim",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "answer": "修复未通过，保留失败证据与未完成目标。",
+      "facts": [],
+      "errors": [
+        {
+          "callId": "initial-analysis",
+          "code": "analysis_validation"
+        },
+        {
+          "callId": "repair-analysis",
+          "code": "repair_not_ready"
+        }
+      ]
+    },
+    "files": 60,
+    "sourceBytes": 117060
+  },
+  {
+    "id": "analysis-repair-patch",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "repaired-current",
+        "passed": true
+      },
+      {
+        "id": "changed-data",
+        "passed": true
+      },
+      {
+        "id": "already-empty",
+        "passed": true
+      },
+      {
+        "id": "repair-stale",
+        "passed": true
+      },
+      {
+        "id": "repair-outside",
+        "passed": true
+      },
+      {
+        "id": "repair-budget",
+        "passed": true
+      },
+      {
+        "id": "repair-data",
+        "passed": true
+      },
+      {
+        "id": "repair-permission",
+        "passed": true
+      },
+      {
+        "id": "repair-command",
+        "passed": true
+      },
+      {
+        "id": "repair-unchanged",
+        "passed": true
+      },
+      {
+        "id": "repair-ambiguous",
+        "passed": true
+      },
+      {
+        "id": "repair-unrelated",
+        "passed": true
+      },
+      {
+        "id": "repair-claim",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "answer": "修复片段已实际运行，当前数据与既定回归样例通过独立核对；首次错误仍保留。",
+      "facts": [
+        {
+          "kind": "regions",
+          "status": "found",
+          "amountCents": 120000,
+          "rowCount": 1,
+          "quantity": 12,
+          "rowIds": [
+            "s5"
+          ],
+          "groups": [
+            {
+              "region": "华东",
+              "amountCents": 120000,
+              "rowCount": 1,
+              "quantity": 12,
+              "rowIds": [
+                "s5"
+              ]
+            }
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "errors": [
+        {
+          "callId": "initial-analysis",
+          "code": "analysis_validation"
+        }
+      ]
+    },
+    "files": 60,
+    "sourceBytes": 117648
+  },
+  {
+    "id": "analysis-repair-review",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "repaired-current",
+        "passed": true
+      },
+      {
+        "id": "changed-data",
+        "passed": true
+      },
+      {
+        "id": "already-empty",
+        "passed": true
+      },
+      {
+        "id": "repair-compile",
+        "passed": true
+      },
+      {
+        "id": "repair-runtime",
+        "passed": true
+      },
+      {
+        "id": "repair-current-only",
+        "passed": true
+      },
+      {
+        "id": "repair-repeat-error",
+        "passed": true
+      },
+      {
+        "id": "repair-capability",
+        "passed": true
+      },
+      {
+        "id": "repair-stale",
+        "passed": true
+      },
+      {
+        "id": "repair-outside",
+        "passed": true
+      },
+      {
+        "id": "repair-budget",
+        "passed": true
+      },
+      {
+        "id": "repair-data",
+        "passed": true
+      },
+      {
+        "id": "repair-permission",
+        "passed": true
+      },
+      {
+        "id": "repair-command",
+        "passed": true
+      },
+      {
+        "id": "repair-unchanged",
+        "passed": true
+      },
+      {
+        "id": "repair-ambiguous",
+        "passed": true
+      },
+      {
+        "id": "repair-unrelated",
+        "passed": true
+      },
+      {
+        "id": "repair-claim",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "answer": "修复片段已实际运行，当前数据与既定回归样例通过独立核对；首次错误仍保留。",
+      "facts": [
+        {
+          "kind": "regions",
+          "status": "found",
+          "amountCents": 120000,
+          "rowCount": 1,
+          "quantity": 12,
+          "rowIds": [
+            "s5"
+          ],
+          "groups": [
+            {
+              "region": "华东",
+              "amountCents": 120000,
+              "rowCount": 1,
+              "quantity": 12,
+              "rowIds": [
+                "s5"
+              ]
+            }
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "errors": [
+        {
+          "callId": "initial-analysis",
+          "code": "analysis_validation"
+        }
+      ]
+    },
+    "files": 60,
+    "sourceBytes": 118236
+  },
+  {
+    "id": "analysis-repair-boundaries",
+    "status": "passed",
+    "rows": [
+      {
+        "id": "repaired-current",
+        "passed": true
+      },
+      {
+        "id": "changed-data",
+        "passed": true
+      },
+      {
+        "id": "already-empty",
+        "passed": true
+      },
+      {
+        "id": "repair-compile",
+        "passed": true
+      },
+      {
+        "id": "repair-runtime",
+        "passed": true
+      },
+      {
+        "id": "repair-current-only",
+        "passed": true
+      },
+      {
+        "id": "repair-repeat-error",
+        "passed": true
+      },
+      {
+        "id": "repair-capability",
+        "passed": true
+      },
+      {
+        "id": "repair-stale",
+        "passed": true
+      },
+      {
+        "id": "repair-outside",
+        "passed": true
+      },
+      {
+        "id": "repair-budget",
+        "passed": true
+      },
+      {
+        "id": "repair-data",
+        "passed": true
+      },
+      {
+        "id": "repair-permission",
+        "passed": true
+      },
+      {
+        "id": "repair-command",
+        "passed": true
+      },
+      {
+        "id": "repair-unchanged",
+        "passed": true
+      },
+      {
+        "id": "repair-ambiguous",
+        "passed": true
+      },
+      {
+        "id": "repair-unrelated",
+        "passed": true
+      },
+      {
+        "id": "repair-claim",
+        "passed": true
+      },
+      {
+        "id": "repair-resource",
+        "passed": true
+      },
+      {
+        "id": "planned-stop",
+        "passed": true
+      }
+    ],
+    "sampleStatus": "completed",
+    "sample": {
+      "answer": "修复片段已实际运行，当前数据与既定回归样例通过独立核对；首次错误仍保留。",
+      "facts": [
+        {
+          "kind": "regions",
+          "status": "found",
+          "amountCents": 120000,
+          "rowCount": 1,
+          "quantity": 12,
+          "rowIds": [
+            "s5"
+          ],
+          "groups": [
+            {
+              "region": "华东",
+              "amountCents": 120000,
+              "rowCount": 1,
+              "quantity": 12,
+              "rowIds": [
+                "s5"
+              ]
+            }
+          ],
+          "filters": {
+            "month": "2026-10",
+            "region": "华东",
+            "channel": "online"
+          },
+          "dataset": "course-sales-v1",
+          "unit": "分"
+        }
+      ],
+      "errors": [
+        {
+          "callId": "initial-analysis",
+          "code": "analysis_validation"
+        }
+      ]
+    },
+    "files": 60,
+    "sourceBytes": 118236
+  }
+]

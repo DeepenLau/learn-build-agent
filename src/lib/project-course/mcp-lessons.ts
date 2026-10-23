@@ -19,7 +19,7 @@ export const mcpLessons:ProjectLesson[]=[
       code(mcpInitializeProject,'src/conversation.ts'),{kind:'diff',file:'src/conversation.ts'},
       {kind:'task',text:'memory-observation.ts 的观察保存也会查询。引入 withQueries，把原 runAgent 调用包成 withQueries(adapters, (active, tools) => runAgent(value.question, active, instructions, { tools }))，继续 await 它。保留观察证据校验和独立记忆存储；这条路径不改成 answerQuestion，也不追加会话轮次。'},
       {kind:'diff',file:'src/memory-observation.ts'},
-      {kind:'task',text:'从 main.ts 移除 registerSales 的导入和提前注册调用，保留字符串聊天、偏好、报告与 task 动作的全部分流。参考工程的问题经 answerQuestion 进入 withQueries。若你的 main 仍自行组装普通聊天的会话、记忆与 runAgent，只用同一个 withQueries 包住这段查询路径并传入 tools，保留自己的代码；报告与任务仍沿用 conversation。任务查询继续使用此前保存的 queryContext。task-start、task-inspect、审批，以及只用已有事实的 composeReport 都不建立 MCP 连接。'},
+      {kind:'task',text:'从 main.ts 移除 registerSales 的导入和提前注册调用，保留字符串聊天、偏好、报告与 task 动作的全部分流。参考工程的问题经 answerQuestion 进入 withQueries。若你的 main 仍自行组装普通聊天的会话、记忆与 runAgent，在字符串守卫后用 const question = input 捕获已确认的字符串，再用同一个 withQueries 包住这段查询路径；回调把 question 与 tools 交给 runAgent，保留自己的代码；报告与任务仍沿用 conversation。任务查询继续使用此前保存的 queryContext。task-start、task-inspect、审批，以及只用已有事实的 composeReport 都不建立 MCP 连接。'},
       {kind:'diff',file:'src/main.ts'},code(mcpInitializeProject,'src/mcp-client.ts'),
       {kind:'text',text:'adapters.mcp 是已提供的窄代理；QuickJS 中没有 Node SDK import，也不能传任意命令、URL 或环境变量。展开下方“预置 MCP SDK 两端代码”可读实际 Client.connect、Server 和 stdio 启动代码。SDK 完成协议版本协商；initializeMcp 还检查 tools 能力，能力不足就停止，不能把连接成功当作工具可用。'},
       {kind:'observe',text:'展开 MCP 消息，按 id 配对 initialize 的请求和响应。notifications/initialized 没有 id，不等待对应结果。再选择“服务未声明工具能力”，应在模型请求前失败。切回正常场景完成检查。'}, {kind:'check'},

@@ -1,0 +1,15 @@
+✔ an actual analysis becomes a small historical scope for the next request and a captured task (889.761042ms)
+✔ a verified repair preserves the original failure but restores a historical anchor after task capture and reload (939.909875ms)
+✔ a failed repair consumes the original target and later claimed success cannot enter task history (597.259708ms)
+✔ range changes, unknown repairs and broken pairing cannot become analysis history (922.998291ms)
+✔ the current analysis and repair requests retain artifact and repair evidence through compaction (533.698792ms)
+✔ ordinary sales evidence still produces a fresh scoped query and incomplete analysis cannot clear older failures (1194.600125ms)
+✔ an invalid JSON repair remains auditable without inventing a consumed analysis target or a fact (28.020833ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5537.405791
