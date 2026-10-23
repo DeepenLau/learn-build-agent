@@ -141,8 +141,8 @@ export function ProjectExperience({ finalProject, stages }: { finalProject: Proj
     <p className="text-sm text-muted-foreground">下面的操作在所选工程接通对应命令后可用。切换源码会保留体验记录；旧报告和任务仍绑定原源码，请选回对应版本处理。</p>
     <fieldset disabled={disabled} className="min-w-0 space-y-3" aria-label="体验业务操作">
       <details><summary>偏好与历史观察</summary><ProjectPreferences key={selected.key} question={input} disabled={disabled} execute={command => run(command)} /></details>
-      <details><summary>报告预览与审批</summary><ProjectReportControls key={selected.key} question={input} disabled={disabled} io={reportIO} execute={command => run(command)} /></details>
-      <details><summary>业务任务与恢复</summary><ProjectTasks key={selected.key} question={input} disabled={disabled} io={taskIO} execute={command => run(command)} /></details>
+      <details><summary>报告预览与审批</summary><ProjectReportControls ownerScope key={selected.key} question={input} disabled={disabled} io={reportIO} execute={command => run(command)} /></details>
+      <details><summary>业务任务与恢复</summary><ProjectTasks ownerScope key={selected.key} question={input} disabled={disabled} io={taskIO} execute={command => run(command)} /></details>
     </fieldset>
     <details><summary>工程评测与版本比较</summary><p>所选工程接通评测命令后，可与基准源码运行同一组样本。评测固定使用模拟响应，记录单独保存在体验区。</p><ProjectEvaluation project={selected.project} checkpoints={choices.map(choice => ({ id: choice.key, label: choice.label, draft: { project: choice.project } }))} disabled={!desktop || occupied} onBusy={onEvaluationBusy} storage={evaluationStorage} /></details>
     {notice && <p role="status">{notice}</p>}

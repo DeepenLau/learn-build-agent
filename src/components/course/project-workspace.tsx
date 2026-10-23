@@ -186,9 +186,9 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
       </>} results={<div className="result-content" aria-live="polite">
         <h2 className="font-semibold">运行结果</h2>
         <details><summary>工程业务操作</summary><p>下面的操作运行当前个人源码，需要工程已接通对应命令。回看早期课时不会移除已经写好的能力。</p>
-          <ProjectTasks question={input} disabled={!desktop||running||checking||!ready||evaluating} io={taskIO} execute={command=>run(undefined,command)} />
+          <ProjectTasks ownerScope question={input} disabled={!desktop||running||checking||!ready||evaluating} io={taskIO} execute={command=>run(undefined,command)} />
           <ProjectPreferences question={input} disabled={!desktop||running||checking||!ready||!conversations.record||evaluating} execute={command=>run(undefined,command)} />
-          <ProjectReportControls question={input} disabled={!desktop||running||checking||!ready||evaluating} io={reportIO} execute={command=>run(undefined,command)} />
+          <ProjectReportControls ownerScope question={input} disabled={!desktop||running||checking||!ready||evaluating} io={reportIO} execute={command=>run(undefined,command)} />
         </details>
         {snapshot?.kind === 'reference' ? <p className="stale-result">参考工程使用临时会话与临时偏好，不读取或更新个人记录；你的工程文件未被替换。</p> : stale && <p className="stale-result">结果已过期：工程、输入或场景已修改，以下结果来自启动时的版本。</p>}
         {!desktop ? <><p>参考工程的示例结果，未在手机执行。</p><pre>{typeof lesson?.sampleOutput === 'string' ? lesson.sampleOutput : JSON.stringify(lesson?.sampleOutput ?? { message: '你好，学习者。' }, null, 2)}</pre></> : <>

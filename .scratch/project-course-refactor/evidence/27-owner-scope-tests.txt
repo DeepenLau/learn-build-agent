@@ -1,0 +1,14 @@
+✔ first experience render selects exact final props without reading or initializing personal storage (14.825583ms)
+✔ shared evaluation controls remain reachable for an old-version personal snapshot and honor the outer busy state (1.64ms)
+✔ the course entrance leads to the shared final experience and the first project lesson (28.494625ms)
+✔ returning to an early lesson keeps the personal project operations visible and read-only before desktop hydration (31.111958ms)
+✔ the experience route selects the last published reference and offers actual stage sources without rewriting them (18.606917ms)
+✔ owner scope is opt-in and disabled with the existing report and task operations (13.105208ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 645.301125

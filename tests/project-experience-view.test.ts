@@ -25,6 +25,8 @@ test('first experience render selects exact final props without reading or initi
     assert.match(html, /value="final" selected=""/);
     assert.match(html, /value="stage:s1"/);
     assert.match(html, /查看我的工程快照/);
+    assert.match(html, /明确限定本次报告查询/);
+    assert.match(html, /明确限定新任务查询/);
     assert.match(html, /aria-label="工程评测"/);
     assert.match(html, /固定模拟评测/);
     assert.match(html, /下载当前与基准工程/);

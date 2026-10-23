@@ -27,6 +27,8 @@ test('returning to an early lesson keeps the personal project operations visible
   assert.match(html, /href="\/experience">目标预览：最终业务助理/);
   assert.doesNotMatch(html, /目标预览：旧版预置示例/);
   for (const name of ['项目会话', '跨会话偏好', '业务任务检查点', '报告预览与审批', '工程评测']) assert.ok(html.includes(`aria-label="${name}"`), `missing ${name}`);
+  assert.match(html, /明确限定本次报告查询/);
+  assert.match(html, /明确限定新任务查询/);
   assert.match(html, /<button[^>]*disabled=""[^>]*>生成报告预览<\/button>/);
   assert.match(html, /<button[^>]*disabled=""[^>]*>固定模拟评测<\/button>/);
 });
