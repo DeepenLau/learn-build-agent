@@ -17,6 +17,7 @@ export const evaluationLessons:ProjectLesson[]=[
  {...common,id:'evaluation-samples',title:'固定正常、边界和失败样本',order:1610,check:'evaluation-samples',starter:evaluationProject,prerequisites:['完成“沿关联标识核对一次任务”，main 已接通评测命令'],legacyTopics:['13.3','13.9'],blocks:[
   {kind:'observe',text:'先对同一个工程运行两次评测，核对样本标识、数据集与规则摘要。完整参考提供六例：正常报告、同会话追问、纠正偏好后的新会话报告、模型错误金额、未批准交付、持久任务恢复与幂等交付。改变模型措辞不应改变这些业务事实。'},
   {kind:'task',text:'在 evaluation-samples.ts 保留已有正常样本，补上其余五例。每例写清 input、data、scenario 和 expectedFacts，kind 选择已提供的有限步骤。追问例写 followup 和原问题的 contextFacts：十月1000分（a、b），追问九月800分（f），两次都保持线上条件。偏好例把a改为a-new、700分改为1700分，预期总额独立写为2000分；先保存简洁表达，再纠正为详细，切新会话检查实际报告。未批准例使用空集，保留筛选范围，金额为null、来源为空。预期值独立列出，不能调用正在受测的查询函数来算答案。'},code('src/evaluation-samples.ts'),{kind:'diff',file:'src/evaluation-samples.ts'},
+  {kind:'text',text:'任务样本显式给出 grant 与不可信 materials。检查查询阶段保存的审计，再从新执行器读回，核对待审批文件里的材料摘要、查询范围与被拒动作。样本中的批准由独立测试夹具提供，材料或模型输出不能代替它。'},
   {kind:'text',text:'评测开始时只读取一次计划并冻结两份源码。同一计划的数据、故障与规则同时用于两个版本。enabled:false 会保留一行“跳过”，不运行它；部分运行后停止也会保留完整计划，避免把未运行样本从分母中删掉。'},
   {kind:'text',text:'任务夹具实际调用 TaskStore 保存后逐次恢复；每步都是新的执行器，只沿已保存位置推进。审批夹具实际调用 ReportStore，按精确报告 binding 提供一条可信测试批准，再由原任务或报告命令执行批准转换与交付。交付回调写入独立内存并读回内容，记录重复命令；这里没有下载业务报告或对外发送。网页与独立包都使用这一夹具，真实报告交付仍按前面的审批课操作。'}, {kind:'check'},
  ]},
@@ -29,7 +30,7 @@ export const evaluationLessons:ProjectLesson[]=[
  ]},
  {...common,id:'evaluation-replay',title:'按请求和状态回放外部条件',order:1630,check:'evaluation-replay',starter:evaluationCompleteProject,prerequisites:['完成“让事实和必要步骤决定通过”，能用 callId 与 operationId 查找依赖'],legacyTopics:['13.6','13.9'],blocks:[
   {kind:'observe',text:'查看一次两月比较的轨迹。模型可能先查九月，也可能先查十月，或拆成两次请求；compare_sales 必须取得两期事实后执行。相同外部数据下，这些顺序都可以得到正确结果。'},
-  {kind:'task',text:'在自己的样本文件中，临时把正常报告与偏好两例改成两月比较样本（移除原kind），总数仍为六例。将同一比较问题分别设为 loop-reversed 和 loop-sequential。预期事实包括九月 800 分（f）、十月 1000 分（a、b），以及程序计算的 200 分差额、0.25 增幅。先备份样本文件；测试后恢复六例主计划。规则按工具名、完整条件和关联标识找回执，不按数组中的第几个响应配答案。'},
+  {kind:'task',text:'在自己的样本文件中，临时把正常报告与偏好两例改成两月比较样本：移除原 kind，让两例的 data 都使用正常例的原始记录，总数仍为六例。将同一比较问题分别设为 loop-reversed 和 loop-sequential。预期事实包括九月 800 分（f）、十月 1000 分（a、b），以及程序计算的 200 分差额、0.25 增幅。先备份样本文件；测试后恢复六例主计划。规则按工具名、完整条件和关联标识找回执，不按数组中的第几个响应配答案。'},
   {kind:'text',text:'课程模拟器依据实际请求与当前轮已经返回的工具事实决定下一步；数据读取使用该样本的固定 rows。规则只允许样本明确列出的查询范围与有配对证据的内部读取，额外查询其它月份会触发 replay_scope。更换合法顺序不能改变审批状态，重复交付也不会重置已确认的效果。'},
   {kind:'observe',text:'比较两种轨迹的模型请求次数，再确认 facts 和审批结果相同。课程检查已提供“跨运行回执不能配对”反例：它复制一次真实运行，只把工具结果的 runId 换为另一轮。运行检查，确认规则拒绝这份副本；原始宿主记录保持原样。'}, {kind:'check'},
  ]},

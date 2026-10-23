@@ -1,0 +1,21 @@
+✔ evaluation guide reference: evaluation-trace (17933.902875ms)
+✔ evaluation guide reference: evaluation-samples (18351.869125ms)
+✔ evaluation guide reference: evaluation-rules (16414.587417ms)
+✔ evaluation guide reference: evaluation-replay (16265.2585ms)
+✔ evaluation guide reference: evaluation-regression (18123.065875ms)
+✔ evaluation guide reference: evaluation-rating (17554.306208ms)
+✔ evaluation guide reference: evaluation-comparison (18347.572417ms)
+✔ evaluation mobile example equals the actual default reference report (619.89075ms)
+✔ the comparison lesson rejects a meter that reports unknown usage and overlapping time as zero (18979.073084ms)
+✔ evaluation checks publish the whole plan before preparing fixtures and cancellation returns stopped (1.457084ms)
+✔ the comparison lesson catches a regression in the current normal report, not only defects in its grader (18443.100417ms)
+✔ the personal report project first wires one sample, then adds five without replacing its existing guard or prompt (295.360833ms)
+✔ the current business check uses the same scoped report capability and rejects a swallowed preview delivery denial (17695.622209ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 179556.988791
