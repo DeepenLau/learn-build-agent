@@ -1,7 +1,7 @@
 import { CourseShell } from '@/components/course/course-shell';
 import { ProjectWorkspace } from '@/components/course/project-workspace';
-import { chapters } from '@/lib/course/catalog';
+import { projectNavigation } from '@/lib/project-course/navigation-data';
 
 export default function ProjectPage() {
-  return <CourseShell chapters={chapters} currentId="project-minimal" resizable><ProjectWorkspace /></CourseShell>;
+  return <CourseShell navigation={projectNavigation} currentId="project-minimal" resizable><ProjectWorkspace navigation={projectNavigation} /></CourseShell>;
 }

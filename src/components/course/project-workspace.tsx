@@ -15,7 +15,8 @@ import { CodeEditor } from './code-editor';
 import { CoursePanel, CourseResizeHandle, PracticePanels } from './course-panels';
 import { CourseLink } from './course-link';
 import { ProjectGuide } from './project-guide';
-import { projectLessons } from '@/lib/project-course/lessons';
+import type {ProjectNavigationItem} from '@/lib/project-course/navigation';
+import {ProjectLessonNavigation} from './project-lesson-navigation';
 import { locateReference, type ProjectLesson } from '@/lib/project-course/guide';
 import { runProjectChecks } from '@/lib/project-course/guide-checks';
 import type { CheckReport, CheckRow } from '@/lib/execution/check';
@@ -56,7 +57,7 @@ function subscribe(callback: () => void) {
   return () => query.removeEventListener('change', callback);
 }
 
-export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?: ProjectLesson; modelSources?: ModelSource[]; mcpSources?: McpSource[] }) {
+export function ProjectWorkspace({ navigation = [], lesson, modelSources, mcpSources }: { navigation?: ProjectNavigationItem[]; lesson?: ProjectLesson; modelSources?: ModelSource[]; mcpSources?: McpSource[] }) {
   const models = useModelSettings();
   const conversations = useProjectConversations();
   const [sessionNotice, setSessionNotice] = useState('');
@@ -158,7 +159,7 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
   }
   return <>
     <CoursePanel id={`${workspaceId}-lesson`} kind="lesson"><article className="lesson-article" id="course-content">
-      <nav aria-label="工程课程" className="project-course-nav"><CourseLink href="/project">多文件起点</CourseLink>{projectLessons.map(item => <CourseLink key={item.id} href={`/project/${item.id}`} aria-current={lesson?.id === item.id ? 'page' : undefined}>{item.title}</CourseLink>)}</nav>
+      <ProjectLessonNavigation items={navigation} currentId={lesson?.id}/>
       <p className="text-sm text-muted-foreground">页面沿用你上次编辑的工程。导读中的“起点”指本课参考起点，可在下方“工程草稿与检查点”中对照，或保留当前工程后切换。</p>
       {lesson ? <ProjectGuide lesson={lesson} onLocate={openGuide} onCheck={() => void check()} onReference={() => void run(lesson.reference)} checks={checks} checking={checking} disabled={!desktop || !ready || !progress.loaded || running || checking || evaluating} stale={checkStale} onCheckLocate={locateCheck} /> : <><h1>运行一个多文件工程</h1><p>先运行代码，观察输出。再打开 <code>src/greeting.ts</code>，把「你好」改成「欢迎」，重新运行。入口文件会导入你的修改。</p><section><p>界面和隔离执行器已经提供，本次只改问候函数。工程尚未调用模型；下一课会接通模型请求。</p></section></>}
       {modelSources && <ProjectModelSources sources={modelSources} />}

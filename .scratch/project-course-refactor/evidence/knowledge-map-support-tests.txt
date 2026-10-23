@@ -1,0 +1,11 @@
+✔ every original lesson keeps its declared scope without inventing a new course binding (0.677ms)
+✔ the published mapping data retains each specification row verbatim (6.444958ms)
+✔ new locations include the actual lesson, source references and current behavior rule versions (0.172708ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 253.3645

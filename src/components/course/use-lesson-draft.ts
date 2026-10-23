@@ -3,21 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Lesson } from '@/lib/course/types';
 import { downloadLearningFile } from './learning-progress';
+import { pickLegacyDraft as pickDraft, readLegacyDraftRecord as readRecord, type LegacyDraft as Draft, type LegacyDraftRecord as Record } from '@/lib/course/legacy-drafts';
 
-type Draft = { code: string; lessonVersion: string; exerciseVersion: string; checksVersion: string; updatedAt: string };
-type Record = { schema: 1; lessonId: string; current: Draft; archives: Draft[] };
 type DraftState = { record: Record; loaded: boolean; status: 'loading' | 'idle' | 'saving' | 'saved' | 'failed'; error: string | null };
-function pickDraft(value: unknown): Draft {
-  if (!value || typeof value !== 'object') throw new Error('invalid');
-  const item = value as Draft;
-  if (![item.code, item.lessonVersion, item.exerciseVersion, item.checksVersion, item.updatedAt].every(value => typeof value === 'string')) throw new Error('invalid');
-  return { code: item.code, lessonVersion: item.lessonVersion, exerciseVersion: item.exerciseVersion, checksVersion: item.checksVersion, updatedAt: item.updatedAt };
-}
-function readRecord(raw: string, lessonId: string): Record {
-  const item = JSON.parse(raw);
-  if (item.schema !== 1 || item.lessonId !== lessonId || !Array.isArray(item.archives)) throw new Error('invalid');
-  return { schema: 1, lessonId, current: pickDraft(item.current), archives: item.archives.map(pickDraft) };
-}
 function starter(lesson: Lesson): Draft { return { code: lesson.exercise?.starter ?? '', lessonVersion: lesson.version, exerciseVersion: lesson.exercise?.version ?? '', checksVersion: lesson.exercise?.checksVersion ?? '', updatedAt: '' }; }
 function serialize(record: Record) { return { schema: 1, lessonId: record.lessonId, current: pickDraft(record.current), archives: record.archives.map(pickDraft) }; }
 

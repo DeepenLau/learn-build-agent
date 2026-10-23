@@ -5,12 +5,13 @@ const input = '华东 2026-01 的销售额为 32000 分，来源 row-01。请概
 export const stageOneLessons: ProjectLesson[] = [
   {
     id: 'first-model-request', title: '发出一次模型请求', order: 10, stage: 'S1', version: '1', checksVersion: '1', status: 'published',
-    prerequisites: ['能读写 TypeScript 函数、对象与 async/await；能在工程中切换文件并运行'], legacyTopics: ['0.1', '0.2', '0.5', '16.1'],
+    prerequisites: ['能读写 TypeScript 函数、对象与 async/await'], legacyTopics: ['0.1', '0.2', '0.3', '0.5', '16.1'],
     starter: firstModelStarter, reference: firstModelProject, input, sampleOutput: `模拟回答：${input}`, check: 'request',
     blocks: [
       { kind: 'text', text: '最终目标是同一份业务助理工程：按指定月份、地区和渠道查询销售记录，生成能核对金额、单位与来源的报告，批准当前版本后才交付，并在中断后继续。先在目标预览中观察查询范围、来源和待审批状态。本课只接通一次模型调用；查询、审批和恢复还没有加入。' },
       { kind: 'observe', text: '先运行起点。它只把输入交给 greet，返回问候语；轨迹中没有模型请求。把输入改成自己的问题再运行，确认当前工程确实读到了它。' },
       { kind: 'code', version: 'starter', file: 'src/main.ts', startLine: 1, endLine: 7 },
+      { kind: 'text', text: '文件列表、运行按钮和草稿保存已提供。在电脑上选择 src/main.ts，运行后分别查看日志与最终返回；运行完成不代表验收通过。改代码前可点击“保存本课工程检查点”，再展开已保存检查点查看源码，选择“保留当前工程并恢复此检查点”。“下载此检查点工程”和“导出工程记录备份”分别保留代码包与学习记录。阅读标记由你自己决定。零值、小数和换数据的规则在本阶段结构化回答挑战中验证。' },
       { kind: 'text', text: '界面、隔离执行器和模型适配器已经提供，src/contracts.ts 声明了接口。本课只修改 src/main.ts。适配器接收 input 和 max_output_tokens，返回 output_text；你需要把返回值交给界面。' },
       { kind: 'code', version: 'reference', file: 'src/contracts.ts', startLine: 1, endLine: 9 },
       { kind: 'task', text: '把 run 改为 async，接收 adapters。先检查空输入，再等待 adapters.model({ input, max_output_tokens: 512 })，返回 { answer: response.output_text }。保留输入参数，避免把当前问题写死在代码中。' },
