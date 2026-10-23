@@ -1,0 +1,16 @@
+✔ report simulation accepts the real budgeted message array and keeps report fault scenarios (1397.086875ms)
+✔ a corrected preference changes the actual model report in a new session without changing query facts (1593.482042ms)
+✔ the no-key report simulation visibly applies the corrected length preference (756.435542ms)
+✔ the report simulation uses the supported language and format preference fields as data (418.632875ms)
+✔ missing, expired, conflicting and unavailable preference storage cannot inject a stale report style (1478.138ms)
+✔ report preferences exclude past observations while current facts still come from changed data (672.444042ms)
+✔ optional report preferences preserve the baseline request and output reserve under a small context budget (145.232417ms)
+✔ report preference messages preserve partial-report fields and their simulated failure cases (123.259791ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6884.668209

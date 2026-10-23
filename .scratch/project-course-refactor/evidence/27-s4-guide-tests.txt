@@ -1,0 +1,18 @@
+✔ generate-sales-report has runnable preceding/reference versions and honest code references (720.331417ms)
+✔ generate-sales-report checks actual requests, tolerates equivalent code, and rejects fixed answers (2999.242125ms)
+✔ verify-report-facts has runnable preceding/reference versions and honest code references (625.324625ms)
+✔ verify-report-facts checks actual requests, tolerates equivalent code, and rejects fixed answers (5887.520792ms)
+✔ request-report-approval has runnable preceding/reference versions and honest code references (634.974666ms)
+✔ request-report-approval checks actual requests, tolerates equivalent code, and rejects fixed answers (6981.544ms)
+✔ review-report-version has runnable preceding/reference versions and honest code references (638.766042ms)
+✔ review-report-version checks actual requests, tolerates equivalent code, and rejects fixed answers (7521.838167ms)
+✔ deliver-approved-report has runnable preceding/reference versions and honest code references (647.317416ms)
+✔ deliver-approved-report checks actual requests, tolerates equivalent code, and rejects fixed answers (8010.463125ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35000.227167

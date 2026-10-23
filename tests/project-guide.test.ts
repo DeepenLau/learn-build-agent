@@ -11,7 +11,7 @@ for (const lesson of projectLessons) {
   test(`${lesson.id} has runnable preceding/reference versions and honest code references`, async () => {
     const starter = await executeSandbox({ project: lesson.starter, data: lesson.input, budget: projectModelBudget }, { simulatedModel: simulateProjectModel });
     assert.equal(starter.status, 'completed', starter.error);
-    const reference = await executeSandbox({ project: lesson.reference, data: lesson.input, budget: projectModelBudget }, { simulatedModel: simulateProjectModel });
+    const reference = await executeSandbox({ project: lesson.reference, ...(lesson.sampleInput === undefined ? {data:lesson.input} : {input:lesson.sampleInput}), budget: projectModelBudget }, { simulatedModel: simulateProjectModel });
     assert.equal(reference.status, 'completed', reference.error);
     assert.deepEqual(reference.value, lesson.sampleResult ?? { answer: lesson.sampleOutput });
     for (const block of lesson.blocks) if (block.kind === 'code') {

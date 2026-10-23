@@ -1,0 +1,11 @@
+generate-sales-report starter report-start-v2: 0 error(s)
+generate-sales-report reference report-contract-v2: 0 error(s)
+verify-report-facts starter report-contract-v2: 0 error(s)
+verify-report-facts reference report-checked-v2: 0 error(s)
+request-report-approval starter report-approval-start-v2: 0 error(s)
+request-report-approval reference report-request-v2: 0 error(s)
+review-report-version starter report-request-v2: 0 error(s)
+review-report-version reference report-review-v2: 0 error(s)
+deliver-approved-report starter report-delivery-start-v2: 0 error(s)
+deliver-approved-report reference report-approval-v2: 0 error(s)
+{"lessons":5,"variants":10,"uniqueSourceVersions":8,"errors":0}

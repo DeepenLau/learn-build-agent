@@ -1,6 +1,6 @@
 # 27: 最终成品收敛到完整参考工程
 
-Status: ready-for-agent
+Status: claimed
 
 **Parent:** [新课程实施规格](../spec.md)
 
@@ -14,3 +14,7 @@ Status: ready-for-agent
 - [ ] 最终成品、阶段参考和我的工程共用核心与预置界面，只切换工程版本。
 - [ ] 移除新主线对独立演示循环、固定问法和模板业务结论的依赖；保留归档所需旧实现。
 - [ ] 用追问偏好、报告、持久恢复、MCP、分析和纠错的组合任务验证整合，不能只验首页截图。
+
+## Comments
+
+首个S3→S4累计切片已完成核心、参考/起点、导读与检查，见[27-s4-validation.md](../evidence/27-s4-validation.md)。后续阶段、最终体验和整包组合仍待实施，状态保持claimed。

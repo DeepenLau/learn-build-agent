@@ -23,6 +23,7 @@ import type { Adapters } from './contracts';
 import type { ReportRecord, ApprovalStatus, ReportAdapter } from './report-contract';
 import { factSchema } from './sales-query-contract';
 import { generateReport, parseReport } from './report';
+import type { QuestionOptions } from './conversation';
 
 const identifier = z.string().regex(/^[A-Za-z0-9_-]{1,80}$/);
 const commandSchema = z.discriminatedUnion('action', [
@@ -44,7 +45,7 @@ function checkStored(record: ReportRecord) {
   if (!same(artifact.project,subject.project) || !same(artifact.parameters,subject.parameters) || artifact.recipient!==subject.recipient || artifact.scope!==subject.scope) throw new Error('report_parameters_changed：报告内容与审批参数不一致');
 }
 
-export async function runReportCommand(input: unknown, adapters: Adapters & {report?:ReportAdapter}, instructions: string) {
+export async function runReportCommand(input: unknown, adapters: Adapters & {report?:ReportAdapter}, instructions: string, options?: QuestionOptions) {
   const command=commandSchema.parse(input), io=adapters.report;
   if (!io) throw new Error('report_unavailable：当前宿主未提供本地报告记录');
   const context=await io.context();
@@ -53,7 +54,7 @@ export async function runReportCommand(input: unknown, adapters: Adapters & {rep
   if (command.action==='prepare') {
     if (record?.state.subject.requestId===command.requestId) return {record};
     if (record) throw new Error('report_exists：请为新报告使用新的标识');
-    const {report,expected}=await generateReport(command.question,adapters,instructions);
+    const {report,expected}=await generateReport(command.question,adapters,instructions,options);
     const parameters={question:command.question,format:'json' as const};
     const recipient='local-device' as const, scope='one-report-file' as const;
     const artifact=JSON.stringify({report,project,parameters,recipient,scope},null,2);

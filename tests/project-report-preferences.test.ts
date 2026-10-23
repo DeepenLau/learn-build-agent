@@ -3,35 +3,12 @@ import test from 'node:test';
 import type { ProjectSource, ModelRequest, ModelHandler } from '../src/lib/execution/types';
 import { executeSandbox } from '../src/lib/execution/sandbox';
 import { simulateProjectModel } from '../src/lib/execution/project-simulation';
-import { correctedPreferenceProject } from '../src/lib/project-course/preference-projects';
-import { reportPreferenceSource } from '../src/lib/project-course/report-preference-source';
+import { reportPreviewProject } from '../src/lib/project-course/report-projects';
 import { PreferenceStore, emptyPreferenceDatabase, type PreferenceStorage } from '../src/lib/project-course/preference-store';
-import { reportSource } from '../src/lib/project-course/report-source';
 import { salesQueryCheckData } from '../src/lib/project-course/sales-query-checks';
 import { projectModelBudget } from '../src/lib/models/project';
 
-const reportProject: ProjectSource = {
-  ...correctedPreferenceProject, version: 'report-preference-probe-v1',
-  files: { ...correctedPreferenceProject.files,
-    'src/conversation-main.ts': correctedPreferenceProject.files['src/main.ts'],
-    'src/report.ts': reportSource,
-    'src/report-preference.ts': reportPreferenceSource,
-    'src/main.ts': `import type { Adapters } from './contracts';
-import { run as runConversation } from './conversation-main';
-import { generateReport } from './report';
-import { instructions } from './prompt';
-import { registerSales } from './tools';
-export async function run(input: unknown, adapters: Adapters) {
-  if (input && typeof input === 'object' && 'action' in input && input.action === 'preview-report' && 'question' in input && typeof input.question === 'string') {
-    registerSales(adapters);
-    const { report } = await generateReport(input.question, adapters, instructions);
-    return { report };
-  }
-  return runConversation(input, adapters);
-}
-`,
-  },
-};
+const reportProject: ProjectSource = { ...reportPreviewProject, version: 'report-preference-probe-v2' };
 const input = { action: 'preview-report', question: '2026-10华东线上销售额' };
 const object = (value: unknown): Record<string, unknown> => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 
@@ -49,9 +26,7 @@ test('report simulation accepts the real budgeted message array and keeps report
   }
 });
 
-const preferenceReportProject: ProjectSource = { ...reportProject, version: 'report-preference-wired-v1', files: { ...reportProject.files,
-  'src/report.ts': reportSource.replace("import { buildRequest } from './budget';", "import { buildReportRequest } from './report-preference';").replace('const request = buildRequest(input, reportInstructions);', 'const request = await buildReportRequest(JSON.parse(input), adapters, reportInstructions);'),
-} };
+const preferenceReportProject: ProjectSource = { ...reportProject, version: 'report-preference-wired-v2' };
 function composeRequest(request: ModelRequest) {
   const items = typeof request.input === 'string' ? [{ role: 'user', content: request.input }] : request.input.map(object);
   let payload: Record<string, unknown> = {};

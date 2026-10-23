@@ -102,9 +102,9 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
     setFile(source.file); setLocation(source); setGuideLocation(null); setGuideMessage('');
   }
   const files = useMemo(() => Object.fromEntries(Object.entries(project.files).map(([path, content]) => [`file:///project/${project.id}/${path}`, content])), [project.id, project.files]);
-  async function run(reference?: ProjectSource, command?:unknown, preferenceCommand=false) {
-    if (evaluating || active.current || batch.current || !draft.record || (!conversations.record && (!command||preferenceCommand))) return;
-    const conversation = command&&!preferenceCommand ? undefined : reference ? { id: 'reference', revision: 0, state: null } : conversations.store.capture();
+  async function run(reference?: ProjectSource, command?:unknown) {
+    if (evaluating || active.current || batch.current || !draft.record || (!conversations.record && !command)) return;
+    const conversation = reference ? { id: 'reference', revision: 0, state: null } : conversations.record ? conversations.store.capture() : undefined;
     setSessionNotice('');
     const modelRun = models.captureProject();
     const captured = { mode: modelRun.mode, model: modelRun.identity, id: crypto.randomUUID(), project: structuredClone(reference ?? project), revision, input, ...(command===undefined?{}:{command:structuredClone(command)}), scenario: modelRun.mode === 'simulated' ? scenario : 'normal' as const, kind: reference ? 'reference' as const : 'current' as const };
@@ -115,7 +115,7 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
       const completed = await execution.result;
       setResult(completed);
       if(command && completed.status!=='completed')throw new Error(completed.error??'report_failed');
-      if (!command && !reference && completed.status === 'completed' && completed.conversation) {
+      if (!reference && completed.status === 'completed' && completed.conversation) {
         if (!conversations.store.commit(completed.conversation)) setSessionNotice('会话已切换或更新，本次结果没有写入其它会话。');
       } else if (!command && showConversations && !reference && completed.status === 'completed') setSessionNotice('本次工程尚未保存完整对话轮；会话内容未变。');
       return completed;
@@ -187,7 +187,7 @@ export function ProjectWorkspace({ lesson, modelSources, mcpSources }: { lesson?
       </>} results={<div className="result-content" aria-live="polite">
         <h2 className="font-semibold">运行结果</h2>
         {desktop && (lesson?.check.startsWith('task-')||lesson?.check.startsWith('retry-')||lesson?.check.startsWith('circuit-')) && <ProjectTasks question={input} disabled={running||checking||!ready||evaluating} io={taskIO} execute={command=>run(undefined,command)} />}
-        {desktop && lesson?.check.startsWith('preference-') && <ProjectPreferences question={input} disabled={running||checking||!ready||!conversations.record||evaluating} execute={command=>run(undefined,command,true)} />}
+        {desktop && lesson?.check.startsWith('preference-') && <ProjectPreferences question={input} disabled={running||checking||!ready||!conversations.record||evaluating} execute={command=>run(undefined,command)} />}
         {desktop && ['S4','S5','S6','S7','S8','S9','S10'].includes(lesson?.stage??'') && <ProjectReportControls approval={lesson?.check!=='report-contract'&&lesson?.check!=='report-facts'} question={input} disabled={running||checking||!ready||evaluating} io={reportIO} execute={command=>run(undefined,command)} />}
         {snapshot?.kind === 'reference' ? <p className="stale-result">参考工程使用临时会话与临时偏好，不读取或更新个人记录；你的工程文件未被替换。</p> : stale && <p className="stale-result">结果已过期：工程、输入或场景已修改，以下结果来自启动时的版本。</p>}
         {!desktop ? <><p>参考工程的示例结果，未在手机执行。</p><pre>{typeof lesson?.sampleOutput === 'string' ? lesson.sampleOutput : JSON.stringify(lesson?.sampleOutput ?? { message: '你好，学习者。' }, null, 2)}</pre></> : <>

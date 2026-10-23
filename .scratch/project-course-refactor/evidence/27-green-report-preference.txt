@@ -1,0 +1,11 @@
+✔ the report stage retains ordinary chat and paired follow-ups while report generation uses an explicit command (1078.167ms)
+✔ an explicit report can resolve its question from the selected conversation (685.204792ms)
+✔ a corrected preference changes the actual report request and model body in a new session (820.030417ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2936.633375

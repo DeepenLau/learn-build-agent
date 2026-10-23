@@ -1,0 +1,30 @@
+✖ an explicit report can resolve its question from the selected conversation (588.564167ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 962.107458
+
+✖ failing tests:
+
+test at tests/project-cumulative.test.ts:31:1
+✖ an explicit report can resolve its question from the selected conversation (588.564167ms)
+  AssertionError [ERR_ASSERTION]: report_incomplete：查询事实不足，请先处理工具失败或缺失的比较期间
+  + actual - expected
+
+  + 'failed'
+  - 'completed'
+
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-27/learn-build-agent/tests/project-cumulative.test.ts:35:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'completed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
