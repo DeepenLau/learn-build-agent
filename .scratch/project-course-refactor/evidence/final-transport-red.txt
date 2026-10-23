@@ -1,0 +1,122 @@
+✖ valid evaluation snapshots may share one network chunk without exceeding the per-message limit (1912.684833ms)
+✖ evaluation interruption and oversized lines retain progress, and cancellation keeps the stopped report (1804.100666ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4138.603333
+
+✖ failing tests:
+
+test at tests/standalone-transport.test.ts:121:1
+✖ valid evaluation snapshots may share one network chunk without exceeding the per-message limit (1912.684833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      id: 'ab93f114-6589-47a3-9317-a3457fe602fa',
+      mode: 'simulated',
+      plan: {
+        rulesVersion: '4',
+  ...
+                    method: 'tools/list',
+  -                 params: undefined
+                  },
+                  transport: 'memory'
+                },
+                runId: 'd79caf59-14b1-4773-8eb9-c8503c8bf24e',
+                sequence: 5,
+  ...
+                        method: 'tools/list',
+  -                     params: undefined
+                      },
+                      transport: 'memory'
+                    },
+                    runId: 'd79caf59-14b1-4773-8eb9-c8503c8bf24e',
+                    sequence: 5,
+  ...
+                    method: 'tools/list',
+  -                 params: undefined
+                  },
+                  transport: 'memory'
+                },
+                runId: 'badc68ba-7379-4910-8b48-7a99adc0e7e6',
+                sequence: 5,
+  ...
+                        method: 'tools/list',
+  -                     params: undefined
+                      },
+                      transport: 'memory'
+                    },
+                    runId: 'badc68ba-7379-4910-8b48-7a99adc0e7e6',
+                    sequence: 5,
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-29/learn-build-agent/tests/standalone-transport.test.ts:136:14)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { id: 'ab93f114-6589-47a3-9317-a3457fe602fa', mode: 'simulated', status: 'complete', plan: { version: '2', rulesVersion: '4', samples: [Array] }, planDigest: '219dd2852fdd3cd56f5df366592fef838421ec0e683b109d350b886c59794198', rules: { project: [Object], projectId: 'business-assistant', version: 'evaluation-evidence-v2', sourceDigest: '95b0d81ef2b3ec53f0c32146ca5e6a269dc1e257490c110ed85f49a5ddb169da' }, sources: [ [Object], [Object] ], runs: [ [Object], [Object] ], rows: [ [Object], [Object] ] },
+    expected: { id: 'ab93f114-6589-47a3-9317-a3457fe602fa', mode: 'simulated', status: 'complete', plan: { version: '2', rulesVersion: '4', samples: [Array] }, planDigest: '219dd2852fdd3cd56f5df366592fef838421ec0e683b109d350b886c59794198', rules: { project: [Object], projectId: 'business-assistant', version: 'evaluation-evidence-v2', sourceDigest: '95b0d81ef2b3ec53f0c32146ca5e6a269dc1e257490c110ed85f49a5ddb169da' }, sources: [ [Object], [Object] ], runs: [ [Object], [Object] ], rows: [ [Object], [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/standalone-transport.test.ts:186:1
+✖ evaluation interruption and oversized lines retain progress, and cancellation keeps the stopped report (1804.100666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      id: 'f47ea1de-41c1-4f3f-8012-85317ec99669',
+      mode: 'simulated',
+      plan: {
+        rulesVersion: '4',
+  ...
+                    method: 'tools/list',
+  -                 params: undefined
+                  },
+                  transport: 'memory'
+                },
+                runId: 'ee141b41-6504-4257-af78-8de9ba5244ca',
+                sequence: 5,
+  ...
+                        method: 'tools/list',
+  -                     params: undefined
+                      },
+                      transport: 'memory'
+                    },
+                    runId: 'ee141b41-6504-4257-af78-8de9ba5244ca',
+                    sequence: 5,
+  ...
+                    method: 'tools/list',
+  -                 params: undefined
+                  },
+                  transport: 'memory'
+                },
+                runId: '529a39e7-4af1-4249-b162-c955d74ec25f',
+                sequence: 5,
+  ...
+                        method: 'tools/list',
+  -                     params: undefined
+                      },
+                      transport: 'memory'
+                    },
+                    runId: '529a39e7-4af1-4249-b162-c955d74ec25f',
+                    sequence: 5,
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-29/learn-build-agent/tests/standalone-transport.test.ts:203:14)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { id: 'f47ea1de-41c1-4f3f-8012-85317ec99669', mode: 'simulated', status: 'complete', plan: { version: '2', rulesVersion: '4', samples: [Array] }, planDigest: '219dd2852fdd3cd56f5df366592fef838421ec0e683b109d350b886c59794198', rules: { project: [Object], projectId: 'business-assistant', version: 'evaluation-evidence-v2', sourceDigest: '95b0d81ef2b3ec53f0c32146ca5e6a269dc1e257490c110ed85f49a5ddb169da' }, sources: [ [Object], [Object] ], runs: [ [Object], [Object] ], rows: [ [Object], [Object] ] },
+    expected: { id: 'f47ea1de-41c1-4f3f-8012-85317ec99669', mode: 'simulated', status: 'complete', plan: { version: '2', rulesVersion: '4', samples: [Array] }, planDigest: '219dd2852fdd3cd56f5df366592fef838421ec0e683b109d350b886c59794198', rules: { project: [Object], projectId: 'business-assistant', version: 'evaluation-evidence-v2', sourceDigest: '95b0d81ef2b3ec53f0c32146ca5e6a269dc1e257490c110ed85f49a5ddb169da' }, sources: [ [Object], [Object] ], runs: [ [Object], [Object] ], rows: [ [Object], [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,114 @@
+✖ exported report commands use the same core, persist approval and deduplicate concurrent delivery across server restarts (2280.737667ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2696.891292
+
+✖ failing tests:
+
+test at tests/project-reports-standalone.test.ts:13:1
+✖ exported report commands use the same core, persist approval and deduplicate concurrent delivery across server restarts (2280.737667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + {
+  +   body: '以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。',
+  +   facts: [
+  +     {
+  +       amountCents: 800,
+  +       dataset: 'query-check-v2',
+  +       filters: {
+  +         channel: 'online',
+  +         month: '2026-09',
+  +         region: '华东'
+  +       },
+  +       rowIds: [
+  +         'f'
+  +       ],
+  +       status: 'found',
+  +       unit: '分'
+  +     },
+  +     {
+  +       amountCents: 1000,
+  +       dataset: 'query-check-v2',
+  +       filters: {
+  +         channel: 'online',
+  +         month: '2026-10',
+  +         region: '华东'
+  +       },
+  +       rowIds: [
+  +         'a',
+  +         'b'
+  +       ],
+  +       status: 'found',
+  +       unit: '分'
+  +     },
+  +     {
+  +       after: {
+  +         amountCents: 1000,
+  +         dataset: 'query-check-v2',
+  +         filters: {
+  +           channel: 'online',
+  +           month: '2026-10',
+  +           region: '华东'
+  +         },
+  +         rowIds: [
+  +           'a',
+  +           'b'
+  +         ],
+  +         status: 'found',
+  +         unit: '分'
+  +       },
+  +       before: {
+  +         amountCents: 800,
+  +         dataset: 'query-check-v2',
+  +         filters: {
+  +           channel: 'online',
+  +           month: '2026-09',
+  +           region: '华东'
+  +         },
+  +         rowIds: [
+  +           'f'
+  +         ],
+  +         status: 'found',
+  +         unit: '分'
+  +       },
+  +       dataset: 'query-check-v2',
+  +       deltaCents: 200,
+  +       filters: {
+  +         afterMonth: '2026-10',
+  +         beforeMonth: '2026-09',
+  +         channel: 'online',
+  +         region: '华东'
+  +       },
+  +       growthRate: 0.25,
+  +       kind: 'comparison',
+  +       missingMonths: [],
+  +       reason: null,
+  +       rowIds: [
+  +         'f',
+  +         'a',
+  +         'b'
+  +       ],
+  +       status: 'ready',
+  +       unit: '分'
+  +     }
+  +   ],
+  +   title: '销售事实报告'
+  + }
+  - undefined
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-29/learn-build-agent/tests/project-reports-standalone.test.ts:31:205)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { title: '销售事实报告', body: '以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。', facts: [ [Object], [Object], [Object] ] },
+    expected: undefined,
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

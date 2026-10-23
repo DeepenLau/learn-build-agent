@@ -28,7 +28,7 @@ test('exported report commands use the same core, persist approval and deduplica
   const invalid=await run({action:'prepare',id:'invalid',requestId:'invalid-request',question},'report-wrong-amount');assert.equal(invalid.status,'failed');assert.match(invalid.error,/report_facts/);assert.equal((await request('/api/reports')).length,0);
   const prepared=await run({action:'prepare',id:'persistent',requestId:'approval',question});assert.equal(prepared.status,'completed',prepared.error);
   const artifact=JSON.parse(prepared.value.record.state.subject.artifact);
-  const shared=await executeSandbox({project,input:question,data,budget:{timeMs:5000,outputChars:32000}},{simulatedModel:simulateProjectModel});assert.equal(shared.status,'completed',shared.error);assert.deepEqual(artifact.report,(shared.value as {report:unknown}).report);
+  const shared=await executeSandbox({project,input:{action:'preview-report',question},data,budget:{timeMs:5000,outputChars:32000}},{simulatedModel:simulateProjectModel});assert.equal(shared.status,'completed',shared.error);assert.deepEqual(artifact.report,(shared.value as {report:unknown}).report);
   assert.equal(artifact.project.sourceDigest,prepared.projectSnapshot.sourceDigest);
   assert.match((await run({action:'deliver',id:'persistent'})).error,/report_not_approved/);
   await request('/api/reports/review',{id:'persistent',binding:prepared.value.record.binding,decision:'approved'});assert.equal((await run({action:'approve',id:'persistent'})).status,'completed');

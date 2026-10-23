@@ -122,6 +122,8 @@ test('valid evaluation snapshots may share one network chunk without exceeding t
   const report = await runProjectEvaluation({ rules: evaluationProject, candidates: [{ label: 'before', project: evaluationProject }, { label: 'after', project: evaluationProject }] });
   assert.ok(report.rows.every(row => row.passed));
   const progress = JSON.stringify({ type: 'progress', report }) + '\n';
+  // Compare the complete JSON payload: optional SDK params: undefined is absent on the wire.
+  const transmittedReport = JSON.parse(progress).report;
   assert.ok(progress.length < 8000000);
   // Repeated identical progress notifications are harmless; their network grouping is arbitrary.
   const lines = [...Array.from({ length: Math.ceil(8000000 / progress.length) + 1 }, () => progress), JSON.stringify({ type: 'result', report }) + '\n'];
@@ -133,7 +135,7 @@ test('valid evaluation snapshots may share one network chunk without exceeding t
       let seen = 0;
       globalThis.fetch = async () => byteStream(chunks);
       const actual = await executeStandaloneEvaluation({ onProgress: () => { seen++; } });
-      assert.deepEqual(actual, report);
+      assert.deepEqual(actual, transmittedReport);
       assert.equal(seen, lines.length);
     }
   } finally { globalThis.fetch = originalFetch; }
@@ -185,6 +187,8 @@ test('stopping the public execution transport keeps evidence received before the
 
 test('evaluation interruption and oversized lines retain progress, and cancellation keeps the stopped report', async () => {
   const report = await runProjectEvaluation({ rules: evaluationProject, candidates: [{ label: 'before', project: evaluationProject }, { label: 'after', project: evaluationProject }] });
+  const progress = JSON.stringify({ type: 'progress', report }) + '\n';
+  const transmittedReport = JSON.parse(progress).report;
   const originalFetch = globalThis.fetch;
   try {
     for (const ending of ['oversized-line', 'oversized-remainder', 'disconnected', 'cancelled']) {
@@ -192,15 +196,14 @@ test('evaluation interruption and oversized lines retain progress, and cancellat
       let stops = 0;
       globalThis.fetch = async input => {
         if (input === '/api/stop') { stops++; return new Response('{}'); }
-        const first = JSON.stringify({ type: 'progress', report }) + '\n';
         const oversized = JSON.stringify({ type: 'error', error: 'x'.repeat(8000001) });
         const last = ending === 'cancelled' ? JSON.stringify({ type: 'result', report: { ...report, status: 'stopped' } }) + '\n' : ending === 'disconnected' ? '' : oversized + (ending === 'oversized-line' ? '\n' : '');
-        return byteStream([Buffer.from(first + last)]);
+        return byteStream([Buffer.from(progress + last)]);
       };
       const running = executeStandaloneEvaluation({ signal: controller.signal, onProgress: value => { seen.push(value); if (ending === 'cancelled' && seen.length === 1) controller.abort(); } });
       if (ending === 'cancelled') assert.equal((await running).status, 'stopped');
       else await assert.rejects(running, ending === 'disconnected' ? /提前结束/ : /超过传输上限/);
-      assert.deepEqual(seen[0], report);
+      assert.deepEqual(seen[0], transmittedReport);
       assert.equal(seen.length, ending === 'cancelled' ? 2 : 1);
       assert.equal(stops, 1);
     }
