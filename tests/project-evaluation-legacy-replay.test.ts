@@ -72,6 +72,16 @@ test('the exported HTTP client and server preserve the saved text preview contra
    assert.deepEqual(replay.sources.map(source=>source.sourceDigest),original.sources.map(source=>source.sourceDigest));
    for(const index of [0,1,2,3,6,7,8,9])assert.equal(replay.runs[index].steps[0].input,original.runs[index].steps[0].input);
    await assert.rejects(executeStandaloneEvaluation({},{...createEvaluationReplay(original,3),textPreviewSamples:['pending']}),/evaluation_replay_input/);
+   const controller=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined;
+   const cancelled=await executeStandaloneEvaluation({signal:controller.signal,onProgress:()=>{timer??=setTimeout(()=>controller.abort(),5);}},createEvaluationReplay(original,3));
+   if(timer)clearTimeout(timer);
+   assert.equal(cancelled.status,'stopped');assert.equal(cancelled.rows.length,12);
+   assert.deepEqual(cancelled.textPreviewSamples,['normal','changed','empty','wrong-amount']);
+   const saved=readEvaluationReport(JSON.parse(JSON.stringify(cancelled)));
+   const resumed=await executeStandaloneEvaluation({},createEvaluationReplay(saved,saved.rows.findIndex(row=>row.outcome==='cancelled')));
+   assert.deepEqual(resumed.rows.map(row=>row.passed),original.rows.map(row=>row.passed));
+   assert.deepEqual(resumed.plan,original.plan);assert.equal(resumed.planDigest,original.planDigest);
+
   }finally{globalThis.fetch=fetchOriginal;}
   assert.equal(stderr,'');
  }finally{server.kill('SIGTERM');await exited;}
