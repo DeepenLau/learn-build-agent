@@ -11,7 +11,7 @@
 ## Decisions-so-far
 
 - 2026-10-23，[工程记录容量修复](evidence/record-storage-validation.md)已合入：草稿、完整检查点和验收记录使用异步 IndexedDB，迁移保留旧原文，事务内比较后写入防止旧页面覆盖新记录；92 课/184 检查点的 30 MB 累计保存与刷新已在独立 origin 验证。原 4100 容量失败现场仍待根代理补验，不新增任务计数。
-- 2026-10-23，[26: 工程评测与版本比较](issues/26-evaluation-and-version-comparison.md)的七课与代码已合入：两份实际源码共用冻结计划、独立效果夹具与历史记录，公开回放及真实 Node 包已验证。最终 UI 重放和桌面/手机验收仍受保存权限策略阻止，状态保持 claimed，未计入 resolved；范围见[验证记录](evidence/26-validation.md)。
+- 2026-10-23，[26: 工程评测与版本比较](issues/26-evaluation-and-version-comparison.md)按本票八项功能要求完成并收口为 resolved：七课、两份实际源码比较、冻结计划、独立效果夹具与历史记录已有个人 UI、公开回放及真实 Node 包证据。末版 UI 重放和桌面/手机验收仍受保存权限策略阻止，完整欠验移交 [30](issues/30-complete-learning-journey.md)，未豁免；整体规格未完成，27 仍等待 24。范围见[验证记录](evidence/26-validation.md)。
 
 - 2026-10-23，[22: 有限重试、退避与人工交接](issues/22-bounded-retry-and-handoff.md)已完成：五课按安全错误代码选择等待、修复或交接，持久保存累计额度并拒绝重开未结算或缺 ledger 的失败链；关闭的模型/工具 helper 不能继续派发。个人续写、最终源码包和真实新进程证据见[验证记录](evidence/22-validation.md)；最终浏览器复核受已保存权限策略阻止，未绕过或冒充通过。
 
