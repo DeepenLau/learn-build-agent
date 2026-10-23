@@ -30,3 +30,7 @@ Status: 独立支撑切片完成，不认领或关闭30。
 父通过公开 inspectProjectLessons 复现：starter 身份合法，reference 源码相同但 id 含空格，旧缓存仍返回 errors=0。`project-types-red-metadata.log` 保留此失败（期望1实际0）。现每个变体先调用共享 readProjectSource 校验，再允许使用按entry/files缓存的语义结果；身份错误不进入缓存，也不会污染后来合法的相同源码。
 
 新增控制同时覆盖非法id和非法version，以及合法/非法变体的两种顺序；相同源码仍只语义检查一次。专项最终3/3、lint退出0（`project-types-green-metadata.log`、`project-types-lint-metadata.log`）。此修复未改变Program或模块解析配置；按根代理要求没有重复全量types/build，上述104课全量及构建结果仍明确对应2f76761。
+
+## 集成复验（2026-10-23）
+
+从 `60b0d54` 无冲突快进合入最终 `8a3576b`，地图记录后为 `8858a2a`。`pnpm prepare:zod`、三项正式控制组、`pnpm lint` 分别 exit 0；本次合并范围 diffcheck 通过。见 [3 项专项](project-types-merge-tests.log)、[lint](project-types-merge-lint.log)。此切片仅校验脚本与文档，未重跑全量源码审计、生产构建或运行器打包；原全量结果和构建提交边界仍按上文记录。没有改变任何任务状态或票数，未触碰原始工作区和进行中的 27 分支。
