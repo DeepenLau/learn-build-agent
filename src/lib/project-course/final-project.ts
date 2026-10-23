@@ -1,9 +1,9 @@
-import { evaluationCompleteProject } from './evaluation-projects';
+import { graduationProject } from './graduation-projects';
 import type { ExperienceStageSource } from './experience';
 import { projectLessons } from './lessons';
 import { projectStageTitle } from './stages';
 
-export const finalProject = evaluationCompleteProject;
+export const finalProject = graduationProject;
 
 const lastInStage = new Map<string, (typeof projectLessons)[number]>();
 for (const lesson of projectLessons) if (!lesson.optional) lastInStage.set(lesson.stage, lesson);
