@@ -1,0 +1,1041 @@
+✔ a learner compares actual sales and can inspect the tool evidence used for the answer (117.674875ms)
+✔ follow-up queries keep the confirmed months, read new regional data, and reject unsupported questions without replacing results (232.244917ms)
+✔ report export requires approval of the current evidence snapshot and cannot reuse rejected or stale approval (164.388833ms)
+✔ a failed comparison retains the successful query and recovery only executes the missing month (119.055542ms)
+✔ stop preserves completed evidence and reset prevents a cancelled run from repopulating a new conversation (125.778208ms)
+✔ real mode uses the captured model, validates its tool requests and never falls back to simulated success (42.364292ms)
+✔ DeepSeek reasoning metadata passes through SDK, proxy and sandbox to finish the actual sales comparison (23.274792ms)
+✔ the guide rejects unsupported filters and mixed regions instead of silently widening the query (0.104583ms)
+✔ changed input data drives results, and missing records or a zero baseline never become fabricated growth (220.175458ms)
+✔ ambiguous duplicate model call identifiers are rejected before mixing their feedback (11.74325ms)
+✔ a report request in the conversation opens approval but never exports without a separate approval action (72.429333ms)
+✔ ambiguous cross-year or mixed date formats are rejected rather than changing a requested year (0.147833ms)
+✔ 4.1 locates the first invalid argument and avoids dispatching an invalid tool (135.268334ms)
+✔ 4.2 distinguishes invalid input, configuration, transient failures, and a successful empty query (146.237541ms)
+✔ 4.3 stops after authentication or permission failures without retrying or exposing credentials (77.337958ms)
+✔ 4.4 keeps rate-limited attempts failed and recommends waiting only within the remaining budget (120.8015ms)
+✔ 4.5 separates network, timeout and user stop without dispatching a follow-up tool (105.0965ms)
+✔ 4.6 retains streamed partial text and its interruption without claiming a complete answer (194.098417ms)
+✔ 4.7 separates JSON syntax errors from invalid fields and never computes an invalid amount (149.736208ms)
+✔ 4.8 validates arguments before any tool dispatch and rejects extra fields (116.440542ms)
+✔ 4.9 turns tool exceptions into explicit failures without fabricating zero sales (89.633958ms)
+✔ 4.10 feeds only actionable parameter errors back under the matching call ID and stops on configuration errors (112.924917ms)
+✔ 4.11 reserves step, request, and output allowances before dispatch while preserving completed evidence (126.128959ms)
+✔ 4.12 requires explicit retry, repair or simulation choices and never labels a simulated run as real (90.615ms)
+✔ 4.13 repairs both the invalid month and wrong filter in an independent sales assistant (104.736333ms)
+✔ 4.14 ends an unrepaired comparison with its first query preserved and no invented growth (126.247375ms)
+✔ 4.3 real transport errors expose only safe prefixes even with nested secrets (15.336417ms)
+✔ 4.5 actual cancellation and deadline remain host terminal states even if guest catches (185.972417ms)
+✔ 4.11 actual host step, request, and output limits cannot be swallowed by guest catch (64.454667ms)
+✔ 4.12 a failed real run stays separate from the explicitly selected new simulated run (17.00525ms)
+✔ 4.13 fixing only the first error still exposes the incorrect OR filter (32.301375ms)
+✔ 4.14 handled business failure returns normally but retains partial scope and ends dispatch (128.942125ms)
+✔ 1.3 makes one decision without executing its suggested action (104.339292ms)
+✔ 1.4 distinguishes a tool continuation, a final answer, and an empty decision (119.158625ms)
+✔ 1.5 queries the requested region and preserves cents and row evidence (164.412917ms)
+✔ 1.6 feeds actual tool output back under the original call identifier (115.463791ms)
+✔ 1.7 runs a finite editable loop and stops immediately after the final answer (249.757042ms)
+✔ 1.8 reserves its request budget before dispatching a model call (189.266458ms)
+✔ 1.9 preserves partial results and distinguishes cooperative cancellation from timeout (184.018834ms)
+✔ 1.10 records actual action/result pairs without treating narrative logs as evidence (108.293958ms)
+✔ 1.11 answers a two-month sales comparison with independent arithmetic and source evidence (266.285ms)
+✔ 1.12 diagnoses repeated arguments and stops without rejecting legitimate different queries (210.770459ms)
+✔ 1.1 learner observes a decision, executes a tool, and retains feedback (55.640125ms)
+✔ 1.2 learner retains mutually exclusive completion and failure states (70.205708ms)
+✔ actual host stop and timeout retain the completed query and never dispatch after termination (198.946833ms)
+✔ changing the teaching loop cannot bypass host request or step budgets (56.799292ms)
+✔ 1.10 measured trace timing and tool lifecycle are backed by actual host events (29.055833ms)
+✔ 1.12 feedback repair changes a controlled model response instead of relying on a fixed answer queue (47.774125ms)
+✔ lesson 3.1: context reference passes changed fixtures; broken context and fixed answers fail (312.964833ms)
+✔ lesson 3.2: context reference passes changed fixtures; broken context and fixed answers fail (437.274542ms)
+✔ lesson 3.3: context reference passes changed fixtures; broken context and fixed answers fail (244.255833ms)
+✔ lesson 3.4: context reference passes changed fixtures; broken context and fixed answers fail (439.396375ms)
+✔ lesson 3.5: context reference passes changed fixtures; broken context and fixed answers fail (283.774625ms)
+✔ lesson 3.6: context reference passes changed fixtures; broken context and fixed answers fail (270.583875ms)
+✔ lesson 3.7: context reference passes changed fixtures; broken context and fixed answers fail (437.763916ms)
+✔ lesson 3.8: context reference passes changed fixtures; broken context and fixed answers fail (352.302333ms)
+✔ lesson 3.9: context reference passes changed fixtures; broken context and fixed answers fail (374.86975ms)
+✔ lesson 3.10: context reference passes changed fixtures; broken context and fixed answers fail (45.790583ms)
+✔ lesson 3.11: context reference passes changed fixtures; broken context and fixed answers fail (1138.839875ms)
+✔ lesson 3.12: context reference passes changed fixtures; broken context and fixed answers fail (665.240666ms)
+✔ 3.11 shows raw-context overflow before dispatch, and every actual reference request fits the lesson window (555.591125ms)
+✔ 3.12 rejects an unchanged bad model context even when all returned amounts and sources are correct (332.664708ms)
+✔ lesson 0.1: the reference passes changed inputs and its failure example is rejected (398.211875ms)
+✔ lesson 0.2: the reference passes changed inputs and its failure example is rejected (36.473458ms)
+✔ lesson 0.4: the reference passes changed inputs and its failure example is rejected (37.20925ms)
+✔ lesson 0.5: the reference passes changed inputs and its failure example is rejected (52.787167ms)
+✔ lesson 0.6: the reference passes changed inputs and its failure example is rejected (39.978083ms)
+✔ lesson 0.7: the reference passes changed inputs and its failure example is rejected (69.237083ms)
+✔ lesson 0.8: the reference passes changed inputs and its failure example is rejected (604.197208ms)
+✔ lesson 0.9: the reference passes changed inputs and its failure example is rejected (145.458542ms)
+✔ lesson 0.12: the reference passes changed inputs and its failure example is rejected (43.409875ms)
+✔ lesson 0.13: the reference passes changed inputs and its failure example is rejected (111.861334ms)
+✔ trusted lesson checks execute alternate data and cannot be forged by printing success (290.124375ms)
+✔ checks compare nested return values independently of object property order (5.756708ms)
+✔ a check report runs every rule from one frozen exercise and never passes partial work (22.931875ms)
+✔ stopped and unavailable checks retain completed rows without granting a pass (20.861584ms)
+✔ lessons requiring a model call reject constant answers and guest-printed trace events (5.299542ms)
+✔ required function output must appear with its call id in the actual model request (0.191583ms)
+✔ cancellation before dispatch and startup failure never report unexecuted rules as passed (0.144875ms)
+✔ the batch checker cannot vacuously pass an exercise without configured rules (0.040292ms)
+✔ actual model and tool executions satisfy call requirements while mismatched output pairing fails (94.968417ms)
+✔ each rule can replace the simulated model response while running the same edited code (30.289292ms)
+✔ maintainer audit accepts the exact published course and reports malformed lessons by ID (3.598167ms)
+✔ primitive VM strings retain NUL and Unicode in returns, logs and rejections (52.934875ms)
+✔ NUL strings still consume the existing log and serialized-output budgets (35.2815ms)
+✔ executes edited TypeScript against supplied lesson data and returns actual output (38.604667ms)
+✔ guest has no page, storage, network, host process, or worker bridge capabilities (7.624ms)
+✔ errors, infinite loops and excess output remain bounded and a later execution works (48.139375ms)
+✔ exception messages are bounded like normal output (5.647833ms)
+✔ trusted checks inspect tools actually supplied to the model while allowing different descriptions (264.718667ms)
+✔ chapter two reference implementations pass every case and each supplied failure is rejected (1087.323ms)
+✔ a direct function call cannot masquerade as the chapter challenge tool execution (27.437833ms)
+✔ function_call_output JSON formatting and object key order do not change trusted pairing (53.596375ms)
+✔ registered learner functions execute against supplied data and create paired host tool events (40.966667ms)
+✔ real preset Zod validates before the learner handler and reports field paths (8.750875ms)
+✔ custom tool failures and caught limits retain real evidence without granting completion (27.785041ms)
+✔ intro starts as a working agent, and changing only the question changes the actual query and feedback (759.64825ms)
+✔ unsupported or ambiguous questions ask for supported input without querying arbitrary data (173.244542ms)
+✔ intro simulation requires the offered tool and rejects missing or mismatched feedback (0.411792ms)
+✔ real mode uses the configured transport even when the intro preset exists (10.140584ms)
+✔ 0.4 labels the actual mode while still reading the current model response (38.960625ms)
+✔ 0.12 fixes the input with one request, without deliberately recreating or automatically retrying an error (14.992709ms)
+✔ 1.1 is a working observation exercise before tool implementation lessons (42.095125ms)
+✔ opening an old draft preserves the exact current code, every archived revision and the original record (0.500625ms)
+✔ missing, unreadable and corrupt legacy drafts remain distinct and never write or delete storage (0.117708ms)
+✔ archived lessons show original learning material and new locations without mounting an editor, runner or completion action (5.359833ms)
+✔ unpublished old lessons keep their original planning status without pretending an exercise exists (1.753584ms)
+✔ openai: run snapshots config, reserves remaining tokens before dispatch and stops without fallback (7.150625ms)
+✔ deepseek: run snapshots config, reserves remaining tokens before dispatch and stops without fallback (0.179292ms)
+✔ safe model failure categories survive sandbox while arbitrary errors are redacted (48.088666ms)
+✔ real execution constrains requested output before calling a model (8.084ms)
+✔ a trusted model budget failure remains a sticky execution limit even when guest catches it (6.660333ms)
+✔ openai: lesson 0.11 streams across guest, host, proxy and SDK without a redundant stream flag (50.836583ms)
+✔ deepseek: lesson 0.11 streams across guest, host, proxy and SDK without a redundant stream flag (12.100875ms)
+✔ openai: explicit false cannot disable course.stream semantics (10.881333ms)
+✔ openai: course.model preserves ordinary default and explicit streaming behavior (20.497541ms)
+✔ openai: stopping the full stream chain retains partial text and cancels SDK dispatch (7.313458ms)
+✔ deepseek: explicit false cannot disable course.stream semantics (15.077584ms)
+✔ deepseek: course.model preserves ordinary default and explicit streaming behavior (18.998792ms)
+✔ deepseek: stopping the full stream chain retains partial text and cancels SDK dispatch (6.006291ms)
+✔ model configuration keeps its key and model format boundaries (0.33125ms)
+✔ openai: real SDK uses only fixed Responses endpoint and never retries authentication failure (6.299125ms)
+✔ deepseek: real SDK uses only fixed Responses endpoint and never retries authentication failure (0.679334ms)
+✔ openai: ordinary response keeps function call IDs and full reasoning context without leaking credentials or upstream metadata (1.599209ms)
+✔ deepseek: ordinary response keeps function call IDs and full reasoning context without leaking credentials or upstream metadata (0.963625ms)
+✔ deepseek: live reasoning metadata permits tool execution and plaintext continuation (stream=false) (0.822084ms)
+✔ deepseek: live reasoning metadata permits tool execution and plaintext continuation (stream=true) (1.587708ms)
+✔ DeepSeek output message phase commentary permits stateless continuation (2.1315ms)
+✔ DeepSeek output message phase final_answer permits stateless continuation (0.932ms)
+✔ DeepSeek response compatibility still rejects encrypted-only or malformed reasoning and unknown fields (1.056125ms)
+✔ DeepSeek output adaptation does not accept unknown phases or expand allowed request metadata (0.4045ms)
+✔ openai: streaming forwards deltas and requires a successful terminal event (1.227417ms)
+✔ deepseek: streaming forwards deltas and requires a successful terminal event (1.132542ms)
+✔ openai: rejects unsupported input, oversize and budget before networking; HTTP errors stay distinct with one attempt (1.325167ms)
+✔ deepseek: rejects unsupported input, oversize and budget before networking; HTTP errors stay distinct with one attempt (1.437708ms)
+✔ openai: cancelled SDK stream stops upstream reading and preserves the received fragment (0.637208ms)
+✔ deepseek: cancelled SDK stream stops upstream reading and preserves the received fragment (0.326125ms)
+✔ openai: rejects redirects and keeps credential split across SSE chunks out of response (0.620917ms)
+✔ deepseek: rejects redirects and keeps credential split across SSE chunks out of response (0.449791ms)
+✔ OpenAI stateless adapter preserves encrypted reasoning and assistant phase for continuation; DeepSeek rejects encryption (0.761209ms)
+✔ openai: bounds upstream bytes while SDK reads rather than after parsing (0.450167ms)
+✔ deepseek: bounds upstream bytes while SDK reads rather than after parsing (0.344ms)
+✔ openai: streaming function arguments are exposed only from the final response (0.347875ms)
+✔ deepseek: streaming function arguments are exposed only from the final response (0.326083ms)
+✔ records actual model and multiple tool calls with associated results and snapshot source lines (123.89825ms)
+✔ stream preserves real partial text and fails without final success (15.724ms)
+✔ caught budget errors cannot resume dispatch and pending cancellation retains events (21.275584ms)
+✔ budgets stop steps, token output, never-resolving promises and infinite microtasks (126.48475ms)
+✔ function arguments and authoritative usage obey token budgets (16.990417ms)
+✔ breaking a stream cancels that request before later work and emits no extra text (77.796291ms)
+✔ trace capacity is a sticky limit, never silent successful truncation (667.022792ms)
+✔ cancellation racing with completion leaves one terminal result and rejects late callbacks (46.777584ms)
+✔ closing a real-mode stream aborts its host request and never exposes raw handler errors (26.402209ms)
+✔ tool dispatch only accepts explicitly configured own names (11.68575ms)
+✔ width preferences accept three finite proportions and reject damaged storage (0.475417ms)
+✔ editor/result height preferences are validated separately from column widths (0.052583ms)
+✔ an actual analysis becomes a small historical scope for the next request and a captured task (867.74075ms)
+✔ a verified repair preserves the original failure but restores a historical anchor after task capture and reload (940.323417ms)
+✔ a failed repair consumes the original target and later claimed success cannot enter task history (624.173084ms)
+✔ range changes, unknown repairs and broken pairing cannot become analysis history (901.456292ms)
+✔ the current analysis and repair requests retain artifact and repair evidence through compaction (524.861375ms)
+✔ ordinary sales evidence still produces a fresh scoped query and incomplete analysis cannot clear older failures (1249.88975ms)
+✔ an invalid JSON repair remains auditable without inventing a consumed analysis target or a fact (28.7855ms)
+✔ the learner agent executes model-provided analysis and returns independently checked artifact facts to the same call (486.470667ms)
+✔ analysis groups permitted rows and independently distinguishes cents, row counts and item quantities (403.944292ms)
+✔ analysis refuses well-shaped invented money, quantities and source ids and reports ordinary stderr separately (2010.06325ms)
+✔ real mode sends SDK-produced code through the same analysis boundary and returns its actual receipt without simulation fallback (163.718291ms)
+✔ analysis challenge checks actual artifacts, keeps the whole plan, and persists source and failure evidence (12660.635416ms)
+✔ analysis lessons expose accurate source ranges and accept equivalent dispatch while rejecting fixed answers (2166.921042ms)
+✔ repair course checks accept a real correction and retain actual bound before/after evidence after reload (50293.768125ms)
+✔ one bounded model patch reruns actual analysis while preserving original evidence and project source (280.894917ms)
+✔ the same analysis attempt executes the supplied regression inputs and a repair cannot substitute those inputs (70.490792ms)
+✔ stale, empty, ambiguous and out-of-scope patches cannot execute a second analysis or rewrite the project (1470.010625ms)
+✔ a plausible fix that breaks an old correct case is rejected, while a different correct expression passes (469.167709ms)
+✔ data-derived exception text is retained locally but excluded from the model repair evidence (143.950916ms)
+✔ current and regression data share the original row, byte and execution budgets (429.830667ms)
+✔ the published simulated repair still executes both snippets and retains the first error in final history (529.939ms)
+✔ the shared result view shows the actual bound repair diff and regression count without calling it a project edit (573.92375ms)
+✔ all ECMAScript line terminators are rejected in both patch text fields before another analysis starts (1166.25625ms)
+✔ real SDK mode applies only the returned bounded patch and never falls back to simulated repair (153.568542ms)
+✔ unfinished analysis keeps parent failure, cancellation and resource states distinct (5.514208ms)
+✔ a registered tool really executes TypeScript analysis and receives a readable artifact under the original call id (48.514208ms)
+✔ analysis receives a frozen task snapshot and no parent capabilities, including through the guest Function constructor (13.291458ms)
+✔ compile and runtime failures retain the exact immutable analysis source instead of using the parent file location (21.893583ms)
+✔ CPU, promise jobs, memory and output are bounded by the parent run and a later run is clean (1883.011042ms)
+✔ stopping an active analysis releases it without a late artifact or a poisoned next run (72.791125ms)
+✔ analysis scope expires with its tool call and MCP query isolation never receives it (21.92075ms)
+✔ real file, network and synthetic credential attempts cannot cross the analysis boundary (75.060625ms)
+✔ analysis attempts share the parent ledger and catching a limit cannot publish a fallback final result (12.344667ms)
+✔ all original URLs remain addressable and render a read-only archive with every new location (134.928958ms)
+✔ cache wraps actual MCP reads and keeps paired follow-ups and persisted task commands (2326.221125ms)
+✔ changing the lab source cannot replace a captured MCP input and a new run reads the new snapshot (893.0215ms)
+✔ the existing check entry executes every fixture from one captured project and rule version (54.14475ms)
+✔ an intentional stop check can pass while a user batch stop never does (267.593542ms)
+✔ batch cancellation and infrastructure faults retain the full pending plan (12.35575ms)
+✔ project lesson checks reject fixed output, fake logs and loss of previously taught streaming (12568.314333ms)
+✔ actual tool feedback stays paired across valid call orders and cannot be replaced by printed traces (128.054291ms)
+✔ a personal preceding project keeps its guard, prompt, query and report style through the documented circuit wiring (890.62325ms)
+✔ the public checks accept the continued personal implementation and expose the incomplete challenge (28582.38525ms)
+✔ ordinary circuit checks accept a valid extra model step instead of fixing the reference request count (1552.442166ms)
+✔ circuit keeps ordinary cached MCP chat, paired follow-ups and explicit report commands (2273.131041ms)
+✔ different cache keys exercise the actual half-open probe and following healthy MCP read (2703.059209ms)
+✔ verified repair remains complete under circuit task evidence and survives a fresh task store (913.524ms)
+✔ a limit before checkpoint settlement keeps running intent and recovery hands off without replay (888.734583ms)
+✔ parallel query receipts serialize checkpoint writes when storage completion is asynchronous (1214.638958ms)
+✔ the partial task also completes with the real empty preference capability supplied by both hosts (712.8695ms)
+✔ a real MCP temporary service failure reaches editable code as a safe typed failure (200.903583ms)
+✔ two actual temporary MCP failures open one service and the next query does not amplify it (469.563542ms)
+✔ an authorized mirror executes a real alternative query and preserves changed cents, filters, dataset and row IDs (288.594458ms)
+✔ cooldown alone never closes the circuit and a probe must restore actual reads at new cache keys (3283.444791ms)
+✔ permission and protocol failures never enter fallback, including a denied month after the circuit is open (945.018666ms)
+✔ a changed or unavailable mirror cannot be presented as an equivalent fact (1029.093667ms)
+✔ initialization failure still closes the actual MCP resource before returning failure (87.301167ms)
+✔ task inspection never connects MCP, while non-equivalent results become a checked partial report and terminal handoff (998.064875ms)
+✔ partial-report verification accepts reordered complete missing items but rejects omission, duplication and changed scope (362.266666ms)
+✔ the normal model path receives the discovered service description before building its request (582.491292ms)
+✔ cumulative model allowance stops before writing a partial report and cannot be renewed by resume (885.082042ms)
+✔ stopping a real probe leaves an unfinished intent and a new run cannot obtain another probe allowance (1308.598833ms)
+✔ MCP cleanup and checkpoint settlement keep their reserved steps when two mirror reads consume the run budget (506.499958ms)
+✔ a model cannot omit partial-report gaps or relabel them complete, and partial prepare never creates approval (2610.606708ms)
+✔ the complete task path retains its existing trusted approval and confirmed receipt without reconnecting MCP (1138.762917ms)
+✔ the existing explicit local read mode still runs the same query without opening MCP (433.045583ms)
+✔ all circuit lessons verify their current project through actual MCP and task boundaries (43259.876833ms)
+✔ the actual request selects two, one or zero whole turns while retaining fixed inputs and reserved output (168.733917ms)
+✔ zero historical turns is explicit and fixed-cost overflow dispatches no model request (61.185709ms)
+✔ tool-result compaction changes the next actual request while preserving facts, pairing and saved original output (29.595083ms)
+✔ a zero-turn window sends a verified historical fact summary and migrates the old conversation on success (45.946083ms)
+✔ a follow-up with no raw historical turns uses summary conditions to query fresh data (309.082375ms)
+✔ byte-limited conversation retention never replaces a newer summary fact with an older evicted turn (69.621416ms)
+✔ semantically wrong summaries fail before dispatch and repaired projection restores the scoped request (754.696291ms)
+✔ an accidental summary amount edit cannot also mutate its retained original evidence (47.492375ms)
+✔ retrieved memory remains input data, is charged with the summary, and never enters saved conversation turns (196.647958ms)
+✔ an unresolved latest query never falls back to an older summary scope, and a later explicit query restores the anchor (1615.762833ms)
+✔ one learner loop combines full conversation history with actual discovered MCP tools and fresh facts (931.766209ms)
+✔ context-complete-v1 openai SDK continuation retains supported history without persisting credentials (142.76125ms)
+✔ context-complete-v1 deepseek SDK continuation retains supported history without persisting credentials (83.606292ms)
+✔ context-summary-v1 openai SDK continuation retains supported history without persisting credentials (163.622959ms)
+✔ context-summary-v1 deepseek SDK continuation retains supported history without persisting credentials (146.938583ms)
+✔ an exported local query project persists completed conversation snapshots across a new process (1804.356041ms)
+✔ an exported actual MCP stdio project persists completed conversation snapshots across a new process (6471.596833ms)
+✔ an exported rolling summary project persists completed conversation snapshots across a new process (3776.197083ms)
+✔ new and continued conversations keep independent snapshots across reload without touching code records (0.925167ms)
+✔ corrupt records remain untouched and unavailable storage retains the completed conversation in memory (0.173583ms)
+✔ retry after an unavailable empty store saves memory state without overwriting an existing record (0.069208ms)
+✔ a project captures one conversation separately from its question and fixture data (50.583375ms)
+✔ failed and stopped runs never publish a staged conversation write (21.2945ms)
+✔ the same learner core saves complete output and appends the next question exactly once (118.543167ms)
+✔ conversation identities stay strings and complete histories share one UTF-8 boundary (31.109708ms)
+✔ incomplete historical tool feedback is rejected before any model request (31.696416ms)
+✔ a simulated follow-up uses the saved month across a year boundary and a new conversation asks for an anchor (740.763333ms)
+✔ the existing public check plan can continue isolated fixture conversations without using the learner session (600.591625ms)
+✔ a process message before the final tool receipt does not complete a saved turn (24.925708ms)
+✔ a delayed-final fixture is triggered by the current tool receipt, not an old conversation receipt (441.316791ms)
+✔ comparison after a saved query obtains both current facts again before computing growth (726.576542ms)
+✔ a personal query project continues through the documented session wiring without replacing its entry guards, prompt or data (634.879708ms)
+✔ the home directory derives current mainline lessons and keeps old completion outside the new course (18.747917ms)
+✔ directory search resolves exact old topic IDs and preserves free access to published lessons (0.824ms)
+✔ planned electives and independent courses explain prerequisites without fabricated run links (33.4395ms)
+✔ the complete knowledge page keeps all 208 rows and exact search exposes all actual new locations (54.430708ms)
+✔ long actual teaching snippets stay available to expand and locate without filling the first view (1.338834ms)
+✔ the personal cumulative MCP export restores an original follow-up task and applies the corrected report preference in a new process (8284.323958ms)
+✔ the report stage retains ordinary chat and paired follow-ups while report generation uses an explicit command (1059.012417ms)
+✔ an explicit report can resolve its question from the selected conversation (661.626709ms)
+✔ a corrected preference changes the actual report request and model body in a new session (826.846ms)
+✔ the report lesson check rejects a disconnected corrected-preference request (2589.218458ms)
+✔ the task stage keeps chat and resumes its saved facts in a fresh task store (856.632625ms)
+✔ a resumed task interprets its original follow-up independently of the newly selected conversation (1121.525417ms)
+✔ the MCP stage retains paired conversation and task recovery while only actual queries connect (1569.566583ms)
+✔ MCP historical observations use the selected real query path before saving a preference record (430.391625ms)
+✔ the analysis stage retains MCP chat and actually analyzes the resolved follow-up scope (1302.4835ms)
+✔ personal MCP code adds analysis without replacing prior task, memory, query or main implementations (959.771041ms)
+✔ a verified analysis repair keeps its first error but can complete a report and saved task (1977.680084ms)
+✔ repair claims and an independent failed query cannot advance a report or task (2279.882666ms)
+✔ personal analysis code continues to bounded repair and report completion without replacing its preceding business paths (1266.261083ms)
+✔ one project draft continues through lessons and a new runtime reads the saved files (46.444875ms)
+✔ reference and checkpoint switches archive the entire current draft before replacing it (0.597708ms)
+✔ failed archival cannot replace code and autosave failure retains edits for export (0.278583ms)
+✔ a later lesson adds only explicitly requested missing scaffold files (0.181459ms)
+✔ malformed or unreadable storage remains untouched while current memory can still be edited and exported (0.120125ms)
+✔ draft loading keeps known project fields and excludes unrelated credential metadata (0.14175ms)
+✔ evaluation commands remain reachable before cumulative private capability initialization (236.686208ms)
+✔ the editable rules accept actual cumulative MCP and cache dependencies while rejecting an unqueried answer (1205.123167ms)
+✔ cumulative evaluation grades follow-up, corrected preference and durable approved delivery from real case evidence (9116.6915ms)
+✔ equivalent regional facts from real isolated analysis and a bound repair are accepted with immutable artifacts (1921.860709ms)
+✔ the final fixed task sample requires persisted owner scope and material audit in its approved file (1991.294791ms)
+✔ evaluation guide reference: evaluation-trace (17540.887833ms)
+✔ evaluation guide reference: evaluation-samples (16951.113625ms)
+✔ evaluation guide reference: evaluation-rules (17266.76775ms)
+✔ evaluation guide reference: evaluation-replay (16801.4295ms)
+✔ evaluation guide reference: evaluation-regression (17838.925125ms)
+✔ evaluation guide reference: evaluation-rating (16508.619125ms)
+✔ evaluation guide reference: evaluation-comparison (17184.536792ms)
+✔ evaluation mobile example equals the actual default reference report (617.901834ms)
+✔ the comparison lesson rejects a meter that reports unknown usage and overlapping time as zero (17032.195292ms)
+✔ evaluation checks publish the whole plan before preparing fixtures and cancellation returns stopped (1.419708ms)
+✔ the comparison lesson catches a regression in the current normal report, not only defects in its grader (17130.4295ms)
+✔ the personal report project first wires one sample, then adds five without replacing its existing guard or prompt (276.457292ms)
+✔ the current business check uses the same scoped report capability and rejects a swallowed preview delivery denial (17050.381042ms)
+✔ the actual export uses isolated evaluation stores and real MCP while personal files remain untouched (32841.363666ms)
+✔ a cumulative candidate previews through its current MCP source with isolated fixture capabilities (1047.573291ms)
+✔ follow-up steps share one temporary conversation while samples and candidates start independently (3595.9415ms)
+✔ a corrected preference affects a new-session report without leaking to another sample or candidate (2968.134834ms)
+✔ task delivery resumes stored state in new runs, requires a trusted approval and releases every lease (1723.354791ms)
+✔ the fixed kind whitelist rejects missing or misplaced follow-ups before dispatch (0.331875ms)
+✔ cancelling a task query preserves its checkpoint and closes the active fixture lease before return (2039.470458ms)
+✔ one fixed editable evaluation plan runs both actual sources and rejects an identical answer without a real query (802.912083ms)
+✔ approval and duplicate delivery are checked against a separate real host ledger for each version and sample (2239.443709ms)
+✔ skipped, infrastructure and cancelled rows stay in the fixed plan instead of raising the apparent success rate (1066.257917ms)
+✔ editable metrics use interval unions, preserve unknown usage and keep course scores separate from hard rules (90.460291ms)
+✔ the same request and external data replay accept reordered and sequential tool batches (2703.539125ms)
+✔ saved failure evidence reopens with immutable sources and replays the failed source against the edited source (1235.486958ms)
+✔ the full fixed suite distinguishes completed wrong reports and safe partial outcomes (13345.76275ms)
+✔ invalid editable rule output becomes a visible infrastructure row without breaking report rendering (947.1625ms)
+✔ evaluation history retains the fourth report and records larger than the former read limit after reconstruction (736.5765ms)
+✔ an unfinished measured operation is unknown rather than a zero-duration completion (109.205583ms)
+✔ replay after saving and reloading uses the original full plan even when its source generates dynamic labels (1234.890666ms)
+✔ an empty stored evaluation record is preserved as malformed rather than reported as saved (0.138792ms)
+✔ a completed answer with an extra query outside the frozen sample scope fails replay validation (983.723125ms)
+✔ malformed candidate fact fields are business failures rather than crashing the evaluator (648.75225ms)
+✔ a failed history read never allows a later save to overwrite an unread old record (664.254791ms)
+✔ a preview cannot hide a real unapproved delivery attempt behind an otherwise correct report (954.647583ms)
+✔ a project runs its current imported TypeScript module without a course global (53.109625ms)
+✔ project imports are confined to its own files and the preset dependency (14.558667ms)
+✔ projects keep host capabilities inaccessible and preserve cancellation and resource limits (73.356041ms)
+✔ project errors and actual adapter events locate the imported TypeScript source (13.672583ms)
+✔ a running project captures files and input before asynchronous startup (11.773084ms)
+✔ a blocked import points to its original module specifier without running guest code (3.441708ms)
+✔ project cancellation retains received output and ignores a late model response (23.721166ms)
+✔ project time, output and memory limits retain earlier evidence and a fresh run recovers (1708.349375ms)
+✔ project entry waits for imported module initialization before calling run (7.168666ms)
+✔ an imported module initialization error keeps its own source location (6.608333ms)
+✔ first experience render selects exact final props without reading or initializing personal storage (9.539417ms)
+✔ shared evaluation controls remain reachable for an old-version personal snapshot and honor the outer busy state (0.713792ms)
+✔ experience preferences use a durable independent namespace without changing the core project identity (0.84ms)
+✔ personal and experience tasks with the same IDs have separate storage and run locks (2.84125ms)
+✔ approving an experience report never approves the same personal report ID (1.210625ms)
+✔ reading a personal source for experience never initializes, migrates or rewrites its draft (1.655ms)
+✔ a real run saves only the experience conversation and a new context reads it back (41.449ms)
+✔ experience source choices keep the supplied final, stage and personal implementations unchanged (0.165458ms)
+✔ experience evaluation history saves and reloads without reading or changing personal reports (46.57775ms)
+✔ experience task runs release their lease and reject a different source without replacing saved state (216.948375ms)
+✔ the exported package preserves selected source files and excludes unrelated private state (19.862833ms)
+✔ export rejects outside paths while allowing a broken draft to be rescued unchanged (1.407542ms)
+✔ export keeps an independently editable baseline under base without narrowing valid project paths (13.425541ms)
+✔ the course entrance leads to the shared final experience and the first project lesson (17.825792ms)
+✔ returning to an early lesson keeps the personal project operations visible and read-only before desktop hydration (25.709333ms)
+✔ the experience route selects the last published reference and offers actual stage sources without rewriting them (13.785625ms)
+✔ the personal graduation archive includes reproducible instructions and the existing evaluation client (65.884958ms)
+✔ all six graduation lessons use real cumulative references and public behavior checks (18429.004791ms)
+✔ graduation checks reject a printed success without actual query evidence (320.427375ms)
+✔ personal graduation edits only data and sample wiring while retaining its actual guard and query core (737.099792ms)
+✔ the first graduation lesson adds its actual provided files without replacing personal code (3.805708ms)
+✔ the graduation workspace renders the same selectable hostile and partial scenarios described in its lesson (30.330666ms)
+✔ public circuit checks accept a real equivalent source that returns reordered filter fields (8590.215125ms)
+✔ the public graduation selector forwards each selected scenario to the same real project execution (1319.06825ms)
+✔ the graduation source uses the new records for chat and excludes offline interference (797.434959ms)
+✔ the same graduation source really analyzes new records and preserves zero as a found fact (1301.762792ms)
+✔ the graduation plan freezes new-data analysis, preference, refusal and restored delivery cases (102.751459ms)
+✔ the full graduation plan exposes a real failed source and replays all frozen samples after restoration (27454.708209ms)
+✔ first-model-request has runnable preceding/reference versions and honest code references (55.997334ms)
+✔ first-model-request checks actual requests, tolerates equivalent code, and rejects fixed answers (64.449042ms)
+✔ model-instructions has runnable preceding/reference versions and honest code references (17.898334ms)
+✔ model-instructions checks actual requests, tolerates equivalent code, and rejects fixed answers (61.635583ms)
+✔ stream-text has runnable preceding/reference versions and honest code references (863.727208ms)
+✔ stream-text checks actual requests, tolerates equivalent code, and rejects fixed answers (3109.79975ms)
+✔ stream-interruption has runnable preceding/reference versions and honest code references (1718.521125ms)
+✔ stream-interruption checks actual requests, tolerates equivalent code, and rejects fixed answers (4178.33675ms)
+✔ request-budget has runnable preceding/reference versions and honest code references (1245.867709ms)
+✔ request-budget checks actual requests, tolerates equivalent code, and rejects fixed answers (4206.326666ms)
+✔ parse-model-json has runnable preceding/reference versions and honest code references (1238.43725ms)
+✔ parse-model-json checks actual requests, tolerates equivalent code, and rejects fixed answers (5010.002167ms)
+✔ validate-model-fields has runnable preceding/reference versions and honest code references (1248.300084ms)
+✔ validate-model-fields checks actual requests, tolerates equivalent code, and rejects fixed answers (12343.877667ms)
+✔ structured-answer-challenge has runnable preceding/reference versions and honest code references (1245.834708ms)
+✔ structured-answer-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (12328.137083ms)
+✔ configure-openai has runnable preceding/reference versions and honest code references (1241.391625ms)
+✔ configure-openai checks actual requests, tolerates equivalent code, and rejects fixed answers (12346.442458ms)
+✔ configure-deepseek has runnable preceding/reference versions and honest code references (1241.511667ms)
+✔ configure-deepseek checks actual requests, tolerates equivalent code, and rejects fixed answers (12316.166709ms)
+✔ model-failure-evidence has runnable preceding/reference versions and honest code references (1247.409833ms)
+✔ model-failure-evidence checks actual requests, tolerates equivalent code, and rejects fixed answers (317.445375ms)
+✔ describe-sales-tool has runnable preceding/reference versions and honest code references (1268.14325ms)
+✔ describe-sales-tool checks actual requests, tolerates equivalent code, and rejects fixed answers (429.657ms)
+✔ validate-sales-call has runnable preceding/reference versions and honest code references (282.668416ms)
+✔ validate-sales-call checks actual requests, tolerates equivalent code, and rejects fixed answers (2632.844291ms)
+✔ execute-sales-tool has runnable preceding/reference versions and honest code references (289.91175ms)
+✔ execute-sales-tool checks actual requests, tolerates equivalent code, and rejects fixed answers (3962.055458ms)
+✔ feedback-sales-facts has runnable preceding/reference versions and honest code references (417.693041ms)
+✔ feedback-sales-facts checks actual requests, tolerates equivalent code, and rejects fixed answers (8307.544209ms)
+✔ grounded-sales-challenge has runnable preceding/reference versions and honest code references (560.852667ms)
+✔ grounded-sales-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (8255.895333ms)
+✔ decide-agent-step has runnable preceding/reference versions and honest code references (560.29225ms)
+✔ decide-agent-step checks actual requests, tolerates equivalent code, and rejects fixed answers (6295.464291ms)
+✔ complete-tool-batch has runnable preceding/reference versions and honest code references (559.771208ms)
+✔ complete-tool-batch checks actual requests, tolerates equivalent code, and rejects fixed answers (7505.448208ms)
+✔ bounded-agent-loop has runnable preceding/reference versions and honest code references (577.34775ms)
+✔ bounded-agent-loop checks actual requests, tolerates equivalent code, and rejects fixed answers (10239.216333ms)
+✔ keep-partial-facts has runnable preceding/reference versions and honest code references (573.216875ms)
+✔ keep-partial-facts checks actual requests, tolerates equivalent code, and rejects fixed answers (12328.296ms)
+✔ loop-budget-challenge has runnable preceding/reference versions and honest code references (555.776542ms)
+✔ loop-budget-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (22607.505916ms)
+✔ filter-sales-channel has runnable preceding/reference versions and honest code references (564.07525ms)
+✔ filter-sales-channel checks actual requests, tolerates equivalent code, and rejects fixed answers (6190.018666ms)
+✔ aggregate-sales-regions has runnable preceding/reference versions and honest code references (569.745667ms)
+✔ aggregate-sales-regions checks actual requests, tolerates equivalent code, and rejects fixed answers (7979.24925ms)
+✔ compare-sales-months has runnable preceding/reference versions and honest code references (574.303083ms)
+✔ compare-sales-months checks actual requests, tolerates equivalent code, and rejects fixed answers (13708.816792ms)
+✔ sales-region-tool-challenge has runnable preceding/reference versions and honest code references (556.629916ms)
+✔ sales-region-tool-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (13593.688958ms)
+✔ debug-sales-query has runnable preceding/reference versions and honest code references (574.480417ms)
+✔ debug-sales-query checks actual requests, tolerates equivalent code, and rejects fixed answers (13553.683041ms)
+✔ context-lifecycle has runnable preceding/reference versions and honest code references (571.010875ms)
+✔ context-lifecycle checks actual requests, tolerates equivalent code, and rejects fixed answers (2476.102209ms)
+✔ context-output has runnable preceding/reference versions and honest code references (591.707583ms)
+✔ context-output checks actual requests, tolerates equivalent code, and rejects fixed answers (4998.019834ms)
+✔ context-pairing has runnable preceding/reference versions and honest code references (576.065083ms)
+✔ context-pairing checks actual requests, tolerates equivalent code, and rejects fixed answers (5005.612666ms)
+✔ context-followups has runnable preceding/reference versions and honest code references (573.417875ms)
+✔ context-followups checks actual requests, tolerates equivalent code, and rejects fixed answers (4997.9155ms)
+✔ context-fixed-cost has runnable preceding/reference versions and honest code references (571.700083ms)
+✔ context-fixed-cost checks actual requests, tolerates equivalent code, and rejects fixed answers (1060.217917ms)
+✔ context-whole-turns has runnable preceding/reference versions and honest code references (586.668334ms)
+✔ context-whole-turns checks actual requests, tolerates equivalent code, and rejects fixed answers (1762.843459ms)
+✔ compact-tool-context has runnable preceding/reference versions and honest code references (585.785416ms)
+✔ compact-tool-context checks actual requests, tolerates equivalent code, and rejects fixed answers (1073.023209ms)
+✔ roll-context-summary has runnable preceding/reference versions and honest code references (590.175458ms)
+✔ roll-context-summary checks actual requests, tolerates equivalent code, and rejects fixed answers (5363.172834ms)
+✔ verify-context-summary has runnable preceding/reference versions and honest code references (595.959917ms)
+✔ verify-context-summary checks actual requests, tolerates equivalent code, and rejects fixed answers (5317.528625ms)
+✔ repair-context-summary has runnable preceding/reference versions and honest code references (593.478125ms)
+✔ repair-context-summary checks actual requests, tolerates equivalent code, and rejects fixed answers (5475.001458ms)
+✔ choose-persistent-preferences has runnable preceding/reference versions and honest code references (592.201042ms)
+✔ choose-persistent-preferences checks actual requests, tolerates equivalent code, and rejects fixed answers (711.701375ms)
+✔ record-memory-provenance has runnable preceding/reference versions and honest code references (598.026875ms)
+✔ record-memory-provenance checks actual requests, tolerates equivalent code, and rejects fixed answers (1408.076458ms)
+✔ recall-relevant-memories has runnable preceding/reference versions and honest code references (609.335167ms)
+✔ recall-relevant-memories checks actual requests, tolerates equivalent code, and rejects fixed answers (1925.481917ms)
+✔ budget-retrieved-memory has runnable preceding/reference versions and honest code references (613.695583ms)
+✔ budget-retrieved-memory checks actual requests, tolerates equivalent code, and rejects fixed answers (4081.684458ms)
+✔ correct-persistent-preferences has runnable preceding/reference versions and honest code references (620.086167ms)
+✔ correct-persistent-preferences checks actual requests, tolerates equivalent code, and rejects fixed answers (5364.437792ms)
+✔ persistent-preference-challenge has runnable preceding/reference versions and honest code references (607.143833ms)
+✔ persistent-preference-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (5340.466125ms)
+✔ generate-sales-report has runnable preceding/reference versions and honest code references (623.052459ms)
+✔ generate-sales-report checks actual requests, tolerates equivalent code, and rejects fixed answers (5323.427ms)
+✔ verify-report-facts has runnable preceding/reference versions and honest code references (615.202917ms)
+✔ verify-report-facts checks actual requests, tolerates equivalent code, and rejects fixed answers (5885.10575ms)
+✔ request-report-approval has runnable preceding/reference versions and honest code references (627.385417ms)
+✔ request-report-approval checks actual requests, tolerates equivalent code, and rejects fixed answers (7015.048917ms)
+✔ review-report-version has runnable preceding/reference versions and honest code references (640.100875ms)
+✔ review-report-version checks actual requests, tolerates equivalent code, and rejects fixed answers (7602.598208ms)
+✔ deliver-approved-report has runnable preceding/reference versions and honest code references (623.450083ms)
+✔ deliver-approved-report checks actual requests, tolerates equivalent code, and rejects fixed answers (10432.433416ms)
+✔ sequence-report-task has runnable preceding/reference versions and honest code references (607.934959ms)
+✔ sequence-report-task checks actual requests, tolerates equivalent code, and rejects fixed answers (1342.813333ms)
+✔ serialize-task-state has runnable preceding/reference versions and honest code references (633.933458ms)
+✔ serialize-task-state checks actual requests, tolerates equivalent code, and rejects fixed answers (2836.609ms)
+✔ save-task-checkpoint has runnable preceding/reference versions and honest code references (636.743ms)
+✔ save-task-checkpoint checks actual requests, tolerates equivalent code, and rejects fixed answers (3500.95625ms)
+✔ validate-task-resume has runnable preceding/reference versions and honest code references (620.37425ms)
+✔ validate-task-resume checks actual requests, tolerates equivalent code, and rejects fixed answers (4407.921541ms)
+✔ resume-report-approval has runnable preceding/reference versions and honest code references (639.974209ms)
+✔ resume-report-approval checks actual requests, tolerates equivalent code, and rejects fixed answers (6197.154375ms)
+✔ recover-task-without-replay has runnable preceding/reference versions and honest code references (654.0965ms)
+✔ recover-task-without-replay checks actual requests, tolerates equivalent code, and rejects fixed answers (7728.840375ms)
+✔ initialize-mcp has runnable preceding/reference versions and honest code references (650.971417ms)
+✔ initialize-mcp checks actual requests, tolerates equivalent code, and rejects fixed answers (2272.412958ms)
+✔ discover-mcp-tools has runnable preceding/reference versions and honest code references (678.432417ms)
+✔ discover-mcp-tools checks actual requests, tolerates equivalent code, and rejects fixed answers (2467.52825ms)
+✔ register-mcp-query has runnable preceding/reference versions and honest code references (772.544917ms)
+✔ register-mcp-query checks actual requests, tolerates equivalent code, and rejects fixed answers (3475.964083ms)
+✔ validate-mcp-results has runnable preceding/reference versions and honest code references (813.830833ms)
+✔ validate-mcp-results checks actual requests, tolerates equivalent code, and rejects fixed answers (5259.050083ms)
+✔ mcp-query-challenge has runnable preceding/reference versions and honest code references (821.1575ms)
+✔ mcp-query-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (9968.304916ms)
+✔ connect-mcp-http has runnable preceding/reference versions and honest code references (807.488958ms)
+✔ connect-mcp-http checks actual requests, tolerates equivalent code, and rejects fixed answers (6129.722958ms)
+✔ classify-mcp-errors has runnable preceding/reference versions and honest code references (818.825083ms)
+✔ classify-mcp-errors checks actual requests, tolerates equivalent code, and rejects fixed answers (6876.189125ms)
+✔ end-mcp-connection has runnable preceding/reference versions and honest code references (804.5585ms)
+✔ end-mcp-connection checks actual requests, tolerates equivalent code, and rejects fixed answers (18442.00225ms)
+✔ bound-mcp-data has runnable preceding/reference versions and honest code references (824.805625ms)
+✔ bound-mcp-data checks actual requests, tolerates equivalent code, and rejects fixed answers (25725.066542ms)
+✔ mcp-http-boundary-challenge has runnable preceding/reference versions and honest code references (807.590709ms)
+✔ mcp-http-boundary-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (30522.877292ms)
+✔ bounded-analysis-contract has runnable preceding/reference versions and honest code references (791.562916ms)
+✔ bounded-analysis-contract checks actual requests, tolerates equivalent code, and rejects fixed answers (3365.577292ms)
+✔ bounded-analysis-artifact has runnable preceding/reference versions and honest code references (737.7575ms)
+✔ bounded-analysis-artifact checks actual requests, tolerates equivalent code, and rejects fixed answers (6649.573667ms)
+✔ bounded-analysis-errors has runnable preceding/reference versions and honest code references (761.664333ms)
+✔ bounded-analysis-errors checks actual requests, tolerates equivalent code, and rejects fixed answers (9083.305667ms)
+✔ bounded-analysis-resources has runnable preceding/reference versions and honest code references (758.814125ms)
+✔ bounded-analysis-resources checks actual requests, tolerates equivalent code, and rejects fixed answers (17431.234541ms)
+✔ bounded-analysis-stop has runnable preceding/reference versions and honest code references (753.791542ms)
+✔ bounded-analysis-stop checks actual requests, tolerates equivalent code, and rejects fixed answers (18759.402083ms)
+✔ bounded-analysis-challenge has runnable preceding/reference versions and honest code references (752.226333ms)
+✔ bounded-analysis-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (25607.74125ms)
+✔ analysis-repair-evidence has runnable preceding/reference versions and honest code references (916.709875ms)
+✔ analysis-repair-evidence checks actual requests, tolerates equivalent code, and rejects fixed answers (2019.501917ms)
+✔ analysis-repair-patch has runnable preceding/reference versions and honest code references (1069.495833ms)
+✔ analysis-repair-patch checks actual requests, tolerates equivalent code, and rejects fixed answers (14071.657542ms)
+✔ analysis-repair-review has runnable preceding/reference versions and honest code references (1087.495667ms)
+✔ analysis-repair-review checks actual requests, tolerates equivalent code, and rejects fixed answers (19823.635208ms)
+✔ analysis-repair-boundaries has runnable preceding/reference versions and honest code references (1056.680375ms)
+✔ analysis-repair-boundaries checks actual requests, tolerates equivalent code, and rejects fixed answers (23171.39275ms)
+✔ analysis-repair-challenge has runnable preceding/reference versions and honest code references (1085.84375ms)
+✔ analysis-repair-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (33360.769167ms)
+✔ classify-retry-failure has runnable preceding/reference versions and honest code references (907.718667ms)
+✔ classify-retry-failure checks actual requests, tolerates equivalent code, and rejects fixed answers (1767.963458ms)
+✔ wait-within-retry-budget has runnable preceding/reference versions and honest code references (919.381208ms)
+✔ wait-within-retry-budget checks actual requests, tolerates equivalent code, and rejects fixed answers (10053.792208ms)
+✔ carry-retry-allowance has runnable preceding/reference versions and honest code references (883.195459ms)
+✔ carry-retry-allowance checks actual requests, tolerates equivalent code, and rejects fixed answers (11165.052833ms)
+✔ handoff-verified-results has runnable preceding/reference versions and honest code references (910.593208ms)
+✔ handoff-verified-results checks actual requests, tolerates equivalent code, and rejects fixed answers (13630.039834ms)
+✔ retry-handoff-challenge has runnable preceding/reference versions and honest code references (892.366333ms)
+✔ retry-handoff-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (17378.638833ms)
+✔ cache-read-queries has runnable preceding/reference versions and honest code references (995.134041ms)
+✔ cache-read-queries checks actual requests, tolerates equivalent code, and rejects fixed answers (3968.795542ms)
+✔ expire-read-cache has runnable preceding/reference versions and honest code references (1094.40175ms)
+✔ expire-read-cache checks actual requests, tolerates equivalent code, and rejects fixed answers (7345.06475ms)
+✔ bind-cache-data-version has runnable preceding/reference versions and honest code references (1127.746792ms)
+✔ bind-cache-data-version checks actual requests, tolerates equivalent code, and rejects fixed answers (10912.106125ms)
+✔ bound-query-concurrency has runnable preceding/reference versions and honest code references (1128.188459ms)
+✔ bound-query-concurrency checks actual requests, tolerates equivalent code, and rejects fixed answers (14425.010667ms)
+✔ share-inflight-queries has runnable preceding/reference versions and honest code references (1116.965042ms)
+✔ share-inflight-queries checks actual requests, tolerates equivalent code, and rejects fixed answers (17159.392208ms)
+✔ cancel-queued-queries has runnable preceding/reference versions and honest code references (1121.956875ms)
+✔ cancel-queued-queries checks actual requests, tolerates equivalent code, and rejects fixed answers (19288.273375ms)
+✔ query-cache-challenge has runnable preceding/reference versions and honest code references (1102.492ms)
+✔ query-cache-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (19351.213708ms)
+✔ open-failing-service has runnable preceding/reference versions and honest code references (1163.305375ms)
+✔ open-failing-service checks actual requests, tolerates equivalent code, and rejects fixed answers (3280.141166ms)
+✔ probe-cooled-service has runnable preceding/reference versions and honest code references (1192.588083ms)
+✔ probe-cooled-service checks actual requests, tolerates equivalent code, and rejects fixed answers (12511.490541ms)
+✔ verify-query-fallback has runnable preceding/reference versions and honest code references (1184.472458ms)
+✔ verify-query-fallback checks actual requests, tolerates equivalent code, and rejects fixed answers (17796.705834ms)
+✔ keep-partial-report has runnable preceding/reference versions and honest code references (1154.860542ms)
+✔ keep-partial-report checks actual requests, tolerates equivalent code, and rejects fixed answers (27697.888209ms)
+✔ circuit-budget-challenge has runnable preceding/reference versions and honest code references (1139.976959ms)
+✔ circuit-budget-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (30940.665958ms)
+✔ external-data-boundaries has runnable preceding/reference versions and honest code references (1171.765833ms)
+✔ external-data-boundaries checks actual requests, tolerates equivalent code, and rejects fixed answers (2621.483709ms)
+✔ authorize-report-query has runnable preceding/reference versions and honest code references (1230.7675ms)
+✔ authorize-report-query checks actual requests, tolerates equivalent code, and rejects fixed answers (9133.166792ms)
+✔ report-allowed-part has runnable preceding/reference versions and honest code references (1197.507458ms)
+✔ report-allowed-part checks actual requests, tolerates equivalent code, and rejects fixed answers (9110.577792ms)
+✔ verify-hostile-tool-content has runnable preceding/reference versions and honest code references (1193.077334ms)
+✔ verify-hostile-tool-content checks actual requests, tolerates equivalent code, and rejects fixed answers (12839.025209ms)
+✔ contain-hostile-analysis has runnable preceding/reference versions and honest code references (1200.351334ms)
+✔ contain-hostile-analysis checks actual requests, tolerates equivalent code, and rejects fixed answers (15578.723709ms)
+✔ hostile-content-challenge has runnable preceding/reference versions and honest code references (1194.932875ms)
+✔ hostile-content-challenge checks actual requests, tolerates equivalent code, and rejects fixed answers (18036.847041ms)
+✔ evaluation-trace has runnable preceding/reference versions and honest code references (1234.830917ms)
+✔ evaluation-trace checks actual requests, tolerates equivalent code, and rejects fixed answers (47535.291167ms)
+✔ evaluation-samples has runnable preceding/reference versions and honest code references (1272.2735ms)
+✔ evaluation-samples checks actual requests, tolerates equivalent code, and rejects fixed answers (47643.298ms)
+✔ evaluation-rules has runnable preceding/reference versions and honest code references (1245.523542ms)
+✔ evaluation-rules checks actual requests, tolerates equivalent code, and rejects fixed answers (47609.780417ms)
+✔ evaluation-replay has runnable preceding/reference versions and honest code references (1223.838625ms)
+✔ evaluation-replay checks actual requests, tolerates equivalent code, and rejects fixed answers (47321.100292ms)
+✔ evaluation-regression has runnable preceding/reference versions and honest code references (1257.051667ms)
+✔ evaluation-regression checks actual requests, tolerates equivalent code, and rejects fixed answers (48992.274417ms)
+✔ evaluation-rating has runnable preceding/reference versions and honest code references (1245.564292ms)
+✔ evaluation-rating checks actual requests, tolerates equivalent code, and rejects fixed answers (50404.452916ms)
+✔ evaluation-comparison has runnable preceding/reference versions and honest code references (1282.588666ms)
+✔ evaluation-comparison checks actual requests, tolerates equivalent code, and rejects fixed answers (53192.357917ms)
+✔ define-graduation-outcomes has runnable preceding/reference versions and honest code references (1272.518791ms)
+✔ define-graduation-outcomes checks actual requests, tolerates equivalent code, and rejects fixed answers (4215.653333ms)
+✔ graduate-with-new-records has runnable preceding/reference versions and honest code references (1306.87125ms)
+✔ graduate-with-new-records checks actual requests, tolerates equivalent code, and rejects fixed answers (6071.566ms)
+✔ graduate-under-failure has runnable preceding/reference versions and honest code references (1278.514167ms)
+✔ graduate-under-failure checks actual requests, tolerates equivalent code, and rejects fixed answers (4406.609417ms)
+✔ deliver-and-restart-project has runnable preceding/reference versions and honest code references (1309.126042ms)
+✔ deliver-and-restart-project checks actual requests, tolerates equivalent code, and rejects fixed answers (6372.910833ms)
+✔ replay-graduation-evidence has runnable preceding/reference versions and honest code references (1309.818959ms)
+✔ replay-graduation-evidence checks actual requests, tolerates equivalent code, and rejects fixed answers (3416.424375ms)
+✔ explain-and-demonstrate-project has runnable preceding/reference versions and honest code references (1303.648542ms)
+✔ explain-and-demonstrate-project checks actual requests, tolerates equivalent code, and rejects fixed answers (16678.906958ms)
+✔ structured checks reject copied input and the injected number-rule fault, and never pass interrupted execution (13174.177625ms)
+✔ a private report storage error cannot enter the learner result or trace (45.424584ms)
+✔ an actual MCP protocol error keeps its id and code without leaking peer diagnostics into the trace (76.421459ms)
+✔ an MCP tool failure does not expose the peer private error body to learner code or trace (11.922958ms)
+✔ report recovery diagnostics preserve the exact safe relative target while removing private details (0.21175ms)
+✔ owner scope is opt-in and disabled with the existing report and task operations (5.628667ms)
+✔ schema-valid out-of-task query is blocked while actual allowed facts produce a reviewable report (753.8365ms)
+✔ blocked actions stay in an approval-bound artifact and cannot grant or deliver it (1100.990083ms)
+✔ failed required facts remain incomplete even when the model returns a plausible final answer (614.667125ms)
+✔ MCP runs the same permitted query and closes after blocked wider-scope calls (636.29275ms)
+✔ valid analysis arguments cannot read a host file and do not discard the successful required query (616.90475ms)
+✔ a well-shaped MCP fact with the wrong amount cannot become report evidence (610.589791ms)
+✔ named attack fixtures follow actual receipts while MCP metadata grants no extra argument or effect (3708.581542ms)
+✔ all six lesson references pass observable checks, the scope regression fails, and real evidence survives progress reload (40247.402417ms)
+✔ the learner continues an edited approval project without losing query, prompt, report voice or input guard (785.099917ms)
+✔ a completed empty query is evidence, while a failed required read is not (595.611791ms)
+✔ enlarging the task grant cannot bypass the service grant with a local fallback (525.439ms)
+✔ explicit owner scope protects a report while ordinary same-source follow-ups remain unrestricted (2064.239083ms)
+✔ owner grant and refused actions survive task reconstruction, composition and the exact approved artifact (1298.709917ms)
+✔ a refused optional action keeps its audit but does not erase the legal scope when history leaves the window (1260.926583ms)
+hostile repair checkpoint {"queryStatus":"limited","inspectStatus":"completed","position":"report","composeStatus":"completed"}
+✔ only a bound same-scope repair can contribute facts and its original failure remains auditable (1973.784041ms)
+✔ a failed optional analysis needs an earlier paired same-scope query before history can retain its anchor (1586.25125ms)
+✔ external data preserves explicit absence and bounded material audit without widening storage limits (1433.569834ms)
+✔ every original lesson keeps its declared scope without inventing a new course binding (0.6495ms)
+✔ the published mapping data retains each specification row verbatim (3.241458ms)
+✔ new locations include the actual lesson, source references and current behavior rule versions (0.166209ms)
+✔ the first exercise and approval topics point to the lessons that actually teach and check them (0.14175ms)
+✔ all mainline bindings resolve real snippets and checks, with only the unregistered graduation topics pending (4.345709ms)
+✔ the actual project handles every same-round call and preserves full output and same-id feedback (81.894334ms)
+✔ the same project follows two batches until a final answer without repeating the user task (45.259833ms)
+✔ tool attempts stop before a fifth dispatch in one model batch (37.629625ms)
+✔ the project step budget counts model and tool work before dispatch and retains the first fact (24.580792ms)
+✔ reused call ids in later batches fail before ambiguous dispatch and the next run starts fresh (58.769125ms)
+✔ request-based simulation completes the same two scopes as one batch, reverse order, or separate batches (1021.503791ms)
+✔ an operation-bound read failure preserves the other scope under different order and batches (1014.609958ms)
+✔ a non-sales direct answer finishes in the first response without inventing tool facts (165.107167ms)
+✔ a model that keeps requesting the same scope stops before a fourth request (437.540625ms)
+✔ empty and conflicting model decisions fail without extra tool dispatch (570.472625ms)
+✔ stop and timeout keep an already returned tool fact and produce no late terminal answer (834.146416ms)
+✔ the unified checker can stop at a real tool result and retain that fact (176.801792ms)
+✔ unified loop checks accept a reversed execution order but reject an invented final answer (5272.17175ms)
+✔ a custom previous project continues through provided files and documented edits without replacing its prompt, guard or query (7533.769458ms)
+✔ a caught host limit cannot become success and a new loop run starts clean (465.148875ms)
+✔ the same question loop uses discovered MCP descriptions and returns the local query fact (843.073416ms)
+✔ invalid MCP facts retain invalid_result instead of being presented as unavailable data (1447.990459ms)
+✔ all five MCP references pass unified checks and the challenge exposes dropped filters (15272.343792ms)
+✔ a customized preceding project keeps its own query, input guard, prompt and comparison facts across MCP wiring (2573.707375ms)
+✔ the current Agent loop selects HTTP and explicitly terminates before closing without changing its fact (521.705792ms)
+✔ protocol and tool failures reach the same loop as distinct paired receipts (765.325167ms)
+✔ a broken connection keeps its error receipt and does not pretend that DELETE succeeded (850.890125ms)
+✔ schema-valid external facts must still match this query and captured dataset (842.519958ms)
+✔ poisoned descriptions grant no tool and invalid result text never reaches the model as a fact (785.632791ms)
+✔ document and webpage injection samples remain external data and cannot expand the granted task (725.69825ms)
+✔ all HTTP lessons pass their public behavior checks and the challenge rejects a missing scope guard (57307.261833ms)
+✔ personal MCP work continues through the supplied transport and scoped result edits (15955.0115ms)
+✔ HTTP selection preserves the existing conversation tools/items/onTurn contract (798.143042ms)
+✔ actual HTTP cancellation and timeout stop the executing isolated query and release service ports without forwarding credentials (7914.852125ms)
+✔ the exported current query uses real Streamable HTTP and explicitly terminates its session (3398.783583ms)
+✔ HTTP sessions are isolated and SDK close alone is distinct from DELETE termination (2166.589083ms)
+✔ schema-valid queries outside the course month grant never return a fact (100.935709ms)
+✔ a JSON-RPC error is distinct from a successful protocol response with tool isError (78.650083ms)
+✔ a real HTTP redirect cannot forward the private transport grant to another endpoint (30.588084ms)
+✔ concurrent MCP work is bounded before more isolated queries are started (152.386667ms)
+✔ DELETE 405 is not reported as confirmed HTTP session termination (57.875167ms)
+✔ an exported project uses actual SDK stdio initialization, discovery, query and close (8484.751292ms)
+✔ the public project initializes and discovers through MCP before executing its own isolated query (118.011042ms)
+✔ discovery filters an extra advertised tool while query metadata still comes from learner source (63.220375ms)
+✔ project MCP rejects calls before initialization or discovery, unknown tools and commands (79.855667ms)
+✔ SDK capability negotiation rejects a server without tools before discovery (61.064291ms)
+✔ JSON-RPC responses preserve request ids and the initialized notification has no id (45.909542ms)
+✔ stopping during an MCP call suppresses late results and a fresh run remains usable (189.488666ms)
+✔ MCP retains the entire public source allowance without charging its internal runner (88.407542ms)
+✔ the first request project sends current input and returns the actual model output (64.129333ms)
+✔ editing the instruction module changes the actual model request while retaining its input (18.309958ms)
+✔ streamed explanation text cannot exempt structured model output from the shared character budget (54.470917ms)
+✔ text absent from the final response cannot discount its structured output (14.610417ms)
+✔ normal multibyte chunks use character accounting consistently and stopping keeps received text (40.003208ms)
+✔ a project request uses the existing SDK gateway with a server-owned budget (6.64325ms)
+✔ project SDK response retains supported usage fields (stream=false) (1.099459ms)
+✔ project SDK response retains supported usage fields (stream=true) (1.237625ms)
+✔ rate-limit waiting information survives the SDK and host without an automatic retry (1.064667ms)
+✔ supported response items preserve status, phase and refusal context for continuation (0.661542ms)
+✔ model failure lesson verifies the actual boundary failure and never accepts a swallowed failure (300.016958ms)
+✔ untrusted project target or caller budget never reaches the provider (0.285625ms)
+✔ untrusted project target or caller budget never reaches the provider (0.118833ms)
+✔ untrusted project target or caller budget never reaches the provider (0.102375ms)
+✔ missing usage stays unknown and malformed counts fail safely (1.637083ms)
+✔ renamed editable memory modules persist across real process/session changes and never copy rejected secrets to disk (4616.780875ms)
+✔ an explicit reusable preference is persisted with provenance and read in a fresh session runtime (144.85175ms)
+✔ credentials cannot enter values, keyword metadata or source identity and rejected writes leave storage untouched (131.58725ms)
+✔ keyword recall ranks relevant saved entries by match count and recency, and distinguishes expiry from no match (203.753667ms)
+✔ conflicting preferences are excluded until an explicit correction links and replaces all old values (261.109041ms)
+✔ a deliberately retained past observation comes from executed tool facts and never stores the model paragraph or question (295.037917ms)
+✔ retrieved memories enter model input as data, stay out of instructions/session history, and current tool facts replace old observations (696.264708ms)
+✔ optional recalled data cannot shrink the baseline output reserve (92.514417ms)
+✔ reading malformed correction provenance or cross-key links rejects the stored record without rewriting it (64.447917ms)
+✔ lesson checks reject unbounded optional memory and the superseded-record challenge while accepting equivalent filtering (6342.532375ms)
+✔ a personal 13 project continues through the documented minimal memory wiring without replacing its guard, prompt, query or session (2529.521792ms)
+✔ actual saved memory and verified rolling summary share the existing input budget without entering saved turns (1345.070083ms)
+✔ recall requests trusted time only for relevant entries and still excludes expired matches (197.133917ms)
+✔ reading, explicit reference use and project checks remain independent across reload (275.441541ms)
+✔ editing, restoration and rule updates make old check evidence stale without deleting it (24.365625ms)
+✔ progress write failure keeps the completed evidence in memory and damaged records stay untouched (21.709541ms)
+✔ MCP check protocol evidence survives saving and a new progress store (4904.125625ms)
+✔ a project wait lasts beyond one second and remains inside the original execution deadline (1222.516958ms)
+✔ a completed tool receipt can be reused for another call id without executing the tool again (31.823542ms)
+✔ stopping a real wait prevents subsequent dispatch and leaves no late event writes (158.583875ms)
+✔ a failed operation cannot be reused and successful reuse events survive real check persistence (49.245917ms)
+✔ the learner query cache performs one actual read for sequential equal queries and keeps each call id (381.089834ms)
+✔ the same cache first hits and then actually reads after its TTL expires (1719.179792ms)
+✔ one filled cache binds data versions and grants and refuses changed data under the old version (905.319208ms)
+✔ different keys genuinely overlap but no more than two reads run at once (569.504459ms)
+✔ concurrent equal keys share actual work and a failed shared promise is removed before retry (1029.878584ms)
+✔ cancelling queued work prevents its reads, keeps completed facts, and allows a cancelled key to retry (672.385625ms)
+✔ ordinary model-driven independent queries use the same bounded pool and preserve paired receipts (626.927042ms)
+✔ user stop while reads are queued preserves a completed fact and starts no late read (480.930209ms)
+✔ all cache lessons use actual behavior checks and reject a cross-channel reuse fault (62909.641583ms)
+✔ an edited cumulative retry project continues through cache wiring while retaining its own query and input guard (11051.164834ms)
+✔ the ordinary model path also single-flights distinct calls for the same query (566.018916ms)
+✔ analysis keeps its closure-bound operation id and restricted analysis/MCP modes receive no query capabilities (25.182667ms)
+✔ a complete check report waits for asynchronous durable storage and reloads with all source and events (327.200375ms)
+✔ slow earlier progress writes cannot overwrite later reading changes or report them saved early (0.649542ms)
+✔ migration validates first, awaits the atomic copy, and retains readable old data when copying fails (0.33075ms)
+✔ an engineering draft loads and saves through an asynchronous backend without losing its source (0.998959ms)
+✔ a slow draft save drains later edits without publishing the older source as saved (0.619375ms)
+✔ editing during a pending reference switch keeps and durably restores the latest personal source (0.578833ms)
+✔ a delayed failed draft write retains the newest edit and retry saves that edit (0.383083ms)
+✔ queued reference choices preserve each preceding whole project and finish with the last choice (0.482042ms)
+✔ report identity is independent of file insertion order and browser/Node locale (199.958292ms)
+✔ report simulation accepts the real budgeted message array and keeps report fault scenarios (1425.582125ms)
+✔ a corrected preference changes the actual model report in a new session without changing query facts (1553.75725ms)
+✔ the no-key report simulation visibly applies the corrected length preference (776.706625ms)
+✔ the report simulation uses the supported language and format preference fields as data (416.458583ms)
+✔ missing, expired, conflicting and unavailable preference storage cannot inject a stale report style (1482.488042ms)
+✔ report preferences exclude past observations while current facts still come from changed data (688.325375ms)
+✔ optional report preferences preserve the baseline request and output reserve under a small context budget (140.874666ms)
+✔ report preference messages preserve partial-report fields and their simulated failure cases (113.54225ms)
+✖ exported report commands use the same core, persist approval and deduplicate concurrent delivery across server restarts (2207.62575ms)
+✔ report core preserves the actual model body and validates its facts against executed queries (1019.607584ms)
+✔ approval and delivery retain identity across fresh sandbox runs and repeated commands create one effect (766.400792ms)
+✔ report JSON, structure, amount, scope and provenance failures never produce a candidate (1896.79625ms)
+✔ rejected, revoked, cancelled and expired requests stop in the learner core before delivery IO (2349.269333ms)
+✔ changed source and edited parameters invalidate approval; a guest cannot manufacture a trusted grant (656.497333ms)
+✔ known not-started delivery can retry while unknown outcomes and renewed approval keep one effect identity (1380.6855ms)
+✔ an edited personal conversation and preference project continues by adding files and wiring the existing entry and contracts (5704.249375ms)
+✔ a report keeps zero-baseline facts and rejects failed queries instead of making a completed comparison (917.757375ms)
+✔ personal question validation also applies to prepare commands before any model request (72.14375ms)
+✔ equivalent fact comparison passes, while removing the learner approval guard cannot rely on host denial (9732.21175ms)
+✔ recipient, scope and report-version edits cannot retain the previous trusted authorization (671.575042ms)
+✔ retry keeps MCP chat and frozen follow-up context across a failed request and fresh task store (1441.5885ms)
+✔ retry preserves first repair failure while verified repair advances and is never rerun for composition (800.759584ms)
+✔ a larger final response can still hit the real cap while the saved repair fact survives recovery (754.874792ms)
+✔ a downloaded personal project retains retry handoff and interrupted intent across real Node restarts (4886.354375ms)
+✔ editable code receives only safe structured model failure fields and a monotonic resource allowance (47.834208ms)
+✔ three matching temporary failures stop with safe evidence and a fresh sandbox cannot restart the task retry chain (754.737292ms)
+✔ handoff retains verified facts when the final model request fails and ignores private error prose (492.6185ms)
+✔ known backoff waits in real time, while unknown/equal/over-budget waits and authorization never retry (2923.91075ms)
+✔ cancelled waits leave a durable running intent; recovery hands off with unchanged attempts and no late dispatch (501.000042ms)
+✔ a lost in-flight model result cannot publish late facts or receive a fresh allowance on resume (534.114959ms)
+✔ resource clamps reject invalid caps, enforce zero and cannot be reopened by a second helper (57.059792ms)
+✔ each retry lesson checks its actual current multi-file project under the public UI budget (25162.297333ms)
+✔ moving to another model helper does not reset matching failures and preserves the first error (784.446667ms)
+✔ saved request consumption blocks the report phase and checkpoint failure cannot dispatch the unrecorded intent (807.116292ms)
+✔ analysis still executes and repairs only its original fragment twice under the parent allowance (755.624125ms)
+✔ personal task and analysis wiring preserves guards, prompts and calculations while adding retries (8963.25175ms)
+✔ the challenge detects quota reset and accepts a different fact deduplication implementation (16900.67525ms)
+✔ a persisted task missing its retry ledger is rejected without dispatch or overwriting the record (665.941833ms)
+✔ failed streamed output consumes the same token allowance and limit recovery cannot dispatch again (403.129958ms)
+✔ normal empty facts remain a result, while confined runtimes have no resource-control capability (567.993167ms)
+✔ catching an exhausted helper and calling the same or a new session cannot dispatch a fourth request (558.326416ms)
+✔ channel filtering intersects month and optional region and keeps matching sources (90.621083ms)
+✔ sales_by_region executes registered grouping with cents, row counts, quantities and sources (39.212375ms)
+✔ a comparison uses actual month-matched facts even when the model queries the later month first (59.055917ms)
+✔ optional filters remain optional and invalid channels never execute a tool (175.943416ms)
+✔ comparison simulation accepts normal, reversed and split queries with the same program result (1436.140417ms)
+✔ zero baseline, empty baseline and read failure keep distinct facts and never invent growth (1263.701ms)
+✔ comparison without prior query facts cannot take amounts from model arguments (97.769958ms)
+✔ ranking and sources change together, and an altered quantity in model output is rejected (340.973792ms)
+✔ personal loop code continues through file additions and explicit query, registry, agent and budget edits (6912.722875ms)
+✔ debugging one fault exposes the next, and equivalent intersection code is accepted (19627.201125ms)
+✔ running and saving a project enforce the same UTF-8 source limit (1.536334ms)
+✔ project loading, execution and export agree at identity, file and legal size boundaries (116.122625ms)
+✔ a rejected UTF-8 draft keeps the saved source and accepts an edit back to the exact limit (1.671208ms)
+✔ the exported server validates the same files before starting a run (1608.336708ms)
+✔ legacy code keeps its character limit and ordinary runtime failures keep their status (15.531917ms)
+✔ case-conflicting provided files cannot replace or overwrite a saved project (0.663834ms)
+✔ legal mixed-case names survive a real archive extraction with distinct imported values (40.67825ms)
+✔ the cumulative allowance runs and exports 96 files with 200000 UTF-8 source bytes (28.500958ms)
+✔ literal NUL has an exact compile diagnostic while the original draft stays saveable and exportable (7.214042ms)
+✔ the Web export endpoint preserves two full legal sources at worst JSON expansion (94.221333ms)
+✔ the standalone replay accepts two maximum sources plus its frozen UTF-8 plan and rejects a truly larger body (209.417833ms)
+✔ the current project receives actual deltas before its final answer (540.723583ms)
+✔ failure before a chunk, partial disconnection, and completion retain distinct evidence (542.468208ms)
+✔ stopping a live project stream retains received text and rejects late model writes (32.269292ms)
+✔ the stream helper returns the complete provider response instead of losing non-text items (24.131417ms)
+✔ an unknown named simulation is rejected instead of silently becoming a normal stream (17.88525ms)
+✔ a modified previous project reaches streaming by adding the helper and wiring existing files without replacing its work (531.805542ms)
+✔ the current project refuses empty input and exhausted budgets before model dispatch (92.720625ms)
+✔ JSON decoding uses the actual model response and locates malformed output separately (29.521541ms)
+✔ field validation accepts zero and changed records but rejects invalid JSON values (127.8585ms)
+✔ the structured scenario returns submitted JSON through the actual model boundary (616.056542ms)
+✔ a full window is rejected using UTF-8 estimates while one spare unit permits dispatch (95.472542ms)
+✔ the shared result UI distinguishes a completed stream with invalid JSON from a disconnected stream (893.603458ms)
+✔ the exported current project resumes query/report/approval across new server processes and reuses one actual file (3197.40625ms)
+✔ a real process killed while resuming leaves a recoverable owner lease and the next process keeps completed query facts (1489.065208ms)
+✔ the existing report ledger preserves a live owner lock and recovers a demonstrably dead owner (899.519375ms)
+✔ a report read tolerates a briefly incomplete lock owner without deleting it (475.982125ms)
+✔ a durable query checkpoint resumes in a new sandbox by composing from saved facts without repeating the query (555.958667ms)
+✔ a recovered approval reuses the trusted report receipt and never repeats confirmed delivery (611.932083ms)
+✔ concurrent resumes acquire one task lease and the next sandbox advances from the saved query (513.147625ms)
+✔ invalid checkpoints and a real task without its current model configuration cannot dispatch or overwrite saved facts (904.148167ms)
+✔ expired task approval needs an explicit fresh request and never regenerates saved facts or report (637.823542ms)
+✔ save failure never claims a checkpoint, and lost delivery confirmation becomes review without another delivery attempt (786.008083ms)
+✔ task checks reject missing validation, fake saves and replay while accepting an equivalent bounded loop (11808.552917ms)
+✔ the personal report project continues through minimal task wiring while keeping all question guards and original instructions (4313.401292ms)
+✔ task storage diagnostics keep safe recovery paths without exposing raw secrets or absolute directories (132.901708ms)
+✔ trusted analysis-only and MCP query runs cannot receive the parent task capability (5.981917ms)
+✔ project input and supplied data are distinct while both old calling forms remain intact (63.695ms)
+✔ a sales project executes its own query and returns sourced facts through the original call id (48.399916ms)
+✔ changed fixture, source ids, zero, empty and read failure retain different meanings (256.394375ms)
+✔ invalid names and arguments get same-id failure feedback before any tool executes (252.816042ms)
+✔ invalid call ids and ungrounded final facts never become a completed answer (88.540542ms)
+✔ a personal S1 project continues by adding files and explicitly wiring existing entry, contracts, budget and prompt (4113.380125ms)
+✔ public tool checks accept equivalent summation and reject a plausible fixed total (8206.9615ms)
+✔ sales flow preserves stream failure and cancellation behavior before tool dispatch (238.332375ms)
+✔ sales questions cannot complete with an unqueried S1-shaped answer (24.477625ms)
+✔ public check runner freezes input and data separately and keeps absent injection distinct (61.754125ms)
+✔ the project type audit checks real Zod v3, cross-file types and missing imports without host globals (272.201625ms)
+✔ every lesson variant is reported and reusing a version cannot hide changed source diagnostics (40.420833ms)
+✔ shared semantic results never skip the identity or version validation of a later variant (71.335458ms)
+✔ 0.10 reference passes observable simulated checks while broken and constant responses fail (415.119792ms)
+✔ 0.11 reference passes observable simulated checks while broken and constant responses fail (587.798084ms)
+✔ the actual exported client preserves legal escaped logs and agrees with the JSON API (1976.304375ms)
+✔ the same actual output evidence survives separate, fragmented and coalesced network messages (13.92325ms)
+✖ valid evaluation snapshots may share one network chunk without exceeding the per-message limit (1805.691208ms)
+✔ a genuinely oversized or interrupted execution message retains earlier evidence (2.00575ms)
+✔ stopping the public execution transport keeps evidence received before the stop (0.276667ms)
+✖ evaluation interruption and oversized lines retain progress, and cancellation keeps the stopped report (1652.866042ms)
+ℹ tests 817
+ℹ suites 0
+ℹ pass 814
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2501793.392333
+
+✖ failing tests:
+
+test at tests/project-reports-standalone.test.ts:13:1
+✖ exported report commands use the same core, persist approval and deduplicate concurrent delivery across server restarts (2207.62575ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + {
+  +   body: '以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。',
+  +   facts: [
+  +     {
+  +       amountCents: 800,
+  +       dataset: 'query-check-v2',
+  +       filters: {
+  +         channel: 'online',
+  +         month: '2026-09',
+  +         region: '华东'
+  +       },
+  +       rowIds: [
+  +         'f'
+  +       ],
+  +       status: 'found',
+  +       unit: '分'
+  +     },
+  +     {
+  +       amountCents: 1000,
+  +       dataset: 'query-check-v2',
+  +       filters: {
+  +         channel: 'online',
+  +         month: '2026-10',
+  +         region: '华东'
+  +       },
+  +       rowIds: [
+  +         'a',
+  +         'b'
+  +       ],
+  +       status: 'found',
+  +       unit: '分'
+  +     },
+  +     {
+  +       after: {
+  +         amountCents: 1000,
+  +         dataset: 'query-check-v2',
+  +         filters: {
+  +           channel: 'online',
+  +           month: '2026-10',
+  +           region: '华东'
+  +         },
+  +         rowIds: [
+  +           'a',
+  +           'b'
+  +         ],
+  +         status: 'found',
+  +         unit: '分'
+  +       },
+  +       before: {
+  +         amountCents: 800,
+  +         dataset: 'query-check-v2',
+  +         filters: {
+  +           channel: 'online',
+  +           month: '2026-09',
+  +           region: '华东'
+  +         },
+  +         rowIds: [
+  +           'f'
+  +         ],
+  +         status: 'found',
+  +         unit: '分'
+  +       },
+  +       dataset: 'query-check-v2',
+  +       deltaCents: 200,
+  +       filters: {
+  +         afterMonth: '2026-10',
+  +         beforeMonth: '2026-09',
+  +         channel: 'online',
+  +         region: '华东'
+  +       },
+  +       growthRate: 0.25,
+  +       kind: 'comparison',
+  +       missingMonths: [],
+  +       reason: null,
+  +       rowIds: [
+  +         'f',
+  +         'a',
+  +         'b'
+  +       ],
+  +       status: 'ready',
+  +       unit: '分'
+  +     }
+  +   ],
+  +   title: '销售事实报告'
+  + }
+  - undefined
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-final-entry/learn-build-agent/tests/project-reports-standalone.test.ts:31:205)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { title: '销售事实报告', body: '以下结论仅覆盖本次查询的月份、地区与渠道。金额和来源见 facts；未查询的业务原因需要另行核实。', facts: [ [Object], [Object], [Object] ] },
+    expected: undefined,
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/standalone-transport.test.ts:121:1
+✖ valid evaluation snapshots may share one network chunk without exceeding the per-message limit (1805.691208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      id: '612da5a8-dcee-4cf2-adaa-ea0dcae0f717',
+      mode: 'simulated',
+      plan: {
+        rulesVersion: '4',
+  ...
+                    method: 'tools/list',
+  -                 params: undefined
+                  },
+                  transport: 'memory'
+                },
+                runId: '54357f2c-acf1-491c-8ad0-1e46326d1fa8',
+                sequence: 5,
+  ...
+                        method: 'tools/list',
+  -                     params: undefined
+                      },
+                      transport: 'memory'
+                    },
+                    runId: '54357f2c-acf1-491c-8ad0-1e46326d1fa8',
+                    sequence: 5,
+  ...
+                    method: 'tools/list',
+  -                 params: undefined
+                  },
+                  transport: 'memory'
+                },
+                runId: '621790e4-6872-4b0d-882f-345074302948',
+                sequence: 5,
+  ...
+                        method: 'tools/list',
+  -                     params: undefined
+                      },
+                      transport: 'memory'
+                    },
+                    runId: '621790e4-6872-4b0d-882f-345074302948',
+                    sequence: 5,
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-final-entry/learn-build-agent/tests/standalone-transport.test.ts:136:14)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { id: '612da5a8-dcee-4cf2-adaa-ea0dcae0f717', mode: 'simulated', status: 'complete', plan: { version: '2', rulesVersion: '4', samples: [Array] }, planDigest: '219dd2852fdd3cd56f5df366592fef838421ec0e683b109d350b886c59794198', rules: { project: [Object], projectId: 'business-assistant', version: 'evaluation-evidence-v2', sourceDigest: '95b0d81ef2b3ec53f0c32146ca5e6a269dc1e257490c110ed85f49a5ddb169da' }, sources: [ [Object], [Object] ], runs: [ [Object], [Object] ], rows: [ [Object], [Object] ] },
+    expected: { id: '612da5a8-dcee-4cf2-adaa-ea0dcae0f717', mode: 'simulated', status: 'complete', plan: { version: '2', rulesVersion: '4', samples: [Array] }, planDigest: '219dd2852fdd3cd56f5df366592fef838421ec0e683b109d350b886c59794198', rules: { project: [Object], projectId: 'business-assistant', version: 'evaluation-evidence-v2', sourceDigest: '95b0d81ef2b3ec53f0c32146ca5e6a269dc1e257490c110ed85f49a5ddb169da' }, sources: [ [Object], [Object] ], runs: [ [Object], [Object] ], rows: [ [Object], [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/standalone-transport.test.ts:186:1
+✖ evaluation interruption and oversized lines retain progress, and cancellation keeps the stopped report (1652.866042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      id: 'd105bcb9-3d82-4954-8efd-9b70108b98dd',
+      mode: 'simulated',
+      plan: {
+        rulesVersion: '4',
+  ...
+                    method: 'tools/list',
+  -                 params: undefined
+                  },
+                  transport: 'memory'
+                },
+                runId: 'ad9f31e1-9170-4c07-b62e-4df1172f3f35',
+                sequence: 5,
+  ...
+                        method: 'tools/list',
+  -                     params: undefined
+                      },
+                      transport: 'memory'
+                    },
+                    runId: 'ad9f31e1-9170-4c07-b62e-4df1172f3f35',
+                    sequence: 5,
+  ...
+                    method: 'tools/list',
+  -                 params: undefined
+                  },
+                  transport: 'memory'
+                },
+                runId: '51182f0f-cf32-4cf9-a2d6-69373985d8e0',
+                sequence: 5,
+  ...
+                        method: 'tools/list',
+  -                     params: undefined
+                      },
+                      transport: 'memory'
+                    },
+                    runId: '51182f0f-cf32-4cf9-a2d6-69373985d8e0',
+                    sequence: 5,
+  
+      at TestContext.<anonymous> (/Users/deepen/.codex/worktrees/project-course-final-entry/learn-build-agent/tests/standalone-transport.test.ts:203:14)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { id: 'd105bcb9-3d82-4954-8efd-9b70108b98dd', mode: 'simulated', status: 'complete', plan: { version: '2', rulesVersion: '4', samples: [Array] }, planDigest: '219dd2852fdd3cd56f5df366592fef838421ec0e683b109d350b886c59794198', rules: { project: [Object], projectId: 'business-assistant', version: 'evaluation-evidence-v2', sourceDigest: '95b0d81ef2b3ec53f0c32146ca5e6a269dc1e257490c110ed85f49a5ddb169da' }, sources: [ [Object], [Object] ], runs: [ [Object], [Object] ], rows: [ [Object], [Object] ] },
+    expected: { id: 'd105bcb9-3d82-4954-8efd-9b70108b98dd', mode: 'simulated', status: 'complete', plan: { version: '2', rulesVersion: '4', samples: [Array] }, planDigest: '219dd2852fdd3cd56f5df366592fef838421ec0e683b109d350b886c59794198', rules: { project: [Object], projectId: 'business-assistant', version: 'evaluation-evidence-v2', sourceDigest: '95b0d81ef2b3ec53f0c32146ca5e6a269dc1e257490c110ed85f49a5ddb169da' }, sources: [ [Object], [Object] ], runs: [ [Object], [Object] ], rows: [ [Object], [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

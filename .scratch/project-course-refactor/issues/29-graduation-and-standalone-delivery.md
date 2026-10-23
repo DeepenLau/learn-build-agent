@@ -1,6 +1,6 @@
 # 29: 毕业挑战与完整工程独立交付
 
-Status: claimed
+Status: resolved
 
 **Parent:** [新课程实施规格](../spec.md)
 
@@ -25,4 +25,6 @@ Status: claimed
 
 实际个人包86个TS文件、192846 UTF-8字节逐字一致；两端12行评测、失败原计划完整回放、真实分析产物、3个Node进程恢复审计与可信审批、一个实际文件重复交付幂等均通过。最终review三项（补文件、毕业场景入口、等价filters判等）已有公开红绿；12语义变体+个人源码、lint/host类型通过。详见[29验证记录](../evidence/29-validation.md)。
 
-当前保留claimed，等根任务另一个代理仅按包内说明独立复现及最终整合build收口。本人未访问浏览器；浏览器下载、刷新、手机完整路径仍在30，不能由后端/SSR记录冒充。
+根任务已完成最终整合build、lint与220份工程变体语义审计；另一个代理仅按包内README/GRADUATION在新目录安装、启动、执行pnpm verify，当前6/6、基准5/6符合固定样本预期。详见[独立说明复现](../evidence/29-independent-reproduction.md)和[最终包差异](../evidence/29-final-archive-comparison.json)。最终包只修正README两处说明，其余成员与独立复现包逐字一致。
+
+本票resolved。浏览器下载、刷新、手机完整路径仍在30，不能由后端/SSR记录冒充。

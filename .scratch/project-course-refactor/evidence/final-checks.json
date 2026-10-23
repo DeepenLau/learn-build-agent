@@ -1,0 +1,54 @@
+[
+  {
+    "name": "lint",
+    "command": [
+      "pnpm",
+      "lint"
+    ],
+    "exitCode": 0,
+    "seconds": 4.39,
+    "log": "/tmp/project-course-final-lint.txt"
+  },
+  {
+    "name": "build",
+    "command": [
+      "pnpm",
+      "build"
+    ],
+    "exitCode": 0,
+    "seconds": 9.75,
+    "log": "/tmp/project-course-final-build.txt"
+  },
+  {
+    "name": "project-types",
+    "command": [
+      "pnpm",
+      "check:projects",
+      "/tmp/project-course-final-types.json"
+    ],
+    "exitCode": 0,
+    "seconds": 29.63,
+    "log": "/tmp/project-course-final-project-types.txt"
+  },
+  {
+    "name": "legacy-accept",
+    "command": [
+      "pnpm",
+      "accept:course",
+      "/tmp/project-course-final-legacy-accept.json"
+    ],
+    "exitCode": 0,
+    "seconds": 9.82,
+    "log": "/tmp/project-course-final-legacy-accept.txt"
+  },
+  {
+    "name": "legacy-types",
+    "command": [
+      "pnpm",
+      "check:lessons"
+    ],
+    "exitCode": 0,
+    "seconds": 8.27,
+    "log": "/tmp/project-course-final-legacy-types.txt"
+  }
+]

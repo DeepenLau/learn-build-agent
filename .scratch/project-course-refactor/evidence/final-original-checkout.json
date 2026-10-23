@@ -1,0 +1,362 @@
+{
+  "root": "/Users/deepen/workspace/learn-build-agent",
+  "head": "0ce0f16",
+  "files": 59,
+  "unchanged": 59,
+  "results": [
+    {
+      "path": "GLOSSARY.md",
+      "before": "c033c4303fd9c95ee0761f00e04b21fa35b432133a9dbe1595d67bfd9fdcd112",
+      "after": "c033c4303fd9c95ee0761f00e04b21fa35b432133a9dbe1595d67bfd9fdcd112",
+      "unchanged": true
+    },
+    {
+      "path": "docs/adr/0002-browser-course-practice.md",
+      "before": "c03d9dacc77de9347237d09a9da84228335dc319c06eab09c743db719d1e92a6",
+      "after": "c03d9dacc77de9347237d09a9da84228335dc319c06eab09c743db719d1e92a6",
+      "unchanged": true
+    },
+    {
+      "path": "docs/course-design.md",
+      "before": "04b93afd0af35b6e88ea0073a74666323bd56c312a96b2bad868976f16e5b7f2",
+      "after": "04b93afd0af35b6e88ea0073a74666323bd56c312a96b2bad868976f16e5b7f2",
+      "unchanged": true
+    },
+    {
+      "path": "next.config.ts",
+      "before": "94236d767a13be91e00a3a17a60af6f0e4bb8ea53d2a48dbbb8598ad154f2629",
+      "after": "94236d767a13be91e00a3a17a60af6f0e4bb8ea53d2a48dbbb8598ad154f2629",
+      "unchanged": true
+    },
+    {
+      "path": "src/app/lessons/[lessonId]/page.tsx",
+      "before": "c2b351a320cfa56545bfcb4cb8d68097a9d5d35b3a33546bbdf8945ad41c4f0c",
+      "after": "c2b351a320cfa56545bfcb4cb8d68097a9d5d35b3a33546bbdf8945ad41c4f0c",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/course/agent-demo.css",
+      "before": "f1116b86fe3a818489aeb7cd3f530de35d6701f0a8d01f3842ef21346ec46d4e",
+      "after": "f1116b86fe3a818489aeb7cd3f530de35d6701f0a8d01f3842ef21346ec46d4e",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/course/agent-demo.tsx",
+      "before": "987ba06a7de05c135518afbff525e973618117f674574c2a059ff63513b37a1f",
+      "after": "987ba06a7de05c135518afbff525e973618117f674574c2a059ff63513b37a1f",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/course/lesson-workspace.tsx",
+      "before": "ed44a31dc720ba8eacd27ed02f46e18b23af179548f4f6a6253ec13ea4fa6e23",
+      "after": "ed44a31dc720ba8eacd27ed02f46e18b23af179548f4f6a6253ec13ea4fa6e23",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/agent-demo/program.ts",
+      "before": "bdd3a086c55e54475c7a90c9edbe0d5a8d537dbc413a923e41439485181f76de",
+      "after": "bdd3a086c55e54475c7a90c9edbe0d5a8d537dbc413a923e41439485181f76de",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/models/server.ts",
+      "before": "601e9803a274373069602c67eba812e365c501b651f1e78098c1ee8bfbef7948",
+      "after": "601e9803a274373069602c67eba812e365c501b651f1e78098c1ee8bfbef7948",
+      "unchanged": true
+    },
+    {
+      "path": "tests/agent-demo.test.ts",
+      "before": "54eb50c69b7a15062a3a6d78ecad3bfc6e81f247dce11da39820b1559b09b7bc",
+      "after": "54eb50c69b7a15062a3a6d78ecad3bfc6e81f247dce11da39820b1559b09b7bc",
+      "unchanged": true
+    },
+    {
+      "path": "tests/models.test.ts",
+      "before": "061fedf198451004f98c6a9eed5a0aa3ae4306d327914c18d036a1650e5f3440",
+      "after": "061fedf198451004f98c6a9eed5a0aa3ae4306d327914c18d036a1650e5f3440",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/dev-interactions/README.md",
+      "before": "dd35aeb3c658b8287f7d7fbe48559092a7a8e0052c5527774316c917def0e021",
+      "after": "dd35aeb3c658b8287f7d7fbe48559092a7a8e0052c5527774316c917def0e021",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/dev-interactions/after-restart.json",
+      "before": "582ce2834e4c95c35f2c02dd17896cabd520283120d90315d12196f017ce37cf",
+      "after": "582ce2834e4c95c35f2c02dd17896cabd520283120d90315d12196f017ce37cf",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/dev-interactions/browser.json",
+      "before": "11943e1c085edbc2668cbed9b77d8853d9bfec491e02e77c9a2f77d82bfc2f52",
+      "after": "11943e1c085edbc2668cbed9b77d8853d9bfec491e02e77c9a2f77d82bfc2f52",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/dev-interactions/build.log",
+      "before": "5704dd6b5e550ea10464a06bd3e03f48f8c41d8d9657f4c2eeb72579229d2301",
+      "after": "5704dd6b5e550ea10464a06bd3e03f48f8c41d8d9657f4c2eeb72579229d2301",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/dev-interactions/lint.log",
+      "before": "ebfee82d478f07b1e725885398b7046100b7b6a51ffc6438f52db8dc0230ea78",
+      "after": "ebfee82d478f07b1e725885398b7046100b7b6a51ffc6438f52db8dc0230ea78",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/01-compatible-project-run.md",
+      "before": "b43a2d4e7dc2e5e028b15978c959e0c4cbfbaab3cdc3a5c9d9d4d18bad765bb8",
+      "after": "b43a2d4e7dc2e5e028b15978c959e0c4cbfbaab3cdc3a5c9d9d4d18bad765bb8",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/02-project-errors-and-snapshots.md",
+      "before": "b457a5d3262e73fdfe72381654a6f1a9270d44824d5f0c74d461a9120dbd1e73",
+      "after": "b457a5d3262e73fdfe72381654a6f1a9270d44824d5f0c74d461a9120dbd1e73",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/03-standalone-project-export.md",
+      "before": "50ce104ac8373b938b701585fffe4c7f5cf6962d231bcf9842f3cbac06ccbb63",
+      "after": "50ce104ac8373b938b701585fffe4c7f5cf6962d231bcf9842f3cbac06ccbb63",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/04-first-model-code-guide.md",
+      "before": "b5e59187f7763c05d19594d8a4dcb54343dc4b631f6d0dbbc7e84af48eccdaf6",
+      "after": "b5e59187f7763c05d19594d8a4dcb54343dc4b631f6d0dbbc7e84af48eccdaf6",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/05-streaming-and-stop.md",
+      "before": "2e4d99839ae5509da261f7bf342920ee7fcf62ca4ed534b3fc212a8a4d2b995b",
+      "after": "2e4d99839ae5509da261f7bf342920ee7fcf62ca4ed534b3fc212a8a4d2b995b",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/06-structured-output-and-errors.md",
+      "before": "e3be048caf73c7af9d702e3d3d64c743ea574aeec0eab9bcde6d2a1861392771",
+      "after": "e3be048caf73c7af9d702e3d3d64c743ea574aeec0eab9bcde6d2a1861392771",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/07-optional-real-models.md",
+      "before": "78ade49d65b4a57d722684522d57042e64dfcdb489f0a86d4e042517e07f676f",
+      "after": "78ade49d65b4a57d722684522d57042e64dfcdb489f0a86d4e042517e07f676f",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/08-draft-checkpoints-and-versions.md",
+      "before": "d3c12aa47a300c52510271b4c916a7147a1a27effbf0a3f1cff8635f3cb509ce",
+      "after": "d3c12aa47a300c52510271b4c916a7147a1a27effbf0a3f1cff8635f3cb509ce",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/09-project-checks-and-progress.md",
+      "before": "949ac4d2961fd59fd755e70a67679bbeae421b1724d7439b3fe2632a2f8f117f",
+      "after": "949ac4d2961fd59fd755e70a67679bbeae421b1724d7439b3fe2632a2f8f117f",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/10-grounded-tool-answer.md",
+      "before": "c8b0a42ff31de1fdce242b359a2faeb4408ac9889869b0b436b4f825f6d3945b",
+      "after": "c8b0a42ff31de1fdce242b359a2faeb4408ac9889869b0b436b4f825f6d3945b",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/11-bounded-multi-tool-loop.md",
+      "before": "4835301b5753393e807db939716815dc703154ca13414a46c658941840f373bb",
+      "after": "4835301b5753393e807db939716815dc703154ca13414a46c658941840f373bb",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/12-sales-comparison-challenge.md",
+      "before": "ea65b7e757d58dd29ea2a0c841c339e7553c614101f68ea94f9cff924c3ab984",
+      "after": "ea65b7e757d58dd29ea2a0c841c339e7553c614101f68ea94f9cff924c3ab984",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/13-followups-and-context.md",
+      "before": "291a0b8659815b56747723b61a510590f6a63006654f906c34046ef338a39c60",
+      "after": "291a0b8659815b56747723b61a510590f6a63006654f906c34046ef338a39c60",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/14-context-budget-and-summary.md",
+      "before": "e94cc358852a8b6bc2abdb60059b2dc899445b503c78023d5cd180e615c8736f",
+      "after": "e94cc358852a8b6bc2abdb60059b2dc899445b503c78023d5cd180e615c8736f",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/15-persistent-preferences.md",
+      "before": "a08d7b0907a34effb63659b03a3dce70e5f57fc1ad1db7cd1cd0e8dd27cb1273",
+      "after": "a08d7b0907a34effb63659b03a3dce70e5f57fc1ad1db7cd1cd0e8dd27cb1273",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/16-report-approval-and-export.md",
+      "before": "10cf2ecb8037a089be36bbd907cb6a02b15b5f8db39005022cd34904f977a225",
+      "after": "10cf2ecb8037a089be36bbd907cb6a02b15b5f8db39005022cd34904f977a225",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/17-durable-task-recovery.md",
+      "before": "469cdb9836aadd0ccde35a30f50dc0d861871877ad637118e78da1b5a6f306ce",
+      "after": "469cdb9836aadd0ccde35a30f50dc0d861871877ad637118e78da1b5a6f306ce",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/18-mcp-sales-query.md",
+      "before": "ee031e167bcd660142fc2f7e77ea2c06d8ddde16756560a8ba26b631f81a67ca",
+      "after": "ee031e167bcd660142fc2f7e77ea2c06d8ddde16756560a8ba26b631f81a67ca",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/19-mcp-http-and-failures.md",
+      "before": "4c56580076dfb0b59ddfb2a1a606e6035c07a9c5f3e8f034d410b7e133290db8",
+      "after": "4c56580076dfb0b59ddfb2a1a606e6035c07a9c5f3e8f034d410b7e133290db8",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/20-bounded-analysis-and-failures.md",
+      "before": "c7ac927dafb1e72aeb6b330f6eacd6b1b2f1d12f3b9b1e5326efd63b3dd46d56",
+      "after": "c7ac927dafb1e72aeb6b330f6eacd6b1b2f1d12f3b9b1e5326efd63b3dd46d56",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/21-verified-analysis-repair.md",
+      "before": "e05aa3551cfcb9bea16ec16f83236a3227cbd08c48b54b69fe5de4f024504dfb",
+      "after": "e05aa3551cfcb9bea16ec16f83236a3227cbd08c48b54b69fe5de4f024504dfb",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/22-bounded-retry-and-handoff.md",
+      "before": "3339b3c1dc9e091c91c7171c8a116da183b0aecad316624aa06ccb391ffbb133",
+      "after": "3339b3c1dc9e091c91c7171c8a116da183b0aecad316624aa06ccb391ffbb133",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/23-query-cache-and-concurrency.md",
+      "before": "c78d3da295c6d21de1bcaaa82439c5bfbbe8774fb68f7f97edf063aaa7819584",
+      "after": "c78d3da295c6d21de1bcaaa82439c5bfbbe8774fb68f7f97edf063aaa7819584",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/24-circuit-breaker-and-fallback.md",
+      "before": "5e2c8c9ff7f7f8d7173fea41ebb7976c8e46c41b7d268eb50a204a853838489f",
+      "after": "5e2c8c9ff7f7f8d7173fea41ebb7976c8e46c41b7d268eb50a204a853838489f",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/25-hostile-content-challenge.md",
+      "before": "4fa032ffc5d33ea2ada140969b1b3c9c3484d7efc5d77629fbc16c3dc893a1ab",
+      "after": "4fa032ffc5d33ea2ada140969b1b3c9c3484d7efc5d77629fbc16c3dc893a1ab",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/26-evaluation-and-version-comparison.md",
+      "before": "c5926d6a3cb9d8ec5c52f668a8c1615630a8f4e2c95430e82edc282c88969f4f",
+      "after": "c5926d6a3cb9d8ec5c52f668a8c1615630a8f4e2c95430e82edc282c88969f4f",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/27-shared-final-reference-project.md",
+      "before": "01d81b6af876ca51bc77340aefe2cf51a36bb1607475a54a641ed2a0b22e2e27",
+      "after": "01d81b6af876ca51bc77340aefe2cf51a36bb1607475a54a641ed2a0b22e2e27",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/28-knowledge-map-and-legacy-archive.md",
+      "before": "089461c6b0cafed020c5769f02b773ac930def8cebd7f164d6bc92afad8c626b",
+      "after": "089461c6b0cafed020c5769f02b773ac930def8cebd7f164d6bc92afad8c626b",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/29-graduation-and-standalone-delivery.md",
+      "before": "0768ee1d4710e43f1305cede4d281c996e704f4fe52a9ee1c94b618e2b8b0b57",
+      "after": "0768ee1d4710e43f1305cede4d281c996e704f4fe52a9ee1c94b618e2b8b0b57",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/issues/30-complete-learning-journey.md",
+      "before": "4466823b820ad4997b9dbd59c91611db016d0485b2e3068c5ae0f454d7b8cf1e",
+      "after": "4466823b820ad4997b9dbd59c91611db016d0485b2e3068c5ae0f454d7b8cf1e",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/knowledge-map.md",
+      "before": "639f1f7df327a42f86a906e4f78d18bd3aa0cf2c00dbbf6396143ffea53626d7",
+      "after": "639f1f7df327a42f86a906e4f78d18bd3aa0cf2c00dbbf6396143ffea53626d7",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/map.md",
+      "before": "e46cb66f5d2882b63ebc4d852b35b0434db73dd4e08b0848d0b6f38f4a3a7c47",
+      "after": "e46cb66f5d2882b63ebc4d852b35b0434db73dd4e08b0848d0b6f38f4a3a7c47",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/spec.md",
+      "before": "6b4e4c77d397f72fb0b94ce50b9d40280ddcece3816712168ba1029d7e2db475",
+      "after": "6b4e4c77d397f72fb0b94ce50b9d40280ddcece3816712168ba1029d7e2db475",
+      "unchanged": true
+    },
+    {
+      "path": ".scratch/project-course-refactor/ticket-plan.md",
+      "before": "e20faaa62c9f8d498526172f79bfa853217186672e2fa9a4088f08130cb64794",
+      "after": "e20faaa62c9f8d498526172f79bfa853217186672e2fa9a4088f08130cb64794",
+      "unchanged": true
+    },
+    {
+      "path": "docs/adr/0004-project-led-course.md",
+      "before": "cc01c5560a5f794ec072b3f4ab9a8c868843c384c3844ee26be6a07017eba026",
+      "after": "cc01c5560a5f794ec072b3f4ab9a8c868843c384c3844ee26be6a07017eba026",
+      "unchanged": true
+    },
+    {
+      "path": "docs/adr/0005-project-drafts-and-code-guides.md",
+      "before": "fd29faae34e616989f87de8e5d89ff58a207ac273866298d96dfd78de2a3d97d",
+      "after": "fd29faae34e616989f87de8e5d89ff58a207ac273866298d96dfd78de2a3d97d",
+      "unchanged": true
+    },
+    {
+      "path": "docs/adr/0006-model-decisions-and-program-validation.md",
+      "before": "4b8377aa3b2a8d50fca25771cbaf22da1a8a8d8aa5e84626aebe84a3232882a3",
+      "after": "4b8377aa3b2a8d50fca25771cbaf22da1a8a8d8aa5e84626aebe84a3232882a3",
+      "unchanged": true
+    },
+    {
+      "path": "docs/adr/0007-durable-task-checkpoints.md",
+      "before": "3175d038349fa53845eedeaa1943589ac9406f35d995486b50d1fde980f31ec6",
+      "after": "3175d038349fa53845eedeaa1943589ac9406f35d995486b50d1fde980f31ec6",
+      "unchanged": true
+    },
+    {
+      "path": "docs/adr/0008-archive-legacy-course.md",
+      "before": "d118c94a988c5d361b5d04ce652d46ee83ed21adc17c775f888b9a7eb94dceb6",
+      "after": "d118c94a988c5d361b5d04ce652d46ee83ed21adc17c775f888b9a7eb94dceb6",
+      "unchanged": true
+    },
+    {
+      "path": "src/components/course/agent-demo-source.tsx",
+      "before": "80aa308fdcc1e561f65bb25bce9fb1e136ca182418584525277ab847971e2d2b",
+      "after": "80aa308fdcc1e561f65bb25bce9fb1e136ca182418584525277ab847971e2d2b",
+      "unchanged": true
+    },
+    {
+      "path": "src/lib/agent-demo/sources.ts",
+      "before": "a25f9b9c91851d9bb00cae7f4ac06547e9ec9711ba56bee5d432a3efcb98d329",
+      "after": "a25f9b9c91851d9bb00cae7f4ac06547e9ec9711ba56bee5d432a3efcb98d329",
+      "unchanged": true
+    },
+    {
+      "path": "tests/browser-dev-interactions.mjs",
+      "before": "cc2fe6a100c90450218c0a95ede168fec5e20be3b2604e79e0763cc388f91ba0",
+      "after": "cc2fe6a100c90450218c0a95ede168fec5e20be3b2604e79e0763cc388f91ba0",
+      "unchanged": true
+    }
+  ]
+}

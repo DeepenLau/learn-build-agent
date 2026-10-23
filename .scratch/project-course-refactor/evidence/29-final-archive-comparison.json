@@ -1,0 +1,17 @@
+{
+  "archives": [
+    {
+      "path": "/tmp/accept-graduation-HchVzi/project.tar",
+      "sha256": "3ced67efdb395e37a02907c0479ca4a0e42fd0cb4fdc7651bbd51a192742aff0"
+    },
+    {
+      "path": "/tmp/project-course-29-final.tar",
+      "sha256": "e1c840bac244d8d6329ab9a019898dba2376afb66800316f5974362b7245b8ba"
+    }
+  ],
+  "changedMembers": [
+    "README.md"
+  ],
+  "documentBytesIdentical": false,
+  "projectBytesIdentical": true
+}

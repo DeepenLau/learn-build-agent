@@ -1,0 +1,57 @@
+{
+  "purpose": "Existing pre-block evidence and backups only; no current browser access or storage reseed",
+  "archive": "30-original-browser-backups.tar.gz",
+  "archiveBytes": 2005679,
+  "files": [
+    {
+      "file": "project-course-legacy-before-archive.png",
+      "bytes": 131796,
+      "sha256": "f17c3a3e9820ddc6c47bd279a3a67fc01a301d5bd98a1e3a1069d955eb0df9eb"
+    },
+    {
+      "file": "project-course-legacy-before-archive.json",
+      "bytes": 791,
+      "sha256": "710ffbf3946237463f224cd9b8ff98bd4d468117dd153881a4ce84b2b6922bb3"
+    },
+    {
+      "file": "project-course-legacy-before-archive-ui.json",
+      "bytes": 328,
+      "sha256": "d3095e3a2940d0e4d6de5d3c8455c26d939aab089d1e4da33d5d132dcd22168a"
+    },
+    {
+      "file": "project-course-legacy-new-record-separation.json",
+      "bytes": 5674,
+      "sha256": "3c4c52ae0a1d915199bf3a36484fe4eecf53f06ec8ce32fe3dfcc9c3c4cbbc95"
+    },
+    {
+      "file": "project-course-progress-quota-evidence.json",
+      "bytes": 2247,
+      "sha256": "87f59aa72174be0fa741c3b8630ad0060c148d19061e09f4c83927cc3dd50c11"
+    },
+    {
+      "file": "project-course-progress-quota.png",
+      "bytes": 171807,
+      "sha256": "34a332d01fedb7bb1c9a10149eb34060fb654a6ec8b893e04644f3bedd9fa92c"
+    },
+    {
+      "file": "project-course-progress-quota-before.json",
+      "bytes": 6469904,
+      "sha256": "8effe252fb276468f74b2b2dcd0042a11ecf491a178407b665173fa3bb53a589"
+    },
+    {
+      "file": "project-course-progress-quota-after.json",
+      "bytes": 6398273,
+      "sha256": "dcf2db9f9044b95d15d068312b02bd4aaa582dfb720f2a91e75331d9641b8705"
+    },
+    {
+      "file": "project-course-draft-quota-before.json",
+      "bytes": 2083574,
+      "sha256": "f5ca110f8ea5f8d8b3e345b8d2bd9dae8dbf50a20e79de80e203c3a719c19e8b"
+    },
+    {
+      "file": "project-course-draft-quota-after.json",
+      "bytes": 2083574,
+      "sha256": "f5ca110f8ea5f8d8b3e345b8d2bd9dae8dbf50a20e79de80e203c3a719c19e8b"
+    }
+  ]
+}
