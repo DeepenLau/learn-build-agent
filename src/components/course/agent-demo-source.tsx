@@ -1,5 +1,6 @@
 'use client';
 
+import { CodeSnippet } from './code-snippet';
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,6 @@ export function AgentDemoSource({ sources }: { sources: DemoSource[] }) {
       <span className="sr-only" role="status">{status === 'copied' ? '当前文件代码已复制' : ''}</span>
       {status === 'failed' && <p role="status">复制失败，请选中下方代码后手动复制。</p>}
     </div>
-    <pre key={source.id} tabIndex={0} aria-label={`${source.title}源码`}><code>{source.code}</code></pre>
+    <pre key={source.id} tabIndex={0} aria-label={`${source.title}源码`}><CodeSnippet code={source.code} /></pre>
   </section>;
 }

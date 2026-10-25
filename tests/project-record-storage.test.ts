@@ -70,6 +70,23 @@ test('editing during a pending reference switch keeps and durably restores the l
  try{assert.equal(store.getSnapshot().record!.current.project.version,firstModelStarter.version);assert.match(store.getSnapshot().record!.current.project.files['src/greeting.ts'],/keep during switch/);assert.equal(writes.length,2);writes[1].finish();assert.equal(await switching,false);assert.equal(store.getSnapshot().status,'saved');const reopened=new ProjectDraftStore(()=>storage);await reopened.load(initialDraft);assert.match(reopened.getSnapshot().record!.current.project.files['src/greeting.ts'],/keep during switch/);assert.equal(reopened.getSnapshot().record!.current.project.version,firstModelStarter.version);}finally{for(const write of writes)write.finish();}
 });
 
+test('editing input during a pending reference switch preserves the matching personal code and newest input', async () => {
+  let raw = await initialDraftRaw();
+  const writes: { finish: () => void }[] = [];
+  const storage = { async getItem() { return raw; }, async setItem(_key: string, value: string) { await new Promise<void>(resolve => writes.push({ finish: resolve })); raw = value; } };
+  const store = new ProjectDraftStore(() => storage); await store.load(initialDraft);
+  const switching = store.useReference({ lessonId: 'model-instructions', stage: 'S1', kind: 'starter', project: instructionStarter });
+  await new Promise(resolve => setImmediate(resolve));
+  store.editInput('切换期间补充的问题');
+  writes[0].finish(); await new Promise(resolve => setImmediate(resolve));
+  try {
+    writes[1].finish(); assert.equal(await switching, false);
+    const reopened = new ProjectDraftStore(() => storage); await reopened.load(initialDraft);
+    assert.deepEqual(reopened.getSnapshot().record!.current.project, firstModelStarter);
+    assert.equal(reopened.getSnapshot().record!.current.input, '切换期间补充的问题');
+  } finally { for (const write of writes) write.finish(); }
+});
+
 test('a delayed failed draft write retains the newest edit and retry saves that edit',async()=>{
  let raw=await initialDraftRaw(),fail=true,rejectWrite!:(error:Error)=>void;
  const storage={async getItem(){return raw;},async setItem(_key:string,value:string){if(fail)await new Promise<void>((_resolve,reject)=>{rejectWrite=reject;});raw=value;}};

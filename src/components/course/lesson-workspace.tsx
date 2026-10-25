@@ -1,5 +1,6 @@
 'use client';
 
+import { CodeSnippet } from './code-snippet';
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { BookOpen, CheckCircle2, Clock3, Play, RotateCcw, Square, Terminal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -111,7 +112,7 @@ export function LessonWorkspace({ lesson, demoSources, chapterContext, footer }:
       <div className="lesson-objective"><strong>本节目标</strong><p>{lesson.objective}</p></div>
       <p className="prerequisite">前置知识：{lesson.prerequisites.join('、') || '无'}</p>
       {chapterContext}
-      {lesson.sections.map((section, index) => <section key={section.title}><h2><span>{String(index + 1).padStart(2, '0')}</span>{section.title}</h2>{section.paragraphs.map(p => <p key={p}>{p.split(/(\*\*[^*]+\*\*)/g).map((part, index) => part.startsWith('**') && part.endsWith('**') ? <strong className="lesson-keypoint" key={index}><span className="lesson-keypoint-start">{part.slice(2, -2).slice(0, 3)}</span>{part.slice(2, -2).slice(3)}</strong> : part)}</p>)}{section.code && <pre><code>{section.code}</code></pre>}</section>)}
+      {lesson.sections.map((section, index) => <section key={section.title}><h2><span>{String(index + 1).padStart(2, '0')}</span>{section.title}</h2>{section.paragraphs.map(p => <p key={p}>{p.split(/(\*\*[^*]+\*\*)/g).map((part, index) => part.startsWith('**') && part.endsWith('**') ? <strong className="lesson-keypoint" key={index}><span className="lesson-keypoint-start">{part.slice(2, -2).slice(0, 3)}</span>{part.slice(2, -2).slice(3)}</strong> : part)}</p>)}{section.code && <pre><CodeSnippet code={section.code} /></pre>}</section>)}
       {exercise && <ExerciseHelp exercise={exercise} desktop={desktop} preview={preview} onPreview={() => setPreview(!preview)} onApply={() => replace(exercise.reference)} />}
       <div className="lesson-footer"><LessonCompletion lessonId={lesson.id} />{footer}</div>
     </article>

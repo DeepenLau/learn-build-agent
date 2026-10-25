@@ -1,0 +1,44 @@
+[
+  {
+    "id": "model-instructions",
+    "version": "instructions-v1",
+    "input": "保留我的业务问题\n只根据这份记录回答。",
+    "next": "stream-text",
+    "firstVersion": "request-v1"
+  },
+  {
+    "id": "stream-text",
+    "version": "stream-v1",
+    "input": "请分段回答这个问题\n保留我的补充要求。",
+    "next": "stream-interruption",
+    "firstVersion": "request-v1"
+  },
+  {
+    "id": "parse-model-json",
+    "version": "parse-v1",
+    "input": "{\"region\":\"华北\",\"amountCents\":0,\"source\":\"retention-zero\"}",
+    "next": "validate-model-fields",
+    "firstVersion": "request-v1"
+  },
+  {
+    "id": "validate-model-fields",
+    "version": "structured-v1",
+    "input": "{\"region\":\"华北\",\"amountCents\":0,\"source\":\"retention-zero\"}",
+    "next": "structured-answer-challenge",
+    "firstVersion": "request-v1"
+  },
+  {
+    "id": "filter-sales-channel",
+    "version": "sales-channel-v1",
+    "input": "2026-10华东线上销售额",
+    "next": "aggregate-sales-regions",
+    "firstVersion": "request-v1"
+  },
+  {
+    "id": "context-output",
+    "version": "context-complete-v1",
+    "input": "2026-10华东线上销售额",
+    "next": "context-pairing",
+    "firstVersion": "request-v1"
+  }
+]

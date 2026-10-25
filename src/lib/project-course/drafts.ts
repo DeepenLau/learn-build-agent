@@ -4,7 +4,7 @@ import { readProjectSource } from './source';
 
 export const projectDraftKey = 'agent-lab:project-draft:v1:business-assistant';
 export interface ProjectBase { lessonId: string; stage: string; kind: 'starter' | 'reference'; project: ProjectSource }
-export interface ProjectDraft { project: ProjectSource; base: ProjectBase; revision: number; updatedAt: string }
+export interface ProjectDraft { project: ProjectSource; base: ProjectBase; revision: number; updatedAt: string; input?: string }
 export interface ProjectCheckpoint { id: string; label: string; lessonId: string; reason: 'manual' | 'before-switch'; savedAt: string; draft: ProjectDraft }
 export interface ProjectDraftRecord { schema: 1; current: ProjectDraft; checkpoints: ProjectCheckpoint[] }
 interface DraftState { hasMigrationBackup:boolean; record: ProjectDraftRecord | null; status: 'loading' | 'saving' | 'saved' | 'failed'; error: string | null; originalRaw: string | null }
@@ -21,7 +21,7 @@ function draft(value: unknown): ProjectDraft {
   if (!value || typeof value !== 'object') throw new Error('无效工程草稿');
   const item = value as ProjectDraft;
   if (!Number.isSafeInteger(item.revision) || item.revision < 0) throw new Error('无效工程修订');
-  const result = { project: readProjectSource(item.project), base: base(item.base), revision: item.revision, updatedAt: text(item.updatedAt) };
+  const result = { project: readProjectSource(item.project), base: base(item.base), revision: item.revision, updatedAt: text(item.updatedAt), ...(item.input === undefined ? {} : { input: text(item.input) }) };
   if (result.project.id !== 'business-assistant' || result.base.project.id !== result.project.id) throw new Error('工程身份不匹配');
   return result;
 }
@@ -80,6 +80,15 @@ export class ProjectDraftStore {
     if (!saved || !Object.hasOwn(saved.current.project.files, file) || saved.current.project.files[file] === code) return;
     this.editRevision++;
     const current = { ...saved.current, project: { ...saved.current.project, files: { ...saved.current.project.files, [file]: code } }, revision: saved.current.revision + 1, updatedAt: new Date().toISOString() };
+    this.publish({ ...this.state, record: { ...saved, current }, status: this.writable ? 'saving' : 'failed' });
+    clearTimeout(this.timer);
+    if (this.writable) this.timer = setTimeout(() => this.flush(), 450);
+  }
+  editInput(input: string) {
+    const saved = this.state.record;
+    if (!saved || saved.current.input === input) return;
+    this.editRevision++;
+    const current = { ...saved.current, input, updatedAt: new Date().toISOString() };
     this.publish({ ...this.state, record: { ...saved, current }, status: this.writable ? 'saving' : 'failed' });
     clearTimeout(this.timer);
     if (this.writable) this.timer = setTimeout(() => this.flush(), 450);

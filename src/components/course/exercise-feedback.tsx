@@ -1,5 +1,6 @@
 'use client';
 
+import { CodeSnippet } from './code-snippet';
 import { useId } from 'react';
 import { AlertCircle, CheckCircle2, Clock3, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -28,7 +29,7 @@ export function ExerciseFeedback({ session, stale, onLocate }: { session: CheckS
         {row.source ? <Button variant="outline" size="sm" disabled={stale} onClick={() => onLocate(row.source!)}>定位到第 {row.source.line} 行{stale ? '（代码已修改）' : ''}</Button> : row.state === 'failed' && <p className="feedback-note">无可靠源码位置，请对照本次快照和预期结果排查。</p>}
       </>}
     </div>)}
-    <details><summary>查看本次检查的代码快照</summary><pre>{report.code}</pre></details>
+    <details><summary>查看本次检查的代码快照</summary><pre><CodeSnippet code={report.code} /></pre></details>
   </div>;
 }
 
@@ -44,7 +45,7 @@ export function ExerciseHelp({ exercise, desktop, preview, onPreview, onApply }:
     <p className="feedback-note">规则验收与手动完成标记分别记录。</p>
     <details><summary>查看提示</summary>{exercise.hints.map((hint, index) => <details key={hint}><summary>提示 {index + 1}</summary><p>{hint}</p></details>)}</details>
     <Button variant="outline" onClick={onPreview} aria-expanded={preview} aria-controls={referenceId}>{preview ? '收起参考实现' : '查看参考实现'}</Button>
-    {preview && <div className="reference-preview" id={referenceId}><p>参考实现预览（尚未替换草稿）</p><pre>{exercise.reference}</pre>{desktop ? <Button onClick={onApply}>应用参考实现</Button> : <p>手机提供只读参考，请在电脑上应用并检查。</p>}</div>}
+    {preview && <div className="reference-preview" id={referenceId}><p>参考实现预览（尚未替换草稿）</p><pre><CodeSnippet code={exercise.reference} /></pre>{desktop ? <Button onClick={onApply}>应用参考实现</Button> : <p>手机提供只读参考，请在电脑上应用并检查。</p>}</div>}
     {quality && <details className="model-quality"><summary>模型质量评分清单与样例</summary><p>模拟规则检查不能证明真实模型质量。真实调用后，请为每项记录「满足／部分满足／未满足」及对应证据。</p><ul>{quality.criteria.map(criterion => <li key={criterion}>{criterion}</li>)}</ul>{quality.examples.map(example => <div key={example.answer}><pre>{example.answer}</pre><p>{example.assessment}</p></div>)}</details>}
   </section>;
 }

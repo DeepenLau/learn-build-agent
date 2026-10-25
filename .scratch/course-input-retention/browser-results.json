@@ -1,0 +1,56 @@
+[
+  {
+    "id": "model-instructions",
+    "files": 4,
+    "navigation": true,
+    "refresh": true,
+    "checkpoint": true,
+    "laterEditsArchived": true,
+    "simulatedRuns": 3
+  },
+  {
+    "id": "stream-text",
+    "files": 5,
+    "navigation": true,
+    "refresh": true,
+    "checkpoint": true,
+    "laterEditsArchived": true,
+    "simulatedRuns": 3
+  },
+  {
+    "id": "parse-model-json",
+    "files": 7,
+    "navigation": true,
+    "refresh": true,
+    "checkpoint": true,
+    "laterEditsArchived": true,
+    "simulatedRuns": 3
+  },
+  {
+    "id": "validate-model-fields",
+    "files": 7,
+    "navigation": true,
+    "refresh": true,
+    "checkpoint": true,
+    "laterEditsArchived": true,
+    "simulatedRuns": 3
+  },
+  {
+    "id": "filter-sales-channel",
+    "files": 17,
+    "navigation": true,
+    "refresh": true,
+    "checkpoint": true,
+    "laterEditsArchived": true,
+    "simulatedRuns": 3
+  },
+  {
+    "id": "context-output",
+    "files": 19,
+    "navigation": true,
+    "refresh": true,
+    "checkpoint": true,
+    "laterEditsArchived": true,
+    "simulatedRuns": 3
+  }
+]

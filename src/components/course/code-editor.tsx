@@ -10,7 +10,7 @@ type AmdRequire = { (modules: string[], ready: () => void, failed: (error: unkno
 type EditorWindow = Window & { require?: AmdRequire; monaco?: Monaco; MonacoEnvironment?: { getWorker: (id: string, label: string) => Promise<Worker> } };
 
 let editorLoading: Promise<Monaco> | undefined;
-function loadEditor(): Promise<Monaco> {
+export function loadEditor(): Promise<Monaco> {
   // Activity and Strict Mode may mount more than one editor while AMD is still loading.
   return editorLoading ??= initializeEditor().catch(error => { editorLoading = undefined; throw error; });
 }

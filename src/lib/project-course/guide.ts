@@ -1,4 +1,5 @@
 import type { ProjectSource, SourceLocation } from '../execution/types';
+import type { ProjectDraft } from './drafts';
 
 export type GuideBlock =
   | { kind: 'text' | 'observe' | 'task'; text: string }
@@ -13,6 +14,10 @@ export interface ProjectLesson {
   streaming?: boolean; optional?: boolean; modelErrors?: boolean;
   queryCache?: boolean; sampleInput?: unknown; sampleResult?: unknown; mcp?: boolean; mcpHttp?: boolean;
   check: 'graduation-contract'|'graduation-data'|'graduation-faults'|'graduation-delivery'|'graduation-replay'|'graduation-complete'|'circuit-open'|'circuit-probe'|'circuit-fallback'|'circuit-partial'|'circuit-challenge'|'evaluation-trace'|'evaluation-samples'|'evaluation-rules'|'evaluation-replay'|'evaluation-regression'|'evaluation-rating'|'evaluation-comparison'|'retry-classify' | 'retry-backoff' | 'retry-budget' | 'retry-handoff' | 'retry-challenge' | 'hostile-data' | 'hostile-scope' | 'hostile-partial' | 'hostile-fact' | 'hostile-analysis' | 'hostile-challenge' | 'task-order' | 'task-json' | 'task-checkpoint' | 'task-resume' | 'task-approval' | 'task-challenge' | 'repair-evidence' | 'repair-patch' | 'repair-review' | 'repair-boundaries' | 'repair-challenge' | 'analysis-contract' | 'analysis-artifact' | 'analysis-errors' | 'analysis-resources' | 'analysis-stop' | 'analysis-challenge' | 'cache-key' | 'cache-ttl' | 'cache-version' | 'cache-pool' | 'cache-singleflight' | 'cache-cancel' | 'cache-challenge' | 'mcp-http-lifecycle' | 'mcp-http-errors' | 'mcp-http-connection' | 'mcp-http-scope' | 'mcp-http-challenge' | 'preference-write' | 'preference-source' | 'preference-recall' | 'preference-context' | 'preference-correction' | 'preference-challenge' | 'report-contract' | 'report-facts' | 'report-request' | 'report-review' | 'report-delivery' | 'context-fixed' | 'context-window' | 'context-compact' | 'context-summary' | 'context-summary-validation' | 'context-summary-challenge' | 'mcp-initialize' | 'mcp-discovery' | 'mcp-query' | 'mcp-result' | 'mcp-challenge' | 'sales-filter' | 'sales-regions' | 'sales-comparison' | 'sales-tool-challenge' | 'sales-debug' | 'context-lifecycle' | 'context-output' | 'context-pairing' | 'context-followups' | 'loop-decision' | 'loop-batch' | 'loop-bounds' | 'loop-partial' | 'loop-challenge' | 'request' | 'instructions' | 'streaming' | 'stream-errors' | 'budget' | 'json' | 'fields' | 'tool-description' | 'tool-validation' | 'tool-execution' | 'tool-feedback' | 'model-errors'; blocks: GuideBlock[];
+}
+
+export function projectRunInput(draft: ProjectDraft, lessons: readonly ProjectLesson[]): string {
+  return draft.input ?? lessons.find(lesson => lesson.id === draft.base.lessonId)?.input ?? '学习者';
 }
 
 export function referenceCode(lesson: ProjectLesson, block: Extract<GuideBlock, { kind: 'code' }>): string {

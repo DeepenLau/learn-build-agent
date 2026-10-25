@@ -1,5 +1,6 @@
 'use client';
 
+import { CodeSnippet } from './code-snippet';
 import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { projectLessons } from '@/lib/project-course/lessons';
@@ -24,7 +25,7 @@ function LazyDetails({title,children,checkpointId}:{title:ReactNode;children:Rea
   return <details data-checkpoint={checkpointId} onToggle={event=>setOpen(event.currentTarget.open)}><summary>{title}</summary>{open?children:null}</details>;
 }
 function ProjectFiles({ project }: { project: ProjectSource }) {
-  return <>{Object.entries(project.files).map(([file, code]) => <LazyDetails key={file} title={file}><pre>{code}</pre></LazyDetails>)}</>;
+  return <>{Object.entries(project.files).map(([file, code]) => <LazyDetails key={file} title={file}><pre><CodeSnippet code={code} /></pre></LazyDetails>)}</>;
 }
 
 export function ProjectDraftControls({ draft, lesson, editable, onSwitch }: { draft: Draft; lesson?: ProjectLesson; editable: boolean; onSwitch: () => void }) {
@@ -58,7 +59,7 @@ export function ProjectDraftControls({ draft, lesson, editable, onSwitch }: { dr
     <h2 className="font-semibold">工程草稿与检查点</h2>
     <p role="status">{draft.status === 'saved' ? '工程已自动保存' : draft.status === 'saving' ? '正在保存工程…' : '工程尚未保存'} · 编辑修订 {current.revision}</p>
     <p>当前基准：{current.base.stage} / {current.base.project.version}。跨课继续使用这份工程，回看旧课不会恢复旧代码。</p>
-    <p>工程检查点保存代码；业务任务的执行位置会在任务恢复课单独保存。记录仅在当前浏览器，清除站点数据会丢失。</p>
+    <p>工程检查点保存代码与输入；业务任务的执行位置会在任务恢复课单独保存。记录仅在当前浏览器，清除站点数据会丢失。</p>
     {progress.error && <p role="alert">{progress.error}</p>}
     {draft.error && <div role="alert"><p>{draft.error}</p><Button variant="outline" onClick={async()=>{await draft.store.flush();}}>重试保存工程</Button></div>}
     <Button variant="outline" onClick={() => downloadLearningFile(saved, 'project-learning-record.json')}>导出工程记录备份</Button>
@@ -71,7 +72,7 @@ export function ProjectDraftControls({ draft, lesson, editable, onSwitch }: { dr
       <label className="block my-2">选择参考版本<select aria-label="选择参考版本" value={selected} onChange={event => setSelected(event.target.value)}>{referenceVersions.map(item => <option value={`${item.lessonId}:${item.kind}`} key={`${item.lessonId}:${item.kind}`}>{item.label} · {item.project.version}</option>)}</select></label>
       <label className="block my-2">比较对象<select aria-label="比较对象" value={compareBase ? 'base' : 'current'} onChange={event => setCompareBase(event.target.value === 'base')}><option value="current">我的当前工程</option><option value="base">原参考基准 · {current.base.project.version}</option></select></label>
       <p>这里只查看参考。使用所选版本时，会先保存当前工程为检查点；不会补记阅读完成或验收通过。</p>
-      {compareFiles.map(file => <LazyDetails key={file} title={<>{file} · {compared.files[file] === selectedReference.project.files[file] ? '相同' : '有变化'}</>}><p>{compareBase ? `原参考基准 · ${compared.version}` : '我的当前文件'}</p><pre>{compared.files[file] ?? '当前工程没有此文件'}</pre><p>所选参考 · {selectedReference.project.version}</p><pre>{selectedReference.project.files[file] ?? '参考版本没有此文件'}</pre></LazyDetails>)}
+      {compareFiles.map(file => <LazyDetails key={file} title={<>{file} · {compared.files[file] === selectedReference.project.files[file] ? '相同' : '有变化'}</>}><p>{compareBase ? `原参考基准 · ${compared.version}` : '我的当前文件'}</p><pre>{compared.files[file] === undefined ? '当前工程没有此文件' : <CodeSnippet code={compared.files[file]} />}</pre><p>所选参考 · {selectedReference.project.version}</p><pre>{selectedReference.project.files[file] === undefined ? '参考版本没有此文件' : <CodeSnippet code={selectedReference.project.files[file]} />}</pre></LazyDetails>)}
       <Button disabled={!canEdit} onClick={() => void change(()=>draft.store.useReference(selectedReference),async()=>{await progress.store.recordReference(selectedReference,draft.store.getSnapshot().record!.current.revision);onSwitch();})}>保留当前工程并使用所选参考</Button>
       <LazyDetails title={<>查看原基准 · {current.base.project.version}</>}><ProjectFiles project={current.base.project} /><ProjectExport project={current.base.project} label="下载原基准工程" /></LazyDetails>
     </LazyDetails>

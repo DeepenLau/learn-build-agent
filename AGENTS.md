@@ -8,6 +8,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Implementation research
+
+- 遇到不熟悉的功能，不要立即从零实现。先检索 GitHub 上维护活跃、许可证明确的同类开源项目，比较实现思路、依赖和已知问题。优先借鉴经过验证的设计，不要直接复制不兼容或来源不明的代码。
+
 ## Package management
 
 - 使用 `package.json` 声明的 Node.js 和 pnpm 版本，依赖变更同步更新 `pnpm-lock.yaml`。

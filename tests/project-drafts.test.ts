@@ -3,6 +3,10 @@ import test from 'node:test';
 import { ProjectDraftStore } from '../src/lib/project-course/drafts';
 import { firstModelStarter, firstModelProject, instructionStarter } from '../src/lib/project-course/stage-one';
 import { executeSandbox } from '../src/lib/execution/sandbox';
+import { simulateProjectModel } from '../src/lib/execution/project-simulation';
+import { projectRunInput } from '../src/lib/project-course/guide';
+import { projectLessons } from '../src/lib/project-course/lessons';
+import { structuredAnswerProject } from '../src/lib/project-course/structured';
 
 function memoryStorage() {
   const records = new Map<string, string>();
@@ -111,4 +115,109 @@ test('draft loading keeps known project fields and excludes unrelated credential
   assert.equal(reopened.getSnapshot().status, 'saved');
   assert.doesNotMatch(JSON.stringify(reopened.getSnapshot().record), /synthetic-credential-sentinel/);
   assert.deepEqual(reopened.getSnapshot().record!.current.project, firstModelStarter);
+});
+
+test('an older structured draft keeps a matching default input when opened on the first lesson', async () => {
+  const storage = memoryStorage();
+  const previous = new ProjectDraftStore(() => storage);
+  await previous.load({ lessonId: 'validate-model-fields', stage: 'S1', kind: 'reference', project: structuredAnswerProject });
+  const store = new ProjectDraftStore(() => storage);
+  await store.load(first);
+  const current = store.getSnapshot().record!.current;
+  assert.equal(current.input, undefined, 'old records do not need rewriting');
+  assert.deepEqual(current.project, structuredAnswerProject);
+  const input = projectRunInput(current, projectLessons);
+  assert.deepEqual(JSON.parse(input), { region: '华东', amountCents: 32000, source: 'row-01' });
+  const result = await executeSandbox({ project: current.project, input }, { simulatedModel: simulateProjectModel });
+  assert.equal(result.status, 'completed', result.error);
+});
+
+test('custom and empty inputs survive lesson changes and refresh without changing code revisions', async () => {
+  const storage = memoryStorage();
+  const store = new ProjectDraftStore(() => storage); await store.load(first);
+  store.edit('src/greeting.ts', 'export function greet() { return "my preserved code"; }');
+  const before = structuredClone(store.getSnapshot().record!.current);
+  const input = '我的第一行问题\n我的补充要求';
+  store.editInput(input);
+  await store.load(second);
+  assert.equal(projectRunInput(store.getSnapshot().record!.current, projectLessons), input);
+  assert.deepEqual(store.getSnapshot().record!.current.project, before.project);
+  assert.equal(store.getSnapshot().record!.current.revision, before.revision);
+  await store.flush();
+  const reopened = new ProjectDraftStore(() => storage); await reopened.load(second);
+  assert.equal(projectRunInput(reopened.getSnapshot().record!.current, projectLessons), input);
+  reopened.editInput(''); await reopened.flush();
+  const empty = new ProjectDraftStore(() => storage); await empty.load(first);
+  assert.equal(projectRunInput(empty.getSnapshot().record!.current, projectLessons), '');
+});
+
+test('reference switches and checkpoint restores keep each input with its own code', async () => {
+  const storage = memoryStorage();
+  const store = new ProjectDraftStore(() => storage); await store.load(first);
+  store.edit('src/main.ts', 'export function run() { return "my code"; }');
+  store.editInput('我的输入');
+  await store.saveCheckpoint('代码与输入', first.lessonId);
+  const point = store.getSnapshot().record!.checkpoints[0];
+  await store.useReference({ lessonId: 'validate-model-fields', stage: 'S1', kind: 'reference', project: structuredAnswerProject });
+  assert.deepEqual(JSON.parse(projectRunInput(store.getSnapshot().record!.current, projectLessons)), { region: '华东', amountCents: 32000, source: 'row-01' });
+  assert.equal(store.getSnapshot().record!.checkpoints.at(-1)!.draft.input, '我的输入');
+  await store.restoreCheckpoint(point.id);
+  assert.equal(store.getSnapshot().record!.current.input, '我的输入');
+  assert.equal(store.getSnapshot().record!.current.project.files['src/main.ts'], 'export function run() { return "my code"; }');
+});
+
+test('a failed input save keeps the editable value in memory and retry preserves code', async () => {
+  const storage = memoryStorage();
+  let fail = false;
+  const store = new ProjectDraftStore(() => ({ getItem: storage.getItem, setItem: (key, value) => { if (fail) throw new Error('quota'); storage.setItem(key, value); } }));
+  await store.load(first);
+  const saved = [...storage.records.values()][0];
+  fail = true; store.editInput('待重试的输入');
+  assert.equal(await store.flush(), false);
+  assert.equal(store.getSnapshot().record!.current.input, '待重试的输入');
+  assert.equal([...storage.records.values()][0], saved);
+  fail = false; assert.equal(await store.flush(), true);
+  assert.deepEqual(store.getSnapshot().record!.current.project, firstModelStarter);
+});
+
+test('invalid stored input is rejected without overwriting the original record', async () => {
+  const storage = memoryStorage();
+  const store = new ProjectDraftStore(() => storage); await store.load(first);
+  const key = 'agent-lab:project-draft:v1:business-assistant';
+  const malformed = JSON.parse(storage.getItem(key)!);
+  malformed.current.input = { unexpected: true };
+  const original = JSON.stringify(malformed); storage.setItem(key, original);
+  const reopened = new ProjectDraftStore(() => storage); await reopened.load(first);
+  assert.equal(reopened.getSnapshot().status, 'failed');
+  assert.equal(reopened.getSnapshot().originalRaw, original);
+  assert.equal(storage.getItem(key), original);
+});
+
+test('every published course preserves edited files and input through navigation, reload and checkpoint restoration', async () => {
+  for (let index = 0; index < projectLessons.length; index++) {
+    const lesson = projectLessons[index];
+    const other = projectLessons[(index + 1) % projectLessons.length];
+    const storage = memoryStorage();
+    const store = new ProjectDraftStore(() => storage);
+    await store.load({ lessonId: lesson.id, stage: lesson.stage, kind: 'reference', project: lesson.reference });
+    assert.equal(projectRunInput(store.getSnapshot().record!.current, projectLessons), lesson.input, lesson.id);
+    const entry = lesson.reference.entry;
+    store.edit(entry, `${lesson.reference.files[entry]}\n// retained learner code: ${lesson.id}\n`);
+    store.editInput(`${lesson.input}\n个人输入：${lesson.id}`);
+    const expected = structuredClone(store.getSnapshot().record!.current);
+    await store.saveCheckpoint(lesson.title, lesson.id);
+    const point = store.getSnapshot().record!.checkpoints[0];
+    const next = { lessonId: other.id, stage: other.stage, kind: 'reference' as const, project: other.reference };
+    await store.load(next);
+    assert.deepEqual(store.getSnapshot().record!.current, expected, lesson.id);
+    const refreshed = new ProjectDraftStore(() => storage); await refreshed.load(next);
+    assert.deepEqual(refreshed.getSnapshot().record!.current, expected, lesson.id);
+    await refreshed.useReference(next);
+    assert.deepEqual(refreshed.getSnapshot().record!.checkpoints.at(-1)!.draft, expected, lesson.id);
+    assert.equal(projectRunInput(refreshed.getSnapshot().record!.current, projectLessons), other.input, other.id);
+    await refreshed.restoreCheckpoint(point.id);
+    const restored = new ProjectDraftStore(() => storage); await restored.load(next);
+    assert.deepEqual(restored.getSnapshot().record!.current.project, expected.project, lesson.id);
+    assert.equal(projectRunInput(restored.getSnapshot().record!.current, projectLessons), expected.input, lesson.id);
+  }
 });
