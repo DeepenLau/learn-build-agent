@@ -17,6 +17,14 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { computeProjectDiffSummary } from '@/lib/code-view';
 import {
   getSnapshotProject,
@@ -572,74 +580,82 @@ export function ConversationPane({
           </div>
         ) : null}
 
-        {/* Hint popover */}
-        {hintOpen && !isCompleted ? (
-          <div
-            role="dialog"
+        {/* Hint dialog using Base UI Dialog primitive */}
+        <Dialog open={hintOpen && !isCompleted} onOpenChange={setHintOpen}>
+          <DialogContent
             aria-label="提示思路与参考提示词"
-            className="absolute right-6 bottom-[calc(100%+6px)] left-6 z-20 flex flex-col gap-2.5 rounded-[7px] border border-border bg-popover p-3.5 text-xs shadow-lg"
+            className="max-h-[82dvh] overflow-y-auto p-5 sm:max-w-lg"
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold text-foreground">本步工程要素提示</span>
-              <button
-                type="button"
-                onClick={() => setHintOpen(false)}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                收起
-              </button>
-            </div>
-            <ul className="flex flex-col gap-1.5 text-muted-foreground">
-              {activeCriteria.map(item => (
-                <li key={item.id} className="leading-relaxed">
-                  <span className="font-medium text-foreground">{item.label}：</span>
-                  {item.hint}
-                </li>
-              ))}
-            </ul>
-            {conversation.mode === 'two-round' && record.phase === 'unstarted' ? (
-              <div className="flex items-center gap-2 border-t border-border pt-2">
-                <button
-                  type="button"
-                  onClick={() => setPreferFullHint(false)}
-                  className={cn(
-                    'rounded-[4px] px-2 py-0.5 text-xs',
-                    !preferFullHint
-                      ? 'bg-[var(--role-builder-soft)] font-medium text-[var(--role-builder)]'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  首轮基础目标（体验初版踩坑）
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPreferFullHint(true)}
-                  className={cn(
-                    'rounded-[4px] px-2 py-0.5 text-xs',
-                    preferFullHint
-                      ? 'bg-[var(--role-agent-soft)] font-medium text-[var(--role-agent)]'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  一步写全约束（直达参考实现）
-                </button>
+            <DialogHeader>
+              <DialogTitle className="text-sm font-semibold">本步工程要素提示</DialogTitle>
+              <DialogDescription className="text-xs">
+                对照下方要素拟定本课开发提示词，或直接填入参考提示词后按需修改再发送。
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="flex flex-col gap-3 text-xs">
+              <ul className="flex flex-col gap-1.5 text-muted-foreground">
+                {activeCriteria.map(item => (
+                  <li key={item.id} className="leading-relaxed">
+                    <span className="font-medium text-foreground">{item.label}：</span>
+                    {item.hint}
+                  </li>
+                ))}
+              </ul>
+
+              {conversation.mode === 'two-round' && record.phase === 'unstarted' ? (
+                <div className="flex flex-wrap items-center gap-2 border-t border-border pt-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setPreferFullHint(false)}
+                    className={cn(
+                      'rounded-[4px] px-2 py-1 text-xs transition-colors',
+                      !preferFullHint
+                        ? 'bg-[var(--role-builder-soft)] font-medium text-[var(--role-builder)]'
+                        : 'text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    首轮基础目标（体验初版踩坑）
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreferFullHint(true)}
+                    className={cn(
+                      'rounded-[4px] px-2 py-1 text-xs transition-colors',
+                      preferFullHint
+                        ? 'bg-[var(--role-agent-soft)] font-medium text-[var(--role-agent)]'
+                        : 'text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    一步写全约束（直达参考实现）
+                  </button>
+                </div>
+              ) : null}
+
+              <div className="rounded-[5px] border border-border bg-[var(--code-surface)] px-3 py-2.5 leading-relaxed text-foreground">
+                {recommendedPreview}
               </div>
-            ) : null}
-            <div className="rounded-[5px] border border-border bg-[var(--code-surface)] px-2.5 py-2 leading-relaxed text-foreground">
-              {recommendedPreview}
             </div>
-            <div className="flex justify-end gap-2">
+
+            <DialogFooter>
               <Button
                 type="button"
-                size="xs"
+                size="sm"
                 variant="outline"
+                onClick={() => setHintOpen(false)}
+              >
+                收起
+              </Button>
+              <Button
+                type="button"
+                size="sm"
                 onClick={() => handleFillReferencePrompt(preferFullHint)}
               >
                 填入输入框（可修改后发送）
               </Button>
-            </div>
-          </div>
-        ) : null}
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {/* Frameless criteria status strip */}
         {!isCompleted && activeCriteria.length > 0 ? (

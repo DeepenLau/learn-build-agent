@@ -184,7 +184,7 @@ export function getHostCopy(host: WorkbenchHostKind): BusinessAssistantHostCopy 
   }
   return {
     ledgerStorageTag: ':experience',
-    taskStoragePath: 'IndexedDB (:experience)',
+    taskStoragePath: 'localStorage (:experience)',
     pendingReportBadge: '待人工审批 · 沙箱未登记',
     approvedReportBadge: '已批准版本 · 待生成预览',
     primaryApproveDeliverLabel: '批准并生成下载预览',

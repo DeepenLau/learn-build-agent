@@ -28,10 +28,11 @@ export function createExperienceContext(storage: () => Pick<Storage, 'getItem' |
   }));
 }
 
-export function createExperienceEvaluationStorage(storage: Pick<RecordStorage, 'getItem' | 'setItem'> = createBrowserRecordStorage()) {
+export function createExperienceEvaluationStorage(storage: Pick<RecordStorage, 'getItem' | 'setItem' | 'removeItem'> = createBrowserRecordStorage()) {
   return {
     getItem: (key: string) => storage.getItem(key + ':experience'),
     setItem: (key: string, value: string) => storage.setItem(key + ':experience', value),
+    ...(storage.removeItem ? { removeItem: (key: string) => storage.removeItem!(key + ':experience') } : {}),
   };
 }
 

@@ -9,6 +9,7 @@ import { startExecution } from '@/lib/execution/client';
 import type { ProjectScenario, ProjectSource, SandboxResult, TraceEvent } from '@/lib/execution/types';
 import { providers } from '@/lib/models/config';
 import { projectModelBudget } from '@/lib/models/project';
+import { downloadProjectExportArchive } from '@/lib/project-course/download-export';
 import { browserPreferenceStore } from '@/lib/project-course/preference-browser';
 import { browserReportStore } from '@/lib/project-course/report-browser';
 import { browserTaskStore } from '@/lib/project-course/task-browser';
@@ -178,23 +179,9 @@ export function ProjectExperience({
     setExporting(true);
     setNotice('');
     try {
-      const response = await fetch('/api/project-export', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          id: selected.project.id,
-          version: selected.project.version,
-          entry: selected.project.entry,
-          files: selected.project.files,
-        }),
+      await downloadProjectExportArchive(selected.project, {
+        errorMessage: '工程导出失败，请稍后重试。',
       });
-      if (!response.ok) throw new Error('工程导出失败，请稍后重试。');
-      const url = URL.createObjectURL(await response.blob());
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'my-business-assistant.tar';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
       setNotice(`已导出 ${selected.label}（${selected.project.version}），解压后按 README.md 安装并启动。`);
     } catch (caught) {
       setNotice(caught instanceof Error ? caught.message : '工程导出失败，请重试。');

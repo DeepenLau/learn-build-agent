@@ -236,12 +236,48 @@ export function ReportApprovalCard({
   );
 }
 
-function taskStepIndex(position: string): number {
+export const TASK_POSITIONS = [
+  'query',
+  'report',
+  'partial-report',
+  'partial',
+  'approval',
+  'delivery',
+  'complete',
+  'needs-review',
+  'blocked',
+] as const;
+
+export type RealTaskPosition = (typeof TASK_POSITIONS)[number];
+
+export function taskStepIndex(position: string): number {
   if (position === 'saved' || position === 'start' || position === 'init') return 1;
-  if (position === 'query' || position === 'queried') return 2;
-  if (position === 'report' || position === 'approval' || position === 'awaiting-approval' || position === 'pending' || position === 'partial' || position === 'needs-review') return 3;
-  if (position === 'delivered' || position === 'completed' || position === 'done') return 4;
+  if (position === 'query' || position === 'queried' || position === 'blocked') return 2;
+  if (
+    position === 'report' ||
+    position === 'partial-report' ||
+    position === 'approval' ||
+    position === 'awaiting-approval' ||
+    position === 'pending' ||
+    position === 'partial' ||
+    position === 'needs-review'
+  ) {
+    return 3;
+  }
+  if (
+    position === 'delivery' ||
+    position === 'complete' ||
+    position === 'delivered' ||
+    position === 'completed' ||
+    position === 'done'
+  ) {
+    return 4;
+  }
   return 2;
+}
+
+export function isTaskTerminalPosition(position: string): boolean {
+  return taskStepIndex(position) >= 4;
 }
 
 export function TaskCheckpointCard({
@@ -275,6 +311,7 @@ export function TaskCheckpointCard({
   const isHandoff = retry.status === 'handoff';
   const handoff = asRecord(retry.handoff);
   const stepNum = taskStepIndex(position);
+  const isTerminal = isTaskTerminalPosition(position);
   const facts = extractFactsFromValue(taskValue);
   const totalFactsCents = facts.reduce((sum, item) => sum + (item.amountCents ?? 0), 0);
 
@@ -314,7 +351,11 @@ export function TaskCheckpointCard({
           </div>
           <div className={`baw-step-node ${stepNum >= 4 ? 'done' : ''}`}>
             <strong>4. 审批与交付</strong>
-            {stepNum >= 4 ? '已复用回执完成交付' : '等待人工批准后交付'}
+            {position === 'complete' || position === 'completed' || position === 'delivered' || position === 'done'
+              ? '已复用回执完成交付'
+              : position === 'delivery'
+                ? '已批准并进入交付阶段'
+                : '等待人工批准后交付'}
           </div>
         </div>
 
@@ -381,15 +422,15 @@ export function TaskCheckpointCard({
               <button
                 type="button"
                 className="baw-btn baw-btn-primary baw-btn-sm"
-                disabled={disabled || stepNum >= 4}
+                disabled={disabled || isTerminal}
                 onClick={() => void onResume(taskId, 1)}
               >
-                {stepNum >= 4 ? '四阶段已完成' : '推进下一阶段'}
+                {isTerminal ? '四阶段已完成' : '推进下一阶段'}
               </button>
               <button
                 type="button"
                 className="baw-btn baw-btn-sm"
-                disabled={disabled || stepNum >= 4}
+                disabled={disabled || isTerminal}
                 onClick={() => void onResume(taskId, 2)}
               >
                 推进两阶段

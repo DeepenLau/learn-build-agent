@@ -2,11 +2,17 @@ import type { ProjectDiffSummary, ProjectFileDiffSummary } from '../code-view/di
 import { salesData } from '../course/sales-data';
 import type { ProjectScenario, ProjectSource } from '../execution/types';
 import type { EvaluationPlan } from './evaluation-engine';
+import {
+  EvaluationHistory,
+  evaluationHistoryKey,
+  type EvaluationStorage,
+} from './evaluation-history';
 import { evaluationBaseline } from './evaluation-projects';
 import { stageReferences } from './final-project';
 import { graduationData } from './graduation-source';
 import type { ProjectLesson } from './guide';
 import type { ProjectNavigationItem } from './navigation';
+import { createBrowserRecordStorage } from './record-storage';
 import { salesQueryCheckData } from './sales-query-checks';
 
 export type ConsoleTabId = 'runtime' | 'checks' | 'ledger' | 'eval';
@@ -714,3 +720,14 @@ export async function clearBrowserLedgerCategory(tab: LedgerSubTabId): Promise<v
     window.localStorage.removeItem(key);
   }
 }
+
+export async function clearBrowserEvaluationRecords(
+  storage?: EvaluationStorage,
+): Promise<boolean> {
+  const targetStorage = storage ?? (typeof window !== 'undefined' ? createBrowserRecordStorage() : null);
+  if (!targetStorage) return false;
+  const history = new EvaluationHistory(targetStorage);
+  return history.clear();
+}
+
+export { evaluationHistoryKey };

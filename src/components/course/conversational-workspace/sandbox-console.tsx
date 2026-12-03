@@ -46,6 +46,7 @@ import { browserReportStore } from '@/lib/project-course/report-browser';
 import { browserTaskStore } from '@/lib/project-course/task-browser';
 import {
   buildEvaluationBaselines,
+  clearBrowserEvaluationRecords,
   clearBrowserLedgerCategory,
   twoMonthReplayEvaluationPlan,
   type ConsoleTabId,
@@ -173,6 +174,8 @@ export function SandboxConsole({
   const conversations = useProjectConversations();
   const [ledgerVersion, setLedgerVersion] = useState(0);
   const [ledgerNotice, setLedgerNotice] = useState('');
+  const [evalVersion, setEvalVersion] = useState(0);
+  const [evalNotice, setEvalNotice] = useState('');
 
   const taskIO = useMemo<TaskControlsIO>(
     () => ({
@@ -213,12 +216,24 @@ export function SandboxConsole({
     setLedgerNotice(`已清空本浏览器的「${LEDGER_LABELS[safeLedgerTab]}」测试记录，不影响学习进度与历史备份。`);
   }
 
+  async function handleClearEvaluations() {
+    setEvalNotice('');
+    const cleared = await clearBrowserEvaluationRecords();
+    if (!cleared) {
+      setEvalNotice('未能清空本浏览器的「工程评测」测试记录，请稍后重试。');
+      return;
+    }
+    setEvalVersion(version => version + 1);
+    setEvalNotice('已清空本浏览器的「工程评测」测试记录，不影响学习进度与历史备份。');
+  }
+
   // Primary CTA discipline: once lesson is passed, top rail `下一课` is the sole solid primary button.
   const emphasizeRunButton = lessonStatus !== 'passed' && !conversationCompleted;
   const emphasizeCheckButton = lessonStatus !== 'passed' && conversationCompleted;
 
   return (
     <section
+      id="project-checks"
       aria-label="业务助理沙箱控制台"
       className="flex h-full min-h-0 flex-col bg-background"
     >
@@ -914,12 +929,34 @@ export function SandboxConsole({
               </select>
             </label>
 
-            <ProjectExport
-              project={mountedProject}
-              baseline={selectedBaseline.project}
-              label="下载当前与基准工程"
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <ProjectExport
+                project={mountedProject}
+                baseline={selectedBaseline.project}
+                label="下载当前与基准工程"
+              />
+              <Button
+                type="button"
+                size="xs"
+                variant="ghost"
+                disabled={running || checking || evaluating}
+                onClick={() => void handleClearEvaluations()}
+                className="gap-1 text-muted-foreground hover:text-destructive"
+              >
+                <Trash2 className="size-3" aria-hidden="true" />
+                <span>清空本类测试记录</span>
+              </Button>
+            </div>
           </div>
+
+          {evalNotice ? (
+            <p
+              role="status"
+              className="mb-3 rounded-[5px] border border-border bg-muted/60 px-3 py-1.5 text-xs text-foreground"
+            >
+              {evalNotice}
+            </p>
+          ) : null}
 
           {capabilities.evalPlanPreset === 'two-month-replay' ? (
             <div
@@ -962,6 +999,7 @@ export function SandboxConsole({
           ) : null}
 
           <ProjectEvaluationPanel
+            key={evalVersion}
             storage={createBrowserRecordStorage}
             disabled={running || checking}
             onBusy={onEvaluatingChange}

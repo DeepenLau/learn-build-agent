@@ -56,6 +56,7 @@ import {
   type Provider,
 } from '@/lib/models/config';
 import type { ModelSource } from '@/lib/models/sources';
+import { downloadProjectExportArchive } from '@/lib/project-course/download-export';
 import type { ProjectLesson } from '@/lib/project-course/guide';
 import {
   searchProjectNavigation,
@@ -191,26 +192,9 @@ export function WorkspaceTopRail({
     setExporting(true);
     setExportStatus('');
     try {
-      const response = await fetch('/api/project-export', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          id: mountedProject.id,
-          version: mountedProject.version,
-          entry: mountedProject.entry,
-          files: mountedProject.files,
-        }),
+      await downloadProjectExportArchive(mountedProject, {
+        errorMessage: '导出失败，请重试。',
       });
-      if (!response.ok) {
-        throw new Error('导出失败，请重试。');
-      }
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = 'my-business-assistant.tar';
-      anchor.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
       setExportStatus(`已导出 ${mountedSnapshotLabel}（${mountedProject.version}）`);
     } catch (caught) {
       setExportStatus(caught instanceof Error ? caught.message : '导出失败，请重试。');

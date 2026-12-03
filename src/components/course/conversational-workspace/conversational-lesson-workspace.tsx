@@ -32,6 +32,7 @@ import {
 } from '@/lib/project-course/conversation';
 import type { ProjectLesson } from '@/lib/project-course/guide';
 import { runProjectChecks } from '@/lib/project-course/guide-checks';
+import { parseLessonDeepLinkHash } from '@/lib/project-course/lesson-hash';
 import type { ProjectNavigationItem } from '@/lib/project-course/navigation';
 import { browserPreferenceStore } from '@/lib/project-course/preference-browser';
 import { browserReportStore } from '@/lib/project-course/report-browser';
@@ -108,6 +109,7 @@ export function ConversationalLessonWorkspace({
   // Code stage state (null = derive cleanly from persisted snapshot without effect cascades)
   const [userCodeViewMode, setUserCodeViewMode] = useState<CodeStageViewMode | null>(null);
   const [inspectPatchSnapshot, setInspectPatchSnapshot] = useState<SnapshotTarget | null>(null);
+  const [deepLinkSnapshot, setDeepLinkSnapshot] = useState<SnapshotTarget | null>(null);
   const [userSelectedFile, setUserSelectedFile] = useState<string | null>(null);
   const [focusLines, setFocusLines] = useState<LineRange | null>(null);
   const [revealDiff, setRevealDiff] = useState(false);
@@ -184,6 +186,12 @@ export function ConversationalLessonWorkspace({
     [lesson, mountedSnapshot],
   );
 
+  const codeDisplaySnapshot: SnapshotTarget = deepLinkSnapshot ?? mountedSnapshot;
+  const codeDisplayProject: ProjectSource = useMemo(
+    () => getSnapshotProject(lesson, codeDisplaySnapshot) ?? mountedProject,
+    [lesson, codeDisplaySnapshot, mountedProject],
+  );
+
   const diffTargetProject: ProjectSource = useMemo(
     () => getSnapshotProject(lesson, effectiveDiffTargetSnapshot) ?? lesson.reference,
     [lesson, effectiveDiffTargetSnapshot],
@@ -206,9 +214,9 @@ export function ConversationalLessonWorkspace({
   }, [isDiagnostic, effectiveDiffTargetSnapshot, diffBaseProject, diffTargetProject]);
 
   const selectedFile =
-    userSelectedFile && Object.hasOwn(mountedProject.files, userSelectedFile)
+    userSelectedFile && Object.hasOwn(codeDisplayProject.files, userSelectedFile)
       ? userSelectedFile
-      : (diffSummary?.changedFiles[0]?.path ?? mountedProject.entry);
+      : (diffSummary?.changedFiles[0]?.path ?? codeDisplayProject.entry);
 
   const persistedCheckReport = progress.record.checks[lesson.id] ?? null;
   const visibleCheckReport = localCheckReport ?? persistedCheckReport;
@@ -237,6 +245,39 @@ export function ConversationalLessonWorkspace({
     },
     [consoleExpanded, setVerticalSplit],
   );
+
+  // Sync /knowledge-map deep links (#project-checks and #project-block-N) on mount and hashchange
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const applyHash = () => {
+      const target = parseLessonDeepLinkHash(window.location.hash, lesson);
+      if (!target) return;
+      if (target.kind === 'checks') {
+        handleChangeConsoleTab('checks');
+        window.requestAnimationFrame(() => {
+          const el = document.getElementById('project-checks');
+          if (!el) return;
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        });
+        return;
+      }
+      const { location } = target;
+      setDeepLinkSnapshot(location.version);
+      setInspectPatchSnapshot(location.version === 'starter' ? null : location.version);
+      setUserCodeViewMode(location.version === 'starter' ? 'starter' : 'full');
+      setUserSelectedFile(location.file);
+      setRevealDiff(false);
+      setFocusLines({ start: location.startLine, end: location.endLine });
+    };
+
+    const frameId = window.requestAnimationFrame(applyHash);
+    window.addEventListener('hashchange', applyHash);
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.removeEventListener('hashchange', applyHash);
+    };
+  }, [lesson, handleChangeConsoleTab]);
 
   const handleToggleConsoleExpand = useCallback(() => {
     setConsoleExpanded(prev => {
@@ -419,6 +460,7 @@ export function ConversationalLessonWorkspace({
     setConsoleTab('runtime');
     setScenario(presetScenario);
     setMirrorDisabled(nextMirrorDisabled);
+    setDeepLinkSnapshot(null);
     if (!isDiagnostic && record.activeSnapshot !== 'starter') {
       setUserCodeViewMode('starter');
     }
@@ -465,6 +507,7 @@ export function ConversationalLessonWorkspace({
       const summary = computeProjectDiffSummary(fromProject, toProject);
       const firstChanged = summary.changedFiles[0]?.path ?? toProject.entry;
 
+      setDeepLinkSnapshot(null);
       setInspectPatchSnapshot(null);
       setUserCodeViewMode('diff');
       setUserSelectedFile(firstChanged);
@@ -476,6 +519,7 @@ export function ConversationalLessonWorkspace({
 
   async function handleResetConversation() {
     await lessonConversations.store.resetLesson(lesson);
+    setDeepLinkSnapshot(null);
     setInspectPatchSnapshot(null);
     setUserCodeViewMode(null);
     setUserSelectedFile(null);
@@ -486,6 +530,7 @@ export function ConversationalLessonWorkspace({
 
   function handleLocateAnchor(anchor: CodeAnchor) {
     const resolved = resolveCodeAnchor(lesson, anchor);
+    setDeepLinkSnapshot(null);
     setUserSelectedFile(anchor.file);
     setRevealDiff(false);
     if (isDiagnostic) {
@@ -504,6 +549,7 @@ export function ConversationalLessonWorkspace({
   }
 
   function handleSelectPatchFile(filePath: string, snapshot: SnapshotTarget) {
+    setDeepLinkSnapshot(null);
     setInspectPatchSnapshot(snapshot);
     setUserSelectedFile(filePath);
     setUserCodeViewMode('diff');
@@ -679,9 +725,10 @@ export function ConversationalLessonWorkspace({
                 >
                   <CodeReviewStage
                     isDiagnostic={isDiagnostic}
-                    mountedProject={mountedProject}
-                    mountedSnapshot={mountedSnapshot}
+                    mountedProject={codeDisplayProject}
+                    mountedSnapshot={codeDisplaySnapshot}
                     conversationSnapshot={record.activeSnapshot}
+                    inspectedSnapshot={deepLinkSnapshot}
                     diffBaseProject={diffBaseProject}
                     diffTargetProject={diffTargetProject}
                     diffSummary={diffSummary}
@@ -697,6 +744,7 @@ export function ConversationalLessonWorkspace({
                       setRevealDiff(false);
                     }}
                     onChangeViewMode={mode => {
+                      setDeepLinkSnapshot(null);
                       setInspectPatchSnapshot(null);
                       setUserCodeViewMode(mode);
                       setFocusLines(null);

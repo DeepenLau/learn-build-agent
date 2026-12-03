@@ -21,6 +21,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+  downloadProjectExportArchive,
+  triggerBlobDownload,
+} from '@/lib/project-course/download-export';
 import { buildRawLegacyBackupPayload } from '@/lib/project-course/legacy-records-probe';
 import { buildLegacyProjectZip } from '@/lib/project-course/pkzip';
 import { cn } from '@/lib/utils';
@@ -28,15 +32,6 @@ import {
   useLegacyRecordsProbe,
   useProjectProgressV2,
 } from './project-progress-v2-provider';
-
-function triggerBlobDownload(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 function triggerJsonDownload(value: unknown, filename: string) {
   const blob = new Blob([`${JSON.stringify(value, null, 2)}\n`], {
@@ -129,17 +124,11 @@ export function LearningRecordsModal({
     setBusyTar(true);
     setError('');
     try {
-      const response = await fetch('/api/project-export', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(legacyDraft.current.project),
-      });
-      if (!response.ok) {
-        throw new Error('export failed');
-      }
-      const bytes = await response.arrayBuffer();
       const filename = `legacy-business-assistant-r${legacyDraft.current.revision}.tar`;
-      triggerBlobDownload(new Blob([bytes], { type: 'application/x-tar' }), filename);
+      await downloadProjectExportArchive(legacyDraft.current.project, {
+        filename,
+        errorMessage: '可运行归档导出失败，请改用 .zip 源码备份导出。',
+      });
       setReceipt(`已开始下载可运行归档 ${filename}。`);
     } catch {
       setError('可运行归档导出失败，请改用 .zip 源码备份导出。');

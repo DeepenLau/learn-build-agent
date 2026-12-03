@@ -128,20 +128,24 @@ test('auditConversationalLesson passes a clean lesson and catches violations acr
   };
   assert.ok(auditConversationalLesson(weakPrompt).some(e => e.gate === 5));
 
-  // Gate 6: legacy terms, em dash, chatbot cliché
+  // Gate 6: legacy terms (including 工程草稿 and GLOSSARY _Avoid_ words), em dash, chatbot cliché
   const dirtyCopy: ProjectLesson = {
     ...valid,
     conversation: {
       ...valid.conversation,
       intro: {
         ...valid.conversation.intro,
-        summary: '好问题！先在我的工程保存工程检查点——接下来让我们开始。',
+        summary: '好问题！先在我的工程保存工程检查点与工程草稿，对比草稿快照、缺陷代码和中间稿——接下来让我们开始。',
       },
     },
   };
   const gate6Errors = auditConversationalLesson(dirtyCopy);
   assert.ok(gate6Errors.some(e => e.gate === 6 && e.message.includes('我的工程')));
   assert.ok(gate6Errors.some(e => e.gate === 6 && e.message.includes('工程检查点')));
+  assert.ok(gate6Errors.some(e => e.gate === 6 && e.message.includes('工程草稿')));
+  assert.ok(gate6Errors.some(e => e.gate === 6 && e.message.includes('草稿快照')));
+  assert.ok(gate6Errors.some(e => e.gate === 6 && e.message.includes('缺陷代码')));
+  assert.ok(gate6Errors.some(e => e.gate === 6 && e.message.includes('中间稿')));
   assert.ok(gate6Errors.some(e => e.gate === 6 && e.message.includes('——')));
   assert.ok(gate6Errors.some(e => e.gate === 6 && e.message.includes('好问题')));
 });
