@@ -53,10 +53,24 @@ export function runGraduationChecks(lesson: ProjectLesson, current: Pick<Project
     const passed = kind === 'pending-delivery' ? result.error?.includes('report_not_approved') && effects?.deliverAttempts === 0 && effects.files.length === 0 : object(object(result.value).task).position === 'complete' && effects?.files.length === 1 && effects.deliverAttempts === 1 && effects.activeTaskLocks === 0 && equal(object(artifact.report).facts, [graduationFact]) && equal(artifact.evidence, object(object(result.value).task).evidence) && observed?.steps.every(step => step.result.status === 'completed');
     return { passed: !!passed, evidence: JSON.stringify({ status: result.status, steps: observed?.steps.map(step => ({ id: step.id, status: step.result.status, input: step.input })), files: effects?.files, error: result.error }) };
   } });
-  if (selected === 'graduation-replay' || all) for (const id of ['real-rule', 'forged-rule']) checks.push({ id, label: id === 'real-rule' ? '当前规则认可真实查询与模型报告证据' : '打印通过与相同答案不能替代真实工具证据', input: { evaluation: 'review' }, verify: result => {
-    const actual = object(Array.isArray(result.value) ? result.value[0] : null);
-    return { passed: actual.passed === (id === 'real-rule') && actual.outcome === (id === 'real-rule' ? 'success' : 'failed'), evidence: detail(result) };
-  } });
+  if (selected === 'graduation-replay' || all) {
+    checks.push({
+      id: 'wrong-amount-refused',
+      label: '修复后拒绝模型改写的新数据金额报告',
+      input: { action: 'preview-report', question },
+      data: graduationData,
+      scenario: 'report-wrong-amount',
+      expectedStatus: 'failed',
+      verify: result => ({
+        passed: !!result.error?.includes('report_facts') && !result.events?.some(event => event.kind === 'final') && queried(result, graduationFact),
+        evidence: detail(result),
+      }),
+    });
+    for (const id of ['real-rule', 'forged-rule']) checks.push({ id, label: id === 'real-rule' ? '当前规则认可真实查询与模型报告证据' : '打印通过与相同答案不能替代真实工具证据', input: { evaluation: 'review' }, verify: result => {
+      const actual = object(Array.isArray(result.value) ? result.value[0] : null);
+      return { passed: actual.passed === (id === 'real-rule') && actual.outcome === (id === 'real-rule' ? 'success' : 'failed'), evidence: detail(result) };
+    } });
+  }
   const execute: NonNullable<CheckOptions['execute']> = options.execute ?? (async (request, execution = {}) => { const { executeSandbox } = await import('../execution/sandbox'); const { simulateProjectModel } = await import('../execution/project-simulation'); return executeSandbox(request, { ...execution, simulatedModel: (model, context) => simulateProjectModel(model, context, request.scenario) }); });
   let normal: Promise<Awaited<ReturnType<typeof executeEvaluationCase>>> | undefined;
   return runExerciseChecks({ version: lesson.version, checksVersion: lesson.checksVersion, budget: projectModelBudget, checks }, { ...current, lessonId: lesson.id, lessonVersion: lesson.version, stage: lesson.stage }, { ...options, execute: async (request: SandboxRequest, execution) => {
