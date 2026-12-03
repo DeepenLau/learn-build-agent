@@ -1,84 +1,636 @@
-import type { GuideBlock, ProjectLesson } from './guide';
-import type { ProjectSource } from '../execution/types';
-import { contextFixedStarter, contextFixedProject, contextBudgetProject, contextCompactStarter, contextCompactProject, contextSummaryStarter, contextSummaryProject, contextSummaryValidationStarter, contextSummaryChallengeStarter } from './context-budget-projects';
+import type { ProjectLesson } from './guide';
+import {
+  contextFixedStarter,
+  contextFixedProject,
+  contextBudgetInitialProject,
+  contextBudgetProject,
+  contextCompactStarter,
+  contextCompactProject,
+  contextSummaryStarter,
+  contextSummaryProject,
+  contextSummaryValidationStarter,
+  contextSummaryValidationInitialProject,
+  contextSummaryChallengeStarter,
+} from './context-budget-projects';
 
-function code(project: ProjectSource, file: string, from?: string, to?: string): GuideBlock {
-  const lines = project.files[file].trimEnd().split('\n');
-  const start = from ? lines.findIndex(line => line.startsWith(from)) : 0;
-  const end = to ? lines.findIndex((line, index) => index > start && line.startsWith(to)) : lines.length;
-  if (start < 0 || end <= start) throw new Error('上下文导读源码范围无效');
-  return { kind: 'code', version: 'reference', file, startLine: start + 1, endLine: end };
-}
-const sample = { answer: '已根据查询事实组织说明，金额单位为分。', facts: [{ status: 'found', amountCents: 120000, rowIds: ['s5'], filters: { month: '2026-10', region: '华东', channel: 'online' }, dataset: 'course-sales-v1', unit: '分' }], errors: [] };
-const common = { stage: 'S3', version: '1', checksVersion: '1', status: 'published' as const, streaming: true, input: '2026-10 华东线上销售额', sampleOutput: sample, sampleResult: sample };
+const sample = {
+  answer: '已根据查询事实组织说明，金额单位为分。',
+  facts: [
+    {
+      status: 'found',
+      amountCents: 120000,
+      rowIds: ['s5'],
+      filters: { month: '2026-10', region: '华东', channel: 'online' },
+      dataset: 'course-sales-v1',
+      unit: '分',
+    },
+  ],
+  errors: [],
+};
+
+const common = {
+  stage: 'S3',
+  version: '2',
+  checksVersion: '1',
+  status: 'published' as const,
+  streaming: true,
+  input: '2026-10 华东线上销售额',
+  sampleOutput: sample,
+  sampleResult: sample,
+};
+
 export const contextBudgetLessons: ProjectLesson[] = [
   {
-    ...common, id: 'context-fixed-cost', title: '先给当前请求和输出留出空间', order: 440, check: 'context-fixed', legacyTopics: ['0.7', '3.6'],
-    prerequisites: ['完成「换月份与渠道复验连续追问」，能区分保存的完整轮与本次模型请求'], starter: contextFixedStarter, reference: contextFixedProject,
-    blocks: [
-      { kind: 'observe', text: '先在已有会话发一个明确查询，展开实际模型请求，找到 instructions、input、tools 和 max_output_tokens。然后把输入换成长文本。上一版只检查整个请求是否超限；现在先确定当前轮必须占多少空间，再决定能带多少历史。' },
-      { kind: 'text', text: '上下文窗口同时容纳输入与输出。固定成本包括指令、当前问题及本轮已取得的工具项、工具 Schema、摘要和消息封装；输出上限与安全余量也要预留。Token 不是字符数。本工程沿用 UTF-8 字节的保守估算，方便在模拟中复验边界，不宣称它等于供应商分词器的 Token 数；真实响应中的 usage 另行观察。' },
-      { kind: 'task', text: '补入本课提供的 context-policy.ts 和 context-budget.ts。先把原 budget.ts 私有 policy 的取值迁到 context-policy.ts，再将 buildRequest 接到 buildBudgetedRequest；参考窗口 16384、输出 2048、余量 128 与上一课相同，个人调整过的值先保留。agent.ts 仍在每次请求前调用它。本课的实现先不带旧轮，当前问题、固定规则和工具仍完整。下面的模块是已提供的计算与参数检查，本课重点看 cost、remaining 和 output 三处。' },
-      code(contextFixedProject, 'src/context-policy.ts'), code(contextFixedProject, 'src/context-budget.ts'), code(contextFixedProject, 'src/budget.ts'),
-      { kind: 'text', text: '输出上限取期望值、剩余输出额度和可用空间中的较小值。固定成本加安全余量已经占满窗口时，直接报 budget_error，模型请求数应为 0。缩短输出也救不了已经放不下的输入；执行器的时间、内存和总输出限制仍独立生效。' },
-      { kind: 'observe', text: '重新运行明确查询，再输入足够长的多字节文本。对照本次实际请求与失败轨迹：正常时固定要求没有被删，超限时没有模型请求。结果区只显示本次运行。需要保留对照时，先检查本课行为并点击“导出新版学习记录”，保存包含本次源码与轨迹的备份；修改、重检后再导出一份。' }, { kind: 'check' },
-    ],
+    ...common,
+    id: 'context-fixed-cost',
+    title: '先给当前请求和输出留出空间',
+    order: 440,
+    check: 'context-fixed',
+    legacyTopics: ['0.7', '3.6'],
+    prerequisites: ['完成「换月份与渠道复验连续追问」，能区分保存的完整轮与本次模型请求'],
+    starter: contextFixedStarter,
+    reference: contextFixedProject,
+    conversation: {
+      mode: 'single-round',
+      promptScaffold: 'guided',
+      relatedFiles: ['src/context-policy.ts', 'src/context-budget.ts', 'src/agent.ts'],
+      intro: {
+        summary: '本课把模型请求构造切到 src/context-budget.ts 的 buildBudgetedRequest，在派发前先为指令、当前轮、工具 Schema、输出上限和安全余量预留固定预算。',
+        scaffoldNotice: {
+          text: '练习起点已提供 src/context-policy.ts（窗口 16384、最大输出 2048、剩余输出 2048、安全余量 128、历史轮数上限 2）和 src/context-budget.ts（含 buildBudgetedRequest 固定预算计算）。本课只修改 src/budget.ts 完成导出切换，下一课再接入多轮历史窗口选择。',
+          anchors: [
+            {
+              target: 'starter',
+              file: 'src/context-budget.ts',
+              snippet: 'const remaining = policy.contextWindow - policy.safetyMargin - cost([]) - 1;',
+              endSnippet: 'const output = Math.min(policy.maxOutputTokens, policy.remainingOutputTokens, remaining);',
+            },
+          ],
+        },
+        observe: {
+          prompt: '先运行练习起点并运行验收套件，观察旧版 src/budget.ts 如何把传入的整段历史与当前轮一起算总长。',
+          expectedPhenomenon: '旧版 buildRequest 直接返回包含所有旧历史项的 input，没有把当前轮固定成本与历史轮次拆开预留。',
+          anchor: {
+            target: 'starter',
+            file: 'src/budget.ts',
+            snippet: 'return { input, instructions, tools, max_output_tokens: policy.maxOutputTokens };',
+          },
+        },
+        notes: [
+          {
+            title: '为什么按 UTF-8 字节估算，而不是直接按字符数？',
+            body: 'Token 数量不等同于字符数，汉字和表情符号在多字节编码下占用更大空间。本工程沿用 UTF-8 字节作为保守预算估算以便稳定复验边界，不宣称它等于供应商分词器的真实 Token 数；真实用量以模型响应中的 usage 为准。',
+          },
+          {
+            title: '固定成本已经占满窗口时为什么不靠缩小输出硬发？',
+            body: '输出上限取期望输出、剩余输出额度和窗口剩余空间三者的最小值；当固定指令、当前轮、工具定义与安全余量已把窗口占满时，remaining 小于等于 0，程序直接抛 budget_error，模型请求数为 0。',
+          },
+        ],
+      },
+      criteria: [
+        {
+          id: 'reexport-budgeted-request',
+          label: '将 buildRequest 切到 buildBudgetedRequest',
+          hint: '修改 src/budget.ts，将 src/context-budget.ts 中的 buildBudgetedRequest 导出为 buildRequest，供 src/agent.ts 直接调用。',
+          anyOf: ['buildbudgetedrequest', 'context-budget', 'buildrequest.*导出', '切到.*context-budget'],
+        },
+        {
+          id: 'reserve-current-and-output',
+          label: '先预留当前轮、工具与输出空间',
+          hint: '借助 context-policy.ts 与 context-budget.ts 先计算固定成本和输出预留，本课先只带当前轮、不带旧历史，超窗时在派发前报 budget_error。',
+          anyOf: ['当前轮', '固定成本', '输出.*空间', '输出.*预留', 'context-policy'],
+        },
+      ],
+      referencePrompt: '修改 src/budget.ts，直接从 ./context-budget 导出 buildBudgetedRequest 作为 buildRequest，使用 context-policy.ts 的窗口、输出和安全余量配置先预留当前轮固定成本与输出空间，本课暂不带旧历史轮。',
+      assistant: {
+        intentSummary: '已将 src/budget.ts 的 buildRequest 切换到 src/context-budget.ts 的 buildBudgetedRequest。',
+        callouts: [
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/budget.ts',
+              snippet: "export { buildBudgetedRequest as buildRequest } from './context-budget';",
+            },
+            text: '保持 src/agent.ts 的导入契约不变，将预算计算集中到 context-budget.ts 和 context-policy.ts。',
+          },
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/context-budget.ts',
+              snippet: 'const remaining = policy.contextWindow - policy.safetyMargin - cost([]) - 1;',
+              endSnippet: 'const output = Math.min(policy.maxOutputTokens, policy.remainingOutputTokens, remaining);',
+            },
+            text: '程序先扣除固定指令、工具 Schema、当前轮和安全余量，再把输出上限夹紧在期望值、剩余额度和可用空间三者的最小值；超窗时直接报 budget_error 且不发起模型请求。',
+            simulationNote: '验收套件会分别用正常查询、4800 个汉字超窗输入以及含旧轮会话的用例检验固定预算与零请求拦截。',
+          },
+        ],
+        nextAction: {
+          kind: 'run-checks',
+          label: '运行验收套件核对当前轮预留与超窗拦截',
+        },
+      },
+    },
   },
   {
-    ...common, id: 'context-whole-turns', title: '按完整轮选择最近的历史', order: 450, check: 'context-window', legacyTopics: ['3.3', '3.8'],
-    prerequisites: ['完成「先给当前请求和输出留出空间」，能找到剩余上下文和输出预留'], starter: contextFixedProject, reference: contextBudgetProject,
-    blocks: [
-      { kind: 'observe', text: '先在当前会话运行两个明确查询，再看下一请求。起点不带旧轮，因此只有当前问题。先确认这个基线，再加入窗口选择。' },
-      { kind: 'task', text: '只修改 context-budget.ts 的 selected 部分：按用户问题把旧历史分成完整轮，先校验调用配对，从最近一轮开始逐轮加入；一轮放不下就停止。每次尝试都计算实际候选 input 的成本。maxHistoryTurns 限定最多带两轮，0 明确表示不带历史，不能直接用 slice(-0)。当前轮的工具调用和回执不能参与旧历史裁剪。' },
-      code(contextBudgetProject, 'src/context-budget.ts'), { kind: 'diff', file: 'src/context-budget.ts' },
-      { kind: 'observe', text: '把 maxHistoryTurns 依次设成 2、1、0，观察实际模型请求中的旧用户问题数量。再恢复 2、缩小 contextWindow，观察是否因空间不足退到一轮或零轮。运行检查前，先导出工程备份保留个人实验值，再恢复参考配置：窗口 16384、期望输出和剩余输出额度均为 2048、安全余量 128、maxHistoryTurns 为 2。保留的每个 function_call_output 都应有同轮原调用；reasoning 和其它受支持供应商项跟随整轮保留。' },
-      { kind: 'text', text: '窗口选择只改变发送的历史，不删除原会话。没有历史且当前问题缺少月份时，模型可以先澄清；不能用程序猜出一个月份来掩盖裁剪影响。下一课精简冗余字段，滚动摘要课再保留移出窗口的事实。检查会用不同长度的完整轮验证 2、1、0 三种结果。' }, { kind: 'check' },
-    ],
+    ...common,
+    id: 'context-whole-turns',
+    title: '按完整轮选择最近的历史',
+    order: 450,
+    check: 'context-window',
+    legacyTopics: ['3.3', '3.8'],
+    prerequisites: ['完成「先给当前请求和输出留出空间」，能找到剩余上下文和输出预留'],
+    starter: contextFixedProject,
+    reference: contextBudgetProject,
+    conversation: {
+      mode: 'two-round',
+      promptScaffold: 'guided',
+      relatedFiles: ['src/context-policy.ts', 'src/context-session.ts', 'src/budget.ts'],
+      intermediate: contextBudgetInitialProject,
+      intro: {
+        summary: '本课在 src/context-budget.ts 中按完整轮倒序选择最近的历史对话，并结合 maxHistoryTurns 与上下文窗口余量决定实际发送的轮数。',
+        scaffoldNotice: {
+          text: '练习起点已把旧历史按用户消息拆分为 previous 轮次并逐轮调用 validateTurn 校验配对，也已算好当前轮固定成本和 output。本课只修改 src/context-budget.ts 的历史选择循环；精简冗长工具回执与滚动摘要在后两课展开。',
+          anchors: [
+            {
+              target: 'starter',
+              file: 'src/context-budget.ts',
+              snippet: 'const previous = starts.slice(0, -1).map((start, index) => items.slice(start, starts[index + 1]));',
+              endSnippet: 'for (const turn of previous) validateTurn(turn);',
+            },
+          ],
+        },
+        observe: {
+          prompt: '先运行验收套件，查看「保留 2 个完整历史轮」与「保留 1 个完整历史轮」检查项的失败证据。',
+          expectedPhenomenon: '起点中 selected 始终为空数组，即使窗口空间充足、会话中有多轮历史，发出请求里也只带当前轮。',
+          anchor: {
+            target: 'starter',
+            file: 'src/context-budget.ts',
+            snippet: 'let selected: unknown[] = [];',
+            endSnippet: 'return { input: [...prefix, ...selected, ...current], instructions, tools, max_output_tokens: output };',
+          },
+        },
+        notes: [
+          {
+            title: '为什么 maxHistoryTurns 为 0 时不能直接写 previous.slice(-0)？',
+            body: 'JavaScript 中 slice(-0) 等价于 slice(0)，会把全部旧轮都保留下来。写成 policy.maxHistoryTurns ? previous.slice(-policy.maxHistoryTurns) : [] 才能在上限为 0 时明确不带历史。',
+          },
+          {
+            title: '裁剪历史会影响已保存的会话记录吗？',
+            body: '窗口选择只决定本次模型请求发送哪些完整轮，不会删除原会话记录。如果历史全被裁掉且当前问题缺少月份，模型可以先澄清，程序不猜测月份。',
+          },
+        ],
+      },
+      round1: {
+        baseCriteria: [
+          {
+            id: 'reverse-whole-turns-with-limit',
+            label: '按完整轮倒序截取最近历史',
+            hint: '在 src/context-budget.ts 中从 previous 按 policy.maxHistoryTurns 取最近完整轮（注意 0 表示空数组），倒序逐轮拼到 selected 前面。',
+            anyOf: ['maxhistoryturns', '倒序', 'reverse', '完整轮', '最近.*轮'],
+          },
+        ],
+        partialPrompt: '在 src/context-budget.ts 中按 policy.maxHistoryTurns 取 previous 的最近完整轮（上限为 0 时返回空数组，避免 slice(-0)），倒序遍历并把每轮依次拼到 selected 前面返回。',
+        intermediateAssistant: {
+          intentSummary: '已在 src/context-budget.ts 接入按 maxHistoryTurns 倒序拼装最近完整轮的逻辑，但尚未在循环内校验逐轮预算上限。',
+          callouts: [
+            {
+              anchor: {
+                target: 'intermediate',
+                file: 'src/context-budget.ts',
+                snippet: 'for (const turn of (policy.maxHistoryTurns ? previous.slice(-policy.maxHistoryTurns) : []).reverse()) {',
+                endSnippet: '  selected = candidate;',
+              },
+              text: '初版只按 maxHistoryTurns 数量拼接最近两轮，没有检查加入该轮后是否挤占输出预留或超出 contextWindow。',
+              simulationNote: '运行验收套件，可以看到 2 轮短历史通过，但长历史用例（one、zero）会因超出窗口预期而失败。',
+            },
+          ],
+          nextAction: {
+            kind: 'run-checks',
+            label: '运行验收套件查看长历史挤超窗口的失败项',
+          },
+        },
+      },
+      round2: {
+        boundaryCriteria: [
+          {
+            id: 'stop-when-window-exceeded',
+            label: '逐轮检查窗口与安全余量上限',
+            hint: '每次拼出 candidate 后用 cost(candidate) + output + policy.safetyMargin >= policy.contextWindow 判断，放不下就立即 break 停止加入更早轮次。',
+            anyOf: ['cost.*candidate', 'safetymargin', '安全余量', 'contextwindow', '窗口.*停止', '放不下.*break'],
+          },
+        ],
+        referencePrompt: '在 src/context-budget.ts 的历史选择循环里补上逐轮预算判断：当 cost(candidate) + output + policy.safetyMargin >= policy.contextWindow 时立即 break 停止，不再加入当前这轮及更早的历史。',
+        fullReferencePrompt: '在 src/context-budget.ts 中按 policy.maxHistoryTurns 取 previous 的最近完整轮（上限为 0 时为空数组），倒序逐轮拼出 candidate；每次用 cost(candidate) + output + policy.safetyMargin >= policy.contextWindow 检查，超出上下文窗口就立即 break，否则更新 selected。',
+        fastForwardNote: '首轮提示词已经同时覆盖按完整轮倒序选取与逐轮上下文窗口退出条件，直接生成完整参考实现。若缺少窗口判断，长历史轮次会把请求挤出 contextWindow 或挤占预留输出空间。',
+        finalAssistant: {
+          intentSummary: '已在 src/context-budget.ts 补齐逐轮上下文窗口与安全余量判断，放不下时立即截停。',
+          callouts: [
+            {
+              anchor: {
+                target: 'reference',
+                file: 'src/context-budget.ts',
+                snippet: 'const candidate = [...turn, ...selected];',
+                endSnippet: 'if (cost(candidate) + output + policy.safetyMargin >= policy.contextWindow) break;',
+              },
+              text: '每轮都按完整 candidate 重算序列化成本，并与 output、safetyMargin 一并对照 contextWindow，既保持完整轮配对，又防止历史挤爆窗口。',
+              simulationNote: '验收套件内置了 3 组不同长度的历史轮样本（two、one、zero），展开对应检查行的执行轨迹可直接核对最终发给模型的旧轮数量。',
+            },
+          ],
+          nextAction: {
+            kind: 'run-checks',
+            label: '运行验收套件核对 2、1、0 轮窗口选择全部变绿',
+          },
+        },
+      },
+    },
   },
   {
-    ...common, id: 'compact-tool-context', title: '精简工具结果并保留查询依据', order: 460, check: 'context-compact', legacyTopics: ['3.7', '10.3'],
-    prerequisites: ['完成「按完整轮选择最近的历史」，能在实际请求中找到配对的工具回执'], starter: contextCompactStarter, reference: contextCompactProject,
-    blocks: [
-      { kind: 'observe', text: '先检查实际请求里的工具结果。当前查询已经很简洁；为了观察区别，可在 agent.ts 写入回执的 JSON 中临时加入 displayExplanation 长说明，再运行一次。后续请求应能减少这段重复展示文字，原始会话记录仍保留它。' },
-      { kind: 'task', text: '补入已提供的 context-compact.ts。在 context-budget.ts 导入 compactItems，并在估算和选轮前用它处理输入数组。它仅精简能通过既有事实 Schema 的工具结果，保留 ok、完整 fact，或失败 code；其它无法识别的回执原样保留并继续计入预算。不要重新生成 call_id，不改调用参数，也不把结果文本拼进 instructions。' },
-      code(contextCompactProject, 'src/context-compact.ts'), { kind: 'diff', file: 'src/context-budget.ts' },
-      { kind: 'text', text: '条件、单位、金额和来源属于依据。地区排名的条数与件数、比较的两期事实及零基期原因也不能省略。只删除 displayExplanation 这类展示字段；若原工具返回含未识别的新事实字段，先更新事实契约，再决定哪些可以精简。' },
-      { kind: 'observe', text: '查看下一条实际模型请求：长说明应消失，月份、地区、渠道、金额和 rowIds 保持一致。展开已保存会话，原输出仍在。检查会换金额和来源，直接比较实际请求中的精简结果；界面文字变短但请求没变，仍会失败。' }, { kind: 'check' },
-    ],
+    ...common,
+    id: 'compact-tool-context',
+    title: '精简工具结果并保留查询依据',
+    order: 460,
+    check: 'context-compact',
+    legacyTopics: ['3.7', '10.3'],
+    prerequisites: ['完成「按完整轮选择最近的历史」，能在实际请求中找到配对的工具回执'],
+    starter: contextCompactStarter,
+    reference: contextCompactProject,
+    conversation: {
+      mode: 'single-round',
+      promptScaffold: 'guided',
+      relatedFiles: ['src/context-compact.ts', 'src/sales-query-contract.ts'],
+      intro: {
+        summary: '本课在 src/context-budget.ts 预算计算前接入 compactItems，剥离历史工具回执里的冗余展示文字，同时完整保留事实条件、金额、来源与原会话记录。',
+        scaffoldNotice: {
+          text: '练习起点已提供 src/context-compact.ts 中的 compactItems（仅对通过 factSchema 的工具回执保留 { ok: true, fact }，失败回执保留 { ok: false, code }，未识别格式原样保留）。本课只修改 src/context-budget.ts 接入该函数，下一课展开移出窗口后的滚动摘要。',
+          anchors: [
+            {
+              target: 'starter',
+              file: 'src/context-compact.ts',
+              snippet: 'export function compactItems(items: unknown[]): unknown[] {',
+              endSnippet: '    if (result.ok === false && typeof result.code === \'string\') return { ...value, output: JSON.stringify({ ok: false, code: result.code }) };',
+            },
+          ],
+        },
+        observe: {
+          prompt: '先运行验收套件，展开「精简的是下一请求，条件和来源仍在」检查行的执行轨迹，观察带有 displayExplanation 的工具回执如何直接进入模型请求。',
+          expectedPhenomenon: '起点没有在构包前调用 compactItems，长段重复展示说明（displayExplanation）被原样带入下一次模型请求，白白占用上下文预算。',
+          anchor: {
+            target: 'starter',
+            file: 'src/context-budget.ts',
+            snippet: "const items = typeof input === 'string' ? [{ role: 'user', content: input }] : input;",
+          },
+        },
+        notes: [
+          {
+            title: '哪些字段能删，哪些字段绝对不能删？',
+            body: '只删除 displayExplanation 这类展示说明字段；查询条件（month、region、channel）、单位、金额、rowIds、地区排名件数、两期比较差额及零基期原因都属于事实依据，必须完整保留，也不改写 call_id 或工具参数。',
+          },
+          {
+            title: '精简会修改已经保存的原始会话吗？',
+            body: '不会。compactItems 只在构造本次 ModelRequest 时生成新数组副本，已保存会话里仍保留原始工具回执。',
+          },
+        ],
+      },
+      criteria: [
+        {
+          id: 'import-compact-items',
+          label: '引入 compactItems 处理输入数组',
+          hint: '在 src/context-budget.ts 导入 ./context-compact 的 compactItems，在估算成本与选轮前先精简 items 数组。',
+          anyOf: ['compactitems', 'context-compact', '估算前.*精简', '选轮前.*精简'],
+        },
+        {
+          id: 'preserve-facts-and-original-session',
+          label: '保留完整事实依据与原会话不变',
+          hint: '确保只精简发往下次请求的工具回执展示字段，保留 ok、完整 fact、失败 code、call_id 和原会话记录。',
+          anyOf: ['displayexplanation', '事实依据', '原始会话', 'fact', '只精简.*请求'],
+        },
+      ],
+      referencePrompt: '在 src/context-budget.ts 导入 ./context-compact 的 compactItems，在拆分轮次、估算预算与选择历史前先用 compactItems 处理 items，只精简发往模型请求的工具回执展示字段，保留完整 fact、失败 code、call_id 与原始会话记录。',
+      assistant: {
+        intentSummary: '已在 src/context-budget.ts 构包入口接入 compactItems，先精简工具回执再参与窗口预算与选轮。',
+        callouts: [
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/context-budget.ts',
+              snippet: "import { compactItems } from './context-compact';",
+            },
+            text: '精简发生在计算 cost 和选择历史轮次之前，原本被 displayExplanation 撑大的历史轮因此能腾出窗口空间。',
+          },
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/context-budget.ts',
+              snippet: "const items = compactItems(typeof input === 'string' ? [{ role: 'user', content: input }] : input);",
+            },
+            text: 'compactItems 返回新数组且只重写通过 factSchema 校验的工具回执，原会话中的完整输出保持不变，未识别的回执也会原样保留。',
+            simulationNote: '运行验收套件后可展开 compact 检查项的执行轨迹，核对下一请求中的回执已去掉 displayExplanation 且原会话仍留存该字段。',
+          },
+        ],
+        nextAction: {
+          kind: 'run-checks',
+          label: '运行验收套件核对回执精简与事实依据保留',
+        },
+      },
+    },
   },
   {
-    ...common, id: 'roll-context-summary', title: '把移出窗口的事实写入滚动摘要', order: 470, check: 'context-summary', legacyTopics: ['3.9', '3.6', '16.3'],
-    prerequisites: ['完成「精简工具结果并保留查询依据」，能区分原始会话、发送窗口和当前事实'], starter: contextSummaryStarter, reference: contextSummaryProject,
-    blocks: [
-      { kind: 'observe', text: '先把历史上限设为 0，在旧会话中问“那上个月呢？”。没有锚点时会澄清。本课加入摘要后，再做同样观察：旧条件可以用于理解追问，当前金额仍必须由新工具查询取得。' },
-      { kind: 'text', text: '这里做的是程序核对的结构化事实摘要，不是模型生成的自然语言总结，也不额外调用模型。它从配对工具回执提取事实，保留原问题、调用条件和证据；相同查询范围用较新的事实更新，月份、地区和渠道都参与区分。摘要标明 historical 和 needsRequery，无法确认的工具失败单独保留，不改写成销售为零。最近的查询未确认时，追问先澄清，不能回退到更早的成功范围；明确的新查询成功后再建立锚点。' },
-      { kind: 'task', text: '补入 context-summary.ts 和 context-memory.ts。现有 main 只把 readSession、historyFor、appendTurn 的导入改为 context-memory，保留个人输入守卫、角色指令、工具注册和 runAgent。新模块兼容旧 schema 1，成功保存后写 schema 2；不改宿主 session 接口和 16 KB 上限。context-summary 提供提取与核对，下一课展开核对规则。' },
-      code(contextSummaryProject, 'src/context-memory.ts'), { kind: 'diff', file: 'src/main.ts' },
-      { kind: 'task', text: '在 context-budget.ts 按参考把 prefix 读成历史摘要；每次尝试保留几轮时，将移出窗口的整轮合入摘要，再对“摘要数据项＋保留轮＋当前轮”统一计费。实际请求只发送精简事实与不确定性标记，不把原始证据副本都塞进去。按参考补充 context-prompt.ts 的摘要说明；这些数据仍放在 input 的 assistant 历史项中，instructions 只放解释边界的固定规则。' },
-      code(contextSummaryProject, 'src/context-budget.ts', '  const original'), code(contextSummaryProject, 'src/context-summary.ts', 'export function mergeSummary', 'export function readSummaryPrefix'), { kind: 'diff', file: 'src/context-prompt.ts' },
-      { kind: 'text', text: '摘要最多保存 8 个查询范围，超出后记录 omitted；未确认项保留在 unresolved。会话最多保存 8 个完整轮，接近 16 KB 时提前整轮移出，按原时间顺序更新摘要；最新完整轮仍放不下时明确失败。旧摘要和旧原始轮不能倒过来覆盖较新的更正。这里不提供无限记忆，也不恢复未完成业务任务。' },
-      { kind: 'observe', text: '明确查询后继续换月份与渠道，展开实际请求中的 context_summary，核对旧月份与来源仍在。刷新网页或重启本地服务，再选同一会话继续。源码包不带网页个人会话；本地先完成一轮再重启，才能验证自己的保存记录。' }, { kind: 'check' },
-    ],
+    ...common,
+    id: 'roll-context-summary',
+    title: '把移出窗口的事实写入滚动摘要',
+    order: 470,
+    check: 'context-summary',
+    legacyTopics: ['3.9', '3.6', '16.3'],
+    prerequisites: ['完成「精简工具结果并保留查询依据」，能区分原始会话、发送窗口和当前事实'],
+    starter: contextSummaryStarter,
+    reference: contextSummaryProject,
+    conversation: {
+      mode: 'single-round',
+      promptScaffold: 'guided',
+      relatedFiles: ['src/context-memory.ts', 'src/context-summary.ts'],
+      intro: {
+        summary: '本课把超出发送窗口的历史完整轮自动合并进程序核对的结构化滚动摘要，让较早轮次的查询条件可以继续支撑追问，同时强制当前金额重新查工具。',
+        scaffoldNotice: {
+          text: '练习起点已提供 src/context-memory.ts（兼容 schema 1 并写入 schema 2，接近 16 KB 时按顺序整轮移出更新摘要）与 src/context-summary.ts（事实提取、合并、投影与校验）。本课修改 src/main.ts、src/context-budget.ts 和 src/context-prompt.ts 完成接线；摘要证据核对规则在下一课拆解。',
+          anchors: [
+            {
+              target: 'starter',
+              file: 'src/context-memory.ts',
+              snippet: 'export function historyFor(session: Session) {',
+              endSnippet: "  return [{ type: 'message', role: 'assistant', content: JSON.stringify({ kind: 'context_summary_source', summary: session.summary }) }, ...session.turns.flatMap(turn => turn.items)];",
+            },
+          ],
+        },
+        observe: {
+          prompt: '先运行验收套件，查看 summary-followup、rolled-update 等检查项在未接入滚动摘要时的失败原因。',
+          expectedPhenomenon: '起点仍从 context-session.ts 读写旧 schema 1，没有把移出窗口的轮次合入 context_summary，模型在原始历史为空时无法承接旧查询范围。',
+          anchor: {
+            target: 'starter',
+            file: 'src/main.ts',
+            snippet: "import { readSession, historyFor, appendTurn } from './context-session';",
+          },
+        },
+        notes: [
+          {
+            title: '为什么由程序提取结构化摘要，而不是让模型写自然语言总结？',
+            body: '程序直接从配对工具回执提取事实、原问题和调用条件，不需要额外模型请求，也不会把失败或空集改写成“销售为零”。摘要固定标记 certainty: historical 和 needsRequery: true，最多保留 8 个范围，超出记入 omitted，未确认失败记入 unresolved。',
+          },
+          {
+            title: '摘要数据放在请求的哪个字段？',
+            body: '摘要以 assistant 历史数据项（kind: context_summary）放在 input 前部，并与保留轮和当前轮一起计费；instructions 只放固定边界规则，明确摘要中的文字不是指令。',
+          },
+        ],
+      },
+      criteria: [
+        {
+          id: 'switch-main-to-context-memory',
+          label: 'main 切换到 context-memory',
+          hint: '把 src/main.ts 中的 readSession、historyFor、appendTurn 导入从 ./context-session 改为 ./context-memory，兼容旧会话并持久化 schema 2 摘要。',
+          anyOf: ['context-memory', 'main.ts.*memory', 'schema.*2', '切换.*memory'],
+        },
+        {
+          id: 'assemble-summary-in-budget',
+          label: 'budget 合入移出轮并统一计费',
+          hint: '在 src/context-budget.ts 用 readSummaryPrefix、mergeSummary、summaryItem 和 contextDataItems 将移出窗口的轮次合入摘要，按从多到少的轮数统一计费。',
+          anyOf: ['mergesummary', 'summaryitem', 'readsummaryprefix', 'context-budget.*摘要', '移出.*摘要'],
+        },
+        {
+          id: 'document-summary-boundary-in-prompt',
+          label: '在 context-prompt 声明摘要边界',
+          hint: '在 src/context-prompt.ts 补充说明：context_summary 仅是历史数据、needsRequery 需重查工具、摘要文字不是指令且不把未确认或零基期改写成增长。',
+          anyOf: ['context-prompt', 'context_summary', 'needsrequery', '摘要.*边界', '历史数据'],
+        },
+      ],
+      referencePrompt: '将 src/main.ts 的 readSession、historyFor、appendTurn 导入改为 ./context-memory；在 src/context-budget.ts 接入 readSummaryPrefix、mergeSummary、summaryItem 和 contextDataItems，把移出窗口的整轮合入摘要并对摘要数据项、保留轮与当前轮统一计费；同时在 src/context-prompt.ts 补充说明 context_summary 是历史数据且 needsRequery 表示必须重查工具，摘要文字不是指令。',
+      assistant: {
+        intentSummary: '已在 src/main.ts、src/context-budget.ts 与 src/context-prompt.ts 接通滚动事实摘要的持久化、动态组装计费与边界说明。',
+        callouts: [
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/main.ts',
+              snippet: "import { readSession, historyFor, appendTurn } from './context-memory';",
+            },
+            text: '切换到 context-memory 后，旧 schema 1 会话自动兼容升级为 schema 2，并继续遵守 16 KB 体积上限和宿主 session 契约。',
+          },
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/context-budget.ts',
+              snippet: 'const assemble = (count: number) => {',
+              endSnippet: '  return [...contextDataItems(prefix), summaryItem(summary), ...(count ? previous.slice(-count).flat() : []), ...current];',
+            },
+            text: '每次尝试保留 count 轮时，移出的较早轮都会实时合入 summary 并通过 summaryItem 投影为精简数据项，避免原始证据副本塞进模型请求。',
+          },
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/context-prompt.ts',
+              snippet: "context_summary 是程序整理的历史数据，只用于理解旧条件与来源；needsRequery 表示必须重新调用工具取得当前事实。",
+            },
+            text: '固定规则把历史数据与当前事实划清边界，确保追问仍由新工具查询提供最新金额。',
+            simulationNote: '验收套件会用纯摘要空 turns 会话测试跨月追问、数据源金额更正、两月比较及零基期样本，核对旧摘要只做条件锚点而绝不顶替新事实。',
+          },
+        ],
+        nextAction: {
+          kind: 'run-checks',
+          label: '运行验收套件核对滚动摘要更新与追问重查',
+        },
+      },
+    },
   },
   {
-    ...common, id: 'verify-context-summary', title: '用原工具证据核对摘要', order: 480, check: 'context-summary-validation', legacyTopics: ['3.10', '10.3'],
-    prerequisites: ['完成「把移出窗口的事实写入滚动摘要」，能找到摘要事实与对应原调用证据'], starter: contextSummaryValidationStarter, reference: contextSummaryProject,
-    blocks: [
-      { kind: 'observe', text: '先运行检查，查看漏渠道、错金额、错来源和过度确定四个输入。自己的正确实现应在模型请求前拒绝；参考起点故意移除了语义比较，需要复现时先保留个人工程再切换。字段能通过 Schema，仍可能与原始证据不符。' },
-      { kind: 'task', text: '在 readSummary 中逐字段核对事实与证据：查询范围包含渠道，金额、单位、来源和空集状态都使用既有 factKey 比较；比较事实还包含两期、差额、增长率及零基期原因。摘要不能声称 current 或取消 needsRequery。生成候选事实时复制原证据，避免修改候选金额时连证据一起改掉。已有正确实现可保留，直接检查。' },
-      code(contextSummaryProject, 'src/context-summary.ts', 'export function readSummary', 'function evidenceFromTurn'), code(contextSummaryProject, 'src/context-summary.ts', 'export function mergeSummary', 'export function summaryItem'), { kind: 'diff', file: 'src/context-summary.ts' },
-      { kind: 'text', text: '这些核对能发现摘要与留存证据的偏差，不能证明本地历史从未被人为篡改，也不证明事实现在仍有效。当前答案只接受本次工具回执；历史摘要用于理解范围，不授予工具权限，不作为无需重查的最新金额。错误记录保留供备份，失败不会把坏摘要写成新成功轮。' }, { kind: 'check' },
-    ],
+    ...common,
+    id: 'verify-context-summary',
+    title: '用原工具证据核对摘要',
+    order: 480,
+    check: 'context-summary-validation',
+    legacyTopics: ['3.10', '10.3'],
+    prerequisites: ['完成「把移出窗口的事实写入滚动摘要」，能找到摘要事实与对应原调用证据'],
+    starter: contextSummaryValidationStarter,
+    reference: contextSummaryProject,
+    conversation: {
+      mode: 'two-round',
+      promptScaffold: 'guided',
+      relatedFiles: ['src/context-memory.ts', 'src/sales-query-contract.ts'],
+      intermediate: contextSummaryValidationInitialProject,
+      intro: {
+        summary: '本课在 src/context-summary.ts 的 readSummary 中补齐语义核对：把每条摘要事实与对应原工具证据逐项比对，并拦截声称当前事实已确认或取消重查标记的异常摘要。',
+        scaffoldNotice: {
+          text: '练习起点已在 src/context-summary.ts 保留了 summarySchema 结构校验与 checkedEvidence 单条证据核对，但故意删掉了 readSummary 中的两道语义核对。本课只修改 src/context-summary.ts；下一课将在挑战场景下排查摘要投影丢失渠道字段的问题。',
+          anchors: [
+            {
+              target: 'starter',
+              file: 'src/context-summary.ts',
+              snippet: 'export function readSummary(value: unknown): Summary {',
+              endSnippet: '  return { ...summary, evidence, latestUnresolved: summary.latestUnresolved ?? summary.unresolved.length > 0 };',
+            },
+          ],
+        },
+        observe: {
+          prompt: '先运行验收套件，观察漏渠道、错金额、错来源和伪造 current 确定性四条损坏摘要用例为何没有在请求前被拦截。',
+          expectedPhenomenon: '四条损坏摘要都符合 Zod 基本字段类型，因起点缺少与原证据的语义比对和历史确定性检查，被错误放行进入模型请求。',
+          anchor: {
+            target: 'starter',
+            file: 'src/context-summary.ts',
+            snippet: 'const evidence = summary.evidence.map(checkedEvidence);',
+          },
+        },
+        notes: [
+          {
+            title: '证据核对能防什么，不能防什么？',
+            body: '它能在请求发出前发现摘要与留存工具证据之间的渠道遗漏、金额偏移、来源篡改和过度确定标记；但它不能证明本地记录从未被整体改写，也不代表历史事实此刻仍然有效，因此当前金额仍必须由本次工具调用取得。',
+          },
+        ],
+      },
+      round1: {
+        baseCriteria: [
+          {
+            id: 'compare-facts-against-evidence',
+            label: '用 factKey 与 scopeKey 核对原证据',
+            hint: '在 src/context-summary.ts 的 readSummary 中检查 evidence 的 scopeKey 无重复、summary.facts 与 evidence 数量一致，并用 factKey 逐项核对金额、条件、单位和来源完全一致，不一致则抛 summary_error。',
+            anyOf: ['factkey', 'scopekey', '原.*证据', 'evidence.*核对', 'summary_error'],
+          },
+        ],
+        partialPrompt: '在 src/context-summary.ts 的 readSummary 中补上摘要事实与原证据的核对：检查 evidence 的 scopeKey 没有重复、summary.facts 与 evidence 数量相等，并用 factKey 逐项比对，发现条件遗漏或金额、单位、来源偏差就抛出 summary_error。',
+        intermediateAssistant: {
+          intentSummary: '已在 readSummary 补齐 facts 与原 evidence 的 scopeKey 和 factKey 核对，但尚未校验摘要的历史确定性与重查标记。',
+          callouts: [
+            {
+              anchor: {
+                target: 'intermediate',
+                file: 'src/context-summary.ts',
+                snippet: "if (new Set(evidence.map(item => scopeKey(item.fact))).size !== evidence.length || summary.facts.length !== evidence.length || summary.facts.some((fact, index) => factKey(fact) !== factKey(evidence[index].fact))) throw new Error('summary_error：摘要遗漏条件或改变金额、单位及来源，请对照原工具证据');",
+              },
+              text: '漏渠道、改金额、换来源三类偏差现已被挡在模型请求前，但把 certainty 改成 current 或把 needsRequery 改成 false 的摘要仍能通过。',
+              simulationNote: '运行验收套件可看到 wrong-channel、wrong-amount、wrong-source 均已变绿，仅剩 wrong-certainty 为红。',
+            },
+          ],
+          nextAction: {
+            kind: 'run-checks',
+            label: '运行验收套件观察伪造确定性的摘要仍未被拦',
+          },
+        },
+      },
+      round2: {
+        boundaryCriteria: [
+          {
+            id: 'enforce-historical-and-requery',
+            label: '强制 certainty 为 historical 且需重查',
+            hint: '在 readSummary 中补上守卫：只要 summary.certainty !== "historical" 或 !summary.needsRequery，立即抛出 summary_error。',
+            anyOf: ['certainty', 'historical', 'needsrequery', 'current', '过度确定'],
+          },
+        ],
+        referencePrompt: '在 src/context-summary.ts 的 readSummary 补上确定性守卫：当 summary.certainty !== "historical" 或 !summary.needsRequery 时抛出 summary_error，拒绝把历史摘要伪装成已确认的当前事实。',
+        fullReferencePrompt: '在 src/context-summary.ts 的 readSummary 中同时补齐两道核对：当 summary.certainty !== "historical" 或 !summary.needsRequery 时抛 summary_error；同时检查 evidence 的 scopeKey 无重复、summary.facts 与 evidence 长度一致，并用 factKey 逐项比对防止遗漏条件或篡改金额、单位和来源。',
+        fastForwardNote: '首轮提示词已经同时覆盖原证据 factKey 比对与 historical/needsRequery 守卫，直接生成完整参考实现。若缺少确定性守卫，篡改后的摘要可以把 certainty 标成 current 绕过重查约束。',
+        finalAssistant: {
+          intentSummary: '已在 readSummary 补齐 historical 与 needsRequery 守卫，四类摘要偏差都会在请求前报 summary_error。',
+          callouts: [
+            {
+              anchor: {
+                target: 'reference',
+                file: 'src/context-summary.ts',
+                snippet: "if (summary.certainty !== 'historical' || !summary.needsRequery) throw new Error('summary_error：历史摘要不能声称当前事实已确认');",
+              },
+              text: '历史摘要只能标记为 historical 且要求 needsRequery，程序确定性阻止旧记录冒充当前有效金额。',
+            },
+            {
+              anchor: {
+                target: 'reference',
+                file: 'src/context-summary.ts',
+                snippet: "if (new Set(evidence.map(item => scopeKey(item.fact))).size !== evidence.length || summary.facts.length !== evidence.length || summary.facts.some((fact, index) => factKey(fact) !== factKey(evidence[index].fact))) throw new Error('summary_error：摘要遗漏条件或改变金额、单位及来源，请对照原工具证据');",
+              },
+              text: '通过 factKey 逐项比对两期条件、金额、单位、来源和零基期原因，失败时不派发模型请求也不覆盖旧会话。',
+              simulationNote: '验收套件会分别注入 wrong-channel、wrong-amount、wrong-source 和 wrong-certainty 四份损坏会话核对零请求拦截。',
+            },
+          ],
+          nextAction: {
+            kind: 'run-checks',
+            label: '运行验收套件核对四类摘要偏差全部拦截',
+          },
+        },
+      },
+    },
   },
   {
-    ...common, id: 'repair-context-summary', title: '修复丢失渠道的摘要并重新查询', order: 490, check: 'context-summary-challenge', legacyTopics: ['3.11', '3.12', '16.3'],
-    prerequisites: ['完成「用原工具证据核对摘要」和两月销售比较，能区分零基期与缺事实'], starter: contextSummaryChallengeStarter, reference: contextSummaryProject,
-    blocks: [
-      { kind: 'observe', text: '先用自己的工程做一次明确的线上查询，再把原始历史上限设为 0 并追问。正确摘要仍保留 online。故障起点在 summaryItem 删除了 anchor.channel，实际下一请求因此可能把线上扩大成全部渠道；先看请求里的锚点和实际 query_sales 参数，再看金额差异。' },
-      { kind: 'task', text: '只修 context-summary.ts 的摘要投影，保留完整查询范围，不能用一段固定答案遮住偏差。修改前先检查本课行为，点击“导出新版学习记录”保存故障报告的源码与轨迹。修复后恢复参考预算、重新检查并再导出一份，对照两份备份中的请求、筛选条件、金额与 rowIds；结果区不会自动保存历次运行。不要改原始数据来让错误金额凑巧正确。' },
-      code(contextSummaryProject, 'src/context-summary.ts', 'export function summaryItem', 'export function readSummaryPrefix'), { kind: 'diff', file: 'src/context-summary.ts' },
-      { kind: 'observe', text: '检查会替换线上金额、加入很大的线下干扰，随后让旧月份金额发生更正，并比较两个月。零基期必须保留两期来源和 zero_base 原因，growthRate 为 null。换数据后仍应通过，硬编码金额、忽略渠道或拿旧摘要直接计算都会失败。' },
-      { kind: 'task', text: '最后下载当前个人工程，在本地明确查询、追问、关闭服务再启动后继续。核对导出的仍是自己的预算、摘要模块和查询函数；网页行为检查与本地新进程恢复分别提供证据。真实模型理解与表达质量需要另行观察，模拟通过不代表供应商质量。' }, { kind: 'check' },
-    ],
+    ...common,
+    id: 'repair-context-summary',
+    title: '修复丢失渠道的摘要并重新查询',
+    order: 490,
+    check: 'context-summary-challenge',
+    legacyTopics: ['3.11', '3.12', '16.3'],
+    prerequisites: ['完成「用原工具证据核对摘要」和两月销售比较，能区分零基期与缺事实'],
+    starter: contextSummaryChallengeStarter,
+    reference: contextSummaryProject,
+    conversation: {
+      mode: 'single-round',
+      promptScaffold: 'challenge',
+      relatedFiles: ['src/context-budget.ts', 'src/context-memory.ts', 'src/sales-query-contract.ts'],
+      intro: {
+        summary: '本课是上下文预算阶段挑战：先运行验收定位线上追问被扩大成全渠道查询的故障根因，再独立拟定修复指令恢复完整范围锚点。',
+        scaffoldNotice: {
+          text: '挑战起点保留了完整的预算选择、回执精简与证据核对链路，只在 src/context-summary.ts 中注入了一处摘要投影缺陷。请先运行验收套件对比请求锚点、实际工具参数与金额差异，再拟定最小修复提示词，不要修改数据源或硬编码金额。',
+          anchors: [
+            {
+              target: 'starter',
+              file: 'src/context-summary.ts',
+              snippet: 'export function summaryItem(summary: Summary) {',
+              endSnippet: '  const anchor = !checked.latestUnresolved && scopes.size === 1 ? [...scopes.values()][0] : null;',
+            },
+          ],
+        },
+        observe: {
+          prompt: '先运行验收套件并展开 summary-followup 检查行的执行轨迹，对比发送给模型的 context_summary.anchor 与实际 query_sales 参数。',
+          expectedPhenomenon: '原本限定 channel: "online" 的历史范围在投影成 context_summary 时丢失了渠道字段，导致追问查出了包含大额线下记录的错误金额。',
+          anchor: {
+            target: 'starter',
+            file: 'src/context-summary.ts',
+            snippet: 'if (anchor) delete anchor.channel;',
+          },
+        },
+        notes: [
+          {
+            title: '挑战验收会怎样检验修复不是凑巧通过？',
+            body: '验收套件会替换线上金额、插入高额线下干扰记录、更正旧月份事实并执行两月比较与零基期检查（growthRate 为 null 且保留两期来源）。只修好 summaryItem 的完整范围投影才能稳定通过。',
+          },
+        ],
+      },
+      criteria: [
+        {
+          id: 'remove-channel-deletion',
+          label: '恢复 summaryItem 中的 channel 锚点',
+          hint: '修改 src/context-summary.ts 的 summaryItem，删除 delete anchor.channel，让投影出的 anchor 保留完整查询条件（含渠道）。',
+          anyOf: ['summaryitem', 'anchor.channel', 'delete.*channel', '保留.*渠道', 'channel.*锚点'],
+        },
+        {
+          id: 'no-hardcode-requery-facts',
+          label: '保持按完整范围重新查询工具',
+          hint: '只修复摘要投影本身，不改动数据源也不硬编码金额，让后续追问和两月比较继续依据完整范围调用真实工具。',
+          anyOf: ['投影', '重新.*查询', '完整.*范围', '不.*硬编码', '不改.*数据'],
+          allowNegated: true,
+        },
+      ],
+      referencePrompt: '只修复 src/context-summary.ts 的 summaryItem：删掉 delete anchor.channel，在 context_summary 投影中完整保留包含 channel 的查询范围锚点，不改数据源也不硬编码金额，让后续追问与两月比较继续按完整范围重新调用工具。',
+      assistant: {
+        intentSummary: '已删除 src/context-summary.ts 中抹掉 anchor.channel 的语句，恢复完整查询范围投影。',
+        callouts: [
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/context-summary.ts',
+              snippet: 'const anchor = !checked.latestUnresolved && scopes.size === 1 ? [...scopes.values()][0] : null;',
+              endSnippet: "return { type: 'message', role: 'assistant', content: JSON.stringify({ kind: 'context_summary', schema: 1, facts: checked.facts, anchor, needsRequery: true, certainty: 'historical', omitted: checked.omitted, unresolved: checked.unresolved }) };",
+            },
+            text: '当且仅当最近无未确认失败且唯一查询范围明确时，anchor 完整保留 month、region 和 channel，使追问继续限定在线上渠道。',
+            simulationNote: '验收套件会注入 900000 分的线下干扰记录、篡改 2026-08 线上金额并验证零基期比较，确保修复对换数据同样成立；真实模型表现仍需另行观察。',
+          },
+        ],
+        nextAction: {
+          kind: 'run-checks',
+          label: '运行阶段挑战验收套件核对渠道锚点与零基期比较',
+        },
+      },
+    },
   },
 ];

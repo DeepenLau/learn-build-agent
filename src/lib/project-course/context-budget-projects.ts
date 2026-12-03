@@ -56,3 +56,9 @@ export const contextSummaryStarter: ProjectSource = { ...contextCompactProject, 
 export const contextSummaryValidationStarter: ProjectSource = { ...contextSummaryProject, version: 'context-summary-validation-start-v1', files: { ...contextSummaryProject.files,
   'src/context-summary.ts': contextSummarySource.split('\n').filter(line => !line.startsWith('  if (summary.certainty') && !line.startsWith('  if (new Set(evidence')).join('\n'),
 } };
+export const contextBudgetInitialProject: ProjectSource = { ...contextBudgetProject, version: 'context-budget-v1-initial', files: { ...contextBudgetProject.files,
+  'src/context-budget.ts': contextBudgetSource.replace("    if (cost(candidate) + output + policy.safetyMargin >= policy.contextWindow) break;\n", ''),
+} };
+export const contextSummaryValidationInitialProject: ProjectSource = { ...contextSummaryProject, version: 'context-summary-v1-initial', files: { ...contextSummaryProject.files,
+  'src/context-summary.ts': contextSummarySource.split('\n').filter(line => !line.startsWith('  if (summary.certainty')).join('\n'),
+} };
