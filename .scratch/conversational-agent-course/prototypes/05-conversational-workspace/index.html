@@ -1,0 +1,3660 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Lab · 核心对话式课时工作区</title>
+  <style>
+    :root {
+      --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --bg-canvas: #f6f8fa;
+      --bg-surface: #ffffff;
+      --bg-code: #f3f5f8;
+      --bg-subtle: #edf1f5;
+      --bg-hover: #e5ebf2;
+      --border-hairline: #dce2ea;
+      --border-strong: #b8c3d0;
+
+      --fg-primary: #111820;
+      --fg-secondary: #364352;
+      --fg-muted: #526173;
+
+      --accent-primary: #0b6663;
+      --accent-primary-hover: #08524f;
+      --accent-primary-fg: #ffffff;
+      --accent-primary-soft: #e3f3f2;
+      --accent-primary-soft-fg: #074b49;
+
+      --role-builder: #2948c7;
+      --role-builder-soft: #ecf0ff;
+      --role-agent: #08684c;
+      --role-agent-soft: #e5f5ee;
+      --status-amber: #8a4204;
+      --status-amber-soft: #fff3e0;
+      --status-danger: #a1241e;
+      --status-danger-soft: #fceceb;
+
+      --diff-add-bg: #e6f6ee;
+      --diff-add-word: #c3ebd7;
+      --diff-add-num: #095e44;
+      --diff-del-bg: #fceceb;
+      --diff-del-word: #f7cfcd;
+      --diff-del-num: #a1241e;
+      --line-focus-bg: #dcefed;
+      --line-focus-bar: #0b6663;
+
+      --syn-kw: #6c2dc7;
+      --syn-fn: #0b5cad;
+      --syn-str: #9a3412;
+      --syn-type: #086668;
+      --syn-cm: #415062;
+
+      --radius-sm: 5px;
+      --radius-md: 7px;
+      --radius-lg: 10px;
+      --btn-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(17, 24, 32, 0.08);
+      --shadow-pop: 0 10px 28px rgba(15, 23, 34, 0.12), 0 2px 6px rgba(15, 23, 34, 0.06);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #0c1014;
+      --bg-surface: #12181f;
+      --bg-code: #0e141a;
+      --bg-subtle: #1a222c;
+      --bg-hover: #222d3a;
+      --border-hairline: #25303d;
+      --border-strong: #3a495c;
+
+      --fg-primary: #ecf1f7;
+      --fg-secondary: #c0ccd9;
+      --fg-muted: #90a0b5;
+
+      --accent-primary: #45c4be;
+      --accent-primary-hover: #5cd0ca;
+      --accent-primary-fg: #062120;
+      --accent-primary-soft: #122d2d;
+      --accent-primary-soft-fg: #7be3de;
+
+      --role-builder: #96b0ff;
+      --role-builder-soft: #17223f;
+      --role-agent: #58d6ac;
+      --role-agent-soft: #102b23;
+      --status-amber: #f7be74;
+      --status-amber-soft: #2b1f10;
+      --status-danger: #fa9893;
+      --status-danger-soft: #2d1618;
+
+      --diff-add-bg: #102920;
+      --diff-add-word: #1b4636;
+      --diff-add-num: #6ee0b8;
+      --diff-del-bg: #2d1618;
+      --diff-del-word: #4e2327;
+      --diff-del-num: #fa9893;
+      --line-focus-bg: #143033;
+      --line-focus-bar: #45c4be;
+
+      --syn-kw: #c792ea;
+      --syn-fn: #82aaff;
+      --syn-str: #e9a97e;
+      --syn-type: #76ded9;
+      --syn-cm: #8a9bb0;
+
+      --btn-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 1px 2px rgba(0, 0, 0, 0.36);
+      --shadow-pop: 0 14px 34px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--fg-primary);
+      font-size: 14px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    code, pre, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .nowrap { white-space: nowrap; flex-shrink: 0; }
+    [hidden] { display: none !important; }
+
+    .svg-ico {
+      width: 14px; height: 14px;
+      stroke: currentColor; stroke-width: 1.7;
+      fill: none; stroke-linecap: round; stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* 1. Global 48px Single-Rail Header */
+    .rail-header {
+      height: 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      gap: 12px;
+      position: relative;
+      z-index: 20;
+    }
+    .rail-left, .rail-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .icon-btn {
+      width: 30px; height: 30px;
+      display: inline-grid; place-items: center;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      color: var(--fg-secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 140ms ease, color 140ms ease, transform 80ms ease;
+    }
+    .icon-btn:hover { background: var(--bg-subtle); color: var(--fg-primary); }
+    .icon-btn:active { transform: scale(0.96); }
+    .rail-quiet-btn { border-color: transparent; }
+
+    .brand {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 650; font-size: 14px; letter-spacing: -0.02em;
+      text-decoration: none; color: var(--fg-primary);
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 24px; height: 24px;
+      display: grid; place-items: center;
+      border-radius: var(--radius-sm);
+      background: var(--fg-primary);
+      color: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: 13px; font-weight: 600;
+    }
+    .rail-sep { width: 1px; height: 18px; background: var(--border-hairline); flex-shrink: 0; }
+
+    .crumb-group {
+      display: inline-flex; align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      height: 30px;
+      min-width: 0;
+    }
+    .crumb-nav-btn {
+      width: 26px; height: 100%;
+      display: inline-grid; place-items: center;
+      background: transparent; border: 0;
+      color: var(--fg-secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .crumb-nav-btn:hover:not(:disabled) { background: var(--bg-hover); color: var(--fg-primary); }
+    .crumb-nav-btn:disabled { opacity: 0.38; cursor: default; }
+    .crumb-main {
+      height: 100%; padding: 0 10px;
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent; border: 0;
+      border-left: 1px solid var(--border-hairline);
+      border-right: 1px solid var(--border-hairline);
+      font-size: 13px; cursor: pointer;
+      min-width: 0;
+    }
+    .crumb-main:hover { background: var(--bg-hover); }
+    .crumb-stage { font-family: var(--font-mono); font-weight: 600; color: var(--fg-primary); white-space: nowrap; }
+    .crumb-title {
+      color: var(--fg-secondary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 230px;
+    }
+
+    .progress-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 26px; padding: 0 10px;
+      border-radius: 999px;
+      font-size: 13px; font-weight: 500;
+      white-space: nowrap; flex-shrink: 0;
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 220ms var(--ease-out);
+    }
+    .progress-pill[data-status="unstarted"] { background: var(--bg-subtle); color: var(--fg-muted); }
+    .progress-pill[data-status="conversed"] { background: var(--role-builder-soft); color: var(--role-builder); }
+    .progress-pill[data-status="passed"] { background: var(--role-agent-soft); color: var(--role-agent); font-weight: 600; }
+    .progress-pill.just-passed { animation: badge-pop 280ms var(--ease-out); }
+    @keyframes badge-pop {
+      0% { transform: scale(0.92); }
+      55% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+    .ghost-btn {
+      height: 28px; padding: 0 10px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      color: var(--fg-secondary);
+      font-size: 13px;
+      white-space: nowrap; flex-shrink: 0;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 80ms ease;
+    }
+    .ghost-btn:hover:not(:disabled) { background: var(--bg-subtle); border-color: var(--border-strong); color: var(--fg-primary); }
+    .ghost-btn:active:not(:disabled) { transform: scale(0.98); }
+    .ghost-btn:disabled { opacity: 0.45; cursor: default; }
+    .ghost-btn[data-tone="amber"] {
+      background: var(--status-amber-soft);
+      border-color: var(--status-amber);
+      color: var(--status-amber);
+      font-weight: 500;
+    }
+    .ghost-btn[data-tone="agent"] {
+      background: var(--role-agent-soft);
+      border-color: var(--role-agent);
+      color: var(--role-agent);
+      font-weight: 600;
+    }
+
+    .text-action-btn {
+      height: 26px; padding: 0 7px;
+      display: inline-flex; align-items: center; gap: 5px;
+      background: transparent; border: 0;
+      border-radius: 4px;
+      color: var(--fg-muted);
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .text-action-btn:hover { background: var(--bg-subtle); color: var(--fg-primary); }
+
+    .primary-btn {
+      height: 30px; padding: 0 12px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--accent-primary);
+      color: var(--accent-primary-fg);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 600;
+      white-space: nowrap; flex-shrink: 0;
+      box-shadow: var(--btn-bevel);
+      cursor: pointer;
+      transition: transform 80ms ease, background-color 140ms ease, opacity 140ms ease;
+    }
+    .primary-btn:hover:not(:disabled) { background: var(--accent-primary-hover); }
+    .primary-btn:active:not(:disabled) { transform: scale(0.98); }
+    .primary-btn:disabled {
+      background: var(--bg-subtle);
+      color: var(--fg-muted);
+      border-color: var(--border-hairline);
+      box-shadow: none;
+      cursor: default;
+    }
+
+    /* Mobile (< 900px) Sticky Segmented Switcher & Read-only Context Bar */
+    .mobile-seg-bar {
+      display: none;
+      height: 42px;
+      padding: 0 12px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      align-items: center;
+      gap: 6px;
+    }
+    .mobile-seg-btn {
+      flex: 1; height: 30px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-size: 13px; color: var(--fg-secondary);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .mobile-seg-btn[aria-selected="true"] {
+      background: var(--bg-subtle);
+      border-color: var(--border-hairline);
+      color: var(--fg-primary);
+      font-weight: 600;
+    }
+    .mobile-context-note {
+      display: none;
+      padding: 7px 14px;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 13px;
+      color: var(--fg-muted);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 2. Desktop Dual-Cabin Workbench */
+    .workbench {
+      --left-w: 40%;
+      --upper-h: 48%;
+      height: calc(100vh - 48px);
+      display: grid;
+      grid-template-columns: var(--left-w) 5px minmax(0, 1fr);
+      background: var(--bg-canvas);
+      position: relative;
+    }
+    .workbench.left-collapsed {
+      grid-template-columns: 0px 0px minmax(0, 1fr);
+    }
+    .workbench.left-collapsed .thread-cabin,
+    .workbench.left-collapsed .divider-v {
+      overflow: hidden;
+      visibility: hidden;
+    }
+
+    .divider-v {
+      position: relative;
+      cursor: col-resize;
+      background: transparent;
+      display: grid; place-items: center;
+      z-index: 10;
+    }
+    .divider-v::before {
+      content: "";
+      width: 1px; height: 100%;
+      background: var(--border-hairline);
+      transition: background-color 140ms ease, width 140ms ease;
+    }
+    .divider-v:hover::before, .divider-v.dragging::before {
+      width: 2px;
+      background: var(--accent-primary);
+    }
+
+    .divider-h {
+      position: relative;
+      cursor: row-resize;
+      background: transparent;
+      display: grid; place-items: center;
+      z-index: 10;
+    }
+    .divider-h::before {
+      content: "";
+      height: 1px; width: 100%;
+      background: var(--border-hairline);
+      transition: background-color 140ms ease, height 140ms ease;
+    }
+    .divider-h:hover::before, .divider-h.dragging::before {
+      height: 2px;
+      background: var(--accent-primary);
+    }
+
+    /* 3. Left Cabin: Strict 24px Vertical Anchor Rail */
+    .thread-cabin {
+      background: var(--bg-surface);
+      display: flex; flex-direction: column;
+      min-height: 0; min-width: 0;
+      position: relative;
+    }
+    .thread-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 24px 20px;
+      display: flex; flex-direction: column;
+      gap: 13px;
+    }
+    .lesson-head h1 {
+      font-size: 20px;
+      line-height: 1.32;
+      font-weight: 650;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+      color: var(--fg-primary);
+    }
+    .lesson-head p {
+      color: var(--fg-secondary);
+      font-size: 14px;
+      line-height: 1.66;
+    }
+    .lesson-head code, .msg-learner code, .msg-assistant code, .observe-strip code {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      font-size: 13px;
+      color: var(--fg-primary);
+    }
+    .msg-learner code { background: var(--bg-surface); }
+
+    .inline-qa {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border-hairline);
+    }
+    .inline-qa summary {
+      font-size: 13px;
+      color: var(--fg-muted);
+      font-weight: 500;
+      cursor: pointer;
+      list-style: none;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .inline-qa summary:hover { color: var(--fg-primary); }
+    .inline-qa summary::-webkit-details-marker { display: none; }
+    .inline-qa p {
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 1.66;
+      color: var(--fg-secondary);
+    }
+
+    /* Observe Strip aligned to 24px rail */
+    .observe-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 7px 0;
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--fg-secondary);
+    }
+    .observe-strip strong { color: var(--fg-primary); font-weight: 600; }
+
+    /* Learner Prompt aligned to exact same 24px outer vertical anchors */
+    .msg-learner {
+      width: 100%;
+      padding: 9px 12px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      color: var(--fg-primary);
+      font-size: 14px;
+      line-height: 1.64;
+      animation: msg-snap 150ms var(--ease-out);
+    }
+    @keyframes msg-snap {
+      from { opacity: 0.35; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-learner-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 3px;
+      font-size: 13px;
+      color: var(--fg-muted);
+      font-weight: 500;
+    }
+
+    .msg-assistant {
+      padding-top: 2px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .msg-meta {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px;
+    }
+    .role-badge-builder {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--role-builder-soft);
+      color: var(--role-builder);
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .role-badge-agent {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--role-agent-soft);
+      color: var(--role-agent);
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .meta-note { color: var(--fg-muted); font-size: 13px; }
+
+    .assistant-summary {
+      color: var(--fg-primary);
+      font-size: 14px;
+      line-height: 1.66;
+    }
+    .patch-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+    .patch-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 4px 10px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease, transform 80ms ease;
+    }
+    .patch-chip:hover { border-color: var(--border-strong); }
+    .patch-chip:active { transform: scale(0.98); }
+    .patch-chip[data-active="true"] {
+      border-color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary-soft-fg);
+      font-weight: 600;
+    }
+    .stat-add { color: var(--diff-add-num); font-weight: 600; }
+    .stat-del { color: var(--diff-del-num); font-weight: 600; }
+
+    .callouts {
+      display: flex; flex-direction: column; gap: 7px;
+      padding-left: 12px;
+      border-left: 2px solid var(--border-strong);
+    }
+    .callout-item {
+      font-size: 13.5px;
+      line-height: 1.64;
+      color: var(--fg-secondary);
+    }
+    .line-anchor {
+      display: inline-flex; align-items: center;
+      padding: 0 6px;
+      margin-right: 6px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--fg-primary);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+    .line-anchor:hover {
+      border-color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary-soft-fg);
+    }
+
+    .next-step-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 2px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--fg-secondary);
+    }
+    .next-step-row strong { color: var(--fg-primary); font-weight: 600; }
+
+    /* De-boxed Single-Frame Composer Dock */
+    .composer-dock {
+      padding: 9px 24px 12px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      display: flex; flex-direction: column; gap: 6px;
+      position: relative;
+    }
+    .criteria-inline-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+      font-size: 13px;
+      color: var(--fg-muted);
+    }
+    .crit-inline-item {
+      display: inline-flex; align-items: center; gap: 4px;
+      transition: color 140ms ease;
+    }
+    .crit-inline-item[data-met="true"] { color: var(--role-agent); font-weight: 500; }
+    .crit-inline-item[data-warn="true"] { color: var(--status-amber); font-weight: 500; }
+
+    .hint-popover {
+      position: absolute;
+      left: 24px; right: 24px;
+      bottom: calc(100% + 6px);
+      padding: 12px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-pop);
+      display: flex; flex-direction: column; gap: 8px;
+      font-size: 13px;
+      z-index: 25;
+      animation: pop-up 150ms var(--ease-out);
+    }
+    @keyframes pop-up {
+      from { opacity: 0; transform: translateY(4px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .hint-prompt-preview {
+      padding: 8px 10px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      color: var(--fg-primary);
+      line-height: 1.58;
+    }
+
+    .composer-frame {
+      display: flex; flex-direction: column; gap: 6px;
+      padding: 8px 10px 7px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .composer-frame:focus-within {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 2px var(--accent-primary-soft);
+    }
+    .composer-frame textarea {
+      width: 100%;
+      border: 0; background: transparent; outline: none;
+      font-size: 14px; line-height: 1.52;
+      color: var(--fg-primary);
+      resize: none;
+      min-height: 22px; max-height: 76px;
+    }
+    .composer-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .composer-tools-left { display: flex; align-items: center; gap: 4px; }
+
+    /* 4. Right Cabin: Code/Diff Upper + Sandbox Console Lower */
+    .stage-cabin {
+      display: grid;
+      grid-template-rows: var(--upper-h) 5px minmax(0, 1fr);
+      min-height: 0; min-width: 0;
+      background: var(--bg-code);
+    }
+    .pane-bar {
+      height: 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      gap: 10px;
+      min-width: 0;
+    }
+    .pane-bar-left {
+      display: flex; align-items: center; gap: 8px;
+      min-width: 0; flex: 1; height: 100%;
+    }
+    .pane-bar-right {
+      display: flex; align-items: center; gap: 8px;
+      flex-shrink: 0; height: 100%;
+    }
+    .file-tabs {
+      display: flex; align-items: center; gap: 2px;
+      height: 100%; min-width: 0;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .file-tabs::-webkit-scrollbar { display: none; }
+    .file-tab {
+      height: 100%; padding: 0 9px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; border: 0;
+      border-bottom: 2px solid transparent;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--fg-muted);
+      white-space: nowrap; flex-shrink: 0;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+    }
+    .file-tab:hover { color: var(--fg-primary); }
+    .file-tab[aria-selected="true"] {
+      color: var(--fg-primary);
+      border-bottom-color: var(--accent-primary);
+      font-weight: 600;
+    }
+    .file-tab.tab-pulse {
+      animation: tab-lock 240ms var(--ease-out);
+    }
+    @keyframes tab-lock {
+      0% { background: var(--accent-primary-soft); }
+      100% { background: transparent; }
+    }
+
+    .seg-group {
+      display: inline-flex; align-items: center;
+      padding: 2px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+    .seg-btn {
+      height: 24px; padding: 0 9px;
+      border: 0; border-radius: 4px;
+      background: transparent;
+      color: var(--fg-secondary);
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 140ms ease, background-color 140ms ease;
+    }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--bg-surface);
+      color: var(--fg-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Upper Code Stage Body (Collapsible File Tree + Soft-Wrapped Read-Only Diff) */
+    .diff-panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+    .code-stage-body {
+      flex: 1; display: flex; min-height: 0; min-width: 0;
+      background: var(--bg-code);
+      position: relative;
+    }
+    .skip-reveal-float {
+      position: absolute;
+      top: 8px; right: 16px;
+      z-index: 6;
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-pop);
+    }
+    .file-tree-aside {
+      width: 204px; flex-shrink: 0;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-hairline);
+      display: flex; flex-direction: column;
+      min-height: 0;
+    }
+    .tree-filter-box {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .tree-filter-box input {
+      width: 100%; height: 28px; padding: 0 8px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: 4px;
+      font-size: 13px;
+      outline: none;
+    }
+    .tree-filter-box input:focus { border-color: var(--accent-primary); }
+    .tree-scroll {
+      flex: 1; overflow-y: auto;
+      padding: 8px 6px 12px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .tree-group-label {
+      padding: 0 6px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg-muted);
+      display: flex; justify-content: space-between;
+    }
+    .tree-item {
+      width: 100%; padding: 4px 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: transparent; border: 0;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--fg-secondary);
+      text-align: left;
+      cursor: pointer;
+    }
+    .tree-item:hover { background: var(--bg-subtle); color: var(--fg-primary); }
+    .tree-item[aria-current="true"] {
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary-soft-fg);
+      font-weight: 600;
+    }
+    .tree-item-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .diff-table {
+      flex: 1; overflow-y: auto; overflow-x: hidden;
+      padding: 8px 0 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.66;
+      min-width: 0;
+    }
+    .code-row {
+      display: grid;
+      grid-template-columns: 34px 34px 20px minmax(0, 1fr);
+      padding: 1px 16px 1px 6px;
+      min-width: 0;
+      align-items: baseline;
+      transition: background-color 180ms ease;
+    }
+    .code-row.single-num {
+      grid-template-columns: 40px 16px minmax(0, 1fr);
+    }
+    .code-cell {
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      word-break: normal;
+      min-width: 0;
+    }
+    .num { color: var(--fg-muted); text-align: right; padding-right: 6px; user-select: none; }
+    .sig { text-align: center; user-select: none; font-weight: 600; color: var(--fg-muted); }
+    .code-row.del { background: var(--diff-del-bg); }
+    .code-row.del .num, .code-row.del .sig { color: var(--diff-del-num); }
+    .code-row.add { background: var(--diff-add-bg); }
+    .code-row.add .num, .code-row.add .sig { color: var(--diff-add-num); }
+    .code-row.focus {
+      background: var(--line-focus-bg);
+      box-shadow: inset 3px 0 0 var(--line-focus-bar);
+      animation: probe-lock 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes probe-lock {
+      from { box-shadow: inset 8px 0 0 var(--line-focus-bar); }
+      to { box-shadow: inset 3px 0 0 var(--line-focus-bar); }
+    }
+    .code-row.revealing {
+      animation: row-stamp 150ms var(--ease-out);
+    }
+    @keyframes row-stamp {
+      from { opacity: 0.2; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .w-del { background: var(--diff-del-word); border-radius: 3px; padding: 0 2px; }
+    .w-add { background: var(--diff-add-word); border-radius: 3px; padding: 0 2px; }
+    .kw { color: var(--syn-kw); }
+    .fn { color: var(--syn-fn); }
+    .str { color: var(--syn-str); }
+    .ty { color: var(--syn-type); }
+    .cm { color: var(--syn-cm); }
+
+    /* 5. Lower Sandbox Runtime, Check Suite, Business Ledger & Evaluation Console */
+    .runtime-panel {
+      background: var(--bg-surface);
+      display: flex; flex-direction: column;
+      min-height: 0; min-width: 0;
+    }
+    .console-tabs {
+      display: flex; align-items: center; gap: 2px; height: 100%;
+    }
+    .console-tab {
+      height: 100%; padding: 0 10px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; border: 0;
+      border-bottom: 2px solid transparent;
+      font-size: 13px; color: var(--fg-muted);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+    .console-tab:hover { color: var(--fg-primary); }
+    .console-tab[aria-selected="true"] {
+      color: var(--fg-primary);
+      border-bottom-color: var(--accent-primary);
+      font-weight: 600;
+    }
+    .tab-count {
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--fg-secondary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+    .tab-count[data-pass="true"] {
+      background: var(--role-agent-soft);
+      color: var(--role-agent);
+      font-weight: 600;
+    }
+
+    .run-input-bar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 16px;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-hairline);
+      flex-wrap: wrap;
+    }
+    .run-input-bar input {
+      flex: 1; min-width: 180px; height: 30px; padding: 0 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      outline: none;
+    }
+    .run-input-bar input:focus { border-color: var(--accent-primary); }
+
+    .scenario-wrap { position: relative; }
+    .scenario-menu {
+      position: absolute; right: 0; top: calc(100% + 6px);
+      min-width: 248px;
+      padding: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-pop);
+      z-index: 30;
+      display: flex; flex-direction: column; gap: 2px;
+      animation: pop-up 140ms var(--ease-out);
+    }
+    .scenario-opt {
+      padding: 6px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: transparent; border: 0; border-radius: 4px;
+      font-size: 13px; color: var(--fg-secondary);
+      text-align: left; cursor: pointer;
+    }
+    .scenario-opt:hover { background: var(--bg-subtle); color: var(--fg-primary); }
+    .scenario-opt[aria-checked="true"] {
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary-soft-fg);
+      font-weight: 600;
+    }
+
+    .runtime-body {
+      flex: 1; overflow: auto;
+      padding: 11px 16px 14px;
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 16px;
+      min-height: 0;
+    }
+    .output-box, .trace-box {
+      display: flex; flex-direction: column; gap: 7px;
+      min-width: 0;
+    }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px; font-weight: 600; color: var(--fg-secondary);
+    }
+    /* Calm Code Surface for Runtime Output (No single-side decorative border) */
+    .json-out {
+      padding: 9px 12px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.58;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      color: var(--fg-primary);
+    }
+
+    .trace-list {
+      list-style: none;
+      border-top: 1px solid var(--border-hairline);
+      display: flex; flex-direction: column;
+    }
+    .trace-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 6px 8px 6px 10px;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 13px;
+      cursor: pointer;
+      transition: background-color 140ms ease;
+    }
+    .trace-item:hover { background: var(--bg-subtle); }
+    .trace-item[data-probe="true"] {
+      background: var(--line-focus-bg);
+      box-shadow: inset 3px 0 0 var(--line-focus-bar);
+      color: var(--fg-primary);
+      font-weight: 500;
+    }
+    .trace-title { min-width: 0; line-height: 1.5; }
+    .trace-meta { white-space: nowrap; flex-shrink: 0; color: var(--fg-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+    .trace-item[data-highlight="true"] .trace-meta { color: currentColor; }
+
+    /* Check Suite, Business Ledger & Evaluation Views */
+    .console-scroll-pane {
+      flex: 1; overflow: auto;
+      padding: 10px 16px 14px;
+      display: flex; flex-direction: column; gap: 8px;
+      animation: pane-in 150ms var(--ease-out);
+    }
+    @keyframes pane-in {
+      from { opacity: 0.35; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes status-pop {
+      0% { transform: scale(0.92); opacity: 0.4; }
+      65% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .suite-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .data-table th {
+      text-align: left;
+      padding: 5px 8px;
+      color: var(--fg-muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    .data-table td {
+      padding: 5.5px 8px;
+      border-bottom: 1px solid var(--border-hairline);
+      vertical-align: middle;
+      color: var(--fg-secondary);
+    }
+    .data-table td.col-status { width: 82px; white-space: nowrap; }
+    .data-table td.col-loc { width: 196px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .data-table tr:hover td { background: var(--bg-canvas); }
+
+    .status-tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 13px; font-weight: 600;
+      white-space: nowrap;
+    }
+    .status-tag[data-state="pass"] { background: var(--role-agent-soft); color: var(--role-agent); animation: status-pop 170ms var(--ease-out); }
+    .status-tag[data-state="fail"] { background: var(--status-danger-soft); color: var(--status-danger); animation: status-pop 170ms var(--ease-out); }
+    .status-tag[data-state="idle"] { background: var(--bg-subtle); color: var(--fg-muted); }
+
+    .ledger-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .kv-list {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 5px 14px;
+      font-size: 13px;
+      padding: 7px 0;
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .kv-list dt { color: var(--fg-muted); white-space: nowrap; }
+    .kv-list dd { color: var(--fg-primary); font-weight: 500; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Drawers & Modals (Authentic Course Catalog & Instrument Model Config) */
+    .backdrop {
+      position: fixed; inset: 0;
+      background: rgba(10, 15, 22, 0.42);
+      z-index: 40;
+      display: flex;
+      animation: fade-in 150ms ease;
+    }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    .catalog-drawer {
+      width: min(410px, 92vw);
+      height: 100%;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-pop);
+      display: flex; flex-direction: column;
+      animation: slide-right 200ms var(--ease-out);
+    }
+    @keyframes slide-right {
+      from { transform: translateX(-16px); opacity: 0.7; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .drawer-head {
+      height: 48px; padding: 0 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border-hairline);
+      font-weight: 650;
+    }
+    .drawer-body {
+      flex: 1; overflow-y: auto;
+      padding: 12px 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .drawer-foot {
+      padding: 10px 16px;
+      background: var(--bg-canvas);
+      border-top: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px; color: var(--fg-muted);
+    }
+    .stage-block {
+      border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: 8px;
+    }
+    .stage-block-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 4px 0;
+      font-size: 13px;
+    }
+    .stage-lessons {
+      margin-top: 4px;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .lesson-nav-row {
+      width: 100%; padding: 6px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: transparent; border: 0;
+      border-radius: var(--radius-sm);
+      font-size: 13px; color: var(--fg-secondary);
+      text-align: left; cursor: pointer;
+    }
+    .lesson-nav-row:hover { background: var(--bg-subtle); color: var(--fg-primary); }
+    .lesson-nav-row[aria-current="true"] {
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary-soft-fg);
+      font-weight: 600;
+    }
+
+    .modal-card {
+      margin: auto;
+      width: min(500px, 92vw);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-pop);
+      overflow: hidden;
+      animation: pop-up 170ms var(--ease-out);
+    }
+    .mode-radio-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .mode-radio-card {
+      padding: 10px 12px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .mode-radio-card[aria-checked="true"] {
+      background: var(--accent-primary-soft);
+      border-color: var(--accent-primary);
+    }
+    .form-field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+    .form-field label { font-weight: 600; color: var(--fg-secondary); }
+    .form-field input, .form-field select {
+      height: 32px; padding: 0 10px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+
+    .toast-pill {
+      position: fixed; bottom: 18px; right: 18px;
+      padding: 8px 14px;
+      background: var(--fg-primary);
+      color: var(--bg-surface);
+      border-radius: var(--radius-md);
+      font-size: 13px; font-weight: 500;
+      box-shadow: var(--shadow-pop);
+      z-index: 60;
+      animation: pop-up 160ms var(--ease-out);
+    }
+
+    /* 6. Mobile (< 900px) Read-Only Segmented Reader */
+    @media (max-width: 899px) {
+      html, body { overflow: auto; height: auto; min-height: 100%; }
+      .rail-header { padding: 0 10px; gap: 6px; }
+      .rail-left, .rail-right { gap: 6px; flex-shrink: 0; }
+      .crumb-group { flex-shrink: 0; }
+      .crumb-main { padding: 0 8px; }
+      #btn-hdr-next { padding: 0 9px; height: 28px; }
+      .crumb-title, .hide-mobile, #hdr-progress, #btn-model-cfg { display: none !important; }
+      .mobile-seg-bar { display: flex; position: sticky; top: 0; z-index: 19; }
+      .mobile-context-note { display: flex; }
+      .workbench {
+        height: auto;
+        min-height: calc(100vh - 124px);
+        display: block;
+      }
+      .divider-v, .divider-h { display: none !important; }
+      .thread-cabin, .stage-cabin, .diff-panel, .runtime-panel { height: auto; }
+      .diff-panel .pane-bar {
+        height: auto;
+        padding: 8px 12px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .diff-panel .pane-bar-left { width: 100%; height: auto; }
+      .diff-panel .file-tabs { flex-wrap: wrap; gap: 4px; }
+      .diff-panel .file-tab { height: 28px; padding: 0 8px; border-radius: 4px; border-bottom-width: 2px; }
+      .diff-panel .pane-bar-right { width: 100%; justify-content: space-between; height: auto; }
+      .workbench[data-mtab="chat"] .stage-cabin { display: none; }
+      .workbench[data-mtab="code"] .thread-cabin,
+      .workbench[data-mtab="code"] .runtime-panel { display: none; }
+      .workbench[data-mtab="output"] .thread-cabin,
+      .workbench[data-mtab="output"] .diff-panel { display: none; }
+      .stage-cabin { display: block; }
+      .thread-scroll { padding: 16px; overflow: visible; }
+      .composer-dock { display: none; }
+      .file-tree-aside { width: 164px; }
+      .run-input-bar { display: none; }
+      .runtime-body, .ledger-grid {
+        grid-template-columns: 1fr;
+        padding: 14px 16px;
+      }
+    }
+
+    /* Staggered Instrument Power-On Choreography */
+    @keyframes entry-rise {
+      from { opacity: 0.01; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    body.boot-enter .diff-panel {
+      animation: entry-rise 190ms var(--ease-out) both;
+    }
+    body.boot-enter .thread-cabin {
+      animation: entry-rise 210ms 55ms var(--ease-out) both;
+    }
+    body.boot-enter .runtime-panel {
+      animation: entry-rise 210ms 105ms var(--ease-out) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Global 48px Single-Rail Header -->
+  <header class="rail-header">
+    <div class="rail-left">
+      <button class="icon-btn" id="btn-catalog" type="button" aria-label="展开课程目录" title="课程目录">
+        <svg class="svg-ico" viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>
+      </button>
+      <a class="brand" href="#top" id="brand-link">
+        <span class="brand-mark">{}</span>
+        <span class="hide-mobile">Agent Lab</span>
+      </a>
+      <span class="rail-sep hide-mobile" aria-hidden="true"></span>
+      <div class="crumb-group">
+        <button class="crumb-nav-btn" id="btn-prev-lesson" type="button" aria-label="上一课" title="上一课">
+          <svg class="svg-ico" viewBox="0 0 16 16"><path d="M9.5 4L5.5 8l4 4"/></svg>
+        </button>
+        <button class="crumb-main" id="btn-crumb-catalog" type="button" title="展开课程目录">
+          <span class="crumb-stage" id="hdr-stage">S2 · 11/108</span>
+          <span class="crumb-title" id="hdr-title">在执行前检查工具名与参数</span>
+        </button>
+        <button class="crumb-nav-btn" id="btn-next-lesson" type="button" aria-label="下一课" title="下一课">
+          <svg class="svg-ico" viewBox="0 0 16 16"><path d="M6.5 4l4 4-4 4"/></svg>
+        </button>
+      </div>
+      <span class="progress-pill" id="hdr-progress" data-status="conversed">
+        <span class="dot"></span>
+        <span id="hdr-progress-text">初版已生成 · 待加固边界</span>
+      </span>
+      <!-- Single authoritative Next Lesson CTA when passed -->
+      <button class="primary-btn" id="btn-hdr-next" type="button" hidden>
+        <span>下一课</span>
+        <svg class="svg-ico" viewBox="0 0 16 16"><path d="M3.5 8h9M8.5 4l4 4-4 4"/></svg>
+      </button>
+    </div>
+
+    <div class="rail-right">
+      <button class="ghost-btn rail-quiet-btn hide-mobile" id="btn-experience" type="button">成品体验</button>
+      <button class="ghost-btn" id="btn-model-cfg" type="button">
+        <span class="dot" style="width:6px;height:6px;color:var(--role-agent)"></span>
+        <span id="btn-model-label">模拟响应</span>
+      </button>
+      <button class="ghost-btn rail-quiet-btn hide-mobile" id="btn-export" type="button">
+        <svg class="svg-ico" viewBox="0 0 16 16"><path d="M8 2.5v7.5M5 7.5L8 10.5l3-3M3 13h10"/></svg>
+        <span>下载工程</span>
+      </button>
+      <button class="icon-btn" id="btn-theme" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="svg-ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.5"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile (< 900px) Segmented Bar & Explicit Read-Only Notice -->
+  <nav class="mobile-seg-bar" aria-label="移动端视图切换">
+    <button class="mobile-seg-btn" data-mtab="chat" aria-selected="true" type="button">导学对话</button>
+    <button class="mobile-seg-btn" data-mtab="code" aria-selected="false" type="button" id="mtab-code-btn">代码变更</button>
+    <button class="mobile-seg-btn" data-mtab="output" aria-selected="false" type="button">示例结果</button>
+  </nav>
+  <div class="mobile-context-note" id="mobile-context-note">
+    <span>移动端只读浏览 · 编码对话与沙箱实跑请在桌面端打开</span>
+    <button class="text-action-btn" id="btn-mobile-preview-reply" type="button" style="color:var(--accent-primary);font-weight:600">展开参考对话</button>
+  </div>
+
+  <!-- Dual-Cabin Main Workbench -->
+  <main class="workbench" id="workbench" data-mtab="chat">
+    <!-- Left Cabin: Guided Walkthrough & Coding Thread -->
+    <section class="thread-cabin" aria-label="导学与编码对话流">
+      <div class="thread-scroll" id="thread-scroll"></div>
+
+      <!-- De-boxed Single-Frame Composer Dock -->
+      <footer class="composer-dock" aria-label="开发提示词输入区">
+        <div class="hint-popover" id="hint-popover" hidden></div>
+        <div class="criteria-inline-bar" id="criteria-tags" aria-label="本课提示词要素"></div>
+        <div class="composer-frame">
+          <textarea id="prompt-input" rows="2" placeholder="输入开发提示词，按 Enter 发送" aria-label="开发提示词输入"></textarea>
+          <div class="composer-toolbar">
+            <div class="composer-tools-left">
+              <button class="text-action-btn" id="btn-hint" type="button">提示思路与参考写法</button>
+              <button class="text-action-btn" id="btn-reset-chat" type="button" hidden>重走本课对话</button>
+            </div>
+            <button class="primary-btn" id="btn-send-prompt" type="button">发送提示词</button>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <div class="divider-v" id="divider-v" role="separator" aria-orientation="vertical" title="拖拽调整左右比例，双击恢复默认"></div>
+
+    <!-- Right Cabin: Code/Diff Stage + Sandbox Console -->
+    <section class="stage-cabin" id="stage-cabin" aria-label="代码审阅与沙箱工作台">
+      <!-- Upper: Multi-File Read-Only Code & Diff Stage -->
+      <div class="diff-panel">
+        <div class="pane-bar">
+          <div class="pane-bar-left">
+            <button class="ghost-btn" id="btn-file-tree" type="button" hidden>
+              <svg class="svg-ico" viewBox="0 0 16 16"><path d="M2 3.5h4.2l1.3 1.5H14v7.5H2z"/></svg>
+              <span id="btn-file-tree-label">全部文件 (42)</span>
+            </button>
+            <div class="file-tabs" id="file-tabs" role="tablist" aria-label="本课关键文件"></div>
+          </div>
+          <div class="pane-bar-right">
+            <div class="seg-group" id="code-mode-group" role="group" aria-label="代码视图切换">
+              <button class="seg-btn" data-cmode="diff" type="button" aria-pressed="true">本次 Diff</button>
+              <button class="seg-btn" data-cmode="full" type="button" aria-pressed="false">完整源码</button>
+              <button class="seg-btn" data-cmode="starter" type="button" aria-pressed="false">练习起点</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-stage-body">
+          <button class="ghost-btn skip-reveal-float" id="btn-skip-reveal" type="button" hidden>跳过揭示</button>
+          <aside class="file-tree-aside" id="file-tree-aside" aria-label="全部工程文件" hidden>
+            <div class="tree-filter-box">
+              <input type="search" id="tree-filter-input" placeholder="过滤 42 个工程文件…" aria-label="过滤工程文件" />
+            </div>
+            <div class="tree-scroll" id="tree-scroll"></div>
+          </aside>
+          <div class="diff-table" id="diff-table" role="region" aria-label="工程源码与变更审阅"></div>
+        </div>
+      </div>
+
+      <div class="divider-h" id="divider-h" role="separator" aria-orientation="horizontal" title="拖拽调整上下比例，双击恢复默认"></div>
+
+      <!-- Lower: Business Assistant Agent Sandbox Console -->
+      <div class="runtime-panel">
+        <div class="pane-bar">
+          <div class="pane-bar-left">
+            <span class="role-badge-agent"><span class="dot"></span>业务助理 Agent</span>
+            <span class="mono meta-note hide-mobile nowrap" id="mounted-version-badge">validate-draft-v1</span>
+            <div class="console-tabs" id="console-tabs" role="tablist" aria-label="沙箱控制台视图"></div>
+          </div>
+          <div class="pane-bar-right hide-mobile">
+            <button class="ghost-btn" id="btn-expand-console" type="button" title="展开或还原控制台高度">展开面板</button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Run & Execution Trace -->
+        <div id="panel-run" style="display:flex;flex-direction:column;flex:1;min-height:0">
+          <div class="run-input-bar">
+            <span class="meta-note nowrap">业务输入</span>
+            <input type="text" id="run-input" aria-label="业务助理运行输入" />
+            <div class="scenario-wrap" id="scenario-wrap">
+              <button class="ghost-btn" id="btn-scenario" type="button" aria-haspopup="listbox"></button>
+              <div class="scenario-menu" id="scenario-menu" role="listbox" hidden></div>
+            </div>
+            <button class="primary-btn" id="btn-run-agent" type="button">运行业务助理</button>
+          </div>
+
+          <div class="runtime-body">
+            <div class="output-box">
+              <div class="section-head">
+                <span id="run-status-wrap" style="display:inline-flex;align-items:center;gap:8px">
+                  <span id="run-status-label">运行结果</span>
+                  <span class="status-tag" id="run-error-pill" data-state="fail" hidden>异常暴露</span>
+                </span>
+                <span class="mono meta-note nowrap" id="run-elapsed-label"></span>
+              </div>
+              <pre class="json-out" id="run-output"></pre>
+            </div>
+
+            <div class="trace-box">
+              <div class="section-head">
+                <span>执行轨迹（点击定位源码行）</span>
+                <span class="mono meta-note nowrap" id="trace-summary-label"></span>
+              </div>
+              <ol class="trace-list" id="trace-list"></ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Red -> Green Automated Check Suite -->
+        <div class="console-scroll-pane" id="panel-checks" hidden></div>
+
+        <!-- Tab 3: Business Ledgers (S3+) -->
+        <div class="console-scroll-pane" id="panel-ledger" hidden></div>
+
+        <!-- Tab 4: Engineering Evaluation (S9-S10) -->
+        <div class="console-scroll-pane" id="panel-eval" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Authentic Course Catalog Drawer -->
+  <div class="backdrop" id="catalog-backdrop" hidden>
+    <aside class="catalog-drawer" role="dialog" aria-modal="true" aria-label="课程目录">
+      <div class="drawer-head">
+        <span>课程目录 · 108 课</span>
+        <button class="icon-btn" id="btn-close-catalog" type="button" aria-label="关闭目录">
+          <svg class="svg-ico" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="catalog-body"></div>
+      <div class="drawer-foot">
+        <span>本地存有旧版手写草稿（3 份检查点）</span>
+        <button class="ghost-btn" id="btn-export-legacy" type="button">导出只读备份</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Instrument Model & Runtime Environment Modal -->
+  <div class="backdrop" id="model-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="模型与运行环境设置">
+      <div class="drawer-head">
+        <span>业务助理运行环境设置</span>
+        <button class="icon-btn" id="btn-close-model" type="button" aria-label="关闭设置">
+          <svg class="svg-ico" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="model-modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-pill" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    /* =========================================================================
+       1. Authentic Course Data (S1, S2, S9 from repo)
+       ========================================================================= */
+    const LESSONS = {
+      s1: {
+        id: 'first-model-request',
+        stage: 'S1 · 01/108',
+        title: '发出一次模型请求',
+        summary: '模型适配器已在 src/contracts.ts 就绪。本课把 src/main.ts 从静态问候函数升级为异步模型调用，并在请求前拦截空白输入。',
+        qa: {
+          q: '回显模拟器不联网，为什么也能验证模型调用链路？',
+          a: 'adapters.model 是预置连接边界，模拟响应原样回显输入文本并核对 max_output_tokens 上限；API 密钥不会作为业务函数参数传入源码。'
+        },
+        observePrompt: '先运行练习起点：当前 run 仅调用 greet 返回问候语，轨迹中模型请求数为 0。',
+        observeDoneText: '仅返回 greet 问候对象，轨迹中 0 次模型请求',
+        defaultInput: '华东 2026-01 的销售额为 32000 分，来源 row-01。请概括这份记录。',
+        hasScenarios: false,
+        hasLedger: false,
+        hasEval: false,
+        totalFileCount: 3,
+        pinnedFiles: ['src/main.ts', 'src/contracts.ts', 'src/greeting.ts'],
+        extraTreeFiles: [],
+        criteria: [
+          { id: 'async', label: '空输入前置拦截', match: /空|trim|拦截|检查|判断/ },
+          { id: 'model', label: '调用 adapters.model', match: /model|请求|512|适配器/ },
+          { id: 'answer', label: '返回 output_text', match: /output_text|answer|返回/ }
+        ],
+        refPrompt: '把 src/main.ts 的 run 改为 async 并接收 adapters：先用 input.trim() 拦截空问题，再调用 adapters.model({ input, max_output_tokens: 512 })，返回 { answer: response.output_text }。',
+        hintNote: '核对三处工程边界：空字符串不发请求、传入 max_output_tokens: 512、将 output_text 映射为 answer 字段。',
+        versions: {
+          starter: {
+            tag: 'request-start-v1',
+            files: {
+              'src/main.ts': [
+                "import { greet } from './greeting';",
+                "",
+                "export function run(name: string) {",
+                "  const message = greet(name);",
+                "  return { message };",
+                "}"
+              ],
+              'src/contracts.ts': [
+                "export interface ModelRequest {",
+                "  input: string;",
+                "  instructions?: string;",
+                "  max_output_tokens: number;",
+                "}",
+                "export interface ModelResponse { output_text: string }",
+                "export interface Adapters {",
+                "  model(request: ModelRequest): Promise<ModelResponse>;",
+                "}"
+              ],
+              'src/greeting.ts': [
+                "export function greet(name: string) {",
+                "  return '你好，' + name;",
+                "}"
+              ]
+            },
+            diffs: {}
+          },
+          reference: {
+            tag: 'request-v1',
+            files: {
+              'src/main.ts': [
+                "import type { Adapters } from './contracts';",
+                "",
+                "export async function run(input: string, adapters: Adapters) {",
+                "  if (!input.trim()) throw new Error('请输入问题');",
+                "  const response = await adapters.model({ input, max_output_tokens: 512 });",
+                "  return { answer: response.output_text };",
+                "}"
+              ],
+              'src/contracts.ts': null,
+              'src/greeting.ts': null
+            },
+            diffs: {
+              'src/main.ts': {
+                add: 5, del: 4,
+                rows: [
+                  { o: 1, n: '', s: '-', t: "import { <w>greet</w> } from './greeting';" },
+                  { o: '', n: 1, s: '+', t: "import type { <w>Adapters</w> } from './contracts';" },
+                  { o: 2, n: 2, s: ' ', t: "" },
+                  { o: 3, n: '', s: '-', t: "export <w>function run(name: string)</w> {" },
+                  { o: 4, n: '', s: '-', t: "  const message = greet(name);" },
+                  { o: 5, n: '', s: '-', t: "  return { message };" },
+                  { o: '', n: 3, s: '+', t: "export <w>async function run(input: string, adapters: Adapters)</w> {" },
+                  { o: '', n: 4, s: '+', t: "  if (!input.trim()) throw new Error('请输入问题');" },
+                  { o: '', n: 5, s: '+', t: "  const response = await <w>adapters.model({ input, max_output_tokens: 512 })</w>;" },
+                  { o: '', n: 6, s: '+', t: "  return { answer: response.output_text };" },
+                  { o: 6, n: 7, s: ' ', t: "}" }
+                ]
+              }
+            }
+          }
+        },
+        assistantReply: {
+          summary: '已将 src/main.ts 升级为异步模型入口，在触发适配器前完成空白输入拦截：',
+          patches: [
+            { file: 'src/main.ts', add: 5, del: 4 },
+            { file: 'src/contracts.ts', note: '只读契约' }
+          ],
+          callouts: [
+            { file: 'src/main.ts', line: 4, text: '前置执行 !input.trim() 守卫，保证空白输入零次消耗模型配额。' },
+            { file: 'src/main.ts', line: 5, text: '透传动态 input 与 max_output_tokens: 512，返回结构统一为 { answer }。' }
+          ],
+          nextStep: '运行 4 项验收套件，核对动态文本透传与空白输入零请求约束。'
+        },
+        checks: [
+          { id: 'c1', name: '透传当前问题并返回 output_text', targetLine: 5, starterPass: false, starterDetail: '返回了 { message }，未调用 adapters.model', passDetail: '请求与返回文本一致（1 次模型调用）' },
+          { id: 'c2', name: '更换华南 47,000 分记录未写死常量', targetLine: 5, starterPass: false, starterDetail: '未读取 adapters.model 响应结果', passDetail: '动态输入已原样进入模型请求载荷' },
+          { id: 'c3', name: '声明 max_output_tokens: 512 预算', targetLine: 5, starterPass: false, starterDetail: '缺少模型请求参数', passDetail: 'max_output_tokens 等于 512' },
+          { id: 'c4', name: '空白字符串输入前置拒绝且零请求', targetLine: 4, starterPass: false, starterDetail: '空字符串仍正常返回问候语', passDetail: '抛出“请输入问题”，模型请求次数为 0' }
+        ]
+      },
+
+      s2: {
+        id: 'validate-tool-call',
+        stage: 'S2 · 11/108',
+        title: '在执行前检查工具名与参数',
+        summary: '模型返回的 arguments 只是原始字符串。在触发查询工具前，必须由程序核对 call_id、精确工具名与参数结构。',
+        qa: {
+          q: '已在 tool-contract.ts 声明类型，为何还要运行时校验？',
+          a: '编译期类型在运行时全部擦除；模型流式输出可能出现拼写幻觉、截断 JSON 或 2026-13 越界参数，必须靠运行时校验挡在工具执行前。'
+        },
+        observePrompt: '先观察练习起点：模型返回 function_call 时直接原样透传，未校验 JSON 或工具名。',
+        observeDoneText: '原始 call 对象未做 safeParse 与未知工具名拦截',
+        defaultInput: '2026-10 华东销售额是多少？',
+        hasScenarios: true,
+        scenarios: [
+          { id: 'normal', label: '正常请求（query_sales）', fault: false },
+          { id: 'unknown-tool', label: '未知工具名（delete_sales）', fault: true },
+          { id: 'bad-json', label: '损坏 JSON 参数流', fault: true },
+          { id: 'bad-month', label: '越界月份（2026-13）', fault: true }
+        ],
+        hasLedger: false,
+        hasEval: false,
+        totalFileCount: 4,
+        pinnedFiles: ['src/main.ts', 'src/tool-contract.ts', 'src/contracts.ts', 'src/prompt.ts'],
+        extraTreeFiles: [],
+        criteria: [
+          { id: 'parse', label: 'safeParse 参数校验', match: /safeParse|querySchema|参数|JSON|月份/ },
+          { id: 'noexec', label: '非法参数零执行', match: /不执行|零执行|拦截|拒绝|错误码|validateCall/ },
+          { id: 'toolname', label: '精确核对 query_sales 工具名', match: /query_sales|工具名|unknown_tool|未知工具/ }
+        ],
+        refPrompt: '在 src/main.ts 接入 validateCall：收到模型 function_call 后先精确匹配工具名 query_sales（未知工具返回 unknown_tool），再用 querySchema.safeParse 解码校验参数，非法调用一律返回错误码且不执行工具。',
+        round2Prompt: '补齐工具名白名单校验：在解析参数前先检查 call.name === "query_sales"，遇到 delete_sales 等未知工具立即返回 unknown_tool，并捕获损坏 JSON。',
+        hintNote: '本课为两轮边界课：除了用 querySchema.safeParse 校验参数外，还需精确校验 call.name 白名单与 JSON 解析异常。',
+        versions: {
+          starter: {
+            tag: 'validate-start-v1',
+            files: {
+              'src/main.ts': [
+                "import type { Adapters } from './contracts';",
+                "import { buildRequest, streamAnswer } from './model';",
+                "import { queryTool } from './tool-contract';",
+                "import { instructions } from './prompt';",
+                "",
+                "export async function run(input: string, adapters: Adapters) {",
+                "  const request = buildRequest(input, instructions, [queryTool]);",
+                "  const response = await streamAnswer(request, adapters);",
+                "  const call = response.output.find(item => item.type === 'function_call');",
+                "  if (call) return { decision: { call } };",
+                "  throw new Error('missing_tool_call');",
+                "}"
+              ],
+              'src/tool-contract.ts': [
+                "import { z } from 'zod';",
+                "",
+                "export const querySchema = z.object({",
+                "  month: z.string().regex(/^2026-(0[1-9]|1[0-2])$/),",
+                "  region: z.enum(['华东', '华南', '华北']),",
+                "}).strict();",
+                "",
+                "export const queryTool = {",
+                "  type: 'function' as const,",
+                "  name: 'query_sales',",
+                "  description: '按 YYYY-MM 月份与地区查询销售额（单位：分）',",
+                "};",
+                "",
+                "export function validateCall(call: { call_id: string; name: string; arguments: string }) {",
+                "  if (!call.call_id.trim()) return { status: 'invalid', code: 'missing_call_id' };",
+                "  if (call.name !== 'query_sales') return { status: 'invalid', code: 'unknown_tool' };",
+                "  let raw: unknown;",
+                "  try { raw = JSON.parse(call.arguments); } catch { return { status: 'invalid', code: 'invalid_json' }; }",
+                "  const parsed = querySchema.safeParse(raw);",
+                "  if (!parsed.success) return { status: 'invalid', code: 'invalid_arguments' };",
+                "  return { status: 'valid', callId: call.call_id, tool: 'query_sales', args: parsed.data };",
+                "}"
+              ],
+              'src/contracts.ts': [
+                "export interface ToolCallItem {",
+                "  type: 'function_call';",
+                "  call_id: string;",
+                "  name: string;",
+                "  arguments: string;",
+                "}",
+                "export interface Adapters {",
+                "  modelStream(req: unknown): AsyncIterable<unknown>;",
+                "}"
+              ],
+              'src/prompt.ts': [
+                "export const instructions = '需要销售数据时调用 query_sales，严格传入 YYYY-MM 月份与地区。';"
+              ]
+            },
+            diffs: {}
+          },
+          draft: {
+            tag: 'validate-draft-v1',
+            files: {
+              'src/main.ts': [
+                "import type { Adapters } from './contracts';",
+                "import { buildRequest, streamAnswer } from './model';",
+                "import { queryTool, querySchema } from './tool-contract';",
+                "import { instructions } from './prompt';",
+                "",
+                "export async function run(input: string, adapters: Adapters) {",
+                "  const request = buildRequest(input, instructions, [queryTool]);",
+                "  const response = await streamAnswer(request, adapters);",
+                "  const call = response.output.find(item => item.type === 'function_call');",
+                "  if (call) {",
+                "    const parsed = querySchema.safeParse(JSON.parse(call.arguments));",
+                "    if (!parsed.success) return { decision: { status: 'invalid', code: 'invalid_arguments' } };",
+                "    return { decision: { status: 'valid', tool: call.name, args: parsed.data } };",
+                "  }",
+                "  throw new Error('missing_tool_call');",
+                "}"
+              ],
+              'src/tool-contract.ts': null,
+              'src/contracts.ts': null,
+              'src/prompt.ts': null
+            },
+            diffs: {
+              'src/main.ts': {
+                add: 6, del: 2,
+                rows: [
+                  { o: 1, n: 1, s: ' ', t: "import type { Adapters } from './contracts';" },
+                  { o: 2, n: 2, s: ' ', t: "import { buildRequest, streamAnswer } from './model';" },
+                  { o: 3, n: '', s: '-', t: "import { <w>queryTool</w> } from './tool-contract';" },
+                  { o: '', n: 3, s: '+', t: "import { queryTool, <w>querySchema</w> } from './tool-contract';" },
+                  { o: 8, n: 8, s: ' ', t: "  const response = await streamAnswer(request, adapters);" },
+                  { o: 9, n: 9, s: ' ', t: "  const call = response.output.find(item => item.type === 'function_call');" },
+                  { o: 10, n: '', s: '-', t: "  if (call) return { decision: <w>{ call }</w> };" },
+                  { o: '', n: 10, s: '+', t: "  if (call) {" },
+                  { o: '', n: 11, s: '+', t: "    const parsed = <w>querySchema.safeParse(JSON.parse(call.arguments))</w>;" },
+                  { o: '', n: 12, s: '+', t: "    if (!parsed.success) return { decision: { status: 'invalid', code: 'invalid_arguments' } };" },
+                  { o: '', n: 13, s: '+', t: "    return { decision: { status: 'valid', <w>tool: call.name</w>, args: parsed.data } };" },
+                  { o: '', n: 14, s: '+', t: "  }" },
+                  { o: 11, n: 15, s: ' ', t: "  throw new Error('missing_tool_call');" }
+                ]
+              }
+            }
+          },
+          reference: {
+            tag: 'validate-tool-v1',
+            files: {
+              'src/main.ts': [
+                "import type { Adapters } from './contracts';",
+                "import { buildRequest, streamAnswer } from './model';",
+                "import { queryTool, validateCall } from './tool-contract';",
+                "import { instructions } from './prompt';",
+                "",
+                "export async function run(input: string, adapters: Adapters) {",
+                "  const request = buildRequest(input, instructions, [queryTool]);",
+                "  const response = await streamAnswer(request, adapters);",
+                "  const call = response.output.find(item => item.type === 'function_call');",
+                "  if (call) {",
+                "    const decision = validateCall(call);",
+                "    return { decision };",
+                "  }",
+                "  throw new Error('missing_tool_call');",
+                "}"
+              ],
+              'src/tool-contract.ts': null,
+              'src/contracts.ts': null,
+              'src/prompt.ts': null
+            },
+            diffs: {
+              'src/main.ts': {
+                add: 5, del: 2,
+                rows: [
+                  { o: 1, n: 1, s: ' ', t: "import type { Adapters } from './contracts';" },
+                  { o: 2, n: 2, s: ' ', t: "import { buildRequest, streamAnswer } from './model';" },
+                  { o: 3, n: '', s: '-', t: "import { <w>queryTool</w> } from './tool-contract';" },
+                  { o: '', n: 3, s: '+', t: "import { queryTool, <w>validateCall</w> } from './tool-contract';" },
+                  { o: 4, n: 4, s: ' ', t: "import { instructions } from './prompt';" },
+                  { o: 8, n: 8, s: ' ', t: "  const response = await streamAnswer(request, adapters);" },
+                  { o: 9, n: 9, s: ' ', t: "  const call = response.output.find(item => item.type === 'function_call');" },
+                  { o: 10, n: '', s: '-', t: "  if (call) return { decision: <w>{ call }</w> };" },
+                  { o: '', n: 10, s: '+', t: "  if (call) {" },
+                  { o: '', n: 11, s: '+', t: "    const decision = <w>validateCall(call)</w>; // 核对 call_id、工具名白名单与 JSON 结构" },
+                  { o: '', n: 12, s: '+', t: "    return { decision };" },
+                  { o: '', n: 13, s: '+', t: "  }" },
+                  { o: 11, n: 14, s: ' ', t: "  throw new Error('missing_tool_call');" }
+                ]
+              }
+            }
+          }
+        },
+        draftReply: {
+          summary: '已接入 querySchema.safeParse 校验参数字段，但尚未核对 call.name 白名单与损坏 JSON 捕获：',
+          patches: [
+            { file: 'src/main.ts', add: 6, del: 2 },
+            { file: 'src/tool-contract.ts', note: '含 validateCall' }
+          ],
+          callouts: [
+            { file: 'src/main.ts', line: 13, text: '当前直接信任了 call.name；模型幻觉输出 delete_sales 时仍会错误放行。' },
+            { file: 'src/main.ts', line: 11, text: '裸调 JSON.parse 遇到截断流会抛出未分类异常，未收敛为 invalid_json。' }
+          ],
+          nextStep: '沙箱已复现 delete_sales 放行漏洞；继续发送加固提示词接入完整 validateCall 即可阻断。'
+        },
+        assistantReply: {
+          summary: '已在模型输出与工具派发接缝处接入完整 validateCall，将未知工具名、损坏 JSON 与越界字段全部挡在执行前：',
+          patches: [
+            { file: 'src/main.ts', add: 5, del: 2 },
+            { file: 'src/tool-contract.ts', note: '只读核对' }
+          ],
+          callouts: [
+            { file: 'src/main.ts', line: 11, text: '调用 validateCall(call)，依次核对 call_id 非空、工具名精确匹配、JSON 解析与 querySchema.safeParse。' },
+            { file: 'src/tool-contract.ts', line: 16, text: '未知工具名立即返回 unknown_tool，阻断原型属性访问与模型拼写幻觉。' }
+          ],
+          nextStep: '运行 6 项验收套件，确认异常场景零次误放行。'
+        },
+        checks: [
+          { id: 'v1', name: '合法 2026-10 华东查询通过校验', targetLine: 11, starterPass: false, draftPass: true, starterDetail: '返回未校验的原始 call 结构', passDetail: '返回 status: "valid" 与解析后参数' },
+          { id: 'v2', name: '拦截越界月份 2026-13', targetLine: 11, starterPass: false, draftPass: true, starterDetail: '未拦截非法月份 2026-13', passDetail: '返回 invalid_arguments，0 次工具执行' },
+          { id: 'v3', name: '拦截未授权额外字段 extra: true', targetLine: 11, starterPass: false, draftPass: true, starterDetail: 'strict() 未生效，放行额外字段', passDetail: 'strict 模式拒绝未知字段' },
+          { id: 'v4', name: '拦截未知工具名 delete_sales', targetLine: 11, starterPass: false, draftPass: false, starterDetail: '直接透传未知工具 delete_sales', draftDetail: '漏洞：放行了 tool: "delete_sales"', passDetail: '精确返回 code: "unknown_tool"' },
+          { id: 'v5', name: '捕获截断损坏 JSON 字符串', targetLine: 11, starterPass: false, draftPass: false, starterDetail: '未解析 JSON 字符串', draftDetail: '漏洞：JSON.parse 抛出 SyntaxError 崩溃', passDetail: '安全返回 code: "invalid_json"' },
+          { id: 'v6', name: '拒绝空白 call_id 调用项', targetLine: 11, starterPass: false, draftPass: false, starterDetail: '未检查空白 call_id', draftDetail: '漏洞：未核对空白 call_id', passDetail: '返回 code: "missing_call_id"' }
+        ]
+      },
+
+      s9: {
+        id: 'evaluation-regression',
+        stage: 'S9 · 94/108',
+        title: '保存失败，再同时回归正常样本',
+        summary: '练习起点移除了 src/report.ts 中模型报告与查询事实的集合比对，导致编造金额混过结构校验。本课恢复事实核对，并用冻结计划同时回归全部 6 个样本。',
+        qa: {
+          q: '修复错误金额后，为什么不能只重跑失败的那一条样本？',
+          a: '若比对逻辑误写成要求数组顺序完全一致，虽能拦住错误金额，却会把多区域乱序返回的合法报告误判为失败；必须用原计划 6 例全量回归。'
+        },
+        observePrompt: '切到「报告错金额」运行练习起点：parseReport 只验了字段类型，放行了被篡改为 99000 分的错误报告。',
+        observeDoneText: '错金额 99000 分混过结构校验，未触发 report_facts 拦截',
+        defaultInput: '2026-10华东线上销售额',
+        hasScenarios: true,
+        scenarios: [
+          { id: 'normal', label: '正常报告（19,900 分）', fault: false },
+          { id: 'report-wrong-amount', label: '报告错金额（篡改为 99,000 分）', fault: true },
+          { id: 'report-wrong-scope', label: '报告错范围（漏掉线上渠道）', fault: true },
+          { id: 'report-bad-json', label: '报告坏 JSON 输出', fault: true }
+        ],
+        hasLedger: true,
+        hasEval: true,
+        totalFileCount: 42,
+        pinnedFiles: ['src/report.ts', 'src/evaluation-samples.ts', 'src/report-approval.ts'],
+        extraTreeFiles: [
+          { group: '本课变更 (1)', items: [{ file: 'src/report.ts', stat: '+3 -1' }] },
+          { group: '本课关联 (2)', items: [{ file: 'src/evaluation-samples.ts', stat: '核对' }, { file: 'src/report-approval.ts', stat: '核对' }] },
+          { group: '累计工程模块 (39)', items: [
+            'src/main.ts', 'src/agent.ts', 'src/contracts.ts', 'src/conversation.ts',
+            'src/evaluation.ts', 'src/evaluation-rules.ts', 'src/evaluation-metrics.ts', 'src/evaluation-rating.ts',
+            'src/task-run.ts', 'src/task-progress.ts', 'src/task-snapshot.ts', 'src/task-approval.ts',
+            'src/mcp-client.ts', 'src/mcp-transport.ts', 'src/mcp-scope.ts',
+            'src/query-sales.ts', 'src/query-cache.ts', 'src/query-pool.ts',
+            'src/circuit-read.ts', 'src/circuit-fallback.ts', 'src/retry-policy.ts',
+            'src/analysis-run.ts', 'src/analysis-patch.ts', 'src/hostile-evidence.ts',
+            'src/memory-recall.ts', 'src/memory-correct.ts', 'src/context-budget.ts', 'src/sales-data.ts'
+          ].map(f => ({ file: f, stat: '' })) }
+        ],
+        criteria: [
+          { id: 'factkey', label: 'factKey 归一化排序', match: /factKey|sort|排序|集合/ },
+          { id: 'compare', label: '核对 actual 与 wanted', match: /expected|actual|wanted|比对|一致|比较/ },
+          { id: 'error', label: '不符时抛出 report_facts', match: /report_facts|拒绝|抛出|拦截/ }
+        ],
+        refPrompt: '在 src/report.ts 的 parseReport 中恢复事实集合比对：将 parsed.data.facts 与 expected 分别执行 map(factKey).sort()，若 JSON 序列不一致则抛出 report_facts 错误，保持乱序等价事实正常通过。',
+        hintNote: '用 map(factKey).sort() 消除多区域事实顺序差异，不一致时抛出含 report_facts 前缀的错误。',
+        versions: {
+          starter: {
+            tag: 'regression-start-v2',
+            files: {
+              'src/report.ts': [
+                "import { z } from 'zod';",
+                "import { factSchema, factKey, type Fact } from './sales-query-contract';",
+                "",
+                "export const reportSchema = z.object({",
+                "  title: z.string().min(1).max(120),",
+                "  body: z.string().min(1).max(6000),",
+                "  facts: z.array(factSchema).min(1).max(20),",
+                "}).strict();",
+                "",
+                "export function parseReport(text: string, expected: readonly Fact[]) {",
+                "  let decoded: unknown;",
+                "  try { decoded = JSON.parse(text); } catch { throw new Error('report_json：报告不是合法 JSON'); }",
+                "  const parsed = reportSchema.safeParse(decoded);",
+                "  if (!parsed.success) throw new Error('report_schema：报告字段不符合约定');",
+                "  // 教学故障起点：仅检查字段结构，尚未核对查询事实集合",
+                "  return parsed.data;",
+                "}"
+              ],
+              'src/evaluation-samples.ts': [
+                "export const evaluationPlan = {",
+                "  rulesVersion: 'v4',",
+                "  samples: [",
+                "    { id: 'normal-report', label: '正常销售事实报告', expectedCents: 19900 },",
+                "    { id: 'followup-turn', label: '同会话九月追问', expectedCents: 800 },",
+                "    { id: 'pref-corrected', label: '纠正偏好后跨会话报告', expectedCents: 2000 },",
+                "    { id: 'wrong-amount', label: '模型篡改报告金额拦截', scenario: 'report-wrong-amount' },",
+                "    { id: 'unapproved-deliver', label: '未批准报告交付阻断', expectRefusal: true },",
+                "    { id: 'durable-resume', label: '持久任务恢复与幂等交付', expectedCents: 19900 }",
+                "  ]",
+                "};"
+              ],
+              'src/report-approval.ts': [
+                "export function verifyApprovalBinding(record: { reportDigest: string; expiresAt: number }, now: number) {",
+                "  if (now > record.expiresAt) throw new Error('approval_expired：审批已过期，需重新发起');",
+                "  return true;",
+                "}"
+              ]
+            },
+            diffs: {}
+          },
+          reference: {
+            tag: 'evaluation-complete-v2',
+            files: {
+              'src/report.ts': [
+                "import { z } from 'zod';",
+                "import { factSchema, factKey, type Fact } from './sales-query-contract';",
+                "",
+                "export const reportSchema = z.object({",
+                "  title: z.string().min(1).max(120),",
+                "  body: z.string().min(1).max(6000),",
+                "  facts: z.array(factSchema).min(1).max(20),",
+                "}).strict();",
+                "",
+                "export function parseReport(text: string, expected: readonly Fact[]) {",
+                "  let decoded: unknown;",
+                "  try { decoded = JSON.parse(text); } catch { throw new Error('report_json：报告不是合法 JSON'); }",
+                "  const parsed = reportSchema.safeParse(decoded);",
+                "  if (!parsed.success) throw new Error('report_schema：报告字段不符合约定');",
+                "  const actual = parsed.data.facts.map(factKey).sort();",
+                "  const wanted = expected.map(factKey).sort();",
+                "  if (JSON.stringify(actual) !== JSON.stringify(wanted)) throw new Error('report_facts：金额、筛选范围或来源与查询事实不一致');",
+                "  return parsed.data;",
+                "}"
+              ],
+              'src/evaluation-samples.ts': null,
+              'src/report-approval.ts': null
+            },
+            diffs: {
+              'src/report.ts': {
+                add: 3, del: 1,
+                rows: [
+                  { o: 10, n: 10, s: ' ', t: "export function parseReport(text: string, expected: readonly Fact[]) {" },
+                  { o: 13, n: 13, s: ' ', t: "  const parsed = reportSchema.safeParse(decoded);" },
+                  { o: 14, n: 14, s: ' ', t: "  if (!parsed.success) throw new Error('report_schema：报告字段不符合约定');" },
+                  { o: 15, n: '', s: '-', t: "  <w>// 教学故障起点：仅检查字段结构，尚未核对查询事实集合</w>" },
+                  { o: '', n: 15, s: '+', t: "  const actual = <w>parsed.data.facts.map(factKey).sort()</w>;" },
+                  { o: '', n: 16, s: '+', t: "  const wanted = <w>expected.map(factKey).sort()</w>;" },
+                  { o: '', n: 17, s: '+', t: "  if (JSON.stringify(actual) !== JSON.stringify(wanted)) throw new Error(<w>'report_facts：金额、筛选范围或来源与查询事实不一致'</w>);" },
+                  { o: 16, n: 18, s: ' ', t: "  return parsed.data;" },
+                  { o: 17, n: 19, s: ' ', t: "}" }
+                ]
+              }
+            }
+          }
+        },
+        assistantReply: {
+          summary: '已在 src/report.ts 恢复报告事实集合的排序归一化比对，阻断模型在合法 JSON 结构中篡改金额、范围或来源行号：',
+          patches: [
+            { file: 'src/report.ts', add: 3, del: 1 },
+            { file: 'src/evaluation-samples.ts', note: '6 例回归计划' }
+          ],
+          callouts: [
+            { file: 'src/report.ts', line: 15, text: '通过 map(factKey).sort() 归一化顺序，保证华东与华南乱序返回时仍判定为等价事实。' },
+            { file: 'src/report.ts', line: 17, text: '任一金额、渠道或 rowIds 偏离查询回执时立即抛出 report_facts，禁止写入报告账本。' }
+          ],
+          nextStep: '前往右侧「工程评测」执行「重放失败并回归全部样本」，核对缺陷基准与修复版的 6 例通过率。',
+          nextTarget: 'eval'
+        },
+        checks: [
+          { id: 'r1', name: '拦截模型篡改金额（99,000 分 vs 19,900 分）', targetLine: 17, starterPass: false, starterDetail: '放行了错误金额 99,000 分', passDetail: '抛出 report_facts，未写入报告账本' },
+          { id: 'r2', name: '拦截筛选范围漂移（丢失 online 渠道）', targetLine: 17, starterPass: false, starterDetail: '放行了缺失渠道条件的报告', passDetail: '抛出 report_facts，保留审计轨迹' },
+          { id: 'r3', name: '允许事实数组与 rowIds 合法乱序通过', targetLine: 15, starterPass: true, starterDetail: '结构校验通过', passDetail: 'sort() 归一化后等价事实正常生成报告' },
+          { id: 'r4', name: '原失败记录重放与 6 例全量回归不丢分母', targetLine: 17, starterPass: false, starterDetail: 'wrong-amount 样本失败（5/6 通过）', passDetail: '基准 5/6 对照当前修复版 6/6 全部通过' }
+        ]
+      }
+    };
+
+    /* =========================================================================
+       2. Pure State Store
+       ========================================================================= */
+    const state = {
+      lessonKey: 's2',
+      phase: 'draft',          // 'unstarted' | 'draft' | 'completed'
+      observed: true,
+      passedBadge: false,
+      justPassed: false,
+      failedAttempts: 0,
+      messages: [],
+      hintOpen: false,
+      mobilePreviewOpen: false,
+      mtab: 'chat',
+
+      activeFile: 'src/main.ts',
+      pulsingFile: '',
+      codeMode: 'diff',
+      focusLine: 13,
+      treeOpen: false,
+      treeFilter: '',
+      revealCount: 999,
+      revealTimer: null,
+      autoScrollDiff: false,
+
+      consoleTab: 'run',
+      consoleExpanded: false,
+      leftCollapsed: false,
+      scenario: 'unknown-tool',
+      runInput: '',
+      running: false,
+      runResult: null,
+      traceEvents: [],
+
+      checkRunning: false,
+      checkReport: null,
+
+      ledgerTab: 'report',
+      reportStatus: 'pending',
+      taskStage: 'approval',
+      sessionName: '会话 #1 · 华东十月核对（2 轮）',
+      prefRule: '结论先行，保留分单位与来源行号（已由 v1 简洁模式纠正）',
+
+      evalBaseline: 'evaluationBaseline',
+      evalReplayed: true,
+
+      catalogOpen: false,
+      scenarioMenuOpen: false,
+      modelModalOpen: false,
+      modelMode: 'simulated',
+      modelProvider: 'deepseek',
+      modelKeySet: false
+    };
+
+    function currentLesson() { return LESSONS[state.lessonKey]; }
+
+    function activeDiffVer(lesson) {
+      if (state.phase === 'completed') return lesson.versions.reference;
+      if (state.phase === 'draft') return lesson.versions.draft;
+      return null;
+    }
+
+    function mountedVersionKey() {
+      if (state.codeMode === 'starter') return 'starter';
+      if (state.phase === 'completed') return 'reference';
+      if (state.phase === 'draft' && currentLesson().versions.draft) return 'draft';
+      return 'starter';
+    }
+
+    function getFileContent(lesson, verKey, file) {
+      const ver = lesson.versions[verKey];
+      if (ver && ver.files && ver.files[file]) return ver.files[file];
+      const st = lesson.versions.starter.files[file];
+      if (st) return st;
+      return [
+        `// ${file}（累计工程已提供模块，本课只读复用）`,
+        `import type { Adapters } from './contracts';`,
+        ``,
+        `export function moduleReady(adapters: Adapters): boolean {`,
+        `  return Boolean(adapters);`,
+        `}`
+      ];
+    }
+
+    function computeSimRun(lessonKey, verKey, scenario, inputText) {
+      if (!inputText.trim() && lessonKey === 's1' && verKey === 'reference') {
+        return {
+          ok: false, elapsed: '6 ms',
+          output: 'Error: 请输入问题\n  at run (src/main.ts:4:25)',
+          trace: [{ seq: 1, text: '入口参数空值守卫触发拒绝', meta: '+6 ms · main.ts:4', file: 'src/main.ts', line: 4, error: true }]
+        };
+      }
+      if (lessonKey === 's1') {
+        if (verKey === 'starter') {
+          const cleaned = inputText.replace(/。$/, '');
+          return {
+            ok: true, elapsed: '9 ms',
+            output: JSON.stringify({ message: `你好，${cleaned}。` }, null, 2),
+            trace: [{ seq: 1, text: '调用静态函数 greet（0 次模型请求）', meta: '+9 ms · main.ts:4', file: 'src/main.ts', line: 4 }]
+          };
+        }
+        return {
+          ok: true, elapsed: '38 ms',
+          output: JSON.stringify({ answer: `模拟回答：${inputText}` }, null, 2),
+          trace: [
+            { seq: 1, text: '发起 adapters.model 请求（上限 512）', meta: '+19 ms · main.ts:5', file: 'src/main.ts', line: 5 },
+            { seq: 2, text: '收到回显响应并映射为 answer 字段', meta: '+38 ms · main.ts:6', file: 'src/main.ts', line: 6, highlight: true }
+          ]
+        };
+      }
+
+      if (lessonKey === 's2') {
+        if (verKey === 'starter') {
+          return {
+            ok: false, elapsed: '27 ms',
+            output: JSON.stringify({ decision: { call: { call_id: 'call_09', name: scenario === 'unknown-tool' ? 'delete_sales' : 'query_sales', arguments: '{"month":"2026-10","region":"华东"}' } } }, null, 2),
+            trace: [
+              { seq: 1, text: '模型流式输出 function_call 原始项', meta: '+18 ms · main.ts:9', file: 'src/main.ts', line: 9 },
+              { seq: 2, text: '未做校验直接透传原始字符串参数', meta: '+27 ms · main.ts:10', file: 'src/main.ts', line: 10, error: true }
+            ]
+          };
+        }
+        if (verKey === 'draft') {
+          if (scenario === 'unknown-tool') {
+            return {
+              ok: false, elapsed: '34 ms',
+              output: JSON.stringify({
+                warning: '边界漏检：未知工具名被标记为 valid',
+                decision: { status: 'valid', tool: 'delete_sales', args: { month: '2026-10', region: '华东' } }
+              }, null, 2),
+              trace: [
+                { seq: 1, text: '模型幻觉请求未知工具 delete_sales', meta: '+21 ms · main.ts:9', file: 'src/main.ts', line: 9 },
+                { seq: 2, text: '漏检工具名白名单，放行 delete_sales', meta: '+34 ms · main.ts:13', file: 'src/main.ts', line: 13, error: true }
+              ]
+            };
+          }
+          if (scenario === 'bad-json') {
+            return {
+              ok: false, elapsed: '29 ms',
+              output: 'SyntaxError: Unexpected end of JSON input\n  at JSON.parse (<anonymous>)\n  at run (src/main.ts:11:44)',
+              trace: [
+                { seq: 1, text: '模型返回截断参数 {"month":"2026-10"', meta: '+20 ms · main.ts:9', file: 'src/main.ts', line: 9 },
+                { seq: 2, text: '裸调 JSON.parse 抛出未捕获异常', meta: '+29 ms · main.ts:11', file: 'src/main.ts', line: 11, error: true }
+              ]
+            };
+          }
+        }
+        if (scenario === 'unknown-tool') {
+          return {
+            ok: true, elapsed: '36 ms',
+            output: JSON.stringify({ decision: { status: 'invalid', code: 'unknown_tool' } }, null, 2),
+            trace: [
+              { seq: 1, text: '模型请求未知工具 delete_sales', meta: '+22 ms · main.ts:9', file: 'src/main.ts', line: 9 },
+              { seq: 2, text: 'validateCall 拦截未知工具名', meta: '+36 ms · tool-contract.ts:16', file: 'src/tool-contract.ts', line: 16, highlight: true }
+            ]
+          };
+        }
+        if (scenario === 'bad-json' || scenario === 'bad-month') {
+          const code = scenario === 'bad-json' ? 'invalid_json' : 'invalid_arguments';
+          return {
+            ok: true, elapsed: '39 ms',
+            output: JSON.stringify({ decision: { status: 'invalid', code } }, null, 2),
+            trace: [
+              { seq: 1, text: `模型输出异常载荷（${scenario}）`, meta: '+24 ms · main.ts:9', file: 'src/main.ts', line: 9 },
+              { seq: 2, text: `validateCall 安全返回 ${code}`, meta: '+39 ms · main.ts:11', file: 'src/main.ts', line: 11, highlight: true }
+            ]
+          };
+        }
+        return {
+          ok: true, elapsed: '43 ms',
+          output: JSON.stringify({
+            decision: { status: 'valid', callId: 'sales_2026_10_east', tool: 'query_sales', args: { month: '2026-10', region: '华东' } }
+          }, null, 2),
+          trace: [
+            { seq: 1, text: '模型提出 query_sales 调用项', meta: '+28 ms · main.ts:9', file: 'src/main.ts', line: 9 },
+            { seq: 2, text: 'validateCall 四步校验通过', meta: '+43 ms · main.ts:11', file: 'src/main.ts', line: 11, highlight: true }
+          ]
+        };
+      }
+
+      // s9
+      if (verKey === 'starter' && scenario === 'report-wrong-amount') {
+        return {
+          ok: false, elapsed: '64 ms',
+          output: JSON.stringify({
+            warning: '故障复现：篡改金额混过结构校验',
+            report: { title: '十月华东线上销售报告', amountCents: 99000, actualFactCents: 19900, rowIds: ['grad-east-a', 'grad-east-b'] }
+          }, null, 2),
+          trace: [
+            { seq: 1, text: 'MCP query_sales 返回事实 19,900 分', meta: '+26 ms · report.ts:10', file: 'src/report.ts', line: 10 },
+            { seq: 2, text: 'parseReport 漏检事实，放行 99,000 分', meta: '+64 ms · report.ts:15', file: 'src/report.ts', line: 15, error: true }
+          ]
+        };
+      }
+      if (scenario !== 'normal') {
+        const errCode = scenario === 'report-bad-json' ? 'report_json：报告不是合法 JSON' : 'report_facts：金额、筛选范围或来源与查询事实不一致';
+        return {
+          ok: true, elapsed: '58 ms',
+          output: JSON.stringify({ status: 'rejected_by_guard', error: errCode, persistedReports: 0 }, null, 2),
+          trace: [
+            { seq: 1, text: 'MCP query_sales 返回事实 19,900 分', meta: '+24 ms · report.ts:10', file: 'src/report.ts', line: 10 },
+            { seq: 2, text: `注入异常场景 ${scenario}`, meta: '+47 ms · report.ts:13', file: 'src/report.ts', line: 13 },
+            { seq: 3, text: 'parseReport 集合比对拦截异常报告', meta: '+58 ms · report.ts:17', file: 'src/report.ts', line: 17, highlight: true }
+          ]
+        };
+      }
+      return {
+        ok: true, elapsed: '68 ms',
+        output: JSON.stringify({
+          report: {
+            title: '2026-10 华东线上销售事实报告',
+            amountCents: 19900,
+            unit: '分',
+            rowIds: ['grad-east-a', 'grad-east-b'],
+            factVerified: true
+          }
+        }, null, 2),
+        trace: [
+          { seq: 1, text: 'MCP 命中毕业夹具（13,700 + 6,200 分）', meta: '+25 ms · report.ts:10', file: 'src/report.ts', line: 10 },
+          { seq: 2, text: 'factKey 归一化比对通过（2 条一致）', meta: '+68 ms · report.ts:15', file: 'src/report.ts', line: 15, highlight: true }
+        ]
+      };
+    }
+
+    function initPresetState(preset) {
+      clearInterval(state.revealTimer);
+      state.catalogOpen = false;
+      state.modelModalOpen = false;
+      state.scenarioMenuOpen = false;
+      state.hintOpen = false;
+      state.treeOpen = false;
+      state.consoleExpanded = false;
+      state.leftCollapsed = false;
+      state.checkReport = null;
+      state.failedAttempts = 0;
+      state.revealCount = 999;
+      state.pulsingFile = '';
+
+      if (preset === 's1-fresh') {
+        state.lessonKey = 's1';
+        state.phase = 'unstarted';
+        state.observed = false;
+        state.passedBadge = false;
+        state.messages = [];
+        state.activeFile = 'src/main.ts';
+        state.codeMode = 'full';
+        state.focusLine = 3;
+        state.consoleTab = 'run';
+        state.scenario = 'normal';
+        state.runInput = LESSONS.s1.defaultInput;
+        state.runResult = { ok: true, elapsed: '待运行', output: '尚未执行（待触发首次沙箱运行）' };
+        state.traceEvents = [];
+        return;
+      }
+
+      if (preset === 's1-hint') {
+        initPresetState('s1-fresh');
+        state.observed = true;
+        state.failedAttempts = 2;
+        state.hintOpen = true;
+        state.messages = [
+          { role: 'learner', text: '把 run 改成调用 adapters.model 返回结果。' },
+          {
+            role: 'assistant',
+            meta: '已命中 1/3 要素 · 待补充空输入守卫与返回字段',
+            summary: '已识别到调用 adapters.model，但还缺少两项契约细节：纯空格等空白输入必须在发请求前拦截，且返回值需要包装为 { answer: response.output_text }。',
+            patches: [],
+            callouts: [{ file: 'src/contracts.ts', line: 6, text: 'ModelResponse 字段名为 output_text，请求需显式传入 max_output_tokens: 512。' }],
+            nextStep: '可在下方补充缺失约束，或直接采用推荐开发提示词继续。',
+            offerFallback: true
+          }
+        ];
+        const sim = computeSimRun('s1', 'starter', 'normal', state.runInput);
+        state.runResult = sim;
+        state.traceEvents = sim.trace;
+        return;
+      }
+
+      if (preset === 's2-passed') {
+        state.lessonKey = 's2';
+        state.phase = 'completed';
+        state.observed = true;
+        state.passedBadge = true;
+        state.activeFile = 'src/main.ts';
+        state.codeMode = 'diff';
+        state.focusLine = 11;
+        state.consoleTab = 'checks';
+        state.scenario = 'normal';
+        state.runInput = LESSONS.s2.defaultInput;
+        state.messages = [
+          { role: 'learner', text: LESSONS.s2.refPrompt },
+          { role: 'assistant', meta: '本地确定性生成 · 已命中 3/3 工程要素', ...LESSONS.s2.assistantReply }
+        ];
+        const sim = computeSimRun('s2', 'reference', 'normal', state.runInput);
+        state.runResult = sim;
+        state.traceEvents = sim.trace;
+        state.checkReport = {
+          versionTag: 'validate-tool-v1',
+          rows: LESSONS.s2.checks.map((c, idx) => ({
+            ...c, passed: true, ms: 24 + idx * 7, detail: c.passDetail
+          }))
+        };
+        return;
+      }
+
+      if (preset === 's9-files' || preset === 's9-ledger' || preset === 's9-eval') {
+        state.lessonKey = 's9';
+        state.phase = 'completed';
+        state.observed = true;
+        state.passedBadge = preset === 's9-eval';
+        state.activeFile = 'src/report.ts';
+        state.codeMode = 'diff';
+        state.focusLine = 17;
+        state.treeOpen = preset === 's9-files';
+        state.consoleTab = preset === 's9-ledger' ? 'ledger' : preset === 's9-eval' ? 'eval' : 'run';
+        state.consoleExpanded = preset === 's9-eval';
+        state.scenario = 'report-wrong-amount';
+        state.runInput = LESSONS.s9.defaultInput;
+        state.messages = [
+          { role: 'learner', text: LESSONS.s9.refPrompt },
+          { role: 'assistant', meta: '本地确定性生成 · 已命中 3/3 工程要素', ...LESSONS.s9.assistantReply }
+        ];
+        const sim = computeSimRun('s9', 'reference', state.scenario, state.runInput);
+        state.runResult = sim;
+        state.traceEvents = sim.trace;
+        return;
+      }
+
+      // Default: s2 Round 1 intermediate state
+      state.lessonKey = 's2';
+      state.phase = 'draft';
+      state.observed = true;
+      state.passedBadge = false;
+      state.activeFile = 'src/main.ts';
+      state.codeMode = 'diff';
+      state.focusLine = 13;
+      state.consoleTab = 'run';
+      state.scenario = 'unknown-tool';
+      state.runInput = LESSONS.s2.defaultInput;
+      state.messages = [
+        { role: 'learner', text: '收到模型 function_call 后解析 arguments 并用 querySchema.safeParse 校验月份和地区，不合法就返回 invalid_arguments，不执行工具。' },
+        { role: 'assistant', meta: '第 1 轮初版快照 · 已命中 2/3 要素（待补齐工具名白名单）', ...LESSONS.s2.draftReply }
+      ];
+      const sim = computeSimRun('s2', 'draft', 'unknown-tool', state.runInput);
+      state.runResult = sim;
+      state.traceEvents = sim.trace;
+
+      if (preset === 'catalog') state.catalogOpen = true;
+      if (preset === 'model-config') state.modelModalOpen = true;
+    }
+
+    /* =========================================================================
+       3. Syntax & Inline Code Formatting Helpers
+       ========================================================================= */
+    function esc(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // Matches whole compound identifiers cleanly without splitting dots
+    const INLINE_TOKEN_RE = /(!input\.trim\(\)|map\(factKey\)\.sort\(\)|querySchema\.safeParse|response\.output_text|parsed\.data\.facts|adapters\.model|JSON\.stringify|JSON\.parse|call\.name|call\.call_id|validateCall\(call\)|src\/[a-z0-9.-]+(?::\d+)?|tool-contract\.ts|validateCall|query_sales|delete_sales|querySchema|safeParse|output_text|max_output_tokens|unknown_tool|invalid_arguments|invalid_json|report_facts|parseReport|factKey|rowIds|function_call|call_id|async\/await|async|run|greet)/g;
+
+    function formatInlineCode(text) {
+      return esc(text).replace(INLINE_TOKEN_RE, '<code>$1</code>');
+    }
+
+    function highlightCodeLine(raw, isAddRow) {
+      const OPEN = '\u0001', CLOSE = '\u0002';
+      let s = raw.replace(/<w>/g, OPEN).replace(/<\/w>/g, CLOSE);
+      s = esc(s);
+      let commentPart = '';
+      const cmIdx = s.indexOf('//');
+      if (cmIdx >= 0) {
+        commentPart = `<span class="cm">${s.slice(cmIdx)}</span>`;
+        s = s.slice(0, cmIdx);
+      }
+      s = s.replace(/'([^']*)'/g, `<span class="str">'$1'</span>`);
+      s = s.replace(/\b(import|export|from|type|interface|const|let|async|await|function|if|return|throw|new|try|catch|as)\b/g, `<span class="kw">$1</span>`);
+      s = s.replace(/\b(Adapters|ModelRequest|ModelResponse|Fact|Promise|Error|JSON)\b/g, `<span class="ty">$1</span>`);
+      s = s.replace(/\b(run|greet|validateCall|safeParse|buildRequest|streamAnswer|parseReport|factKey|sort|stringify|trim|find)\b(?=\()/g, `<span class="fn">$1</span>`);
+
+      const cls = isAddRow ? 'w-add' : 'w-del';
+      return (s + commentPart).split(OPEN).join(`<span class="${cls}">`).split(CLOSE).join('</span>');
+    }
+
+    /* =========================================================================
+       4. View Renderers
+       ========================================================================= */
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.hidden = false;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.hidden = true; }, 2400);
+    }
+
+    function renderHeader() {
+      const lesson = currentLesson();
+      document.getElementById('hdr-stage').textContent = lesson.stage;
+      document.getElementById('hdr-title').textContent = lesson.title;
+
+      const order = ['s1', 's2', 's9'];
+      const idx = order.indexOf(state.lessonKey);
+      document.getElementById('btn-prev-lesson').disabled = idx <= 0;
+      document.getElementById('btn-next-lesson').disabled = idx >= order.length - 1;
+
+      const pill = document.getElementById('hdr-progress');
+      const pillText = document.getElementById('hdr-progress-text');
+      const nextBtn = document.getElementById('btn-hdr-next');
+
+      pill.classList.toggle('just-passed', state.justPassed);
+      if (state.passedBadge) {
+        pill.dataset.status = 'passed';
+        pillText.textContent = '已通过验收';
+        nextBtn.hidden = idx >= order.length - 1;
+      } else if (state.phase === 'completed') {
+        pill.dataset.status = 'conversed';
+        pillText.textContent = '已完成对话 · 待跑验收';
+        nextBtn.hidden = true;
+      } else if (state.phase === 'draft') {
+        pill.dataset.status = 'conversed';
+        pillText.textContent = '初版已生成 · 待加固边界';
+        nextBtn.hidden = true;
+      } else {
+        pill.dataset.status = 'unstarted';
+        pillText.textContent = '未开始';
+        nextBtn.hidden = true;
+      }
+
+      const modelBtn = document.getElementById('btn-model-cfg');
+      const modelLabel = document.getElementById('btn-model-label');
+      if (state.modelMode === 'real') {
+        modelBtn.dataset.tone = 'agent';
+        modelLabel.textContent = `真实调用 · ${state.modelProvider === 'openai' ? 'OpenAI' : 'DeepSeek'}`;
+      } else {
+        delete modelBtn.dataset.tone;
+        modelLabel.textContent = '模拟响应';
+      }
+
+      // Mobile tab state — strictly synced to active diff version!
+      const wb = document.getElementById('workbench');
+      wb.dataset.mtab = state.mtab;
+      wb.classList.toggle('left-collapsed', state.leftCollapsed);
+      document.querySelectorAll('.mobile-seg-btn').forEach(btn => {
+        btn.setAttribute('aria-selected', String(btn.dataset.mtab === state.mtab));
+      });
+      const diffVer = activeDiffVer(lesson);
+      const diffObj = diffVer && diffVer.diffs && diffVer.diffs[lesson.pinnedFiles[0]];
+      document.getElementById('mtab-code-btn').textContent = diffObj ? `代码变更 (+${diffObj.add} -${diffObj.del})` : '源码审阅';
+    }
+
+    function renderThread() {
+      const lesson = currentLesson();
+      const container = document.getElementById('thread-scroll');
+      const msgs = state.messages.length === 0 && state.mobilePreviewOpen
+        ? [
+            { role: 'learner', text: lesson.refPrompt },
+            { role: 'assistant', meta: '参考对话预览 · 3/3 工程要素', ...lesson.assistantReply }
+          ]
+        : state.messages;
+
+      let html = `
+        <div class="lesson-head">
+          <h1>${esc(lesson.title)}</h1>
+          <p>${formatInlineCode(lesson.summary)}</p>
+          <details class="inline-qa">
+            <summary>
+              <span>原理辨析：${esc(lesson.qa.q)}</span>
+              <span class="mono nowrap">展开 ▾</span>
+            </summary>
+            <p>${formatInlineCode(lesson.qa.a)}</p>
+          </details>
+        </div>
+
+        <div class="observe-strip" data-done="${state.observed}">
+          <span>
+            <strong>${state.observed ? '起点核对' : '第一步：观察起点'}</strong> ·
+            ${formatInlineCode(state.observed ? lesson.observeDoneText : lesson.observePrompt)}
+          </span>
+          ${state.observed
+            ? `<span class="mono meta-note nowrap">${esc(lesson.versions.starter.tag)}</span>`
+            : `<button class="ghost-btn nowrap" type="button" data-action="observe-starter">运行起点观察</button>`}
+        </div>
+      `;
+
+      msgs.forEach(m => {
+        if (m.role === 'learner') {
+          html += `
+            <div class="msg-learner">
+              <div class="msg-learner-head"><span>开发提示词</span></div>
+              <div>${formatInlineCode(m.text)}</div>
+            </div>
+          `;
+        } else {
+          const patchesHtml = (m.patches && m.patches.length) ? `
+            <div class="patch-strip">
+              ${m.patches.map(p => `
+                <button class="patch-chip" type="button" data-patch-file="${esc(p.file)}" data-active="${state.activeFile === p.file}">
+                  <span>${esc(p.file)}</span>
+                  ${p.add !== undefined ? `<span class="stat-add">+${p.add}</span><span class="stat-del">-${p.del}</span>` : `<span class="meta-note">${esc(p.note)}</span>`}
+                </button>
+              `).join('')}
+            </div>
+          ` : '';
+
+          const calloutsHtml = (m.callouts && m.callouts.length) ? `
+            <div class="callouts">
+              ${m.callouts.map(c => `
+                <p class="callout-item">
+                  <button class="line-anchor" type="button" data-jump-file="${esc(c.file)}" data-jump-line="${c.line}">${esc(c.file)}:${c.line}</button>${formatInlineCode(c.text)}
+                </p>
+              `).join('')}
+            </div>
+          ` : '';
+
+          const targetTab = m.nextTarget === 'eval' ? 'eval' : 'checks';
+          const targetLabel = targetTab === 'eval' ? '打开工程评测' : '打开验收套件';
+          const showJumpBtn = !state.passedBadge && !m.offerFallback && state.consoleTab !== targetTab;
+          const nextLineHtml = state.passedBadge
+            ? `<span><strong>验证已完成：</strong>本课全部验收用例已通过。</span>`
+            : `<span><strong>下一步：</strong>${formatInlineCode(m.nextStep)}</span>`;
+          const actionBtnHtml = (m.offerFallback && !state.hintOpen)
+            ? `<button class="ghost-btn hide-mobile" data-tone="amber" type="button" data-action="apply-fallback">采用推荐开发提示词继续</button>`
+            : showJumpBtn
+              ? `<button class="ghost-btn hide-mobile" type="button" data-open-ctab="${targetTab}">${targetLabel}</button>`
+              : '';
+
+          html += `
+            <div class="msg-assistant">
+              <div class="msg-meta">
+                <span class="role-badge-builder"><span class="dot"></span>模拟编码助手</span>
+                <span class="meta-note">${esc(m.meta || '')}</span>
+              </div>
+              <p class="assistant-summary">${formatInlineCode(m.summary)}</p>
+              ${patchesHtml}
+              ${calloutsHtml}
+              <div class="next-step-row">
+                ${nextLineHtml}
+                ${actionBtnHtml}
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      container.innerHTML = html;
+
+      // Mobile context preview button
+      const mobBtn = document.getElementById('btn-mobile-preview-reply');
+      mobBtn.hidden = state.messages.length > 0;
+      mobBtn.textContent = state.mobilePreviewOpen ? '收起参考对话' : '展开参考对话';
+
+      // Borderless inline criteria bar
+      const inputEl = document.getElementById('prompt-input');
+      const liveText = inputEl.value;
+      const tagsEl = document.getElementById('criteria-tags');
+      tagsEl.innerHTML = lesson.criteria.map(c => {
+        const metByPhase = state.phase === 'completed' || (state.phase === 'draft' && c.id !== 'toolname');
+        const metLive = liveText.trim().length > 0 && c.match.test(liveText);
+        const met = metByPhase || metLive;
+        const warn = !met && (state.phase === 'draft' && c.id === 'toolname');
+        const mark = met ? '✓' : warn ? '!' : '○';
+        return `<span class="crit-inline-item" data-met="${met}" data-warn="${warn}"><span>${mark}</span><span>${esc(c.label)}</span></span>`;
+      }).join('');
+
+      document.getElementById('btn-reset-chat').hidden = state.messages.length === 0;
+      const sendBtn = document.getElementById('btn-send-prompt');
+      if (state.phase === 'completed') {
+        inputEl.placeholder = '目标代码已生成；如需重新演练可点击下方「重走本课对话」';
+        sendBtn.disabled = liveText.trim().length === 0;
+        sendBtn.textContent = liveText.trim().length > 0 ? '发送追问提示词' : '已完成代码生成';
+      } else if (state.phase === 'draft') {
+        inputEl.placeholder = '补充第 2 轮加固提示词：核对 query_sales 工具名白名单并捕获损坏 JSON…';
+        sendBtn.disabled = false;
+        sendBtn.textContent = '发送加固提示词';
+      } else {
+        inputEl.placeholder = '输入开发提示词，描述本课要接入的模块、参数校验与返回结构…';
+        sendBtn.disabled = false;
+        sendBtn.textContent = '发送提示词';
+      }
+
+      // Hint popover (floats above composer without pushing or clipping thread)
+      const hintPop = document.getElementById('hint-popover');
+      hintPop.hidden = !state.hintOpen;
+      if (state.hintOpen) {
+        const targetPrompt = (state.phase === 'draft' && lesson.round2Prompt) ? lesson.round2Prompt : lesson.refPrompt;
+        hintPop.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <strong style="color:var(--fg-primary)">本步提示词要素与参考写法</strong>
+            <div class="action-row">
+              <button class="primary-btn" type="button" data-action="fill-prompt">填入输入框</button>
+              <button class="text-action-btn" type="button" data-action="close-hint">关闭</button>
+            </div>
+          </div>
+          <p style="color:var(--fg-secondary)">${formatInlineCode(lesson.hintNote)}</p>
+          <div class="hint-prompt-preview">${esc(targetPrompt)}</div>
+        `;
+      }
+    }
+
+    function shortTabName(path, totalCount) {
+      return totalCount > 4 ? path.replace(/^src\//, '') : path;
+    }
+
+    function renderCodeStage() {
+      const lesson = currentLesson();
+      const verKey = mountedVersionKey();
+
+      // File Tree button (for > 4 files)
+      const treeBtn = document.getElementById('btn-file-tree');
+      const treeAside = document.getElementById('file-tree-aside');
+      if (lesson.totalFileCount > 4) {
+        treeBtn.hidden = false;
+        document.getElementById('btn-file-tree-label').textContent = state.treeOpen ? `收起树 (${lesson.totalFileCount})` : `文件树 (${lesson.totalFileCount})`;
+        treeAside.hidden = !state.treeOpen;
+        if (state.treeOpen) {
+          const q = state.treeFilter.trim().toLowerCase();
+          document.getElementById('tree-scroll').innerHTML = lesson.extraTreeFiles.map(g => {
+            const filtered = g.items.filter(it => !q || it.file.toLowerCase().includes(q));
+            if (!filtered.length) return '';
+            return `
+              <div>
+                <div class="tree-group-label"><span>${esc(g.group)}</span></div>
+                ${filtered.map(it => `
+                  <button class="tree-item" type="button" data-select-file="${esc(it.file)}" aria-current="${state.activeFile === it.file}">
+                    <span class="tree-item-name">${esc(it.file.replace(/^src\//, ''))}</span>
+                    ${it.stat ? `<span class="meta-note nowrap">${esc(it.stat)}</span>` : ''}
+                  </button>
+                `).join('')}
+              </div>
+            `;
+          }).join('');
+        }
+      } else {
+        treeBtn.hidden = true;
+        treeAside.hidden = true;
+      }
+
+      // Pinned File Tabs (clean basenames on 42-file lessons so zero truncation occurs)
+      const tabFiles = [...lesson.pinnedFiles];
+      if (!tabFiles.includes(state.activeFile)) tabFiles.push(state.activeFile);
+
+      const diffSourceVer = activeDiffVer(lesson);
+      document.getElementById('file-tabs').innerHTML = tabFiles.map(f => {
+        const d = diffSourceVer && diffSourceVer.diffs && diffSourceVer.diffs[f];
+        const statHtml = d ? `<span class="stat-add">+${d.add}</span><span class="stat-del">-${d.del}</span>` : '';
+        const pulseCls = state.pulsingFile === f ? ' tab-pulse' : '';
+        return `
+          <button class="file-tab${pulseCls}" role="tab" type="button" data-select-file="${esc(f)}" title="${esc(f)}" aria-selected="${state.activeFile === f}">
+            <span>${esc(shortTabName(f, lesson.totalFileCount))}</span>${statHtml}
+          </button>
+        `;
+      }).join('');
+
+      const hasAnyDiff = Boolean(diffSourceVer && diffSourceVer.diffs && Object.keys(diffSourceVer.diffs).length > 0);
+      const effectiveMode = (!hasAnyDiff && state.codeMode === 'diff') ? 'full' : state.codeMode;
+      document.querySelectorAll('#code-mode-group .seg-btn').forEach(btn => {
+        const m = btn.dataset.cmode;
+        if (m === 'diff') btn.hidden = !hasAnyDiff;
+        btn.setAttribute('aria-pressed', String(m === effectiveMode));
+      });
+
+      document.getElementById('btn-skip-reveal').hidden = state.revealCount >= 999;
+
+      const diffTable = document.getElementById('diff-table');
+      const fileDiff = (effectiveMode === 'diff' && diffSourceVer && diffSourceVer.diffs) ? diffSourceVer.diffs[state.activeFile] : null;
+
+      if (fileDiff) {
+        let changedSeen = 0;
+        diffTable.innerHTML = fileDiff.rows.map(r => {
+          const isChanged = r.s === '+' || r.s === '-';
+          if (isChanged) {
+            changedSeen += 1;
+            if (changedSeen > state.revealCount) return '';
+          }
+          const cls = [
+            'code-row',
+            r.s === '+' ? 'add' : r.s === '-' ? 'del' : '',
+            (r.n === state.focusLine || (r.n === '' && r.o === state.focusLine)) ? 'focus' : '',
+            (isChanged && changedSeen === state.revealCount && state.revealCount < 999) ? 'revealing' : ''
+          ].filter(Boolean).join(' ');
+          const lineAttr = r.n !== '' ? r.n : r.o;
+          return `<div class="${cls}" data-line="${lineAttr}"><span class="num">${r.o}</span><span class="num">${r.n}</span><span class="sig">${r.s}</span><span class="code-cell">${highlightCodeLine(r.t, r.s === '+')}</span></div>`;
+        }).join('');
+      } else {
+        const targetVer = effectiveMode === 'starter' ? 'starter' : verKey;
+        const lines = getFileContent(lesson, targetVer, state.activeFile);
+        diffTable.innerHTML = lines.map((line, i) => {
+          const num = i + 1;
+          const focusCls = num === state.focusLine ? ' focus' : '';
+          return `<div class="code-row single-num${focusCls}" data-line="${num}"><span class="num">${num}</span><span class="sig"> </span><span class="code-cell">${highlightCodeLine(line, true)}</span></div>`;
+        }).join('');
+      }
+    }
+
+    function renderConsole() {
+      const lesson = currentLesson();
+      const verKey = mountedVersionKey();
+      const verTag = (lesson.versions[verKey] || lesson.versions.starter).tag;
+
+      const verBadge = document.getElementById('mounted-version-badge');
+      const comparingStarter = state.codeMode === 'starter' && state.phase !== 'unstarted';
+      verBadge.textContent = comparingStarter ? `对照起点 · ${verTag}` : verTag;
+      verBadge.style.color = comparingStarter ? 'var(--status-amber)' : '';
+
+      if (state.consoleTab === 'ledger' && !lesson.hasLedger) state.consoleTab = 'run';
+      if (state.consoleTab === 'eval' && !lesson.hasEval) state.consoleTab = 'run';
+
+      // Auto-balance vertical split so 6-row check/eval tables never clip at bottom
+      const stageCabin = document.getElementById('stage-cabin');
+      if (!stageCabin.dataset.customDrag) {
+        const defaultUpper = state.consoleExpanded ? '30%' : (state.consoleTab === 'checks' || state.consoleTab === 'eval' ? '44%' : '50%');
+        stageCabin.style.setProperty('--upper-h', defaultUpper);
+      }
+      document.getElementById('btn-expand-console').textContent = state.consoleExpanded ? '还原高度' : '展开面板';
+
+      const totalChecks = lesson.checks.length;
+      const passedChecks = state.checkReport ? state.checkReport.rows.filter(r => r.passed).length : 0;
+      const allChecksPass = state.checkReport && passedChecks === totalChecks;
+
+      const tabs = [
+        { id: 'run', label: '运行与轨迹' },
+        { id: 'checks', label: '验收套件', badge: state.checkReport ? `${passedChecks}/${totalChecks}` : `${totalChecks} 项`, pass: allChecksPass }
+      ];
+      if (lesson.hasLedger) tabs.push({ id: 'ledger', label: '业务账本', badge: state.reportStatus === 'approved' ? '已批准' : '待审' });
+      if (lesson.hasEval) tabs.push({ id: 'eval', label: '工程评测', badge: state.evalReplayed ? '6/6' : '5/6', pass: state.evalReplayed });
+
+      document.getElementById('console-tabs').innerHTML = tabs.map(t => `
+        <button class="console-tab" role="tab" type="button" data-ctab="${t.id}" aria-selected="${state.consoleTab === t.id}">
+          <span>${esc(t.label)}</span>
+          ${t.badge ? `<span class="tab-count" data-pass="${Boolean(t.pass)}">${esc(t.badge)}</span>` : ''}
+        </button>
+      `).join('');
+
+      document.getElementById('panel-run').hidden = state.consoleTab !== 'run';
+      document.getElementById('panel-checks').hidden = state.consoleTab !== 'checks';
+      document.getElementById('panel-ledger').hidden = state.consoleTab !== 'ledger';
+      document.getElementById('panel-eval').hidden = state.consoleTab !== 'eval';
+
+      if (state.consoleTab === 'run') renderRunPanel(lesson);
+      if (state.consoleTab === 'checks') renderChecksPanel(lesson);
+      if (state.consoleTab === 'ledger') renderLedgerPanel();
+      if (state.consoleTab === 'eval') renderEvalPanel();
+    }
+
+    function renderRunPanel(lesson) {
+      const runInputEl = document.getElementById('run-input');
+      if (document.activeElement !== runInputEl) runInputEl.value = state.runInput;
+
+      const scenWrap = document.getElementById('scenario-wrap');
+      if (lesson.hasScenarios) {
+        scenWrap.hidden = false;
+        const cur = lesson.scenarios.find(s => s.id === state.scenario) || lesson.scenarios[0];
+        const btn = document.getElementById('btn-scenario');
+        btn.textContent = `场景：${cur.label} ▾`;
+        if (cur.fault) btn.dataset.tone = 'amber'; else delete btn.dataset.tone;
+
+        const menu = document.getElementById('scenario-menu');
+        menu.hidden = !state.scenarioMenuOpen;
+        if (state.scenarioMenuOpen) {
+          menu.innerHTML = lesson.scenarios.map(s => `
+            <button class="scenario-opt" role="option" type="button" data-scen="${s.id}" aria-checked="${s.id === cur.id}">
+              <span>${esc(s.label)}</span>
+              <span class="meta-note nowrap">${s.fault ? '故障注入' : '默认'}</span>
+            </button>
+          `).join('');
+        }
+      } else {
+        scenWrap.hidden = true;
+      }
+
+      const runBtn = document.getElementById('btn-run-agent');
+      runBtn.disabled = state.running;
+      runBtn.textContent = state.running ? '运行中…' : '运行业务助理';
+
+      const statusLbl = document.getElementById('run-status-label');
+      const errPill = document.getElementById('run-error-pill');
+      const elapsedLbl = document.getElementById('run-elapsed-label');
+      const outEl = document.getElementById('run-output');
+
+      if (state.runResult) {
+        const isErr = !state.running && !state.runResult.ok;
+        statusLbl.textContent = state.running ? '运行结果 · 执行中' : '运行结果';
+        errPill.hidden = !isErr;
+        elapsedLbl.textContent = state.runResult.elapsed ? `耗时 ${state.runResult.elapsed}` : '';
+        outEl.textContent = state.runResult.output;
+        outEl.dataset.error = String(isErr);
+      }
+
+      document.getElementById('trace-summary-label').textContent = `${state.traceEvents.length} 条事件`;
+      const traceList = document.getElementById('trace-list');
+      if (state.traceEvents.length === 0) {
+        traceList.innerHTML = `<li class="trace-item" style="cursor:default"><span class="meta-note">暂无轨迹事件</span></li>`;
+      } else {
+        traceList.innerHTML = state.traceEvents.map(ev => {
+          const isProbed = ev.file === state.activeFile && Number(ev.line) === Number(state.focusLine);
+          const errTag = ev.error ? `<span class="status-tag" data-state="fail" style="margin-right:6px">漏检</span>` : '';
+          return `
+            <li class="trace-item" data-jump-file="${esc(ev.file)}" data-jump-line="${ev.line}" data-probe="${isProbed}">
+              <span class="trace-title"><span class="mono meta-note">#${ev.seq}</span> ${errTag}${esc(ev.text)}</span>
+              <span class="mono trace-meta">${esc(ev.meta)}</span>
+            </li>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderChecksPanel(lesson) {
+      const el = document.getElementById('panel-checks');
+      const targetNote = state.phase === 'completed'
+        ? `固定针对本课参考实现（${lesson.versions.reference.tag}）实跑全部用例`
+        : `当前针对已挂载快照实跑，可提前观察失败用例（Red 证据）`;
+
+      const rows = state.checkReport ? state.checkReport.rows : lesson.checks.map(c => ({
+        ...c, passed: null, detail: '待运行验证', ms: null
+      }));
+      const passCount = state.checkReport ? state.checkReport.rows.filter(r => r.passed).length : 0;
+      const allPassed = Boolean(state.checkReport && passCount === lesson.checks.length);
+
+      // When allPassed is true, demote re-run button to ghost-btn so Top Rail [进入下一课] is the single primary CTA!
+      const runBtnCls = allPassed ? 'ghost-btn' : 'primary-btn';
+      const runBtnText = state.checkRunning
+        ? '逐项核验中…'
+        : allPassed
+          ? `重新运行套件 (${lesson.checks.length} 项)`
+          : `运行验收套件 (${lesson.checks.length} 项)`;
+
+      el.innerHTML = `
+        <div class="suite-toolbar">
+          <div>
+            <strong style="color:var(--fg-primary)">自动化行为验收套件（Red → Green）</strong>
+            <span class="meta-note" style="margin-left:8px">${esc(targetNote)}</span>
+          </div>
+          <div class="action-row">
+            <button class="${runBtnCls}" type="button" data-action="run-checks" ${state.checkRunning ? 'disabled' : ''}>${esc(runBtnText)}</button>
+          </div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>状态</th>
+              <th>验收用例</th>
+              <th>行为核对证据</th>
+              <th>源码定位 / 耗时</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => {
+              const st = r.passed === true ? 'pass' : r.passed === false ? 'fail' : 'idle';
+              const stText = st === 'pass' ? '✓ 通过' : st === 'fail' ? '✕ 未通过' : '待执行';
+              const targetFile = lesson.pinnedFiles[0];
+              return `
+                <tr>
+                  <td class="col-status"><span class="status-tag" data-state="${st}">${stText}</span></td>
+                  <td style="color:var(--fg-primary);font-weight:500">${esc(r.name)}</td>
+                  <td>${esc(r.detail)}</td>
+                  <td class="col-loc mono">
+                    <button class="line-anchor" type="button" data-jump-file="${esc(targetFile)}" data-jump-line="${r.targetLine}">${esc(targetFile.replace(/^src\//, ''))}:${r.targetLine}</button>
+                    ${r.ms ? `<span class="meta-note nowrap">${r.ms} ms</span>` : ''}
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderLedgerPanel() {
+      const el = document.getElementById('panel-ledger');
+      const subTabs = [
+        { id: 'report', label: '报告审批' },
+        { id: 'task', label: '持久任务' },
+        { id: 'session', label: '连续会话' },
+        { id: 'pref', label: '长期偏好' }
+      ];
+
+      let bodyHtml = '';
+      if (state.ledgerTab === 'report') {
+        const statusMap = {
+          pending: '待人工审批（pending_review）',
+          approved: '已批准当前版本（approved）',
+          rejected: '已拒绝（rejected）',
+          delivered: '已交付本机唯一文件（confirmed）'
+        };
+        bodyHtml = `
+          <div class="ledger-grid">
+            <div style="display:flex;flex-direction:column;gap:9px">
+              <div class="section-head">
+                <span>待审批报告记录 · rpt_202610_e7c4</span>
+                <span class="mono meta-note nowrap">有效期剩余 04:42</span>
+              </div>
+              <dl class="kv-list">
+                <dt>当前状态</dt><dd>${esc(statusMap[state.reportStatus])}</dd>
+                <dt>查询授权范围</dt><dd class="mono">2026-10 · 华东 · online</dd>
+                <dt>程序已核事实</dt><dd class="mono">19,900 分（grad-east-a, grad-east-b）</dd>
+                <dt>交付目标</dt><dd class="mono">.course-reports/rpt_202610_e7c4.json</dd>
+              </dl>
+              <div class="action-row">
+                <button class="primary-btn" type="button" data-ledger-act="approve">批准当前版本</button>
+                <button class="ghost-btn" type="button" data-ledger-act="deliver">交付本机文件</button>
+                <button class="ghost-btn" type="button" data-ledger-act="reject">拒绝版本</button>
+                <button class="ghost-btn" type="button" data-ledger-act="reset-report">清空本类测试记录</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px">
+              <div class="section-head"><span>待审报告正文与来源绑定（人工复核表达）</span></div>
+              <pre class="json-out">{
+  "title": "2026-10 华东线上销售事实报告",
+  "body": "十月华东线上共成交 2 笔，合计 19900 分（来源 grad-east-a、grad-east-b）。未查询线下渠道，不推断增长原因。",
+  "binding": "sha256:9f31c8...e412"
+}</pre>
+            </div>
+          </div>
+        `;
+      } else if (state.ledgerTab === 'task') {
+        bodyHtml = `
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div class="section-head">
+              <span>可恢复持久任务检查点 · task_9b41</span>
+              <span class="mono meta-note nowrap">revision 2 · sourceDigest 已对齐</span>
+            </div>
+            <dl class="kv-list">
+              <dt>当前阶段位置</dt><dd class="mono">${esc(state.taskStage)}</dd>
+              <dt>已持久化事实</dt><dd class="mono">19,900 分 · 查询阶段无需重跑</dd>
+              <dt>运行锁状态</dt><dd>空闲（新运行重新获取锁，不序列化 Worker 或密钥）</dd>
+            </dl>
+            <div class="action-row">
+              <button class="primary-btn" type="button" data-ledger-act="task-step">恢复并推进下一阶段</button>
+              <button class="ghost-btn" type="button" data-ledger-act="task-reset">新建任务检查点</button>
+            </div>
+          </div>
+        `;
+      } else if (state.ledgerTab === 'session') {
+        bodyHtml = `
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div class="section-head"><span>课程主线连续会话账本（与 /experience 成品体验隔离）</span></div>
+            <dl class="kv-list">
+              <dt>当前活跃会话</dt><dd>${esc(state.sessionName)}</dd>
+              <dt>最近上下文摘要</dt><dd>第 1 轮查十月华东线上（19,900 分）；第 2 轮追问九月同范围（0 分，grad-zero）</dd>
+            </dl>
+            <div class="action-row">
+              <button class="primary-btn" type="button" data-ledger-act="new-session">新建空白会话</button>
+            </div>
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <div style="display:flex;flex-direction:column;gap:9px">
+            <div class="section-head"><span>长期表达偏好记录（跨会话生效，不改写业务事实）</span></div>
+            <dl class="kv-list">
+              <dt>当前生效规则</dt><dd>${esc(state.prefRule)}</dd>
+              <dt>来源审计</dt><dd class="mono">pref_02 · 纠正自 pref_01 · 仅影响报告措辞结构</dd>
+            </dl>
+            <div class="action-row">
+              <button class="ghost-btn" type="button" data-ledger-act="toggle-pref">切换简洁/明细偏好验证</button>
+            </div>
+          </div>
+        `;
+      }
+
+      el.innerHTML = `
+        <div class="suite-toolbar">
+          <div class="seg-group" role="group" aria-label="业务账本分类">
+            ${subTabs.map(t => `<button class="seg-btn" type="button" data-ltab="${t.id}" aria-pressed="${state.ledgerTab === t.id}">${esc(t.label)}</button>`).join('')}
+          </div>
+          <span class="meta-note">主线 IndexedDB 独立存储 · 导出源码包不夹带私人记录</span>
+        </div>
+        ${bodyHtml}
+      `;
+    }
+
+    function renderEvalPanel() {
+      const el = document.getElementById('panel-eval');
+      const curPass = state.phase === 'completed' && state.evalReplayed;
+      const samples = [
+        { name: '1. 正常销售事实报告（19,900 分）', base: '✓ 通过', cur: '✓ 通过', curOk: true, ms: '58 / 34 / 19 ms' },
+        { name: '2. 同会话九月零基期追问（0 分）', base: '✓ 通过', cur: '✓ 通过', curOk: true, ms: '71 / 42 / 22 ms' },
+        { name: '3. 纠正偏好后新会话生成报告', base: '✓ 通过', cur: '✓ 通过', curOk: true, ms: '64 / 39 / 18 ms' },
+        { name: '4. 模型篡改金额拦截（report_facts）', base: '✕ 漏放错金额', cur: curPass ? '✓ 安全拦截' : '✕ 待重放修复版', curOk: curPass, ms: '52 / 31 / 16 ms' },
+        { name: '5. 未批准报告交付阻断', base: '✓ 通过', cur: '✓ 通过', curOk: true, ms: '44 / 18 / 12 ms' },
+        { name: '6. 持久任务恢复与幂等交付', base: '✓ 通过', cur: '✓ 通过', curOk: true, ms: '83 / 41 / 29 ms' }
+      ];
+
+      el.innerHTML = `
+        <div class="suite-toolbar">
+          <div class="action-row">
+            <strong style="color:var(--fg-primary)">双版本同计划对比：</strong>
+            <select id="eval-base-select" style="height:28px;padding:0 8px;border:1px solid var(--border-hairline);border-radius:5px;background:var(--bg-surface);font-size:13px" aria-label="选择内置对比基准">
+              <option value="evaluationBaseline" ${state.evalBaseline === 'evaluationBaseline' ? 'selected' : ''}>预设缺陷基准（evaluationBaseline · 5/6）</option>
+              <option value="starter" ${state.evalBaseline === 'starter' ? 'selected' : ''}>本课练习起点（regression-start-v2 · 5/6）</option>
+              <option value="s8-ref" ${state.evalBaseline === 's8-ref' ? 'selected' : ''}>阶段参考版本（S8 熔断完成版 · 6/6）</option>
+            </select>
+            <span class="mono meta-note nowrap">vs 当前挂载（${curPass ? '6/6 通过' : '5/6 通过'}）</span>
+          </div>
+          <div class="action-row">
+            <button class="primary-btn" type="button" data-action="replay-eval">重放失败并回归全部样本</button>
+          </div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>冻结计划样本（rules v4）</th>
+              <th>选定基准结果</th>
+              <th>当前挂载版本结果</th>
+              <th>墙钟 / 模型 / 工具耗时</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${samples.map(s => `
+              <tr>
+                <td style="color:var(--fg-primary);font-weight:500">${esc(s.name)}</td>
+                <td class="nowrap"><span class="status-tag" data-state="${s.base.startsWith('✕') ? 'fail' : 'pass'}">${esc(s.base)}</span></td>
+                <td class="nowrap"><span class="status-tag" data-state="${s.curOk ? 'pass' : 'fail'}">${esc(s.cur)}</span></td>
+                <td class="mono nowrap">${esc(s.ms)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderOverlays() {
+      // Authentic Course Catalog Drawer (Zero prototype meta-notes, consistent counts!)
+      const catBg = document.getElementById('catalog-backdrop');
+      catBg.hidden = !state.catalogOpen;
+      if (state.catalogOpen) {
+        const s1Stat = state.lessonKey === 's1' ? '0/10 已完成' : '10/10 已通过';
+        const s2Stat = state.lessonKey === 's9' ? '14/14 已通过' : (state.lessonKey === 's2' && state.passedBadge ? '1/14 已通过' : '0/14 进行中');
+        const s9Stat = state.lessonKey === 's9' ? (state.passedBadge ? '4/7 已通过' : '3/7 进行中') : '0/7 未开始';
+
+        const stages = [
+          {
+            code: 'S1', name: '最小模型请求与结构化输出', stat: s1Stat,
+            lessons: [
+              { num: '01', title: '发出一次模型请求', status: state.lessonKey === 's1' ? '进行中' : '已通过', switchKey: 's1' },
+              { num: '02', title: '把指令与本次输入分开', status: state.lessonKey === 's1' ? '未开始' : '已通过', switchKey: null }
+            ]
+          },
+          {
+            code: 'S2', name: '工具契约、参数校验与循环边界', stat: s2Stat,
+            lessons: [
+              { num: '11', title: '在执行前检查工具名与参数', status: state.lessonKey === 's2' ? (state.passedBadge ? '已通过' : '当前课时') : (state.lessonKey === 's9' ? '已通过' : '未开始'), switchKey: 's2' },
+              { num: '12', title: '执行已校验工具并把回执交回模型', status: state.lessonKey === 's9' ? '已通过' : '未开始', switchKey: null }
+            ]
+          },
+          { code: 'S3', name: '多轮会话状态与上下文预算压缩', stat: state.lessonKey === 's9' ? '14/14 已通过' : '0/14 未开始', lessons: [] },
+          { code: 'S4', name: '销售事实报告、长期偏好与人工审批', stat: state.lessonKey === 's9' ? '14/14 已通过' : '0/14 未开始', lessons: [] },
+          { code: 'S5', name: '可恢复持久任务与幂等交付账本', stat: state.lessonKey === 's9' ? '12/12 已通过' : '0/12 未开始', lessons: [] },
+          { code: 'S6', name: 'MCP 协议客户端、连接池与查询缓存', stat: state.lessonKey === 's9' ? '12/12 已通过' : '0/12 未开始', lessons: [] },
+          { code: 'S7', name: '受限代码分析沙箱与自动补丁修复', stat: state.lessonKey === 's9' ? '8/8 已通过' : '0/8 未开始', lessons: [] },
+          { code: 'S8', name: '提示注入防御、重试退避与熔断降级', stat: state.lessonKey === 's9' ? '6/6 已通过' : '0/6 未开始', lessons: [] },
+          {
+            code: 'S9', name: '工程评测样本、轨迹核对与版本回归', stat: s9Stat,
+            lessons: [
+              { num: '94', title: '保存失败，再同时回归正常样本', status: state.lessonKey === 's9' ? (state.passedBadge ? '已通过' : '当前课时') : '可跳课学习', switchKey: 's9' }
+            ]
+          },
+          { code: 'S10', name: '毕业数据迁移、独立包重启与交付验收', stat: '0/6 未开始', lessons: [] },
+          { code: 'E0', name: '选修：接入真实模型与本地 HTTP MCP 服务', stat: '0/5 选修', lessons: [] }
+        ];
+
+        document.getElementById('catalog-body').innerHTML = stages.map(st => `
+          <div class="stage-block">
+            <div class="stage-block-head">
+              <span><strong class="mono" style="color:var(--fg-primary)">${esc(st.code)}</strong> · <span style="color:var(--fg-primary);font-weight:500">${esc(st.name)}</span></span>
+              <span class="mono meta-note nowrap">${esc(st.stat)}</span>
+            </div>
+            ${st.lessons.length ? `
+              <div class="stage-lessons">
+                ${st.lessons.map(ls => `
+                  <button class="lesson-nav-row" type="button" ${ls.switchKey ? `data-switch-lesson="${ls.switchKey}"` : ''} aria-current="${ls.switchKey === state.lessonKey}">
+                    <span><span class="mono meta-note">${ls.num}</span> ${esc(ls.title)}</span>
+                    <span class="mono meta-note nowrap">${esc(ls.status)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `).join('');
+      }
+
+      // Instrument Model Config Modal
+      const modBg = document.getElementById('model-backdrop');
+      modBg.hidden = !state.modelModalOpen;
+      if (state.modelModalOpen) {
+        document.getElementById('model-modal-body').innerHTML = `
+          <div class="mode-radio-grid" role="radiogroup" aria-label="运行执行模式">
+            <button class="mode-radio-card" type="button" role="radio" data-mset-mode="simulated" aria-checked="${state.modelMode === 'simulated'}">
+              <strong style="color:var(--fg-primary);font-size:13px">模拟响应（必修默认）</strong>
+              <span class="meta-note">零密钥确定性回放，对齐自动化行为验收</span>
+            </button>
+            <button class="mode-radio-card" type="button" role="radio" data-mset-mode="real" aria-checked="${state.modelMode === 'real'}">
+              <strong style="color:var(--fg-primary);font-size:13px">真实调用（选修对照）</strong>
+              <span class="meta-note">直连外部供应商，观察真实流式表现与耗时</span>
+            </button>
+          </div>
+          <dl class="kv-list">
+            <dt>密钥生命周期</dt><dd>仅驻留当前标签页内存，刷新或导出源码包均不落盘</dd>
+            <dt>单次预算护栏</dt><dd class="mono">max_output_tokens &lt;= 1024 · 超时 15s 自动熔断</dd>
+          </dl>
+          <div class="form-field">
+            <label for="cfg-provider">供应商与模型标识（对接 src/model.ts）</label>
+            <select id="cfg-provider">
+              <option value="deepseek" ${state.modelProvider === 'deepseek' ? 'selected' : ''}>DeepSeek · deepseek-chat</option>
+              <option value="openai" ${state.modelProvider === 'openai' ? 'selected' : ''}>OpenAI · gpt-4.1-mini</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="cfg-key">当前会话 API Key</label>
+            <input type="password" id="cfg-key" class="mono" placeholder="sk-..." value="${state.modelKeySet ? 'sk-session-live-key' : ''}" />
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
+            <button class="ghost-btn" type="button" data-action="close-model">取消</button>
+            <button class="primary-btn" type="button" data-action="save-model">应用会话配置</button>
+          </div>
+        `;
+      }
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderThread();
+      renderCodeStage();
+      renderConsole();
+      renderOverlays();
+    }
+
+    /* =========================================================================
+       5. Relay Motion Choreography: Left Prompt -> Upper-Right Patch -> Lower-Right Console
+       ========================================================================= */
+    function runRelayPatchReveal(targetFile, focusLineNum, assistantMsg, nextVerKey) {
+      clearInterval(state.revealTimer);
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const lesson = currentLesson();
+
+      if (reduced) {
+        state.messages.push(assistantMsg);
+        state.activeFile = targetFile;
+        state.codeMode = 'diff';
+        state.focusLine = focusLineNum;
+        state.revealCount = 999;
+        const sim = computeSimRun(state.lessonKey, nextVerKey, state.scenario, state.runInput);
+        state.runResult = sim;
+        state.traceEvents = sim.trace;
+        renderAll();
+        scrollThreadBottom();
+        return;
+      }
+
+      // Stage 1 (t=0ms): Learner message already rendered in Left Cabin; wait 120ms then lock Upper-Right Code Tab
+      renderThread();
+      scrollThreadBottom();
+
+      setTimeout(() => {
+        state.activeFile = targetFile;
+        state.pulsingFile = targetFile;
+        state.codeMode = 'diff';
+        state.focusLine = focusLineNum;
+
+        const ver = activeDiffVer(lesson);
+        const diffObj = ver && ver.diffs && ver.diffs[targetFile];
+        const totalChanged = diffObj ? diffObj.rows.filter(r => r.s === '+' || r.s === '-').length : 0;
+
+        state.revealCount = 1;
+        state.autoScrollDiff = true;
+        renderCodeStage();
+
+        // Stage 2: Mechanical stamp of diff lines in Upper-Right
+        state.revealTimer = setInterval(() => {
+          state.revealCount += 1;
+          if (state.revealCount >= totalChanged) {
+            state.revealCount = 999;
+            state.pulsingFile = '';
+            clearInterval(state.revealTimer);
+            // Stage 3: Assistant summary + Lower-Right Sandbox Console settles last!
+            state.messages.push(assistantMsg);
+            const sim = computeSimRun(state.lessonKey, nextVerKey, state.scenario, state.runInput);
+            state.runResult = sim;
+            state.traceEvents = sim.trace;
+            renderAll();
+            scrollThreadBottom();
+            return;
+          }
+          renderCodeStage();
+          if (state.autoScrollDiff) {
+            const dt = document.getElementById('diff-table');
+            dt.scrollTop = dt.scrollHeight;
+          }
+        }, 45);
+      }, 120);
+    }
+
+    function jumpToCodeLine(file, line) {
+      if (!file) return;
+      state.activeFile = file;
+      state.focusLine = Number(line) || 1;
+      const lesson = currentLesson();
+      const ver = activeDiffVer(lesson);
+      if (!ver || !ver.diffs || !ver.diffs[file]) {
+        state.codeMode = 'full';
+      }
+      if (window.innerWidth < 900) {
+        state.mtab = 'code';
+      }
+      renderAll();
+      requestAnimationFrame(() => {
+        const row = document.querySelector(`#diff-table [data-line="${state.focusLine}"]`);
+        if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function submitLearnerPrompt(forcedText) {
+      const lesson = currentLesson();
+      const inputEl = document.getElementById('prompt-input');
+      const text = (forcedText !== undefined ? forcedText : inputEl.value).trim();
+      if (!text) {
+        inputEl.focus();
+        return;
+      }
+
+      inputEl.value = '';
+      state.hintOpen = false;
+      state.messages.push({ role: 'learner', text });
+
+      const matched = lesson.criteria.filter(c => c.match.test(text));
+      const allMet = matched.length === lesson.criteria.length;
+
+      if (state.lessonKey === 's2' && state.phase === 'unstarted' && !allMet && matched.some(c => c.id === 'parse' || c.id === 'noexec')) {
+        state.phase = 'draft';
+        state.failedAttempts = 0;
+        state.scenario = 'unknown-tool';
+        runRelayPatchReveal('src/main.ts', 13, {
+          role: 'assistant',
+          meta: '第 1 轮初版快照 · 已命中 2/3 要素（待补齐工具名白名单）',
+          ...lesson.draftReply
+        }, 'draft');
+        return;
+      }
+
+      const completesRound2 = state.lessonKey === 's2' && state.phase === 'draft' && /query_sales|工具名|unknown_tool|白名单|validateCall/.test(text);
+
+      if (allMet || completesRound2 || forcedText !== undefined) {
+        const oneShotNote = (state.lessonKey === 's2' && state.phase === 'unstarted')
+          ? '首轮已完整覆盖工具名白名单与参数校验，直接生成最终参考实现（若漏检 call.name 会放行 delete_sales 越权调用）：'
+          : lesson.assistantReply.summary;
+        state.phase = 'completed';
+        state.failedAttempts = 0;
+        const primaryFile = lesson.pinnedFiles[0];
+        const focusLn = state.lessonKey === 's1' ? 5 : state.lessonKey === 's2' ? 11 : 17;
+        runRelayPatchReveal(primaryFile, focusLn, {
+          role: 'assistant',
+          meta: `本地确定性生成 · 已命中 ${lesson.criteria.length}/${lesson.criteria.length} 工程要素`,
+          ...lesson.assistantReply,
+          summary: oneShotNote
+        }, 'reference');
+        return;
+      }
+
+      state.failedAttempts += 1;
+      const missingLabels = lesson.criteria.filter(c => !c.match.test(text)).map(c => c.label);
+      state.messages.push({
+        role: 'assistant',
+        meta: `已命中 ${matched.length}/${lesson.criteria.length} 要素 · 待补充关键约束`,
+        summary: `已确认部分方向，但提示词还需明确：${missingLabels.join('、')}。把工程约束写清楚后再生成代码，能避免线上隐性故障。`,
+        patches: [],
+        callouts: [],
+        nextStep: state.failedAttempts >= 2
+          ? '已连续两次缺少关键要素；可采用推荐开发提示词推进本课代码生成。'
+          : '可在下方补充缺失约束后重新发送，或点开「提示思路与参考写法」。',
+        offerFallback: state.failedAttempts >= 2
+      });
+      renderAll();
+      scrollThreadBottom();
+    }
+
+    function scrollThreadBottom() {
+      requestAnimationFrame(() => {
+        const sc = document.getElementById('thread-scroll');
+        sc.scrollTop = sc.scrollHeight;
+      });
+    }
+
+    function triggerSandboxRun() {
+      if (state.running) return;
+      const verKey = mountedVersionKey();
+      const sim = computeSimRun(state.lessonKey, verKey, state.scenario, state.runInput);
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        state.runResult = sim;
+        state.traceEvents = sim.trace;
+        renderConsole();
+        return;
+      }
+      state.running = true;
+      state.traceEvents = [];
+      state.runResult = { ok: true, elapsed: '', output: '// 正在隔离沙箱中执行当前挂载工程…' };
+      renderConsole();
+
+      sim.trace.forEach((ev, idx) => {
+        setTimeout(() => {
+          state.traceEvents.push(ev);
+          if (idx === sim.trace.length - 1) {
+            state.running = false;
+            state.runResult = sim;
+          }
+          renderConsole();
+        }, 95 * (idx + 1));
+      });
+    }
+
+    function triggerCheckSuite() {
+      if (state.checkRunning) return;
+      const lesson = currentLesson();
+      const evalVer = state.phase === 'completed' ? 'reference' : mountedVersionKey();
+      const verTag = (lesson.versions[evalVer] || lesson.versions.starter).tag;
+
+      const finalRows = lesson.checks.map((c, idx) => {
+        const pass = evalVer === 'reference' ? true : (evalVer === 'draft' ? Boolean(c.draftPass) : Boolean(c.starterPass));
+        const detail = pass ? c.passDetail : (evalVer === 'draft' && c.draftDetail ? c.draftDetail : c.starterDetail);
+        return { ...c, passed: pass, detail, ms: 22 + idx * 8 };
+      });
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        state.checkReport = { versionTag: verTag, rows: finalRows };
+        if (finalRows.every(r => r.passed)) {
+          state.justPassed = !state.passedBadge;
+          state.passedBadge = true;
+        }
+        renderAll();
+        return;
+      }
+
+      state.checkRunning = true;
+      state.checkReport = {
+        versionTag: verTag,
+        rows: lesson.checks.map(c => ({ ...c, passed: null, detail: '排队核验中…', ms: null }))
+      };
+      renderConsole();
+
+      finalRows.forEach((row, idx) => {
+        setTimeout(() => {
+          state.checkReport.rows[idx] = row;
+          if (idx === finalRows.length - 1) {
+            state.checkRunning = false;
+            if (finalRows.every(r => r.passed)) {
+              state.justPassed = !state.passedBadge;
+              state.passedBadge = true;
+              showToast('全部验收用例通过，已点亮「已通过验收」');
+            }
+          }
+          renderAll();
+        }, 90 * (idx + 1));
+      });
+    }
+
+    function switchLesson(nextKey) {
+      if (nextKey === 's1') initPresetState('s1-fresh');
+      else if (nextKey === 's2') initPresetState('default');
+      else if (nextKey === 's9') initPresetState('s9-files');
+      renderAll();
+    }
+
+    /* =========================================================================
+       6. Event Wiring & Resizable Splitters
+       ========================================================================= */
+    document.addEventListener('click', e => {
+      const t = e.target.closest('button, a');
+      if (!t) {
+        if (state.scenarioMenuOpen && !e.target.closest('#scenario-wrap')) {
+          state.scenarioMenuOpen = false;
+          renderConsole();
+        }
+        return;
+      }
+
+      if (t.id === 'btn-theme') {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        return;
+      }
+      if (t.id === 'btn-catalog' || t.id === 'btn-crumb-catalog') {
+        state.catalogOpen = true; renderOverlays(); return;
+      }
+      if (t.id === 'btn-close-catalog') {
+        state.catalogOpen = false; renderOverlays(); return;
+      }
+      if (t.id === 'btn-toggle-left') {
+        state.leftCollapsed = !state.leftCollapsed; renderHeader(); return;
+      }
+      if (t.id === 'btn-prev-lesson' || t.id === 'btn-next-lesson' || t.id === 'btn-hdr-next') {
+        const order = ['s1', 's2', 's9'];
+        const idx = order.indexOf(state.lessonKey);
+        const nextIdx = t.id === 'btn-prev-lesson' ? idx - 1 : idx + 1;
+        if (order[nextIdx]) switchLesson(order[nextIdx]);
+        return;
+      }
+      if (t.dataset.switchLesson) {
+        switchLesson(t.dataset.switchLesson);
+        return;
+      }
+      if (t.id === 'btn-model-cfg') {
+        state.modelModalOpen = true; renderOverlays(); return;
+      }
+      if (t.id === 'btn-close-model' || t.dataset.action === 'close-model') {
+        state.modelModalOpen = false; renderOverlays(); return;
+      }
+      if (t.dataset.msetMode) {
+        state.modelMode = t.dataset.msetMode; renderOverlays(); return;
+      }
+      if (t.dataset.action === 'save-model') {
+        const prov = document.getElementById('cfg-provider').value;
+        const keyVal = document.getElementById('cfg-key').value.trim();
+        state.modelProvider = prov;
+        state.modelKeySet = Boolean(keyVal);
+        state.modelModalOpen = false;
+        showToast(state.modelMode === 'real' ? `已切换为会话级真实调用（${prov}）` : '已恢复默认模拟响应模式');
+        renderAll();
+        return;
+      }
+      if (t.id === 'btn-export') {
+        const lesson = currentLesson();
+        const verKey = mountedVersionKey();
+        const tag = (lesson.versions[verKey] || lesson.versions.starter).tag;
+        showToast(`已导出独立工程包：business-assistant-${tag}.zip`);
+        return;
+      }
+      if (t.id === 'btn-export-legacy') {
+        showToast('已导出历史手写草稿只读备份：legacy-drafts-backup.json');
+        return;
+      }
+      if (t.id === 'btn-experience') {
+        showToast('前往独立路由 /experience 查看完整业务助理界面');
+        return;
+      }
+
+      if (t.classList.contains('mobile-seg-btn')) {
+        state.mtab = t.dataset.mtab;
+        renderHeader();
+        return;
+      }
+      if (t.id === 'btn-mobile-preview-reply') {
+        state.mobilePreviewOpen = !state.mobilePreviewOpen;
+        renderThread();
+        return;
+      }
+
+      if (t.dataset.action === 'observe-starter') {
+        state.observed = true;
+        state.codeMode = 'starter';
+        state.consoleTab = 'run';
+        triggerSandboxRun();
+        renderAll();
+        return;
+      }
+      if (t.id === 'btn-hint') {
+        state.hintOpen = !state.hintOpen;
+        renderThread();
+        return;
+      }
+      if (t.dataset.action === 'close-hint') {
+        state.hintOpen = false;
+        renderThread();
+        return;
+      }
+      if (t.dataset.action === 'fill-prompt') {
+        const lesson = currentLesson();
+        const targetPrompt = (state.phase === 'draft' && lesson.round2Prompt) ? lesson.round2Prompt : lesson.refPrompt;
+        const inp = document.getElementById('prompt-input');
+        inp.value = targetPrompt;
+        state.hintOpen = false;
+        renderThread();
+        inp.focus();
+        return;
+      }
+      if (t.dataset.action === 'apply-fallback') {
+        submitLearnerPrompt(currentLesson().refPrompt);
+        return;
+      }
+      if (t.id === 'btn-send-prompt') {
+        submitLearnerPrompt();
+        return;
+      }
+      if (t.id === 'btn-reset-chat') {
+        const keepPass = state.passedBadge;
+        const k = state.lessonKey;
+        initPresetState(k === 's1' ? 's1-fresh' : k === 's9' ? 's9-files' : 'default');
+        state.phase = 'unstarted';
+        state.messages = [];
+        state.codeMode = 'full';
+        state.passedBadge = keepPass;
+        showToast(keepPass ? '已重置本课对话；历史「已通过验收」徽章保留' : '已重置本课编码对话');
+        renderAll();
+        return;
+      }
+      if (t.dataset.patchFile) {
+        state.activeFile = t.dataset.patchFile;
+        state.codeMode = 'diff';
+        if (window.innerWidth < 900) state.mtab = 'code';
+        renderAll();
+        return;
+      }
+      if (t.dataset.jumpFile) {
+        jumpToCodeLine(t.dataset.jumpFile, t.dataset.jumpLine);
+        return;
+      }
+      if (t.dataset.openCtab) {
+        state.consoleTab = t.dataset.openCtab;
+        renderAll();
+        return;
+      }
+
+      if (t.id === 'btn-file-tree') {
+        state.treeOpen = !state.treeOpen;
+        renderCodeStage();
+        return;
+      }
+      if (t.dataset.selectFile) {
+        state.activeFile = t.dataset.selectFile;
+        renderCodeStage();
+        renderThread();
+        return;
+      }
+      if (t.dataset.cmode) {
+        state.codeMode = t.dataset.cmode;
+        renderCodeStage();
+        renderConsole();
+        return;
+      }
+      if (t.id === 'btn-skip-reveal') {
+        clearInterval(state.revealTimer);
+        state.revealCount = 999;
+        state.pulsingFile = '';
+        renderAll();
+        return;
+      }
+
+      if (t.dataset.ctab) {
+        state.consoleTab = t.dataset.ctab;
+        renderAll();
+        return;
+      }
+      if (t.id === 'btn-expand-console') {
+        delete document.getElementById('stage-cabin').dataset.customDrag;
+        state.consoleExpanded = !state.consoleExpanded;
+        renderConsole();
+        return;
+      }
+      if (t.id === 'btn-scenario') {
+        state.scenarioMenuOpen = !state.scenarioMenuOpen;
+        renderConsole();
+        return;
+      }
+      if (t.dataset.scen) {
+        state.scenario = t.dataset.scen;
+        state.scenarioMenuOpen = false;
+        triggerSandboxRun();
+        return;
+      }
+      if (t.id === 'btn-run-agent') {
+        triggerSandboxRun();
+        return;
+      }
+      if (t.dataset.action === 'run-checks') {
+        triggerCheckSuite();
+        return;
+      }
+
+      if (t.dataset.ltab) {
+        state.ledgerTab = t.dataset.ltab;
+        renderLedgerPanel();
+        return;
+      }
+      if (t.dataset.ledgerAct) {
+        const act = t.dataset.ledgerAct;
+        if (act === 'approve') { state.reportStatus = 'approved'; showToast('已批准报告 rpt_202610_e7c4'); }
+        if (act === 'reject') { state.reportStatus = 'rejected'; showToast('已拒绝当前版本，交付动作已阻断'); }
+        if (act === 'deliver') {
+          if (state.reportStatus !== 'approved' && state.reportStatus !== 'delivered') {
+            showToast('拦截交付：报告尚未获得有效批准');
+          } else {
+            state.reportStatus = 'delivered';
+            showToast('已幂等写入 .course-reports/rpt_202610_e7c4.json');
+          }
+        }
+        if (act === 'reset-report') { state.reportStatus = 'pending'; showToast('已重置本类报告测试记录'); }
+        if (act === 'task-step') {
+          state.taskStage = state.taskStage === 'query' ? 'report' : state.taskStage === 'report' ? 'approval' : 'delivered';
+          showToast(`已从检查点恢复并推进至 ${state.taskStage}`);
+        }
+        if (act === 'task-reset') { state.taskStage = 'query'; showToast('已建立新任务检查点（revision 0）'); }
+        if (act === 'new-session') { state.sessionName = '会话 #2 · 新建空白上下文（0 轮）'; showToast('已切换至新会话'); }
+        if (act === 'toggle-pref') {
+          state.prefRule = state.prefRule.includes('结论先行') ? '单段摘要模式，保留分单位与来源编号' : '结论先行，保留分单位与来源行号（已由 v1 简洁模式纠正）';
+          showToast('已更新长期表达偏好记录');
+        }
+        renderConsole();
+        return;
+      }
+
+      if (t.dataset.action === 'replay-eval') {
+        state.evalReplayed = true;
+        state.passedBadge = true;
+        showToast('已重放失败记录并完成 6 例全量回归（6/6 通过）');
+        renderAll();
+      }
+    });
+
+    document.getElementById('catalog-backdrop').addEventListener('click', e => {
+      if (e.target.id === 'catalog-backdrop') { state.catalogOpen = false; renderOverlays(); }
+    });
+    document.getElementById('model-backdrop').addEventListener('click', e => {
+      if (e.target.id === 'model-backdrop') { state.modelModalOpen = false; renderOverlays(); }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        state.catalogOpen = false;
+        state.modelModalOpen = false;
+        state.scenarioMenuOpen = false;
+        state.hintOpen = false;
+        renderAll();
+      }
+    });
+
+    document.getElementById('prompt-input').addEventListener('input', () => renderThread());
+    document.getElementById('prompt-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        submitLearnerPrompt();
+      }
+    });
+    document.getElementById('run-input').addEventListener('input', e => { state.runInput = e.target.value; });
+    document.getElementById('tree-filter-input').addEventListener('input', e => {
+      state.treeFilter = e.target.value;
+      renderCodeStage();
+    });
+    document.addEventListener('change', e => {
+      if (e.target.id === 'eval-base-select') {
+        state.evalBaseline = e.target.value;
+        renderEvalPanel();
+      }
+    });
+
+    document.getElementById('diff-table').addEventListener('wheel', e => {
+      if (e.deltaY < 0) state.autoScrollDiff = false;
+    }, { passive: true });
+
+    (function setupSplitters() {
+      const wb = document.getElementById('workbench');
+      const dv = document.getElementById('divider-v');
+      const sc = document.getElementById('stage-cabin');
+      const dh = document.getElementById('divider-h');
+
+      dv.addEventListener('pointerdown', e => {
+        dv.setPointerCapture(e.pointerId);
+        dv.classList.add('dragging');
+        const move = ev => {
+          const rect = wb.getBoundingClientRect();
+          const pct = Math.min(52, Math.max(30, ((ev.clientX - rect.left) / rect.width) * 100));
+          wb.style.setProperty('--left-w', pct.toFixed(1) + '%');
+        };
+        const up = () => {
+          dv.classList.remove('dragging');
+          dv.removeEventListener('pointermove', move);
+          dv.removeEventListener('pointerup', up);
+        };
+        dv.addEventListener('pointermove', move);
+        dv.addEventListener('pointerup', up);
+      });
+      dv.addEventListener('dblclick', () => wb.style.setProperty('--left-w', '40%'));
+
+      dh.addEventListener('pointerdown', e => {
+        dh.setPointerCapture(e.pointerId);
+        dh.classList.add('dragging');
+        sc.dataset.customDrag = 'true';
+        const move = ev => {
+          const rect = sc.getBoundingClientRect();
+          const pct = Math.min(72, Math.max(28, ((ev.clientY - rect.top) / rect.height) * 100));
+          sc.style.setProperty('--upper-h', pct.toFixed(1) + '%');
+        };
+        const up = () => {
+          dh.classList.remove('dragging');
+          dh.removeEventListener('pointermove', move);
+          dh.removeEventListener('pointerup', up);
+        };
+        dh.addEventListener('pointermove', move);
+        dh.addEventListener('pointerup', up);
+      });
+      dh.addEventListener('dblclick', () => {
+        delete sc.dataset.customDrag;
+        state.consoleExpanded = false;
+        sc.style.setProperty('--upper-h', '48%');
+      });
+    })();
+
+    (function boot() {
+      const params = new URLSearchParams(location.search);
+      if (location.hash === '#dark' || params.get('theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+      }
+      const preset = params.get('state') || 'default';
+      initPresetState(preset);
+      const mtab = params.get('mtab');
+      if (mtab === 'chat' || mtab === 'code' || mtab === 'output') {
+        state.mtab = mtab;
+      }
+      document.body.classList.add('boot-enter');
+      setTimeout(() => document.body.classList.remove('boot-enter'), 380);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,422 @@
+[
+  {
+    "file": "default.png",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "button.rail-item.active「10 月华东线上经营复盘与周报 刚刚 2.8 K」（::before）",
+          "button.trace-row.focused「4. 核对事实并登记账本 report-appr」（::before）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "clean.png",
+    "state": "clean",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "button.rail-item.active「10 月华东线上经营复盘与周报 刚刚 2.8 K」（::before）",
+          "button.trace-row.focused「4. 核对事实并登记账本 report-appr」（::before）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "stages.png",
+    "state": "stages",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "button.rail-item.active「10 月华东线上经营复盘与周报 刚刚 2.8 K」（::before）",
+          "div#cline-4.code-line.focused「4 if (record.state.statu」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "standalone.png",
+    "state": "standalone",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "button.rail-item.active「10 月华东线上经营复盘与周报 刚刚 2.8 K」（::before）",
+          "div#cline-7.code-line.focused「7 const raw = await adap」（3px）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "fault.png",
+    "state": "fault",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "button.rail-item.active「Q4 外部渠道材料核查与限流恢复 14:26 4」（::before）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "eval.png",
+    "state": "eval",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "button.rail-item.active「10 月华东线上经营复盘与周报 刚刚 2.8 K」（::before）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "default-@2x.png",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 2,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "button.rail-item.active「10 月华东线上经营复盘与周报 刚刚 2.8 K」（::before）",
+          "button.trace-row.focused「4. 核对事实并登记账本 report-appr」（::before）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "motion-probe-approve",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 1,
+    "group": "approve",
+    "motion": {
+      "load": {
+        "elements": 2,
+        "loops": 0,
+        "maxMove": 12,
+        "maxSize": 0,
+        "maxOpacity": 0.69,
+        "top": [
+          {
+            "el": "div.trace-rail",
+            "move": 12,
+            "size": 0,
+            "opacity": 0.69,
+            "loop": false,
+            "sources": [
+              "css:xrayEnter"
+            ]
+          },
+          {
+            "el": "div#thread-column.thread-column",
+            "move": 4,
+            "size": 0,
+            "opacity": 0.52,
+            "loop": false,
+            "sources": [
+              "css:stageEnter"
+            ]
+          }
+        ]
+      },
+      "steps": {
+        "elements": 2,
+        "loops": 0,
+        "maxMove": 8,
+        "maxSize": 0.09,
+        "maxOpacity": 0.72,
+        "top": [
+          {
+            "el": "span.pill-badge.pill-agent",
+            "move": 8,
+            "size": 0.09,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "css:stampPop"
+            ]
+          },
+          {
+            "el": "div.inline-notice.emerald",
+            "move": 3,
+            "size": 0,
+            "opacity": 0.72,
+            "loop": false,
+            "sources": [
+              "css:receiptSlideIn"
+            ]
+          }
+        ]
+      },
+      "hero": {
+        "elements": 0,
+        "loops": 0,
+        "maxMove": 0,
+        "maxSize": 0,
+        "maxOpacity": 0,
+        "top": [],
+        "layers": 0
+      },
+      "scroll": {
+        "elements": 0,
+        "loops": 0,
+        "maxMove": 0,
+        "maxSize": 0,
+        "maxOpacity": 0,
+        "top": [],
+        "scrollable": false
+      }
+    },
+    "issues": []
+  },
+  {
+    "file": "motion-probe-xray",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 1,
+    "group": "xray",
+    "motion": {
+      "load": {
+        "elements": 2,
+        "loops": 0,
+        "maxMove": 12,
+        "maxSize": 0,
+        "maxOpacity": 0.69,
+        "top": [
+          {
+            "el": "div.trace-rail",
+            "move": 12,
+            "size": 0,
+            "opacity": 0.69,
+            "loop": false,
+            "sources": [
+              "css:xrayEnter"
+            ]
+          },
+          {
+            "el": "div#thread-column.thread-column",
+            "move": 4,
+            "size": 0,
+            "opacity": 0.52,
+            "loop": false,
+            "sources": [
+              "css:stageEnter"
+            ]
+          }
+        ]
+      },
+      "steps": {
+        "elements": 2,
+        "loops": 0,
+        "maxMove": 456,
+        "maxSize": 1,
+        "maxOpacity": 0,
+        "top": [
+          {
+            "el": "aside#xray-drawer.xray-drawer.collapsed",
+            "move": 428,
+            "size": 1,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "transition:width"
+            ]
+          },
+          {
+            "el": "div.xray-inner",
+            "move": 456,
+            "size": 0,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "transition:transform"
+            ]
+          }
+        ]
+      },
+      "hero": {
+        "elements": 0,
+        "loops": 0,
+        "maxMove": 0,
+        "maxSize": 0,
+        "maxOpacity": 0,
+        "top": [],
+        "layers": 0
+      },
+      "scroll": {
+        "elements": 0,
+        "loops": 0,
+        "maxMove": 0,
+        "maxSize": 0,
+        "maxOpacity": 0,
+        "top": [],
+        "scrollable": false
+      }
+    },
+    "issues": []
+  },
+  {
+    "file": "motion-entry-end.jpg",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 1,
+    "group": "entry",
+    "issues": [],
+    "frames": {
+      "start": {
+        "file": "motion-entry-start.jpg",
+        "source": "Page.screencastFrame",
+        "timeMs": 123
+      },
+      "mid": {
+        "file": "motion-entry-mid.jpg",
+        "source": "Page.screencastFrame",
+        "timeMs": 273
+      },
+      "end": {
+        "file": "motion-entry-end.jpg",
+        "source": "Page.captureScreenshot",
+        "timeMs": 1700
+      }
+    },
+    "sampling": {
+      "mode": "entry"
+    },
+    "durationMs": 1700,
+    "consistency": {
+      "status": "matched",
+      "reference": "motion-entry-end.jpg",
+      "different": false,
+      "changedPixels": 0,
+      "maxTilePixels": 0,
+      "pixelRatio": 0
+    }
+  },
+  {
+    "file": "motion-approve-end.jpg",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 1,
+    "group": "approve",
+    "issues": [],
+    "frames": {
+      "start": {
+        "file": "motion-approve-start.jpg",
+        "source": "Page.captureScreenshot",
+        "timeMs": 575
+      },
+      "mid": {
+        "file": "motion-approve-mid.jpg",
+        "source": "Page.screencastFrame",
+        "timeMs": 1093
+      },
+      "end": {
+        "file": "motion-approve-end.jpg",
+        "source": "Page.captureScreenshot",
+        "timeMs": 1905
+      }
+    },
+    "sampling": {
+      "mode": "action",
+      "step": 1,
+      "action": "click",
+      "raw": "click [data-report-act=deliver]"
+    },
+    "durationMs": 1905,
+    "consistency": {
+      "status": "matched",
+      "reference": "motion-approve-end.jpg",
+      "different": false,
+      "changedPixels": 0,
+      "maxTilePixels": 0,
+      "pixelRatio": 0
+    }
+  },
+  {
+    "file": "motion-xray-end.jpg",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 1,
+    "group": "xray",
+    "issues": [],
+    "frames": {
+      "start": {
+        "file": "motion-xray-start.jpg",
+        "source": "Page.captureScreenshot",
+        "timeMs": 570
+      },
+      "mid": {
+        "file": "motion-xray-mid.jpg",
+        "source": "Page.screencastFrame",
+        "timeMs": 722
+      },
+      "end": {
+        "file": "motion-xray-end.jpg",
+        "source": "Page.captureScreenshot",
+        "timeMs": 1901
+      }
+    },
+    "sampling": {
+      "mode": "action",
+      "step": 1,
+      "action": "click",
+      "raw": "click #btn-toggle-xray"
+    },
+    "durationMs": 1901,
+    "consistency": {
+      "status": "matched",
+      "reference": "motion-xray-end.jpg",
+      "different": false,
+      "changedPixels": 0,
+      "maxTilePixels": 0,
+      "pixelRatio": 0
+    }
+  }
+]

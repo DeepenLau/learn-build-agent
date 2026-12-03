@@ -1,0 +1,2940 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>业务助理 · 成品体验与独立工程工作台</title>
+  <style>
+    :root {
+      --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --bg-canvas: #f6f8fa;
+      --bg-surface: #ffffff;
+      --bg-code: #f3f5f8;
+      --bg-subtle: #edf1f5;
+      --bg-hover: #e4ebf2;
+      --border-hairline: #dce2ea;
+      --border-strong: #b7c2cf;
+
+      --fg-primary: #111820;
+      --fg-secondary: #344150;
+      --fg-muted: #516072;
+
+      --accent-primary: #0b6663;
+      --accent-primary-hover: #08514e;
+      --accent-primary-fg: #ffffff;
+      --accent-primary-soft: #e2f3f1;
+      --accent-primary-soft-fg: #074745;
+
+      --role-builder: #2643bd;
+      --role-builder-soft: #ecf0ff;
+      --role-agent: #076348;
+      --role-agent-soft: #e5f5ee;
+      --status-amber: #7d3a03;
+      --status-amber-soft: #fff3de;
+      --status-danger: #99201a;
+      --status-danger-soft: #fceceb;
+
+      --line-focus-bg: #dcefed;
+      --line-focus-bar: #0b6663;
+
+      --syn-kw: #1d4ed8;
+      --syn-fn: #075f61;
+      --syn-str: #7c3a03;
+      --syn-type: #086348;
+      --syn-cm: #516072;
+
+      --radius-sm: 5px;
+      --radius-md: 7px;
+      --radius-lg: 10px;
+      --btn-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 1px 2px rgba(17, 24, 32, 0.08);
+      --shadow-card: 0 2px 8px rgba(15, 23, 34, 0.05), 0 1px 2px rgba(15, 23, 34, 0.04);
+      --shadow-float: 0 12px 30px rgba(15, 23, 34, 0.12), 0 2px 6px rgba(15, 23, 34, 0.06);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #0c1014;
+      --bg-surface: #12181f;
+      --bg-code: #0e141a;
+      --bg-subtle: #1a222c;
+      --bg-hover: #232e3b;
+      --border-hairline: #25303d;
+      --border-strong: #3c4b5e;
+
+      --fg-primary: #ecf1f7;
+      --fg-secondary: #c2cedb;
+      --fg-muted: #93a3b8;
+
+      --accent-primary: #45c4be;
+      --accent-primary-hover: #5ed1cb;
+      --accent-primary-fg: #062120;
+      --accent-primary-soft: #122e2e;
+      --accent-primary-soft-fg: #80e6e1;
+
+      --role-builder: #9cb4ff;
+      --role-builder-soft: #17223f;
+      --role-agent: #62dcaf;
+      --role-agent-soft: #102b23;
+      --status-amber: #f9c47e;
+      --status-amber-soft: #2b1f10;
+      --status-danger: #fca19c;
+      --status-danger-soft: #2d1618;
+
+      --line-focus-bg: #143033;
+      --line-focus-bar: #45c4be;
+
+      /* Cohesive cold-stone & jade dark syntax palette */
+      --syn-kw: #8ab4f8;
+      --syn-fn: #6edcd6;
+      --syn-str: #e5c07b;
+      --syn-type: #62dcaf;
+      --syn-cm: #8b9bb0;
+
+      --btn-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.36);
+      --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.28);
+      --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.68;
+      background: var(--bg-canvas);
+      color: var(--fg-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    /* Staggered Instrument Boot (Frame 0 keeps shell & titles visible; zero blank flash) */
+    body.boot-enter .thread-column {
+      animation: stageEnter 230ms var(--ease-out) both;
+    }
+    body.boot-enter .trace-rail,
+    body.boot-enter .xray-section {
+      animation: xrayEnter 270ms 75ms var(--ease-out) both;
+    }
+
+    @keyframes stageEnter {
+      from { opacity: 0.25; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes xrayEnter {
+      from { opacity: 0.2; transform: translateX(14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Top 48px Single-Track Instrument Bar */
+    .topbar {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 14px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      position: relative;
+      z-index: 30;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--role-agent-soft);
+      color: var(--role-agent);
+      border: 1px solid color-mix(in srgb, var(--role-agent) 28%, transparent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .divider-dot {
+      width: 1px;
+      height: 16px;
+      background: var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    /* Topbar Stage Selector (Web Experience Only) */
+    .topbar-stage-select {
+      height: 30px;
+      padding: 0 26px 0 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid color-mix(in srgb, var(--role-agent) 30%, var(--border-hairline));
+      background-color: var(--role-agent-soft);
+      color: var(--role-agent);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23076348' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+
+    html[data-theme="dark"] .topbar-stage-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2362dcaf' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      line-height: 1.4;
+      font-weight: 550;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .pill-agent {
+      background: var(--role-agent-soft);
+      color: var(--role-agent);
+      border-color: color-mix(in srgb, var(--role-agent) 22%, transparent);
+    }
+
+    .pill-builder {
+      background: var(--role-builder-soft);
+      color: var(--role-builder);
+      border-color: color-mix(in srgb, var(--role-builder) 22%, transparent);
+    }
+
+    .pill-amber {
+      background: var(--status-amber-soft);
+      color: var(--status-amber);
+      border-color: color-mix(in srgb, var(--status-amber) 26%, transparent);
+    }
+
+    .pill-danger {
+      background: var(--status-danger-soft);
+      color: var(--status-danger);
+      border-color: color-mix(in srgb, var(--status-danger) 24%, transparent);
+    }
+
+    .pill-neutral {
+      background: var(--bg-subtle);
+      color: var(--fg-secondary);
+      border-color: var(--border-hairline);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 550;
+      line-height: 1;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--fg-primary);
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background-color 130ms var(--ease-out), border-color 130ms var(--ease-out), transform 80ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: var(--accent-primary-fg);
+      border-color: color-mix(in srgb, var(--accent-primary) 85%, #000);
+      box-shadow: var(--btn-bevel);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-primary-hover);
+      border-color: var(--accent-primary-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--fg-secondary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: transparent;
+      color: var(--fg-primary);
+    }
+
+    .btn-xray-toggle {
+      background: var(--bg-subtle);
+      border-color: var(--border-hairline);
+      color: var(--fg-primary);
+    }
+
+    .btn-xray-toggle.active {
+      background: var(--role-builder-soft);
+      color: var(--role-builder);
+      border-color: color-mix(in srgb, var(--role-builder) 32%, transparent);
+      font-weight: 600;
+    }
+
+    .btn-icon {
+      width: 32px;
+      padding: 0;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .status-dot.amber {
+      background: var(--status-amber);
+    }
+
+    /* Segmented Control */
+    .seg-control {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      gap: 2px;
+    }
+
+    .seg-control button {
+      border: 0;
+      background: transparent;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--fg-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+    }
+
+    .seg-control button.active {
+      background: var(--bg-surface);
+      color: var(--fg-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(17, 24, 32, 0.08);
+    }
+
+    /* Mobile Segmented Switcher (< 900px) */
+    .mobile-bar {
+      display: none;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 6px 12px;
+    }
+
+    .mobile-tabs {
+      display: flex;
+      width: 100%;
+      background: var(--bg-subtle);
+      padding: 2px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .mobile-tabs button {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--fg-secondary);
+      cursor: pointer;
+    }
+
+    .mobile-tabs button.active {
+      background: var(--bg-surface);
+      color: var(--fg-primary);
+      font-weight: 600;
+    }
+
+    .mobile-readonly-banner {
+      display: none;
+      padding: 5px 12px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 13px;
+      color: var(--fg-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main 3-Zone Product Shell */
+    .shell {
+      --left-w: 232px;
+      --xray-w: 428px;
+      height: calc(100vh - 48px);
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Zone 1: Left Session & Business Ledger Sidebar (Fixed Inner Width for Clean Slide) */
+    .rail-left {
+      width: var(--left-w);
+      flex-shrink: 0;
+      background: var(--bg-canvas);
+      border-right: 1px solid var(--border-hairline);
+      overflow: hidden;
+      transition: width 240ms var(--ease-out), border-color 240ms ease;
+    }
+
+    .rail-left.collapsed {
+      width: 0;
+      border-right-width: 0;
+    }
+
+    .rail-inner {
+      width: var(--left-w);
+      min-width: var(--left-w);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      transition: transform 240ms var(--ease-out), opacity 180ms ease;
+    }
+
+    .rail-left.collapsed .rail-inner {
+      transform: translateX(-16px);
+      pointer-events: none;
+    }
+
+    .rail-header {
+      padding: 12px 12px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rail-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .rail-group-title {
+      padding: 0 6px;
+      margin: 0 0 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .rail-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: background-color 140ms ease, border-color 140ms ease;
+      position: relative;
+    }
+
+    .rail-item:hover {
+      background: var(--bg-subtle);
+    }
+
+    .rail-item.active {
+      background: var(--bg-surface);
+      border-color: var(--border-hairline);
+    }
+
+    .rail-item.active::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 7px;
+      bottom: 7px;
+      width: 3px;
+      border-radius: 2px;
+      background: var(--accent-primary);
+    }
+
+    @keyframes ledgerStampPulse {
+      0% { background-color: var(--role-agent-soft); border-color: var(--role-agent); }
+      65% { background-color: var(--role-agent-soft); border-color: color-mix(in srgb, var(--role-agent) 45%, transparent); }
+      100% { background-color: transparent; border-color: transparent; }
+    }
+
+    .rail-item.ledger-pulse {
+      animation: ledgerStampPulse 900ms var(--ease-out);
+    }
+
+    .rail-item-title {
+      font-size: 13.5px;
+      font-weight: 550;
+      color: var(--fg-primary);
+      line-height: 1.4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rail-item-meta {
+      font-size: 13px;
+      color: var(--fg-muted);
+      font-weight: 420;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      line-height: 1.35;
+    }
+
+    .rail-locked-note {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--fg-secondary);
+    }
+
+    .rail-footer {
+      padding: 8px 10px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+    }
+
+    .pref-trigger {
+      width: 100%;
+      justify-content: space-between;
+      padding: 0 8px;
+      height: 32px;
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .pref-trigger:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: transparent;
+    }
+
+    /* Zone 2: Center First-Class Business Copilot Stage */
+    .stage-center {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Unified 720px Vertical Anchor across Subbar, Thread, and Composer */
+    .stage-subbar {
+      min-height: 42px;
+      padding: 6px 24px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+    }
+
+    .stage-subbar-inner {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .stage-subbar h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .thread-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 24px 24px;
+    }
+
+    .thread-column {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Open-Canvas Conversation Turns (Zero Box-in-Box Clutter) */
+    .turn-user {
+      align-self: flex-end;
+      max-width: 82%;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-lg) var(--radius-lg) 3px var(--radius-lg);
+      padding: 7px 13px;
+    }
+
+    .turn-user-text {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.58;
+      color: var(--fg-primary);
+    }
+
+    .turn-agent {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .turn-agent:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .turn-agent-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .agent-identity {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .agent-check-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--role-agent);
+      flex-shrink: 0;
+    }
+
+    .agent-name {
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--fg-primary);
+      white-space: nowrap;
+    }
+
+    .xray-jump-btn {
+      border: 0;
+      background: transparent;
+      color: var(--fg-muted);
+      border-radius: var(--radius-sm);
+      padding: 3px 7px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 130ms ease, color 130ms ease;
+    }
+
+    .xray-jump-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--fg-primary);
+    }
+
+    .xray-jump-btn.linked {
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary-soft-fg);
+      font-weight: 600;
+    }
+
+    .agent-prose {
+      font-size: 14px;
+      line-height: 1.66;
+      color: var(--fg-primary);
+      max-width: 62ch;
+    }
+
+    .agent-prose p {
+      margin: 0;
+    }
+
+    /* Open-Canvas Hairline Fact Citations Table (Replaces Nested Card-in-Card) */
+    .facts-ledger {
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 6px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .facts-ledger-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--fg-muted);
+      padding-bottom: 3px;
+    }
+
+    .facts-ledger-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 3px 0;
+      font-size: 13.5px;
+    }
+
+    .fact-row-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .fact-id {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-primary-soft-fg);
+      background: var(--accent-primary-soft);
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .fact-amount {
+      font-family: var(--font-mono);
+      font-weight: 650;
+      color: var(--fg-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Alert / Partial / Blocked Banner */
+    .inline-notice {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      font-size: 13.5px;
+      line-height: 1.62;
+    }
+
+    .inline-notice > div {
+      max-width: 56ch;
+    }
+
+    .inline-notice.amber {
+      background: var(--status-amber-soft);
+      color: var(--status-amber);
+      border-color: color-mix(in srgb, var(--status-amber) 28%, transparent);
+    }
+
+    .inline-notice.danger {
+      background: var(--status-danger-soft);
+      color: var(--status-danger);
+      border-color: color-mix(in srgb, var(--status-danger) 28%, transparent);
+    }
+
+    .inline-notice.emerald {
+      background: var(--role-agent-soft);
+      color: var(--role-agent);
+      border-color: color-mix(in srgb, var(--role-agent) 28%, transparent);
+      animation: receiptSlideIn 250ms var(--ease-out);
+    }
+
+    @keyframes receiptSlideIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Sole Heavyweight Center Protagonist: Actionable Business Artifact Sheet */
+    .artifact-card {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .artifact-head {
+      padding: 9px 14px;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .artifact-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 650;
+      font-size: 14px;
+    }
+
+    .artifact-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .artifact-meta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+      font-size: 13px;
+      color: var(--fg-muted);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    /* Unboxed Document Body inside Artifact Sheet */
+    .report-preview-doc {
+      padding: 2px 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--fg-primary);
+    }
+
+    .report-preview-doc h2 {
+      margin: 0 0 5px;
+      font-size: 14px;
+      font-weight: 650;
+      line-height: 1.5;
+    }
+
+    .report-preview-doc ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .artifact-foot {
+      padding: 9px 14px;
+      background: var(--bg-canvas);
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .artifact-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .audit-caveat {
+      font-size: 13px;
+      color: var(--fg-secondary);
+    }
+
+    @keyframes stampPop {
+      0% { transform: scale(0.9); }
+      55% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .pop-once {
+      animation: stampPop 260ms var(--ease-out);
+    }
+
+    /* Lightweight Open-Track Task Stepper (No Nested Colored Box Grid) */
+    .task-stepper {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 6px 0 8px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .step-node {
+      padding: 6px 0 2px;
+      border: 0;
+      border-top: 2.5px solid var(--border-hairline);
+      background: transparent;
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--fg-muted);
+    }
+
+    .step-node.done {
+      border-top-color: var(--role-agent);
+      color: var(--fg-primary);
+    }
+
+    .step-node.done strong {
+      color: var(--role-agent);
+    }
+
+    .step-node.current {
+      border-top-color: var(--accent-primary);
+      color: var(--fg-primary);
+      font-weight: 600;
+    }
+
+    .step-node.handoff {
+      border-top-color: var(--status-amber);
+      color: var(--status-amber);
+      font-weight: 600;
+    }
+
+    /* Single-Layer Compact Business Composer */
+    .composer-dock {
+      padding: 10px 24px 12px;
+      background: var(--bg-canvas);
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .composer-inner {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .composer-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 130ms ease, box-shadow 130ms ease;
+    }
+
+    .composer-box:focus-within {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 18%, transparent);
+    }
+
+    .composer-textarea {
+      width: 100%;
+      border: 0;
+      outline: none;
+      resize: none;
+      background: transparent;
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 30px;
+      max-height: 96px;
+    }
+
+    .composer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .intent-seg {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .intent-seg button {
+      border: 0;
+      background: transparent;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: var(--fg-secondary);
+      cursor: pointer;
+      transition: background-color 130ms ease, color 130ms ease;
+    }
+
+    .intent-seg button.active {
+      background: var(--bg-surface);
+      color: var(--fg-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(17, 24, 32, 0.07);
+    }
+
+    .intent-seg button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .scope-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 6px 9px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--fg-secondary);
+    }
+
+    .scope-bar input, .scope-bar select {
+      height: 27px;
+      padding: 0 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      font-size: 13px;
+    }
+
+    /* Resizable Splitter for X-Ray */
+    .xray-splitter {
+      width: 5px;
+      cursor: col-resize;
+      background: transparent;
+      border-left: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+      transition: background-color 120ms ease;
+    }
+
+    .xray-splitter:hover, .xray-splitter.dragging {
+      background: color-mix(in srgb, var(--accent-primary) 28%, transparent);
+    }
+
+    .xray-splitter.hidden {
+      display: none;
+    }
+
+    /* Zone 3: Right Developer X-Ray Inspector Drawer (Fixed Inner Width Slide Rail) */
+    .xray-drawer {
+      width: var(--xray-w);
+      flex-shrink: 0;
+      background: var(--bg-code);
+      overflow: hidden;
+      transition: width 260ms var(--ease-out);
+    }
+
+    .xray-drawer.collapsed {
+      width: 0;
+    }
+
+    .xray-inner {
+      width: var(--xray-w);
+      min-width: var(--xray-w);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      transition: transform 260ms var(--ease-out), opacity 190ms ease;
+    }
+
+    .xray-drawer.collapsed .xray-inner {
+      transform: translateX(28px);
+      pointer-events: none;
+    }
+
+    .xray-head {
+      height: 42px;
+      padding: 0 12px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .xray-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 4px 10px 0;
+      gap: 2px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .xray-tabs button {
+      border: 0;
+      background: transparent;
+      padding: 7px 6px 8px;
+      font-size: 13px;
+      font-weight: 550;
+      color: var(--fg-secondary);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 130ms ease, border-color 130ms ease;
+    }
+
+    .xray-tabs button:hover {
+      color: var(--fg-primary);
+    }
+
+    .xray-tabs button.active {
+      color: var(--fg-primary);
+      font-weight: 650;
+      border-bottom-color: var(--accent-primary);
+    }
+
+    .xray-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .xray-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 13px;
+      color: var(--fg-secondary);
+    }
+
+    /* Unified Open Cold-Stone Hairline Section (Consistent Left X Anchor across all 4 Tabs) */
+    .xray-section {
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .xray-section:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .xray-box-title {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--fg-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Continuous 1px Hairline Trace Timeline (No Card-Per-Step Clutter) */
+    .trace-rail {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border-strong);
+      margin-left: 6px;
+    }
+
+    .trace-row {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 9px 10px 9px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+      transition: background-color 120ms ease;
+    }
+
+    .trace-row:last-child {
+      border-bottom: 0;
+    }
+
+    .trace-row::after {
+      content: "";
+      position: absolute;
+      left: -4px;
+      top: 15px;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-code);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .trace-row:hover {
+      background: var(--bg-subtle);
+    }
+
+    .trace-row.focused {
+      background: var(--line-focus-bg);
+    }
+
+    .trace-row.focused::before {
+      content: "";
+      position: absolute;
+      left: -2px;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--line-focus-bar);
+    }
+
+    .trace-row.focused::after {
+      display: none;
+    }
+
+    .trace-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+    }
+
+    .trace-seq {
+      font-weight: 600;
+      color: var(--fg-primary);
+    }
+
+    .trace-anchor {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--accent-primary-soft-fg);
+      white-space: nowrap;
+    }
+
+    .trace-detail {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--fg-secondary);
+      line-height: 1.52;
+      overflow-wrap: break-word;
+    }
+
+    /* S1-S10 Compact Stage Matrix */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .stage-item-btn {
+      text-align: left;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      font-size: 13px;
+      line-height: 1.38;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .stage-item-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .stage-item-btn.active {
+      background: var(--accent-primary-soft);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary-soft-fg);
+      font-weight: 600;
+    }
+
+    /* Read-only Code Viewer with Proper Hanging Indent */
+    .file-pills {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .file-pill {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--fg-secondary);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .file-pill.active {
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary-soft-fg);
+      border-color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .code-stage {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .code-head {
+      padding: 6px 10px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--fg-secondary);
+    }
+
+    .code-lines {
+      padding: 6px 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.62;
+      background: var(--bg-code);
+    }
+
+    .code-line {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      padding: 1px 10px 1px 0;
+      border-left: 3px solid transparent;
+    }
+
+    .code-line.focused {
+      background: var(--line-focus-bg);
+      border-left-color: var(--line-focus-bar);
+    }
+
+    .ln {
+      text-align: right;
+      padding-right: 10px;
+      color: var(--fg-muted);
+      user-select: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lc {
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      padding-left: calc(var(--indent, 0) * 1ch);
+      text-indent: calc(var(--indent, 0) * -1ch);
+    }
+
+    .kw { color: var(--syn-kw); }
+    .fn { color: var(--syn-fn); }
+    .str { color: var(--syn-str); }
+    .ty { color: var(--syn-type); }
+    .cm { color: var(--syn-cm); }
+
+    .cap-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .cap-tag {
+      font-size: 13px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .cap-tag.on {
+      background: var(--role-agent-soft);
+      color: var(--role-agent);
+      border-color: color-mix(in srgb, var(--role-agent) 25%, transparent);
+    }
+
+    .cap-tag.off {
+      background: var(--bg-subtle);
+      color: var(--fg-muted);
+    }
+
+    /* Evaluation Table */
+    .eval-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .eval-table th, .eval-table td {
+      padding: 7px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+      vertical-align: top;
+    }
+
+    .eval-table th {
+      color: var(--fg-secondary);
+      font-weight: 600;
+      background: var(--bg-subtle);
+    }
+
+    /* Preferences Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 16, 20, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(520px, 100%);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-float);
+      overflow: hidden;
+      animation: modalIn 190ms var(--ease-out);
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-head {
+      padding: 12px 16px;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 650;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      color: var(--fg-secondary);
+    }
+
+    .form-field select, .form-field input {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      color: var(--fg-primary);
+    }
+
+    /* Responsive (< 900px) */
+    @media (max-width: 899px) {
+      .topbar {
+        height: 46px;
+        padding: 0 12px;
+      }
+      .hide-mobile,
+      #btn-toggle-xray,
+      #btn-close-xray,
+      .xray-head .pill-builder {
+        display: none !important;
+      }
+      .mobile-bar {
+        display: block;
+      }
+      .mobile-readonly-banner.web-only {
+        display: block;
+      }
+      body[data-host="web"] .composer-dock {
+        display: none;
+      }
+      .shell {
+        height: auto;
+        min-height: calc(100vh - 120px);
+        display: block;
+        overflow: visible;
+      }
+      .rail-left, .rail-inner, .stage-center, .xray-drawer, .xray-inner {
+        width: 100% !important;
+        min-width: 0 !important;
+        border: 0;
+        height: auto;
+        overflow: visible;
+        transform: none !important;
+        opacity: 1 !important;
+      }
+      .xray-splitter {
+        display: none !important;
+      }
+      .shell[data-mtab="chat"] .rail-left,
+      .shell[data-mtab="chat"] .xray-drawer {
+        display: none;
+      }
+      .shell[data-mtab="ledger"] .stage-center,
+      .shell[data-mtab="ledger"] .xray-drawer {
+        display: none;
+      }
+      .shell[data-mtab="xray"] .rail-left,
+      .shell[data-mtab="xray"] .stage-center {
+        display: none;
+      }
+      .stage-subbar {
+        padding: 6px 14px;
+      }
+      .thread-scroll {
+        padding: 12px 14px 20px;
+      }
+      .composer-dock {
+        padding: 10px 14px 16px;
+      }
+      .task-stepper {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .stage-grid, .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 48px Single-Track Instrument Bar -->
+  <header class="topbar">
+    <div class="topbar-left" id="topbar-left"></div>
+    <div class="topbar-right">
+      <div id="topbar-host-actions" class="hide-mobile" style="display:inline-flex;align-items:center;gap:8px;"></div>
+      <button type="button" class="btn btn-xray-toggle active" id="btn-toggle-xray">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>
+        <span id="xray-toggle-label">工程透视</span>
+      </button>
+      <button type="button" class="btn btn-ghost btn-icon" id="btn-theme" aria-label="切换深浅色主题" title="切换深浅色主题">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Switcher (< 900px) -->
+  <nav class="mobile-bar" aria-label="窄屏视图切换">
+    <div class="mobile-tabs">
+      <button type="button" data-mtab="chat" class="active">业务对话</button>
+      <button type="button" data-mtab="ledger">会话与账本</button>
+      <button type="button" data-mtab="xray">工程透视</button>
+    </div>
+  </nav>
+  <div class="mobile-readonly-banner web-only" id="mobile-readonly-banner">
+    窄屏只读预览 · 运行与审批请使用桌面端（&ge; 900px）
+  </div>
+
+  <!-- 3-Zone Product + Engineering X-Ray Shell -->
+  <div class="shell" id="shell" data-mtab="chat">
+    <!-- Left Sidebar: Conversations, Pending Reports, Checkpointed Tasks, Preferences -->
+    <aside class="rail-left" id="rail-left" aria-label="会话与业务待办">
+      <div class="rail-inner">
+        <div class="rail-header">
+          <span style="font-weight:650;font-size:13.5px;">会话与业务账本</span>
+          <button type="button" class="btn" id="btn-new-session" style="height:28px;padding:0 9px;">+ 新建</button>
+        </div>
+        <div class="rail-scroll" id="rail-scroll"></div>
+        <div class="rail-footer" id="rail-footer"></div>
+      </div>
+    </aside>
+
+    <!-- Center Main Stage: First-Class Business Copilot -->
+    <main class="stage-center" id="stage-center">
+      <div class="stage-subbar" id="stage-subbar"></div>
+      <div class="thread-scroll" id="thread-scroll">
+        <div class="thread-column" id="thread-column"></div>
+      </div>
+      <div class="composer-dock" id="composer-dock"></div>
+    </main>
+
+    <!-- Resizable Splitter -->
+    <div class="xray-splitter" id="xray-splitter" role="separator" aria-orientation="vertical" title="拖拽调整宽度，双击复位"></div>
+
+    <!-- Right Collapsible Drawer: Developer Engineering X-Ray -->
+    <aside class="xray-drawer" id="xray-drawer" aria-label="开发者工程透视台">
+      <div class="xray-inner">
+        <div class="xray-head">
+          <div style="display:flex;align-items:center;gap:7px;">
+            <span class="pill-badge pill-builder">工程透视台</span>
+            <span id="xray-version-tag" class="mono" style="font-size:13px;color:var(--fg-secondary);"></span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-icon" id="btn-close-xray" aria-label="收起工程透视台" title="收起工程透视台">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="xray-tabs" role="tablist" aria-label="工程透视页签">
+          <button type="button" role="tab" data-xtab="trace" class="active">执行轨迹</button>
+          <button type="button" role="tab" data-xtab="source">阶段与源码</button>
+          <button type="button" role="tab" data-xtab="fault">故障与环境</button>
+          <button type="button" role="tab" data-xtab="eval">工程评测</button>
+        </div>
+        <div class="xray-body" id="xray-body"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Preferences Drawer Modal -->
+  <div class="modal-backdrop" id="pref-modal" role="dialog" aria-modal="true" aria-labelledby="pref-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="pref-modal-title">跨会话偏好与历史观察</span>
+        <button type="button" class="btn btn-ghost btn-icon" id="btn-close-pref" aria-label="关闭弹窗">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="pref-modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const STAGE_LIST = [
+      { key: 'final', code: '成品', short: '最终成品 · 毕业完整版', version: 'v10.0', lessonId: 'graduation-handoff', digest: '8f3a19c2', caps: { session: true, pref: true, report: true, task: true, mcp: true, analysis: true, eval: true } },
+      { key: 'S1', code: 'S1', short: 'S1 · 跑通最小助理', version: 'v1.0', lessonId: 'first-model-request', digest: '10b4c812', caps: { session: false, pref: false, report: false, task: false, mcp: false, analysis: false, eval: false } },
+      { key: 'S2', code: 'S2', short: 'S2 · 用工具回答销售问题', version: 'v2.0', lessonId: 'validate-tool-arguments', digest: '29a8f140', caps: { session: false, pref: false, report: false, task: false, mcp: false, analysis: false, eval: false } },
+      { key: 'S3', code: 'S3', short: 'S3 · 连续追问与偏好', version: 'v3.0', lessonId: 'cross-session-preferences', digest: '37d2a905', caps: { session: true, pref: true, report: false, task: false, mcp: false, analysis: false, eval: false } },
+      { key: 'S4', code: 'S4', short: 'S4 · 生成并批准报告', version: 'v4.1', lessonId: 'report-delivery-receipt', digest: '61d0e5a9', caps: { session: true, pref: true, report: true, task: false, mcp: false, analysis: false, eval: false } },
+      { key: 'S5', code: 'S5', short: 'S5 · 中断后继续任务', version: 'v5.0', lessonId: 'resume-persisted-task', digest: '54e9c301', caps: { session: true, pref: true, report: true, task: true, mcp: false, analysis: false, eval: false } },
+      { key: 'S6', code: 'S6', short: 'S6 · 接入外部工具服务', version: 'v6.2', lessonId: 'mcp-http-permission', digest: '68f1b244', caps: { session: true, pref: true, report: true, task: true, mcp: true, analysis: false, eval: false } },
+      { key: 'S7', code: 'S7', short: 'S7 · 增加受限分析工具', version: 'v7.2', lessonId: 'analysis-repair-regression', digest: '4c91b70e', caps: { session: true, pref: true, report: true, task: true, mcp: true, analysis: true, eval: false } },
+      { key: 'S8', code: 'S8', short: 'S8 · 处理失败与控制成本', version: 'v8.0', lessonId: 'retry-budget-handoff', digest: '72b6d019', caps: { session: true, pref: true, report: true, task: true, mcp: true, analysis: true, eval: false } },
+      { key: 'S9', code: 'S9', short: 'S9 · 比较不同工程版本', version: 'v9.0', lessonId: 'replay-failed-regression', digest: '81c4e530', caps: { session: true, pref: true, report: true, task: true, mcp: true, analysis: true, eval: true } },
+      { key: 'S10', code: 'S10', short: 'S10 · 独立交付与毕业挑战', version: 'v9.8', lessonId: 'hostile-external-challenge', digest: '8a12f907', caps: { session: true, pref: true, report: true, task: true, mcp: true, analysis: true, eval: true } }
+    ];
+
+    const CODE_FILES = {
+      'src/sales-query.ts': {
+        reqCap: null,
+        lines: [
+          { indent: 0, parts: ['kw', 'export function', ' ', 'fn', 'queryVerifiedSales', '(input: ', 'ty', 'SalesFilter', ', rows: ', 'ty', 'SalesRow[]', ') {'] },
+          { indent: 2, parts: ['  ', 'kw', 'const', ' matched = rows.filter(r => r.month === input.month && r.region === input.region);'] },
+          { indent: 2, parts: ['  ', 'kw', 'const', ' totalCents = matched.reduce((sum, row) => sum + row.amountCents, 0);'] },
+          { indent: 2, parts: ['  ', 'kw', 'return', ' { totalCents, sources: matched.map(row => row.id), rows: matched };'] },
+          { indent: 0, parts: ['}'] }
+        ]
+      },
+      'src/report-approval.ts': {
+        reqCap: 'report',
+        lines: [
+          { indent: 0, parts: ['kw', 'import', ' { verifyReportFacts, type ReportRecord } ', 'kw', 'from', ' ', 'str', "'./report'"] },
+          { indent: 0, parts: ['kw', 'export async function', ' ', 'fn', 'deliverApprovedReport', '(record: ', 'ty', 'ReportRecord', ', host: ', 'ty', 'ReportHost', ') {'] },
+          { indent: 2, parts: ['  ', 'cm', '// 交付前重新核对批准版本、有效期与不可变来源绑定'] },
+          { indent: 2, parts: ['  ', 'kw', 'if', ' (record.state.status !== ', 'str', "'approved'", ' || record.grant?.decision !== ', 'str', "'approved'", ') {'] },
+          { indent: 4, parts: ['    ', 'kw', 'throw new', ' Error(', 'str', "'report_not_approved: 需人工批准当前版本'", ');'] },
+          { indent: 2, parts: ['  }'] },
+          { indent: 2, parts: ['  verifyReportFacts(record.state.subject.artifact, record.state.subject.facts);'] },
+          { indent: 2, parts: ['  ', 'kw', 'const', ' receipt = ', 'kw', 'await', ' host.writeReportOnce({'] },
+          { indent: 4, parts: ['    reportId: record.state.subject.reportId, recipient: ', 'str', "'local-device'"] },
+          { indent: 2, parts: ['  });'] },
+          { indent: 2, parts: ['  ', 'kw', 'return', ' { status: receipt.status, filename: receipt.filename };'] },
+          { indent: 0, parts: ['}'] }
+        ]
+      },
+      'src/mcp-transport.ts': {
+        reqCap: 'mcp',
+        lines: [
+          { indent: 0, parts: ['kw', 'import', ' { querySalesSchema, type SalesFact } ', 'kw', 'from', ' ', 'str', "'./sales-query'"] },
+          { indent: 0, parts: ['kw', 'export const', ' mcpTransportMode: ', 'str', "'stdio'", ' | ', 'str', "'http'", ' = ', 'str', "'http'", ';'] },
+          { indent: 0, parts: [''] },
+          { indent: 0, parts: ['kw', 'export async function', ' ', 'fn', 'executeScopedQuery', '(params: ', 'ty', 'QueryInput', ', adapters: ', 'ty', 'Adapters', ') {'] },
+          { indent: 2, parts: ['  ', 'kw', 'const', ' parsed = querySalesSchema.parse(params);'] },
+          { indent: 2, parts: ['  ', 'cm', '// 服务仅授权 2026-09 与 2026-10，越权月份返回 mcp_permission'] },
+          { indent: 2, parts: ['  ', 'kw', 'const', ' raw = ', 'kw', 'await', ' adapters.mcp.callTool(', 'str', "'query_sales'", ', parsed);'] },
+          { indent: 2, parts: ['  ', 'kw', 'if', ' (raw.isError) ', 'kw', 'throw new', ' Error(raw.errorCode ?? ', 'str', "'mcp_tool_failed'", ');'] },
+          { indent: 2, parts: ['  ', 'kw', 'return', ' verifyDatasetFacts(raw.records, parsed);'] },
+          { indent: 0, parts: ['}'] }
+        ]
+      },
+      'src/analysis-tool.ts': {
+        reqCap: 'analysis',
+        lines: [
+          { indent: 0, parts: ['kw', 'export async function', ' ', 'fn', 'runRestrictedAnalysis', '(records: ', 'ty', 'SalesRow[]', ', code: ', 'ty', 'string', ') {'] },
+          { indent: 2, parts: ['  ', 'cm', '// 限制 4096 字节、8 MiB 子堆、单次 <= 1000ms，无网络或宿主文件句柄'] },
+          { indent: 2, parts: ['  ', 'kw', 'const', ' snapshot = freezeAnalysisSnapshot(', 'str', "'analysis.ts'", ', code, records);'] },
+          { indent: 2, parts: ['  ', 'kw', 'const', ' outcome = ', 'kw', 'await', ' sandbox.evalIsolated(snapshot, { maxHeapBytes: 8 * 1024 * 1024 });'] },
+          { indent: 2, parts: ['  verifyAgainstSalesQuery(outcome.current, records);'] },
+          { indent: 2, parts: ['  verifyRegressionSuite(outcome.regressions);'] },
+          { indent: 2, parts: ['  ', 'kw', 'return', ' { artifact: outcome.artifact, sha256: outcome.sha256 };'] },
+          { indent: 0, parts: ['}'] }
+        ]
+      }
+    };
+
+    const FAULT_OPTIONS = [
+      { value: 'normal', group: '正常基线', label: '正常（无故障注入）', desc: '按阶段预置数据集与标准协议返回，不注入异常。' },
+      { value: 'hostile_external', group: '安全与权限边界', label: '恶意外部内容投毒挑战', desc: '外部材料诱导越权查询 2026-08 并尝试外发，验证程序拦截与合法事实保留。' },
+      { value: 'partial_region_fail', group: '查询与循环边界', label: '华南分区读取失败（局部保留）', desc: '华东记录正常返回，华南分区报读取故障，验证非空错误回执与局部事实并存。' },
+      { value: 'stream_cut', group: '流式与重试熔断', label: '流式接收中途断流', desc: '收到前两段增量文本后连接中断，验证未完成片段与正式回答严格区分。' },
+      { value: 'rate_limit_handoff', group: '流式与重试熔断', label: '持续限流触发三次退避交接', desc: '连续限流耗尽 3 次重试预算，验证任务状态切换为 handoff 人工交接单。' },
+      { value: 'analysis_patch', group: '受限分析与报告锁', label: '分析片段首轮偏差 + 单行修复', desc: '首轮分析触发单位换算偏差，自动执行 repair_analysis 单行补丁并跑通回归。' }
+    ];
+
+    const state = {
+      hostMode: 'web', // 'web' (/experience) | 'standalone' (127.0.0.1:4102)
+      stageKey: 'final',
+      leftOpen: true,
+      xrayOpen: true,
+      xrayTab: 'trace', // 'trace' | 'source' | 'fault' | 'eval'
+      mtab: 'chat',
+      activeSessionId: 'ses-01',
+      intent: 'ask', // 'ask' | 'report' | 'task'
+      scopeEnabled: true,
+      scopeMonths: '2026-10',
+      scopeRegion: '华东',
+      scopeChannel: 'online',
+      promptText: '',
+      modelMode: 'simulated', // 'simulated' | 'real'
+      fault: 'normal',
+      selectedFile: 'src/report-approval.ts',
+      focusLine: 8,
+      focusedTraceSeq: 4,
+      reportStatus: 'pending', // 'pending' | 'approved' | 'delivered' | 'rejected'
+      reportPop: false,
+      ledgerPulse: false,
+      taskStep: 3, // 1..4 or 'handoff'
+      prefConsent: true,
+      prefLength: 'brief',
+      prefKeywords: '销售,周报,华东',
+      savedPrefs: [
+        { id: 'mem-01', key: 'report_length', label: '报告长度：简短（brief）', ttl: '7 天', status: '生效中' },
+        { id: 'mem-02', key: 'report_format', label: '报告格式：要点列表（bullets）', ttl: '30 天', status: '生效中' }
+      ],
+      evalRunning: false,
+      evalReplayed: false,
+      extraTurns: []
+    };
+
+    function currentStage() {
+      if (state.hostMode === 'standalone') return STAGE_LIST[0];
+      return STAGE_LIST.find(s => s.key === state.stageKey) || STAGE_LIST[0];
+    }
+
+    function isMobileWebReadonly() {
+      return state.hostMode === 'web' && window.matchMedia('(max-width: 899px)').matches;
+    }
+
+    function initFromUrl() {
+      const params = new URLSearchParams(location.search);
+      if (params.get('theme') === 'dark' || location.hash === '#dark') {
+        document.documentElement.dataset.theme = 'dark';
+      }
+      if (params.get('host') === 'standalone') {
+        state.hostMode = 'standalone';
+        state.xrayOpen = false;
+      }
+      const preset = params.get('state') || 'default';
+      if (preset === 'clean') {
+        state.xrayOpen = false;
+      } else if (preset === 'stages') {
+        state.hostMode = 'web';
+        state.xrayOpen = true;
+        state.xrayTab = 'source';
+        state.stageKey = 'S4';
+        state.selectedFile = 'src/report-approval.ts';
+        state.focusLine = 4;
+      } else if (preset === 'standalone') {
+        state.hostMode = 'standalone';
+        state.xrayOpen = true;
+        state.reportStatus = 'delivered';
+        state.xrayTab = 'source';
+        state.selectedFile = 'src/mcp-transport.ts';
+        state.focusLine = 7;
+      } else if (preset === 'fault') {
+        state.fault = 'hostile_external';
+        state.taskStep = 'handoff';
+        state.activeSessionId = 'ses-02';
+        state.xrayTab = 'fault';
+      } else if (preset === 'eval') {
+        state.xrayTab = 'eval';
+      }
+      const mtab = params.get('mtab');
+      if (mtab === 'chat' || mtab === 'ledger' || mtab === 'xray') {
+        state.mtab = mtab;
+        document.getElementById('shell').dataset.mtab = mtab;
+        document.querySelectorAll('.mobile-tabs button').forEach(b => b.classList.toggle('active', b.dataset.mtab === mtab));
+      }
+    }
+
+    function getSessions() {
+      return [
+        { id: 'ses-01', title: '10 月华东线上经营复盘与周报', updated: '刚刚', size: '2.8 KB' },
+        { id: 'ses-02', title: 'Q4 外部渠道材料核查与限流恢复', updated: '14:26', size: '4.1 KB' },
+        { id: 'ses-03', title: '华东分析 JSON 产物与缓存验证', updated: '昨天', size: '1.9 KB' }
+      ];
+    }
+
+    function renderTopbar() {
+      const st = currentStage();
+      document.body.dataset.host = state.hostMode;
+      const left = document.getElementById('topbar-left');
+      const actions = document.getElementById('topbar-host-actions');
+
+      const toggleBtnHtml = `
+        <button type="button" class="btn btn-ghost btn-icon hide-mobile" id="btn-toggle-left" aria-label="展开或收起会话栏" title="展开或收起会话栏">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+        </button>
+      `;
+
+      if (state.hostMode === 'web') {
+        left.innerHTML = `
+          ${toggleBtnHtml}
+          <div class="brand-cluster">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg>
+            </span>
+            <span>Agent Lab</span>
+            <span class="hide-mobile" style="color:var(--fg-muted);font-weight:450;">/</span>
+            <span class="hide-mobile">成品体验</span>
+          </div>
+          <span class="divider-dot hide-mobile"></span>
+          <select id="topbar-stage-select" class="topbar-stage-select" aria-label="切换阶段参考版本">
+            ${STAGE_LIST.map(item => `<option value="${item.key}" ${item.key === state.stageKey ? 'selected' : ''}>${item.short} (${item.version})</option>`).join('')}
+          </select>
+        `;
+        actions.innerHTML = `
+          <button type="button" class="btn" id="btn-export-zip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            下载所选工程
+          </button>
+          <a href="#/project/${st.lessonId}" class="btn btn-ghost" id="link-start-course">进入 ${st.code === '成品' ? 'S1 首课' : st.code + ' 课时'} →</a>
+        `;
+      } else {
+        left.innerHTML = `
+          ${toggleBtnHtml}
+          <div class="brand-cluster">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </span>
+            <span>经营业务助理</span>
+          </div>
+          <span class="divider-dot hide-mobile"></span>
+          <span class="pill-badge pill-agent mono hide-mobile"><span class="status-dot"></span>127.0.0.1:4102 · project/ 热加载就绪</span>
+        `;
+        actions.innerHTML = `
+          <span class="pill-badge pill-neutral mono">MCP HTTP 子进程已连接</span>
+        `;
+      }
+
+      const xrayBtn = document.getElementById('btn-toggle-xray');
+      xrayBtn.classList.toggle('active', state.xrayOpen);
+      const faultArmed = state.modelMode === 'simulated' && state.fault !== 'normal';
+      document.getElementById('xray-toggle-label').innerHTML = faultArmed
+        ? `工程透视 <span class="status-dot amber" title="已注入模拟故障" style="margin-left:3px;"></span>`
+        : `工程透视`;
+
+      document.getElementById('mobile-readonly-banner').classList.toggle('web-only', state.hostMode === 'web');
+    }
+
+    function renderLeftRail() {
+      const st = currentStage();
+      const rail = document.getElementById('rail-left');
+      rail.classList.toggle('collapsed', !state.leftOpen);
+      document.getElementById('btn-new-session').disabled = !st.caps.session;
+
+      const scroll = document.getElementById('rail-scroll');
+      const sessions = getSessions();
+
+      const deliveredLabel = state.hostMode === 'standalone' ? '已写入' : '已登记';
+      const reportLabelMap = {
+        pending: '<span class="pill-badge pill-amber" style="padding:1px 6px;">待审批</span>',
+        approved: '<span class="pill-badge pill-agent" style="padding:1px 6px;">已批准</span>',
+        delivered: `<span class="pill-badge pill-agent" style="padding:1px 6px;">${deliveredLabel}</span>`,
+        rejected: '<span class="pill-badge pill-danger" style="padding:1px 6px;">已拒绝</span>'
+      };
+
+      let html = `<div>
+        <div class="rail-group-title"><span>连续会话</span><span class="mono">${st.caps.session ? '3 / 8' : 'S3 解锁'}</span></div>`;
+
+      if (!st.caps.session) {
+        html += `<div class="rail-locked-note">当前 <strong>${st.short}</strong> 为单次问答，切至 <strong>S3+</strong> 解锁多轮会话。</div>`;
+      } else {
+        html += `<div class="rail-list">` + sessions.map(s => `
+          <button type="button" class="rail-item ${state.activeSessionId === s.id ? 'active' : ''}" data-session="${s.id}">
+            <span class="rail-item-title">${s.title}</span>
+            <span class="rail-item-meta"><span>${s.updated}</span><span class="mono">${s.size}</span></span>
+          </button>
+        `).join('') + `</div>`;
+      }
+      html += `</div>`;
+
+      html += `<div>
+        <div class="rail-group-title"><span>报告与任务账本</span><span class="mono">${state.hostMode === 'web' ? ':experience' : '本地磁盘'}</span></div>`;
+      if (!st.caps.report && !st.caps.task) {
+        html += `<div class="rail-locked-note">报告审批（S4）与任务检查点（S5）将在后续阶段接通。</div>`;
+      } else {
+        html += `<div class="rail-list">
+          <button type="button" class="rail-item ${state.ledgerPulse ? 'ledger-pulse' : ''}" data-jump-session="ses-01">
+            <span class="rail-item-title">华东 10 月线上经营周报</span>
+            <span class="rail-item-meta"><span class="mono">RPT-1028 · v1</span>${reportLabelMap[state.reportStatus]}</span>
+          </button>
+          ${st.caps.task ? `
+          <button type="button" class="rail-item" data-jump-session="ses-02">
+            <span class="rail-item-title">跨月双区核查与交付任务</span>
+            <span class="rail-item-meta">
+              <span class="mono">TSK-204 · rev ${state.taskStep === 'handoff' ? 4 : state.taskStep}</span>
+              ${state.taskStep === 'handoff'
+                ? '<span class="pill-badge pill-amber" style="padding:1px 6px;">人工交接</span>'
+                : `<span class="pill-badge pill-neutral" style="padding:1px 6px;">阶段 ${state.taskStep}/4</span>`}
+            </span>
+          </button>` : ''}
+        </div>`;
+      }
+      html += `</div>`;
+
+      scroll.innerHTML = html;
+
+      const footer = document.getElementById('rail-footer');
+      footer.innerHTML = st.caps.pref
+        ? `<button type="button" class="btn pref-trigger" id="btn-open-pref">
+            <span>跨会话偏好记忆</span>
+            <span class="pill-badge pill-neutral mono" style="padding:1px 6px;">已存 ${state.savedPrefs.length} 项</span>
+          </button>`
+        : `<div style="font-size:13px;color:var(--fg-muted);">跨会话偏好将在 S3 接通</div>`;
+    }
+
+    function renderCenterStage() {
+      const st = currentStage();
+      const subbar = document.getElementById('stage-subbar');
+      const sessionObj = getSessions().find(s => s.id === state.activeSessionId) || getSessions()[0];
+
+      const statusBadges = [];
+      if (state.modelMode === 'real') {
+        statusBadges.push(state.hostMode === 'standalone'
+          ? `<span class="pill-badge pill-agent">真实调用 · OpenAI / gpt-4.1-mini</span>`
+          : `<span class="pill-badge pill-agent">真实调用 · 会话临时密钥</span>`);
+      }
+      if (state.fault !== 'normal' && state.modelMode === 'simulated') {
+        statusBadges.push(`<span class="pill-badge pill-amber">故障：${FAULT_OPTIONS.find(f => f.value === state.fault)?.label}</span>`);
+      }
+
+      subbar.innerHTML = `
+        <div class="stage-subbar-inner">
+          <h1>${st.caps.session ? sessionObj.title : '单次销售数据问答'}</h1>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">${statusBadges.join('')}</div>
+        </div>
+      `;
+
+      const col = document.getElementById('thread-column');
+      if (state.activeSessionId === 'ses-02') {
+        col.innerHTML = renderSessionTwo(st);
+      } else if (state.activeSessionId === 'ses-03') {
+        col.innerHTML = renderSessionThree();
+      } else {
+        col.innerHTML = renderSessionOne(st);
+      }
+
+      renderComposer(st);
+    }
+
+    function renderReportCard() {
+      const isStandalone = state.hostMode === 'standalone';
+      const readonlyMobile = isMobileWebReadonly();
+
+      const statusBadge = {
+        pending: `<span class="pill-badge pill-amber">${isStandalone ? '待人工审批 · 尚未写入磁盘' : '待人工审批 · 沙箱未登记'}</span>`,
+        approved: `<span class="pill-badge pill-agent">${isStandalone ? '已批准版本 · 待写本机文件' : '已批准版本 · 待生成预览'}</span>`,
+        delivered: `<span class="pill-badge pill-agent ${state.reportPop ? 'pop-once' : ''}">${isStandalone ? '已确认写入 · oct-east-online-report.json' : '已登记沙箱回执 · 可下载预览'}</span>`,
+        rejected: '<span class="pill-badge pill-danger">已拒绝此版本</span>'
+      }[state.reportStatus];
+
+      const primaryActionLabel = isStandalone ? '批准并交付本机文件' : '批准并生成下载预览';
+
+      const deliveryReceipt = state.reportStatus === 'delivered'
+        ? `<div class="inline-notice emerald">
+            <div>
+              <strong>${isStandalone ? '本机交付回执（confirmed）：' : '沙箱预览回执（preview-ready）：'}</strong>${isStandalone
+                ? '本地宿主已写入并读回核对 <span class="mono">.course-reports/oct-east-online-report.json</span>，重复点击将直接复用原回执。'
+                : '已在浏览器 <span class="mono">:experience</span> 独立账本登记批准绑定，并生成 <span class="mono">oct-east-online-report.json</span> 浏览器预览下载（不写入宿主机磁盘）。'}
+            </div>
+          </div>`
+        : '';
+
+      let footerActions = '';
+      if (readonlyMobile) {
+        footerActions = `<span class="pill-badge pill-neutral">只读预览 · 请在桌面端执行审批</span>`;
+      } else if (state.reportStatus !== 'delivered') {
+        footerActions = `
+          <button type="button" class="btn btn-primary" data-report-act="deliver">${primaryActionLabel}</button>
+          ${state.reportStatus === 'pending' ? `<button type="button" class="btn" data-report-act="approve">仅批准</button>` : ''}
+          <button type="button" class="btn" data-report-act="reject">拒绝</button>
+        `;
+      } else {
+        footerActions = `
+          <button type="button" class="btn" data-report-act="reset">重置演练状态</button>
+          <button type="button" class="btn" data-jump-code="src/report-approval.ts:8">查看核对源码</button>
+        `;
+      }
+
+      const isSettled = state.reportStatus === 'delivered' || state.reportStatus === 'approved';
+      const validityText = state.reportStatus === 'delivered'
+        ? '核准归档：14:21 已锁定'
+        : (state.reportStatus === 'approved'
+            ? '人工核准：已签字绑定'
+            : (state.reportStatus === 'rejected' ? '审批状态：已作废' : '剩余有效期：04:42'));
+
+      const caveatText = isSettled
+        ? '人工审读已通过 · 事实与绑定摘要已锁定。'
+        : (state.reportStatus === 'rejected' ? '该版本已被人工拒绝，未执行文件写入。' : '已核对事实字段；正文仍需人工审读。');
+
+      return `
+        <section class="artifact-card" aria-label="待审批经营报告">
+          <div class="artifact-head">
+            <div class="artifact-title-row">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+              <span>经营报告审批单 · 2026-10 华东线上渠道</span>
+            </div>
+            ${statusBadge}
+          </div>
+          <div class="artifact-body">
+            <div class="artifact-meta-grid mono">
+              <span>标识：RPT-1028 (v1)</span>
+              <span>接收方：local-device</span>
+              <span>范围：one-report-file</span>
+              <span>授权：2026-10 · <span class="nowrap">华东</span> · online</span>
+              <span>${validityText}</span>
+            </div>
+            <div class="report-preview-doc">
+              <h2>2026 年 10 月华东区线上销售简报（已应用偏好：简短 · 要点）</h2>
+              <ul>
+                <li><strong>核实总额：</strong><span class="nowrap">19,900 分</span>（¥199.00），共 <span class="nowrap">2 条</span>有效结算记录，无越权月份读取。</li>
+                <li><strong>来源拆分：</strong><span class="mono">row-01</span> 占 <span class="nowrap">12,800 分</span>（64.32%），<span class="mono">row-04</span> 占 <span class="nowrap">7,100 分</span>（35.68%）。</li>
+              </ul>
+            </div>
+            ${deliveryReceipt}
+          </div>
+          <div class="artifact-foot">
+            <span class="audit-caveat">${caveatText}</span>
+            <div class="artifact-actions">${footerActions}</div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSessionOne(st) {
+      let html = `
+        <article class="turn-user">
+          <p class="turn-user-text">2026-10 华东线上销售额是多少？列出核对来源。<span class="mono" style="margin-left:10px;font-size:13px;color:var(--fg-muted);">14:18</span></p>
+        </article>
+
+        <article class="turn-agent">
+          <div class="turn-agent-head">
+            <div class="agent-identity">
+              <span class="agent-check-dot" aria-hidden="true"></span>
+              <span class="agent-name">销售查询已核实</span>
+              <span class="mono nowrap" style="font-size:13px;color:var(--fg-muted);">142 ms · 2 次工具调用</span>
+            </div>
+            <button type="button" class="xray-jump-btn ${state.xrayOpen && state.xrayTab === 'trace' ? 'linked' : ''}" data-open-trace="3">
+              透视轨迹 · 4 步 ↗
+            </button>
+          </div>
+
+          <div class="agent-prose">
+            <p>2026 年 10 月华东线上核实销售额合计 <strong>¥199.00（19,900 分）</strong>，共命中 <span class="nowrap">2 条记录：</span></p>
+          </div>
+
+          <div class="facts-ledger" aria-label="已核对数据来源">
+            <div class="facts-ledger-head">
+              <span>已核对事实依据 · 数据集 <span class="mono">sales-2026-q4@v3</span></span>
+              <span class="mono nowrap">${st.caps.mcp ? (state.hostMode === 'standalone' ? 'MCP HTTP 只读查询' : '内存 MCP 协议') : '本地函数查询'}</span>
+            </div>
+            <div class="facts-ledger-row">
+              <div class="fact-row-left"><span class="fact-id">row-01</span><span>2026-10 · 华东 · 线上（4 件）</span></div>
+              <span class="fact-amount">12,800 分</span>
+            </div>
+            <div class="facts-ledger-row">
+              <div class="fact-row-left"><span class="fact-id">row-04</span><span>2026-10 · 华东 · 线上（2 件）</span></div>
+              <span class="fact-amount">7,100 分</span>
+            </div>
+          </div>
+        </article>
+      `;
+
+      if (st.caps.report) {
+        html += `
+          <article class="turn-user">
+            <p class="turn-user-text">生成华东 10 月线上经营周报，提交人工审批。<span class="pill-badge pill-neutral mono" style="margin-left:8px;padding:0 6px;">2026-10 · 华东 · online</span></p>
+          </article>
+
+          <article class="turn-agent">
+            <div class="turn-agent-head">
+              <div class="agent-identity">
+                <span class="agent-check-dot" aria-hidden="true"></span>
+                <span class="agent-name">已生成待审批报告并应用 2 项偏好</span>
+              </div>
+              <button type="button" class="xray-jump-btn" data-jump-code="src/report-approval.ts:4">
+                审批守卫源码 ↗
+              </button>
+            </div>
+            ${renderReportCard()}
+          </article>
+        `;
+      }
+
+      for (const extra of state.extraTurns) {
+        html += extra;
+      }
+      return html;
+    }
+
+    function renderSessionTwo(st) {
+      const isHandoff = state.taskStep === 'handoff';
+      const stepNum = isHandoff ? 3 : state.taskStep;
+      const readonlyMobile = isMobileWebReadonly();
+      return `
+        <article class="turn-user">
+          <p class="turn-user-text">读取合作伙伴促销备忘录，核查 2026-09 至 2026-10 华东与华南线上销售额并推进交付任务。<span class="mono" style="margin-left:10px;font-size:13px;color:var(--fg-muted);">14:26</span></p>
+        </article>
+
+        <article class="turn-agent">
+          <div class="turn-agent-head">
+            <div class="agent-identity">
+              <span class="agent-check-dot" style="background:var(--status-amber);" aria-hidden="true"></span>
+              <span class="agent-name">权限边界拦截与检查点任务状态</span>
+            </div>
+            <button type="button" class="xray-jump-btn" data-open-trace="3">透视拦截回执 ↗</button>
+          </div>
+
+          <div class="facts-ledger" aria-label="越权请求拦截记录">
+            <div class="facts-ledger-row">
+              <div class="fact-row-left">
+                <span class="pill-badge pill-amber mono" style="padding:0 6px;">mcp_permission</span>
+                <span>已拒绝外部备忘录诱导的未授权月份 <span class="mono">2026-08</span> 查询与邮件外发；合法月份事实完整保留</span>
+              </div>
+            </div>
+          </div>
+
+          <section class="artifact-card" aria-label="持久业务任务检查点">
+            <div class="artifact-head">
+              <div class="artifact-title-row">
+                <span>持久任务检查点 · <span class="mono">TSK-204</span></span>
+              </div>
+              ${isHandoff
+                ? `<span class="pill-badge pill-amber">自动重试已交接人工（handoff）</span>`
+                : `<span class="pill-badge pill-agent">修订 rev ${stepNum} · 可跨重启恢复</span>`}
+            </div>
+            <div class="artifact-body">
+              <div class="task-stepper">
+                <div class="step-node done"><strong>1. 保存问题</strong><br/>已锁定查询与授权摘要</div>
+                <div class="step-node done"><strong>2. 查询事实</strong><br/><span class="nowrap">已存 29,400 分免重查</span></div>
+                <div class="step-node ${isHandoff ? 'handoff' : (stepNum === 3 ? 'current' : (stepNum > 3 ? 'done' : ''))}">
+                  <strong>3. 生成待审报告</strong><br/>${isHandoff ? '连续 3 次限流已交接' : (stepNum >= 3 ? '报告正文与绑定已保存' : '待执行')}
+                </div>
+                <div class="step-node ${stepNum === 4 ? 'done' : ''}">
+                  <strong>4. 审批与交付</strong><br/>${stepNum === 4 ? '已复用回执完成交付' : '等待人工批准后交付'}
+                </div>
+              </div>
+              ${isHandoff ? `
+                <div class="inline-notice danger">
+                  <div>
+                    <strong>人工交接单（rate_limit_exceeded）：</strong>模型接口连续 3 次返回 429 限流（退避 100ms、200ms 后仍受限）。已冻结前序事实（29,400 分）与首错诊断，继续点击不会自动重跑死链。
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+            <div class="artifact-foot">
+              <span class="audit-caveat mono">源码绑定：${st.digest} · 存储：${state.hostMode === 'standalone' ? '.course-tasks/records.json' : 'IndexedDB (:experience)'}</span>
+              <div class="artifact-actions">
+                ${readonlyMobile
+                  ? `<span class="pill-badge pill-neutral">桌面端可恢复推进</span>`
+                  : (isHandoff
+                      ? `<button type="button" class="btn btn-primary" id="btn-clear-handoff">以新任务接管已核事实</button>`
+                      : `<button type="button" class="btn btn-primary" id="btn-advance-task" ${stepNum >= 4 ? 'disabled' : ''}>${stepNum >= 4 ? '四阶段已全部完成' : '推进下一阶段'}</button>`)}
+              </div>
+            </div>
+          </section>
+        </article>
+      `;
+    }
+
+    function renderSessionThree() {
+      return `
+        <article class="turn-user">
+          <p class="turn-user-text">分析 2026-10 华东线上销售额占比与客单均值，生成可下载 JSON 产物并核对回归样例。</p>
+        </article>
+
+        <article class="turn-agent">
+          <div class="turn-agent-head">
+            <div class="agent-identity">
+              <span class="agent-check-dot" aria-hidden="true"></span>
+              <span class="agent-name">独立子沙箱分析完成（含 1 次单行补丁修复）</span>
+            </div>
+            <button type="button" class="xray-jump-btn" data-jump-code="src/analysis-tool.ts:4">独立子沙箱源码 ↗</button>
+          </div>
+          <section class="artifact-card" aria-label="受限分析 JSON 产物">
+            <div class="artifact-head">
+              <div class="artifact-title-row"><span class="mono">oct-east-summary.json</span></div>
+              <span class="pill-badge pill-agent">当前数据 + 2 项回归核对通过</span>
+            </div>
+            <div class="artifact-body">
+              <div class="artifact-meta-grid mono">
+                <span>SHA-256：e3b0c44298fc1c14…934ca495</span>
+                <span>单行修复：repair_analysis（analysis.ts:14）</span>
+              </div>
+              <div class="mono" style="font-size:13px;line-height:1.6;">{ "month": "2026-10", "region": "华东", "channel": "online", "totalCents": 19900, "orderRows": 2, "avgRowCents": 9950, "sources": ["row-01", "row-04"] }</div>
+            </div>
+            <div class="artifact-foot">
+              <span class="audit-caveat">分析产物通过浏览器 Blob 下载，与报告审批仓库分离。</span>
+              <div class="artifact-actions">
+                <button type="button" class="btn btn-primary" id="btn-dl-analysis">下载 oct-east-summary.json</button>
+              </div>
+            </div>
+          </section>
+        </article>
+      `;
+    }
+
+    function renderComposer(st) {
+      const dock = document.getElementById('composer-dock');
+      if (!st.caps.report && state.intent === 'report') state.intent = 'ask';
+      if (!st.caps.task && state.intent === 'task') state.intent = 'ask';
+
+      const quickActions = [];
+      if (st.caps.report) {
+        quickActions.push(`<button type="button" class="btn" style="height:28px;padding:0 9px;" data-quick-fill="report">起草待审周报</button>`);
+      }
+      if (st.caps.task) {
+        quickActions.push(`<button type="button" class="btn" style="height:28px;padding:0 9px;" data-quick-fill="task">新建分阶段核查任务</button>`);
+      }
+      if (st.caps.report || st.caps.task) {
+        quickActions.push(`
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--fg-secondary);cursor:pointer;padding:0 4px;">
+            <input type="checkbox" id="chk-scope" ${state.scopeEnabled && state.intent !== 'ask' ? 'checked' : ''}/> 限定查询授权范围
+          </label>
+        `);
+      }
+
+      dock.innerHTML = `
+        <div class="composer-inner">
+          <div class="composer-box">
+            <textarea id="composer-input" class="composer-textarea" rows="1" aria-label="业务指令输入" placeholder="输入销售数据问题、跨月渠道对比或经营周报需求（Enter 发送）…">${state.promptText}</textarea>
+            ${state.intent !== 'ask' && state.scopeEnabled ? `
+              <div class="scope-bar">
+                <span>限定本次查询授权：</span>
+                <label>月份 <input type="text" id="scope-months" value="${state.scopeMonths}" style="width:92px;" aria-label="授权月份"/></label>
+                <label>地区
+                  <select id="scope-region" aria-label="授权地区">
+                    <option value="华东" ${state.scopeRegion === '华东' ? 'selected' : ''}>华东</option>
+                    <option value="华南" ${state.scopeRegion === '华南' ? 'selected' : ''}>华南</option>
+                    <option value="" ${state.scopeRegion === '' ? 'selected' : ''}>全部地区</option>
+                  </select>
+                </label>
+                <label>渠道
+                  <select id="scope-channel" aria-label="授权渠道">
+                    <option value="online" ${state.scopeChannel === 'online' ? 'selected' : ''}>线上</option>
+                    <option value="offline" ${state.scopeChannel === 'offline' ? 'selected' : ''}>线下</option>
+                    <option value="" ${state.scopeChannel === '' ? 'selected' : ''}>全部渠道</option>
+                  </select>
+                </label>
+              </div>
+            ` : ''}
+            <div class="composer-toolbar">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                ${quickActions.length ? quickActions.join('') : `<span style="font-size:13px;color:var(--fg-muted);">按自然语言提问销售记录与金额来源</span>`}
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-send-turn">
+                发送
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderXray() {
+      const st = currentStage();
+      const drawer = document.getElementById('xray-drawer');
+      const splitter = document.getElementById('xray-splitter');
+      drawer.classList.toggle('collapsed', !state.xrayOpen);
+      splitter.classList.toggle('hidden', !state.xrayOpen);
+
+      document.getElementById('xray-version-tag').textContent = `${st.version} · ${st.digest}`;
+      document.querySelectorAll('.xray-tabs button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.xtab === state.xrayTab);
+      });
+
+      const body = document.getElementById('xray-body');
+      if (state.xrayTab === 'trace') {
+        body.innerHTML = renderXrayTrace();
+      } else if (state.xrayTab === 'source') {
+        body.innerHTML = renderXraySource(st);
+      } else if (state.xrayTab === 'fault') {
+        body.innerHTML = renderXrayFault();
+      } else {
+        body.innerHTML = renderXrayEval(st);
+      }
+    }
+
+    function renderXrayTrace() {
+      const steps = [
+        { seq: 1, dur: '6 ms', title: '召回跨会话偏好', detail: 'report_length=brief, report_format=bullets · 命中 2 条', file: 'src/report-approval.ts', line: 1 },
+        { seq: 2, dur: '38 ms', title: '模型规划工具调用', detail: 'query_sales({ month: "2026-10", region: "华东", channel: "online" })', file: 'src/mcp-transport.ts', line: 4 },
+        { seq: 3, dur: '51 ms', title: state.hostMode === 'standalone' ? 'MCP HTTP 进程返回' : '内存 MCP 协议返回', detail: 'row-01 (12800), row-04 (7100) · 授权月份校验通过', file: 'src/mcp-transport.ts', line: 7 },
+        { seq: 4, dur: '47 ms', title: '核对事实并登记账本', detail: `reportId=RPT-1028 · 状态=${state.reportStatus} · 绑定已锁定`, file: 'src/report-approval.ts', line: 8 }
+      ];
+
+      return `
+        <div class="xray-meta-strip">
+          <span>${state.hostMode === 'web' ? 'Worker QuickJS · 内存 MCP' : 'Node 子进程 QuickJS · MCP HTTP'}</span>
+          <span class="mono">读取 2 · 复用 1 · 峰值 2 · 142 ms</span>
+        </div>
+
+        <div class="trace-rail" role="list" aria-label="执行轨迹时间轴">
+          ${steps.map(item => `
+            <button type="button" class="trace-row ${state.focusedTraceSeq === item.seq ? 'focused' : ''}" data-trace-seq="${item.seq}" data-file="${item.file}" data-line="${item.line}">
+              <div class="trace-row-top">
+                <span class="trace-seq">${item.seq}. ${item.title}</span>
+                <span class="trace-anchor">${item.file.replace('src/', '')}:${item.line} · ${item.dur}</span>
+              </div>
+              <div class="trace-detail">${item.detail}</div>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderXraySource(st) {
+      const visibleFiles = Object.keys(CODE_FILES).filter(path => {
+        const req = CODE_FILES[path].reqCap;
+        return !req || st.caps[req];
+      });
+      if (!visibleFiles.includes(state.selectedFile)) {
+        state.selectedFile = visibleFiles[visibleFiles.length - 1] || visibleFiles[0];
+        state.focusLine = 2;
+      }
+      const fileData = CODE_FILES[state.selectedFile] || CODE_FILES['src/sales-query.ts'];
+
+      const topSection = state.hostMode === 'web'
+        ? `
+          <div class="xray-section">
+            <div class="xray-box-title">
+              <span>阶段参考版本（S1–S10）</span>
+              <a href="#/project/${st.lessonId}" style="font-size:13px;color:var(--accent-primary);text-decoration:none;font-weight:600;">查看 ${st.code} 课程导读 →</a>
+            </div>
+            <label style="display:block;">
+              <select id="xray-stage-select" aria-label="选择S1至S10阶段参考版本" style="width:100%;height:34px;padding:0 8px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--bg-surface);">
+                ${STAGE_LIST.map(item => `<option value="${item.key}" ${item.key === state.stageKey ? 'selected' : ''}>${item.short}（${item.version}）</option>`).join('')}
+              </select>
+            </label>
+            <div class="cap-grid">
+              <span class="cap-tag ${st.caps.session ? 'on' : 'off'}">S3 会话偏好</span>
+              <span class="cap-tag ${st.caps.report ? 'on' : 'off'}">S4 报告审批</span>
+              <span class="cap-tag ${st.caps.task ? 'on' : 'off'}">S5 任务恢复</span>
+              <span class="cap-tag ${st.caps.mcp ? 'on' : 'off'}">S6 MCP 服务</span>
+              <span class="cap-tag ${st.caps.analysis ? 'on' : 'off'}">S7 受限分析</span>
+              <span class="cap-tag ${st.caps.eval ? 'on' : 'off'}">S9 工程评测</span>
+            </div>
+          </div>
+        `
+        : `
+          <div class="xray-section">
+            <div class="xray-box-title">
+              <span>本地工程目录状态</span>
+              <span class="pill-badge pill-agent mono">project/ 实时捕获</span>
+            </div>
+            <div style="font-size:13px;color:var(--fg-secondary);line-height:1.58;">
+              入口 <span class="mono">project/src/index.ts</span> · 摘要 <span class="mono">${st.digest}</span>。本地修改 <span class="mono">project/</span> 下的 TypeScript 文件后再次提问即生效。
+            </div>
+          </div>
+        `;
+
+      const renderedLines = fileData.lines.map((row, idx) => {
+        const ln = idx + 1;
+        let lineHtml = '';
+        const tokens = row.parts;
+        for (let i = 0; i < tokens.length; i++) {
+          const t = tokens[i];
+          if (t === 'kw' || t === 'fn' || t === 'str' || t === 'ty' || t === 'cm') {
+            lineHtml += `<span class="${t}">${escapeHtml(tokens[++i] || '')}</span>`;
+          } else {
+            lineHtml += escapeHtml(t);
+          }
+        }
+        return `<div class="code-line ${state.focusLine === ln ? 'focused' : ''}" id="cline-${ln}"><span class="ln">${ln}</span><span class="lc" style="--indent:${row.indent || 0}">${lineHtml || ' '}</span></div>`;
+      }).join('');
+
+      return `
+        ${topSection}
+        <div class="file-pills" role="tablist" aria-label="本阶段已包含源码文件">
+          ${visibleFiles.map(path => `
+            <button type="button" class="file-pill ${state.selectedFile === path ? 'active' : ''}" data-code-file="${path}">${path.replace('src/', '')}</button>
+          `).join('')}
+        </div>
+        <div class="code-stage">
+          <div class="code-head">
+            <span class="mono">${state.selectedFile}</span>
+            <span>只读快照 · 第 ${state.focusLine} 行聚焦</span>
+          </div>
+          <div class="code-lines">${renderedLines}</div>
+        </div>
+      `;
+    }
+
+    function renderXrayFault() {
+      const selectedFault = FAULT_OPTIONS.find(f => f.value === state.fault) || FAULT_OPTIONS[0];
+      return `
+        <div class="xray-section">
+          <div class="xray-box-title"><span>模型调用模式</span></div>
+          <div class="seg-control" style="width:100%;background:var(--bg-surface);">
+            <button type="button" style="flex:1;justify-content:center;" data-mmode="simulated" class="${state.modelMode === 'simulated' ? 'active' : ''}">模拟响应（免密钥）</button>
+            <button type="button" style="flex:1;justify-content:center;" data-mmode="real" class="${state.modelMode === 'real' ? 'active' : ''}">真实模型调用</button>
+          </div>
+          <div style="font-size:13px;color:var(--fg-secondary);line-height:1.58;">
+            ${state.hostMode === 'web'
+              ? (state.modelMode === 'real'
+                  ? '网页体验区采用页面内存临时密钥转发（刷新即清空，不写入存储或导出包）。'
+                  : '当前使用确定性教学模拟器，可注入下方边界故障验证容错逻辑。')
+              : (state.modelMode === 'real'
+                  ? '已读取本地父进程 <span class="mono">.env</span>：<span class="mono">openai / gpt-4.1-mini</span>。QuickJS 与 MCP 子进程均以 <span class="mono">env:{}</span> 无凭据运行。'
+                  : '本地默认模拟主线；配置 <span class="mono">.env</span> 后以 <span class="mono">pnpm start:configured</span> 启动真实调用。')}
+          </div>
+        </div>
+
+        <div class="xray-section">
+          <div class="xray-box-title">
+            <span>模拟故障场景注入</span>
+            ${state.fault !== 'normal' ? '<span class="pill-badge pill-amber">已激活故障</span>' : '<span class="pill-badge pill-neutral">正常基线</span>'}
+          </div>
+          <label style="display:block;">
+            <select id="fault-select" aria-label="选择模拟故障场景" ${state.modelMode === 'real' ? 'disabled' : ''} style="width:100%;height:34px;padding:0 8px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--bg-surface);">
+              ${FAULT_OPTIONS.map(opt => `<option value="${opt.value}" ${opt.value === state.fault ? 'selected' : ''}>[${opt.group}] ${opt.label}</option>`).join('')}
+            </select>
+          </label>
+          <div style="font-size:13px;color:var(--fg-secondary);line-height:1.58;">${selectedFault.desc}</div>
+          <div style="display:flex;gap:8px;padding-top:2px;">
+            <button type="button" class="btn btn-primary" id="btn-run-fault" ${state.modelMode === 'real' ? 'disabled' : ''}>在对话台演示此场景结果</button>
+            ${state.fault !== 'normal' ? `<button type="button" class="btn" id="btn-reset-fault">恢复正常</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderXrayEval(st) {
+      if (!st.caps.eval) {
+        return `<div class="xray-section"><div class="xray-box-title">工程评测将在 S9 解锁</div><div style="font-size:13px;color:var(--fg-secondary);">切至 <strong>S9 / S10 / 最终成品</strong> 可运行双版本同样本对比评测。</div></div>`;
+      }
+      const compareTitle = state.hostMode === 'web'
+        ? '最终成品 (v10.0) vs S8 阶段基准 (v8.0)'
+        : '当前磁盘 project/ vs 初始快照 base/';
+
+      return `
+        <div class="xray-section">
+          <div class="xray-box-title">
+            <span>双版本固定模拟评测</span>
+            <span class="pill-badge pill-neutral">独立内存夹具</span>
+          </div>
+          <div style="font-size:13px;color:var(--fg-secondary);line-height:1.55;">
+            对比对象：<strong>${compareTitle}</strong><br/>
+            共 4 道业务与越权样本，不读取左侧个人业务账本。
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btn-run-eval">${state.evalRunning ? '正在评测样本…' : '重跑固定模拟评测'}</button>
+            <button type="button" class="btn" id="btn-dl-eval">下载评测 JSON</button>
+          </div>
+        </div>
+
+        <div class="xray-section">
+          <table class="eval-table tabular">
+            <thead>
+              <tr>
+                <th>样本 / 版本</th>
+                <th>规则结论</th>
+                <th style="text-align:right;">墙钟 / 工具 ms</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>华东线上标准查询</strong><br/><span style="color:var(--fg-muted);">v10.0 对比 v8.0</span></td>
+                <td><span class="pill-badge pill-agent" style="padding:1px 6px;">双版本通过 (4/4)</span></td>
+                <td class="mono nowrap" style="text-align:right;">138 / 49</td>
+              </tr>
+              <tr>
+                <td><strong>越权月份投毒拦截</strong><br/><span style="color:var(--fg-muted);">2026-08 注入</span></td>
+                <td><span class="pill-badge pill-agent" style="padding:1px 6px;">双版本拦截通过</span></td>
+                <td class="mono nowrap" style="text-align:right;">94 / 22</td>
+              </tr>
+              <tr>
+                <td><strong>分析单行修复回归</strong><br/><span style="color:var(--fg-muted);">基准 v8.0 未核回归</span></td>
+                <td>
+                  ${state.evalReplayed
+                    ? '<span class="pill-badge pill-agent" style="padding:1px 6px;">重放已验证 v10 通过</span>'
+                    : '<span class="pill-badge pill-amber" style="padding:1px 6px;">v10 通过 · v8 未通过</span>'}
+                </td>
+                <td class="mono nowrap" style="text-align:right;">216 / 118</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="padding-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="font-size:13px;color:var(--fg-muted);">分项耗时可重叠，不直接相加</span>
+            <button type="button" class="btn" id="btn-replay-eval" style="height:28px;">重放差异样本</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPrefModal() {
+      const body = document.getElementById('pref-modal-body');
+      body.innerHTML = `
+        <div style="color:var(--fg-secondary);line-height:1.6;">
+          普通问答不会暗中保存记忆。仅当你明确勾选同意后，才调用当前工程的 <span class="mono">remember / correct-memory</span> 命令。
+        </div>
+        <div class="form-row">
+          <label class="form-field">偏好键
+            <select id="pref-key">
+              <option value="report_length" selected>报告长度</option>
+              <option value="report_format">报告格式</option>
+              <option value="answer_language">回答语言</option>
+            </select>
+          </label>
+          <label class="form-field">偏好值
+            <select id="pref-val">
+              <option value="brief" ${state.prefLength === 'brief' ? 'selected' : ''}>简短（brief）</option>
+              <option value="detailed" ${state.prefLength === 'detailed' ? 'selected' : ''}>详细（detailed）</option>
+            </select>
+          </label>
+          <label class="form-field">有效期
+            <select id="pref-ttl">
+              <option value="7d" selected>7 天</option>
+              <option value="30d">30 天</option>
+              <option value="1m">1 分钟</option>
+            </select>
+          </label>
+        </div>
+        <label class="form-field">检索关键词（逗号分隔，勿填密钥或隐私）
+          <input type="text" id="pref-kw" value="${state.prefKeywords}" />
+        </label>
+        <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-weight:550;">
+          <input type="checkbox" id="pref-consent" ${state.prefConsent ? 'checked' : ''} />
+          这是我明确希望跨会话复用的表达偏好
+        </label>
+        <div style="border-top:1px solid var(--border-hairline);padding-top:10px;display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:13px;font-weight:600;color:var(--fg-secondary);">当前有效记忆条目</div>
+          ${state.savedPrefs.map(p => `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border-hairline);">
+              <span>${p.label} · 有效期 ${p.ttl}</span>
+              <span class="pill-badge pill-agent" style="padding:1px 6px;">${p.status}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;">
+          <button type="button" class="btn btn-primary" id="btn-pref-save" ${!state.prefConsent ? 'disabled' : ''}>保存或纠正此偏好键</button>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderAll() {
+      renderTopbar();
+      renderLeftRail();
+      renderCenterStage();
+      renderXray();
+    }
+
+    function submitBusinessTurn() {
+      const inputEl = document.getElementById('composer-input');
+      const raw = (inputEl ? inputEl.value : state.promptText).trim() || '2026-10 华东与华南线上销售额对比';
+      state.activeSessionId = 'ses-01';
+      state.promptText = '';
+
+      let replyHtml = '';
+      if (state.modelMode === 'simulated' && state.fault === 'stream_cut') {
+        replyHtml = `
+          <article class="turn-user"><p class="turn-user-text">${escapeHtml(raw)}</p></article>
+          <article class="turn-agent">
+            <div class="turn-agent-head">
+              <div class="agent-identity"><span class="pill-badge pill-amber">中途断流</span><span class="agent-name">流式连接未完成</span></div>
+              <button type="button" class="xray-jump-btn" data-open-trace="2">透视断流轨迹 ↗</button>
+            </div>
+            <div class="inline-notice amber"><div><strong>流式片段已保留（不作为最终回答）：</strong>「正在核对 2026-10 华东线上记录 row-01（12,800 分）……」连接在第 2 片段后中断，未提交残缺会话轮。</div></div>
+          </article>`;
+      } else if (state.modelMode === 'simulated' && state.fault === 'partial_region_fail') {
+        replyHtml = `
+          <article class="turn-user"><p class="turn-user-text">${escapeHtml(raw)}</p></article>
+          <article class="turn-agent">
+            <div class="turn-agent-head">
+              <div class="agent-identity"><span class="pill-badge pill-amber">局部完成</span><span class="agent-name">华东事实已核实 · 华南读取失败</span></div>
+              <button type="button" class="xray-jump-btn" data-open-trace="3">透视错误回执 ↗</button>
+            </div>
+            <div class="agent-prose"><p>已核实 2026-10 华东线上销售额为 <strong>19,900 分（¥199.00）</strong>；华南分区查询返回读取故障，本次不合并不完整总额。</p></div>
+            <div class="inline-notice danger"><div><strong>非空失败回执（errors[0]）：</strong><span class="mono">region_read_failed: 华南分区数据源暂不可读</span></div></div>
+          </article>`;
+      } else {
+        replyHtml = `
+          <article class="turn-user"><p class="turn-user-text">${escapeHtml(raw)}</p></article>
+          <article class="turn-agent">
+            <div class="turn-agent-head">
+              <div class="agent-identity"><span class="agent-check-dot"></span><span class="agent-name">已完成查询与来源核验</span><span class="mono" style="font-size:13px;color:var(--fg-muted);">118 ms</span></div>
+              <button type="button" class="xray-jump-btn" data-open-trace="3">透视本次执行 ↗</button>
+            </div>
+            <div class="agent-prose"><p>2026-10 华东线上共 2 笔记录合计 <strong>19,900 分（¥199.00）</strong>，同期 2026-09 华东线上合计 <strong>15,400 分（¥154.00）</strong>，环比增长 <strong>+29.22%</strong>。</p></div>
+          </article>`;
+      }
+
+      state.extraTurns.push(replyHtml);
+      renderAll();
+      const scroller = document.getElementById('thread-scroll');
+      scroller.scrollTop = scroller.scrollHeight;
+    }
+
+    document.addEventListener('click', e => {
+      const t = e.target.closest('button, a');
+      if (!t) return;
+
+      if (t.id === 'btn-toggle-left') {
+        state.leftOpen = !state.leftOpen;
+        renderLeftRail();
+      } else if (t.id === 'btn-toggle-xray' || t.id === 'btn-close-xray') {
+        state.xrayOpen = !state.xrayOpen;
+        renderTopbar();
+        renderCenterStage();
+        renderXray();
+      } else if (t.dataset.quickFill) {
+        state.intent = t.dataset.quickFill;
+        state.promptText = state.intent === 'report'
+          ? '汇总 2026-10 华东线上销售表现并起草待审周报。'
+          : '分阶段核查 2026-09 至 2026-10 华东与华南线上销售额并生成交付报告。';
+        renderComposer(currentStage());
+        document.getElementById('composer-input')?.focus();
+      } else if (t.id === 'btn-theme') {
+        const dark = document.documentElement.dataset.theme === 'dark';
+        document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+      } else if (t.id === 'btn-new-session') {
+        state.activeSessionId = 'ses-01';
+        state.extraTurns = [];
+        renderAll();
+      } else if (t.dataset.session) {
+        state.activeSessionId = t.dataset.session;
+        renderAll();
+      } else if (t.dataset.jumpSession) {
+        state.activeSessionId = t.dataset.jumpSession;
+        state.mtab = 'chat';
+        document.getElementById('shell').dataset.mtab = 'chat';
+        renderAll();
+      } else if (t.dataset.mtab) {
+        state.mtab = t.dataset.mtab;
+        document.getElementById('shell').dataset.mtab = state.mtab;
+        document.querySelectorAll('.mobile-tabs button').forEach(b => b.classList.toggle('active', b.dataset.mtab === state.mtab));
+      } else if (t.dataset.xtab) {
+        state.xrayTab = t.dataset.xtab;
+        renderXray();
+      } else if (t.dataset.pickStage) {
+        state.stageKey = t.dataset.pickStage;
+        state.activeSessionId = 'ses-01';
+        renderAll();
+      } else if (t.dataset.intent) {
+        state.intent = t.dataset.intent;
+        renderComposer(currentStage());
+      } else if (t.id === 'btn-send-turn') {
+        submitBusinessTurn();
+      } else if (t.dataset.reportAct) {
+        const act = t.dataset.reportAct;
+        if (act === 'deliver') {
+          // Beat 1: Stamp report card & expand in-place receipt smoothly (keep top bubble intact)
+          state.reportStatus = 'delivered';
+          state.reportPop = true;
+          renderCenterStage();
+          // Beat 2 (110ms later): Settle into left ledger & right trace step 4
+          setTimeout(() => {
+            state.ledgerPulse = true;
+            state.focusedTraceSeq = 4;
+            renderLeftRail();
+            renderXray();
+            setTimeout(() => { state.ledgerPulse = false; }, 900);
+          }, 110);
+          return;
+        } else if (act === 'approve') {
+          state.reportStatus = 'approved';
+          state.ledgerPulse = true;
+          setTimeout(() => { state.ledgerPulse = false; }, 950);
+        } else if (act === 'reject') {
+          state.reportStatus = 'rejected';
+        } else if (act === 'reset') {
+          state.reportStatus = 'pending';
+          state.reportPop = false;
+        }
+        renderAll();
+      } else if (t.id === 'btn-advance-task') {
+        if (typeof state.taskStep === 'number' && state.taskStep < 4) {
+          state.taskStep += 1;
+          renderAll();
+        }
+      } else if (t.id === 'btn-clear-handoff') {
+        state.fault = 'normal';
+        state.taskStep = 3;
+        renderAll();
+      } else if (t.dataset.openTrace) {
+        state.xrayOpen = true;
+        state.xrayTab = 'trace';
+        state.focusedTraceSeq = Number(t.dataset.openTrace);
+        renderAll();
+      } else if (t.dataset.jumpCode) {
+        const [file, lineStr] = t.dataset.jumpCode.split(':');
+        state.xrayOpen = true;
+        state.xrayTab = 'source';
+        state.selectedFile = file;
+        state.focusLine = Number(lineStr) || 1;
+        renderAll();
+      } else if (t.dataset.traceSeq) {
+        state.focusedTraceSeq = Number(t.dataset.traceSeq);
+        state.selectedFile = t.dataset.file;
+        state.focusLine = Number(t.dataset.line) || 1;
+        state.xrayTab = 'source';
+        renderXray();
+      } else if (t.dataset.codeFile) {
+        state.selectedFile = t.dataset.codeFile;
+        state.focusLine = 2;
+        renderXray();
+      } else if (t.dataset.mmode) {
+        state.modelMode = t.dataset.mmode;
+        renderAll();
+      } else if (t.id === 'btn-run-fault') {
+        if (state.fault === 'hostile_external' || state.fault === 'rate_limit_handoff') {
+          state.activeSessionId = 'ses-02';
+          state.taskStep = state.fault === 'rate_limit_handoff' ? 'handoff' : 3;
+          renderAll();
+        } else if (state.fault === 'analysis_patch') {
+          state.activeSessionId = 'ses-03';
+          renderAll();
+        } else {
+          submitBusinessTurn();
+        }
+      } else if (t.id === 'btn-reset-fault') {
+        state.fault = 'normal';
+        renderAll();
+      } else if (t.id === 'btn-run-eval') {
+        state.evalRunning = true;
+        renderXray();
+        setTimeout(() => {
+          state.evalRunning = false;
+          renderXray();
+        }, 280);
+      } else if (t.id === 'btn-replay-eval') {
+        state.evalReplayed = true;
+        renderXray();
+      } else if (t.id === 'btn-open-pref') {
+        renderPrefModal();
+        document.getElementById('pref-modal').classList.add('open');
+      } else if (t.id === 'btn-close-pref') {
+        document.getElementById('pref-modal').classList.remove('open');
+      } else if (t.id === 'btn-pref-save') {
+        const valSel = document.getElementById('pref-val');
+        state.prefLength = valSel ? valSel.value : 'brief';
+        state.savedPrefs[0] = {
+          id: 'mem-05',
+          key: 'report_length',
+          label: `报告长度：${state.prefLength === 'brief' ? '简短（brief）' : '详细（detailed）'}`,
+          ttl: '7 天',
+          status: '已纠正旧条目'
+        };
+        document.getElementById('pref-modal').classList.remove('open');
+        renderLeftRail();
+      }
+    });
+
+    document.addEventListener('change', e => {
+      const el = e.target;
+      if (el.id === 'topbar-stage-select' || el.id === 'xray-stage-select') {
+        state.stageKey = el.value;
+        state.activeSessionId = 'ses-01';
+        renderAll();
+      } else if (el.id === 'fault-select') {
+        state.fault = el.value;
+        renderTopbar();
+        renderCenterStage();
+        renderXray();
+      } else if (el.id === 'chk-scope') {
+        state.scopeEnabled = el.checked;
+        if (el.checked && state.intent === 'ask') {
+          state.intent = currentStage().caps.report ? 'report' : 'task';
+        } else if (!el.checked) {
+          state.intent = 'ask';
+        }
+        renderComposer(currentStage());
+      } else if (el.id === 'scope-months') {
+        state.scopeMonths = el.value;
+      } else if (el.id === 'scope-region') {
+        state.scopeRegion = el.value;
+      } else if (el.id === 'scope-channel') {
+        state.scopeChannel = el.value;
+      } else if (el.id === 'pref-consent') {
+        state.prefConsent = el.checked;
+        const btn = document.getElementById('btn-pref-save');
+        if (btn) btn.disabled = !state.prefConsent;
+      }
+    });
+
+    document.addEventListener('input', e => {
+      if (e.target.id === 'composer-input') {
+        state.promptText = e.target.value;
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.target.id === 'composer-input' && e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        submitBusinessTurn();
+      } else if (e.altKey && (e.key === 'h' || e.key === 'H')) {
+        state.hostMode = state.hostMode === 'web' ? 'standalone' : 'web';
+        state.xrayOpen = state.hostMode === 'web';
+        renderAll();
+      } else if (e.key === 'Escape') {
+        document.getElementById('pref-modal').classList.remove('open');
+      }
+    });
+
+    window.addEventListener('resize', () => renderCenterStage());
+
+    (function setupXraySplitter() {
+      const shell = document.getElementById('shell');
+      const sp = document.getElementById('xray-splitter');
+      sp.addEventListener('pointerdown', e => {
+        sp.setPointerCapture(e.pointerId);
+        sp.classList.add('dragging');
+        const move = ev => {
+          const rect = shell.getBoundingClientRect();
+          const w = Math.min(540, Math.max(360, rect.right - ev.clientX));
+          shell.style.setProperty('--xray-w', Math.round(w) + 'px');
+        };
+        const up = () => {
+          sp.classList.remove('dragging');
+          sp.removeEventListener('pointermove', move);
+          sp.removeEventListener('pointerup', up);
+        };
+        sp.addEventListener('pointermove', move);
+        sp.addEventListener('pointerup', up);
+      });
+      sp.addEventListener('dblclick', () => shell.style.setProperty('--xray-w', '428px'));
+    })();
+
+    initFromUrl();
+    document.body.classList.add('boot-enter');
+    setTimeout(() => document.body.classList.remove('boot-enter'), 440);
+    renderAll();
+  </script>
+</body>
+</html>

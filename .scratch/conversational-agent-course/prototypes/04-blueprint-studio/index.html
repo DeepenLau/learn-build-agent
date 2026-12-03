@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Lab · Blueprint Studio 视觉方向原型</title>
+  <style>
+    :root {
+      --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --bg-canvas: #f6f8fa;
+      --bg-surface: #ffffff;
+      --bg-code: #f3f5f8;
+      --bg-subtle: #edf1f5;
+      --border-hairline: #dce2ea;
+      --border-strong: #b8c3d0;
+
+      --fg-primary: #111820;
+      --fg-secondary: #3a4858;
+      --fg-muted: #556476;
+
+      --accent-primary: #0b6663;
+      --accent-primary-hover: #08524f;
+      --accent-primary-fg: #ffffff;
+      --accent-primary-soft: #e4f3f2;
+      --accent-primary-soft-fg: #074b49;
+
+      --role-builder: #2948c7;
+      --role-builder-soft: #ecf0ff;
+      --role-agent: #08684c;
+      --role-agent-soft: #e5f5ee;
+      --status-amber: #8c4305;
+      --status-amber-soft: #fff4e5;
+
+      --diff-add-bg: #e6f6ee;
+      --diff-add-word: #c3ebd7;
+      --diff-add-num: #095e44;
+      --diff-del-bg: #fceceb;
+      --diff-del-word: #f7cfcd;
+      --diff-del-num: #a1241e;
+      --line-focus-bg: #dff1f0;
+      --line-focus-bar: #0b6663;
+
+      --syn-kw: #6c2dc7;
+      --syn-fn: #0b5cad;
+      --syn-str: #9a3412;
+      --syn-type: #086668;
+      --syn-cm: #5c6b7d;
+
+      --radius-sm: 5px;
+      --radius-md: 7px;
+      --radius-lg: 10px;
+      --btn-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(17, 24, 32, 0.08);
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #0c1014;
+      --bg-surface: #12181f;
+      --bg-code: #0e141a;
+      --bg-subtle: #1a222c;
+      --border-hairline: #25303d;
+      --border-strong: #3a495c;
+
+      --fg-primary: #ecf1f7;
+      --fg-secondary: #b8c5d4;
+      --fg-muted: #8d9db2;
+
+      --accent-primary: #45c4be;
+      --accent-primary-hover: #5cd0ca;
+      --accent-primary-fg: #062120;
+      --accent-primary-soft: #122d2d;
+      --accent-primary-soft-fg: #76ded9;
+
+      --role-builder: #93adff;
+      --role-builder-soft: #17223f;
+      --role-agent: #55d4a9;
+      --role-agent-soft: #102b23;
+      --status-amber: #f6ba6f;
+      --status-amber-soft: #2b1f10;
+
+      --diff-add-bg: #102920;
+      --diff-add-word: #1b4636;
+      --diff-add-num: #6ee0b8;
+      --diff-del-bg: #2d1618;
+      --diff-del-word: #4e2327;
+      --diff-del-num: #fa9893;
+      --line-focus-bg: #132d30;
+      --line-focus-bar: #45c4be;
+
+      --syn-kw: #c792ea;
+      --syn-fn: #82aaff;
+      --syn-str: #e9a97e;
+      --syn-type: #76ded9;
+      --syn-cm: #8596ab;
+
+      --btn-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--fg-primary);
+      font-size: 14px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea { font: inherit; color: inherit; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* Top 48px Single-Rail Header */
+    .rail-header {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      gap: 12px;
+    }
+    .rail-left, .rail-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .icon-btn {
+      width: 30px; height: 30px;
+      display: inline-grid; place-items: center;
+      background: transparent;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      color: var(--fg-secondary);
+      cursor: pointer;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 650; font-size: 14px; letter-spacing: -0.02em;
+      text-decoration: none; color: var(--fg-primary);
+    }
+    .brand-mark {
+      width: 24px; height: 24px;
+      display: grid; place-items: center;
+      border-radius: var(--radius-sm);
+      background: var(--fg-primary);
+      color: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: 12px; font-weight: 600;
+    }
+    .rail-sep { width: 1px; height: 18px; background: var(--border-hairline); }
+    .lesson-crumb {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 4px 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+    .lesson-crumb .stage-code {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--fg-primary);
+    }
+    .progress-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--role-builder-soft);
+      color: var(--role-builder);
+      font-size: 13px; font-weight: 500;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .ghost-btn {
+      height: 30px; padding: 0 10px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      color: var(--fg-secondary);
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .ghost-btn:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+
+    .primary-btn {
+      height: 32px; padding: 0 13px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--accent-primary);
+      color: var(--accent-primary-fg);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 600;
+      white-space: nowrap;
+      box-shadow: var(--btn-bevel);
+      cursor: pointer;
+      transition: transform 90ms ease, background-color 140ms ease;
+    }
+    .primary-btn:hover { background: var(--accent-primary-hover); }
+    .primary-btn:active { transform: scale(0.98); }
+
+    /* Main 41:59 Asymmetric Dual-Cabin Workbench */
+    .workbench {
+      height: calc(100vh - 48px);
+      display: grid;
+      grid-template-columns: minmax(420px, 41%) 1px minmax(520px, 59%);
+      background: var(--bg-canvas);
+    }
+    .divider-v { background: var(--border-hairline); }
+
+    /* Left Cabin: Guided Coding Thread */
+    .thread-cabin {
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .thread-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .lesson-head h1 {
+      font-size: 22px;
+      line-height: 1.32;
+      font-weight: 650;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+    .lesson-head p {
+      color: var(--fg-secondary);
+      font-size: 14px;
+      line-height: 1.72;
+    }
+    .observe-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 12px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      color: var(--fg-secondary);
+    }
+    .observe-strip strong { color: var(--fg-primary); font-weight: 600; }
+
+    /* Learner Development Prompt */
+    .msg-learner {
+      align-self: flex-end;
+      max-width: 91%;
+      padding: 11px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg) var(--radius-lg) 3px var(--radius-lg);
+      color: var(--fg-primary);
+      font-size: 14px;
+      line-height: 1.68;
+    }
+    .msg-meta {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px;
+    }
+    .role-badge-builder {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--role-builder-soft);
+      color: var(--role-builder);
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .role-badge-agent {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--role-agent-soft);
+      color: var(--role-agent);
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .meta-note { color: var(--fg-muted); font-size: 13px; }
+
+    /* 4-Part Mock Coding Assistant Reply */
+    .msg-assistant {
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .assistant-summary {
+      color: var(--fg-primary);
+      font-size: 14px;
+      line-height: 1.72;
+    }
+    .patch-strip {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .patch-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 11px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .patch-chip[data-active="true"] {
+      border-color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary-soft-fg);
+      font-weight: 600;
+    }
+    .stat-add { color: var(--diff-add-num); font-weight: 600; }
+    .stat-del { color: var(--diff-del-num); font-weight: 600; }
+
+    .callouts {
+      display: flex; flex-direction: column; gap: 9px;
+      padding-left: 12px;
+      border-left: 2px solid var(--border-strong);
+    }
+    .callout-item {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--fg-secondary);
+    }
+    .line-anchor {
+      display: inline-block;
+      padding: 1px 6px;
+      margin-right: 6px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--fg-primary);
+    }
+    .next-step-line {
+      padding-top: 4px;
+      font-size: 13px;
+      line-height: 1.68;
+      color: var(--fg-secondary);
+    }
+    .next-step-line strong { color: var(--fg-primary); font-weight: 600; }
+
+    /* Bottom Prompt Composer Dock */
+    .composer-dock {
+      padding: 12px 18px 14px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .criteria-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 13px;
+    }
+    .criteria-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .crit-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--fg-secondary);
+      font-size: 13px;
+    }
+    .crit-check { color: var(--role-agent); font-weight: 700; }
+    .composer-box {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 7px 6px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+    .composer-box input {
+      flex: 1; border: 0; background: transparent; outline: none;
+      font-size: 14px; color: var(--fg-primary);
+    }
+
+    /* Right Cabin: Upper Code/Diff + Lower Sandbox Console */
+    .stage-cabin {
+      display: grid;
+      grid-template-rows: 54% 1px 46%;
+      min-height: 0;
+      background: var(--bg-code);
+    }
+    .divider-h { background: var(--border-hairline); }
+
+    .pane-bar {
+      height: 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      gap: 10px;
+    }
+    .file-tabs { display: flex; align-items: center; gap: 4px; height: 100%; }
+    .file-tab {
+      height: 100%; padding: 0 11px;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: transparent; border: 0;
+      border-bottom: 2px solid transparent;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--fg-muted);
+      cursor: pointer;
+    }
+    .file-tab[aria-selected="true"] {
+      color: var(--fg-primary);
+      border-bottom-color: var(--accent-primary);
+      font-weight: 600;
+    }
+    .seg-group {
+      display: inline-flex; padding: 2px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+    }
+    .seg-btn {
+      padding: 2px 9px; border: 0; border-radius: 4px;
+      background: transparent; color: var(--fg-secondary);
+      font-size: 13px; cursor: pointer;
+    }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--bg-surface);
+      color: var(--fg-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Code Diff Viewport */
+    .diff-panel { display: flex; flex-direction: column; min-height: 0; }
+    .diff-table {
+      flex: 1; overflow: auto;
+      padding: 10px 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.68;
+    }
+    .code-row {
+      display: grid;
+      grid-template-columns: 38px 38px 22px minmax(0, 1fr);
+      padding: 0 14px 0 8px;
+      white-space: pre;
+    }
+    .num { color: var(--fg-muted); text-align: right; padding-right: 8px; user-select: none; }
+    .sig { text-align: center; user-select: none; font-weight: 600; }
+    .code-row.del { background: var(--diff-del-bg); }
+    .code-row.del .num, .code-row.del .sig { color: var(--diff-del-num); }
+    .code-row.add { background: var(--diff-add-bg); }
+    .code-row.add .num, .code-row.add .sig { color: var(--diff-add-num); }
+    .code-row.focus {
+      background: var(--line-focus-bg);
+      box-shadow: inset 3px 0 0 var(--line-focus-bar);
+    }
+    .w-del { background: var(--diff-del-word); border-radius: 3px; padding: 0 2px; }
+    .w-add { background: var(--diff-add-word); border-radius: 3px; padding: 0 2px; }
+    .kw { color: var(--syn-kw); }
+    .fn { color: var(--syn-fn); }
+    .str { color: var(--syn-str); }
+    .ty { color: var(--syn-type); }
+    .cm { color: var(--syn-cm); }
+
+    /* Lower Sandbox Runtime Console */
+    .runtime-panel {
+      background: var(--bg-surface);
+      display: flex; flex-direction: column; min-height: 0;
+    }
+    .run-input-bar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 14px;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .run-input-bar input {
+      flex: 1; height: 32px; padding: 0 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+    .runtime-body {
+      flex: 1; overflow: auto;
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 14px;
+    }
+    .output-box, .trace-box {
+      display: flex; flex-direction: column; gap: 8px;
+      min-width: 0;
+    }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; font-weight: 600; color: var(--fg-secondary);
+    }
+    .json-out {
+      padding: 10px 12px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.62;
+      white-space: pre-wrap;
+    }
+    .trace-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .trace-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 11px;
+      background: var(--bg-code);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+    .trace-meta {
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-size: 13px;
+    }
+    .trace-item[data-highlight="true"] {
+      border-color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary-soft-fg);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <header class="rail-header">
+    <div class="rail-left">
+      <button class="icon-btn" type="button" aria-label="展开课程目录">≡</button>
+      <a class="brand" href="#top"><span class="brand-mark">{}</span><span>Agent Lab</span></a>
+      <span class="rail-sep" aria-hidden="true"></span>
+      <div class="lesson-crumb">
+        <span class="stage-code">S2 · 11/108</span>
+        <span>在执行前检查工具名与参数</span>
+      </div>
+      <span class="progress-pill"><span class="dot"></span>已完成对话 · 待跑验收</span>
+    </div>
+    <div class="rail-right">
+      <button class="ghost-btn" type="button">成品体验</button>
+      <button class="ghost-btn" type="button">模型配置</button>
+      <button class="ghost-btn" id="btn-theme" type="button">深浅色</button>
+    </div>
+  </header>
+
+  <main class="workbench" id="view-workbench">
+    <section class="thread-cabin" aria-label="导学与编码对话流">
+      <div class="thread-scroll">
+        <div class="lesson-head">
+          <h1>在执行前检查工具名与参数</h1>
+          <p>模型返回的 <code>arguments</code> 只是原始字符串。在真正触发查询工具前，必须由程序核对 <code>call_id</code>、工具名与参数结构。</p>
+        </div>
+
+        <div class="observe-strip">
+          <span><strong>先观察起点</strong> · 已运行确认：返回对象尚未做运行时解码与未知工具拦截</span>
+          <span class="mono meta-note">starter-v1</span>
+        </div>
+
+        <div class="msg-learner">
+          在 <code>src/main.ts</code> 接入已提供的 <code>validateCall</code>：收到模型 <code>function_call</code> 后先校验 <code>call_id</code>、精确匹配 <code>query_sales</code> 并用 <code>safeParse</code> 解码参数；未知工具、坏 JSON 或越界字段一律返回对应错误码，不要执行工具。
+        </div>
+
+        <div class="msg-assistant">
+          <div class="msg-meta">
+            <span class="role-badge-builder"><span class="dot"></span>模拟编码助手</span>
+            <span class="meta-note">本地确定性生成 · 已命中 3/3 工程要素</span>
+          </div>
+
+          <p class="assistant-summary">
+            已在模型输出与工具派发接缝处接入运行时校验，把未验证字符串挡在 <code>adapters.tool</code> 之前：
+          </p>
+
+          <div class="patch-strip">
+            <button class="patch-chip" type="button" data-active="true">
+              <span>src/main.ts</span>
+              <span class="stat-add">+4</span>
+              <span class="stat-del">-2</span>
+            </button>
+            <button class="patch-chip" type="button" data-active="false">
+              <span>src/tool-contract.ts</span>
+              <span class="meta-note">只读核对</span>
+            </button>
+          </div>
+
+          <div class="callouts">
+            <p class="callout-item">
+              <span class="line-anchor">src/main.ts:14</span>用 <code>validateCall(call)</code> 替换直接透传的原始调用；月份格式、地区枚举与禁止额外字段均由 <code>querySchema.safeParse</code> 判定，TypeScript 编译期类型不能替代这一步。
+            </p>
+            <p class="callout-item">
+              <span class="line-anchor">src/tool-contract.ts:19</span>未知工具名返回 <code>unknown_tool</code> 而非回退默认工具，防止原型属性污染或模型拼写幻觉误触执行。
+            </p>
+          </div>
+
+          <p class="next-step-line">
+            <strong>下一步验证：</strong>在右侧运行 6 项自动化验收套件，确认坏 JSON、13 月与未知工具均零次触发工具执行。
+          </p>
+        </div>
+      </div>
+
+      <footer class="composer-dock" aria-label="开发提示词输入区">
+        <div class="criteria-row">
+          <div class="criteria-tags">
+            <span class="crit-tag"><span class="crit-check">✓</span>匹配 query_sales</span>
+            <span class="crit-tag"><span class="crit-check">✓</span>safeParse 参数校验</span>
+            <span class="crit-tag"><span class="crit-check">✓</span>非法调用零执行</span>
+          </div>
+          <button class="ghost-btn" type="button">重走本课对话</button>
+        </div>
+        <div class="composer-box">
+          <input type="text" value="" placeholder="本课编码对话已完成；可点击行号定位 Diff，或在右侧运行验收套件" aria-label="开发提示词输入" />
+          <button class="primary-btn" type="button">发送提示词</button>
+        </div>
+      </footer>
+    </section>
+
+    <div class="divider-v" role="separator" aria-orientation="vertical"></div>
+
+    <section class="stage-cabin" aria-label="代码审阅与沙箱工作台">
+      <div class="diff-panel">
+        <div class="pane-bar">
+          <div class="file-tabs" role="tablist" aria-label="工程文件">
+            <button class="file-tab" role="tab" aria-selected="true" type="button">src/main.ts <span class="stat-add">+4</span> <span class="stat-del">-2</span></button>
+            <button class="file-tab" role="tab" aria-selected="false" type="button">src/tool-contract.ts</button>
+            <button class="file-tab" role="tab" aria-selected="false" type="button">src/contracts.ts</button>
+          </div>
+          <div class="rail-right">
+            <div class="seg-group" role="group" aria-label="代码版本与视图">
+              <button class="seg-btn" type="button" aria-pressed="true">本次 Diff</button>
+              <button class="seg-btn" type="button" aria-pressed="false">完整源码</button>
+              <button class="seg-btn" type="button" aria-pressed="false">对比起点</button>
+            </div>
+            <button class="ghost-btn" type="button">下载工程</button>
+          </div>
+        </div>
+
+        <div class="diff-table" role="region" aria-label="src/main.ts 代码变更">
+          <div class="code-row"><span class="num">1</span><span class="num">1</span><span class="sig"> </span><span><span class="kw">import</span> <span class="kw">type</span> { <span class="ty">Adapters</span> } <span class="kw">from</span> <span class="str">'./contracts'</span>;</span></div>
+          <div class="code-row"><span class="num">2</span><span class="num">2</span><span class="sig"> </span><span><span class="kw">import</span> { buildRequest, streamAnswer } <span class="kw">from</span> <span class="str">'./model'</span>;</span></div>
+          <div class="code-row del"><span class="num">3</span><span class="num"></span><span class="sig">-</span><span><span class="kw">import</span> { <span class="w-del">queryTool</span> } <span class="kw">from</span> <span class="str">'./tool-contract'</span>;</span></div>
+          <div class="code-row add"><span class="num"></span><span class="num">3</span><span class="sig">+</span><span><span class="kw">import</span> { queryTool, <span class="w-add">validateCall</span> } <span class="kw">from</span> <span class="str">'./tool-contract'</span>;</span></div>
+          <div class="code-row"><span class="num">4</span><span class="num">4</span><span class="sig"> </span><span><span class="kw">import</span> { instructions } <span class="kw">from</span> <span class="str">'./prompt'</span>;</span></div>
+          <div class="code-row"><span class="num">5</span><span class="num">5</span><span class="sig"> </span><span></span></div>
+          <div class="code-row"><span class="num">11</span><span class="num">11</span><span class="sig"> </span><span>  <span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">streamAnswer</span>(request, adapters);</span></div>
+          <div class="code-row"><span class="num">12</span><span class="num">12</span><span class="sig"> </span><span>  <span class="kw">const</span> call = response.output.<span class="fn">find</span>(item =&gt; item.type === <span class="str">'function_call'</span>);</span></div>
+          <div class="code-row del"><span class="num">13</span><span class="num"></span><span class="sig">-</span><span>  <span class="kw">if</span> (call) <span class="kw">return</span> { decision: <span class="w-del">{ call }</span> };</span></div>
+          <div class="code-row add focus"><span class="num"></span><span class="num">13</span><span class="sig">+</span><span>  <span class="kw">if</span> (call) {</span></div>
+          <div class="code-row add focus"><span class="num"></span><span class="num">14</span><span class="sig">+</span><span>    <span class="kw">const</span> decision = <span class="w-add"><span class="fn">validateCall</span>(call)</span>; <span class="cm">// 拦截未知工具名、坏 JSON 与越界地区</span></span></div>
+          <div class="code-row add focus"><span class="num"></span><span class="num">15</span><span class="sig">+</span><span>    <span class="kw">return</span> { decision };</span></div>
+          <div class="code-row add"><span class="num"></span><span class="num">16</span><span class="sig">+</span><span>  }</span></div>
+          <div class="code-row"><span class="num">14</span><span class="num">17</span><span class="sig"> </span><span>  <span class="kw">throw new</span> <span class="ty">Error</span>(<span class="str">'missing_tool_call'</span>);</span></div>
+        </div>
+      </div>
+
+      <div class="divider-h" role="separator" aria-orientation="horizontal"></div>
+
+      <div class="runtime-panel">
+        <div class="pane-bar">
+          <div class="rail-left">
+            <span class="role-badge-agent"><span class="dot"></span>业务助理 Agent · 沙箱运行台</span>
+            <span class="mono meta-note">validate-tool-v1 · 模拟响应</span>
+          </div>
+          <div class="rail-right">
+            <button class="ghost-btn" type="button">运行验收套件 (6 项)</button>
+          </div>
+        </div>
+
+        <div class="run-input-bar">
+          <span class="meta-note">业务输入</span>
+          <input type="text" value="2026-10 华东销售额是多少？" aria-label="业务助理运行输入" />
+          <button class="ghost-btn" type="button">场景：正常请求</button>
+          <button class="primary-btn" type="button">▶ 运行业务助理</button>
+        </div>
+
+        <div class="runtime-body">
+          <div class="output-box">
+            <div class="section-head">
+              <span>运行结果 · 已完成</span>
+              <span class="mono meta-note">耗时 42 ms</span>
+            </div>
+            <pre class="json-out">{
+  "decision": {
+    "status": "valid",
+    "callId": "sales_2026_10_east",
+    "tool": "query_sales",
+    "args": { "month": "2026-10", "region": "华东" }
+  }
+}</pre>
+          </div>
+
+          <div class="trace-box">
+            <div class="section-head">
+              <span>执行轨迹（点击定位源码行）</span>
+              <span class="mono meta-note">2 条事件 · 0 次误执行</span>
+            </div>
+            <ol class="trace-list">
+              <li class="trace-item">
+                <span><span class="mono meta-note">#1</span> 模型提出 <code>query_sales</code> 调用</span>
+                <span class="mono meta-note trace-meta">+29 ms · main.ts:11</span>
+              </li>
+              <li class="trace-item" data-highlight="true">
+                <span><span class="mono">#2</span> 参数契约校验通过（<code>safeParse</code>）</span>
+                <span class="mono trace-meta">+42 ms · main.ts:14</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const root = document.documentElement;
+    if (location.hash === '#dark' || new URLSearchParams(location.search).get('theme') === 'dark') {
+      root.dataset.theme = 'dark';
+    }
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    });
+  </script>
+</body>
+</html>

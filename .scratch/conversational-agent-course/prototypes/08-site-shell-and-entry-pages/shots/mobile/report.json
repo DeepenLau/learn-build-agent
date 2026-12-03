@@ -1,0 +1,47 @@
+[
+  {
+    "file": "default.png",
+    "state": "default",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 39,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "div.code-row.add「20 + if (!Number.isInteg」（::before）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "curriculum.png",
+    "state": "curriculum",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "knowledge.png",
+    "state": "knowledge",
+    "size": "390x844",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "button.km-row-btn「0.5 使用 TypeScript SDK 构造」（::before）"
+        ]
+      }
+    ]
+  }
+]

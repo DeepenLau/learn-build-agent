@@ -1,0 +1,3580 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Lab · 对话式业务助理 Agent 工程实践课程</title>
+  <style>
+    :root {
+      --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --bg-canvas: #f6f8fa;
+      --bg-surface: #ffffff;
+      --bg-code: #f3f5f8;
+      --bg-subtle: #edf1f5;
+      --bg-hover: #e4ebf2;
+      --border-hairline: #dce2ea;
+      --border-strong: #b7c2cf;
+
+      --fg-primary: #111820;
+      --fg-secondary: #33404f;
+      --fg-muted: #4d5c6e;
+
+      --accent-primary: #0b6663;
+      --accent-primary-hover: #08514e;
+      --accent-primary-fg: #ffffff;
+      --accent-primary-soft: #e2f3f1;
+      --accent-primary-soft-fg: #074745;
+
+      --role-builder: #2542b8;
+      --role-builder-soft: #ecf0ff;
+      --role-agent: #076348;
+      --role-agent-soft: #e5f5ee;
+      --status-amber: #7c3a03;
+      --status-amber-soft: #fff3de;
+      --status-danger: #99201a;
+      --status-danger-soft: #fceceb;
+
+      --diff-add-bg: #e6f6ee;
+      --diff-add-num: #075c42;
+      --diff-del-bg: #fceceb;
+      --diff-del-num: #99201a;
+      --line-focus-bg: #dcefed;
+      --line-focus-bar: #0b6663;
+
+      --syn-kw: #1d4ed8;
+      --syn-fn: #075f61;
+      --syn-str: #7c3a03;
+      --syn-type: #076348;
+      --syn-cm: #4d5c6e;
+
+      --dock-bg: #0e141a;
+      --dock-term-bg: #090d11;
+      --dock-border: #25303d;
+
+      --radius-sm: 5px;
+      --radius-md: 7px;
+      --radius-lg: 10px;
+      --btn-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 1px 2px rgba(17, 24, 32, 0.08);
+      --shadow-float: 0 14px 34px rgba(15, 23, 34, 0.14), 0 2px 8px rgba(15, 23, 34, 0.06);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-snap: cubic-bezier(0.18, 0.92, 0.28, 1);
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #0c1014;
+      --bg-surface: #12181f;
+      --bg-code: #0e141a;
+      --bg-subtle: #1a222c;
+      --bg-hover: #232e3b;
+      --border-hairline: #25303d;
+      --border-strong: #3d4d61;
+
+      --fg-primary: #ecf1f7;
+      --fg-secondary: #c5d1de;
+      --fg-muted: #98a8bc;
+
+      --accent-primary: #45c4be;
+      --accent-primary-hover: #5ed1cb;
+      --accent-primary-fg: #062120;
+      --accent-primary-soft: #122e2e;
+      --accent-primary-soft-fg: #82e8e3;
+
+      --role-builder: #9eb6ff;
+      --role-builder-soft: #17223f;
+      --role-agent: #64deb1;
+      --role-agent-soft: #102b23;
+      --status-amber: #fac682;
+      --status-amber-soft: #2b1f10;
+      --status-danger: #fca19c;
+      --status-danger-soft: #2d1618;
+
+      --diff-add-bg: #102920;
+      --diff-add-num: #70e2ba;
+      --diff-del-bg: #2d1618;
+      --diff-del-num: #fca19c;
+      --line-focus-bg: #143033;
+      --line-focus-bar: #45c4be;
+
+      --syn-kw: #8ab4f8;
+      --syn-fn: #6edcd6;
+      --syn-str: #e5c07b;
+      --syn-type: #64deb1;
+      --syn-cm: #94a4b8;
+
+      --dock-bg: #070a0e;
+      --dock-term-bg: #0c1117;
+      --dock-border: #1e2936;
+
+      --btn-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(0, 0, 0, 0.38);
+      --shadow-float: 0 18px 42px rgba(0, 0, 0, 0.54), 0 2px 10px rgba(0, 0, 0, 0.36);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--fg-primary);
+      font-size: 14px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      min-height: 100vh;
+      background: var(--bg-canvas);
+      color: var(--fg-primary);
+      overflow-x: hidden;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    p { line-height: 1.7; text-wrap: pretty; }
+    .prose-limit { max-width: 56ch; }
+    code, pre, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .nowrap { white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    .svg-ico {
+      width: 15px; height: 15px;
+      stroke: currentColor; stroke-width: 1.75;
+      fill: none; stroke-linecap: round; stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px;
+      background: var(--accent-primary); color: var(--accent-primary-fg);
+      padding: 6px 12px; border-radius: var(--radius-sm); z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+
+    /* =========================================================================
+       1. Shared 48px Single-Rail Header (<SiteTopRail>)
+       ========================================================================= */
+    .site-rail {
+      position: sticky; top: 0; z-index: 40;
+      height: 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px;
+      padding: 0 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .rail-left, .rail-right {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+    }
+    .brand-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 650; font-size: 14px; letter-spacing: -0.02em;
+      color: var(--fg-primary); white-space: nowrap; flex-shrink: 0;
+      background: transparent; border: 0; cursor: pointer; padding: 4px 2px;
+    }
+    .brand-mark {
+      width: 24px; height: 24px;
+      display: grid; place-items: center;
+      border-radius: var(--radius-sm);
+      background: var(--fg-primary);
+      color: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: 13px; font-weight: 600;
+    }
+    .rail-sep {
+      width: 1px; height: 18px;
+      background: var(--border-hairline);
+      flex-shrink: 0;
+      margin: 0 2px;
+    }
+
+    .nav-track {
+      position: relative;
+      display: inline-flex; align-items: center;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: var(--radius-md);
+      gap: 2px;
+    }
+    .nav-slider {
+      position: absolute; top: 3px; bottom: 3px; left: 0;
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      box-shadow: 0 1px 2px rgba(17, 24, 32, 0.08);
+      pointer-events: none;
+      transition: transform 200ms var(--ease-out), width 200ms var(--ease-out);
+    }
+    .nav-slider.instant { transition: none !important; }
+    .nav-btn {
+      position: relative; z-index: 1;
+      height: 28px; padding: 0 11px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; border: 0;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px; font-weight: 520;
+      color: var(--fg-secondary);
+      cursor: pointer; white-space: nowrap;
+      transition: color 140ms ease;
+    }
+    .nav-btn:hover { color: var(--fg-primary); }
+    .nav-btn[aria-current="page"] { color: var(--fg-primary); font-weight: 620; }
+    .nav-count {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--fg-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-btn[aria-current="page"] .nav-count { color: var(--accent-primary); }
+
+    .rail-ext-link {
+      height: 28px; padding: 0 10px;
+      display: inline-flex; align-items: center; gap: 5px;
+      background: transparent; border: 0; border-radius: var(--radius-sm);
+      font-size: 13.5px; font-weight: 520;
+      color: var(--fg-secondary); cursor: pointer; white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease, transform 80ms ease;
+    }
+    .rail-ext-link:hover { background: var(--bg-subtle); color: var(--fg-primary); }
+    .rail-ext-link:active { transform: scale(0.97); }
+
+    /* Buttons */
+    .btn-primary {
+      height: 36px; padding: 0 15px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      background: var(--accent-primary);
+      color: var(--accent-primary-fg);
+      border: 0; border-radius: var(--radius-sm);
+      box-shadow: var(--btn-bevel);
+      font-size: 14px; font-weight: 620;
+      cursor: pointer; white-space: nowrap;
+      transition: background-color 140ms ease, transform 80ms ease;
+    }
+    .btn-primary:hover { background: var(--accent-primary-hover); }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary.compact { height: 30px; padding: 0 11px; font-size: 13.5px; }
+
+    .btn-surface {
+      height: 36px; padding: 0 14px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      background: var(--bg-surface);
+      color: var(--fg-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 560;
+      cursor: pointer; white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease;
+    }
+    .btn-surface:hover { background: var(--bg-subtle); }
+    .btn-surface:active { transform: scale(0.97); }
+    .btn-surface.compact { height: 30px; padding: 0 10px; font-size: 13.5px; border-color: var(--border-strong); }
+
+    .btn-quiet {
+      height: 30px; padding: 0 9px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; border: 0; border-radius: var(--radius-sm);
+      color: var(--fg-secondary);
+      font-size: 13.5px; font-weight: 520;
+      cursor: pointer; white-space: nowrap;
+      position: relative;
+      transition: background-color 140ms ease, color 140ms ease, transform 80ms ease;
+    }
+    .btn-quiet:hover { background: var(--bg-subtle); color: var(--fg-primary); }
+    .btn-quiet:active { transform: scale(0.97); }
+
+    .icon-btn {
+      width: 30px; height: 30px;
+      display: inline-grid; place-items: center;
+      background: transparent; border: 0; border-radius: var(--radius-sm);
+      color: var(--fg-secondary); cursor: pointer; flex-shrink: 0;
+      transition: background-color 140ms ease, color 140ms ease, transform 80ms ease;
+    }
+    .icon-btn:hover { background: var(--bg-subtle); color: var(--fg-primary); }
+    .icon-btn:active { transform: scale(0.96); }
+
+    .amber-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #d97706;
+      position: absolute; top: 5px; right: 5px;
+    }
+    .agent-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--role-agent);
+      display: inline-block; flex-shrink: 0;
+    }
+    .builder-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--role-builder);
+      display: inline-block; flex-shrink: 0;
+    }
+
+    .shell-wrap {
+      max-width: 1224px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .show-mobile { display: none !important; }
+
+    /* First-visit instrument docking entrance (Frame 0 keeps content visible; crisp staggered settle) */
+    body.boot-enter .hero-spec-head { animation: headSettle 260ms var(--ease-out) both; }
+    body.boot-enter .hero-col-1 { animation: colSnap 300ms 40ms var(--ease-out) both; }
+    body.boot-enter .hero-col-2 { animation: colSnap 320ms 105ms var(--ease-out) both; }
+    body.boot-enter .hero-col-3 { animation: colSnap 340ms 170ms var(--ease-out) both; }
+    @keyframes headSettle {
+      from { transform: translateY(8px); }
+      to { transform: translateY(0); }
+    }
+    @keyframes colSnap {
+      from { transform: translateY(14px); }
+      to { transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       2. Page: Home (/) — Top-Aligned Spec Header + Single-CTA Focus + 3-Beat Workbench
+       ========================================================================= */
+    .hero-section {
+      padding: 24px 0 32px;
+    }
+    .hero-spec-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 40px;
+      align-items: start;
+      margin-bottom: 20px;
+    }
+    .hero-title {
+      font-size: 36px;
+      font-weight: 660;
+      letter-spacing: -0.032em;
+      line-height: 1.44;
+      color: var(--fg-primary);
+    }
+    .hero-title-accent {
+      color: var(--accent-primary);
+    }
+    .hero-lead-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 4px;
+    }
+    .hero-lead {
+      font-size: 14.5px;
+      line-height: 1.66;
+      color: var(--fg-secondary);
+      max-width: 52ch;
+    }
+    .hero-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-text-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 14px; font-weight: 560;
+      color: var(--fg-secondary);
+      background: transparent; border: 0; cursor: pointer;
+      padding: 4px 2px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+    .hero-text-link:hover {
+      color: var(--accent-primary);
+      border-color: var(--accent-primary);
+    }
+    .resume-meta-strip {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      padding: 7px 11px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      color: var(--fg-secondary);
+    }
+    .role-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 580;
+      white-space: nowrap;
+    }
+    .role-tag.builder { background: var(--role-builder-soft); color: var(--role-builder); }
+    .role-tag.agent { background: var(--role-agent-soft); color: var(--role-agent); }
+    .role-tag.amber { background: var(--status-amber-soft); color: var(--status-amber); }
+    .role-tag.neutral { background: var(--bg-subtle); color: var(--fg-secondary); }
+
+    /* Hero 3-Beat Workbench Apparatus */
+    .relay-workbench {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .relay-topbar {
+      min-height: 42px;
+      padding: 6px 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .scenario-tabs {
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .scen-tab {
+      height: 30px; padding: 0 11px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; border: 0; border-radius: var(--radius-sm);
+      font-size: 13.5px; font-weight: 540;
+      color: var(--fg-secondary); cursor: pointer; white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .scen-tab:hover { background: var(--bg-subtle); color: var(--fg-primary); }
+    .scen-tab.active {
+      background: var(--bg-surface);
+      color: var(--fg-primary);
+      font-weight: 620;
+      box-shadow: 0 1px 2px rgba(17, 24, 32, 0.08);
+    }
+    .relay-topbar-right {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; color: var(--fg-muted);
+    }
+    .relay-steps-indicator {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .relay-step-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      color: var(--fg-muted);
+      transition: background-color 150ms ease, color 150ms ease, transform 150ms var(--ease-snap);
+    }
+    .relay-step-pill.lit { color: var(--fg-primary); font-weight: 580; }
+    .relay-step-pill.stage-active {
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary-soft-fg);
+      font-weight: 640;
+      transform: scale(1.03);
+    }
+
+    /* Mobile 3-Beat Closed-Loop Switcher (hidden on desktop) */
+    .mobile-beat-bar {
+      display: none;
+      padding: 6px 10px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-hairline);
+      gap: 4px;
+    }
+    .mob-beat-btn {
+      flex: 1; height: 30px; padding: 0 6px;
+      background: transparent; border: 0; border-radius: 4px;
+      font-size: 13px; font-weight: 550; color: var(--fg-secondary);
+      cursor: pointer; white-space: nowrap;
+    }
+    .mob-beat-btn.active {
+      background: var(--bg-surface);
+      color: var(--fg-primary);
+      font-weight: 630;
+      box-shadow: 0 1px 2px rgba(17, 24, 32, 0.08);
+    }
+
+    .relay-grid {
+      display: grid;
+      grid-template-columns: 0.96fr 1.18fr 0.98fr;
+      min-height: 486px;
+    }
+    .relay-col {
+      display: flex; flex-direction: column;
+      min-width: 0;
+    }
+    .relay-col + .relay-col {
+      border-left: 1px solid var(--border-hairline);
+    }
+    .relay-col-code {
+      background: var(--bg-code);
+    }
+    .col-head {
+      height: 38px; padding: 0 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 13px;
+    }
+    .col-body {
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 14px;
+      flex: 1;
+    }
+
+    /* Col 1: Learner Prompt & Mock Coding Assistant */
+    .prompt-sheet {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .prompt-sheet-label {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; color: var(--fg-muted);
+    }
+    .prompt-quote {
+      font-size: 14px; line-height: 1.64;
+      color: var(--fg-primary);
+    }
+    .intent-list {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .intent-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 8px;
+      background: var(--role-agent-soft);
+      color: var(--role-agent);
+      border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 560;
+      transition: transform 160ms var(--ease-snap), background-color 160ms ease;
+    }
+    .intent-chip.pulse { transform: scale(1.05); }
+    .builder-reply {
+      display: flex; flex-direction: column; gap: 7px;
+      padding-top: 2px;
+    }
+    .builder-reply-title {
+      font-size: 13.5px; font-weight: 620;
+      color: var(--fg-primary);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .builder-reply-text {
+      font-size: 13.5px; line-height: 1.66;
+      color: var(--fg-secondary);
+    }
+    .col-foot {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px; color: var(--fg-muted);
+    }
+
+    /* Col 2: Cold-Stone Diff & Movable-Type Slot Stamp */
+    .diff-stat-add { color: var(--diff-add-num); font-weight: 600; }
+    .diff-stat-del { color: var(--diff-del-num); font-weight: 600; margin-left: 5px; }
+    .code-lines {
+      padding: 10px 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.66;
+      flex: 1;
+      overflow-x: auto;
+    }
+    .code-row {
+      display: grid;
+      grid-template-columns: 36px 20px minmax(0, 1fr);
+      padding: 1px 14px 1px 10px;
+      cursor: pointer;
+      position: relative;
+      transition: background-color 120ms ease, transform 150ms var(--ease-snap), opacity 130ms ease;
+    }
+    .code-row:hover { background: var(--bg-hover); }
+    .code-row.add { background: var(--diff-add-bg); }
+    .code-row.del { background: var(--diff-del-bg); }
+    .code-row.focused { background: var(--line-focus-bg); }
+    .code-row.focused::before {
+      content: "";
+      position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: var(--line-focus-bar);
+    }
+    .code-row.slot-waiting {
+      opacity: 0;
+      transform: translateY(-5px);
+      pointer-events: none;
+    }
+    .code-cell-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .ln-num {
+      color: var(--fg-muted);
+      text-align: right;
+      padding-right: 8px;
+      user-select: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .code-row.add .ln-num, .code-row.add .ln-sig { color: var(--diff-add-num); }
+    .code-row.del .ln-num, .code-row.del .ln-sig { color: var(--diff-del-num); }
+    .ln-sig { user-select: none; font-weight: 600; }
+    .syn-k { color: var(--syn-kw); }
+    .syn-f { color: var(--syn-fn); }
+    .syn-s { color: var(--syn-str); }
+    .syn-t { color: var(--syn-type); }
+    .syn-c { color: var(--syn-cm); }
+
+    /* Col 3: QuickJS Sandbox & Acceptance Suite */
+    .sandbox-switch-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+    }
+    .sbx-mode-btn {
+      flex: 1; height: 28px; padding: 0 8px;
+      background: transparent; border: 0; border-radius: 4px;
+      font-size: 13px; font-weight: 540; color: var(--fg-secondary);
+      cursor: pointer; white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .sbx-mode-btn.active {
+      background: var(--bg-surface);
+      color: var(--fg-primary);
+      font-weight: 620;
+      box-shadow: 0 1px 2px rgba(17, 24, 32, 0.08);
+    }
+    .sbx-mode-btn.fault-active {
+      background: var(--status-amber-soft);
+      color: var(--status-amber);
+      font-weight: 620;
+    }
+    .sbx-answer-box {
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 13.5px; line-height: 1.62;
+      color: var(--fg-primary);
+    }
+    .trace-timeline {
+      display: flex; flex-direction: column;
+      border-top: 1px solid var(--border-hairline);
+    }
+    .trace-step {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 7px 10px;
+      background: transparent; border: 0;
+      border-bottom: 1px solid var(--border-hairline);
+      text-align: left; cursor: pointer; position: relative;
+      font-size: 13px; color: var(--fg-secondary);
+      transition: background-color 120ms ease, transform 140ms var(--ease-out);
+    }
+    .trace-step .mono { white-space: nowrap; flex-shrink: 0; }
+    .trace-step:hover { background: var(--bg-subtle); color: var(--fg-primary); }
+    .trace-step.focused {
+      background: var(--line-focus-bg);
+      color: var(--fg-primary);
+      font-weight: 580;
+    }
+    .trace-step.focused::before {
+      content: "";
+      position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: var(--line-focus-bar);
+    }
+    .trace-step.trace-stepping {
+      background: var(--role-agent-soft);
+      color: var(--role-agent);
+      transform: translateX(3px);
+    }
+    .checks-stamp {
+      margin-top: auto;
+      padding: 9px 12px;
+      background: var(--role-agent-soft);
+      color: var(--role-agent);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 13.5px; font-weight: 620;
+      transition: transform 220ms var(--ease-snap);
+    }
+    .checks-stamp .mono { white-space: nowrap; flex-shrink: 0; }
+    .checks-stamp.pop {
+      animation: stampSlam 260ms var(--ease-snap);
+    }
+    @keyframes stampSlam {
+      0% { transform: scale(1.04) translateY(-3px); }
+      55% { transform: scale(0.985) translateY(1px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    /* =========================================================================
+       3. Home Section 2: Scroll-Driven Architecture Blueprint Topology (#evolution-pin)
+       ========================================================================= */
+    .evolution-band {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      position: relative;
+      height: 205vh;
+    }
+    .evolution-stage-inner {
+      position: sticky;
+      top: 48px;
+      height: calc(100vh - 48px);
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 18px 0;
+    }
+    .evo-head-bar {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px;
+      margin-bottom: 16px;
+    }
+    .section-h2 {
+      font-size: 25px;
+      font-weight: 650;
+      letter-spacing: -0.028em;
+      line-height: 1.45;
+      color: var(--fg-primary);
+    }
+    .skip-narrative-link {
+      font-size: 13.5px; color: var(--fg-muted);
+      border-bottom: 1px dashed var(--border-strong);
+      padding-bottom: 1px;
+      cursor: pointer; background: transparent; border-top: 0; border-left: 0; border-right: 0;
+    }
+    .skip-narrative-link:hover { color: var(--accent-primary); border-color: var(--accent-primary); }
+
+    .evo-grid {
+      display: grid;
+      grid-template-columns: 382px minmax(0, 1fr);
+      gap: 32px;
+      align-items: stretch;
+    }
+    .evo-acts-nav {
+      display: flex; flex-direction: column;
+      border-top: 1px solid var(--border-hairline);
+    }
+    .evo-act-item {
+      padding: 12px 14px;
+      border: 0; border-bottom: 1px solid var(--border-hairline);
+      background: transparent; text-align: left; cursor: pointer;
+      position: relative;
+      flex: 1;
+      transition: background-color 150ms ease;
+    }
+    .evo-act-item:hover { background: var(--bg-canvas); }
+    .evo-act-item.active { background: var(--bg-canvas); }
+    .evo-act-item.active::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: var(--accent-primary);
+    }
+    .evo-act-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 14.5px; font-weight: 630; color: var(--fg-primary);
+      margin-bottom: 3px;
+    }
+    .evo-act-top .mono { white-space: nowrap; flex-shrink: 0; }
+    .evo-act-desc {
+      font-size: 13.5px; line-height: 1.58; color: var(--fg-secondary);
+    }
+
+    /* Engineering Blueprint Schematic Canvas (Open Drafting Grid, Zero Nested Card Shadows) */
+    .evo-blueprint-viewport {
+      background-color: var(--bg-code);
+      background-image:
+        linear-gradient(to right, var(--border-hairline) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border-hairline) 1px, transparent 1px);
+      background-size: 28px 28px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+    .evo-board-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 0 0 12px;
+      border-bottom: 1px solid var(--border-strong);
+      position: relative; z-index: 2;
+    }
+    .evo-file-counter {
+      font-family: var(--font-mono);
+      font-size: 18px; font-weight: 660;
+      color: var(--accent-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .evo-topology-rig {
+      transform-origin: top center;
+      padding: 14px 0 10px;
+      display: flex; flex-direction: column; gap: 0;
+      will-change: transform;
+    }
+
+    /* Row 1: Core Execution Spine (S1-S2 Open Blueprint Frame) */
+    .schem-spine-band {
+      background: var(--bg-surface);
+      border: 1px solid var(--accent-primary);
+      padding: 10px 12px;
+      border-radius: 4px;
+    }
+    .schem-band-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px; font-weight: 630; color: var(--fg-primary);
+      margin-bottom: 8px;
+    }
+    .schem-pipeline {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1.15fr;
+      gap: 6px;
+      align-items: center;
+    }
+    .schem-node {
+      padding: 5px 9px;
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary-soft-fg);
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      white-space: nowrap;
+    }
+    .schem-arrow {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
+    .schem-wiring-svg {
+      width: 100%; height: 28px; display: block;
+    }
+
+    /* Row 2: Parallel Subsystem Branches — Physically Unfold as Scroll Advances! */
+    .schem-branches {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+    .schem-branch {
+      background: var(--bg-surface);
+      border: 1px solid var(--accent-primary);
+      padding: 10px 12px;
+      border-radius: 4px;
+      transform-origin: top center;
+      transition: transform 260ms var(--ease-out), border-color 220ms ease, background-color 220ms ease;
+    }
+    .schem-branch.locked {
+      background: transparent;
+      border: 1px dashed var(--border-strong);
+      transform: scaleY(0.86) translateY(-6px);
+    }
+    .schem-branch.locked .schem-tree-list {
+      display: none;
+    }
+    .schem-branch-collapsed-hint {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--fg-muted);
+      padding-top: 2px;
+    }
+    .schem-branch.locked .schem-branch-collapsed-hint {
+      display: block;
+    }
+    .schem-tree-list {
+      display: flex; flex-direction: column; gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+    .schem-tree-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 3px 6px;
+      border-radius: 3px;
+      color: var(--fg-primary);
+      border-bottom: 1px dashed var(--border-hairline);
+    }
+    .schem-tree-row:last-child { border-bottom: 0; }
+    .schem-branch.unlocked .schem-tree-row.primary-mod {
+      color: var(--accent-primary-soft-fg);
+      background: var(--accent-primary-soft);
+      border-bottom-color: transparent;
+      font-weight: 580;
+    }
+
+    /* Row 3: Standalone Host & Evaluation Frame (Docks in Act 4) */
+    .evo-standalone-bar {
+      padding: 9px 12px;
+      background: var(--role-agent-soft);
+      color: var(--role-agent);
+      border: 1px solid var(--role-agent);
+      border-radius: 4px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13.5px; font-weight: 600;
+      position: relative; z-index: 2;
+      transition: background-color 220ms ease, border-color 220ms ease, transform 240ms var(--ease-out);
+    }
+    .evo-standalone-bar.locked {
+      background: transparent;
+      border: 1px dashed var(--border-strong);
+      color: var(--fg-muted);
+      font-weight: 500;
+      transform: translateY(4px);
+    }
+
+    /* =========================================================================
+       4. Home Section 3: Open-Canvas Dual-Layer Architecture (NO outer cards!)
+       ========================================================================= */
+    .dual-layer-section {
+      padding: 72px 0 68px;
+    }
+    .dual-head {
+      margin-bottom: 28px;
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px;
+    }
+    .dual-caliper-svg {
+      width: 100%; height: 42px; display: block; margin-bottom: 20px;
+    }
+    .dual-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+      gap: 40px;
+      align-items: start;
+    }
+    .dual-divider {
+      background: var(--border-hairline);
+      align-self: stretch;
+    }
+    .dual-col-title {
+      font-size: 20px; font-weight: 640; letter-spacing: -0.02em;
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .dual-spec-rows {
+      margin-top: 16px;
+      border-top: 1px solid var(--border-hairline);
+    }
+    .dual-spec-row {
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: 124px minmax(0, 1fr);
+      gap: 14px;
+      font-size: 14px;
+    }
+    .dual-spec-k { color: var(--fg-muted); font-weight: 550; }
+    .dual-spec-v { color: var(--fg-primary); line-height: 1.62; }
+
+    /* =========================================================================
+       5. Home Section 4: 10-Stage + E0 Blueprint Ledger (Exact Left X Anchor)
+       ========================================================================= */
+    .roadmap-band {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-hairline);
+      padding: 64px 0 68px;
+    }
+    .roadmap-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px;
+      margin-bottom: 22px;
+    }
+    .stage-ledger-table {
+      width: 100%;
+      border-top: 1px solid var(--border-strong);
+    }
+    .stage-ledger-row {
+      display: grid;
+      grid-template-columns: 64px 196px 116px minmax(0, 1fr) 232px;
+      gap: 16px;
+      align-items: center;
+      padding: 12px 10px;
+      margin: 0 -10px;
+      border-bottom: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      transition: background-color 120ms ease;
+    }
+    .stage-ledger-row:hover { background: var(--bg-canvas); }
+    .st-code {
+      font-family: var(--font-mono);
+      font-size: 14px; font-weight: 650;
+      color: var(--accent-primary);
+      white-space: nowrap;
+    }
+    .st-title { font-size: 14.5px; font-weight: 620; color: var(--fg-primary); }
+    .st-count { font-family: var(--font-mono); font-size: 13.5px; color: var(--fg-muted); white-space: nowrap; }
+    .st-unlock { font-size: 13.5px; color: var(--fg-secondary); min-width: 0; }
+    .st-actions {
+      display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+    }
+
+    /* =========================================================================
+       6. Home Section 5: Positive/Negative Dark Slate Delivery Band & Footer
+       ========================================================================= */
+    .delivery-slate-band {
+      background: var(--dock-bg);
+      color: #ecf1f7;
+      border-top: 1px solid var(--dock-border);
+      padding: 60px 0 32px;
+    }
+    .delivery-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 40px;
+      align-items: center;
+      padding-bottom: 44px;
+      border-bottom: 1px solid var(--dock-border);
+    }
+    .term-panel {
+      background: var(--dock-term-bg);
+      border: 1px solid var(--dock-border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.72;
+      color: #c5d1de;
+    }
+    .term-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 10px; margin-bottom: 10px;
+      border-bottom: 1px solid var(--dock-border);
+      color: #98a8bc;
+    }
+    .term-ok {
+      color: #64deb1;
+      display: inline-block;
+      transition: transform 240ms var(--ease-snap);
+    }
+    .term-ok.boot-flash {
+      animation: stampSlam 280ms var(--ease-snap);
+    }
+    .term-cmd { color: #ecf1f7; font-weight: 600; }
+    .delivery-cta-title {
+      font-size: 25px; font-weight: 650; letter-spacing: -0.025em; line-height: 1.38;
+      color: #ecf1f7;
+      margin-bottom: 12px;
+    }
+    .delivery-cta-desc {
+      font-size: 14.5px; line-height: 1.7; color: #b7c5d6;
+      margin-bottom: 20px;
+      max-width: 50ch;
+    }
+    .btn-jade-bright {
+      height: 36px; padding: 0 16px;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: #45c4be; color: #062120;
+      border: 0; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 640; cursor: pointer;
+      transition: background-color 140ms ease, transform 80ms ease;
+    }
+    .btn-jade-bright:hover { background: #5ed1cb; }
+    .btn-jade-bright:active { transform: scale(0.97); }
+    .btn-slate-outline {
+      height: 36px; padding: 0 15px;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: #16202a; color: #ecf1f7;
+      border: 1px solid #38485c; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 560; cursor: pointer;
+      transition: background-color 140ms ease, transform 80ms ease;
+    }
+    .btn-slate-outline:hover { background: #1e2b38; }
+
+    .site-footer-bar {
+      padding-top: 22px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      font-size: 13.5px; color: #98a8bc;
+    }
+    .footer-links {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 18px;
+    }
+    .footer-link-btn {
+      background: transparent; border: 0; color: #b7c5d6;
+      font-size: 13.5px; cursor: pointer;
+      transition: color 140ms ease;
+    }
+    .footer-link-btn:hover { color: #45c4be; }
+
+    .inner-page-footer {
+      margin-top: 52px;
+      padding: 20px 0 34px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      font-size: 13.5px; color: var(--fg-muted);
+    }
+    .inner-footer-btn {
+      background: transparent; border: 0; color: var(--fg-secondary);
+      font-size: 13.5px; cursor: pointer;
+    }
+    .inner-footer-btn:hover { color: var(--accent-primary); }
+
+    /* =========================================================================
+       7. Page: Full-Page Curriculum (/curriculum) & Knowledge Map (/knowledge-map)
+       ========================================================================= */
+    .catalog-page {
+      padding: 20px 0 24px;
+    }
+    .catalog-header {
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      margin-bottom: 18px;
+    }
+    .catalog-head-top {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;
+      margin-bottom: 14px;
+    }
+    .page-h1 {
+      font-size: 27px; font-weight: 660; letter-spacing: -0.028em; line-height: 1.32;
+      margin-bottom: 6px;
+    }
+    .route-rule-note {
+      padding: 7px 12px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--fg-secondary);
+      max-width: 44ch;
+      line-height: 1.55;
+    }
+    .head-progress-inline {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+      margin-top: 9px;
+      font-size: 13.5px;
+      color: var(--fg-secondary);
+    }
+    .prog-stat-item {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .prog-bar-track {
+      width: 184px; height: 7px;
+      background: var(--bg-subtle);
+      border-radius: 99px;
+      overflow: hidden;
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+    .prog-seg-pass { background: var(--role-agent); height: 100%; }
+    .prog-seg-chat { background: var(--role-builder); height: 100%; }
+
+    .filter-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .pill-group {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: var(--radius-md);
+    }
+    .filter-pill {
+      height: 30px; padding: 0 11px;
+      background: transparent; border: 0; border-radius: var(--radius-sm);
+      font-size: 13.5px; font-weight: 540; color: var(--fg-secondary);
+      cursor: pointer; white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .filter-pill:hover { color: var(--fg-primary); }
+    .filter-pill.active {
+      background: var(--bg-surface);
+      color: var(--fg-primary);
+      font-weight: 620;
+      box-shadow: 0 1px 2px rgba(17, 24, 32, 0.08);
+    }
+    .search-box {
+      position: relative;
+      display: inline-flex; align-items: center;
+      min-width: 336px;
+    }
+    .search-box .svg-ico {
+      position: absolute; left: 10px;
+      color: var(--fg-muted); pointer-events: none;
+    }
+    .search-input {
+      width: 100%; height: 32px;
+      padding: 0 28px 0 32px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 13.5px; color: var(--fg-primary);
+    }
+    .search-input:focus {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: -1px;
+    }
+    .search-clear {
+      position: absolute; right: 6px;
+      width: 22px; height: 22px;
+      border: 0; background: transparent; color: var(--fg-muted);
+      cursor: pointer; border-radius: 4px;
+    }
+
+    .blueprint-columns {
+      display: grid;
+      grid-template-columns: 264px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+    .blueprint-columns > * { min-width: 0; }
+    .stage-spine {
+      position: sticky; top: 64px;
+      display: flex; flex-direction: column; gap: 2px;
+      max-height: calc(100vh - 80px);
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .spine-btn {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px 7px 12px;
+      background: transparent; border: 0; border-radius: var(--radius-sm);
+      text-align: left; cursor: pointer; position: relative;
+      font-size: 13.5px; color: var(--fg-secondary);
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .spine-btn:hover { background: var(--bg-subtle); color: var(--fg-primary); }
+    .spine-btn.active {
+      background: var(--bg-surface);
+      color: var(--fg-primary);
+      font-weight: 620;
+    }
+    .spine-btn.active::before {
+      content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 3px;
+      background: var(--accent-primary); border-radius: 2px;
+    }
+    .spine-count {
+      font-family: var(--font-mono);
+      font-size: 13px; color: var(--fg-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .spine-count.done { color: var(--role-agent); font-weight: 600; }
+
+    /* Stage Blocks & Exact Left-Aligned Lesson Rows */
+    .stage-block { margin-bottom: 30px; }
+    .stage-block-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .stage-block-title {
+      font-size: 18px; font-weight: 650; letter-spacing: -0.02em;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    .stage-block-sub {
+      font-size: 13.5px; color: var(--fg-secondary);
+      margin: 6px 0 4px;
+    }
+    .lesson-ledger { display: flex; flex-direction: column; }
+    .lesson-row {
+      display: grid;
+      grid-template-columns: 22px 50px minmax(0, 1fr) auto 90px;
+      gap: 12px;
+      align-items: center;
+      padding: 8px 10px;
+      margin: 0 -10px;
+      border-bottom: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 120ms ease;
+    }
+    .lesson-row:hover { background: var(--bg-surface); }
+    .lesson-row.resume-current { background: var(--accent-primary-soft); }
+    .st-dot-pass {
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--role-agent-soft); color: var(--role-agent);
+      display: inline-grid; place-items: center;
+      font-size: 13px; font-weight: 700;
+    }
+    .st-dot-chat {
+      width: 15px; height: 15px; border-radius: 50%;
+      border: 2.5px solid var(--role-builder);
+      background: var(--role-builder-soft);
+      display: inline-block;
+    }
+    .st-dot-idle {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      display: inline-block;
+    }
+    .ls-seq { font-family: var(--font-mono); font-size: 13px; color: var(--fg-muted); }
+    .ls-title-wrap {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      min-width: 0;
+    }
+    .ls-title { font-size: 14px; font-weight: 550; color: var(--fg-primary); }
+    .ls-meta {
+      font-family: var(--font-mono); font-size: 13px; color: var(--fg-muted);
+      white-space: nowrap;
+    }
+    .ls-go {
+      text-align: right; font-size: 13.5px; font-weight: 560;
+      color: var(--accent-primary); white-space: nowrap;
+    }
+
+    .electives-table {
+      border-top: 1px solid var(--border-strong);
+      margin-top: 8px;
+    }
+    .elective-row {
+      display: grid;
+      grid-template-columns: 76px 220px minmax(0, 1fr) minmax(0, 0.85fr);
+      gap: 16px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 13.5px;
+      align-items: baseline;
+    }
+
+    /* Knowledge Map Rows — Constant X Coordinates (Zero 10px Jump on Expand!) */
+    .km-list-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 0 0 9px;
+      border-bottom: 1px solid var(--border-strong);
+      font-size: 13.5px; color: var(--fg-muted);
+    }
+    .km-row-wrap {
+      margin: 0 -10px;
+      border-bottom: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+    }
+    .km-row-btn {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1.2fr) 96px minmax(0, 0.92fr) 92px;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 10px;
+      background: transparent; border: 0; text-align: left; cursor: pointer;
+      position: relative;
+      border-radius: var(--radius-sm);
+      transition: background-color 120ms ease;
+    }
+    .km-row-btn:hover { background: var(--bg-surface); }
+    .km-row-wrap.expanded {
+      background: var(--bg-surface);
+      border-radius: 0;
+    }
+    .km-row-wrap.expanded .km-row-btn::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: var(--accent-primary);
+    }
+    .km-cat-plain {
+      font-size: 13px; color: var(--fg-muted);
+      white-space: nowrap;
+    }
+    /* 10px left pad + 54px ID col + 12px gap = 76px exact alignment with title column! */
+    .km-detail-pane {
+      padding: 12px 16px 16px 76px;
+      background: var(--bg-code);
+      border-top: 1px solid var(--border-hairline);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .km-detail-pane p { max-width: 56ch; }
+    .km-mapped-list {
+      display: flex; flex-direction: column;
+      border-top: 1px solid var(--border-hairline);
+    }
+    .km-mapped-item {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 13.5px;
+    }
+
+    /* =========================================================================
+       8. Modals & Route Feedback Bar
+       ========================================================================= */
+    .archive-bridge-banner {
+      background: var(--status-amber-soft);
+      color: var(--status-amber);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 9px 16px;
+    }
+    .archive-bridge-inner {
+      max-width: 1224px; margin: 0 auto; padding: 0 8px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 13.5px;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(12, 16, 20, 0.52);
+      display: grid; place-items: center;
+      padding: 20px;
+    }
+    .modal-panel {
+      width: 100%; max-width: 560px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-float);
+      overflow: hidden;
+      animation: modalIn 190ms var(--ease-out);
+    }
+    @keyframes modalIn {
+      from { opacity: 0.4; transform: scale(0.97) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-head {
+      padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .modal-title { font-size: 16px; font-weight: 650; }
+    .modal-body {
+      padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 16px;
+      max-height: 78vh; overflow-y: auto;
+    }
+    .modal-section {
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal-section:last-child { border-bottom: 0; padding-bottom: 0; }
+    .modal-sec-title {
+      font-size: 14.5px; font-weight: 630;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .receipt-inline {
+      padding: 8px 12px;
+      background: var(--role-agent-soft);
+      color: var(--role-agent);
+      border-radius: var(--radius-sm);
+      font-size: 13.5px; font-weight: 560;
+    }
+
+    .handoff-bar {
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary-soft-fg);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 8px 16px;
+    }
+    .handoff-inner {
+      max-width: 1224px; margin: 0 auto; padding: 0 8px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 13.5px;
+    }
+
+    /* =========================================================================
+       9. Responsive (< 960px Mobile Clean Fit + 3-Beat Closed-Loop Switcher)
+       ========================================================================= */
+    @media (max-width: 960px) {
+      .hide-mobile { display: none !important; }
+      .show-mobile { display: inline-flex !important; }
+
+      .site-rail { padding: 0 10px; gap: 4px; }
+      .rail-left, .rail-right { gap: 4px; }
+      .nav-track { padding: 2px; gap: 1px; }
+      .nav-btn { padding: 0 7px; font-size: 13px; height: 26px; }
+      .btn-quiet { padding: 0 6px; height: 28px; }
+      .btn-primary.compact, .btn-surface.compact { padding: 0 8px; font-size: 13px; height: 28px; }
+      .shell-wrap { padding: 0 16px; }
+
+      .hero-section { padding: 16px 0 24px; }
+      .hero-spec-head { grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+      .hero-title { font-size: 25px; line-height: 1.42; }
+      .hero-lead { font-size: 14px; line-height: 1.6; }
+      .btn-primary, .btn-surface { height: 34px; padding: 0 12px; font-size: 13.5px; }
+      .section-h2 { font-size: 21px; line-height: 1.44; }
+
+      .relay-topbar { padding: 5px 8px; gap: 6px; min-height: 36px; }
+      .scenario-tabs { width: 100%; justify-content: space-between; gap: 2px; }
+      .scen-tab { flex: 1; justify-content: center; padding: 0 4px; font-size: 13px; height: 28px; }
+      .mobile-beat-bar { display: flex; }
+
+      .relay-grid { grid-template-columns: 1fr; min-height: 0; }
+      .relay-col + .relay-col { border-left: 0; border-top: 0; }
+      .relay-grid[data-mob-beat="1"] .hero-col-2,
+      .relay-grid[data-mob-beat="1"] .hero-col-3 { display: none; }
+      .relay-grid[data-mob-beat="2"] .hero-col-1,
+      .relay-grid[data-mob-beat="2"] .hero-col-3 { display: none; }
+      .relay-grid[data-mob-beat="3"] .hero-col-1,
+      .relay-grid[data-mob-beat="3"] .hero-col-2 { display: none; }
+      .col-body { padding: 12px; gap: 10px; }
+
+      .evolution-band { height: auto; }
+      .evolution-stage-inner { position: static; height: auto; padding: 32px 0; }
+      .evo-grid { grid-template-columns: 1fr; gap: 20px; }
+      .schem-pipeline { grid-template-columns: 1fr; }
+      .schem-arrow { display: none; }
+      .schem-branches { grid-template-columns: 1fr; }
+
+      .dual-columns { grid-template-columns: 1fr; gap: 28px; }
+      .dual-divider { height: 1px; width: 100%; }
+
+      .stage-ledger-row {
+        grid-template-columns: 52px minmax(0, 1fr) auto;
+        gap: 8px;
+        margin: 0; padding: 11px 0;
+      }
+      .st-unlock, .st-actions { grid-column: 1 / -1; justify-content: flex-start; }
+      .delivery-grid { grid-template-columns: 1fr; gap: 28px; }
+
+      .blueprint-columns { grid-template-columns: 1fr; gap: 10px; }
+      .catalog-page { padding: 14px 0 20px; }
+      .catalog-header { padding-bottom: 10px; margin-bottom: 10px; }
+      .catalog-head-top { gap: 8px; margin-bottom: 10px; }
+      .page-h1 { font-size: 22px; margin-bottom: 4px; }
+      .head-progress-inline { gap: 8px 12px; margin-top: 6px; font-size: 13px; }
+      .prog-bar-track { width: 100px; }
+      .filter-toolbar { gap: 8px; }
+      .pill-group { width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+      .filter-pill { height: 28px; padding: 0 9px; font-size: 13px; }
+      .search-box { min-width: 0; width: 100%; }
+      .stage-spine {
+        position: sticky; top: 48px; z-index: 25;
+        flex-direction: row; overflow-x: auto; max-height: none;
+        background: var(--bg-canvas);
+        padding: 6px 0; border-bottom: 1px solid var(--border-hairline);
+      }
+      .spine-btn { white-space: nowrap; padding: 6px 10px; }
+      .spine-btn.active::before { left: 6px; right: 6px; bottom: 0; top: auto; width: auto; height: 2.5px; }
+
+      .lesson-row {
+        grid-template-columns: 22px 44px minmax(0, 1fr);
+        gap: 8px;
+        margin: 0; padding: 9px 0;
+      }
+      .ls-meta, .ls-go { grid-column: 3; text-align: left; white-space: normal; }
+      .elective-row { grid-template-columns: 1fr; gap: 4px; }
+
+      .km-row-wrap { margin: 0; }
+      .km-row-btn {
+        grid-template-columns: 44px minmax(0, 1fr) auto;
+        gap: 6px 8px;
+        padding: 10px 0;
+      }
+      .km-col-pos { grid-column: 2; white-space: normal; }
+      .km-col-act { grid-column: 3; text-align: right; white-space: nowrap; }
+      .km-detail-pane { padding: 12px 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-stage">跳至主内容</a>
+
+  <!-- Shared 48px Single-Rail Header (<SiteTopRail>) -->
+  <header class="site-rail" id="site-rail">
+    <div class="rail-left">
+      <button type="button" class="brand-link" data-nav="home" aria-label="Agent Lab 首页">
+        <span class="brand-mark">{}</span>
+        <span class="hide-mobile">Agent Lab</span>
+      </button>
+      <span class="rail-sep hide-mobile" aria-hidden="true"></span>
+      <nav class="nav-track" id="primary-nav" aria-label="全站主导航">
+        <span class="nav-slider instant" id="nav-slider" aria-hidden="true"></span>
+        <button type="button" class="nav-btn" data-nav="home" id="nav-btn-home" aria-current="page">首页</button>
+        <button type="button" class="nav-btn" data-nav="curriculum" id="nav-btn-curriculum">
+          <span class="hide-mobile">课程目录</span>
+          <span class="show-mobile">目录</span>
+          <span class="nav-count hide-mobile" id="nav-prog-badge">108 课</span>
+        </button>
+        <button type="button" class="nav-btn" data-nav="knowledge" id="nav-btn-knowledge">
+          <span class="hide-mobile">知识点映射</span>
+          <span class="show-mobile">映射</span>
+          <span class="nav-count hide-mobile">208</span>
+        </button>
+        <button type="button" class="nav-btn show-mobile" data-handoff="/experience" data-handoff-label="成品体验（/experience）">体验</button>
+      </nav>
+      <button type="button" class="rail-ext-link hide-mobile" data-handoff="/experience" data-handoff-label="成品体验（/experience）">
+        <span class="agent-dot" aria-hidden="true"></span>
+        <span>成品体验</span>
+      </button>
+    </div>
+
+    <div class="rail-right">
+      <button type="button" class="btn-quiet" id="btn-open-records" aria-haspopup="dialog" aria-label="学习记录与备份" title="学习记录与历史草稿备份">
+        <svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+        <span class="amber-dot" id="legacy-draft-dot" hidden aria-hidden="true"></span>
+        <span class="hide-mobile">学习记录与备份</span>
+      </button>
+      <button type="button" class="btn-surface compact" id="rail-primary-cta" data-route-project="true">
+        <span id="rail-cta-label">进入工作区</span>
+        <svg class="svg-ico hide-mobile" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="btn-theme-toggle" aria-label="切换深浅色主题" title="切换深浅色主题">
+        <svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="handoff-bar" id="handoff-banner" hidden role="status">
+    <div class="handoff-inner">
+      <div id="handoff-text"></div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button type="button" class="btn-surface compact" id="btn-close-handoff">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-stage">
+    <!-- =======================================================================
+         VIEW 1: HOME (/) — Single Solid Jade Primary CTA + 3-Beat Workbench
+         ======================================================================= -->
+    <div id="view-home">
+      <section class="hero-section" aria-label="首屏对话构建实操台">
+        <div class="shell-wrap">
+          <div class="hero-spec-head">
+            <div>
+              <h1 class="hero-title">
+                用工程化提示词推进补丁，<br />
+                在真实沙箱里跑通<span class="hero-title-accent nowrap">业务助理 Agent</span>。
+              </h1>
+            </div>
+            <div class="hero-lead-col" id="hero-bifurcation">
+              <p class="hero-lead">
+                围绕同一份可独立导出的 <span class="nowrap">TypeScript</span> 工程，通过 <span class="nowrap">108 节</span>主线课掌握工具校验、报告审批、断点恢复与双版本评测。默认模拟沙箱免密钥即开即练。
+              </p>
+              <div class="hero-actions-row">
+                <button type="button" class="btn-primary" data-route-project="true">
+                  <span>从 S1 第 1 课开始构建</span>
+                  <svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+                <button type="button" class="btn-surface" data-handoff="/experience" data-handoff-label="成品体验（/experience）">
+                  <span class="agent-dot" aria-hidden="true"></span>
+                  <span>先试玩成品业务助理</span>
+                </button>
+                <button type="button" class="hero-text-link" data-nav="curriculum">完整目录 →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Centerpiece: Pre-rendered Interactive 3-Beat Workbench Apparatus -->
+          <div class="relay-workbench">
+            <div class="relay-topbar">
+              <div class="scenario-tabs" role="tablist" aria-label="首屏实操课时切片">
+                <button type="button" class="scen-tab" role="tab" data-hero-scen="s1">
+                  <span class="hide-mobile">S1 · 01 发出最小模型请求</span>
+                  <span class="show-mobile">S1·01 最小请求</span>
+                </button>
+                <button type="button" class="scen-tab active" role="tab" aria-selected="true" data-hero-scen="s2">
+                  <span class="hide-mobile">S2 · 11 拦截越权销售查询参数</span>
+                  <span class="show-mobile">S2·11 参数校验</span>
+                </button>
+                <button type="button" class="scen-tab" role="tab" data-hero-scen="s4">
+                  <span class="hide-mobile">S4 · 45 审批后幂等交付周报</span>
+                  <span class="show-mobile">S4·45 审批交付</span>
+                </button>
+              </div>
+              <div class="relay-topbar-right hide-mobile">
+                <div class="relay-steps-indicator" id="relay-steps-indicator">
+                  <span class="relay-step-pill lit" data-step="1">1. 提示词意图</span>
+                  <span>→</span>
+                  <span class="relay-step-pill lit" data-step="2">2. 多文件补丁</span>
+                  <span>→</span>
+                  <span class="relay-step-pill lit" data-step="3">3. 沙箱验收</span>
+                </div>
+                <button type="button" class="btn-surface compact" id="btn-replay-relay">
+                  <svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  <span>重演三拍接力</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Mobile 390px 3-Beat Closed-Loop Switcher (natural 1 -> 2 -> 3 order, default active on Beat 2!) -->
+            <div class="mobile-beat-bar" id="mobile-beat-bar" role="tablist" aria-label="手机端三拍切换">
+              <button type="button" class="mob-beat-btn" data-mob-beat="1" id="mob-beat-1">1. 提示词 3/3</button>
+              <button type="button" class="mob-beat-btn active" data-mob-beat="2" id="mob-beat-2">2. 补丁 +8 -2</button>
+              <button type="button" class="mob-beat-btn" data-mob-beat="3" id="mob-beat-3">3. 沙箱 3/3 ✓</button>
+            </div>
+
+            <div class="relay-grid" id="relay-grid" data-mob-beat="2">
+              <!-- Static Frame-0 Col 1 -->
+              <div class="relay-col hero-col-1" id="hero-col-prompt">
+                <div class="col-head">
+                  <span class="role-tag builder"><span class="builder-dot"></span>模拟编码助手 · 导学对话</span>
+                  <span class="mono" style="color:var(--fg-muted);">S2 · 11/108</span>
+                </div>
+                <div class="col-body">
+                  <div class="prompt-sheet">
+                    <div class="prompt-sheet-label">
+                      <span>学习者输入开发提示词</span>
+                      <span class="mono">意图要素 3/3</span>
+                    </div>
+                    <div class="prompt-quote">在真正执行工具前检查模型请求的工具名与参数：仅放行 query_sales，校验 month 属于 1–12 的整数且 region 非空；未注册工具或越界参数直接返回结构化错误码，不进入底层查询。</div>
+                    <div class="intent-list">
+                      <span class="intent-chip">✓ 白名单核对工具名 query_sales</span>
+                      <span class="intent-chip">✓ 拦截越界月份与空地区</span>
+                      <span class="intent-chip">✓ 返回可定位错误码供模型修正</span>
+                    </div>
+                  </div>
+                  <div class="builder-reply">
+                    <div class="builder-reply-title"><span>已补齐 src/main.ts 工具前置校验</span></div>
+                    <p class="builder-reply-text">第 16–22 行先核对白名单与月份区间 1..12，把未知工具如 drop_sales 挡在数据层之外，并保留完整错误轨迹定位。</p>
+                  </div>
+                  <div class="col-foot">
+                    <span>补丁已同步至代码与沙箱</span>
+                    <button type="button" class="btn-surface compact" data-open-lesson="validate-sales-call">进入本课工作区 →</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Static Frame-0 Col 2 -->
+              <div class="relay-col relay-col-code hero-col-2" id="hero-col-code">
+                <div class="col-head">
+                  <span class="mono" style="font-weight:620;">src/main.ts</span>
+                  <span class="mono">
+                    <span>练习起点 → 参考实现</span>
+                    <span class="diff-stat-add">+8</span>
+                    <span class="diff-stat-del">-2</span>
+                  </span>
+                </div>
+                <div class="code-lines" role="region" aria-label="本课多文件代码补丁">
+                  <div class="code-row" data-hero-line="13"><span class="ln-num">13</span><span class="ln-sig"> </span><span class="code-cell-text" style="padding-left:2ch;text-indent:-2ch"><span class="syn-k">export async function</span> <span class="syn-f">dispatchToolCall</span>(call: <span class="syn-t">ProposedCall</span>, db: <span class="syn-t">SalesAdapter</span>) {</span></div>
+                  <div class="code-row del" data-hero-line="14"><span class="ln-num">14</span><span class="ln-sig">-</span><span class="code-cell-text" style="padding-left:4ch;text-indent:-4ch">  <span class="syn-c">// 直接透传模型参数，未知工具会导致运行异常</span></span></div>
+                  <div class="code-row del" data-hero-line="15"><span class="ln-num">15</span><span class="ln-sig">-</span><span class="code-cell-text" style="padding-left:4ch;text-indent:-4ch">  <span class="syn-k">return</span> db.<span class="syn-f">query</span>(call.args);</span></div>
+                  <div class="code-row add" data-hero-line="16"><span class="ln-num">16</span><span class="ln-sig">+</span><span class="code-cell-text" style="padding-left:4ch;text-indent:-4ch">  <span class="syn-k">if</span> (call.name !== <span class="syn-s">"query_sales"</span>) {</span></div>
+                  <div class="code-row add" data-hero-line="17"><span class="ln-num">17</span><span class="ln-sig">+</span><span class="code-cell-text" style="padding-left:6ch;text-indent:-6ch">    <span class="syn-k">return</span> { ok: <span class="syn-k">false</span>, code: <span class="syn-s">"unknown_tool"</span>, tool: call.name };</span></div>
+                  <div class="code-row add" data-hero-line="18"><span class="ln-num">18</span><span class="ln-sig">+</span><span class="code-cell-text" style="padding-left:4ch;text-indent:-4ch">  }</span></div>
+                  <div class="code-row add" data-hero-line="19"><span class="ln-num">19</span><span class="ln-sig">+</span><span class="code-cell-text" style="padding-left:4ch;text-indent:-4ch">  <span class="syn-k">const</span> { month, region } = call.args;</span></div>
+                  <div class="code-row add focused" data-hero-line="20"><span class="ln-num">20</span><span class="ln-sig">+</span><span class="code-cell-text" style="padding-left:4ch;text-indent:-4ch">  <span class="syn-k">if</span> (!Number.<span class="syn-f">isInteger</span>(month) || month &lt; 1 || month &gt; 12 || !region?.<span class="syn-f">trim</span>()) {</span></div>
+                  <div class="code-row add" data-hero-line="21"><span class="ln-num">21</span><span class="ln-sig">+</span><span class="code-cell-text" style="padding-left:6ch;text-indent:-6ch">    <span class="syn-k">return</span> { ok: <span class="syn-k">false</span>, code: <span class="syn-s">"invalid_args"</span>, field: <span class="syn-s">"month_or_region"</span> };</span></div>
+                  <div class="code-row add" data-hero-line="22"><span class="ln-num">22</span><span class="ln-sig">+</span><span class="code-cell-text" style="padding-left:4ch;text-indent:-4ch">  }</span></div>
+                  <div class="code-row add" data-hero-line="23"><span class="ln-num">23</span><span class="ln-sig">+</span><span class="code-cell-text" style="padding-left:4ch;text-indent:-4ch">  <span class="syn-k">return</span> { ok: <span class="syn-k">true</span>, rows: <span class="syn-k">await</span> db.<span class="syn-f">query</span>({ month, region: region.<span class="syn-f">trim</span>() }) };</span></div>
+                  <div class="code-row" data-hero-line="24"><span class="ln-num">24</span><span class="ln-sig"> </span><span class="code-cell-text" style="padding-left:2ch;text-indent:-2ch">}</span></div>
+                </div>
+              </div>
+
+              <!-- Static Frame-0 Col 3 -->
+              <div class="relay-col hero-col-3" id="hero-col-sandbox">
+                <div class="col-head">
+                  <span class="role-tag agent"><span class="agent-dot"></span>业务助理 Agent · QuickJS 沙箱</span>
+                  <span class="mono" style="color:var(--fg-muted);">隔离执行</span>
+                </div>
+                <div class="col-body">
+                  <div class="sandbox-switch-bar" role="group" aria-label="切换沙箱验证输入">
+                    <button type="button" class="sbx-mode-btn active" data-hero-fault="normal">正常调用：华东 10 月</button>
+                    <button type="button" class="sbx-mode-btn" data-hero-fault="fault">注入越权 drop_sales</button>
+                  </div>
+                  <div class="sbx-answer-box">核实完成（数据集 v3）：命中 row-01、row-04 共 2 条华东 10 月线上订单，净额合计 ¥418,500.00。</div>
+                  <div>
+                    <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--fg-muted);margin-bottom:6px;">
+                      <span>执行轨迹（点击步骤联动源码行）</span>
+                      <span class="mono">确定性模拟</span>
+                    </div>
+                    <div class="trace-timeline">
+                      <button type="button" class="trace-step" data-hero-trace-line="13"><span>1. 模型提议 query_sales(10 月, 华东)</span><span class="mono">11 ms</span></button>
+                      <button type="button" class="trace-step focused" data-hero-trace-line="20"><span>2. 通过工具名白名单与 1..12 月份范围检查</span><span class="mono">2 ms</span></button>
+                      <button type="button" class="trace-step" data-hero-trace-line="23"><span>3. 执行 db.query 返回 row-01、row-04 记录</span><span class="mono">19 ms</span></button>
+                      <button type="button" class="trace-step" data-hero-trace-line="23"><span>4. 依据返回事实生成带来源编号的回答</span><span class="mono">10 ms</span></button>
+                    </div>
+                  </div>
+                  <div class="checks-stamp">
+                    <span>✓ 3 / 3 验收套件通过（正常查询 + 未知工具 + 越界月份）</span>
+                    <span class="mono">42 ms</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Scroll-Driven Architecture Blueprint Topology (Expands 0.91 -> 1.00 Climax) -->
+      <section class="evolution-band" id="evolution-pin" aria-label="同一份工程四阶段拓扑演进">
+        <div class="shell-wrap evolution-stage-inner">
+          <div class="evo-head-bar">
+            <h2 class="section-h2">不换玩具样例：108 课始终生长在同一份 <code class="mono">agent-project/</code> 工程上</h2>
+            <button type="button" class="skip-narrative-link" id="btn-skip-evo">跳至双层架构说明 ↓</button>
+          </div>
+
+          <div class="evo-grid">
+            <div class="evo-acts-nav" role="tablist" aria-label="工程演进四阶段">
+              <button type="button" class="evo-act-item active" data-evo-act="0">
+                <div class="evo-act-top">
+                  <span>第 1 阶段 · S1–S2 最小闭环与参数校验</span>
+                  <span class="mono" style="color:var(--fg-muted);font-size:13px;">3 → 12 文件</span>
+                </div>
+                <div class="evo-act-desc">从单次模型请求出发，补齐流式传输、工具参数白名单与首个失败步骤轨迹定位。</div>
+              </button>
+              <button type="button" class="evo-act-item" data-evo-act="1">
+                <div class="evo-act-top">
+                  <span>第 2 阶段 · S3–S5 会话审批与断点续跑</span>
+                  <span class="mono" style="color:var(--fg-muted);font-size:13px;">12 → 23 文件</span>
+                </div>
+                <div class="evo-act-desc">接入上下文预算、显式授权偏好、人工审批回执绑定与进程中断后无重复查询恢复。</div>
+              </button>
+              <button type="button" class="evo-act-item" data-evo-act="2">
+                <div class="evo-act-top">
+                  <span>第 3 阶段 · S6–S8 协议通信与容错隔离</span>
+                  <span class="mono" style="color:var(--fg-muted);font-size:13px;">23 → 36 文件</span>
+                </div>
+                <div class="evo-act-desc">打通 MCP 子进程通信、受限代码分析沙盒、分类重试熔断与外部敌意材料抗注入隔离。</div>
+              </button>
+              <button type="button" class="evo-act-item" data-evo-act="3">
+                <div class="evo-act-top">
+                  <span>第 4 阶段 · S9–S10 基准评测与独立交付</span>
+                  <span class="mono" style="color:var(--fg-muted);font-size:13px;">42 个模块</span>
+                </div>
+                <div class="evo-act-desc">用固定样本对比双源码版本差异，一键导出包含本地 Web 端与 MCP 服务的独立可运行工程。</div>
+              </button>
+            </div>
+
+            <div class="evo-blueprint-viewport">
+              <div class="evo-board-top">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span class="mono" style="font-weight:650;">agent-project/</span>
+                  <span class="role-tag neutral" id="evo-stage-pill">当前范围：S1–S2 核心请求与工具主干</span>
+                </div>
+                <div class="evo-file-counter" id="evo-file-counter">12 / 42 模块已解锁</div>
+              </div>
+
+              <!-- Protagonist Architecture Schematic: Expands from scale(0.91) to full scale(1.00) at 42/42 -->
+              <div class="evo-topology-rig" id="evo-topology-rig" style="transform: scale(0.91);">
+                <!-- Trunk: Core Execution Pipeline -->
+                <div class="schem-spine-band">
+                  <div class="schem-band-head">
+                    <span>主干执行链路（S1–S2 · 请求预算、流式输出与工具门禁）</span>
+                    <span class="mono" style="color:var(--role-agent);">已就绪</span>
+                  </div>
+                  <div class="schem-pipeline">
+                    <div class="schem-node lit"><span>src/main.ts</span><span>入口</span></div>
+                    <span class="schem-arrow">──▶</span>
+                    <div class="schem-node lit"><span>model-client.ts</span><span>流式/预算</span></div>
+                    <span class="schem-arrow">──▶</span>
+                    <div class="schem-node lit"><span>query-sales.ts</span><span>1..12 守卫</span></div>
+                  </div>
+                </div>
+
+                <!-- Schematic Signal Bus Wiring -->
+                <svg class="schem-wiring-svg" viewBox="0 0 740 28" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M185 0 V14 H555 V0" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="4 3" fill="none" />
+                  <line x1="185" y1="14" x2="185" y2="28" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="4 3" />
+                  <line x1="555" y1="14" x2="555" y2="28" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="4 3" />
+                  <path id="evo-wire-left" d="M370 0 V14 H185 V28" stroke="var(--accent-primary)" stroke-width="2.2" fill="none" opacity="0.2" />
+                  <path id="evo-wire-right" d="M370 0 V14 H555 V28" stroke="var(--accent-primary)" stroke-width="2.2" fill="none" opacity="0.2" />
+                  <circle cx="370" cy="4" r="3.5" fill="var(--accent-primary)" />
+                </svg>
+
+                <!-- Parallel Subsystem Branches (Unfold progressively on scroll!) -->
+                <div class="schem-branches">
+                  <div class="schem-branch locked" id="evo-c1">
+                    <div class="schem-band-head">
+                      <span>状态账本与审批总线（S3–S5）</span>
+                      <span class="mono" id="evo-c1-state" style="color:var(--fg-muted);">待接入 (+11)</span>
+                    </div>
+                    <div class="schem-branch-collapsed-hint">[ 预留总线插槽：会话预算 / 报告审批 / 断点续跑 ]</div>
+                    <div class="schem-tree-list">
+                      <div class="schem-tree-row primary-mod"><span>├─ src/conversations.ts</span><span>会话预算</span></div>
+                      <div class="schem-tree-row primary-mod"><span>├─ src/report-approval.ts</span><span>摘要锁绑定</span></div>
+                      <div class="schem-tree-row primary-mod"><span>├─ src/task-recovery.ts</span><span>无重放续跑</span></div>
+                      <div class="schem-tree-row"><span>└─ src/preferences.ts</span><span>授权记忆</span></div>
+                    </div>
+                  </div>
+
+                  <div class="schem-branch locked" id="evo-c2">
+                    <div class="schem-band-head">
+                      <span>外部协议与隔离沙盒（S6–S8）</span>
+                      <span class="mono" id="evo-c2-state" style="color:var(--fg-muted);">待接入 (+13)</span>
+                    </div>
+                    <div class="schem-branch-collapsed-hint">[ 预留总线插槽：MCP 进程 / 受限分析 / 熔断隔离 ]</div>
+                    <div class="schem-tree-list">
+                      <div class="schem-tree-row primary-mod"><span>├─ src/mcp-transport.ts</span><span>stdio/HTTP</span></div>
+                      <div class="schem-tree-row primary-mod"><span>├─ src/bounded-analysis.ts</span><span>受限计算</span></div>
+                      <div class="schem-tree-row primary-mod"><span>├─ src/circuit-breaker.ts</span><span>退避与熔断</span></div>
+                      <div class="schem-tree-row"><span>└─ src/hostile-guard.ts</span><span>抗注入隔离</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="evo-standalone-bar locked" id="evo-standalone-bar">
+                <span id="evo-standalone-text">S9–S10 解锁：<code class="mono">src/evaluation.ts</code> 双版本基准对比 + <code class="mono">standalone/server.ts</code> 本地 127.0.0.1:4102 独立交付包</span>
+                <button type="button" class="btn-surface compact" data-handoff="/experience" data-handoff-label="成品体验（/experience）">打开成品体验 →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Open-Canvas Dual-Layer Architecture (No outer card boxes) -->
+      <section class="dual-layer-section" id="dual-layer-section" aria-label="双层 Agent 职责边界">
+        <div class="shell-wrap">
+          <div class="dual-head">
+            <h2 class="section-h2">严格区分「教你写代码的助手」与「你亲手交付的业务助理」</h2>
+            <p style="font-size:14px;color:var(--fg-secondary);">网页零密钥即可跑完 108 课全部验收，产物代码无任何课程黑盒锁定。</p>
+          </div>
+
+          <svg class="dual-caliper-svg" viewBox="0 0 1176 42" fill="none" aria-hidden="true">
+            <path id="caliper-left" d="M588 10 L568 34 H2" stroke="var(--border-strong)" stroke-width="1.5" />
+            <path id="caliper-right" d="M588 10 L608 34 H1174" stroke="var(--border-strong)" stroke-width="1.5" />
+            <circle cx="290" cy="34" r="4" fill="var(--role-builder)" />
+            <circle cx="886" cy="34" r="4" fill="var(--role-agent)" />
+          </svg>
+
+          <div class="dual-columns">
+            <div class="dual-col" id="dual-col-left">
+              <h3 class="dual-col-title">
+                <span class="role-tag builder">教学引导层</span>
+                <span>模拟编码助手</span>
+              </h3>
+              <p class="prose-limit" style="color:var(--fg-secondary);">根据你输入的开发提示词核对 2–3 项工程意图要素，展示预设多文件补丁与行级原因点拨，不接入外部编码大模型。</p>
+              <div class="dual-spec-rows">
+                <div class="dual-spec-row">
+                  <div class="dual-spec-k">执行方式</div>
+                  <div class="dual-spec-v">浏览器本地确定性匹配，零 API 账单、零生成抖动，附参考提示词双保底</div>
+                </div>
+                <div class="dual-spec-row">
+                  <div class="dual-spec-k">代码审阅</div>
+                  <div class="dual-spec-v">只读多文件树与词级 Diff 视图，专注判断边界条件、接口契约与改动位置</div>
+                </div>
+                <div class="dual-spec-row">
+                  <div class="dual-spec-k">跨课推进</div>
+                  <div class="dual-spec-v">每课独立从练习起点推进到参考实现，随时跳课或刷新恢复，无需手合冲突草稿</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="dual-divider" aria-hidden="true"></div>
+
+            <div class="dual-col" id="dual-col-right">
+              <h3 class="dual-col-title">
+                <span class="role-tag agent">被构建产物层</span>
+                <span>业务助理 Agent</span>
+              </h3>
+              <p class="prose-limit" style="color:var(--fg-secondary);">你在课程中逐步补齐的真实 TypeScript 工程，负责查询核实销售数据、起草待审报告、恢复中断任务并接受回归评测。</p>
+              <div class="dual-spec-rows">
+                <div class="dual-spec-row">
+                  <div class="dual-spec-k">沙箱验证</div>
+                  <div class="dual-spec-v">在网页 QuickJS 隔离沙箱真实运行源码，注入 10 类模拟故障跑通自动化验收套件</div>
+                </div>
+                <div class="dual-spec-row">
+                  <div class="dual-spec-k">真实模型连接</div>
+                  <div class="dual-spec-v">默认使用确定性模拟响应；可在 E0 选修课填入会话级临时 Key 实测 OpenAI 或 DeepSeek</div>
+                </div>
+                <div class="dual-spec-row">
+                  <div class="dual-spec-k">本地独立运行</div>
+                  <div class="dual-spec-v">任意阶段均可下载完整源码包，在本地 IDE 自由改写并启动独立 Node 与 MCP 服务</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: 10-Stage + E0 Blueprint Ledger -->
+      <section class="roadmap-band" id="roadmap-section" aria-label="阶段演进路线表">
+        <div class="shell-wrap">
+          <div class="roadmap-head">
+            <h2 class="section-h2">10 个主线阶段（108 课）与 E0 真实模型连接（2 课）</h2>
+            <button type="button" class="hero-text-link" data-nav="curriculum">打开完整 110 课目录与进度筛选 →</button>
+          </div>
+          <div class="stage-ledger-table" id="home-stage-ledger"></div>
+        </div>
+      </section>
+
+      <!-- Section 5: High-Contrast Dark Slate Delivery Dock & Footer -->
+      <footer class="delivery-slate-band" id="delivery-dock" aria-label="独立交付与全站底部导航">
+        <div class="shell-wrap">
+          <div class="delivery-grid">
+            <div class="term-panel">
+              <div class="term-head">
+                <span>导出独立工程本地运行实录（standalone）</span>
+                <span>Node 22 · QuickJS · MCP HTTP</span>
+              </div>
+              <div><span class="term-cmd">$ pnpm install &amp;&amp; pnpm start</span></div>
+              <div>[mcp-sales] HTTP 工具子进程已就绪 · 数据集 sales-2026-q4 (v3)</div>
+              <div>[agent-host] 已加载 <span class="term-ok">project/</span> 下 42 个 TypeScript 模块（热加载监听中）</div>
+              <div>[report-lock] 本地交付目录 <span class="term-cmd">.course-reports/</span> 写锁校验通过</div>
+              <div><span class="term-ok" id="term-ready-line">✓ 经营业务助理运行于 http://127.0.0.1:4102</span></div>
+            </div>
+
+            <div>
+              <h2 class="delivery-cta-title">打开浏览器即可开始第一课，结课时带走整套可独立部署源码。</h2>
+              <p class="delivery-cta-desc">无需注册账号或预置密钥。学习记录保存在当前浏览器，历史旧版手写草稿与 64 节归档旧课均保留只读导出通道。</p>
+              <div style="display:flex;flex-wrap:wrap;gap:12px;">
+                <button type="button" class="btn-jade-bright" data-route-project="true" id="footer-primary-cta">从 S1 第 1 课开始构建 →</button>
+                <button type="button" class="btn-slate-outline" data-handoff="/experience" data-handoff-label="成品体验（/experience）">先试玩成品业务助理</button>
+                <button type="button" class="btn-slate-outline" data-nav="curriculum">浏览 108 课完整目录</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="site-footer-bar">
+            <div>Agent Lab · 对话式业务助理 Agent 工程实践课程</div>
+            <div class="footer-links">
+              <button type="button" class="footer-link-btn" data-nav="curriculum">新版课程目录（108+2 课）</button>
+              <button type="button" class="footer-link-btn" data-nav="knowledge">原知识点映射（208 项）</button>
+              <button type="button" class="footer-link-btn" data-open-records="true">学习记录与历史草稿备份</button>
+              <button type="button" class="footer-link-btn" data-nav="archive">旧版 64 课只读归档（/archive）</button>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- =======================================================================
+         VIEW 2: FULL-PAGE CURRICULUM (/curriculum)
+         ======================================================================= -->
+    <div id="view-curriculum" hidden>
+      <div class="shell-wrap catalog-page">
+        <header class="catalog-header">
+          <div class="catalog-head-top">
+            <div>
+              <h1 class="page-h1">课程目录与阶段演进蓝图</h1>
+              <p style="color:var(--fg-secondary);">主线 <span class="nowrap">S1–S10</span> 共 <span class="nowrap">108 节课时</span>，另附 <span class="nowrap">E0 共 2 节</span>可跳过的真实模型连接选做课，支持任意跳课练习。</p>
+              <div class="head-progress-inline" id="curr-progress-strip"></div>
+            </div>
+          </div>
+
+          <div class="filter-toolbar">
+            <div class="pill-group" role="tablist" aria-label="课时范围筛选">
+              <button type="button" class="filter-pill active" data-curr-filter="all">全部课时 (110)</button>
+              <button type="button" class="filter-pill" data-curr-filter="remaining" id="pill-curr-rem">待继续 / 未通过</button>
+              <button type="button" class="filter-pill" data-curr-filter="challenge">阶段挑战与演示 (8)</button>
+              <button type="button" class="filter-pill" data-curr-filter="optional">E0 真实模型选做 (2)</button>
+            </div>
+
+            <div class="search-box">
+              <svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input type="search" class="search-input" id="curr-search-input" placeholder="搜索课名、源码文件或原课号 0.5" aria-label="搜索课程目录" />
+              <button type="button" class="search-clear" id="curr-search-clear" hidden aria-label="清空搜索">×</button>
+            </div>
+          </div>
+        </header>
+
+        <div class="blueprint-columns">
+          <aside class="stage-spine" id="curr-stage-spine" aria-label="阶段快速跳转"></aside>
+          <div id="curr-stages-container"></div>
+        </div>
+
+        <footer class="inner-page-footer">
+          <div>全部课时均在浏览器本地沙箱确定性验收，不依赖外部编码模型密钥。</div>
+          <div class="footer-links">
+            <button type="button" class="inner-footer-btn" data-nav="knowledge">原知识点映射（208 项）</button>
+            <button type="button" class="inner-footer-btn" data-open-records="true">导出学习记录与旧版草稿备份</button>
+            <button type="button" class="inner-footer-btn" data-nav="archive">旧版 64 课只读归档（/archive）</button>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         VIEW 3: KNOWLEDGE MAP (/knowledge-map)
+         ======================================================================= -->
+    <div id="view-knowledge" hidden>
+      <div class="shell-wrap catalog-page">
+        <header class="catalog-header">
+          <div class="catalog-head-top">
+            <div>
+              <h1 class="page-h1">原大纲知识点与新版工程位置映射</h1>
+              <p style="color:var(--fg-secondary);">完整保留原 17 章 <span class="nowrap">208 个课号</span>的能力目标，关联新版对话式课时、起止源码快照与验收规则；原 <span class="nowrap">64 节</span>曾发布旧课同步提供只读归档入口。</p>
+            </div>
+            <div>
+              <button type="button" class="btn-surface compact" data-nav="archive">打开旧版 64 课只读归档 (/archive)</button>
+            </div>
+          </div>
+
+          <div class="filter-toolbar">
+            <div class="pill-group" role="tablist" aria-label="知识点归属筛选">
+              <button type="button" class="filter-pill active" data-km-cat="all">全部 (208)</button>
+              <button type="button" class="filter-pill" data-km-cat="主线">主线已上线 (154)</button>
+              <button type="button" class="filter-pill" data-km-cat="主线＋选修">主线+选修 (9)</button>
+              <button type="button" class="filter-pill" data-km-cat="选做">E0 选做 (2)</button>
+              <button type="button" class="filter-pill" data-km-cat="选修">后续选修规划 (43)</button>
+              <button type="button" class="filter-pill" data-km-cat="published">含旧版已发布正文 (64)</button>
+            </div>
+
+            <div class="search-box">
+              <svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input type="search" class="search-input" id="km-search-input" placeholder="输入原课号 0.5、4.1 或关键词检索" aria-label="搜索原知识点" />
+              <button type="button" class="search-clear" id="km-search-clear" hidden aria-label="清空知识点检索">×</button>
+            </div>
+          </div>
+        </header>
+
+        <div class="blueprint-columns">
+          <aside class="stage-spine" id="km-chapter-spine" aria-label="原 17 章快速定位"></aside>
+          <div>
+            <div class="km-list-head">
+              <span id="km-result-count" role="status">共匹配 208 个原大纲知识点</span>
+              <span class="hide-mobile">点击条目展开源码快照锚点、验收规则与旧课归档链接</span>
+            </div>
+            <div id="km-rows-container"></div>
+          </div>
+        </div>
+
+        <footer class="inner-page-footer">
+          <div>旧版单课手动完成标记不自动折算为新版验收通过，新版进度以沙箱实际行为验收为准。</div>
+          <div class="footer-links">
+            <button type="button" class="inner-footer-btn" data-nav="curriculum">新版课程目录（108+2 课）</button>
+            <button type="button" class="inner-footer-btn" data-open-records="true">学习记录与旧版草稿备份</button>
+            <button type="button" class="inner-footer-btn" data-nav="archive">旧版 64 课只读归档（/archive）</button>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         VIEW 4: LEGACY ARCHIVE BRIDGE PREVIEW (/archive)
+         ======================================================================= -->
+    <div id="view-archive" hidden>
+      <div class="archive-bridge-banner">
+        <div class="archive-bridge-inner">
+          <div><strong>旧版只读归档模式（/archive）</strong> · 第 0–4 章保留 64 节已发布单文件旧课原文与个人单课草稿导出；第 5–16 章为原规划课号映射。</div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-surface compact" data-nav="knowledge">查找知识点在新版的位置</button>
+            <button type="button" class="btn-primary compact" data-nav="curriculum">返回新版 108 课目录 →</button>
+          </div>
+        </div>
+      </div>
+      <div class="shell-wrap catalog-page">
+        <header class="catalog-header">
+          <h1 class="page-h1">旧版课时与单课草稿只读归档</h1>
+          <p style="color:var(--fg-secondary);">此页面保留早期单文件课程原文查阅与个人旧草稿只读导出。旧链接 <code class="mono">/lessons/[lessonId]</code> 持续可访问，并附对应新版工程课时入口。</p>
+        </header>
+        <div class="stage-ledger-table" id="archive-chapters-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Global Learning Records & Legacy Handwritten Draft Read-Only Backup Modal -->
+  <div class="modal-backdrop" id="records-modal" hidden role="dialog" aria-modal="true" aria-labelledby="records-modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 class="modal-title" id="records-modal-title">学习记录与历史草稿只读备份</h2>
+        <button type="button" class="icon-btn" id="btn-close-records" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="modal-body" id="records-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="./vendor/course-data.js"></script>
+  <script src="./vendor/lenis.min.js"></script>
+  <script src="./vendor/gsap.min.js"></script>
+  <script src="./vendor/ScrollTrigger.min.js"></script>
+  <script>
+    (function () {
+      const DATA = window.COURSE_PROTO_DATA || { stages: [], lessons: [], topics: [], chapters: [], futureCourses: [] };
+
+      /* Minimal valid PKZIP builder (produces genuine unzippable .zip archive) */
+      function buildValidZipBytes(files) {
+        const enc = new TextEncoder();
+        const crcTable = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          crcTable[n] = c >>> 0;
+        }
+        function crc32(bytes) {
+          let c = 0xffffffff;
+          for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+          return (c ^ 0xffffffff) >>> 0;
+        }
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+        for (const f of files) {
+          const nameBytes = enc.encode(f.name);
+          const dataBytes = enc.encode(f.content);
+          const crc = crc32(dataBytes);
+          const local = new Uint8Array(30 + nameBytes.length + dataBytes.length);
+          const lv = new DataView(local.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, dataBytes.length, true);
+          lv.setUint32(22, dataBytes.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          local.set(nameBytes, 30);
+          local.set(dataBytes, 30 + nameBytes.length);
+          localParts.push(local);
+
+          const central = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(central.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, dataBytes.length, true);
+          cv.setUint32(24, dataBytes.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint32(42, offset, true);
+          central.set(nameBytes, 46);
+          centralParts.push(central);
+          offset += local.length;
+        }
+        const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+
+        const total = offset + centralSize + 22;
+        const out = new Uint8Array(total);
+        let pos = 0;
+        for (const p of localParts) { out.set(p, pos); pos += p.length; }
+        for (const p of centralParts) { out.set(p, pos); pos += p.length; }
+        out.set(eocd, pos);
+        return out;
+      }
+
+      const HERO_SCENARIOS = {
+        s1: {
+          lessonId: 'first-model-request',
+          badge: 'S1 · 01/108',
+          prompt: '请通过预置模型客户端向 Responses 接口发送本次输入，设置 max_output_tokens 为 320，并在输入为空白字符串时直接拦截、不发起无效网络调用。',
+          intents: ['读取空输入提前拦截', '传入 input 与 320 输出预算', '返回实际 output_text'],
+          replyTitle: '已完成 src/main.ts 请求组装与空值守卫',
+          replyNote: '在第 6–8 行先对 input.trim() 判空，避免空白提问消耗模型额度；随后调用 client.responses.create 并原样返回模型文本。',
+          file: 'src/main.ts',
+          add: '+7',
+          del: '-1',
+          focusLine: 8,
+          totalMs: '28 ms',
+          mobPatchLabel: '2. 补丁 +7 -1',
+          mobCheckLabel: '3. 沙箱 4/4 ✓',
+          lines: [
+            { n: 4, t: 'ctx', h: '<span class="syn-k">export async function</span> <span class="syn-f">runAssistant</span>(input: <span class="syn-t">string</span>, client: <span class="syn-t">ModelClient</span>) {' },
+            { n: 5, t: 'del', h: '  <span class="syn-k">return</span> { text: <span class="syn-s">"待发起模型请求"</span> };' },
+            { n: 6, t: 'add', h: '  <span class="syn-k">const</span> question = input.<span class="syn-f">trim</span>();' },
+            { n: 7, t: 'add', h: '  <span class="syn-k">if</span> (!question) <span class="syn-k">return</span> { blocked: <span class="syn-k">true</span>, reason: <span class="syn-s">"empty_input"</span>, text: <span class="syn-s">""</span> };' },
+            { n: 8, t: 'add', h: '  <span class="syn-k">const</span> res = <span class="syn-k">await</span> client.responses.<span class="syn-f">create</span>({' },
+            { n: 9, t: 'add', h: '    input: question,' },
+            { n: 10, t: 'add', h: '    max_output_tokens: 320,' },
+            { n: 11, t: 'add', h: '  });' },
+            { n: 12, t: 'add', h: '  <span class="syn-k">return</span> { blocked: <span class="syn-k">false</span>, text: res.output_text };' },
+            { n: 13, t: 'ctx', h: '}' }
+          ],
+          normalLabel: '正常提问：华东回款',
+          faultLabel: '注入空白输入',
+          normalAns: '已读取模型响应（模拟模式 · 0 密钥）：华东大区 10 月已入账回款共 2 笔，合计 ¥418,500.00。',
+          faultAns: '已在请求发出前拦截空白输入（reason: empty_input），模型调用次数为 0，未产生无效开销。',
+          normalTraces: [
+            { seq: 1, name: '校验输入非空（长度 13）', ms: '1 ms', line: 6 },
+            { seq: 2, name: '调用 responses.create（预算 320）', ms: '24 ms', line: 8 },
+            { seq: 3, name: '读取动态返回文本并核对非写死常量', ms: '3 ms', line: 12 }
+          ],
+          faultTraces: [
+            { seq: 1, name: '修剪空白字符（长度 0）', ms: '1 ms', line: 6 },
+            { seq: 2, name: '命中空输入守卫，阻止请求发出', ms: '1 ms', line: 7 },
+            { seq: 3, name: '确认模型请求计数保持 0 次', ms: '1 ms', line: 7 }
+          ],
+          checksText: '4 / 4 验收套件通过（含替换响应与空值拦截）'
+        },
+        s2: {
+          lessonId: 'validate-sales-call',
+          badge: 'S2 · 11/108',
+          prompt: '在真正执行工具前检查模型请求的工具名与参数：仅放行 query_sales，校验 month 属于 1–12 的整数且 region 非空；未注册工具或越界参数直接返回结构化错误码，不进入底层查询。',
+          intents: ['白名单核对工具名 query_sales', '拦截越界月份与空地区', '返回可定位错误码供模型修正'],
+          replyTitle: '已补齐 src/main.ts 工具前置校验',
+          replyNote: '第 16–22 行先核对白名单与月份区间 1..12，把未知工具如 drop_sales 挡在数据层之外，并保留完整错误轨迹定位。',
+          file: 'src/main.ts',
+          add: '+8',
+          del: '-2',
+          focusLine: 20,
+          totalMs: '42 ms',
+          mobPatchLabel: '2. 补丁 +8 -2',
+          mobCheckLabel: '3. 沙箱 3/3 ✓',
+          lines: [
+            { n: 13, t: 'ctx', h: '<span class="syn-k">export async function</span> <span class="syn-f">dispatchToolCall</span>(call: <span class="syn-t">ProposedCall</span>, db: <span class="syn-t">SalesAdapter</span>) {' },
+            { n: 14, t: 'del', h: '  <span class="syn-c">// 直接透传模型参数，未知工具会导致运行异常</span>' },
+            { n: 15, t: 'del', h: '  <span class="syn-k">return</span> db.<span class="syn-f">query</span>(call.args);' },
+            { n: 16, t: 'add', h: '  <span class="syn-k">if</span> (call.name !== <span class="syn-s">"query_sales"</span>) {' },
+            { n: 17, t: 'add', h: '    <span class="syn-k">return</span> { ok: <span class="syn-k">false</span>, code: <span class="syn-s">"unknown_tool"</span>, tool: call.name };' },
+            { n: 18, t: 'add', h: '  }' },
+            { n: 19, t: 'add', h: '  <span class="syn-k">const</span> { month, region } = call.args;' },
+            { n: 20, t: 'add', h: '  <span class="syn-k">if</span> (!Number.<span class="syn-f">isInteger</span>(month) || month &lt; 1 || month &gt; 12 || !region?.<span class="syn-f">trim</span>()) {' },
+            { n: 21, t: 'add', h: '    <span class="syn-k">return</span> { ok: <span class="syn-k">false</span>, code: <span class="syn-s">"invalid_args"</span>, field: <span class="syn-s">"month_or_region"</span> };' },
+            { n: 22, t: 'add', h: '  }' },
+            { n: 23, t: 'add', h: '  <span class="syn-k">return</span> { ok: <span class="syn-k">true</span>, rows: <span class="syn-k">await</span> db.<span class="syn-f">query</span>({ month, region: region.<span class="syn-f">trim</span>() }) };' },
+            { n: 24, t: 'ctx', h: '}' }
+          ],
+          normalLabel: '正常调用：华东 10 月',
+          faultLabel: '注入越权 drop_sales',
+          normalAns: '核实完成（数据集 v3）：命中 row-01、row-04 共 2 条华东 10 月线上订单，净额合计 ¥418,500.00。',
+          faultAns: '前置门禁已拦截未注册工具 drop_sales（错误码 unknown_tool），底层 SalesAdapter 执行次数为 0，账本完好。',
+          normalTraces: [
+            { seq: 1, name: '模型提议 query_sales(10 月, 华东)', ms: '11 ms', line: 13 },
+            { seq: 2, name: '通过工具名白名单与 1..12 月份范围检查', ms: '2 ms', line: 20 },
+            { seq: 3, name: '执行 db.query 返回 row-01、row-04 记录', ms: '19 ms', line: 23 },
+            { seq: 4, name: '依据返回事实生成带来源编号的回答', ms: '10 ms', line: 23 }
+          ],
+          faultTraces: [
+            { seq: 1, name: '模拟异常提议 drop_sales(month: 15)', ms: '6 ms', line: 13 },
+            { seq: 2, name: '命中白名单守卫，返回 unknown_tool 拒绝', ms: '1 ms', line: 16 },
+            { seq: 3, name: '核实底层 SalesAdapter.query 调用 0 次', ms: '1 ms', line: 17 },
+            { seq: 4, name: '向业务端报告受控拦截原因，账本零污染', ms: '5 ms', line: 17 }
+          ],
+          checksText: '3 / 3 验收套件通过（正常查询 + 未知工具 + 越界月份）'
+        },
+        s4: {
+          lessonId: 'deliver-approved-report',
+          badge: 'S4 · 45/108',
+          prompt: '交付周报前必须核对审批记录处于 approved 状态且内容摘要 digest 与审批单完全一致；已存在 confirmed 回执时直接幂等返回原回执，防止重复落盘覆盖。',
+          intents: ['校验 approved 状态与版本摘要一致', '已交付报告幂等返回原回执', '写入后读回核实交付状态'],
+          replyTitle: '已更新 src/report-approval.ts 审批门禁',
+          replyNote: '第 9–15 行先返回既有 confirmed 回执，再严格比对批准摘要与当前正文哈希，杜绝篡改后<span class="nowrap">静默放行。</span>',
+          file: 'src/report-approval.ts',
+          add: '+9',
+          del: '-2',
+          focusLine: 13,
+          totalMs: '24 ms',
+          mobPatchLabel: '2. 补丁 +9 -2',
+          mobCheckLabel: '3. 沙箱 4/4 ✓',
+          lines: [
+            { n: 7, t: 'ctx', h: '<span class="syn-k">export async function</span> <span class="syn-f">deliverReport</span>(record: <span class="syn-t">ReportRecord</span>, sink: <span class="syn-t">ReportSink</span>) {' },
+            { n: 8, t: 'del', h: '  <span class="syn-k">await</span> sink.<span class="syn-f">write</span>(record.id, record.markdown);' },
+            { n: 9, t: 'add', h: '  <span class="syn-k">if</span> (record.receipt?.status === <span class="syn-s">"confirmed"</span>) <span class="syn-k">return</span> record.receipt;' },
+            { n: 10, t: 'add', h: '  <span class="syn-k">if</span> (record.approval?.state !== <span class="syn-s">"approved"</span>) {' },
+            { n: 11, t: 'add', h: '    <span class="syn-k">throw new</span> <span class="syn-t">Error</span>(<span class="syn-s">"report_not_approved"</span>);' },
+            { n: 12, t: 'add', h: '  }' },
+            { n: 13, t: 'add', h: '  <span class="syn-k">if</span> (record.approval.digest !== record.currentDigest) {' },
+            { n: 14, t: 'add', h: '    <span class="syn-k">throw new</span> <span class="syn-t">Error</span>(<span class="syn-s">"report_digest_mismatch"</span>);' },
+            { n: 15, t: 'add', h: '  }' },
+            { n: 16, t: 'add', h: '  <span class="syn-k">return</span> sink.<span class="syn-f">writeAndConfirm</span>(record.id, record.markdown, record.currentDigest);' },
+            { n: 17, t: 'ctx', h: '}' }
+          ],
+          normalLabel: '已批周报 RPT-104 交付',
+          faultLabel: '注入审批后篡改场景',
+          normalAns: '报告 RPT-104 审批摘要核对一致（sha256:9c41…e2），已登记 confirmed 交付回执；二次重放自动复用原回执。',
+          faultAns: '检测到正文哈希与批准时绑定的 digest 不一致（report_digest_mismatch），已拒绝交付并保留原待审记录。',
+          normalTraces: [
+            { seq: 1, name: '检查既有回执状态（当前未落盘）', ms: '2 ms', line: 9 },
+            { seq: 2, name: '核对 approval.state === "approved"', ms: '1 ms', line: 10 },
+            { seq: 3, name: '比对 approval.digest 与当前正文哈希', ms: '3 ms', line: 13 },
+            { seq: 4, name: '执行 writeAndConfirm 并登记幂等回执', ms: '18 ms', line: 16 }
+          ],
+          faultTraces: [
+            { seq: 1, name: '读取已批准工单 RPT-104（哈希 9c41…e2）', ms: '2 ms', line: 10 },
+            { seq: 2, name: '发现待交付正文被改为未审金额（f08a…19）', ms: '2 ms', line: 13 },
+            { seq: 3, name: '抛出 report_digest_mismatch 阻断写入', ms: '1 ms', line: 14 },
+            { seq: 4, name: '确认目标报告存储未被写入篡改内容', ms: '2 ms', line: 14 }
+          ],
+          checksText: '4 / 4 验收套件通过（未批拦截 + 篡改阻断 + 幂等重放）'
+        }
+      };
+
+      const EVO_ACTS = [
+        {
+          pill: '当前范围：S1–S2 核心请求与工具主干',
+          c1: false,
+          c2: false,
+          standalone: false,
+          sbHtml: 'S9–S10 解锁：<code class="mono">src/evaluation.ts</code> 双版本基准对比 + <code class="mono">standalone/server.ts</code> 本地 127.0.0.1:4102 独立交付包'
+        },
+        {
+          pill: '当前范围：S3–S5 会话预算、报告审批与断点续跑',
+          c1: true,
+          c2: false,
+          standalone: false,
+          sbHtml: 'S9–S10 解锁：<code class="mono">src/evaluation.ts</code> 双版本基准对比 + <code class="mono">standalone/server.ts</code> 本地 127.0.0.1:4102 独立交付包'
+        },
+        {
+          pill: '当前范围：S6–S8 MCP 进程通信、受限分析与容错隔离',
+          c1: true,
+          c2: true,
+          standalone: false,
+          sbHtml: 'S9–S10 解锁：<code class="mono">src/evaluation.ts</code> 双版本基准对比 + <code class="mono">standalone/server.ts</code> 本地 127.0.0.1:4102 独立交付包'
+        },
+        {
+          pill: '当前范围：S9–S10 双版本基准评测与本地独立交付包',
+          c1: true,
+          c2: true,
+          standalone: true,
+          sbHtml: '✓ 毕业产物已解锁：<code class="mono">src/evaluation.ts</code> 双版本评测 + <code class="mono">standalone/server.ts</code> 本地 127.0.0.1:4102 独立服务'
+        }
+      ];
+
+      const ARCHIVE_SCOPE_NOTES = {
+        '0': '课号 0.1–0.13 · 含单文件原文与旧草稿导出',
+        '1': '课号 1.1–1.12 · 含单文件原文与旧草稿导出',
+        '2': '课号 2.1–2.13 · 含单文件原文与旧草稿导出',
+        '3': '课号 3.1–3.12 · 含单文件原文与旧草稿导出',
+        '4': '课号 4.1–4.14 · 含单文件原文与旧草稿导出'
+      };
+
+      const state = {
+        page: 'home',
+        visitor: 'new',
+        hasLegacyDraft: false,
+        heroScen: 's2',
+        heroFault: false,
+        heroFocusLine: 20,
+        mobBeat: '2',            // Default mobile shows Diff (+8 -2) with 1/2/3 closed-loop tabs right above
+        relayStage: 0,
+        pulsingIntent: -1,
+        heroStampIndex: 999,
+        activeTraceStep: -1,
+        heroChecksPop: false,
+        evoAct: 0,
+        currFilter: 'all',
+        currSearch: '',
+        currActiveStage: 'S1',
+        expandedStages: { S1: true, S2: true, E0: true },
+        kmCat: 'all',
+        kmSearch: '',
+        kmActiveCh: 'all',
+        kmExpandedId: '0.5',
+        kmShowAll: false,
+        recordsModalOpen: false,
+        exportReceipt: '',
+        handoffMessage: ''
+      };
+
+      let relayTimers = [];
+      let lenisInstance = null;
+
+      function clearRelayTimers() {
+        relayTimers.forEach(t => clearTimeout(t));
+        relayTimers = [];
+      }
+
+      function getLessonStatus(lesson) {
+        if (state.visitor === 'new') return 'idle';
+        if (lesson.id === 'configure-openai') return 'pass';
+        if (lesson.num >= 1 && lesson.num <= 10) return 'pass';
+        if (lesson.num === 11 || lesson.num === 12) return 'chat';
+        return 'idle';
+      }
+
+      function getResumeLesson() {
+        if (state.visitor === 'returning') {
+          return DATA.lessons.find(l => l.id === 'validate-sales-call') || DATA.lessons[0];
+        }
+        return DATA.lessons.find(l => l.id === 'first-model-request') || DATA.lessons[0];
+      }
+
+      function getProgressCounts() {
+        const main = DATA.lessons.filter(l => !l.optional);
+        let pass = 0, chat = 0, idle = 0;
+        for (const l of main) {
+          const s = getLessonStatus(l);
+          if (s === 'pass') pass += 1;
+          else if (s === 'chat') chat += 1;
+          else idle += 1;
+        }
+        return { pass, chat, idle, total: main.length };
+      }
+
+      function initFromUrl() {
+        const params = new URLSearchParams(location.search);
+        if (params.get('theme') === 'dark' || location.hash === '#dark') {
+          document.documentElement.dataset.theme = 'dark';
+        }
+
+        const preset = params.get('state') || 'default';
+        const q = params.get('q') || '';
+        if (preset === 'returning') {
+          state.page = 'home';
+          state.visitor = 'returning';
+          state.hasLegacyDraft = true;
+          state.heroScen = 's2';
+          state.heroFocusLine = HERO_SCENARIOS.s2.focusLine;
+        } else if (preset === 'curriculum') {
+          state.page = 'curriculum';
+          state.visitor = 'returning';
+          state.hasLegacyDraft = true;
+          state.expandedStages = { S1: true, S2: true, S3: false, S4: true, E0: true };
+        } else if (preset === 'knowledge') {
+          state.page = 'knowledge';
+          state.visitor = 'returning';
+          state.hasLegacyDraft = true;
+          state.kmExpandedId = '0.5';
+          if (q) state.kmSearch = q;
+        } else if (preset === 'backup') {
+          state.page = 'curriculum';
+          state.visitor = 'returning';
+          state.hasLegacyDraft = true;
+          state.recordsModalOpen = true;
+        } else if (preset === 'archive') {
+          state.page = 'archive';
+          state.visitor = 'returning';
+          state.hasLegacyDraft = true;
+        } else {
+          state.page = 'home';
+          state.visitor = 'new';
+          state.hasLegacyDraft = false;
+          state.heroScen = 's2';
+          state.heroFocusLine = HERO_SCENARIOS.s2.focusLine;
+        }
+        if (params.get('page')) state.page = params.get('page');
+        if (params.get('visitor') === 'returning') { state.visitor = 'returning'; state.hasLegacyDraft = true; }
+        if (params.get('visitor') === 'new') { state.visitor = 'new'; state.hasLegacyDraft = false; }
+        if (params.get('legacy') === '1') state.hasLegacyDraft = true;
+        if (params.get('legacy') === '0') state.hasLegacyDraft = false;
+      }
+
+      function updateNavSlider(instant) {
+        const slider = document.getElementById('nav-slider');
+        const activePage = state.page === 'archive' ? 'curriculum' : state.page;
+        const btn = document.querySelector(`.nav-btn[data-nav="${activePage}"]`);
+        document.querySelectorAll('.nav-btn[data-nav]').forEach(b => {
+          if (b.dataset.nav === state.page) b.setAttribute('aria-current', 'page');
+          else b.removeAttribute('aria-current');
+        });
+        if (!btn || !slider) return;
+        if (instant) slider.classList.add('instant');
+        else slider.classList.remove('instant');
+        slider.style.width = `${btn.offsetWidth}px`;
+        slider.style.transform = `translateX(${btn.offsetLeft - 3}px)`;
+      }
+
+      function renderTopRail(instantSlider) {
+        const counts = getProgressCounts();
+        const badge = document.getElementById('nav-prog-badge');
+        badge.textContent = state.visitor === 'returning' ? `${counts.pass}/108` : '108 课';
+
+        const dot = document.getElementById('legacy-draft-dot');
+        dot.hidden = !state.hasLegacyDraft;
+
+        const isNarrow = window.matchMedia('(max-width: 960px)').matches;
+        const railBtn = document.getElementById('rail-primary-cta');
+        const ctaLabel = document.getElementById('rail-cta-label');
+
+        // On Home, keep solid jade strictly on the single Hero Primary CTA; on inner pages, promote top-rail CTA
+        if (state.page === 'home') {
+          railBtn.className = 'btn-surface compact';
+        } else {
+          railBtn.className = 'btn-primary compact';
+        }
+
+        if (state.visitor === 'returning') {
+          ctaLabel.textContent = isNarrow ? '继续第 11 课' : '继续 S2 · 第 11 课';
+        } else {
+          ctaLabel.textContent = isNarrow ? '开始首课' : (state.page === 'home' ? '进入工作区' : '从第 1 课开始');
+        }
+        requestAnimationFrame(() => updateNavSlider(!!instantSlider));
+      }
+
+      function renderHandoffBanner() {
+        const el = document.getElementById('handoff-banner');
+        const txt = document.getElementById('handoff-text');
+        if (!state.handoffMessage) {
+          el.hidden = true;
+          return;
+        }
+        el.hidden = false;
+        txt.innerHTML = state.handoffMessage;
+      }
+
+      /* ---------------- HOME RENDER ---------------- */
+      function renderHeroBifurcation() {
+        const box = document.getElementById('hero-bifurcation');
+        const counts = getProgressCounts();
+        const footerCta = document.getElementById('footer-primary-cta');
+        if (state.visitor === 'returning') {
+          if (footerCta) footerCta.textContent = '继续 S2 · 11/108 检查工具名与参数 →';
+          box.innerHTML = `
+            <div class="resume-meta-strip">
+              <span class="role-tag agent">已通过 ${counts.pass} / 108</span>
+              <span>上次停在：<strong>S2 · 11/108 在执行前检查工具名与参数</strong> <span class="nowrap">（待跑验收）</span></span>
+            </div>
+            <div class="hero-actions-row">
+              <button type="button" class="btn-primary" data-route-project="true">
+                <span>继续 S2 · 第 11 课</span>
+                <svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+              <button type="button" class="btn-surface" data-handoff="/experience" data-handoff-label="成品体验（/experience）">
+                <span class="agent-dot" aria-hidden="true"></span>
+                <span>试玩成品体验</span>
+              </button>
+              <button type="button" class="hero-text-link" data-nav="curriculum">完整目录</button>
+              <button type="button" class="hero-text-link" data-open-lesson="first-model-request">首课重看</button>
+            </div>
+          `;
+        } else {
+          if (footerCta) footerCta.textContent = '从 S1 第 1 课开始构建 →';
+          box.innerHTML = `
+            <p class="hero-lead">
+              围绕同一份可独立导出的 <span class="nowrap">TypeScript</span> 工程，通过 <span class="nowrap">108 节</span>主线课掌握工具校验、报告审批、断点恢复与双版本评测。默认模拟沙箱免密钥即开即练。
+            </p>
+            <div class="hero-actions-row">
+              <button type="button" class="btn-primary" data-route-project="true">
+                <span>从 S1 第 1 课开始构建</span>
+                <svg class="svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+              <button type="button" class="btn-surface" data-handoff="/experience" data-handoff-label="成品体验（/experience）">
+                <span class="agent-dot" aria-hidden="true"></span>
+                <span>先试玩成品业务助理</span>
+              </button>
+              <button type="button" class="hero-text-link" data-nav="curriculum">完整目录 →</button>
+            </div>
+          `;
+        }
+      }
+
+      function renderRelayIndicator() {
+        document.querySelectorAll('#relay-steps-indicator .relay-step-pill').forEach(pill => {
+          const st = Number(pill.dataset.step);
+          pill.classList.toggle('stage-active', state.relayStage === st);
+          pill.classList.toggle('lit', state.relayStage === 0 || state.relayStage >= st);
+        });
+      }
+
+      function renderMobileBeatTabs(scen) {
+        const grid = document.getElementById('relay-grid');
+        if (grid) grid.dataset.mobBeat = state.mobBeat;
+        const b2 = document.getElementById('mob-beat-2');
+        const b3 = document.getElementById('mob-beat-3');
+        if (b2) b2.textContent = scen.mobPatchLabel;
+        if (b3) b3.textContent = scen.mobCheckLabel;
+        document.querySelectorAll('.mob-beat-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mobBeat === state.mobBeat);
+        });
+      }
+
+      function renderHeroWorkbench() {
+        const scen = HERO_SCENARIOS[state.heroScen];
+        document.querySelectorAll('.scen-tab').forEach(btn => {
+          const active = btn.dataset.heroScen === state.heroScen;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+        renderRelayIndicator();
+        renderMobileBeatTabs(scen);
+
+        const col1 = document.getElementById('hero-col-prompt');
+        col1.innerHTML = `
+          <div class="col-head">
+            <span class="role-tag builder"><span class="builder-dot"></span>模拟编码助手 · 导学对话</span>
+            <span class="mono" style="color:var(--fg-muted);">${scen.badge}</span>
+          </div>
+          <div class="col-body">
+            <div class="prompt-sheet">
+              <div class="prompt-sheet-label">
+                <span>学习者输入开发提示词</span>
+                <span class="mono">意图要素 3/3</span>
+              </div>
+              <div class="prompt-quote">${scen.prompt}</div>
+              <div class="intent-list">
+                ${scen.intents.map((it, idx) => `<span class="intent-chip ${state.pulsingIntent === idx ? 'pulse' : ''}">✓ ${it}</span>`).join('')}
+              </div>
+            </div>
+            <div class="builder-reply">
+              <div class="builder-reply-title"><span>${scen.replyTitle}</span></div>
+              <p class="builder-reply-text">${scen.replyNote}</p>
+            </div>
+            <div class="col-foot">
+              <span>补丁已同步至代码与沙箱</span>
+              <button type="button" class="btn-surface compact" data-open-lesson="${scen.lessonId}">进入本课工作区 →</button>
+            </div>
+          </div>
+        `;
+
+        const col2 = document.getElementById('hero-col-code');
+        col2.innerHTML = `
+          <div class="col-head">
+            <span class="mono" style="font-weight:620;">${scen.file}</span>
+            <span class="mono">
+              <span>练习起点 → 参考实现</span>
+              <span class="diff-stat-add">${scen.add}</span>
+              <span class="diff-stat-del">${scen.del}</span>
+            </span>
+          </div>
+          <div class="code-lines" role="region" aria-label="本课多文件代码补丁">
+            ${scen.lines.map((ln, idx) => {
+              const isWaiting = ln.t === 'add' && idx > state.heroStampIndex;
+              const sig = ln.t === 'add' ? '+' : ln.t === 'del' ? '-' : ' ';
+              const leadSpaces = (ln.h.match(/^ +/) || [''])[0].length;
+              const indentCh = leadSpaces + 2;
+              const cls = [
+                'code-row',
+                ln.t === 'add' ? 'add' : ln.t === 'del' ? 'del' : '',
+                isWaiting ? 'slot-waiting' : '',
+                !isWaiting && state.heroFocusLine === ln.n ? 'focused' : ''
+              ].filter(Boolean).join(' ');
+              return `<div class="${cls}" data-hero-line="${ln.n}" data-row-idx="${idx}">
+                <span class="ln-num">${ln.n}</span>
+                <span class="ln-sig">${sig}</span>
+                <span class="code-cell-text" style="padding-left:${indentCh}ch;text-indent:-${indentCh}ch">${ln.h}</span>
+              </div>`;
+            }).join('')}
+          </div>
+        `;
+
+        const traces = state.heroFault ? scen.faultTraces : scen.normalTraces;
+        const ans = state.heroFault ? scen.faultAns : scen.normalAns;
+        const col3 = document.getElementById('hero-col-sandbox');
+        col3.innerHTML = `
+          <div class="col-head">
+            <span class="role-tag agent"><span class="agent-dot"></span>业务助理 Agent · QuickJS 沙箱</span>
+            <span class="mono" style="color:var(--fg-muted);">隔离执行</span>
+          </div>
+          <div class="col-body">
+            <div class="sandbox-switch-bar" role="group" aria-label="切换沙箱验证输入">
+              <button type="button" class="sbx-mode-btn ${!state.heroFault ? 'active' : ''}" data-hero-fault="normal">${scen.normalLabel}</button>
+              <button type="button" class="sbx-mode-btn ${state.heroFault ? 'fault-active' : ''}" data-hero-fault="fault">${scen.faultLabel}</button>
+            </div>
+            <div class="sbx-answer-box">${ans}</div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--fg-muted);margin-bottom:6px;">
+                <span>执行轨迹（点击步骤联动源码行）</span>
+                <span class="mono">确定性模拟</span>
+              </div>
+              <div class="trace-timeline">
+                ${traces.map((tr, idx) => `
+                  <button type="button" class="trace-step ${state.heroFocusLine === tr.line ? 'focused' : ''} ${state.activeTraceStep === idx ? 'trace-stepping' : ''}" data-hero-trace-line="${tr.line}">
+                    <span>${tr.seq}. ${tr.name}</span>
+                    <span class="mono">${tr.ms}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="checks-stamp ${state.heroChecksPop ? 'pop' : ''}">
+              <span>✓ ${scen.checksText}</span>
+              <span class="mono">${scen.totalMs}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      /* Incremental DOM class transitions (zero innerHTML teardown mid-animation!) */
+      function setHeroFocusDom(lineNum) {
+        state.heroFocusLine = lineNum;
+        document.querySelectorAll('#hero-col-code .code-row').forEach(row => {
+          const n = Number(row.dataset.heroLine);
+          row.classList.toggle('focused', n === lineNum && !row.classList.contains('slot-waiting'));
+        });
+        document.querySelectorAll('#hero-col-sandbox .trace-step').forEach(tr => {
+          const n = Number(tr.dataset.heroTraceLine);
+          tr.classList.toggle('focused', n === lineNum);
+        });
+      }
+
+      function playHeroRelay() {
+        clearRelayTimers();
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const scen = HERO_SCENARIOS[state.heroScen];
+        if (reduced) {
+          state.relayStage = 0;
+          state.pulsingIntent = -1;
+          state.heroStampIndex = 999;
+          state.activeTraceStep = -1;
+          state.heroFocusLine = scen.focusLine;
+          renderHeroWorkbench();
+          return;
+        }
+
+        // Render initial stage ONCE so existing DOM nodes transition smoothly
+        state.relayStage = 1;
+        state.heroStampIndex = -1;
+        state.activeTraceStep = -1;
+        state.heroChecksPop = false;
+        state.pulsingIntent = -1;
+        renderHeroWorkbench();
+
+        const intentEls = document.querySelectorAll('#hero-col-prompt .intent-chip');
+        const codeRows = document.querySelectorAll('#hero-col-code .code-row');
+        const traceEls = document.querySelectorAll('#hero-col-sandbox .trace-step');
+        const stampEl = document.querySelector('#hero-col-sandbox .checks-stamp');
+
+        // Beat 1: Lock prompt intents smoothly
+        intentEls.forEach((chip, idx) => {
+          relayTimers.push(setTimeout(() => {
+            intentEls.forEach((c, j) => c.classList.toggle('pulse', j === idx));
+          }, idx * 55));
+        });
+
+        // Beat 2: Slot added patch lines smoothly into place & glide jade probe
+        relayTimers.push(setTimeout(() => {
+          intentEls.forEach(c => c.classList.remove('pulse'));
+          state.relayStage = 2;
+          renderRelayIndicator();
+          let stepOrder = 0;
+          codeRows.forEach(row => {
+            if (!row.classList.contains('slot-waiting')) return;
+            const d = stepOrder * 34;
+            stepOrder += 1;
+            relayTimers.push(setTimeout(() => {
+              row.classList.remove('slot-waiting');
+              setHeroFocusDom(Number(row.dataset.heroLine));
+            }, d));
+          });
+        }, 175));
+
+        // Beat 3: Glide probe across QuickJS trace & slam verification stamp
+        relayTimers.push(setTimeout(() => {
+          state.relayStage = 3;
+          renderRelayIndicator();
+          state.heroStampIndex = 999;
+          traceEls.forEach((trEl, idx) => {
+            relayTimers.push(setTimeout(() => {
+              traceEls.forEach((el, j) => el.classList.toggle('trace-stepping', j === idx));
+              setHeroFocusDom(Number(trEl.dataset.heroTraceLine));
+            }, idx * 60));
+          });
+          relayTimers.push(setTimeout(() => {
+            traceEls.forEach(el => el.classList.remove('trace-stepping'));
+            state.relayStage = 0;
+            renderRelayIndicator();
+            setHeroFocusDom(scen.focusLine);
+            if (stampEl) {
+              stampEl.classList.remove('pop');
+              void stampEl.offsetWidth;
+              stampEl.classList.add('pop');
+            }
+          }, traceEls.length * 60 + 35));
+        }, 460));
+      }
+
+      /* Climax Expansion: scale(0.86) -> scale(1.00) at 42/42 (> 16% scale growth, zero dead tail!) */
+      function applyEvolutionProgress(rawProgress) {
+        const p = Math.max(0, Math.min(1, rawProgress / 0.94));
+        const actIdx = p < 0.26 ? 0 : p < 0.54 ? 1 : p < 0.82 ? 2 : 3;
+        state.evoAct = actIdx;
+        const act = EVO_ACTS[actIdx];
+
+        document.querySelectorAll('.evo-act-item').forEach((el, idx) => {
+          el.classList.toggle('active', idx === actIdx);
+        });
+
+        const pill = document.getElementById('evo-stage-pill');
+        const counter = document.getElementById('evo-file-counter');
+        if (pill) pill.textContent = act.pill;
+        if (counter) {
+          const filesNum = Math.round(12 + p * 30);
+          counter.textContent = filesNum >= 42 ? '42 / 42 模块完整就绪' : `${filesNum} / 42 模块已解锁`;
+        }
+
+        const rig = document.getElementById('evo-topology-rig');
+        if (rig) {
+          const isNarrow = window.matchMedia('(max-width: 960px)').matches;
+          const sc = isNarrow ? '1' : (0.86 + p * 0.14).toFixed(3);
+          const ty = isNarrow ? 0 : Math.round((1 - p) * 12);
+          rig.style.transform = `translateY(${ty}px) scale(${sc})`;
+        }
+
+        const wireL = document.getElementById('evo-wire-left');
+        const wireR = document.getElementById('evo-wire-right');
+        if (wireL) wireL.setAttribute('opacity', act.c1 ? '1' : '0.18');
+        if (wireR) wireR.setAttribute('opacity', act.c2 ? '1' : '0.18');
+
+        const c1 = document.getElementById('evo-c1');
+        const c1s = document.getElementById('evo-c1-state');
+        if (c1) { c1.classList.toggle('unlocked', act.c1); c1.classList.toggle('locked', !act.c1); }
+        if (c1s) { c1s.textContent = act.c1 ? '已就绪' : '待接入 (+11)'; c1s.style.color = act.c1 ? 'var(--role-agent)' : 'var(--fg-muted)'; }
+
+        const c2 = document.getElementById('evo-c2');
+        const c2s = document.getElementById('evo-c2-state');
+        if (c2) { c2.classList.toggle('unlocked', act.c2); c2.classList.toggle('locked', !act.c2); }
+        if (c2s) { c2s.textContent = act.c2 ? '已就绪' : '待接入 (+13)'; c2s.style.color = act.c2 ? 'var(--role-agent)' : 'var(--fg-muted)'; }
+
+        const sb = document.getElementById('evo-standalone-bar');
+        const sbTxt = document.getElementById('evo-standalone-text');
+        if (sb) sb.classList.toggle('locked', !act.standalone);
+        if (sbTxt) sbTxt.innerHTML = act.sbHtml;
+      }
+
+      function renderHomeStageLedger() {
+        const wrap = document.getElementById('home-stage-ledger');
+        if (!wrap) return;
+        wrap.innerHTML = DATA.stages.map(st => {
+          const firstLesson = DATA.lessons.find(l => l.stage === st.id);
+          const firstId = firstLesson ? firstLesson.id : 'first-model-request';
+          return `
+            <div class="stage-ledger-row">
+              <div class="st-code">${st.id}</div>
+              <div class="st-title">${st.title}</div>
+              <div class="st-count">${st.count} 课</div>
+              <div class="st-unlock">
+                <span>${st.milestone}</span>
+                <span class="mono" style="color:var(--fg-muted);margin-left:6px;">(${st.unlock})</span>
+              </div>
+              <div class="st-actions">
+                <button type="button" class="btn-quiet" data-handoff="/experience?stage=${st.expStage}" data-handoff-label="成品体验 · ${st.expStage} 阶段参考版本">预览阶段成品</button>
+                <button type="button" class="btn-surface compact" data-open-lesson="${firstId}">进入首课 →</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* ---------------- CURRICULUM RENDER ---------------- */
+      function renderCurriculum() {
+        const counts = getProgressCounts();
+        const passPct = ((counts.pass / counts.total) * 100).toFixed(1);
+        const chatPctRaw = (counts.chat / counts.total) * 100;
+        const chatStyle = counts.chat > 0 ? `width:${Math.max(chatPctRaw, 4.5).toFixed(1)}%` : 'width:0%';
+
+        const remPill = document.getElementById('pill-curr-rem');
+        if (remPill) remPill.textContent = `待继续 / 未通过 (${counts.total - counts.pass})`;
+
+        const strip = document.getElementById('curr-progress-strip');
+        strip.innerHTML = `
+          <span class="prog-bar-track" aria-hidden="true">
+            <span class="prog-seg-pass" style="width:${passPct}%"></span>
+            <span class="prog-seg-chat" style="${chatStyle}"></span>
+          </span>
+          <span class="prog-stat-item"><span class="st-dot-pass">✓</span><strong>已通过验收 ${counts.pass}</strong></span>
+          <span class="prog-stat-item"><span class="st-dot-chat"></span><span>已完成对话 · 待跑验收 ${counts.chat}</span></span>
+          <span class="prog-stat-item"><span class="st-dot-idle"></span><span style="color:var(--fg-muted);">未开始 ${counts.idle}</span></span>
+        `;
+
+        document.querySelectorAll('[data-curr-filter]').forEach(b => {
+          b.classList.toggle('active', b.dataset.currFilter === state.currFilter);
+        });
+
+        const needle = state.currSearch.trim().toLowerCase();
+        document.getElementById('curr-search-clear').hidden = !needle;
+
+        const spine = document.getElementById('curr-stage-spine');
+        spine.innerHTML = DATA.stages.map(st => {
+          const stLessons = DATA.lessons.filter(l => l.stage === st.id);
+          const passed = stLessons.filter(l => getLessonStatus(l) === 'pass').length;
+          const allDone = passed === stLessons.length && stLessons.length > 0;
+          return `
+            <button type="button" class="spine-btn ${state.currActiveStage === st.id ? 'active' : ''}" data-curr-jump="${st.id}">
+              <span>${st.id} · ${st.title}</span>
+              <span class="spine-count ${allDone ? 'done' : ''}">${passed}/${stLessons.length}</span>
+            </button>
+          `;
+        }).join('') + `
+          <button type="button" class="spine-btn ${state.currActiveStage === 'electives' ? 'active' : ''}" data-curr-jump="electives">
+            <span>E1–E10 · 后续规划</span>
+            <span class="spine-count">12</span>
+          </button>
+        `;
+
+        const container = document.getElementById('curr-stages-container');
+        let html = '';
+        for (const st of DATA.stages) {
+          const filtered = DATA.lessons.filter(l => {
+            if (l.stage !== st.id) return false;
+            const status = getLessonStatus(l);
+            if (state.currFilter === 'remaining' && (status === 'pass' || l.optional)) return false;
+            if (state.currFilter === 'challenge' && !l.challenge) return false;
+            if (state.currFilter === 'optional' && !l.optional) return false;
+            if (needle) {
+              const hay = `${l.seq} ${l.title} ${l.files.join(' ')} ${l.legacy.join(' ')}`.toLowerCase();
+              if (!hay.includes(needle)) return false;
+            }
+            return true;
+          });
+          if (!filtered.length) continue;
+
+          const forceOpen = Boolean(needle) || state.currFilter !== 'all';
+          const isOpen = forceOpen || Boolean(state.expandedStages[st.id]);
+          const shown = isOpen ? filtered : filtered.slice(0, 3);
+          const hiddenCount = filtered.length - shown.length;
+
+          html += `
+            <section class="stage-block" id="curr-sec-${st.id}">
+              <div class="stage-block-head">
+                <h2 class="stage-block-title">
+                  <span class="mono" style="color:var(--accent-primary);">${st.id}</span>
+                  <span>${st.title}</span>
+                  ${st.id === 'E0' ? '<span class="role-tag amber">选做 · 不阻塞主线验收</span>' : `<span class="mono" style="font-size:13.5px;color:var(--fg-muted);font-weight:500;">${st.count} 课</span>`}
+                </h2>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <button type="button" class="btn-quiet" data-handoff="/experience?stage=${st.expStage}" data-handoff-label="成品体验 · ${st.expStage} 阶段参考版本">在成品体验预览 ${st.expStage}</button>
+                  ${!forceOpen && filtered.length > 3 ? `<button type="button" class="btn-surface compact" data-toggle-stage="${st.id}">${isOpen ? '收起列表' : `展开全部 ${filtered.length} 课`}</button>` : ''}
+                </div>
+              </div>
+              <p class="stage-block-sub">阶段里程碑：${st.milestone}（解锁 <code class="mono nowrap">${st.unlock}</code>）</p>
+              <div class="lesson-ledger">
+                ${shown.map(l => {
+                  const stCode = getLessonStatus(l);
+                  const dot = stCode === 'pass'
+                    ? '<span class="st-dot-pass" title="已通过验收">✓</span>'
+                    : stCode === 'chat'
+                      ? '<span class="st-dot-chat" title="已完成对话 · 待跑验收"></span>'
+                      : '<span class="st-dot-idle" title="未开始"></span>';
+                  const isResume = state.visitor === 'returning' && l.id === 'validate-sales-call';
+                  const actionLabel = isResume ? '继续本课 →' : stCode === 'pass' ? '回看补丁 →' : '开始课时 →';
+                  return `
+                    <div class="lesson-row ${isResume ? 'resume-current' : ''}" data-open-lesson="${l.id}">
+                      <div>${dot}</div>
+                      <div class="ls-seq">${l.seq}</div>
+                      <div class="ls-title-wrap">
+                        <span class="ls-title">${l.title}</span>
+                        ${l.challenge ? '<span class="role-tag agent">阶段挑战</span>' : ''}
+                        ${l.diag ? '<span class="role-tag neutral">场景诊断</span>' : ''}
+                        ${isResume ? '<span class="role-tag builder">上次停留</span>' : ''}
+                      </div>
+                      <div class="ls-meta">${l.files[0]} · 原 ${l.legacy.slice(0, 2).join(', ')}</div>
+                      <div class="ls-go">${actionLabel}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              ${hiddenCount > 0 ? `<div style="padding-top:6px;"><button type="button" class="btn-quiet" data-toggle-stage="${st.id}">继续展开其余 ${hiddenCount} 节课时 ↓</button></div>` : ''}
+            </section>
+          `;
+        }
+
+        if (state.currFilter === 'all' && !needle) {
+          html += `
+            <section class="stage-block" id="curr-sec-electives">
+              <div class="stage-block-head">
+                <h2 class="stage-block-title">
+                  <span class="mono" style="color:var(--fg-muted);">E1–E10</span>
+                  <span>后续选修与独立扩展规划</span>
+                  <span class="role-tag neutral">规划中 · 不阻塞毕业交付</span>
+                </h2>
+              </div>
+              <p class="stage-block-sub">以下专题保持原大纲目标边界，待上线后独立成课；Web 界面工程与仓库级 Coding Agent 不计入当前业务助理主线验收。</p>
+              <div class="electives-table">
+                ${DATA.futureCourses.map(fc => `
+                  <div class="elective-row">
+                    <div class="mono" style="font-weight:620;color:var(--fg-muted);">${fc.id.startsWith('E') ? fc.id : '扩展'}</div>
+                    <div style="font-weight:600;color:var(--fg-primary);">${fc.title}</div>
+                    <div style="color:var(--fg-secondary);">目标：${fc.goal}</div>
+                    <div style="color:var(--fg-muted);">前置：${fc.prerequisite}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          `;
+        }
+
+        if (!html) {
+          html = `<div style="padding:36px 0;color:var(--fg-secondary);">未找到匹配的课时，请清空筛选词或切换至原知识点映射检索。</div>`;
+        }
+        container.innerHTML = html;
+      }
+
+      /* ---------------- KNOWLEDGE MAP RENDER (Preserves all 208 items on Show All!) ---------------- */
+      function renderKnowledgeMap() {
+        document.querySelectorAll('[data-km-cat]').forEach(b => {
+          b.classList.toggle('active', b.dataset.kmCat === state.kmCat);
+        });
+
+        const needle = state.kmSearch.trim().toLowerCase();
+        document.getElementById('km-search-clear').hidden = !needle;
+
+        const spine = document.getElementById('km-chapter-spine');
+        spine.innerHTML = `
+          <button type="button" class="spine-btn ${state.kmActiveCh === 'all' ? 'active' : ''}" data-km-ch="all">
+            <span>全部 17 章</span>
+            <span class="spine-count">208</span>
+          </button>
+        ` + DATA.chapters.map(ch => `
+          <button type="button" class="spine-btn ${state.kmActiveCh === ch.num ? 'active' : ''}" data-km-ch="${ch.num}">
+            <span>${ch.num}. ${ch.title}</span>
+            <span class="spine-count">${ch.total}</span>
+          </button>
+        `).join('');
+
+        const rows = DATA.topics.filter(t => {
+          if (state.kmActiveCh !== 'all' && t.ch !== state.kmActiveCh) return false;
+          if (state.kmCat === 'published') {
+            if (!t.pub) return false;
+          } else if (state.kmCat !== 'all' && t.cat !== state.kmCat) {
+            return false;
+          }
+          if (needle) {
+            const hay = `${t.id} ${t.title} ${t.req} ${t.pos.join(' ')}`.toLowerCase();
+            if (!hay.includes(needle)) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('km-result-count').textContent = `共匹配 ${rows.length} 个原大纲知识点`;
+
+        const showEverything = state.kmShowAll || Boolean(needle) || state.kmActiveCh !== 'all' || state.kmCat !== 'all';
+        const shown = showEverything ? rows : rows.slice(0, 28);
+        const box = document.getElementById('km-rows-container');
+
+        box.innerHTML = shown.map(row => {
+          const isExp = state.kmExpandedId === row.id;
+          const displayCat = row.cat.replace('＋', '+');
+          const catBadge = row.cat === '选做'
+            ? `<span class="role-tag amber">E0 选做</span>`
+            : row.cat === '主线＋选修'
+              ? `<span class="role-tag neutral">主线+选修</span>`
+              : `<span class="km-cat-plain">${displayCat}</span>`;
+
+          return `
+            <div class="km-row-wrap ${isExp ? 'expanded' : ''}">
+              <button type="button" class="km-row-btn" data-km-toggle="${row.id}" aria-expanded="${isExp}">
+                <span class="mono" style="font-weight:640;color:var(--accent-primary);">${row.id}</span>
+                <span style="font-weight:580;color:var(--fg-primary);">${row.title.replace(/与 Agent$/, '与\u00a0Agent')}</span>
+                <span class="hide-mobile">${catBadge}${row.pub ? ' <span class="km-cat-plain">· 含旧课</span>' : ''}</span>
+                <span class="km-col-pos mono" style="font-size:13px;color:var(--fg-secondary);">
+                  新版位置：${row.pos.join(', ')}${row.mapped.length ? `（${row.mapped.length} 课）` : ''}
+                </span>
+                <span class="km-col-act" style="text-align:right;font-size:13px;color:var(--fg-muted);">
+                  ${isExp ? '收起详情 ▴' : '映射详情 ▾'}
+                </span>
+              </button>
+              ${isExp ? `
+                <div class="km-detail-pane">
+                  <p style="font-size:13.5px;color:var(--fg-secondary);"><strong>原能力验收要求：</strong>${row.req}</p>
+                  ${row.mapped.length ? `
+                    <div class="km-mapped-list">
+                      ${row.mapped.map(ls => {
+                        const fullLs = DATA.lessons.find(x => x.id === ls.id);
+                        const st = fullLs ? getLessonStatus(fullLs) : 'idle';
+                        const stBadge = st === 'pass'
+                          ? '<span class="role-tag agent">已通过验收</span>'
+                          : st === 'chat'
+                            ? '<span class="role-tag builder">已完成对话</span>'
+                            : '<span class="role-tag neutral">未开始</span>';
+                        return `
+                          <div class="km-mapped-item">
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                              <span class="mono" style="font-weight:630;color:var(--accent-primary);">${ls.stage}</span>
+                              <strong>${ls.title}</strong>
+                              ${stBadge}
+                              <span class="mono" style="color:var(--fg-muted);font-size:13px;">${ls.sv} → ${ls.rv} · ${ls.loc} · 检查规则 v${ls.cv}</span>
+                            </div>
+                            <button type="button" class="btn-surface compact" data-open-lesson="${ls.id}">进入新版课时 →</button>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  ` : `<div style="font-size:13.5px;color:var(--fg-muted);">归属后续选修阶段（${row.pos.join('、')}），不阻塞当前 108 课主线毕业验收。</div>`}
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:4px;font-size:13.5px;">
+                    ${row.pub
+                      ? `<button type="button" class="hero-text-link" data-handoff="/lessons/${row.id}" data-handoff-label="旧版单课只读归档（/lessons/${row.id}）">查看旧版 ${row.id} 只读归档原文与单课旧草稿 (/lessons/${row.id}) ↗</button>`
+                      : `<span style="color:var(--fg-muted);">原大纲规划条目（旧版未发布单文件正文，直接由新版工程课时承载）</span>`
+                    }
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('') + (rows.length > shown.length ? `
+          <div style="padding:14px 0;">
+            <button type="button" class="btn-surface compact" id="btn-km-show-all">在当前筛选下展开其余 ${rows.length - shown.length} 条原课号（共 ${rows.length} 条）</button>
+          </div>
+        ` : '');
+      }
+
+      /* ---------------- ARCHIVE PREVIEW RENDER (Accurate per-chapter status, zero copy-paste!) ---------------- */
+      function renderArchiveView() {
+        const list = document.getElementById('archive-chapters-list');
+        list.innerHTML = DATA.chapters.map(ch => {
+          const hasPub = ch.published > 0;
+          const chTopics = DATA.topics.filter(t => t.ch === ch.num);
+          const stageSet = [...new Set(chTopics.flatMap(t => t.pos))];
+          const detailText = hasPub
+            ? (ARCHIVE_SCOPE_NOTES[ch.num] || `课号 ${ch.num}.1–${ch.num}.${ch.total}`)
+            : `课号 ${ch.num}.1–${ch.num}.${ch.total} · 对应新版 ${stageSet.slice(0, 4).join('、')}`;
+          return `
+            <div class="stage-ledger-row">
+              <div class="st-code">第 ${ch.num} 章</div>
+              <div class="st-title">${ch.title}</div>
+              <div class="st-count">${hasPub ? `${ch.published} / ${ch.total} 已归档` : `原规划 ${ch.total} 节`}</div>
+              <div class="st-unlock">${detailText}</div>
+              <div class="st-actions">
+                ${hasPub
+                  ? `<button type="button" class="btn-quiet" data-handoff="/lessons/${ch.num}.1" data-handoff-label="旧版归档首课（/lessons/${ch.num}.1）">打开 ${ch.num}.1 ↗</button>`
+                  : `<button type="button" class="btn-quiet" data-km-jump-ch="${ch.num}">查看新版映射 →</button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* ---------------- RECORDS & BACKUP MODAL ---------------- */
+      function renderRecordsModal() {
+        const modal = document.getElementById('records-modal');
+        modal.hidden = !state.recordsModalOpen;
+        if (!state.recordsModalOpen) return;
+
+        const counts = getProgressCounts();
+        const body = document.getElementById('records-modal-body');
+        body.innerHTML = `
+          <div class="modal-section">
+            <div class="modal-sec-title">
+              <span>当前浏览器学习进度</span>
+              <span class="mono" style="color:var(--accent-primary);">已通过 ${counts.pass} / 108</span>
+            </div>
+            <p style="font-size:13.5px;color:var(--fg-secondary);">
+              系统按课时保存在当前浏览器中（已通过验收 ${counts.pass} 课 · 已完成对话 ${counts.chat} 课 · 未开始 ${counts.idle} 课），支持随时导出本地备份文件。
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn-primary compact" data-export-kind="progress">导出新版学习记录 (.json)</button>
+            </div>
+          </div>
+
+          ${state.hasLegacyDraft ? `
+            <div class="modal-section">
+              <div class="modal-sec-title">
+                <span>本地历史手写工程草稿保护（只读导出）</span>
+                <span class="role-tag amber">检测到历史草稿</span>
+              </div>
+              <p style="font-size:13.5px;color:var(--fg-secondary);">
+                检测到当前浏览器存有早期跨课手写草稿与工程检查点。这些记录不会介入或覆盖新版工作区，也不会被自动清除，可随时导出到本地 IDE 保存：
+              </p>
+              <div style="background:var(--bg-subtle);padding:10px 12px;border-radius:var(--radius-sm);font-size:13.5px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+                <div>
+                  <strong>我的工程历史快照（修订 #18）</strong>
+                  <div class="mono" style="color:var(--fg-muted);font-size:13px;">含 12 个 TypeScript 文件与 3 个手动工程检查点</div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button type="button" class="btn-surface compact" data-export-kind="legacy-zip">导出手写工程 (.zip)</button>
+                  <button type="button" class="btn-surface compact" data-export-kind="legacy-cp">导出检查点 (.json)</button>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="modal-section">
+            <div class="modal-sec-title">
+              <span>旧版 64 课单文件只读归档</span>
+            </div>
+            <p style="font-size:13.5px;color:var(--fg-secondary);">
+              如需查阅早期第 0–4 章 64 节单文件旧课正文或导出单课代码草稿，可进入<span class="nowrap">只读归档区。</span>
+            </p>
+            <div>
+              <button type="button" class="btn-surface compact" data-nav="archive">打开旧版只读归档 (/archive) →</button>
+            </div>
+          </div>
+
+          ${state.exportReceipt ? `<div class="receipt-inline" role="status">${state.exportReceipt}</div>` : ''}
+        `;
+      }
+
+      /* ---------------- SCROLL NARRATIVE (GSAP + ScrollTrigger + Lenis) ---------------- */
+      function setupHomeScrollAnimations() {
+        if (!window.gsap || !window.ScrollTrigger) return;
+        gsap.registerPlugin(ScrollTrigger);
+
+        ScrollTrigger.getAll().forEach(t => t.kill());
+        if (lenisInstance) {
+          lenisInstance.destroy();
+          lenisInstance = null;
+        }
+
+        if (state.page !== 'home') return;
+
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+          applyEvolutionProgress(1);
+          return;
+        }
+
+        if (window.Lenis) {
+          lenisInstance = new Lenis({ duration: 0.85, smoothWheel: true });
+          lenisInstance.on('scroll', ScrollTrigger.update);
+          gsap.ticker.add((time) => {
+            if (lenisInstance) lenisInstance.raf(time * 1000);
+          });
+          gsap.ticker.lagSmoothing(0);
+        }
+
+        const isMobile = window.matchMedia('(max-width: 960px)').matches;
+        ScrollTrigger.create({
+          trigger: '#evolution-pin',
+          start: isMobile ? 'top 75%' : 'top 48px',
+          end: 'bottom bottom',
+          scrub: 0.2,
+          onUpdate: self => applyEvolutionProgress(self.progress)
+        });
+
+        const calL = document.getElementById('caliper-left');
+        const calR = document.getElementById('caliper-right');
+        if (calL && calR && calL.getTotalLength) {
+          const lenL = calL.getTotalLength();
+          const lenR = calR.getTotalLength();
+          ScrollTrigger.create({
+            trigger: '#dual-layer-section',
+            start: 'top 84%',
+            once: true,
+            onEnter: () => {
+              gsap.fromTo(calL, { strokeDasharray: lenL, strokeDashoffset: lenL }, { strokeDashoffset: 0, duration: 0.5, ease: 'power2.out' });
+              gsap.fromTo(calR, { strokeDasharray: lenR, strokeDashoffset: lenR }, { strokeDashoffset: 0, duration: 0.5, ease: 'power2.out' });
+              gsap.fromTo(['#dual-col-left', '#dual-col-right'], { y: 18 }, { y: 0, duration: 0.42, stagger: 0.07, ease: 'back.out(1.2)' });
+            }
+          });
+        }
+
+        ScrollTrigger.create({
+          trigger: '#roadmap-section',
+          start: 'top 86%',
+          once: true,
+          onEnter: () => {
+            gsap.fromTo('#home-stage-ledger .stage-ledger-row', { y: 14 }, { y: 0, duration: 0.34, stagger: 0.03, ease: 'power2.out' });
+          }
+        });
+
+        ScrollTrigger.create({
+          trigger: '#delivery-dock',
+          start: 'top 88%',
+          once: true,
+          onEnter: () => {
+            const ready = document.getElementById('term-ready-line');
+            if (ready) {
+              ready.classList.remove('boot-flash');
+              void ready.offsetWidth;
+              ready.classList.add('boot-flash');
+            }
+          }
+        });
+      }
+
+      function renderAll(instantSlider) {
+        renderTopRail(instantSlider);
+        renderHandoffBanner();
+
+        document.getElementById('view-home').hidden = state.page !== 'home';
+        document.getElementById('view-curriculum').hidden = state.page !== 'curriculum';
+        document.getElementById('view-knowledge').hidden = state.page !== 'knowledge';
+        document.getElementById('view-archive').hidden = state.page !== 'archive';
+
+        if (state.page === 'home') {
+          renderHeroBifurcation();
+          renderHeroWorkbench();
+          renderHomeStageLedger();
+          applyEvolutionProgress(EVO_ACTS[state.evoAct] ? (state.evoAct / 3) * 0.94 : 0);
+        } else if (state.page === 'curriculum') {
+          renderCurriculum();
+        } else if (state.page === 'knowledge') {
+          renderKnowledgeMap();
+        } else if (state.page === 'archive') {
+          renderArchiveView();
+        }
+
+        renderRecordsModal();
+      }
+
+      function switchPage(nextPage) {
+        const changed = state.page !== nextPage;
+        state.page = nextPage;
+        state.recordsModalOpen = false;
+        renderAll(false);
+        if (changed) {
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          requestAnimationFrame(() => setupHomeScrollAnimations());
+        }
+      }
+
+      /* ---------------- EVENT DELEGATION ---------------- */
+      document.addEventListener('click', e => {
+        const navBtn = e.target.closest('[data-nav]');
+        if (navBtn) {
+          state.handoffMessage = '';
+          switchPage(navBtn.dataset.nav);
+          return;
+        }
+
+        const projBtn = e.target.closest('[data-route-project]');
+        if (projBtn) {
+          const target = getResumeLesson();
+          const ruleReason = state.visitor === 'returning'
+            ? `检测到上次停留记录，已由 <code class="mono">/project</code> 自动定位至 <code class="mono">/project/${target.id}</code>（${target.stage} · ${target.seq}/108 ${target.title}）`
+            : `当前无本地学习记录，已由 <code class="mono">/project</code> 默认定位至主线首课 <code class="mono">/project/${target.id}</code>（${target.stage} · ${target.seq}/108 ${target.title}）`;
+          state.handoffMessage = ruleReason;
+          renderHandoffBanner();
+          return;
+        }
+
+        const openLessonBtn = e.target.closest('[data-open-lesson]');
+        if (openLessonBtn) {
+          const id = openLessonBtn.dataset.openLesson;
+          const ls = DATA.lessons.find(x => x.id === id);
+          state.handoffMessage = `即将进入课时工作区：<code class="mono">/project/${id}</code>${ls ? `（${ls.stage} · ${ls.title}）` : ''}`;
+          renderHandoffBanner();
+          return;
+        }
+
+        const handoffBtn = e.target.closest('[data-handoff]');
+        if (handoffBtn) {
+          state.handoffMessage = `即将前往：<strong>${handoffBtn.dataset.handoffLabel}</strong>（路径 <code class="mono">${handoffBtn.dataset.handoff}</code>）`;
+          renderHandoffBanner();
+          return;
+        }
+
+        if (e.target.closest('#btn-close-handoff')) {
+          state.handoffMessage = '';
+          renderHandoffBanner();
+          return;
+        }
+
+        const mobBeatBtn = e.target.closest('[data-mob-beat]');
+        if (mobBeatBtn) {
+          state.mobBeat = mobBeatBtn.dataset.mobBeat;
+          renderMobileBeatTabs(HERO_SCENARIOS[state.heroScen]);
+          return;
+        }
+
+        const heroScenBtn = e.target.closest('[data-hero-scen]');
+        if (heroScenBtn) {
+          state.heroScen = heroScenBtn.dataset.heroScen;
+          state.heroFault = false;
+          state.heroFocusLine = HERO_SCENARIOS[state.heroScen].focusLine;
+          playHeroRelay();
+          return;
+        }
+
+        if (e.target.closest('#btn-replay-relay')) {
+          playHeroRelay();
+          return;
+        }
+
+        const heroFaultBtn = e.target.closest('[data-hero-fault]');
+        if (heroFaultBtn) {
+          state.heroFault = heroFaultBtn.dataset.heroFault === 'fault';
+          const scen = HERO_SCENARIOS[state.heroScen];
+          const list = state.heroFault ? scen.faultTraces : scen.normalTraces;
+          if (list[1]) state.heroFocusLine = list[1].line;
+          renderHeroWorkbench();
+          return;
+        }
+
+        const codeLine = e.target.closest('[data-hero-line]');
+        if (codeLine) {
+          setHeroFocusDom(Number(codeLine.dataset.heroLine));
+          return;
+        }
+
+        const traceLine = e.target.closest('[data-hero-trace-line]');
+        if (traceLine) {
+          setHeroFocusDom(Number(traceLine.dataset.heroTraceLine));
+          return;
+        }
+
+        const evoActBtn = e.target.closest('[data-evo-act]');
+        if (evoActBtn) {
+          const idx = Number(evoActBtn.dataset.evoAct);
+          applyEvolutionProgress((idx / 3) * 0.94);
+          return;
+        }
+
+        if (e.target.closest('#btn-skip-evo')) {
+          const target = document.getElementById('dual-layer-section');
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+
+        const currFilterBtn = e.target.closest('[data-curr-filter]');
+        if (currFilterBtn) {
+          state.currFilter = currFilterBtn.dataset.currFilter;
+          renderCurriculum();
+          return;
+        }
+
+        const toggleStageBtn = e.target.closest('[data-toggle-stage]');
+        if (toggleStageBtn) {
+          const st = toggleStageBtn.dataset.toggleStage;
+          state.expandedStages[st] = !state.expandedStages[st];
+          renderCurriculum();
+          return;
+        }
+
+        const currJumpBtn = e.target.closest('[data-curr-jump]');
+        if (currJumpBtn) {
+          const st = currJumpBtn.dataset.currJump;
+          state.currActiveStage = st;
+          state.expandedStages[st] = true;
+          renderCurriculum();
+          const sec = document.getElementById(`curr-sec-${st}`);
+          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+
+        if (e.target.closest('#curr-search-clear')) {
+          state.currSearch = '';
+          document.getElementById('curr-search-input').value = '';
+          renderCurriculum();
+          return;
+        }
+
+        const kmCatBtn = e.target.closest('[data-km-cat]');
+        if (kmCatBtn) {
+          state.kmCat = kmCatBtn.dataset.kmCat;
+          state.kmShowAll = false;
+          renderKnowledgeMap();
+          return;
+        }
+
+        const kmChBtn = e.target.closest('[data-km-ch]');
+        if (kmChBtn) {
+          state.kmActiveCh = kmChBtn.dataset.kmCh;
+          state.kmShowAll = false;
+          renderKnowledgeMap();
+          return;
+        }
+
+        const kmJumpCh = e.target.closest('[data-km-jump-ch]');
+        if (kmJumpCh) {
+          state.kmActiveCh = kmJumpCh.dataset.kmJumpCh;
+          state.kmShowAll = false;
+          switchPage('knowledge');
+          return;
+        }
+
+        const kmToggleBtn = e.target.closest('[data-km-toggle]');
+        if (kmToggleBtn) {
+          const id = kmToggleBtn.dataset.kmToggle;
+          state.kmExpandedId = state.kmExpandedId === id ? '' : id;
+          renderKnowledgeMap();
+          return;
+        }
+
+        if (e.target.closest('#btn-km-show-all')) {
+          state.kmShowAll = true;
+          renderKnowledgeMap();
+          return;
+        }
+
+        if (e.target.closest('#km-search-clear')) {
+          state.kmSearch = '';
+          document.getElementById('km-search-input').value = '';
+          renderKnowledgeMap();
+          return;
+        }
+
+        if (e.target.closest('#btn-open-records') || e.target.closest('[data-open-records]')) {
+          state.recordsModalOpen = true;
+          state.exportReceipt = '';
+          renderRecordsModal();
+          return;
+        }
+
+        if (e.target.closest('#btn-close-records') || e.target === document.getElementById('records-modal')) {
+          state.recordsModalOpen = false;
+          renderRecordsModal();
+          return;
+        }
+
+        const expBtn = e.target.closest('[data-export-kind]');
+        if (expBtn) {
+          const kind = expBtn.dataset.exportKind;
+          let fname = 'backup.json';
+          let blob = null;
+          if (kind === 'legacy-zip') {
+            fname = 'legacy-personal-project-r18-readonly.zip';
+            const zipBytes = buildValidZipBytes([
+              { name: 'README.txt', content: 'Agent Lab 历史手写工程只读备份（修订 #18）\n导出时间：2026-12-03\n' },
+              { name: 'src/main.ts', content: 'export async function runPersonalDraft(input: string) {\n  return { revision: 18, input };\n}\n' }
+            ]);
+            blob = new Blob([zipBytes], { type: 'application/zip' });
+          } else {
+            fname = kind === 'progress'
+              ? 'agent-lab-conversational-progress.json'
+              : 'legacy-project-checkpoints-readonly.json';
+            blob = new Blob([JSON.stringify({ exportedAt: '2026-12-03T22:18:00+08:00', kind, visitor: state.visitor }, null, 2)], { type: 'application/json' });
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = fname; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 500);
+          state.exportReceipt = `已导出只读备份文件：${fname}（本地原始存储保持原样未修改）`;
+          renderRecordsModal();
+          return;
+        }
+
+        if (e.target.closest('#btn-theme-toggle')) {
+          const isDark = document.documentElement.dataset.theme === 'dark';
+          document.documentElement.dataset.theme = isDark ? 'light' : 'dark';
+          return;
+        }
+      });
+
+      document.addEventListener('input', e => {
+        if (e.target.id === 'curr-search-input') {
+          state.currSearch = e.target.value;
+          renderCurriculum();
+        } else if (e.target.id === 'km-search-input') {
+          state.kmSearch = e.target.value;
+          renderKnowledgeMap();
+        }
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && state.recordsModalOpen) {
+          state.recordsModalOpen = false;
+          renderRecordsModal();
+        }
+      });
+
+      window.addEventListener('resize', () => renderTopRail(true));
+
+      initFromUrl();
+      document.body.classList.add('boot-enter');
+      setTimeout(() => document.body.classList.remove('boot-enter'), 520);
+      renderAll(true);
+      requestAnimationFrame(() => setupHomeScrollAnimations());
+    })();
+  </script>
+</body>
+</html>

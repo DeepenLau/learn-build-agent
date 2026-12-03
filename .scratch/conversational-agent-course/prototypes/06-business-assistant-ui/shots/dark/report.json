@@ -1,0 +1,40 @@
+[
+  {
+    "file": "default.png",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "button.rail-item.active「10 月华东线上经营复盘与周报 刚刚 2.8 K」（::before）",
+          "button.trace-row.focused「4. 核对事实并登记账本 report-appr」（::before）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "standalone.png",
+    "state": "standalone",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "button.rail-item.active「10 月华东线上经营复盘与周报 刚刚 2.8 K」（::before）",
+          "div#cline-7.code-line.focused「7 const raw = await adap」（3px）"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,41 @@
+[
+  {
+    "file": "page.png",
+    "state": null,
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 595,
+    "issues": [
+      "加载错误：Failed to load resource: the server responded with a status of 404 () https://ai-sdk.dev/5882119f9b20261a/script.js"
+    ],
+    "lint": [
+      {
+        "rule": "nestedCards",
+        "label": "卡片里套卡片",
+        "count": 2,
+        "examples": [
+          "div.max-w-[240px].rounded-xl「Entanglement is nature's」（外层 div.flex.h-full）",
+          "div.relative.rounded-[18px]「Two particles stay linke」（外层 div.material-large.relative）"
+        ]
+      },
+      {
+        "rule": "contrastLow",
+        "label": "文字对比度不达标（正文低于 4.5:1，大字低于 3:1）",
+        "count": 4,
+        "examples": [
+          "p.mt-3.text-copy-16「A set of framework-agnos」（3.10:1）",
+          "h3.flex.items-center「generate-text.ts」（4.12:1）",
+          "span.sr-only「light」（3.10:1）"
+        ]
+      },
+      {
+        "rule": "tightLeading",
+        "label": "多行正文行高过紧",
+        "count": 1,
+        "examples": [
+          "blockquote.m-0.max-w-[44ch]「“We built a full AI agen」（1.25）"
+        ]
+      }
+    ]
+  }
+]

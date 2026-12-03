@@ -1,0 +1,548 @@
+[
+  {
+    "file": "default.png",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 106,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "div.code-row.add「20 + if (!Number.isInteg」（::before）",
+          "button.trace-step.focused「2. 通过工具名白名单与 1..12 月份范围检」（::before）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "returning.png",
+    "state": "returning",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 114,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "div.code-row.add「20 + if (!Number.isInteg」（::before）",
+          "button.trace-step.focused「2. 通过工具名白名单与 1..12 月份范围检」（::before）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "curriculum.png",
+    "state": "curriculum",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "button.spine-btn.active「S1 · 跑通最小助理 9/9」（::before）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "knowledge.png",
+    "state": "knowledge",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "button.spine-btn.active「全部 17 章 208」（::before）",
+          "button.km-row-btn「0.5 使用 TypeScript SDK 构造」（::before）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "backup.png",
+    "state": "backup",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 1,
+        "examples": [
+          "button.spine-btn.active「S1 · 跑通最小助理 9/9」（::before）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "archive.png",
+    "state": "archive",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "default-@2x.png",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 2,
+    "animationWaitMs": 121,
+    "issues": [],
+    "lint": [
+      {
+        "rule": "sideStripe",
+        "label": "彩色单侧边线",
+        "count": 2,
+        "examples": [
+          "div.code-row.add「20 + if (!Number.isInteg」（::before）",
+          "button.trace-step.focused「2. 通过工具名白名单与 1..12 月份范围检」（::before）"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "motion-probe-relay",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 1,
+    "group": "relay",
+    "motion": {
+      "load": {
+        "elements": 4,
+        "loops": 0,
+        "maxMove": 12,
+        "maxSize": 0,
+        "maxOpacity": 0,
+        "top": [
+          {
+            "el": "div#hero-col-prompt.relay-col.hero-col-1",
+            "move": 12,
+            "size": 0,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "css:colSnap"
+            ]
+          },
+          {
+            "el": "div#hero-col-code.relay-col.relay-col-code",
+            "move": 12,
+            "size": 0,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "css:colSnap"
+            ]
+          },
+          {
+            "el": "div#hero-col-sandbox.relay-col.hero-col-3",
+            "move": 12,
+            "size": 0,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "css:colSnap"
+            ]
+          },
+          {
+            "el": "div.hero-spec-head",
+            "move": 6,
+            "size": 0,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "css:headSettle"
+            ]
+          }
+        ]
+      },
+      "steps": {
+        "elements": 19,
+        "loops": 0,
+        "maxMove": 22,
+        "maxSize": 0.372,
+        "maxOpacity": 1,
+        "top": [
+          {
+            "el": "button.trace-step",
+            "move": 3,
+            "size": 0.372,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "transition:background-color",
+              "transition:transform"
+            ]
+          },
+          {
+            "el": "div.code-row.add",
+            "move": 5,
+            "size": 0,
+            "opacity": 1,
+            "loop": false,
+            "sources": [
+              "transition:background-color",
+              "transition:transform",
+              "transition:opacity"
+            ]
+          },
+          {
+            "el": "div.code-row.add",
+            "move": 5,
+            "size": 0,
+            "opacity": 1,
+            "loop": false,
+            "sources": [
+              "transition:background-color",
+              "transition:transform",
+              "transition:opacity"
+            ]
+          },
+          {
+            "el": "div.code-row.add",
+            "move": 5,
+            "size": 0,
+            "opacity": 1,
+            "loop": false,
+            "sources": [
+              "transition:background-color",
+              "transition:transform",
+              "transition:opacity"
+            ]
+          },
+          {
+            "el": "div.code-row.add",
+            "move": 3,
+            "size": 0,
+            "opacity": 0.86,
+            "loop": false,
+            "sources": [
+              "transition:background-color",
+              "transition:transform",
+              "transition:opacity"
+            ]
+          },
+          {
+            "el": "div.code-row.add",
+            "move": 3,
+            "size": 0,
+            "opacity": 0.86,
+            "loop": false,
+            "sources": [
+              "transition:background-color",
+              "transition:transform",
+              "transition:opacity"
+            ]
+          },
+          {
+            "el": "div.code-row.add",
+            "move": 3,
+            "size": 0,
+            "opacity": 0.86,
+            "loop": false,
+            "sources": [
+              "transition:background-color",
+              "transition:transform",
+              "transition:opacity"
+            ]
+          },
+          {
+            "el": "div.code-row.add",
+            "move": 3,
+            "size": 0,
+            "opacity": 0.86,
+            "loop": false,
+            "sources": [
+              "transition:background-color",
+              "transition:transform",
+              "transition:opacity"
+            ]
+          }
+        ]
+      },
+      "hero": {
+        "elements": 9,
+        "loops": 0,
+        "maxMove": 1260,
+        "maxSize": 0.649,
+        "maxOpacity": 0.82,
+        "top": [
+          {
+            "el": "button#btn-replay-relay.btn-surface.compact",
+            "move": 1260,
+            "size": 0,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "transition:background-color"
+            ]
+          },
+          {
+            "el": "button.trace-step",
+            "move": 990,
+            "size": 0,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "transition:background-color"
+            ]
+          },
+          {
+            "el": "div#evo-topology-rig.evo-topology-rig",
+            "move": 70,
+            "size": 0.649,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "js:style"
+            ]
+          },
+          {
+            "el": "path#evo-wire-left",
+            "move": 53,
+            "size": 0.11,
+            "opacity": 0.82,
+            "loop": false,
+            "sources": [
+              "js:opacity"
+            ]
+          },
+          {
+            "el": "path#evo-wire-right",
+            "move": 51,
+            "size": 0.11,
+            "opacity": 0.82,
+            "loop": false,
+            "sources": [
+              "js:opacity"
+            ]
+          },
+          {
+            "el": "div#evo-c1.schem-branch.unlocked",
+            "move": 22,
+            "size": 0.232,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "transition:border-top-color",
+              "transition:transform",
+              "transition:background-color"
+            ]
+          },
+          {
+            "el": "span#evo-c1-state.mono",
+            "move": 10,
+            "size": 0.232,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "js:style"
+            ]
+          },
+          {
+            "el": "span#evo-c2-state.mono",
+            "move": 9,
+            "size": 0.18,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "js:style"
+            ]
+          }
+        ],
+        "layers": 8
+      },
+      "scroll": {
+        "elements": 15,
+        "loops": 0,
+        "maxMove": 124,
+        "maxSize": 0.029,
+        "maxOpacity": 0,
+        "top": [
+          {
+            "el": "div#evo-standalone-bar.evo-standalone-bar",
+            "move": 124,
+            "size": 0,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "transition:border-top-color",
+              "transition:background-color",
+              "transition:transform"
+            ]
+          },
+          {
+            "el": "div#dual-col-left.dual-col",
+            "move": 19,
+            "size": 0,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "js:style"
+            ]
+          },
+          {
+            "el": "div#dual-col-right.dual-col",
+            "move": 19,
+            "size": 0,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "js:style"
+            ]
+          },
+          {
+            "el": "span#term-ready-line.term-ok.boot-flash",
+            "move": 5,
+            "size": 0.029,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "css:stampSlam"
+            ]
+          },
+          {
+            "el": "div.stage-ledger-row",
+            "move": 14,
+            "size": 0,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "js:style"
+            ]
+          },
+          {
+            "el": "div.stage-ledger-row",
+            "move": 14,
+            "size": 0,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "js:style",
+              "transition:background-color"
+            ]
+          },
+          {
+            "el": "div.stage-ledger-row",
+            "move": 14,
+            "size": 0,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "js:style"
+            ]
+          },
+          {
+            "el": "div.stage-ledger-row",
+            "move": 14,
+            "size": 0,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "js:style"
+            ]
+          }
+        ],
+        "scrollable": true
+      }
+    },
+    "issues": []
+  },
+  {
+    "file": "motion-entry-end.jpg",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 1,
+    "group": "entry",
+    "issues": [],
+    "frames": {
+      "start": {
+        "file": "motion-entry-start.jpg",
+        "source": "Page.screencastFrame",
+        "timeMs": 140
+      },
+      "mid": {
+        "file": "motion-entry-mid.jpg",
+        "source": "Page.screencastFrame",
+        "timeMs": 390
+      },
+      "end": {
+        "file": "motion-entry-end.jpg",
+        "source": "Page.captureScreenshot",
+        "timeMs": 1827
+      }
+    },
+    "sampling": {
+      "mode": "entry"
+    },
+    "durationMs": 1827,
+    "consistency": {
+      "status": "matched",
+      "reference": "motion-entry-end.jpg",
+      "different": false,
+      "changedPixels": 0,
+      "maxTilePixels": 0,
+      "pixelRatio": 0
+    }
+  },
+  {
+    "file": "motion-relay-end.jpg",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 1,
+    "group": "relay",
+    "issues": [],
+    "frames": {
+      "start": {
+        "file": "motion-relay-start.jpg",
+        "source": "Page.captureScreenshot",
+        "timeMs": 568
+      },
+      "mid": {
+        "file": "motion-relay-mid.jpg",
+        "source": "Page.screencastFrame",
+        "timeMs": 1100
+      },
+      "end": {
+        "file": "motion-relay-end.jpg",
+        "source": "Page.captureScreenshot",
+        "timeMs": 2727
+      }
+    },
+    "sampling": {
+      "mode": "action",
+      "step": 1,
+      "action": "click",
+      "raw": "click #btn-replay-relay"
+    },
+    "durationMs": 2727,
+    "consistency": {
+      "status": "matched",
+      "reference": "motion-relay-end.jpg",
+      "different": false,
+      "changedPixels": 0,
+      "maxTilePixels": 0,
+      "pixelRatio": 0
+    }
+  }
+]

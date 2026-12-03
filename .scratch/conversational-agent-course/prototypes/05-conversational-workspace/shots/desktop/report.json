@@ -1,0 +1,591 @@
+[
+  {
+    "file": "default.png",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "s1-fresh.png",
+    "state": "s1-fresh",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "s1-hint.png",
+    "state": "s1-hint",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "s2-passed.png",
+    "state": "s2-passed",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "s9-files.png",
+    "state": "s9-files",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "s9-ledger.png",
+    "state": "s9-ledger",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "s9-eval.png",
+    "state": "s9-eval",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "catalog.png",
+    "state": "catalog",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "model-config.png",
+    "state": "model-config",
+    "size": "1440x900",
+    "zoom": 1,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "default-@2x.png",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 2,
+    "animationWaitMs": 0,
+    "issues": [],
+    "lint": []
+  },
+  {
+    "file": "motion-probe-prompt_reveal",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 1,
+    "group": "prompt_reveal",
+    "motion": {
+      "load": {
+        "elements": 7,
+        "loops": 0,
+        "maxMove": 9,
+        "maxSize": 0.05,
+        "maxOpacity": 0.76,
+        "top": [
+          {
+            "el": "span#run-error-pill.status-tag",
+            "move": 6,
+            "size": 0.05,
+            "opacity": 0.27,
+            "loop": false,
+            "sources": [
+              "css:status-pop"
+            ]
+          },
+          {
+            "el": "span.status-tag",
+            "move": 6,
+            "size": 0.05,
+            "opacity": 0.27,
+            "loop": false,
+            "sources": [
+              "css:status-pop"
+            ]
+          },
+          {
+            "el": "section.thread-cabin",
+            "move": 5,
+            "size": 0,
+            "opacity": 0.76,
+            "loop": false,
+            "sources": [
+              "css:entry-rise"
+            ]
+          },
+          {
+            "el": "div.runtime-panel",
+            "move": 5,
+            "size": 0,
+            "opacity": 0.75,
+            "loop": false,
+            "sources": [
+              "css:entry-rise"
+            ]
+          },
+          {
+            "el": "div.diff-panel",
+            "move": 4,
+            "size": 0,
+            "opacity": 0.64,
+            "loop": false,
+            "sources": [
+              "css:entry-rise"
+            ]
+          },
+          {
+            "el": "div.msg-learner",
+            "move": 9,
+            "size": 0,
+            "opacity": 0.37,
+            "loop": false,
+            "sources": [
+              "css:msg-snap"
+            ]
+          },
+          {
+            "el": "div.code-row.add",
+            "move": 4,
+            "size": 0,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "css:probe-lock"
+            ]
+          }
+        ]
+      },
+      "steps": {
+        "elements": 7,
+        "loops": 0,
+        "maxMove": 580,
+        "maxSize": 1,
+        "maxOpacity": 0.56,
+        "top": [
+          {
+            "el": "div#hint-popover.hint-popover",
+            "move": 580,
+            "size": 1,
+            "opacity": 0.56,
+            "loop": false,
+            "sources": [
+              "css:pop-up"
+            ]
+          },
+          {
+            "el": "div.msg-learner",
+            "move": 3,
+            "size": 0,
+            "opacity": 0.37,
+            "loop": false,
+            "sources": [
+              "css:msg-snap"
+            ]
+          },
+          {
+            "el": "div.msg-learner",
+            "move": 3,
+            "size": 0,
+            "opacity": 0.37,
+            "loop": false,
+            "sources": [
+              "css:msg-snap"
+            ]
+          },
+          {
+            "el": "div.msg-learner",
+            "move": 3,
+            "size": 0,
+            "opacity": 0.36,
+            "loop": false,
+            "sources": [
+              "css:msg-snap"
+            ]
+          },
+          {
+            "el": "div.msg-learner",
+            "move": 3,
+            "size": 0,
+            "opacity": 0.36,
+            "loop": false,
+            "sources": [
+              "css:msg-snap"
+            ]
+          },
+          {
+            "el": "div.msg-learner",
+            "move": 3,
+            "size": 0,
+            "opacity": 0.36,
+            "loop": false,
+            "sources": [
+              "css:msg-snap"
+            ]
+          },
+          {
+            "el": "div.msg-learner",
+            "move": 3,
+            "size": 0,
+            "opacity": 0.36,
+            "loop": false,
+            "sources": [
+              "css:msg-snap"
+            ]
+          }
+        ]
+      },
+      "hero": {
+        "elements": 0,
+        "loops": 0,
+        "maxMove": 0,
+        "maxSize": 0,
+        "maxOpacity": 0,
+        "top": [],
+        "layers": 0
+      },
+      "scroll": {
+        "elements": 0,
+        "loops": 0,
+        "maxMove": 0,
+        "maxSize": 0,
+        "maxOpacity": 0,
+        "top": [],
+        "scrollable": false
+      }
+    },
+    "issues": []
+  },
+  {
+    "file": "motion-probe-check_suite",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 1,
+    "group": "check_suite",
+    "motion": {
+      "load": {
+        "elements": 7,
+        "loops": 0,
+        "maxMove": 9,
+        "maxSize": 0.05,
+        "maxOpacity": 0.76,
+        "top": [
+          {
+            "el": "span#run-error-pill.status-tag",
+            "move": 6,
+            "size": 0.05,
+            "opacity": 0.27,
+            "loop": false,
+            "sources": [
+              "css:status-pop"
+            ]
+          },
+          {
+            "el": "span.status-tag",
+            "move": 6,
+            "size": 0.05,
+            "opacity": 0.27,
+            "loop": false,
+            "sources": [
+              "css:status-pop"
+            ]
+          },
+          {
+            "el": "section.thread-cabin",
+            "move": 5,
+            "size": 0,
+            "opacity": 0.76,
+            "loop": false,
+            "sources": [
+              "css:entry-rise"
+            ]
+          },
+          {
+            "el": "div.runtime-panel",
+            "move": 5,
+            "size": 0,
+            "opacity": 0.76,
+            "loop": false,
+            "sources": [
+              "css:entry-rise"
+            ]
+          },
+          {
+            "el": "div.diff-panel",
+            "move": 4,
+            "size": 0,
+            "opacity": 0.64,
+            "loop": false,
+            "sources": [
+              "css:entry-rise"
+            ]
+          },
+          {
+            "el": "div.msg-learner",
+            "move": 9,
+            "size": 0,
+            "opacity": 0.37,
+            "loop": false,
+            "sources": [
+              "css:msg-snap"
+            ]
+          },
+          {
+            "el": "div.code-row.add",
+            "move": 4,
+            "size": 0,
+            "opacity": 0,
+            "loop": false,
+            "sources": [
+              "css:probe-lock"
+            ]
+          }
+        ]
+      },
+      "steps": {
+        "elements": 29,
+        "loops": 0,
+        "maxMove": 3,
+        "maxSize": 0.05,
+        "maxOpacity": 0.37,
+        "top": [
+          {
+            "el": "span.status-tag",
+            "move": 2,
+            "size": 0.05,
+            "opacity": 0.27,
+            "loop": false,
+            "sources": [
+              "css:status-pop"
+            ]
+          },
+          {
+            "el": "span.status-tag",
+            "move": 2,
+            "size": 0.05,
+            "opacity": 0.27,
+            "loop": false,
+            "sources": [
+              "css:status-pop"
+            ]
+          },
+          {
+            "el": "span.status-tag",
+            "move": 2,
+            "size": 0.05,
+            "opacity": 0.27,
+            "loop": false,
+            "sources": [
+              "css:status-pop"
+            ]
+          },
+          {
+            "el": "span.status-tag",
+            "move": 1,
+            "size": 0.05,
+            "opacity": 0.27,
+            "loop": false,
+            "sources": [
+              "css:status-pop"
+            ]
+          },
+          {
+            "el": "span.status-tag",
+            "move": 1,
+            "size": 0.05,
+            "opacity": 0.27,
+            "loop": false,
+            "sources": [
+              "css:status-pop"
+            ]
+          },
+          {
+            "el": "span.status-tag",
+            "move": 1,
+            "size": 0.05,
+            "opacity": 0.27,
+            "loop": false,
+            "sources": [
+              "css:status-pop"
+            ]
+          },
+          {
+            "el": "span.status-tag",
+            "move": 2,
+            "size": 0.048,
+            "opacity": 0.26,
+            "loop": false,
+            "sources": [
+              "css:status-pop"
+            ]
+          },
+          {
+            "el": "span.status-tag",
+            "move": 2,
+            "size": 0.048,
+            "opacity": 0.26,
+            "loop": false,
+            "sources": [
+              "css:status-pop"
+            ]
+          }
+        ]
+      },
+      "hero": {
+        "elements": 0,
+        "loops": 0,
+        "maxMove": 0,
+        "maxSize": 0,
+        "maxOpacity": 0,
+        "top": [],
+        "layers": 0
+      },
+      "scroll": {
+        "elements": 0,
+        "loops": 0,
+        "maxMove": 0,
+        "maxSize": 0,
+        "maxOpacity": 0,
+        "top": [],
+        "scrollable": false
+      }
+    },
+    "issues": []
+  },
+  {
+    "file": "motion-entry-end.jpg",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 1,
+    "group": "entry",
+    "issues": [],
+    "frames": {
+      "start": {
+        "file": "motion-entry-start.jpg",
+        "source": "Page.screencastFrame",
+        "timeMs": 127
+      },
+      "mid": {
+        "file": "motion-entry-mid.jpg",
+        "source": "Page.screencastFrame",
+        "timeMs": 260
+      },
+      "end": {
+        "file": "motion-entry-end.jpg",
+        "source": "Page.captureScreenshot",
+        "timeMs": 1698
+      }
+    },
+    "sampling": {
+      "mode": "entry"
+    },
+    "durationMs": 1698,
+    "consistency": {
+      "status": "matched",
+      "reference": "motion-entry-end.jpg",
+      "different": false,
+      "changedPixels": 0,
+      "maxTilePixels": 0,
+      "pixelRatio": 0
+    }
+  },
+  {
+    "file": "motion-prompt_reveal-end.jpg",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 1,
+    "group": "prompt_reveal",
+    "issues": [],
+    "frames": {
+      "start": {
+        "file": "motion-prompt_reveal-start.jpg",
+        "source": "Page.captureScreenshot",
+        "timeMs": 1271
+      },
+      "mid": {
+        "file": "motion-prompt_reveal-mid.jpg",
+        "source": "Page.screencastFrame",
+        "timeMs": 1572
+      },
+      "end": {
+        "file": "motion-prompt_reveal-end.jpg",
+        "source": "Page.captureScreenshot",
+        "timeMs": 3302
+      }
+    },
+    "sampling": {
+      "mode": "action",
+      "step": 5,
+      "action": "click",
+      "raw": "click #btn-send-prompt"
+    },
+    "durationMs": 3302,
+    "consistency": {
+      "status": "matched",
+      "reference": "motion-prompt_reveal-end.jpg",
+      "different": false,
+      "changedPixels": 0,
+      "maxTilePixels": 0,
+      "pixelRatio": 0
+    }
+  },
+  {
+    "file": "motion-check_suite-end.jpg",
+    "state": "default",
+    "size": "1440x900",
+    "zoom": 1,
+    "group": "check_suite",
+    "issues": [],
+    "frames": {
+      "start": {
+        "file": "motion-check_suite-start.jpg",
+        "source": "Page.captureScreenshot",
+        "timeMs": 945
+      },
+      "mid": {
+        "file": "motion-check_suite-mid.jpg",
+        "source": "Page.screencastFrame",
+        "timeMs": 1365
+      },
+      "end": {
+        "file": "motion-check_suite-end.jpg",
+        "source": "Page.captureScreenshot",
+        "timeMs": 3026
+      }
+    },
+    "sampling": {
+      "mode": "action",
+      "step": 3,
+      "action": "click",
+      "raw": "click [data-action=run-checks]"
+    },
+    "durationMs": 3026,
+    "consistency": {
+      "status": "matched",
+      "reference": "motion-check_suite-end.jpg",
+      "different": false,
+      "changedPixels": 0,
+      "maxTilePixels": 0,
+      "pixelRatio": 0
+    }
+  }
+]
