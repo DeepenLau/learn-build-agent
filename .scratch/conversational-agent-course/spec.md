@@ -1,6 +1,6 @@
 # 对话式构建 Agent：UI、交互与课程体验重设计规格
 
-Status: ready-for-agent
+Status: resolved
 
 本规格汇总并锁定[《对话式构建 Agent：UI、交互与课程体验重设计》地图](map.md)下全部前线决策（票据 [01](issues/01-conversational-code-workbench-research.md) 至 [10](issues/10-final-redesign-spec-and-handoff.md)）、[视觉设计说明](design-brief.md)与四套定稿可交互原型，作为后续拆票与并行施工的唯一基线。领域术语遵循 [GLOSSARY.md](../../GLOSSARY.md)，核心架构边界遵循 [ADR 0009](../../docs/adr/0009-conversational-mock-coding-practice.md)。
 
