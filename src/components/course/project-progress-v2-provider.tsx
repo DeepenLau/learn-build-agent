@@ -130,12 +130,27 @@ export function ProjectProgressV2Provider({
   return <RootLearningContext value={value}>{children}</RootLearningContext>;
 }
 
+let fallbackRootContext: RootLearningContextValue | null = null;
+
+function getFallbackRootLearningContext(): RootLearningContextValue {
+  if (!fallbackRootContext) {
+    const noopStorage = { getItem: () => null, setItem: () => {} };
+    const emptyProbe = emptyLegacyRecordsProbe();
+    fallbackRootContext = {
+      lessonsMeta: [],
+      progressStore: new ProjectProgressV2Store(() => noopStorage, []),
+      conversationStore: new LessonConversationStore(() => noopStorage),
+      legacyProbeLoaded: false,
+      legacyProbe: emptyProbe,
+      refreshLegacyProbe: async () => emptyProbe,
+    };
+  }
+  return fallbackRootContext;
+}
+
 function useRootLearningContext(): RootLearningContextValue {
   const ctx = useContext(RootLearningContext);
-  if (!ctx) {
-    throw new Error('缺少根级学习进度上下文（ProjectProgressV2Provider）');
-  }
-  return ctx;
+  return ctx ?? getFallbackRootLearningContext();
 }
 
 export function useProjectProgressV2() {
