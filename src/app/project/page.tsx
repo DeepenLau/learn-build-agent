@@ -1,7 +1,18 @@
-import { CourseShell } from '@/components/course/course-shell';
-import { ProjectWorkspace } from '@/components/course/project-workspace';
-import { projectNavigation } from '@/lib/project-course/navigation-data';
+import type { Metadata } from 'next';
+import { ProjectEntryRedirect } from '@/components/course/project-entry-redirect';
+import { buildCurriculumCatalog } from '@/lib/project-course/site-data';
+
+export const metadata: Metadata = {
+  title: '进入课程工作区 · Agent Lab',
+  description: '按本地学习进度自动进入上次停留课时或主线第 1 课。',
+};
 
 export default function ProjectPage() {
-  return <CourseShell navigation={projectNavigation} currentId="project-minimal" resizable><ProjectWorkspace navigation={projectNavigation} /></CourseShell>;
+  const catalog = buildCurriculumCatalog();
+  return (
+    <ProjectEntryRedirect
+      lessons={catalog.lessons}
+      requiredTotal={catalog.requiredTotal}
+    />
+  );
 }
