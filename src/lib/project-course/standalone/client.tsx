@@ -1,62 +1,245 @@
-import {ProjectCircuitScenario} from '../../../components/course/project-circuit-scenario';
-import {ProjectRetryScenario} from '../../../components/course/project-retry-scenario';
-import {ProjectEvaluationPanel} from '../../../components/course/project-evaluation-panel';
-import {createBrowserRecordStorage} from '../record-storage';
-import {executeStandaloneEvaluation} from './evaluation-transport';
-import { ProjectHostileScenario } from '../../../components/course/project-hostile-scenario';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ProjectConversations } from '../../../components/course/project-conversations';
+import { BusinessAssistantWorkbench } from '../../../components/business-assistant/workbench';
+import { ProjectEvaluationPanel } from '../../../components/course/project-evaluation-panel';
+import type { ProjectScenario, ProjectSource, SandboxResult, TraceEvent } from '../../execution/types';
 import type { ContextStore } from '../context-store';
-import { ProjectRunControls, ProjectRunOutput } from '../../../components/course/project-console';
-import { ProjectLoopScenario } from '../../../components/course/project-loop-scenario';
-import type { ProjectScenario, SandboxResult, TraceEvent } from '../../execution/types';
+import { createBrowserRecordStorage } from '../record-storage';
+import type { ReportDecision, ReportRecord } from '../report-store';
+import { executeStandaloneEvaluation } from './evaluation-transport';
 import { startStandaloneExecution } from './transport';
-import {ProjectTasks,type TaskControlsIO} from '../../../components/course/project-tasks';
-import { ProjectRepairScenario } from '../../../components/course/project-repair-scenario';
-import { ProjectAnalysisScenario } from '../../../components/course/project-analysis-scenario';
-import { ProjectPreferences } from '../../../components/course/project-preferences';
-import { ProjectReportScenario } from '../../../components/course/project-report-scenario';
-import { ProjectReportControls, type ReportControlsIO } from '../../../components/course/project-report-controls';
-const reportIO:ReportControlsIO={list:()=>fetch('/api/reports').then(response=>{if(!response.ok)throw new Error('report_store');return response.json();}),review:(id,binding,decision)=>fetch('/api/reports/review',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,binding,decision})}).then(response=>{if(!response.ok)throw new Error('审批请求被拒绝，请刷新预览。');return response.json();})};
 
-const taskIO:TaskControlsIO={list:()=>fetch('/api/tasks').then(response=>{if(!response.ok)throw new Error('task_store：无法读取任务列表');return response.json();}),reports:reportIO};
+interface LoadedProject extends ProjectSource {
+  sourceDigest?: string;
+}
+
+const fallbackProject: LoadedProject = {
+  id: 'business-assistant',
+  version: 'local',
+  entry: 'src/main.ts',
+  files: { 'src/main.ts': '// 正在读取本地 project/ 源码…' },
+};
+
+const reportIO = {
+  list: async (): Promise<ReportRecord[]> => {
+    const response = await fetch('/api/reports');
+    if (!response.ok) throw new Error('report_store：无法读取本地报告记录');
+    return response.json();
+  },
+  review: async (id: string, binding: string, decision: ReportDecision) => {
+    const response = await fetch('/api/reports/review', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id, binding, decision }),
+    });
+    if (!response.ok) throw new Error('审批请求被拒绝，请刷新预览。');
+    return response.json();
+  },
+};
+
+const taskIO = {
+  list: async (): Promise<{ id: string; revision: number }[]> => {
+    const response = await fetch('/api/tasks');
+    if (!response.ok) throw new Error('task_store：无法读取本地任务列表');
+    return response.json();
+  },
+};
 
 async function readConversations(action?: object) {
-  const response = await fetch('/api/conversations', action ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(action) } : {});
-  if (!response.ok) throw new Error('无法读取会话，请检查本地服务与工程文件。');
+  const response = await fetch(
+    '/api/conversations',
+    action
+      ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(action) }
+      : {},
+  );
+  if (!response.ok) throw new Error('无法读取本地会话，请检查服务与工程文件。');
   return response.json();
 }
-function App() {
-  const [conversations, setConversations] = useState<ReturnType<ContextStore['getSnapshot']> & { enabled: boolean }>({ record: null, status: 'loading', error: null, originalRaw: null, enabled: false });
+
+async function readProjectFromDisk(): Promise<LoadedProject> {
+  const response = await fetch('/api/source');
+  if (!response.ok) throw new Error('无法读取本地 project/ 工程文件。');
+  return response.json();
+}
+
+function StandaloneApp() {
+  const [project, setProject] = useState<LoadedProject>(fallbackProject);
+  const [conversations, setConversations] = useState<ReturnType<ContextStore['getSnapshot']> & { enabled: boolean }>({
+    record: null,
+    status: 'loading',
+    error: null,
+    originalRaw: null,
+    enabled: false,
+  });
   const [contextBusy, setContextBusy] = useState(false);
-  const [input, setInput] = useState('学习者');
   const [scenario, setScenario] = useState<ProjectScenario>('normal');
   const [mode, setMode] = useState<'simulated' | 'real'>('simulated');
   const [configuration, setConfiguration] = useState<{ configured: boolean; identity?: { provider: string; model: string } } | null>(null);
   const [configError, setConfigError] = useState('');
+  const [hostAddress, setHostAddress] = useState('127.0.0.1:4102');
+  const [hasMcp, setHasMcp] = useState(true);
   const [running, setRunning] = useState(false);
-  const [evaluating,setEvaluating]=useState(false);
-  const [result, setResult] = useState<SandboxResult | null>(null);
-  const [events, setEvents] = useState<TraceEvent[]>([]);
+  const [evaluating, setEvaluating] = useState(false);
+  const [notice, setNotice] = useState('');
   const active = useRef<ReturnType<typeof startStandaloneExecution> | null>(null);
-  useEffect(() => { void fetch('/api/model-config').then(response => { if (!response.ok) throw new Error('无法读取本地模型配置'); return response.json(); }).then(setConfiguration).catch(() => setConfigError('无法读取本地模型配置；请检查服务是否启动。')); return () => active.current?.stop(); }, []);
-  useEffect(() => { void readConversations().then(setConversations).catch(error => setConversations(current => ({ ...current, error: String(error.message) }))); }, []);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.host) {
+      setHostAddress(window.location.host);
+    }
+    void fetch('/api/model-config')
+      .then(response => {
+        if (!response.ok) throw new Error('无法读取本地模型配置');
+        return response.json();
+      })
+      .then(setConfiguration)
+      .catch(() => setConfigError('无法读取本地模型配置，请检查服务是否启动。'));
+
+    void fetch('/api/capabilities')
+      .then(response => (response.ok ? response.json() : null))
+      .then((caps: { mcp?: boolean; host?: string } | null) => {
+        if (caps?.host) setHostAddress(caps.host);
+        if (typeof caps?.mcp === 'boolean') setHasMcp(caps.mcp);
+      })
+      .catch(() => {});
+
+    void readProjectFromDisk()
+      .then(setProject)
+      .catch(() => {});
+
+    void readConversations()
+      .then(setConversations)
+      .catch(error => setConversations(current => ({ ...current, error: String(error.message) })));
+
+    return () => active.current?.stop();
+  }, []);
+
   async function changeConversation(action: object) {
     if (running || contextBusy) return;
     setContextBusy(true);
-    try { setConversations(await readConversations(action)); setResult(null); setEvents([]); }
-    catch (error) { setConversations(current => ({ ...current, error: error instanceof Error ? error.message : '会话操作失败' })); }
-    finally { setContextBusy(false); }
+    try {
+      setConversations(await readConversations(action));
+    } catch (error) {
+      setConversations(current => ({
+        ...current,
+        error: error instanceof Error ? error.message : '会话操作失败',
+      }));
+    } finally {
+      setContextBusy(false);
+    }
   }
-  async function run(command?:unknown) {
-    if (active.current||evaluating) return;
-    setRunning(true); setResult(null); setEvents([]);
-    const execution = startStandaloneExecution(command ?? input, scenario, { mode, conversationId:conversations.enabled ? conversations.record?.selected:undefined, onEvent: event => setEvents(current => [...current, event]) });
+
+  async function execute(command: unknown, onLiveEvent?: (event: TraceEvent) => void): Promise<SandboxResult | undefined> {
+    if (active.current || evaluating) return undefined;
+    setRunning(true);
+    setNotice('');
+
+    const execution = startStandaloneExecution(command, mode === 'real' ? 'normal' : scenario, {
+      mode,
+      conversationId: conversations.enabled ? conversations.record?.selected : undefined,
+      onEvent: onLiveEvent,
+    });
     active.current = execution;
-    try { const outcome=await execution.result;setResult(outcome);if(conversations.enabled)setConversations(await readConversations());if(command && outcome.status!=='completed')throw new Error(outcome.error??'report_failed');const delivery=(outcome.value as {delivery?:{fresh:boolean;receipt:{key:string;status:string;filename:string}}})?.delivery;if(delivery?.fresh && delivery.receipt.status==='confirmed'){const response=await fetch('/api/reports/file/'+delivery.receipt.key);if(!response.ok)throw new Error('本地报告已保存，但读取下载文件失败；请检查 .course-reports 中的原文件。');const url=URL.createObjectURL(await response.blob());try{const anchor=document.createElement('a');anchor.href=url;anchor.download=delivery.receipt.filename;anchor.click();}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}}return outcome; } catch(error){if(command)throw error;setConversations(current=>({...current,error:error instanceof Error?error.message:'会话读取失败'}));} finally { active.current = null; setRunning(false); }
+
+    try {
+      const outcome = await execution.result;
+      if (conversations.enabled) {
+        setConversations(await readConversations());
+      }
+      void readProjectFromDisk().then(setProject).catch(() => {});
+
+      const delivery = (outcome.value as {
+        delivery?: { fresh: boolean; receipt: { key: string; status: string; filename: string } };
+      })?.delivery;
+
+      if (delivery?.fresh && delivery.receipt.status === 'confirmed') {
+        const response = await fetch('/api/reports/file/' + delivery.receipt.key);
+        if (!response.ok) {
+          setNotice('本地报告已写入 .course-reports/，但浏览器读取下载文件失败，请直接检查本地目录。');
+        } else {
+          const url = URL.createObjectURL(await response.blob());
+          try {
+            const anchor = document.createElement('a');
+            anchor.href = url;
+            anchor.download = delivery.receipt.filename;
+            anchor.click();
+          } finally {
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }
+        }
+      }
+
+      return outcome;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '本地运行失败，请检查服务日志。';
+      setNotice(message);
+      throw error;
+    } finally {
+      active.current = null;
+      setRunning(false);
+    }
   }
-  return <main><h1>我的业务助理工程</h1><p>修改 project/ 中的 TypeScript 文件，再次运行即可看到结果。默认模拟无需密钥；真实模式只由本地服务读取环境配置。</p><label>下次运行<select aria-label="下次运行模式" value={mode} onChange={event => setMode(event.target.value as 'simulated' | 'real')}><option value="simulated">模拟响应</option><option value="real" disabled={!configuration?.configured}>真实模式</option></select></label><p role="status">{configError || (configuration?.configured ? `已读取服务端配置：${configuration.identity?.provider} / ${configuration.identity?.model}。配置读取不发模型请求。` : '未配置真实模型；模拟主线可直接运行。')}</p>{mode === 'simulated' && <><details><summary>模拟修复场景（工程已接入时）</summary><ProjectRepairScenario value={scenario} onChange={setScenario} /></details><details><summary>模拟重试场景（工程已接入时）</summary><ProjectRetryScenario value={scenario} onChange={setScenario} /></details><details><summary>模拟熔断场景（工程已接入时）</summary><ProjectCircuitScenario value={scenario} onChange={setScenario} /></details><ProjectHostileScenario value={scenario} onChange={setScenario} /><ProjectAnalysisScenario value={scenario} onChange={setScenario} /><ProjectLoopScenario value={scenario} onChange={setScenario} /><details><summary>模拟报告场景（工程已接通后可用）</summary><ProjectReportScenario value={scenario} onChange={setScenario} /></details><p>循环场景需要工程已接通查询工具；前两个断流场景也可用于普通流式工程。</p></>}{conversations.enabled && <ProjectConversations state={conversations} disabled={running || contextBusy || evaluating} onCreate={() => void changeConversation({ action: 'create' })} onSelect={id => void changeConversation({ action: 'select', id })} onRetry={() => void changeConversation({ action: 'retry' })} />}{result?.conversationError && <p role="alert">{result.conversationError}</p>}<ProjectRunControls disabled={contextBusy || !conversations.record || evaluating} input={input} onInput={setInput} running={running} onRun={() => void run()} onStop={() => active.current?.stop()} /><details><summary>保存与恢复业务任务（需工程已接通任务命令）</summary><ProjectTasks ownerScope question={input} disabled={running||evaluating} io={taskIO} execute={command=>run(command)} /></details><details><summary>偏好与历史观察（需工程已接通记忆命令）</summary><ProjectPreferences question={input} disabled={running||contextBusy||!conversations.record||evaluating} execute={command=>run(command)} /></details><details><summary>报告预览与审批（需工程已接通报告命令）</summary><ProjectReportControls ownerScope question={input} disabled={running||evaluating} io={reportIO} execute={command=>run(command)} /></details><details><summary>工程评测（需已接通评测命令）</summary><p>project/ 与 base/ 的实际源码分别运行同一组样本。此处固定模拟，与上方普通运行模式分别记录。</p><ProjectEvaluationPanel storage={createBrowserRecordStorage} execute={executeStandaloneEvaluation} disabled={running||evaluating} onBusy={setEvaluating}/></details><section aria-live="polite"><h2>运行结果</h2><ProjectRunOutput result={result} events={events} running={running} /></section></main>;
+
+  const evaluationSlot = useMemo(
+    () => (
+      <ProjectEvaluationPanel
+        storage={createBrowserRecordStorage}
+        execute={executeStandaloneEvaluation}
+        disabled={running || evaluating}
+        onBusy={setEvaluating}
+      />
+    ),
+    [running, evaluating],
+  );
+
+  const modelStatus = {
+    mode,
+    canUseReal: Boolean(configuration?.configured),
+    statusLine:
+      configError ||
+      (configuration?.configured
+        ? `已读取父进程 .env：${configuration.identity?.provider} / ${configuration.identity?.model}（读取配置不发请求）`
+        : '未配置 .env 真实模型，当前使用确定性模拟主线。'),
+    detailText:
+      mode === 'real'
+        ? '仅父进程持有模型凭据，QuickJS 与 MCP 子进程均以 env: {} 无凭据隔离运行。'
+        : '本地默认模拟主线；配置 .env 后可使用 pnpm start:configured 启动真实调用。',
+    realBadgeLabel: configuration?.identity
+      ? `真实调用 · ${configuration.identity.provider} / ${configuration.identity.model}`
+      : '真实调用 · 本地 .env',
+    onChangeMode: setMode,
+  };
+
+  return (
+    <BusinessAssistantWorkbench
+      host="standalone"
+      project={project}
+      projectDigest={project.sourceDigest}
+      sourceRefreshKey={project.sourceDigest ?? project.version}
+      standaloneAddress={hostAddress}
+      standaloneMcpLabel={hasMcp ? 'MCP HTTP 子进程已连接' : '本地函数模式'}
+      defaultInput="2026-10华东线上销售额"
+      conversations={{
+        enabled: conversations.enabled,
+        state: conversations,
+        busy: contextBusy,
+        onCreate: () => changeConversation({ action: 'create' }),
+        onSelect: id => changeConversation({ action: 'select', id }),
+        onRetry: () => changeConversation({ action: 'retry' }),
+      }}
+      model={modelStatus}
+      scenario={scenario}
+      onScenarioChange={setScenario}
+      running={running}
+      disabled={contextBusy || !conversations.record || evaluating}
+      onExecute={execute}
+      onStop={() => active.current?.stop()}
+      reportIO={reportIO}
+      taskIO={taskIO}
+      hostNotice={notice}
+      evaluationSlot={evaluationSlot}
+    />
+  );
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(<StandaloneApp />);

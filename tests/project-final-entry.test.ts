@@ -44,8 +44,9 @@ test('the experience route selects the last published reference and offers actua
   }
   const html = renderToStaticMarkup(createElement(ModelProvider, null, createElement(ExperiencePage)));
   assert.match(html, /value="final" selected=""/);
-  assert.ok(html.includes(`最终成品 · ${finalProject.version}`));
+  assert.ok(html.includes(finalProject.version));
   for (const stage of stageReferences) assert.ok(html.includes(`value="stage:${stage.id}"`));
-  assert.match(html, /查看我的工程快照/);
-  assert.match(html, /体验区单独保存/);
+  assert.doesNotMatch(html, /查看我的工程快照/);
+  assert.match(html, /:experience/);
+  assert.match(html, /工程透视/);
 });
