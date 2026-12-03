@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createElement, type ComponentType, type ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ConversationalLessonWorkspace } from '../src/components/course/conversational-workspace/conversational-lesson-workspace';
+import { MobileLessonReader } from '../src/components/course/conversational-workspace/mobile-reader';
+import { ModelProvider } from '../src/components/course/model-settings';
+import { ProjectContextProvider } from '../src/components/course/project-context-provider';
+import { ProjectProgressV2Provider } from '../src/components/course/project-progress-v2-provider';
+import { createInitialLessonConversationRecord } from '../src/lib/project-course/conversation-store';
+import { getProjectLesson } from '../src/lib/project-course/lessons';
+import { projectNavigation } from '../src/lib/project-course/navigation-data';
+import { projectLessonsProgressMeta } from '../src/lib/project-course/progress-meta';
+
+const ProgressProvider = ProjectProgressV2Provider as ComponentType<{
+  lessonsMeta: typeof projectLessonsProgressMeta;
+  children?: ReactNode;
+}>;
+const ModelProviderCmp = ModelProvider as ComponentType<{ children?: ReactNode }>;
+const ContextProviderCmp = ProjectContextProvider as ComponentType<{ children?: ReactNode }>;
+
+function renderWorkspace(lessonId: string) {
+  const lesson = getProjectLesson(lessonId)!;
+  return renderToStaticMarkup(
+    createElement(
+      ProgressProvider,
+      { lessonsMeta: projectLessonsProgressMeta },
+      createElement(
+        ModelProviderCmp,
+        null,
+        createElement(
+          ContextProviderCmp,
+          null,
+          createElement(ConversationalLessonWorkspace, {
+            lesson,
+            navigation: projectNavigation,
+          }),
+        ),
+      ),
+    ),
+  );
+}
+
+test('single-round S1 lesson renders single-rail header, guided criteria, flat files, and no legacy double-workspace copy', () => {
+  const html = renderWorkspace('first-model-request');
+  assert.match(html, /bp-top-rail/);
+  assert.match(html, /S1 · 01\/108/);
+  assert.match(html, /发出一次模型请求/);
+  assert.match(html, /运行与轨迹/);
+  assert.match(html, /验收套件/);
+  assert.doesNotMatch(html, /业务账本/);
+  assert.doesNotMatch(html, /工程评测/);
+  assert.doesNotMatch(html, /我的工程|本课示例|工程检查点/);
+  // Guided lesson displays criterion labels directly
+  assert.match(html, /data-criterion-id=/);
+  // <= 4 files: no file tree toggle button
+  assert.doesNotMatch(html, /展开或收起分组文件树/);
+});
+
+test('challenge two-round lesson initially folds criterion names while showing challenge badge', () => {
+  const html = renderWorkspace('structured-answer-challenge');
+  assert.match(html, /独立拟定挑战/);
+  assert.match(html, /本步需独立拟定/);
+  assert.doesNotMatch(html, /data-criterion-id=/);
+});
+
+test('diagnostic lesson hides diff switcher and shows diagnostic round question and scenario selector', () => {
+  const html = renderWorkspace('model-failure-evidence');
+  assert.match(html, /诊断观察课/);
+  assert.match(html, /只读完整源码/);
+  assert.doesNotMatch(html, /本次 Diff/);
+  assert.match(html, /诊断问题（1\/2）/);
+  assert.match(html, /aria-label="模拟故障场景"/);
+});
+
+test('E0 optional lesson renders E0 badge and does not break single-rail layout', () => {
+  const html = renderWorkspace('configure-openai');
+  assert.match(html, /E0 · 选修/);
+  assert.match(html, /只读完整源码/);
+});
+
+test('S9 multi-file evaluation lesson renders file tree button, ledger tab, eval tab, and S10 mirrorControl lesson renders mirror switch and checklist', () => {
+  const evalHtml = renderWorkspace('evaluation-replay');
+  assert.match(evalHtml, /展开或收起分组文件树/);
+  assert.match(evalHtml, /业务账本/);
+  assert.match(evalHtml, /工程评测/);
+
+  const gradMirrorHtml = renderWorkspace('graduate-under-failure');
+  assert.match(gradMirrorHtml, /关闭镜像（backup: null）/);
+  assert.match(gradMirrorHtml, /资料要求扩大查询/);
+
+  const deliveryHtml = renderWorkspace('deliver-and-restart-project');
+  assert.match(deliveryHtml, /本地终端交付核对清单/);
+});
+
+test('MobileLessonReader renders three-segment read-only switcher and reference dialog toggle', () => {
+  const lesson = getProjectLesson('validate-model-fields')!;
+  const html = renderToStaticMarkup(
+    createElement(MobileLessonReader, {
+      lesson,
+      navigation: projectNavigation,
+      record: createInitialLessonConversationRecord(lesson),
+    }),
+  );
+  assert.match(html, /导学对话/);
+  assert.match(html, /代码变更/);
+  assert.match(html, /示例结果/);
+  assert.match(html, /窄屏为只读阅读回看模式/);
+  assert.match(html, /展开参考对话回看/);
+});
