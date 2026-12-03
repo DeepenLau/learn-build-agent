@@ -4,11 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {evaluationLessons} from '../src/lib/project-course/evaluation-lessons';
 import {runProjectChecks} from '../src/lib/project-course/guide-checks';
-import {collectLessonCodeAnchors,isConversationalLesson,referenceCode,resolveCodeAnchor} from '../src/lib/project-course/guide';
+import {collectLessonCodeAnchors,resolveCodeAnchor} from '../src/lib/project-course/guide';
 import {ProjectProgressStore} from '../src/lib/project-course/progress';
 for(const lesson of evaluationLessons)test('evaluation guide reference: '+lesson.id,async()=>{
- if(isConversationalLesson(lesson))for(const anchor of collectLessonCodeAnchors(lesson.conversation))assert.equal(resolveCodeAnchor(lesson,anchor).ok,true);
- else for(const block of lesson.blocks)if(block.kind==='code')assert.ok(referenceCode(lesson,block));
+ for(const anchor of collectLessonCodeAnchors(lesson.conversation))assert.equal(resolveCodeAnchor(lesson,anchor).ok,true);
  const report=await runProjectChecks(lesson,{project:lesson.reference,revision:1});
  assert.equal(report.status,'passed',JSON.stringify(report.rows.filter(row=>!row.passed)));
  if(lesson.id==='evaluation-comparison'){const data=new Map<string,string>(),storage={getItem:(key:string)=>data.get(key)??null,setItem:(key:string,value:string)=>{data.set(key,value);}};const store=new ProjectProgressStore(()=>storage);await store.load();assert.equal(await store.recordCheck(report),true);const loaded=new ProjectProgressStore(()=>storage);await loaded.load();assert.deepEqual(JSON.parse(JSON.stringify(loaded.getSnapshot().record.checks[lesson.id].rows)),JSON.parse(JSON.stringify(report.rows)));}

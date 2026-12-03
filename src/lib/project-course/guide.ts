@@ -1,19 +1,7 @@
-import type { ProjectSource, SourceLocation } from '../execution/types';
-import {
-  getSnapshotProject,
-  type LessonConversation,
-  type SnapshotTarget,
-} from './conversation';
-import type { ProjectDraft } from './drafts';
+import type { ProjectSource } from '../execution/types';
+import type { LessonConversation } from './conversation';
 
 export * from './conversation';
-
-export type GuideBlock =
-  | { kind: 'text' | 'observe' | 'task'; text: string }
-  | { kind: 'code'; version: 'starter' | 'reference'; file: string; startLine: number; endLine: number }
-  | { kind: 'diff'; file: string }
-  | { kind: 'details'; title: string; text: string }
-  | { kind: 'check' };
 
 export type ProjectLessonCheck =
   | 'graduation-contract' | 'graduation-data' | 'graduation-faults' | 'graduation-delivery' | 'graduation-replay' | 'graduation-complete'
@@ -36,7 +24,7 @@ export type ProjectLessonCheck =
   | 'request' | 'instructions' | 'streaming' | 'stream-errors' | 'budget' | 'json' | 'fields'
   | 'tool-description' | 'tool-validation' | 'tool-execution' | 'tool-feedback' | 'model-errors';
 
-interface ProjectLessonBase {
+export interface ProjectLesson {
   id: string;
   title: string;
   order: number;
@@ -61,46 +49,5 @@ interface ProjectLessonBase {
   evalPlanPreset?: 'two-month-replay';
   mirrorControl?: boolean;
   check: ProjectLessonCheck;
-}
-
-export type ConversationalProjectLesson = ProjectLessonBase & {
   conversation: LessonConversation;
-  blocks?: never;
-};
-
-export type LegacyProjectLesson = ProjectLessonBase & {
-  blocks: GuideBlock[];
-  conversation?: never;
-};
-
-export type ProjectLesson = ConversationalProjectLesson | LegacyProjectLesson;
-
-export function isConversationalLesson(lesson: ProjectLesson): lesson is ConversationalProjectLesson {
-  return 'conversation' in lesson && lesson.conversation !== undefined;
-}
-
-export function projectRunInput(draft: ProjectDraft, lessons: readonly ProjectLesson[]): string {
-  return draft.input ?? lessons.find(lesson => lesson.id === draft.base.lessonId)?.input ?? '学习者';
-}
-
-export function referenceCode(
-  lesson: ProjectLesson,
-  block: { version: SnapshotTarget; file: string; startLine: number; endLine: number },
-): string {
-  const project = getSnapshotProject(lesson, block.version);
-  const code = project?.files[block.file];
-  const lines = code?.split('\n');
-  if (!lines || block.startLine < 1 || block.endLine < block.startLine || block.endLine > lines.length) {
-    throw new Error(`失效的课程代码引用：${lesson.id}/${block.file}`);
-  }
-  return lines.slice(block.startLine - 1, block.endLine).join('\n');
-}
-
-export function locateReference(project: ProjectSource, file: string, snippet: string): SourceLocation | undefined {
-  const code = project.files[file];
-  if (!code || !snippet) return;
-  const offset = code.indexOf(snippet);
-  if (offset < 0 || code.indexOf(snippet, offset + 1) >= 0) return;
-  const before = code.slice(0, offset);
-  return { file, line: before.split('\n').length, column: offset - before.lastIndexOf('\n') };
 }

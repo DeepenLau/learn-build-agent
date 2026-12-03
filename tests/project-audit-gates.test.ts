@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { auditConversationalLesson } from '../src/lib/project-course/conversation-audit';
+import {
+  EXPECTED_CATALOG_DISTRIBUTION,
+  auditConversationalLesson,
+  auditConversationalLessons,
+  summarizeCatalogDistribution,
+} from '../src/lib/project-course/conversation-audit';
 import { courseBatches, getBatchLessons, parseBatchId } from '../src/lib/project-course/batches';
 import { projectLessons } from '../src/lib/project-course/lessons';
-import type { ConversationalProjectLesson, SingleRoundConversation } from '../src/lib/project-course/guide';
+import type { ProjectLesson, SingleRoundConversation } from '../src/lib/project-course/guide';
 import type { ProjectSource } from '../src/lib/execution/types';
 
 function makeProject(version: string, main: string): ProjectSource {
@@ -18,7 +23,7 @@ function makeProject(version: string, main: string): ProjectSource {
   };
 }
 
-function makeValidSingleLesson(): ConversationalProjectLesson & { conversation: SingleRoundConversation } {
+function makeValidSingleLesson(): ProjectLesson & { conversation: SingleRoundConversation } {
   const starter = makeProject('demo-start-v1', 'export function run() { return { ok: false }; }\n');
   const reference = makeProject('demo-v1', 'export function run(input: string) {\n  if (!input.trim()) throw new Error("empty");\n  return { ok: true };\n}\n');
   return {
@@ -94,7 +99,7 @@ test('auditConversationalLesson passes a clean lesson and catches violations acr
   assert.deepEqual(auditConversationalLesson(valid), []);
 
   // Gate 2: broken anchor and missing relatedFile
-  const brokenAnchor: ConversationalProjectLesson = {
+  const brokenAnchor: ProjectLesson = {
     ...valid,
     conversation: {
       ...valid.conversation,
@@ -110,11 +115,11 @@ test('auditConversationalLesson passes a clean lesson and catches violations acr
   assert.ok(gate2Errors.some(e => e.gate === 2 && e.message.includes('doesNotExist')));
 
   // Gate 3: single-round with identical starter and reference
-  const noDiff: ConversationalProjectLesson = { ...valid, reference: valid.starter };
+  const noDiff: ProjectLesson = { ...valid, reference: valid.starter };
   assert.ok(auditConversationalLesson(noDiff).some(e => e.gate === 3));
 
   // Gate 5: referencePrompt misses a criterion
-  const weakPrompt: ConversationalProjectLesson = {
+  const weakPrompt: ProjectLesson = {
     ...valid,
     conversation: {
       ...valid.conversation,
@@ -124,7 +129,7 @@ test('auditConversationalLesson passes a clean lesson and catches violations acr
   assert.ok(auditConversationalLesson(weakPrompt).some(e => e.gate === 5));
 
   // Gate 6: legacy terms, em dash, chatbot cliché
-  const dirtyCopy: ConversationalProjectLesson = {
+  const dirtyCopy: ProjectLesson = {
     ...valid,
     conversation: {
       ...valid.conversation,
@@ -139,6 +144,28 @@ test('auditConversationalLesson passes a clean lesson and catches violations acr
   assert.ok(gate6Errors.some(e => e.gate === 6 && e.message.includes('工程检查点')));
   assert.ok(gate6Errors.some(e => e.gate === 6 && e.message.includes('——')));
   assert.ok(gate6Errors.some(e => e.gate === 6 && e.message.includes('好问题')));
+});
+
+test('zero-exemption full catalog audit enforces all 110 lessons, exact topology/scaffold counts, and rejects legacy blocks', () => {
+  const distribution = summarizeCatalogDistribution(projectLessons);
+  assert.deepEqual(distribution, EXPECTED_CATALOG_DISTRIBUTION);
+  const violations = auditConversationalLessons(projectLessons, {
+    requireAllMigrated: true,
+    enforceFullCatalogDistribution: true,
+  });
+  assert.deepEqual(violations, []);
+
+  // Reject legacy blocks field and missing conversation in zero-exemption mode
+  const withLegacyBlocks = { ...makeValidSingleLesson(), blocks: [{ kind: 'text', text: 'legacy' }] };
+  assert.ok(
+    auditConversationalLesson(withLegacyBlocks as unknown as ProjectLesson).some(
+      v => v.gate === 3 && v.message.includes('blocks'),
+    ),
+  );
+  const missingConversation = auditConversationalLessons([{ id: 'unmigrated' }], {
+    requireAllMigrated: true,
+  });
+  assert.ok(missingConversation.some(v => v.lessonId === 'unmigrated' && v.gate === 3));
 });
 
 test('Batch B1 (S1 + E0) has all 11 lessons migrated with exact topologies, bumped versions, and zero audit violations', () => {

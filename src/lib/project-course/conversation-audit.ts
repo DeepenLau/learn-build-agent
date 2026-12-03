@@ -6,7 +6,7 @@ import {
   type IntentCriterion,
   type LessonConversation,
 } from './conversation';
-import type { ConversationalProjectLesson } from './guide';
+import type { ProjectLesson } from './guide';
 import { evaluateConversationPrompt, matchCriteria, matchCriterion } from './intent-matcher';
 
 export interface ConversationAuditViolation {
@@ -14,6 +14,21 @@ export interface ConversationAuditViolation {
   gate: 2 | 3 | 5 | 6;
   message: string;
 }
+
+export const EXPECTED_CATALOG_DISTRIBUTION = {
+  total: 110,
+  required: 108,
+  optional: 2,
+  modes: {
+    'single-round': 73,
+    'two-round': 22,
+    diagnostic: 15,
+  },
+  scaffolds: {
+    challenge: 22,
+    guided: 88,
+  },
+} as const;
 
 const UNRELATED_PROBES = [
   '',
@@ -131,7 +146,7 @@ function auditCriteriaSet(
   }
 }
 
-function collectLearnerTexts(lesson: ConversationalProjectLesson): { field: string; text: string }[] {
+function collectLearnerTexts(lesson: ProjectLesson): { field: string; text: string }[] {
   const items: { field: string; text: string }[] = [
     { field: 'title', text: lesson.title },
     ...(lesson.prerequisites ?? []).map((text, i) => ({ field: `prerequisites[${i}]`, text })),
@@ -193,7 +208,7 @@ function collectLearnerTexts(lesson: ConversationalProjectLesson): { field: stri
   return items;
 }
 
-function auditConversationGate2(lesson: ConversationalProjectLesson, violations: ConversationAuditViolation[]) {
+function auditConversationGate2(lesson: ProjectLesson, violations: ConversationAuditViolation[]) {
   const { conversation } = lesson;
   const seenRelated = new Set<string>();
   for (const file of conversation.relatedFiles ?? []) {
@@ -234,7 +249,7 @@ function auditConversationGate2(lesson: ConversationalProjectLesson, violations:
   }
 }
 
-function auditConversationGate3(lesson: ConversationalProjectLesson, violations: ConversationAuditViolation[]) {
+function auditConversationGate3(lesson: ProjectLesson, violations: ConversationAuditViolation[]) {
   const { conversation } = lesson;
   const starterSource = canonicalSourceString(lesson.starter);
   const referenceSource = canonicalSourceString(lesson.reference);
@@ -277,7 +292,7 @@ function auditConversationGate3(lesson: ConversationalProjectLesson, violations:
   }
 }
 
-function auditConversationGate5(lesson: ConversationalProjectLesson, violations: ConversationAuditViolation[]) {
+function auditConversationGate5(lesson: ProjectLesson, violations: ConversationAuditViolation[]) {
   const { conversation } = lesson;
   if (conversation.mode === 'single-round') {
     auditCriteriaSet(lesson.id, 'criteria', conversation.criteria, violations);
@@ -342,7 +357,7 @@ function auditConversationGate5(lesson: ConversationalProjectLesson, violations:
   }
 }
 
-function auditConversationGate6(lesson: ConversationalProjectLesson, violations: ConversationAuditViolation[]) {
+function auditConversationGate6(lesson: ProjectLesson, violations: ConversationAuditViolation[]) {
   const texts = collectLearnerTexts(lesson);
   const allForbidden = [
     ...FORBIDDEN_LEGACY_TERMS,
@@ -362,8 +377,15 @@ function auditConversationGate6(lesson: ConversationalProjectLesson, violations:
   }
 }
 
-export function auditConversationalLesson(lesson: ConversationalProjectLesson): ConversationAuditViolation[] {
+export function auditConversationalLesson(lesson: ProjectLesson): ConversationAuditViolation[] {
   const violations: ConversationAuditViolation[] = [];
+  if ('blocks' in lesson && (lesson as { blocks?: unknown }).blocks !== undefined) {
+    violations.push({
+      lessonId: lesson.id,
+      gate: 3,
+      message: '存在已废弃的过渡字段 blocks，全量切流后禁止保留旧 GuideBlock 结构',
+    });
+  }
   auditConversationGate2(lesson, violations);
   auditConversationGate3(lesson, violations);
   auditConversationGate5(lesson, violations);
@@ -371,14 +393,106 @@ export function auditConversationalLesson(lesson: ConversationalProjectLesson): 
   return violations;
 }
 
-export function auditConversationalLessons(
-  lessons: readonly { id: string; conversation?: LessonConversation }[],
-): ConversationAuditViolation[] {
-  const violations: ConversationAuditViolation[] = [];
+export interface CatalogDistributionSummary {
+  total: number;
+  required: number;
+  optional: number;
+  modes: Record<LessonConversation['mode'], number>;
+  scaffolds: Record<'challenge' | 'guided', number>;
+}
+
+export function summarizeCatalogDistribution(
+  lessons: readonly { optional?: boolean; conversation?: LessonConversation }[],
+): CatalogDistributionSummary {
+  const modes: Record<LessonConversation['mode'], number> = {
+    'single-round': 0,
+    'two-round': 0,
+    diagnostic: 0,
+  };
+  const scaffolds: Record<'challenge' | 'guided', number> = {
+    challenge: 0,
+    guided: 0,
+  };
+  let optional = 0;
   for (const lesson of lessons) {
-    if ('conversation' in lesson && lesson.conversation !== undefined) {
-      violations.push(...auditConversationalLesson(lesson as ConversationalProjectLesson));
+    if (lesson.optional) optional++;
+    if (lesson.conversation) {
+      modes[lesson.conversation.mode]++;
+      scaffolds[lesson.conversation.promptScaffold]++;
     }
   }
+  return {
+    total: lessons.length,
+    required: lessons.length - optional,
+    optional,
+    modes,
+    scaffolds,
+  };
+}
+
+export function auditConversationalLessons(
+  lessons: readonly { id: string; optional?: boolean; conversation?: LessonConversation; blocks?: unknown }[],
+  options: { requireAllMigrated?: boolean; enforceFullCatalogDistribution?: boolean } = {},
+): ConversationAuditViolation[] {
+  const { requireAllMigrated = false, enforceFullCatalogDistribution = false } = options;
+  const violations: ConversationAuditViolation[] = [];
+  for (const lesson of lessons) {
+    if ('blocks' in lesson && lesson.blocks !== undefined) {
+      violations.push({
+        lessonId: lesson.id,
+        gate: 3,
+        message: '存在已废弃的过渡字段 blocks，全量切流后禁止保留旧 GuideBlock 结构',
+      });
+    }
+    if (lesson.conversation !== undefined) {
+      violations.push(...auditConversationalLesson(lesson as unknown as ProjectLesson));
+    } else if (requireAllMigrated || enforceFullCatalogDistribution) {
+      violations.push({
+        lessonId: lesson.id,
+        gate: 3,
+        message: '课时缺少 conversation 契约（零豁免模式下禁止未迁移课时）',
+      });
+    }
+  }
+
+  if (enforceFullCatalogDistribution) {
+    const dist = summarizeCatalogDistribution(lessons);
+    if (dist.total !== EXPECTED_CATALOG_DISTRIBUTION.total) {
+      violations.push({
+        lessonId: '__catalog__',
+        gate: 3,
+        message: `全库已发布课时总数应为 ${EXPECTED_CATALOG_DISTRIBUTION.total}（当前 ${dist.total}）`,
+      });
+    }
+    if (
+      dist.required !== EXPECTED_CATALOG_DISTRIBUTION.required ||
+      dist.optional !== EXPECTED_CATALOG_DISTRIBUTION.optional
+    ) {
+      violations.push({
+        lessonId: '__catalog__',
+        gate: 3,
+        message: `全库必修/选修配比应为 ${EXPECTED_CATALOG_DISTRIBUTION.required} + ${EXPECTED_CATALOG_DISTRIBUTION.optional}（当前 ${dist.required} + ${dist.optional}）`,
+      });
+    }
+    for (const mode of ['single-round', 'two-round', 'diagnostic'] as const) {
+      if (dist.modes[mode] !== EXPECTED_CATALOG_DISTRIBUTION.modes[mode]) {
+        violations.push({
+          lessonId: '__catalog__',
+          gate: 3,
+          message: `拓扑 ${mode} 课时数应为 ${EXPECTED_CATALOG_DISTRIBUTION.modes[mode]}（当前 ${dist.modes[mode]}）`,
+        });
+      }
+    }
+    for (const scaffold of ['challenge', 'guided'] as const) {
+      if (dist.scaffolds[scaffold] !== EXPECTED_CATALOG_DISTRIBUTION.scaffolds[scaffold]) {
+        violations.push({
+          lessonId: '__catalog__',
+          gate: 3,
+          message: `支架 ${scaffold} 课时数应为 ${EXPECTED_CATALOG_DISTRIBUTION.scaffolds[scaffold]}（当前 ${dist.scaffolds[scaffold]}）`,
+        });
+      }
+    }
+  }
+
   return violations;
 }

@@ -6,7 +6,6 @@ import { evaluationBaseline } from './evaluation-projects';
 import { stageReferences } from './final-project';
 import { graduationData } from './graduation-source';
 import type { ProjectLesson } from './guide';
-import { isConversationalLesson } from './guide';
 import type { ProjectNavigationItem } from './navigation';
 import { salesQueryCheckData } from './sales-query-checks';
 
@@ -335,7 +334,6 @@ export function parseStageNumber(stage: string, optional?: boolean): number {
 }
 
 function collectReferencedScenarios(lesson: ProjectLesson): ProjectScenario[] {
-  if (!isConversationalLesson(lesson)) return [];
   const ids: ProjectScenario[] = [];
   const add = (value: string | undefined) => {
     if (value && Object.hasOwn(SCENARIO_LABELS, value)) {

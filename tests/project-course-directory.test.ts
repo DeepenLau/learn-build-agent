@@ -8,12 +8,12 @@ import ArchivePage from '../src/app/archive/page';
 import ProjectPage from '../src/app/project/page';
 import { KnowledgeMapContent } from '../src/components/course/knowledge-map-content';
 import { ModelProvider } from '../src/components/course/model-settings';
-import { ProjectLessonNavigation } from '../src/components/course/project-lesson-navigation';
 import { futureCourses } from '../src/lib/project-course/future-courses';
 import { knowledgeMap } from '../src/lib/project-course/knowledge-map';
 import { projectLessons } from '../src/lib/project-course/lessons';
 import { searchProjectNavigation } from '../src/lib/project-course/navigation';
 import { projectNavigation } from '../src/lib/project-course/navigation-data';
+import { getLessonNeighborNavigation } from '../src/lib/project-course/workspace-helpers';
 
 test('the home page mounts the unified single-rail header, 3-beat workbench, and keeps old completion outside the new course', () => {
   const html = renderToStaticMarkup(createElement(ModelProvider, null, createElement(Home)));
@@ -41,12 +41,11 @@ test('directory search resolves exact old topic IDs and preserves free access to
     projectNavigation.filter(item => item.optional).length,
   );
   const first = projectNavigation.find(item => item.id === 'first-model-request')!;
-  const html = renderToStaticMarkup(
-    createElement(ProjectLessonNavigation, { items: projectNavigation, currentId: first.id }),
-  );
-  assert.ok((html.match(/href=/g) ?? []).length <= 4);
-  assert.match(html, /全部阶段与课时/);
-  assert.doesNotMatch(html, /disabled/);
+  const neighbors = getLessonNeighborNavigation(projectNavigation, first.id);
+  assert.equal(neighbors.prev, null);
+  assert.equal(neighbors.next?.id, 'model-instructions');
+  assert.equal(neighbors.requiredIndex, 1);
+  assert.equal(neighbors.requiredTotal, 108);
 });
 
 test('planned electives and independent courses explain prerequisites without fabricated run links', () => {

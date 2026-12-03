@@ -1,6 +1,5 @@
 import { computeFileDiff } from '../code-view/diff';
 import { chapters, lessons as legacyLessons } from '../course/catalog';
-import { isConversationalLesson } from './guide';
 import { getKnowledgeMapping, knowledgeMap } from './knowledge-map';
 import { getProjectLesson, projectLessons } from './lessons';
 import { projectStageTitle } from './stages';
@@ -91,10 +90,8 @@ export function buildCurriculumCatalog(): CurriculumCatalog {
       file => lesson.reference.files[file] !== lesson.starter.files[file],
     );
     const primaryFile = changedFiles[0] ?? lesson.reference.entry;
-    const challenge =
-      isConversationalLesson(lesson) && lesson.conversation.promptScaffold === 'challenge';
-    const diagnostic =
-      isConversationalLesson(lesson) && lesson.conversation.mode === 'diagnostic';
+    const challenge = lesson.conversation.promptScaffold === 'challenge';
+    const diagnostic = lesson.conversation.mode === 'diagnostic';
 
     return {
       id: lesson.id,

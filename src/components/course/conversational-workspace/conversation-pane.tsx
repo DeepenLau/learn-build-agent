@@ -31,7 +31,7 @@ import type {
   ConversationTurnRecord,
   LessonConversationRecord,
 } from '@/lib/project-course/conversation-store';
-import { isConversationalLesson, type ProjectLesson } from '@/lib/project-course/guide';
+import type { ProjectLesson } from '@/lib/project-course/guide';
 import { activeCriteriaForState, matchCriterion } from '@/lib/project-course/intent-matcher';
 import { cn } from '@/lib/utils';
 
@@ -82,7 +82,6 @@ function computeTurnPatchFiles(
   prevSnapshot: SnapshotTarget,
 ) {
   if (
-    !isConversationalLesson(lesson) ||
     lesson.conversation.mode === 'diagnostic' ||
     !turn.snapshot ||
     turn.kind === 'feedback'
@@ -136,12 +135,11 @@ export function ConversationPane({
   const [preferFullHint, setPreferFullHint] = useState(false);
   const [checkedChecklist, setCheckedChecklist] = useState<Record<number, boolean>>({});
 
-  const isConversational = isConversationalLesson(lesson);
-  const conversation = isConversational ? lesson.conversation : null;
+  const { conversation } = lesson;
   const isCompleted = record.phase === 'completed';
 
   const activeCriteria = useMemo<IntentCriterion[]>(() => {
-    if (!conversation || isCompleted) return [];
+    if (isCompleted) return [];
     return activeCriteriaForState(conversation, {
       phase: record.phase,
       roundIndex: record.roundIndex,
@@ -149,7 +147,7 @@ export function ConversationPane({
   }, [conversation, isCompleted, record.phase, record.roundIndex]);
 
   const baseCriteriaIds = useMemo(() => {
-    if (conversation?.mode === 'two-round' && record.phase === 'unstarted') {
+    if (conversation.mode === 'two-round' && record.phase === 'unstarted') {
       return new Set(conversation.round1.baseCriteria.map(item => item.id));
     }
     return null;
@@ -164,14 +162,13 @@ export function ConversationPane({
   }, [record.turns]);
 
   const shouldShowCriteriaNames =
-    !conversation ||
     conversation.promptScaffold === 'guided' ||
     challengeCriteriaRevealed ||
     record.failedAttempts > 0 ||
     hintOpen;
 
   const currentDiagnosticQuestion = useMemo(() => {
-    if (conversation?.mode !== 'diagnostic' || isCompleted) return null;
+    if (conversation.mode !== 'diagnostic' || isCompleted) return null;
     const index = Math.min(record.roundIndex, conversation.rounds.length - 1);
     return {
       index,
@@ -205,7 +202,7 @@ export function ConversationPane({
 
   async function handleSend(overrideText?: string) {
     const text = (overrideText ?? draftText).trim();
-    if (!text || submitting || !isConversational || isCompleted) return;
+    if (!text || submitting || isCompleted) return;
     setSubmitting(true);
     setHintOpen(false);
     try {
@@ -218,41 +215,12 @@ export function ConversationPane({
   }
 
   function handleFillReferencePrompt(useFull = false) {
-    if (!conversation || isCompleted) return;
+    if (isCompleted) return;
     const prompt = getRecommendedPrompt(conversation, record.phase, record.roundIndex, useFull);
     setDraftText(prompt);
     setHintOpen(false);
     setChallengeCriteriaRevealed(true);
     textareaRef.current?.focus();
-  }
-
-  if (!isConversational || !conversation) {
-    return (
-      <section className="flex h-full min-h-0 flex-col bg-background">
-        <div className="flex h-10 shrink-0 items-center justify-between border-b border-border px-6">
-          <span className="text-xs font-medium text-muted-foreground">课时导学（兼容只读）</span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            aria-label="收起左侧导学栏"
-            onClick={onCollapseLeft}
-          >
-            <PanelLeftClose className="size-3.5" aria-hidden="true" />
-          </Button>
-        </div>
-        <div className="flex-1 overflow-y-auto px-6 py-4">
-          <h1 className="text-xl font-semibold tracking-[-0.03em] text-foreground">{lesson.title}</h1>
-          <div className="mt-4 flex flex-col gap-3 text-sm leading-relaxed text-foreground/85">
-            {lesson.blocks?.map((block, index) => (
-              <p key={index}>
-                {'text' in block ? block.text : null}
-              </p>
-            ))}
-          </div>
-        </div>
-      </section>
-    );
   }
 
   const modeBadge =

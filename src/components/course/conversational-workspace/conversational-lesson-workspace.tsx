@@ -30,7 +30,7 @@ import {
   type SnapshotTarget,
   type VerificationAction,
 } from '@/lib/project-course/conversation';
-import { isConversationalLesson, type ProjectLesson } from '@/lib/project-course/guide';
+import type { ProjectLesson } from '@/lib/project-course/guide';
 import { runProjectChecks } from '@/lib/project-course/guide-checks';
 import type { ProjectNavigationItem } from '@/lib/project-course/navigation';
 import { browserPreferenceStore } from '@/lib/project-course/preference-browser';
@@ -90,12 +90,11 @@ export function ConversationalLessonWorkspace({
   const horizontalGroupRef = useGroupRef();
   const verticalGroupRef = useGroupRef();
 
-  const isConversational = isConversationalLesson(lesson);
-  const isDiagnostic = isConversational && lesson.conversation.mode === 'diagnostic';
+  const isDiagnostic = lesson.conversation.mode === 'diagnostic';
   const capabilities = useMemo(() => resolveWorkspaceCapabilities(lesson), [lesson]);
   const relatedFiles = useMemo(
-    () => (isConversational ? (lesson.conversation.relatedFiles ?? []) : []),
-    [isConversational, lesson],
+    () => lesson.conversation.relatedFiles ?? [],
+    [lesson],
   );
 
   // Persisted conversation state for this lesson (survives reload)
@@ -412,7 +411,6 @@ export function ConversationalLessonWorkspace({
 
   // Left-cabin handlers
   async function handleObserveStarter() {
-    if (!isConversational) return;
     await lessonConversations.store.markObservedStarter(lesson);
     const observe = lesson.conversation.intro.observe;
     const presetScenario = (observe.presetScenarioId as ProjectScenario | undefined) ?? 'normal';
@@ -437,7 +435,6 @@ export function ConversationalLessonWorkspace({
   }
 
   async function handleSubmitPrompt(promptText: string) {
-    if (!isConversational) return;
     const prevSnapshot = record.activeSnapshot;
     const outcome = await lessonConversations.store.submitPrompt(lesson, promptText);
     const { evaluation } = outcome;

@@ -1,4 +1,0 @@
-'use client';
-import type {ProjectScenario} from '../../lib/execution/types';
-const choices=[['normal','正常课程服务'],['mcp-circuit-down','持续服务故障'],['mcp-circuit-recover','服务在故障窗口后恢复'],['mcp-circuit-region','仅华南查询故障'],['mcp-protocol-error','协议拒绝'],['mcp-no-tools','没有工具能力'],['circuit-report-omit-missing','部分报告漏掉缺项'],['circuit-report-false-complete','部分报告伪称完整']] as const;
-export function ProjectCircuitScenario({value,onChange}:{value:ProjectScenario;onChange:(value:ProjectScenario)=>void}){return <label>模拟熔断场景<select aria-label="模拟熔断场景" value={value} onChange={event=>onChange(event.target.value as ProjectScenario)}>{choices.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select><span className="text-sm text-muted-foreground">故障由课程SDK服务执行；网页使用内存传输，独立包使用stdio或HTTP。报告故障只用于写报告阶段。</span></label>;}
