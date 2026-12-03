@@ -177,6 +177,16 @@ const singleflight = pooled.replace('  const completed =', '  const pending = ne
       completed.set(key, { ...receipt, expires: Date.now() + 1000 });
       return receipt.value;
     } finally { pending.delete(key); }`);
+const singleflightInitial = pooled.replace('  const completed =', '  const pending = new Map<string, Promise<ReadReceipt>>();\n  const completed =')
+ .replace("    const receipt = await pool.run(() => adapters.toolReceipt('query_sales_read', { query, source }, callId));\n    completed.set(key, { ...receipt, expires: Date.now() + 1000 });\n    return receipt.value;", `    const running = pending.get(key);
+    if (running) { const receipt = await running; return adapters.reuseToolResult(receipt.operationId, callId); }
+    const loading = pool.run(() => adapters.toolReceipt('query_sales_read', { query, source }, callId));
+    pending.set(key, loading);
+    const receipt = await loading;
+    pending.delete(key);
+    completed.set(key, { ...receipt, expires: Date.now() + 1000 });
+    return receipt.value;`);
+export const querySingleflightInitialProject:ProjectSource={...queryPoolProject,version:'query-singleflight-v2-initial',files:{...queryPoolProject.files,'src/query-cache.ts':singleflightInitial}};
 export const querySingleflightProject:ProjectSource={...queryPoolProject,version:'query-singleflight-v2',files:{...queryPoolProject.files,'src/query-cache.ts':singleflight}};
 const cancellablePool = pool.replace('const queue: (() => void)[] = [];','const queue: { start(): void; reject(error: Error): void }[] = [];')
  .replace('queue.shift()!();','queue.shift()!.start();')

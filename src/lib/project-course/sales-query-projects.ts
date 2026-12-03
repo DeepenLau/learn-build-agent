@@ -35,6 +35,12 @@ export const salesRegionChallengeStarter: ProjectSource = { ...salesComparisonPr
   'src/sales-query-contract.ts': salesComparisonProject.files['src/sales-query-contract.ts'].replace('export const salesTools = [queryTool, regionTool, comparisonTool];', 'export const salesTools = [queryTool, comparisonTool];'),
   'src/tools.ts': salesComparisonProject.files['src/tools.ts'].split('\n').filter(line => !line.includes('adapters.registerTool(regionTool.name')).join('\n'),
 } };
+export const salesComparisonInitialProject: ProjectSource = { ...salesComparisonProject, version: 'sales-comparison-v1-initial', files: { ...salesComparisonProject.files,
+  'src/sales-query.ts': salesComparisonProject.files['src/sales-query.ts'].replace("  if (before.amountCents === 0) return { ...base, status: 'zero_base', deltaCents, growthRate: null, reason: 'zero_base' };\n", ''),
+} };
+export const salesQueryDebugInitialProject: ProjectSource = { ...salesComparisonProject, version: 'sales-comparison-v1-debug-initial', files: { ...salesComparisonProject.files,
+  'src/sales-query.ts': salesComparisonProject.files['src/sales-query.ts'].replace(' && (query.channel === undefined || row.channel === query.channel)', ' || (query.channel === undefined || row.channel === query.channel)'),
+} };
 export const salesQueryDebugStarter: ProjectSource = { ...salesComparisonProject, version: 'sales-query-debug-start-v1', files: { ...salesComparisonProject.files,
   'src/sales-query-contract.ts': salesComparisonProject.files['src/sales-query-contract.ts'].replace('  const args = (call.name', "  // Teaching fault: the decoded month is overwritten before validation.\n  if (decoded && typeof decoded === 'object') decoded = { ...decoded, month: '2026-13' };\n  const args = (call.name"),
   'src/sales-query.ts': salesComparisonProject.files['src/sales-query.ts'].replace(' && (query.channel === undefined || row.channel === query.channel)', ' || (query.channel === undefined || row.channel === query.channel)'),

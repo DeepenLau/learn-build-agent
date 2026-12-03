@@ -183,6 +183,9 @@ const beforeDispatch = main.slice(0, main.indexOf('  const receipt ='));
 export const describeToolProject: ProjectSource = { ...salesToolProject, version: 'sales-description-v1', files: { ...files,
   'src/main.ts': beforeDispatch.slice(0, beforeDispatch.indexOf('  const call =')).replace('  registerSales(adapters);\n', '') + `  return { decision: calls[0] };\n}\n`,
 } };
+export const validateToolInitialProject: ProjectSource = { ...salesToolProject, version: 'sales-validation-v1-initial', files: { ...files,
+  'src/main.ts': beforeDispatch.replace('  registerSales(adapters);\n', '') + `  return { decision: { call, args: JSON.parse(call.arguments) } };\n}\n`,
+} };
 export const validateToolProject: ProjectSource = { ...salesToolProject, version: 'sales-validation-v1', files: { ...files,
   'src/main.ts': beforeDispatch.replace('  registerSales(adapters);\n', '').replace('queryTool, callSchema', 'queryTool, callSchema, validateCall') + `  return { decision: validateCall(call) };\n}\n`,
 } };

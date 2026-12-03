@@ -34,6 +34,11 @@ export const analysisEvidenceProject:ProjectSource={...base,version:'analysis-ev
  'src/agent.ts':base.files['src/agent.ts'].replace("import { analysisTools as salesTools } from './analysis-contract';","import { repairTools as salesTools } from './analysis-repair-contract';").replace("import { dispatch } from './analysis-tool';","import { dispatch } from './analysis-repair-tool';"),
  'src/prompt.ts':base.files['src/prompt.ts'].replace("';\n","收到可修复分析错误后，用原analysisId/baseDigest请求repair_analysis，只改失败表达式；原错误仍保留在最终errors，不因修复而抹去。只有新工具回执确认事实才能加入facts。';\n"),
 }};
+const ambiguousPatch = analysisPatchSource.replace(
+  "if (offset < 0 || original.code.indexOf(patch.find, offset + 1) >= 0) throw new Error('repair_ambiguous_target');",
+  "if (offset < 0) throw new Error('repair_ambiguous_target');",
+);
+export const analysisPatchInitialProject:ProjectSource={...analysisEvidenceProject,version:'analysis-patch-v2-initial',files:{...analysisEvidenceProject.files,'src/analysis-patch.ts':ambiguousPatch}};
 export const analysisPatchProject:ProjectSource={...analysisEvidenceProject,version:'analysis-patch-v2',files:{...analysisEvidenceProject.files,'src/analysis-patch.ts':analysisPatchSource}};
 export const analysisRepairProject:ProjectSource={...analysisPatchProject,version:'analysis-repair-v2',files:{...analysisPatchProject.files,'src/analysis-review.ts':analysisReviewSource}};
 export const analysisRepairChallengeStarter:ProjectSource={...analysisPatchProject,version:'analysis-repair-challenge-start-v2'};
