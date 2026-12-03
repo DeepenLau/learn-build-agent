@@ -17,6 +17,7 @@
     "accept:course": "pnpm prepare:zod && tsx scripts/accept-course.ts",
     "check:lessons": "pnpm prepare:zod && tsx scripts/check-lesson-types.ts",
     "check:projects": "pnpm prepare:zod && tsx scripts/check-project-types.ts",
+    "check:polarity": "pnpm prepare:zod && tsx scripts/check-project-polarity.ts",
     "prepare:export": "node scripts/prepare-project-export.mjs",
     "accept:repair": "pnpm prepare:export && tsx scripts/accept-project-analysis-repair.ts",
     "accept:analysis": "pnpm prepare:export && tsx scripts/accept-project-analysis.ts",

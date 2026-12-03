@@ -2,46 +2,206 @@ import type { ProjectLesson } from './guide';
 import { firstModelStarter, firstModelProject, instructionStarter, instructionProject } from './stage-one';
 
 const input = '华东 2026-01 的销售额为 32000 分，来源 row-01。请概括这份记录。';
+
 export const stageOneLessons: ProjectLesson[] = [
   {
-    id: 'first-model-request', title: '发出一次模型请求', order: 10, stage: 'S1', version: '1', checksVersion: '1', status: 'published',
-    prerequisites: ['能读写 TypeScript 函数、对象与 async/await'], legacyTopics: ['0.1', '0.2', '0.3', '0.5', '16.1'],
-    starter: firstModelStarter, reference: firstModelProject, input, sampleOutput: `模拟回答：${input}`, check: 'request',
-    blocks: [
-      { kind: 'text', text: '最终目标是同一份业务助理工程：按指定月份、地区和渠道查询销售记录，生成能核对金额、单位与来源的报告，批准当前版本后才交付，并在中断后继续。先在目标预览中观察查询范围、来源和待审批状态。本课只接通一次模型调用；查询、审批和恢复还没有加入。' },
-      { kind: 'observe', text: '先运行起点。它只把输入交给 greet，返回问候语；轨迹中没有模型请求。把输入改成自己的问题再运行，确认当前工程确实读到了它。' },
-      { kind: 'code', version: 'starter', file: 'src/main.ts', startLine: 1, endLine: 7 },
-      { kind: 'text', text: '文件列表、运行按钮和草稿保存已提供。在电脑上选择 src/main.ts，运行后分别查看日志与最终返回；运行完成不代表验收通过。改代码前可点击“保存本课工程检查点”，再展开已保存检查点查看源码，选择“保留当前工程并恢复此检查点”。“下载此检查点工程”和“导出工程记录备份”分别保留代码包与学习记录。阅读标记由你自己决定。零值、小数和换数据的规则在本阶段结构化回答挑战中验证。' },
-      { kind: 'text', text: '界面、隔离执行器和模型适配器已经提供，src/contracts.ts 声明了接口。本课只修改 src/main.ts。适配器接收 input 和 max_output_tokens，返回 output_text；你需要把返回值交给界面。' },
-      { kind: 'code', version: 'reference', file: 'src/contracts.ts', startLine: 1, endLine: 9 },
-      { kind: 'task', text: '把 run 改为 async，接收 adapters。先检查空输入，再等待 adapters.model({ input, max_output_tokens: 512 })，返回 { answer: response.output_text }。保留输入参数，避免把当前问题写死在代码中。' },
-      { kind: 'code', version: 'reference', file: 'src/main.ts', startLine: 3, endLine: 7 },
-      { kind: 'diff', file: 'src/main.ts' },
-      { kind: 'observe', text: '运行自己的工程，展开模型请求和模型返回。确认 input 是当前输入，输出与 output_text 一致。再换一个问题；清空输入时应失败，轨迹里不应出现模型请求。' },
-      { kind: 'text', text: '当前接入的是回显模拟器：它把收到的文本写回响应，帮助核对参数与返回链路。它没有理解销售问题。这里的 512 是请求的输出 Token 上限；执行器还会按 UTF-8 字节保守限制模拟输出，这不是实际 Token 统计。' },
-      { kind: 'details', title: '这与聊天机器人、工作流和 Agent 有什么关系？', text: '模型负责根据输入生成内容；聊天界面负责收发和展示消息。固定工作流由程序预先规定下一步。Agent 则让模型决定下一步行动，程序执行后把结果交回模型。是否有聊天界面、调用了几次模型，都不能单独决定它是不是 Agent。本课只有一次模型调用；工具决策与反馈会在 S2 加入。' },
-      { kind: 'details', title: '判断练习：固定调用三次模型，和没有聊天界面的工具循环，谁是 Agent？', text: '只按预定顺序调用三次模型、没有决策与行动反馈的是固定工作流。即使没有聊天界面，只要模型选择工具、程序执行并把结果交回模型继续决策，就构成 Agent 循环。判断依据是决策与反馈，不能只数请求次数。' },
-      { kind: 'details', title: '密钥与 SDK 在哪里？', text: 'adapters.model 是预置连接边界。模拟运行不需要 Key，也不会联网；真实连接将在可选配置课接到供应商 SDK。学习者核心只提交请求，密钥不会作为函数参数传入工程。' },
-      { kind: 'check' },
-    ],
+    id: 'first-model-request',
+    title: '发出一次模型请求',
+    order: 10,
+    stage: 'S1',
+    version: '2',
+    checksVersion: '1',
+    status: 'published',
+    prerequisites: ['能读写 TypeScript 函数、对象与 async/await'],
+    legacyTopics: ['0.1', '0.2', '0.3', '0.5', '16.1'],
+    starter: firstModelStarter,
+    reference: firstModelProject,
+    input,
+    sampleOutput: `模拟回答：${input}`,
+    check: 'request',
+    conversation: {
+      mode: 'single-round',
+      promptScaffold: 'guided',
+      relatedFiles: ['src/contracts.ts', 'src/greeting.ts'],
+      intro: {
+        summary: '本课把业务助理 Agent 的入口从本地问候函数改成异步模型调用，并在派发请求前拦截空白输入。',
+        scaffoldNotice: {
+          text: '网页沙箱、运行轨迹和 src/contracts.ts 中的 Adapters 接口已经提供，本课只改动 src/main.ts。工具查询在 S2 加入，金额字段校验与报告审批分别在 S1 后续课时和 S4 展开。',
+          anchors: [
+            {
+              target: 'starter',
+              file: 'src/contracts.ts',
+              snippet: 'export interface Adapters {',
+              endSnippet: '  model(request: ModelRequest): Promise<ModelResponse>;',
+            },
+          ],
+        },
+        observe: {
+          prompt: '先运行练习起点，查看执行轨迹与返回值，确认当前工程尚未发起任何模型请求。',
+          expectedPhenomenon: '入口函数只调用 greet 返回问候语，执行轨迹中没有 model-request 事件。',
+          anchor: {
+            target: 'starter',
+            file: 'src/main.ts',
+            snippet: 'const message = greet(name);',
+          },
+        },
+        notes: [
+          {
+            title: '一次模型调用、工作流与 Agent 怎样区分？',
+            body: '模型负责根据输入生成文本，固定工作流由程序预先规定执行步骤。Agent 由模型决定下一步工具调用，程序执行后把结果交回模型继续决策。本课只接通单次模型请求，工具决策循环在 S2 加入。',
+          },
+          {
+            title: '密钥和供应商 SDK 放在哪里？',
+            body: 'adapters.model 是宿主提供的连接边界。默认模拟运行不需要 API Key，也不会联网；真实供应商连接在 E0 选修课配置，密钥留在宿主侧，不会作为参数传给业务工程。',
+          },
+        ],
+      },
+      criteria: [
+        {
+          id: 'empty-input-guard',
+          label: '空输入前置拦截',
+          hint: '在调用模型前先检查 input.trim()，空白输入直接报错退出。',
+          anyOf: ['空输入', '空白', 'input.*trim', '判空', '输入为空'],
+        },
+        {
+          id: 'call-model-adapter',
+          label: '异步调用 adapters.model',
+          hint: '把 run 改为 async，调用 adapters.model 并传入当前 input 与 max_output_tokens（如 512）。',
+          anyOf: ['adapters.model', 'model.*512', 'max_output_tokens', '调用.*模型'],
+        },
+        {
+          id: 'return-output-text',
+          label: '返回 output_text',
+          hint: '将模型响应中的 output_text 包装为 { answer } 返回，避免写死固定文案。',
+          anyOf: ['output_text', 'answer', '模型.*返回', '响应正文'],
+        },
+      ],
+      referencePrompt: '把 src/main.ts 的 run 改为 async 并接收 adapters，先用 input.trim() 拦截空输入，再调用 adapters.model 传入当前 input 和 max_output_tokens: 512，返回 { answer: response.output_text }。',
+      assistant: {
+        intentSummary: '已将 src/main.ts 改写为异步入口，接入空输入拦截与 adapters.model 调用。',
+        callouts: [
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/main.ts',
+              snippet: "if (!input.trim()) throw new Error('请输入问题');",
+            },
+            text: '空白输入由程序在入口直接拦截，不会派发无效的模型请求。',
+          },
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/main.ts',
+              snippet: 'const response = await adapters.model({ input, max_output_tokens: 512 });',
+              endSnippet: 'return { answer: response.output_text };',
+            },
+            text: '入口把本次 input 原样交给模型适配器，再将 response.output_text 作为 answer 返回。',
+            simulationNote: '当前模拟器会原样回显收到的 input，用来核对请求参数与返回链路，不代表真实模型的理解能力；512 是输出上限，执行器按 UTF-8 字节做保守限制。',
+          },
+        ],
+        nextAction: {
+          kind: 'run-checks',
+          label: '运行验收套件核对动态输入与空输入拦截',
+        },
+      },
+    },
   },
   {
-    id: 'model-instructions', title: '把指令与本次输入分开', order: 20, stage: 'S1', version: '1', checksVersion: '1', status: 'published',
-    prerequisites: ['完成「发出一次模型请求」，能读取请求轨迹与 output_text'], legacyTopics: ['0.6'],
-    starter: instructionStarter, reference: instructionProject, input, sampleOutput: `模拟回答：${input}\n收到的指令：你是业务助理，只根据给定记录，用列表回答。`, check: 'instructions',
-    blocks: [
-      { kind: 'observe', text: '先运行起点。它已经调用模型，但请求中没有 instructions。本课的 src/prompt.ts 已提供一条指令，尚未接入；先在轨迹中确认这个差别。' },
-      { kind: 'code', version: 'starter', file: 'src/prompt.ts', startLine: 1, endLine: 1 },
-      { kind: 'text', text: 'input 放本次问题与给定事实；instructions 放稳定的任务要求。本次把指令从独立模块导入请求，便于后面更换问题时继续使用。模型连接和界面仍由脚手架提供。' },
-      { kind: 'task', text: '修改 src/main.ts，导入 instructions 并加入模型请求。运行一次后，保持输入不变，把 src/prompt.ts 的要求改成「你是业务助理，只根据给定记录，用列表回答。」，再运行一次。' },
-      { kind: 'code', version: 'reference', file: 'src/main.ts', startLine: 1, endLine: 8 },
-      { kind: 'diff', file: 'src/main.ts' },
-      { kind: 'code', version: 'reference', file: 'src/prompt.ts', startLine: 1, endLine: 1 },
-      { kind: 'diff', file: 'src/prompt.ts' },
-      { kind: 'observe', text: '比较两次请求：input 应相同，instructions 应变化。再把华东记录换成华南、金额换成 47000 分并换来源，确认请求和返回都使用新文本。金额只是本次给定的练习事实，本课没有查询或计算工具。' },
-      { kind: 'text', text: '模拟器会原样回显指令，不会判断回答是否真的符合“一句话”或“列表”。这能验证参数传递；指令对真实模型的效果，需要在可选真实调用中另行观察。' },
-      { kind: 'details', title: '参考代码为什么没有自动替换我的工程？', text: '参考实现展示一种满足接口的写法。你可以使用其他组织方式，只要行为相同。片段无法在当前文件中唯一匹配时，页面保留参考对照并说明无法精确定位，不会改写你的代码。' },
-      { kind: 'check' },
-    ],
+    id: 'model-instructions',
+    title: '把指令与本次输入分开',
+    order: 20,
+    stage: 'S1',
+    version: '2',
+    checksVersion: '1',
+    status: 'published',
+    prerequisites: ['完成「发出一次模型请求」，能读取请求轨迹与 output_text'],
+    legacyTopics: ['0.6'],
+    starter: instructionStarter,
+    reference: instructionProject,
+    input,
+    sampleOutput: `模拟回答：${input}\n收到的指令：你是业务助理，只根据给定记录，用列表回答。`,
+    check: 'instructions',
+    conversation: {
+      mode: 'single-round',
+      promptScaffold: 'guided',
+      relatedFiles: ['src/contracts.ts'],
+      intro: {
+        summary: '本课把稳定的任务要求放到独立模块 src/prompt.ts，并通过 instructions 字段传给模型，与每次变化的业务输入分开管理。',
+        scaffoldNotice: {
+          text: 'src/contracts.ts 已在 ModelRequest 中预留可选的 instructions 字段，练习起点也已创建 src/prompt.ts。本课只修改 src/main.ts 与 src/prompt.ts，模型连接与运行外壳继续由脚手架提供。',
+          anchors: [
+            {
+              target: 'starter',
+              file: 'src/prompt.ts',
+              snippet: "export const instructions = '你是业务助理，用一句话回答。';",
+            },
+          ],
+        },
+        observe: {
+          prompt: '先运行练习起点并展开执行轨迹中的 model-request，核对请求字段里是否带有 instructions。',
+          expectedPhenomenon: '请求体只包含 input 和 max_output_tokens，src/prompt.ts 中的指令尚未接入。',
+          anchor: {
+            target: 'starter',
+            file: 'src/main.ts',
+            snippet: 'const response = await adapters.model({ input, max_output_tokens: 512 });',
+          },
+        },
+        notes: [
+          {
+            title: '为什么不把任务要求直接拼进 input？',
+            body: 'input 承载每次变动的业务问题和给定事实，instructions 承载跨请求复用的角色与格式约束。拆成独立字段后，更换提问或升级提示词模板时不需要重写入口逻辑，后续也便于按字段审计请求轨迹。',
+          },
+        ],
+      },
+      criteria: [
+        {
+          id: 'import-instructions',
+          label: '引入 prompt 模块指令',
+          hint: '在 src/main.ts 中从 ./prompt 导入 instructions 并传入 adapters.model 请求对象。',
+          anyOf: ['prompt', 'instructions', '导入.*指令', '任务指令'],
+        },
+        {
+          id: 'update-prompt-rule',
+          label: '收紧给定记录与列表约束',
+          hint: '在 src/prompt.ts 中把要求改成「只根据给定记录，用列表回答」，并保留原 input 参数不写死。',
+          anyOf: ['给定记录', '列表', '只根据', 'prompt.ts.*要求'],
+        },
+      ],
+      referencePrompt: '在 src/main.ts 导入 ./prompt 的 instructions 并传给 adapters.model，同时把 src/prompt.ts 的指令更新为「你是业务助理，只根据给定记录，用列表回答。」，保留动态 input 与空输入拦截。',
+      assistant: {
+        intentSummary: '已在 src/main.ts 接入 instructions 参数，并更新 src/prompt.ts 的业务助理回答约束。',
+        callouts: [
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/main.ts',
+              snippet: "import { instructions } from './prompt';",
+            },
+            text: '稳定任务要求从独立模块导入，入口继续保留原有空输入拦截与动态 input。',
+          },
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/main.ts',
+              snippet: 'const response = await adapters.model({ input, instructions, max_output_tokens: 512 });',
+            },
+            text: '模型请求显式区分 input 与 instructions，换用新地区或 47000 分等不同记录时只需改变输入。',
+            simulationNote: '模拟器会原样回显收到的 instructions 字段以验证参数传递，不会检验文本是否真的排成列表；真实模型的遵循效果需在 E0 选修课另行观察。',
+          },
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/prompt.ts',
+              snippet: "export const instructions = '你是业务助理，只根据给定记录，用列表回答。';",
+            },
+            text: '指令明确限定只依据给定记录作答，本课尚未加入销售查询或计算工具。',
+          },
+        ],
+        nextAction: {
+          kind: 'run-checks',
+          label: '运行验收套件核对 instructions 传递与动态输入',
+        },
+      },
+    },
   },
 ];

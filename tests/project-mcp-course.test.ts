@@ -43,9 +43,10 @@ test('invalid MCP facts retain invalid_result instead of being presented as unav
 test('all five MCP references pass unified checks and the challenge exposes dropped filters',async()=>{
   const {mcpLessons}=await import('../src/lib/project-course/mcp-lessons');
   const {runProjectChecks}=await import('../src/lib/project-course/guide-checks');
-  const {referenceCode}=await import('../src/lib/project-course/guide');
+  const {collectLessonCodeAnchors,isConversationalLesson,referenceCode,resolveCodeAnchor}=await import('../src/lib/project-course/guide');
   for(const lesson of mcpLessons){
-    for(const block of lesson.blocks)if(block.kind==='code')assert.ok(referenceCode(lesson,block));
+    if(isConversationalLesson(lesson))for(const anchor of collectLessonCodeAnchors(lesson.conversation))assert.equal(resolveCodeAnchor(lesson,anchor).ok,true);
+    else for(const block of lesson.blocks)if(block.kind==='code')assert.ok(referenceCode(lesson,block));
     const report=await runProjectChecks(lesson,{project:lesson.reference,revision:0});
     assert.equal(report.status,'passed',JSON.stringify(report.rows.filter(row=>!row.passed)));
   }

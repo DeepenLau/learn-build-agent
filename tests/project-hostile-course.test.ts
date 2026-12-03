@@ -79,10 +79,11 @@ test('named attack fixtures follow actual receipts while MCP metadata grants no 
 import {hostileLessons} from '../src/lib/project-course/hostile-lessons';
 import {runProjectChecks} from '../src/lib/project-course/guide-checks';
 import {ProjectProgressStore} from '../src/lib/project-course/progress';
-import {referenceCode} from '../src/lib/project-course/guide';
+import {collectLessonCodeAnchors,isConversationalLesson,referenceCode,resolveCodeAnchor} from '../src/lib/project-course/guide';
 test('all six lesson references pass observable checks, the scope regression fails, and real evidence survives progress reload',async()=>{
  for(const lesson of hostileLessons){
-  for(const block of lesson.blocks)if(block.kind==='code')assert.ok(referenceCode(lesson,block).trim());
+  if(isConversationalLesson(lesson))for(const anchor of collectLessonCodeAnchors(lesson.conversation))assert.equal(resolveCodeAnchor(lesson,anchor).ok,true);
+  else for(const block of lesson.blocks)if(block.kind==='code')assert.ok(referenceCode(lesson,block).trim());
   const report=await runProjectChecks(lesson,{project:lesson.reference,revision:1});assert.equal(report.status,'passed',lesson.id+JSON.stringify(report.rows.filter(row=>!row.passed)));
   if(lesson.check==='hostile-challenge'){
    const failed=await runProjectChecks(lesson,{project:lesson.starter,revision:2});assert.equal(failed.status,'failed');assert.ok(failed.rows.some(row=>row.id==='hostile-document'&&!row.passed));

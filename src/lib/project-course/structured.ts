@@ -113,7 +113,15 @@ export function parseAnswer(text: string) {
 }
 ` },
 };
+export const validateAnswerInitialProject: ProjectSource = {
+  ...structuredAnswerProject, version: 'structured-v1-initial',
+  files: { ...structuredAnswerProject.files, 'src/answer.ts': structuredAnswerProject.files['src/answer.ts'].replace('z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)', 'z.number()') },
+};
 export const structuredChallengeStarter: ProjectSource = {
   ...structuredAnswerProject, version: 'structured-challenge-start-v1',
   files: { ...structuredAnswerProject.files, 'src/answer.ts': structuredAnswerProject.files['src/answer.ts'].replace('z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)', 'z.number()') },
+};
+export const structuredChallengeInitialProject: ProjectSource = {
+  ...structuredAnswerProject, version: 'structured-v1-challenge-initial',
+  files: { ...structuredAnswerProject.files, 'src/answer.ts': structuredAnswerProject.files['src/answer.ts'].replace('z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)', 'z.number().int().nonnegative()') },
 };

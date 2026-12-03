@@ -62,3 +62,58 @@ test('shared semantic results never skip the identity or version validation of a
     }
   }
 });
+
+test('two-round intermediate snapshots are type-checked and included in version-conflict detection', () => {
+  const starter = project({ 'src/main.ts': 'export const value: number = 1;' });
+  const badIntermediate: ProjectSource = {
+    ...project({ 'src/main.ts': "export const value: number = 'oops';" }),
+    version: '2-initial',
+  };
+  const reference: ProjectSource = {
+    ...project({ 'src/main.ts': 'export const value: number = 2;' }),
+    version: '2',
+  };
+  const report = inspectProjectLessons([
+    {
+      id: 'two-round-type-check',
+      title: 'Two-round check',
+      status: 'published',
+      starter,
+      reference,
+      conversation: {
+        mode: 'two-round',
+        promptScaffold: 'guided',
+        intermediate: badIntermediate,
+        intro: {
+          summary: '摘要',
+          scaffoldNotice: { text: '已提供骨架' },
+          observe: { prompt: '观察', expectedPhenomenon: '现象' },
+        },
+        round1: {
+          baseCriteria: [{ id: 'base', label: '基础', hint: '提示', anyOf: ['基础'] }],
+          partialPrompt: '基础',
+          intermediateAssistant: {
+            intentSummary: '初版',
+            callouts: [{ anchor: { target: 'intermediate', file: 'src/main.ts', snippet: "export const value: number = 'oops';" }, text: '说明' }],
+            nextAction: { kind: 'run-checks', label: '检查' },
+          },
+        },
+        round2: {
+          boundaryCriteria: [{ id: 'guard', label: '边界', hint: '提示', anyOf: ['边界'] }],
+          referencePrompt: '边界',
+          fullReferencePrompt: '基础和边界',
+          finalAssistant: {
+            intentSummary: '终版',
+            callouts: [{ anchor: { target: 'reference', file: 'src/main.ts', snippet: 'export const value: number = 2;' }, text: '说明' }],
+            nextAction: { kind: 'run-checks', label: '检查' },
+          },
+          fastForwardNote: '直达',
+        },
+      },
+    },
+  ]);
+  assert.equal(report.summary.lessons, 1);
+  assert.equal(report.summary.variants, 3);
+  const intermediateRow = report.results.find(row => row.kind === 'intermediate')!;
+  assert.ok(intermediateRow.diagnostics.some(error => error.code === 2322));
+});
