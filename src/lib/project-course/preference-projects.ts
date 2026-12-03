@@ -49,3 +49,9 @@ export const preferenceCorrectionStarter:ProjectSource={...preferenceContextProj
 export const preferenceChallengeStarter:ProjectSource={...correctedPreferenceProject,version:'preference-challenge-start-v1',files:{...correctedPreferenceProject.files,
  'src/memory-recall.ts':memoryRecallSource.replace('state.entries.filter(entry=>!entry.supersededBy).map','state.entries.map'),
 }};
+export const preferenceWriteInitialProject:ProjectSource={...preferenceWriteProject,version:'preference-write-v1-initial',files:{...preferenceWriteProject.files,
+ 'src/memory.ts':memorySource.replace('explicit:z.literal(true),reusable:z.literal(true)','explicit:z.literal(true),reusable:z.boolean()'),
+}};
+export const preferenceContextInitialProject:ProjectSource={...preferenceContextProject,version:'preference-context-v1-initial',files:{...preferenceContextProject.files,
+ 'src/memory-budget.ts':memoryBudgetSource.replace('candidate.max_output_tokens===baseline.max_output_tokens&&',''),
+}};
