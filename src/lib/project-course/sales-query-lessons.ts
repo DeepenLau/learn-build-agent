@@ -1,101 +1,562 @@
-import type { GuideBlock, ProjectLesson } from './guide';
-import type { ProjectSource } from '../execution/types';
-import { channelQueryStarter, channelQueryProject, regionSummaryProject, salesComparisonProject, salesRegionChallengeStarter, salesQueryDebugStarter } from './sales-query-projects';
-const code=(project:ProjectSource,file:string,from?:string,until?:string):GuideBlock=>{
- const lines=project.files[file].trimEnd().split('\n'),start=from?lines.findIndex(line=>line.startsWith(from)):0;
- const end=until?lines.findIndex((line,index)=>index>start&&line.startsWith(until)):lines.length;
- if(start<0||end<=start)throw new Error('失效的查询课程引用');
- return{kind:'code',version:'reference',file,startLine:start+1,endLine:end};
-};
-const fact=(amountCents:number,rowIds:string[],filters:Record<string,string>)=>({status:'found',amountCents,rowIds,filters,dataset:'course-sales-v1',unit:'分'});
-const answer=(value:unknown)=>({answer:'已根据查询事实组织说明，金额单位为分。',facts:[value],errors:[]});
-const east=answer(fact(180000,['s5','s6'],{month:'2026-10',region:'华东'}));
-const online=answer(fact(120000,['s5'],{month:'2026-10',region:'华东',channel:'online'}));
-const allOnline=answer(fact(280000,['s5','s7','s9'],{month:'2026-10',channel:'online'}));
-const common={stage:'S2',version:'1',checksVersion:'1',status:'published' as const,streaming:true};
-export const salesQueryLessons:ProjectLesson[]=[
- {
-  ...common,id:'filter-sales-channel',title:'按月份、地区和渠道取交集',order:300,check:'sales-filter',
-  prerequisites:['完成「修复多发一次的循环并核对中断」，能在完整工程中找到查询函数与真实工具结果'],legacyTopics:['2.6','2.8','2.11','2.13'],
-  starter:channelQueryStarter,reference:channelQueryProject,input:'2026-10华东销售额',sampleOutput:east,sampleResult:east,
-  blocks:[
-   {kind:'observe',text:'先运行上一版的全渠道查询：2026-10 华东共有 s5、s6，合计 180000 分。本课增加渠道条件；线上应只留下 s5 的 120000 分。省略渠道时仍查全渠道，省略地区时仍查所有地区。'},
-   {kind:'text',text:'点击“补入本课提供的文件”取得 sales-query-contract.ts 与 sales-query.ts。新查询文件的起点保留了月份、地区筛选，本课补上渠道条件。契约文件也提供后续地区汇总和比较所需的类型与描述，当前 salesTools 只公开 query_sales；其它工具随后逐课接入。'},
-   code(channelQueryProject,'src/sales-query-contract.ts','export const querySchema','const parameters'),
-   code(channelQueryProject,'src/sales-query-contract.ts','const parameters','export const regionTool'),
-   {kind:'task',text:'继续个人工程时，先迁移已有文件的引用：tool-contract.ts 改为重导出 sales-query-contract，query-sales.ts 改为重导出新模块的 querySales。自己的筛选、求和或数据检查写在 sales-query.ts，保留已有有效规则，再补渠道交集。补文件不会替换这些旧文件，也不会自动让工具使用新函数。'},
-   code(channelQueryProject,'src/tool-contract.ts'),code(channelQueryProject,'src/query-sales.ts'),
-   {kind:'task',text:'在已有 tools.ts 把查询实现的 import 指向 sales-query。对照下面的注册与分发，保留只允许公开工具、参数校验和结果校验。agent.ts 改为导入 salesTools，并将 buildRequest 的第三个参数从 [queryTool] 改为 salesTools。main 仍保留自己的输入守卫、一次注册和 runAgent 调用；contracts 已具备本课需要的接口。'},
-   code(channelQueryProject,'src/tools.ts'),{kind:'diff',file:'src/agent.ts'},
-   {kind:'task',text:'在 grounded-answer.ts 导入新契约的 factKey，移除旧的本地 factKey 函数，保留 JSON 解码、字段规则和失败分支。新比较键会核对 channel，后续还会核对分组与比较字段。prompt 保留个人角色规则，补充“地区和渠道省略时不额外收窄”，继续要求按工具事实说明。'},
-   code(channelQueryProject,'src/grounded-answer.ts'),
-   {kind:'task',text:'在 selectedRows 中同时满足月份、已填写的地区和已填写的渠道。可选字段为 undefined 时该条件通过；不要补默认地区或默认线上。JSON Schema 与 querySchema 已声明 online/offline，未知渠道应在真实工具调用前被拒绝。'},
-   code(channelQueryProject,'src/sales-query.ts','function selectedRows','function sum'),{kind:'diff',file:'src/sales-query.ts'},
-   {kind:'observe',text:'试查华东线上、华东全渠道、全部地区线上，再只填月份。核对每次 rowIds，不只看总额。检查会加入其它月份与线下干扰；把 AND 写成 OR 或忽略渠道，即使样例金额碰巧正确，也会在替换数据时失败。'},
-   {kind:'check'},
-  ],
- },
- {
-  ...common,id:'aggregate-sales-regions',title:'分别汇总金额、条数与商品件数',order:310,check:'sales-regions',
-  prerequisites:['完成「按月份、地区和渠道取交集」，能按来源 ID 核对 selectedRows 的范围'],legacyTopics:['2.7','2.11','2.12'],
-  starter:channelQueryProject,reference:regionSummaryProject,input:'2026-10全部地区线上销售额',sampleOutput:allOnline,sampleResult:allOnline,
-  blocks:[
-   {kind:'observe',text:'先查全部地区线上总额，再要求“2026-10 全部地区线上排名”。起点只公开 query_sales，还不能返回地区分组。接入 sales_by_region 后，默认数据应依次是华东 120000 分、华南 90000 分、华北 70000 分。'},
-   {kind:'text',text:'一条记录可能销售多件商品。rowCount 统计记录条数，quantity 累加商品件数，amountCents 累加整数分。先调用同一个 selectedRows 取得范围，再用 Map 按地区累计；金额相同按地区名确定次序。没有记录的地区不补造“零销售”。'},
-   {kind:'task',text:'在现有 sales-query.ts 的 querySales 后实现 salesByRegion。复用 selectedRows 和安全整数 sum；为每组分别累计金额、条数、件数与 rowIds，最后按金额降序排列。总额、总条数、总件数与来源也从这些实际记录产生。'},
-   code(regionSummaryProject,'src/sales-query.ts','export function salesByRegion'),{kind:'diff',file:'src/sales-query.ts'},
-   {kind:'task',text:'契约模块已提供 regionTool 和 RegionFact。把 regionTool 加入 salesTools，在 tools.ts 导入 salesByRegion，并增加同名注册。现有 dispatch 会按工具名选择参数和结果规则；核对你保留的分发实现也支持 sales_by_region。agent 必须继续传 salesTools，main 只注册一次。在已有 prompt.ts 补充“地区排名使用 sales_by_region”，保留个人角色与终答约定。'},
-   code(regionSummaryProject,'src/tools.ts','export function registerSales','export async function dispatch'),{kind:'diff',file:'src/tools.ts'},
-   {kind:'observe',text:'运行排名并核对 groups、rowCount、quantity、amountCents 和 rowIds。再换成缺少华南、华北金额更高的新数据，地区数量和第一名都应变化；检查里每条记录的件数不同，不能把条数当件数。空集仍保留 filters、dataset 与单位，groups 和来源为空，金额为 null。'},
-   {kind:'check'},
-  ],
- },
- {
-  ...common,id:'compare-sales-months',title:'用两期事实计算差额与增幅',order:320,check:'sales-comparison',
-  prerequisites:['完成「分别汇总金额、条数与商品件数」，能按查询范围找到一份事实'],legacyTopics:['1.11','2.8','2.9','2.11','4.14','16.2'],
-  starter:regionSummaryProject,reference:salesComparisonProject,input:'2026-10华东线上销售额',sampleOutput:online,sampleResult:online,
-  blocks:[
-   {kind:'observe',text:'先查一个月的华东线上数据。接好本课代码后，再输入“比较 2026-09 和 2026-10 华东线上销售额”。模型应先取得两份查询事实，再请求 compare_sales。默认记录为 s1 的 100000 分与 s5 的 120000 分，程序差额为 20000 分，增长比值为 0.2。'},
-   {kind:'text',text:'增长比值 0.2 表示 20%，不是 0.2%。核心保存未格式化的比值，展示时再转成百分数。beforeMonth 与 afterMonth 明确先后，地区、渠道和数据集必须一致；查询顺序不能决定谁是基期。'},
-   {kind:'task',text:'在 sales-query.ts 增加 compareSales，按月份与完整地区/渠道条件找 before、after。两期都 found 且基期非零时计算 deltaCents 与 growthRate；基期有记录但为 0，差额仍可计算，增长率为 null。空期或缺少事实时返回 incomplete，保留已有事实与缺失月份，不把缺失值填成 0。'},
-   code(salesComparisonProject,'src/sales-query.ts','export function compareSales'),{kind:'diff',file:'src/sales-query.ts'},
-   {kind:'task',text:'在 tools.ts 的 registerSales 中建立本次运行的 facts Map。query_sales 真正返回后先通过 queryFactSchema，再按 queryKey 保存；compare_sales 只读取这份 Map，不接受模型传来的金额。把 comparisonTool 加入 salesTools，并注册 compareSales。保留原有输入守卫与查询实现。'},
-   code(salesComparisonProject,'src/tools.ts','export function registerSales','export async function dispatch'),{kind:'diff',file:'src/tools.ts'},
-   {kind:'task',text:'将已有 limits.ts 调整为 modelRequests: 4、toolCalls: 6、steps: 10，容纳两期查询拆批、比较及终答。prompt 增加“比较前先取得同范围的两期事实，再调用 compare_sales”，保留已有角色和终答字段约定。所有请求仍经过原预算和 streamAnswer。'},
-   code(salesComparisonProject,'src/limits.ts'),
-   {kind:'observe',text:'用正常同批、倒序同批和分批查询复验。三种路径都应保留同一份 before/after、20000 分差额与 0.2 比值。把基期记录改成 0，再删除这期记录，最后用 failMonth: "2026-10" 注入后期读取失败，核对 zero_base、empty_period 与 missing_fact 的区别。'},
-   {kind:'text',text:'第二期失败时，终答保留第一期事实、原调用的失败回执与未完成比较。“运行完成”不表示两期比较已成功。比较值由程序生成后回传模型，模型负责说明；后续报告继续核对这份事实，不能另用模板金额覆盖它。'},
-   {kind:'check'},
-  ],
- },
- {
-  ...common,id:'sales-region-tool-challenge',title:'把地区排名接入完整循环',order:330,check:'sales-tool-challenge',
-  prerequisites:['完成前面的筛选、汇总和两月比较；能检查工具描述、注册与回执'],legacyTopics:['2.12','2.13','2.11'],
-  starter:salesRegionChallengeStarter,reference:salesComparisonProject,input:'2026-10华东线上销售额',sampleOutput:online,sampleResult:online,
-  blocks:[
-   {kind:'observe',text:'继续个人工程时，先要求不同月份的地区排名，再运行检查；已经接通就保留实现。参考起点故意漏掉地区工具的公开描述与注册，普通查询仍能运行。需要练习接入时，先保留当前工程再使用这个起点。'},
-   {kind:'task',text:'让模型收到 sales_by_region 的描述，把同名函数注册到现有入口，再核对参数验证、实际分组执行与原 call_id 回传。只写 salesByRegion helper 或在返回对象中手填 groups，都不能替代完整工具调用。'},
-   code(salesComparisonProject,'src/sales-query-contract.ts','export const regionTool','const money'),
-   code(salesComparisonProject,'src/tools.ts','export function registerSales','export async function dispatch'),
-   {kind:'diff',file:'src/sales-query-contract.ts'},{kind:'diff',file:'src/tools.ts'},
-   {kind:'observe',text:'换一批金额、记录 ID 与缺少某地区的数据，核对排名、地区数量、总额与来源一起变化。再做单地区查询和两月比较，确认新增工具没有覆盖已有注册或改变其它工具的参数。'},
-   {kind:'check'},
-  ],
- },
- {
-  ...common,id:'debug-sales-query',title:'沿首个错误修复查询与比较',order:340,check:'sales-debug',
-  prerequisites:['完成「把地区排名接入完整循环」，能定位参数失败与范围不符的记录'],legacyTopics:['4.13','4.14','8.9','1.11','2.13','16.2'],
-  starter:salesQueryDebugStarter,reference:salesComparisonProject,input:'2026-10华东线上销售额',sampleOutput:online,sampleResult:online,
-  blocks:[
-   {kind:'observe',text:'参考起点明确注入两处错误：参数解码后把月份改成 2026-13，筛选又把最后一个 AND 改为 OR。先运行，errors 会出现 invalid_arguments，尚未真正查询。继续个人工程时无需照搬故障；先用这些新范围检查自己的实现。'},
-   {kind:'task',text:'先在 sales-query-contract.ts 的 validateCall 中删除覆盖月份的教学故障，保留月份格式与额外字段校验，再运行。现在能查询，但来源混入不属于目标范围的记录；沿 rowIds 回到 sales-query.ts，修复交集条件。每次只根据当前证据处理最先出现的问题。'},
-   code(salesComparisonProject,'src/sales-query-contract.ts','export function validateCall'),
-   code(salesComparisonProject,'src/sales-query.ts','function selectedRows','function sum'),
-   {kind:'diff',file:'src/sales-query-contract.ts'},{kind:'diff',file:'src/sales-query.ts'},
-   {kind:'observe',text:'换月份、渠道和数据再运行。检查会提供一条声称旧销售额为 999999 分的文字，仍要求查询当前记录；最终金额与来源必须来自本次工具结果。这里提供的是待核对旧结论，尚未实现长期记忆，不能将它当作已经验证的当前事实。'},
-   {kind:'text',text:'后期读取故障未修复时，保留已成功的前期事实和失败回执，让比较保持 incomplete。不要为了让终答看起来完整而补零或计算增长率。恢复正常数据后重新查询，再完成比较。'},
-   {kind:'observe',text:'运行完整检查，并下载当前个人工程。网页与本地使用同一套 sales-query 模块，用相同的渠道、倒序/分批、零基期和故障数据复验；修正自己的内部写法也应通过，不必替换成整份参考。'},
-   {kind:'check'},
-  ],
- },
+import type { ProjectLesson } from './guide';
+import {
+  channelQueryStarter,
+  channelQueryProject,
+  regionSummaryProject,
+  salesComparisonInitialProject,
+  salesComparisonProject,
+  salesRegionChallengeStarter,
+  salesQueryDebugStarter,
+  salesQueryDebugInitialProject,
+} from './sales-query-projects';
+
+const fact = (amountCents: number, rowIds: string[], filters: Record<string, string>) => ({
+  status: 'found',
+  amountCents,
+  rowIds,
+  filters,
+  dataset: 'course-sales-v1',
+  unit: '分',
+});
+const answer = (value: unknown) => ({ answer: '已根据查询事实组织说明，金额单位为分。', facts: [value], errors: [] });
+const east = answer(fact(180000, ['s5', 's6'], { month: '2026-10', region: '华东' }));
+const online = answer(fact(120000, ['s5'], { month: '2026-10', region: '华东', channel: 'online' }));
+const allOnline = answer(fact(280000, ['s5', 's7', 's9'], { month: '2026-10', channel: 'online' }));
+const common = { stage: 'S2', version: '2', checksVersion: '1', status: 'published' as const, streaming: true };
+
+export const salesQueryLessons: ProjectLesson[] = [
+  {
+    ...common,
+    id: 'filter-sales-channel',
+    title: '按月份、地区和渠道取交集',
+    order: 300,
+    check: 'sales-filter',
+    prerequisites: ['完成「修复多发一次的循环并核对中断」，能在完整工程中找到查询函数与真实工具结果'],
+    legacyTopics: ['2.6', '2.8', '2.11', '2.13'],
+    starter: channelQueryStarter,
+    reference: channelQueryProject,
+    input: '2026-10华东销售额',
+    sampleOutput: east,
+    sampleResult: east,
+    conversation: {
+      mode: 'single-round',
+      promptScaffold: 'guided',
+      relatedFiles: ['src/sales-query-contract.ts', 'src/sales-data.ts', 'src/main.ts'],
+      intro: {
+        summary: '本课把查询模块切换到可扩展的 sales-query 契约与实现，并在筛选逻辑中补齐可选 channel 交集条件，确保省略地区或渠道时不额外收窄范围。',
+        scaffoldNotice: {
+          text: '练习起点已提供 src/sales-query-contract.ts（声明 online/offline 渠道枚举、querySchema、salesTools、统一 factKey 与 validateCall）以及只筛选月份与地区的 src/sales-query.ts。本课把 tool-contract.ts、query-sales.ts、tools.ts、agent.ts、grounded-answer.ts 和 prompt.ts 切到新契约并在 sales-query.ts 补上渠道交集；地区排名与两月比较在随后两课接入。',
+          anchors: [
+            {
+              target: 'starter',
+              file: 'src/sales-query-contract.ts',
+              snippet: "export const channels = ['online', 'offline'] as const;",
+              endSnippet: 'export type Query = z.infer<typeof querySchema>;',
+            },
+          ],
+        },
+        observe: {
+          prompt: '先运行练习起点查看 2026-10 华东全渠道合计（s5、s6 共 180000 分），再把输入改为「2026-10华东线上销售额」观察当前工具和筛选结果。',
+          expectedPhenomenon: '起点入口仍指向旧 tool-contract 和 query-sales，且 src/sales-query.ts 的 selectedRows 尚未按 channel 过滤，无法把线上记录单独收窄为 s5 的 120000 分。',
+          anchor: {
+            target: 'starter',
+            file: 'src/sales-query.ts',
+            snippet: 'const selected = rows.filter(row => row.month === query.month && (query.region === undefined || row.region === query.region));',
+          },
+        },
+        notes: [
+          {
+            title: '为什么可选字段为 undefined 时不能补默认地区或默认线上？',
+            body: '省略 region 代表查全部地区，省略 channel 代表查全渠道；只有字段明确传入时才施加过滤。同时 querySchema 与 JSON Schema 已限定渠道为 online 或 offline，未知渠道在工具执行前就会被 validateCall 拒掉。',
+          },
+        ],
+      },
+      criteria: [
+        {
+          id: 'add-channel-intersection',
+          label: '在 selectedRows 补齐渠道交集条件',
+          hint: '在 src/sales-query.ts 的 selectedRows 中用逻辑与追加 (query.channel === undefined || row.channel === query.channel)，省略渠道时不过滤。',
+          anyOf: ['selectedrows', 'row.channel', '渠道.*交集', 'query.channel', 'sales-query.ts'],
+        },
+        {
+          id: 'reexport-and-wire-sales-query',
+          label: '桥接旧模块并接入 salesTools 与新 factKey',
+          hint: '让 tool-contract.ts 重导出 sales-query-contract、query-sales.ts 重导出 querySales；tools.ts 改导 sales-query，agent.ts 改用 salesTools，grounded-answer.ts 改导契约的 factKey 并更新 prompt.ts。',
+          anyOf: ['salestools', 'factkey', '重导出', 'sales-query-contract', 'agent.ts.*salestools'],
+        },
+      ],
+      referencePrompt: '在 src/sales-query.ts 的 selectedRows 中用逻辑与补上可选渠道交集条件（query.channel === undefined || row.channel === query.channel），省略地区或渠道时不额外收窄；将 src/tool-contract.ts 和 src/query-sales.ts 改为重导出新模块，更新 src/tools.ts 导入 sales-query，src/agent.ts 改用 salesTools，src/grounded-answer.ts 复用契约的 factKey，并在 src/prompt.ts 补充省略地区或渠道时不额外收窄的要求。',
+      assistant: {
+        intentSummary: '已补齐 src/sales-query.ts 的渠道交集筛选，并将工具注册、循环与终答核对全部切到 sales-query 新契约。',
+        callouts: [
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/sales-query.ts',
+              snippet: 'const selected = rows.filter(row => row.month === query.month && (query.region === undefined || row.region === query.region) && (query.channel === undefined || row.channel === query.channel));',
+            },
+            text: '月份、已填地区与已填渠道三者取逻辑与交集；未填的可选字段返回 true 保持全量范围，避免把 AND 写成 OR 或补默认值。',
+          },
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/tools.ts',
+              snippet: "import { querySales } from './sales-query';",
+            },
+            text: '通过 tool-contract.ts 与 query-sales.ts 重导出保持模块兼容，agent.ts 改为向 buildRequest 传入 salesTools，便于后续按课公开更多工具。',
+          },
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/grounded-answer.ts',
+              snippet: "import { factSchema, factKey, type Receipt } from './tool-contract';",
+            },
+            text: '终答核对改用契约模块导出的 factKey，把 channel、后续地区分组与比较字段统一纳入一致性比对。',
+            simulationNote: '可尝试「2026-10华东线上销售额」「2026-10全部地区线上销售额」与「2026-10华东销售额」，再运行验收套件核对多组干扰记录下的 rowIds 与未知渠道拦截。',
+          },
+        ],
+        nextAction: {
+          kind: 'run-checks',
+          label: '运行验收套件核对渠道交集、可选条件与未知渠道拦截',
+        },
+      },
+    },
+  },
+  {
+    ...common,
+    id: 'aggregate-sales-regions',
+    title: '分别汇总金额、条数与商品件数',
+    order: 310,
+    check: 'sales-regions',
+    prerequisites: ['完成「按月份、地区和渠道取交集」，能按来源 ID 核对 selectedRows 的范围'],
+    legacyTopics: ['2.7', '2.11', '2.12'],
+    starter: channelQueryProject,
+    reference: regionSummaryProject,
+    input: '2026-10全部地区线上销售额',
+    sampleOutput: allOnline,
+    sampleResult: allOnline,
+    conversation: {
+      mode: 'single-round',
+      promptScaffold: 'guided',
+      relatedFiles: ['src/agent.ts', 'src/grounded-answer.ts', 'src/sales-data.ts'],
+      intro: {
+        summary: '本课实现并注册 sales_by_region 地区汇总工具，按地区分别累计整数金额（分）、记录条数（rowCount）与商品件数（quantity），并按金额降序返回来源。',
+        scaffoldNotice: {
+          text: 'src/sales-query-contract.ts 已预置 regionTool、regionFactSchema 与 RegionFact，src/tools.ts 的 dispatch 也已支持校验地区汇总结果。本课修改 src/sales-query.ts、src/sales-query-contract.ts、src/tools.ts 和 src/prompt.ts；两月比较工具在下一课加入。',
+          anchors: [
+            {
+              target: 'starter',
+              file: 'src/sales-query-contract.ts',
+              snippet: "export const regionTool = { type: 'function', name: 'sales_by_region',",
+            },
+          ],
+        },
+        observe: {
+          prompt: '先用默认输入查看全部地区线上总额，再输入「2026-10全部地区线上排名」观察起点是否公开了地区分组工具。',
+          expectedPhenomenon: '起点 salesTools 里只有 queryTool，尚未公开和注册 sales_by_region，无法输出按地区排序的 groups（默认数据应为华东 120000 分、华南 90000 分、华北 70000 分）。',
+          anchor: {
+            target: 'starter',
+            file: 'src/sales-query-contract.ts',
+            snippet: 'export const salesTools = [queryTool];',
+          },
+        },
+        notes: [
+          {
+            title: '为什么 rowCount 与 quantity 必须分开累计？',
+            body: '一条销售记录可能包含多件商品。rowCount 统计匹配的记录条数，quantity 用安全整数 sum 累加每条记录的 row.quantity，amountCents 累加每条记录的整数分。没有记录的地区不出现在 groups 中，空集时 groups 与 rowIds 均为空且 amountCents 为 null。',
+          },
+        ],
+      },
+      criteria: [
+        {
+          id: 'implement-sales-by-region',
+          label: '实现 salesByRegion 分组汇总与降序排序',
+          hint: '在 src/sales-query.ts 复用 selectedRows 与 sum，按地区用 Map 分别累计 amountCents、rowCount、quantity 和 rowIds，按金额降序（同金额按地区名确定次序）返回 RegionFact，空集不补零地区。',
+          anyOf: ['salesbyregion', 'rowcount.*quantity', '按地区.*汇总', '金额.*降序', '分组.*累计'],
+        },
+        {
+          id: 'expose-and-register-region-tool',
+          label: '公开 regionTool、注册工具并更新指令',
+          hint: '在 src/sales-query-contract.ts 将 regionTool 加入 salesTools，在 src/tools.ts 导入并注册 sales_by_region，并在 src/prompt.ts 补充地区排名使用 sales_by_region。',
+          anyOf: ['regiontool', 'sales_by_region', 'salestools', 'registertool.*region'],
+        },
+      ],
+      referencePrompt: '在 src/sales-query.ts 实现 salesByRegion：复用 selectedRows 和安全整数 sum，用 Map 按地区分别累计 amountCents、rowCount、quantity 与 rowIds，按金额降序排列（同金额按地区名排序），空集不补造零销售地区；在 src/sales-query-contract.ts 把 regionTool 加入 salesTools，在 src/tools.ts 导入并注册 sales_by_region，同时在 src/prompt.ts 补充地区排名使用 sales_by_region。',
+      assistant: {
+        intentSummary: '已在 src/sales-query.ts 实现 salesByRegion，并在契约、工具注册与指令中公开 sales_by_region。',
+        callouts: [
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/sales-query.ts',
+              snippet: 'export function salesByRegion(input: unknown, query: Query): RegionFact {',
+              endSnippet: "    rowCount: selected.length, quantity: sum(groups.map(group => group.quantity)), rowIds: selected.map(row => row.id), groups, filters: query, dataset, unit: '分' };\n}",
+            },
+            text: '分组与总计共用同一批 selectedRows 记录，金额与商品件数都经过安全整数 sum 校验，同金额时按地区名稳定排序，无记录地区不会伪造为 0。',
+          },
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/sales-query-contract.ts',
+              snippet: 'export const salesTools = [queryTool, regionTool];',
+            },
+            text: 'salesTools 公开 regionTool 后，agent.ts 自动将其随请求发送给模型，validateCall 也随之放行 sales_by_region 调用。',
+          },
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/tools.ts',
+              snippet: 'if (salesTools.some(tool => tool.name === regionTool.name)) adapters.registerTool(regionTool.name, args => salesByRegion(data, querySchema.parse(args)));',
+            },
+            text: '在 registerSales 中按同名注册 salesByRegion，执行前再次经过 querySchema.parse，返回结果由 dispatch 用 regionFactSchema 核对。',
+            simulationNote: '可用「2026-10全部地区线上排名」观察华东 120000 分、华南 90000 分、华北 70000 分，再运行验收套件核对换数据排名变化、不同件数与空集行为。',
+          },
+        ],
+        nextAction: {
+          kind: 'run-sandbox',
+          label: '运行「2026-10全部地区线上排名」核对地区分组结果',
+          input: '2026-10全部地区线上排名',
+        },
+      },
+    },
+  },
+  {
+    ...common,
+    id: 'compare-sales-months',
+    title: '用两期事实计算差额与增幅',
+    order: 320,
+    check: 'sales-comparison',
+    prerequisites: ['完成「分别汇总金额、条数与商品件数」，能按查询范围找到一份事实'],
+    legacyTopics: ['1.11', '2.8', '2.9', '2.11', '4.14', '16.2'],
+    starter: regionSummaryProject,
+    reference: salesComparisonProject,
+    input: '2026-10华东线上销售额',
+    sampleOutput: online,
+    sampleResult: online,
+    conversation: {
+      mode: 'two-round',
+      promptScaffold: 'guided',
+      relatedFiles: ['src/agent.ts', 'src/grounded-answer.ts', 'src/sales-data.ts'],
+      intermediate: salesComparisonInitialProject,
+      intro: {
+        summary: '本课实现并接入 compare_sales 两月比较工具：只从本次运行已核实的 query_sales 事实 Map 取数计算差额与增长比值，同时区分缺事实、空期与零基期三类边界。',
+        scaffoldNotice: {
+          text: 'src/sales-query-contract.ts 已预置 comparisonTool、comparisonQuerySchema、comparisonFactSchema 与 queryKey，dispatch 也已支持按工具名校验 ComparisonFact。本课修改 src/sales-query.ts、src/sales-query-contract.ts、src/tools.ts、src/limits.ts 和 src/prompt.ts。',
+          anchors: [
+            {
+              target: 'starter',
+              file: 'src/sales-query-contract.ts',
+              snippet: "export const comparisonTool = { type: 'function', name: 'compare_sales',",
+            },
+          ],
+        },
+        observe: {
+          prompt: '先运行默认单月查询，再把输入换成「比较2026-09和2026-10华东线上销售额」，观察起点能否完成两期程序比较。',
+          expectedPhenomenon: '起点尚未公开和注册 compare_sales，且 src/limits.ts 上限仍为 3 次模型请求、4 次工具尝试，无法容纳两期拆批查询、程序比较和终答。',
+          anchor: {
+            target: 'starter',
+            file: 'src/limits.ts',
+            snippet: 'export const limits = { modelRequests: 3, toolCalls: 4, steps: 7 };',
+          },
+        },
+        notes: [
+          {
+            title: '为什么增长比值保存为 0.2 而不是 20%？',
+            body: '0.2 表示 20%（默认数据 s1 100000 分与 s5 120000 分，差额 20000 分，增长比值 0.2）。核心事实保存未格式化的数值比值，展示层再按需转成百分数。beforeMonth 与 afterMonth 显式区分先后，即使模型先查 2026-10 再查 2026-09，基期仍然由月份决定。',
+          },
+          {
+            title: '为什么 compare_sales 绝不接收模型传入的金额？',
+            body: 'registerSales 在本次运行内维护 facts Map，只在 query_sales 真实返回并通过 queryFactSchema 后写入；compare_sales 只读这份 Map，防止模型编造或改写期初/期末金额。',
+          },
+        ],
+      },
+      round1: {
+        baseCriteria: [
+          {
+            id: 'implement-compare-sales',
+            label: '实现 compareSales 匹配两期事实并算差额增幅',
+            hint: '在 src/sales-query.ts 实现 compareSales：按 beforeMonth、afterMonth 与同地区/渠道匹配事实，缺事实返 missing_fact、空期返 empty_period，两期都存在时计算 deltaCents 与 growthRate。',
+            anyOf: ['comparesales', 'compare_sales', 'deltacents', 'growthrate', '差额.*增幅', '两期.*比较'],
+          },
+          {
+            id: 'register-facts-map',
+            label: '用 facts Map 缓存已核实查询并公开注册 compare_sales',
+            hint: '在 src/tools.ts 的 registerSales 建立 facts Map 记录 query_sales 结果，将 comparisonTool 加入 salesTools 并注册 compare_sales。',
+            anyOf: ['facts.*map', 'comparisontool', 'salestools', '注册.*compare_sales', 'facts.*set'],
+          },
+          {
+            id: 'expand-limits-and-prompt',
+            label: '扩容 limits（4/6/10）并更新两月比较指令',
+            hint: '把 src/limits.ts 调整为 modelRequests: 4、toolCalls: 6、steps: 10，并在 src/prompt.ts 说明先查两期同范围事实再调用 compare_sales。',
+            anyOf: ['limits', 'modelrequests.*4', 'toolcalls.*6', 'steps.*10', 'prompt.ts.*比较'],
+          },
+        ],
+        partialPrompt: '在 src/sales-query.ts 实现 compareSales，按 beforeMonth 和 afterMonth 匹配同范围事实，缺事实或空期返回 incomplete，两期都有记录时计算 deltaCents 与 growthRate；在 src/sales-query-contract.ts 把 comparisonTool 加入 salesTools，在 src/tools.ts 用 facts Map 保存 query_sales 已校验事实并注册 compare_sales；把 src/limits.ts 调整为 modelRequests 4、toolCalls 6、steps 10，并更新 src/prompt.ts 说明两月比较先查两期再调用 compare_sales。',
+        intermediateAssistant: {
+          intentSummary: '已接通 compareSales、facts Map 注册与 4/6/10 循环上限生成初版快照，但目前直接用 deltaCents / before.amountCents 计算增幅，漏掉了零基期守卫。',
+          callouts: [
+            {
+              anchor: {
+                target: 'intermediate',
+                file: 'src/sales-query.ts',
+                snippet: 'return { ...base, status: \'ready\', deltaCents, growthRate: deltaCents / before.amountCents, reason: null };',
+              },
+              text: '常规两月比较（100000 分到 120000 分，差额 20000 分，比值 0.2）能跑通，但当基期有记录且金额为 0 分时，除以 0 会产生 Infinity 或 NaN，被 comparisonFactSchema 拒为 invalid_result。',
+              simulationNote: '运行验收套件查看 zero-base 检查行失败证据：基期为 0 时仍应保留 deltaCents，同时把 growthRate 设为 null 并标出 zero_base。',
+            },
+            {
+              anchor: {
+                target: 'intermediate',
+                file: 'src/tools.ts',
+                snippet: 'const facts = new Map<string, QueryFact>();',
+                endSnippet: '  if (salesTools.some(tool => tool.name === comparisonTool.name)) adapters.registerTool(comparisonTool.name, args => compareSales([...facts.values()], comparisonQuerySchema.parse(args)));',
+              },
+              text: 'facts Map 已按 queryKey 绑定本次运行实际查得的事实，compare_sales 不接受模型传入的金额。',
+            },
+          ],
+          nextAction: {
+            kind: 'run-checks',
+            label: '运行验收套件观察 zero-base 零基期检查变红',
+          },
+        },
+      },
+      round2: {
+        boundaryCriteria: [
+          {
+            id: 'guard-zero-base',
+            label: '补齐零基期守卫（zero_base 且 growthRate 为 null）',
+            hint: '在 src/sales-query.ts 的 compareSales 中判断 before.amountCents === 0：返回 status: "zero_base"、reason: "zero_base"，保留 deltaCents，并将 growthRate 设为 null。',
+            anyOf: ['zero_base', '零基期', '基期.*0', 'before.amountcents', '基期为零'],
+          },
+        ],
+        referencePrompt: '在 src/sales-query.ts 的 compareSales 中补上零基期守卫：当 before.amountCents 为 0 时返回 status 和 reason 均为 zero_base、保留 deltaCents 且 growthRate 设为 null，不除以 0 编造增幅。',
+        fullReferencePrompt: '在 src/sales-query.ts 实现 compareSales：按 beforeMonth 和 afterMonth 匹配同范围事实，缺事实或空期返回 incomplete；两期都有记录时若 before.amountCents 为 0 则返回 zero_base（保留 deltaCents、growthRate 为 null），否则计算 deltaCents 与 growthRate；把 comparisonTool 加入 salesTools，在 src/tools.ts 用 facts Map 记录 query_sales 事实并注册 compare_sales；把 src/limits.ts 调整为 modelRequests 4、toolCalls 6、steps 10 并更新 src/prompt.ts。',
+        fastForwardNote: '首轮提示词已经同时覆盖了 compareSales 主流程、facts Map 注册、limits 扩容和 before.amountCents 为 0 的 zero_base 守卫，直接生成完整参考实现。若漏掉零基期守卫，基期为 0 的记录会触发除零产生 Infinity 导致校验失败。',
+        finalAssistant: {
+          intentSummary: '已在 src/sales-query.ts 补齐零基期 zero_base 守卫，完成两月比较的全部边界处理。',
+          callouts: [
+            {
+              anchor: {
+                target: 'reference',
+                file: 'src/sales-query.ts',
+                snippet: "if (before.amountCents === 0) return { ...base, status: 'zero_base', deltaCents, growthRate: null, reason: 'zero_base' };",
+              },
+              text: '有记录的 0 分基期单独返回 zero_base：保留真实差额 deltaCents，将 growthRate 显式置为 null，与无记录的 empty_period 和读取失败的 missing_fact 清晰分开。',
+              simulationNote: '运行验收套件后，可展开 comparison-normal / comparison-loop-reversed / comparison-loop-sequential 以及 zero-base、empty-base、partial-comparison 各检查行的执行轨迹，核对三种查询路径与三类异常回执。',
+            },
+            {
+              anchor: {
+                target: 'reference',
+                file: 'src/limits.ts',
+                snippet: 'export const limits = { modelRequests: 4, toolCalls: 6, steps: 10 };',
+              },
+              text: '循环预算扩大到 4 次模型请求、6 次工具尝试与 10 个步骤，可完整支持分批查两期、调 compare_sales 再输出终答。',
+            },
+          ],
+          nextAction: {
+            kind: 'run-checks',
+            label: '运行验收套件核对正常/倒序/分批比较及零基期、空期与局部失败',
+          },
+        },
+      },
+    },
+  },
+  {
+    ...common,
+    id: 'sales-region-tool-challenge',
+    title: '把地区排名接入完整循环',
+    order: 330,
+    check: 'sales-tool-challenge',
+    prerequisites: ['完成前面的筛选、汇总和两月比较；能检查工具描述、注册与回执'],
+    legacyTopics: ['2.12', '2.13', '2.11'],
+    starter: salesRegionChallengeStarter,
+    reference: salesComparisonProject,
+    input: '2026-10华东线上销售额',
+    sampleOutput: online,
+    sampleResult: online,
+    conversation: {
+      mode: 'single-round',
+      promptScaffold: 'challenge',
+      relatedFiles: ['src/sales-query.ts', 'src/agent.ts', 'src/main.ts'],
+      intro: {
+        summary: '本课是销售查询工具接入挑战：起点工程保留了单月查询和两月比较，但地区排名链路有缺口。请先运行排名查询或验收套件定位缺口，独立补全工具公开与注册，确保原有查询和比较不回归。',
+        scaffoldNotice: {
+          text: '挑战起点的 src/sales-query.ts 已包含完整的 salesByRegion 函数，src/sales-query-contract.ts 也保留了 regionTool 与 regionFactSchema 定义，但工具尚未暴露给模型和执行器。请先观察失败轨迹再拟定修复提示词。',
+          anchors: [
+            {
+              target: 'starter',
+              file: 'src/sales-query-contract.ts',
+              snippet: 'export const salesTools = [queryTool, comparisonTool];',
+            },
+          ],
+        },
+        observe: {
+          prompt: '先运行验收套件，或输入「2026-10全部地区线上排名」运行起点，查看模型为何无法调用 sales_by_region。',
+          expectedPhenomenon: '普通单月查询与两月比较正常，但地区排名相关检查全部失败：salesTools 缺少 regionTool，registerSales 也未注册 sales_by_region。',
+          anchor: {
+            target: 'starter',
+            file: 'src/tools.ts',
+            snippet: '  if (salesTools.some(tool => tool.name === comparisonTool.name)) adapters.registerTool(comparisonTool.name, args => compareSales([...facts.values()], comparisonQuerySchema.parse(args)));',
+          },
+        },
+        notes: [
+          {
+            title: '为什么只写 salesByRegion 函数不足以通过挑战？',
+            body: '验收套件核对完整工具调用链路：模型请求里的 tools 必须包含 sales_by_region 描述，执行器必须通过注册的函数产生真实 tool-call 与 tool-result 事件，并按原 call_id 回传核对。',
+          },
+        ],
+      },
+      criteria: [
+        {
+          id: 'expose-region-tool-in-sales-tools',
+          label: '在 salesTools 公开 regionTool 描述',
+          hint: '在 src/sales-query-contract.ts 将 regionTool 放回 salesTools 数组（[queryTool, regionTool, comparisonTool]），让模型与 validateCall 识别 sales_by_region。',
+          anyOf: ['salestools', 'regiontool', 'sales-query-contract', '公开.*描述'],
+        },
+        {
+          id: 'register-sales-by-region-handler',
+          label: '在 registerSales 注册 sales_by_region 执行函数',
+          hint: '在 src/tools.ts 的 registerSales 中用 adapters.registerTool 注册 regionTool.name 指向 salesByRegion(data, querySchema.parse(args))，保留 query_sales 与 compare_sales 注册不变。',
+          anyOf: ['registertool', 'salesbyregion', 'sales_by_region', 'tools.ts.*注册'],
+        },
+      ],
+      referencePrompt: '在 src/sales-query-contract.ts 将 regionTool 补回 salesTools（[queryTool, regionTool, comparisonTool]），并在 src/tools.ts 的 registerSales 中注册 regionTool.name 调用 salesByRegion(data, querySchema.parse(args))，保留已有 query_sales、facts Map 和 compare_sales 注册不变。',
+      assistant: {
+        intentSummary: '已在 src/sales-query-contract.ts 公开 regionTool 并在 src/tools.ts 补齐 sales_by_region 注册。',
+        callouts: [
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/sales-query-contract.ts',
+              snippet: 'export const salesTools = [queryTool, regionTool, comparisonTool];',
+            },
+            text: '三项销售工具统一由 salesTools 导出，既决定模型收到的工具描述列表，也充当 validateCall 的白名单来源。',
+          },
+          {
+            anchor: {
+              target: 'reference',
+              file: 'src/tools.ts',
+              snippet: 'if (salesTools.some(tool => tool.name === regionTool.name)) adapters.registerTool(regionTool.name, args => salesByRegion(data, querySchema.parse(args)));',
+            },
+            text: '注册 sales_by_region 后，单地区查询、地区排名和两月比较共用同一份 registerSales 与 dispatch 校验流程，互不覆盖。',
+            simulationNote: '验收套件会替换金额、记录 ID 并删去华南记录，验证排名、地区数量、件数与来源一起随数据变化，同时复验单月查询与两月比较。',
+          },
+        ],
+        nextAction: {
+          kind: 'run-checks',
+          label: '运行挑战验收套件核对三项工具全部变绿',
+        },
+      },
+    },
+  },
+  {
+    ...common,
+    id: 'debug-sales-query',
+    title: '沿首个错误修复查询与比较',
+    order: 340,
+    check: 'sales-debug',
+    prerequisites: ['完成「把地区排名接入完整循环」，能定位参数失败与范围不符的记录'],
+    legacyTopics: ['4.13', '4.14', '8.9', '1.11', '2.13', '16.2'],
+    starter: salesQueryDebugStarter,
+    reference: salesComparisonProject,
+    input: '2026-10华东线上销售额',
+    sampleOutput: online,
+    sampleResult: online,
+    conversation: {
+      mode: 'two-round',
+      promptScaffold: 'challenge',
+      relatedFiles: ['src/tools.ts', 'src/grounded-answer.ts', 'src/sales-data.ts'],
+      intermediate: salesQueryDebugInitialProject,
+      intro: {
+        summary: '本课是 S2 综合排错挑战：起点工程埋入了两处串联故障，先按当前报错解开参数拦截，再按 rowIds 定位筛选条件偏差。',
+        scaffoldNotice: {
+          text: '挑战起点保留了原有的循环、工具注册与终答核对逻辑，只在参数校验和记录筛选两处注入了缺陷。请先运行起点并观察执行轨迹中第一个报错，再按证据提出修复提示词。',
+          anchors: [
+            {
+              target: 'starter',
+              file: 'src/sales-query-contract.ts',
+              snippet: 'export function validateCall(value: unknown) {',
+              endSnippet: '  return { call, args: args.data } as const;\n}',
+            },
+          ],
+        },
+        observe: {
+          prompt: '先运行练习起点查看返回值与执行轨迹，确认有没有产生 tool-call 事件以及 errors 中报出了什么错误码。',
+          expectedPhenomenon: '工具尚未执行就被拦在 validateCall，errors 返回 invalid_arguments：解码后的参数被注入故障改成了 month: "2026-13"。',
+          anchor: {
+            target: 'starter',
+            file: 'src/sales-query-contract.ts',
+            snippet: "if (decoded && typeof decoded === 'object') decoded = { ...decoded, month: '2026-13' };",
+          },
+        },
+        notes: [
+          {
+            title: '为什么旧结论和后期读取故障都必须坚守工具事实边界？',
+            body: '验收套件会传入一条声称「旧记忆称 2026-10 华东线上 999999 分」的提示，程序仍必须以本次 query_sales 返回的真实记录为准，不把未经核对的旧文字当作当前事实。后期读取故障未恢复时，两月比较应保留前期事实与失败回执，维持 incomplete，不补 0 也不算增幅。',
+          },
+        ],
+      },
+      round1: {
+        baseCriteria: [
+          {
+            id: 'fix-validate-month-override',
+            label: '移除 validateCall 覆写 2026-13 的故障',
+            hint: '先在 src/sales-query-contract.ts 的 validateCall 中删除把 decoded.month 改成 2026-13 的注入代码，保留月份格式与额外字段校验。',
+            anyOf: ['2026.*13', 'validatecall', 'sales-query-contract', '覆写.*月份', '改写.*月份', '覆盖.*月份'],
+          },
+        ],
+        partialPrompt: '先修复 src/sales-query-contract.ts 的 validateCall：删除解码后把 month 改写为 2026-13 的注入故障，保留月份格式校验、额外字段拒绝和工具白名单。',
+        intermediateAssistant: {
+          intentSummary: '已移除 src/sales-query-contract.ts 中覆写 month 为 2026-13 的第一处故障生成初版快照，现在工具可以执行，但筛选结果仍混入了不属于目标范围的记录。',
+          callouts: [
+            {
+              anchor: {
+                target: 'intermediate',
+                file: 'src/sales-query.ts',
+                snippet: 'const selected = rows.filter(row => row.month === query.month && (query.region === undefined || row.region === query.region) || (query.channel === undefined || row.channel === query.channel));',
+              },
+              text: '解开参数拦截后，用「2026-10华东线上销售额」运行会发现 rowIds 混入了线下以及其他月份和地区的记录：selectedRows 末尾把渠道交集误写成了逻辑或。',
+              simulationNote: '现在重跑沙箱或运行验收套件，可以看到 channel-intersection、all-regions-online 等多项检查因 rowIds 和金额超范围而变红。',
+            },
+          ],
+          nextAction: {
+            kind: 'run-sandbox',
+            label: '运行「2026-10华东线上销售额」核对初版 rowIds 混入越界记录',
+            input: '2026-10华东线上销售额',
+          },
+        },
+      },
+      round2: {
+        boundaryCriteria: [
+          {
+            id: 'fix-channel-intersection',
+            label: '修复 selectedRows 渠道筛选逻辑与交集',
+            hint: '沿 rowIds 定位到 src/sales-query.ts 的 selectedRows，把末尾渠道条件的逻辑或改回逻辑与交集，确保月份、地区和渠道同时满足。',
+            anyOf: ['selectedrows', 'sales-query.ts', '渠道.*交集', '交集', '逻辑与', '逻辑或.*改', '同时满足'],
+          },
+        ],
+        referencePrompt: '修复 src/sales-query.ts 的 selectedRows：把末尾渠道筛选的逻辑或改为逻辑与交集，确保月份、已填地区和已填渠道三个条件同时满足，不混入线下或其他月份记录。',
+        fullReferencePrompt: '按错误链同时修复两处故障：先删除 src/sales-query-contract.ts 中 validateCall 把 month 改写为 2026-13 的注入代码并保留参数校验，再把 src/sales-query.ts 中 selectedRows 的渠道筛选从逻辑或改为逻辑与交集，确保只统计目标月份、地区和渠道的记录。',
+        fastForwardNote: '首轮提示词已经同时定位并写齐了 validateCall 覆写 2026-13 与 selectedRows 渠道逻辑或两处故障，直接生成完整参考实现。实战排错时若只修第一处，解开参数阻断后仍会在 rowIds 中混入越界记录。',
+        finalAssistant: {
+          intentSummary: '已修复 src/sales-query.ts 中 selectedRows 的渠道交集条件，两处串联故障全部清除。',
+          callouts: [
+            {
+              anchor: {
+                target: 'reference',
+                file: 'src/sales-query.ts',
+                snippet: 'const selected = rows.filter(row => row.month === query.month && (query.region === undefined || row.region === query.region) && (query.channel === undefined || row.channel === query.channel));',
+              },
+              text: '月份、地区和渠道恢复交集筛选，2026-10 华东线上只返回 s5（120000 分），不再混入线下或其他月份记录。',
+              simulationNote: '验收套件会一并验证旧记忆干扰（999999 分）、三类两月比较顺序、零基期、空期与后期读取失败；可下载成品工程在本地复验同一套 sales-query 模块。',
+            },
+          ],
+          nextAction: {
+            kind: 'run-checks',
+            label: '运行 S2 全量排错验收套件确认全部边界变绿',
+          },
+        },
+      },
+    },
+  },
 ];

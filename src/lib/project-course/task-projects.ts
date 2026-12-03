@@ -45,6 +45,9 @@ export const taskCheckpointStarter:ProjectSource={...taskSerializableProject,ver
 export const taskRecoveryStarter:ProjectSource={...taskCheckpointProject,version:'task-recovery-start-v2',files:{...taskCheckpointProject.files,
  'src/task-run.ts':checkpointRun.split('\n').filter(line=>!line.includes("if(JSON.stringify(state.project)!==JSON.stringify(project))")).join('\n').replace(/ const requireModel=.*?;\n/,' const requireModel=()=>{};\n'),
 }};
+export const taskRecoveryInitialProject:ProjectSource={...taskRecoveryProject,version:'task-recovery-v2-initial',files:{...taskRecoveryProject.files,
+ 'src/task-run.ts':checkpointRun.replace(/ const requireModel=.*?;\n/,' const requireModel=()=>{};\n'),
+}};
 export const taskApprovalStarter:ProjectSource={...taskRecoveryProject,version:'task-approval-start-v2',files:{...taskRecoveryProject.files,
  'src/task-approval.ts':taskApprovalSource.slice(0,taskApprovalSource.indexOf('export async function ensureTaskReport'))+"export async function ensureTaskReport(_state:TaskState,_adapters:Adapters):Promise<ReportRecord>{throw new Error('task_approval_unimplemented');}\n",
  'src/report-approval.ts':durableTaskProject.files['src/report-approval.ts'],
