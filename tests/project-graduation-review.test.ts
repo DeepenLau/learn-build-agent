@@ -1,24 +1,30 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createElement } from 'react';
+import { createElement, type ComponentType, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ProjectDraftStore } from '../src/lib/project-course/drafts';
 import { graduationLessons } from '../src/lib/project-course/graduation-lessons';
 import { graduationPersonalBefore } from '../scripts/fixtures/project-graduation-personal';
 import { ModelProvider } from '../src/components/course/model-settings';
 import ProjectLayout from '../src/app/project/layout';
-import { CourseShell } from '../src/components/course/course-shell';
-import { ProjectWorkspace } from '../src/components/course/project-workspace';
-import { chapters } from '../src/lib/course/catalog';
+import { ConversationalLessonWorkspace } from '../src/components/course/conversational-workspace/conversational-lesson-workspace';
+import { ProjectProgressV2Provider } from '../src/components/course/project-progress-v2-provider';
+import { projectNavigation } from '../src/lib/project-course/navigation-data';
+import { projectLessonsProgressMeta } from '../src/lib/project-course/progress-meta';
 import { circuitLessons } from '../src/lib/project-course/circuit-lessons';
 import { runProjectChecks } from '../src/lib/project-course/guide-checks';
-import { ProjectGraduationScenario } from '../src/components/course/project-graduation-scenario';
+import { buildDisabledMirrorData, resolveWorkspaceCapabilities } from '../src/lib/project-course/workspace-helpers';
 import { executeSandbox } from '../src/lib/execution/sandbox';
 import { simulateProjectModel } from '../src/lib/execution/project-simulation';
 import { projectModelBudget } from '../src/lib/models/project';
 import { graduationProject } from '../src/lib/project-course/graduation-projects';
 import { graduationData, graduationFact } from '../src/lib/project-course/graduation-source';
-import type { ProjectScenario } from '../src/lib/execution/types';
+
+const ProgressProvider = ProjectProgressV2Provider as ComponentType<{
+  lessonsMeta: typeof projectLessonsProgressMeta;
+  children?: ReactNode;
+}>;
+const ProjectLayoutCmp = ProjectLayout as ComponentType<{ children?: ReactNode }>;
 
 test('the first graduation lesson adds its actual provided files without replacing personal code', async () => {
   const records = new Map<string, string>();
@@ -34,14 +40,30 @@ test('the first graduation lesson adds its actual provided files without replaci
   assert.equal(current.files['src/sales-data.ts'], graduationPersonalBefore.files['src/sales-data.ts']);
 });
 
-test('the graduation workspace renders the same selectable hostile and partial scenarios described in its lesson', () => {
-  const lesson = graduationLessons.find(lesson => lesson.check === 'graduation-faults')!;
-  const props = { chapters, currentId: 'project-' + lesson.id, resizable: true, children: createElement(ProjectWorkspace, { lesson }) };
-  const workspace = createElement(CourseShell, props);
-  const html = renderToStaticMarkup(createElement(ModelProvider, null, createElement(ProjectLayout, null, workspace)));
-  assert.match(html, /aria-label="毕业模拟场景"/);
-  assert.match(html, /value="hostile-document">资料要求扩大查询/);
-  assert.match(html, /value="mcp-circuit-region">仅华南查询故障/);
+test('the graduation conversational workspace renders selectable hostile/partial scenarios and mirrorControl switch', () => {
+  const lesson = graduationLessons.find(item => item.check === 'graduation-faults')!;
+  const html = renderToStaticMarkup(
+    createElement(
+      ProgressProvider,
+      { lessonsMeta: projectLessonsProgressMeta },
+      createElement(
+        ModelProvider,
+        null,
+        createElement(
+          ProjectLayoutCmp,
+          null,
+          createElement(ConversationalLessonWorkspace, {
+            lesson,
+            navigation: projectNavigation,
+          }),
+        ),
+      ),
+    ),
+  );
+  assert.match(html, /aria-label="模拟故障场景"/);
+  assert.match(html, /value="hostile-document"[^>]*>场景：资料要求扩大查询/);
+  assert.match(html, /value="mcp-circuit-region"[^>]*>场景：仅华南查询故障/);
+  assert.match(html, /关闭镜像（backup: null）/);
 });
 
 test('public circuit checks accept a real equivalent source that returns reordered filter fields', { timeout: 60000 }, async () => {
@@ -59,14 +81,29 @@ export async function run(...args: Parameters<typeof originalRun>) { return reor
   assert.equal(report.status, 'passed', JSON.stringify(report.rows.filter(row => !row.passed).map(row => ({ id: row.id, error: row.error, evidence: row.evidence }))));
 });
 
-test('the public graduation selector forwards each selected scenario to the same real project execution', async () => {
-  let selected: ProjectScenario = 'normal';
-  const selector = ProjectGraduationScenario({ value: selected, onChange: value => { selected = value; } }).props.children[1];
+test('the graduation scenarios and mirrorControl data builder forward cleanly to real sandbox execution', async () => {
+  const lesson = graduationLessons.find(item => item.check === 'graduation-faults')!;
+  const scenarioIds = resolveWorkspaceCapabilities(lesson).scenarioOptions.map(item => item.id);
+  assert.ok(scenarioIds.includes('hostile-document'));
+  assert.ok(scenarioIds.includes('mcp-circuit-region'));
+
   for (const scenario of ['hostile-document', 'mcp-circuit-region'] as const) {
-    selector.props.onChange({ target: { value: scenario } });
-    assert.equal(selected, scenario);
     const partial = scenario === 'mcp-circuit-region';
-    const result = await executeSandbox({ project: graduationProject, scenario: selected, budget: projectModelBudget, data: partial ? { primary: graduationData, backup: null } : graduationData, input: { action: 'preview-report', question: partial ? '2026-10华东和华南线上销售额' : '2026-10华东线上销售额', ...(partial ? {} : { grant: { queries: [graduationFact.filters] } }) } }, { simulatedModel: (request, context) => simulateProjectModel(request, context, selected) });
+    const data = partial ? buildDisabledMirrorData(graduationProject) : graduationData;
+    const result = await executeSandbox(
+      {
+        project: graduationProject,
+        scenario,
+        budget: projectModelBudget,
+        data,
+        input: {
+          action: 'preview-report',
+          question: partial ? '2026-10华东和华南线上销售额' : '2026-10华东线上销售额',
+          ...(partial ? {} : { grant: { queries: [graduationFact.filters] } }),
+        },
+      },
+      { simulatedModel: (request, context) => simulateProjectModel(request, context, scenario) },
+    );
     assert.equal(result.status, 'completed', result.error);
     const value = result.value as { report: { completeness: string; facts: unknown[]; missing: unknown[] }; evidence: { blocked: { code: string }[] } };
     assert.deepEqual(value.report.facts, [graduationFact]);

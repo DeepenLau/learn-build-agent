@@ -13,7 +13,6 @@ import {
 } from '../src/lib/project-course/progress-v2';
 import { projectProgressKey } from '../src/lib/project-course/progress';
 import { getProjectLesson, projectLessons } from '../src/lib/project-course/lessons';
-import { isConversationalLesson } from '../src/lib/project-course/guide';
 import { runProjectChecks } from '../src/lib/project-course/guide-checks';
 import type { RecordStorage } from '../src/lib/project-course/record-storage';
 
@@ -36,9 +35,9 @@ test('single-round, two-round (pitfall & fast-forward), and diagnostic conversat
   const singleLesson = getProjectLesson('first-model-request')!;
   const twoRoundLesson = getProjectLesson('validate-model-fields')!;
   const diagnosticLesson = getProjectLesson('model-failure-evidence')!;
-  assert.ok(isConversationalLesson(singleLesson) && singleLesson.conversation.mode === 'single-round');
-  assert.ok(isConversationalLesson(twoRoundLesson) && twoRoundLesson.conversation.mode === 'two-round');
-  assert.ok(isConversationalLesson(diagnosticLesson) && diagnosticLesson.conversation.mode === 'diagnostic');
+  assert.equal(singleLesson.conversation.mode, 'single-round');
+  assert.equal(twoRoundLesson.conversation.mode, 'two-round');
+  assert.equal(diagnosticLesson.conversation.mode, 'diagnostic');
 
   const storage = memoryStorage();
   const store = new LessonConversationStore(() => storage);

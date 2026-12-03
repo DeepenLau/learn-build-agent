@@ -9,7 +9,11 @@ import { compileProject, ProjectCompileError } from '../src/lib/execution/projec
 import { zodDeclarations } from '../src/lib/execution/generated/zod-declarations';
 import type { ProjectSource } from '../src/lib/execution/types';
 import { getBatchLessons, parseBatchId, type CourseBatchId } from '../src/lib/project-course/batches';
-import { auditConversationalLessons, type ConversationAuditViolation } from '../src/lib/project-course/conversation-audit';
+import {
+  auditConversationalLessons,
+  summarizeCatalogDistribution,
+  type ConversationAuditViolation,
+} from '../src/lib/project-course/conversation-audit';
 import type { LessonConversation, ProjectLesson, SnapshotTarget } from '../src/lib/project-course/guide';
 import { projectLessons } from '../src/lib/project-course/lessons';
 import { readProjectSource } from '../src/lib/project-course/source';
@@ -233,13 +237,23 @@ function inspectBatchedProjects(uniqueProjects: readonly { key: string; project:
 }
 
 type CourseProjects = Pick<ProjectLesson, 'id' | 'title' | 'status' | 'starter' | 'reference'> & {
+  optional?: boolean;
   conversation?: LessonConversation;
   prerequisites?: string[];
+  blocks?: unknown;
 };
 type Variant = { lessonId: string; kind: SnapshotTarget; sourceDigest: string };
 const digest = (source: string) => createHash('sha256').update(source).digest('hex');
 
-export function inspectProjectLessons(lessons: readonly CourseProjects[]) {
+export interface InspectProjectLessonsOptions {
+  requireAllMigrated?: boolean;
+  enforceFullCatalogDistribution?: boolean;
+}
+
+export function inspectProjectLessons(
+  lessons: readonly CourseProjects[],
+  auditOptions: InspectProjectLessonsOptions = {},
+) {
   const uniqueSources = new Map<string, ProjectSource>();
   const versions = new Map<string, { projectId: string; version: string; sources: Set<string>; variants: Variant[] }>();
   const pending: {
@@ -314,7 +328,8 @@ export function inspectProjectLessons(lessons: readonly CourseProjects[]) {
     .filter(version => version.sources.size > 1)
     .map(({ projectId, version, variants }) => ({ projectId, version, variants }));
 
-  const conversationViolations: ConversationAuditViolation[] = auditConversationalLessons(published);
+  const conversationViolations: ConversationAuditViolation[] = auditConversationalLessons(published, auditOptions);
+  const distribution = summarizeCatalogDistribution(published);
 
   return {
     summary: {
@@ -326,6 +341,7 @@ export function inspectProjectLessons(lessons: readonly CourseProjects[]) {
       errors: results.reduce((sum, row) => sum + row.diagnostics.length, 0),
       versionConflicts: conflicts.length,
       conversationViolations: conversationViolations.length,
+      distribution,
     },
     conflicts,
     conversationViolations,
@@ -369,7 +385,10 @@ async function main() {
     compilerVersion: ts.version,
     declarationDigest: digest(zodDeclarations),
     environment: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', strict: true, skipLibCheck: true, noEmit: true, types: [], lib: ['lib.es2022.d.ts'], console: ['log', 'error'], zod: 'generated locked-package zod/v3', imports: 'compileProject().resolve' },
-    ...inspectProjectLessons(selectedLessons),
+    ...inspectProjectLessons(selectedLessons, {
+      requireAllMigrated: true,
+      enforceFullCatalogDistribution: !batch,
+    }),
     commitAtEnd: commit(),
     elapsedMs: Date.now() - startedAt,
   };

@@ -1,10 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { knowledgeMap, getKnowledgeMapping } from '../src/lib/project-course/knowledge-map';
+import { knowledgeMap, getKnowledgeMapping, type KnowledgeCodeLocation } from '../src/lib/project-course/knowledge-map';
 import { lessons } from '../src/lib/course/catalog';
 import { projectLessons } from '../src/lib/project-course/lessons';
-import { isConversationalLesson, referenceCode } from '../src/lib/project-course/guide';
+import { getSnapshotProject, type ProjectLesson } from '../src/lib/project-course/guide';
 import { readFile } from 'node:fs/promises';
+
+function sliceSnapshotLines(lesson: ProjectLesson, location: KnowledgeCodeLocation): string {
+  const snapshot = getSnapshotProject(lesson, location.version);
+  assert.ok(snapshot, `missing snapshot ${location.version} for ${lesson.id}`);
+  const code = snapshot.files[location.file];
+  assert.ok(code, `missing file ${location.file} for ${lesson.id}`);
+  const lines = code.split('\n');
+  assert.ok(location.startLine >= 1 && location.endLine >= location.startLine && location.endLine <= lines.length);
+  return lines.slice(location.startLine - 1, location.endLine).join('\n');
+}
 
 test('every original lesson keeps its declared scope without inventing a new course binding', () => {
   assert.equal(knowledgeMap.length, 208);
@@ -33,7 +43,7 @@ test('new locations include the actual lesson, source references and current beh
   assert.equal(location.check, lesson.check);
   assert.equal(location.checksVersion, lesson.checksVersion);
   assert.ok(location.code.length > 0);
-  for (const block of location.code) assert.ok(referenceCode(lesson, block));
+  for (const block of location.code) assert.ok(sliceSnapshotLines(lesson, block));
   assert.equal(location.referenceVersion, lesson.reference.version);
 });
 
@@ -53,9 +63,9 @@ test('all mainline bindings resolve real snippets and checks, with only the unre
   if(topic.category.includes('主线')&&!mapping.lessons.length)pending.push(topic.id);
   for(const target of mapping.lessons){
    const lesson=projectLessons.find(item=>item.id===target.id)!;
-   assert.ok(isConversationalLesson(lesson) || lesson.blocks.some(block=>block.kind==='check'),target.id);
+   assert.ok(lesson.conversation,target.id);
    assert.ok(lesson.reference.files[target.entry],target.id);
-   for(const block of target.code)assert.ok(referenceCode(lesson,block),topic.id+' '+target.id);
+   for(const block of target.code)assert.ok(sliceSnapshotLines(lesson,block),topic.id+' '+target.id);
   }
  }
  if(projectLessons.some(lesson=>lesson.stage==='S10'))assert.deepEqual(pending,[]);

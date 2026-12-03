@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ProjectDraftStore } from '../src/lib/project-course/drafts';
+import { ProjectDraftStore, type ProjectDraft } from '../src/lib/project-course/drafts';
 import { firstModelStarter, firstModelProject, instructionStarter } from '../src/lib/project-course/stage-one';
 import { executeSandbox } from '../src/lib/execution/sandbox';
 import { simulateProjectModel } from '../src/lib/execution/project-simulation';
-import { projectRunInput } from '../src/lib/project-course/guide';
+import type { ProjectLesson } from '../src/lib/project-course/guide';
 import { projectLessons } from '../src/lib/project-course/lessons';
 import { structuredAnswerProject } from '../src/lib/project-course/structured';
+
+function projectRunInput(draft: ProjectDraft, lessons: readonly ProjectLesson[]): string {
+  return draft.input ?? lessons.find(lesson => lesson.id === draft.base.lessonId)?.input ?? '学习者';
+}
 
 function memoryStorage() {
   const records = new Map<string, string>();

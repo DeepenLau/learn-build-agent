@@ -20,7 +20,7 @@ import {
   type CodeAnchor,
 } from '@/lib/project-course/conversation';
 import type { LessonConversationRecord } from '@/lib/project-course/conversation-store';
-import { isConversationalLesson, type ProjectLesson } from '@/lib/project-course/guide';
+import type { ProjectLesson } from '@/lib/project-course/guide';
 import type { ProjectNavigationItem } from '@/lib/project-course/navigation';
 import { getLessonNeighborNavigation } from '@/lib/project-course/workspace-helpers';
 import { cn } from '@/lib/utils';
@@ -48,9 +48,8 @@ export function MobileLessonReader({
   navigation,
   record,
 }: MobileLessonReaderProps) {
-  const isConversational = isConversationalLesson(lesson);
-  const conversation = isConversational ? lesson.conversation : null;
-  const isDiagnostic = conversation?.mode === 'diagnostic';
+  const { conversation } = lesson;
+  const isDiagnostic = conversation.mode === 'diagnostic';
 
   const diffSummary = useMemo(
     () => (isDiagnostic ? null : computeProjectDiffSummary(lesson.starter, lesson.reference)),
@@ -81,7 +80,7 @@ export function MobileLessonReader({
         added: item.additions,
         removed: item.deletions,
       }));
-      const rest = (conversation?.relatedFiles ?? [])
+      const rest = (conversation.relatedFiles ?? [])
         .filter(path => Object.hasOwn(lesson.reference.files, path) && !changed.some(c => c.path === path))
         .map(path => ({ path, added: 0, removed: 0 }));
       return [...changed, ...rest];

@@ -1,6 +1,6 @@
 import type { ProjectSource } from '../execution/types';
 import { getSnapshotProject, type AssistantTurn, type SnapshotTarget } from './conversation';
-import type { ConversationalProjectLesson, ProjectLesson } from './guide';
+import type { ProjectLesson } from './guide';
 import {
   evaluateConversationPrompt,
   type ConversationPhase,
@@ -333,7 +333,7 @@ export class LessonConversationStore {
     });
   }
 
-  async submitPrompt(lesson: ConversationalProjectLesson, input: string): Promise<SubmitPromptOutcome> {
+  async submitPrompt(lesson: ProjectLesson, input: string): Promise<SubmitPromptOutcome> {
     const current = this.getLessonState(lesson);
     const trimmed = input.trim();
     const evaluation = evaluateConversationPrompt(

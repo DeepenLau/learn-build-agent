@@ -1,6 +1,5 @@
 import {
   collectLessonCodeAnchors,
-  isConversationalLesson,
   resolveCodeAnchor,
   type ProjectLesson,
   type SnapshotTarget,
@@ -20,11 +19,6 @@ export interface KnowledgeCodeLocation {
 }
 
 function deriveLessonCodeLocations(lesson: ProjectLesson): KnowledgeCodeLocation[] {
-  if (!isConversationalLesson(lesson)) {
-    return lesson.blocks.flatMap((block, index) =>
-      block.kind === 'code' ? [{ ...block, anchor: 'project-block-' + index }] : [],
-    );
-  }
   const seen = new Set<string>();
   const locations: KnowledgeCodeLocation[] = [];
   for (const anchor of collectLessonCodeAnchors(lesson.conversation)) {
