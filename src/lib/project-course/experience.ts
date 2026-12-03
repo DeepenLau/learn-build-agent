@@ -35,6 +35,20 @@ export function createExperienceEvaluationStorage(storage: Pick<RecordStorage, '
   };
 }
 
+export function resolveExperienceStage(
+  stageParam: string | null | undefined,
+  stages: readonly ExperienceStageSource[],
+): string {
+  const normalized = stageParam?.trim();
+  if (!normalized || normalized.toLowerCase() === 'final') return 'final';
+  const upper = normalized.toUpperCase();
+  const byStage = stages.find(item => item.stage.toUpperCase() === upper);
+  if (byStage) return 'stage:' + byStage.id;
+  const byKey = stages.find(item => item.id === normalized || 'stage:' + item.id === normalized);
+  if (byKey) return 'stage:' + byKey.id;
+  return 'final';
+}
+
 export function experienceSources(finalProject: ProjectSource, stages: readonly ExperienceStageSource[], personal?: ProjectDraft) {
   return [
     { key: 'final', label: '最终成品', project: finalProject, input: '2026-10华东线上销售额' },
