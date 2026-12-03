@@ -3,7 +3,7 @@ import test from 'node:test';
 import { knowledgeMap, getKnowledgeMapping } from '../src/lib/project-course/knowledge-map';
 import { lessons } from '../src/lib/course/catalog';
 import { projectLessons } from '../src/lib/project-course/lessons';
-import { referenceCode } from '../src/lib/project-course/guide';
+import { isConversationalLesson, referenceCode } from '../src/lib/project-course/guide';
 import { readFile } from 'node:fs/promises';
 
 test('every original lesson keeps its declared scope without inventing a new course binding', () => {
@@ -53,7 +53,7 @@ test('all mainline bindings resolve real snippets and checks, with only the unre
   if(topic.category.includes('主线')&&!mapping.lessons.length)pending.push(topic.id);
   for(const target of mapping.lessons){
    const lesson=projectLessons.find(item=>item.id===target.id)!;
-   assert.ok(lesson.blocks.some(block=>block.kind==='check'),target.id);
+   assert.ok(isConversationalLesson(lesson) || lesson.blocks.some(block=>block.kind==='check'),target.id);
    assert.ok(lesson.reference.files[target.entry],target.id);
    for(const block of target.code)assert.ok(referenceCode(lesson,block),topic.id+' '+target.id);
   }

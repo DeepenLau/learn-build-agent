@@ -1,0 +1,160 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { auditConversationalLesson } from '../src/lib/project-course/conversation-audit';
+import { courseBatches, getBatchLessons, parseBatchId } from '../src/lib/project-course/batches';
+import { projectLessons } from '../src/lib/project-course/lessons';
+import type { ConversationalProjectLesson, SingleRoundConversation } from '../src/lib/project-course/guide';
+import type { ProjectSource } from '../src/lib/execution/types';
+
+function makeProject(version: string, main: string): ProjectSource {
+  return {
+    id: 'business-assistant',
+    version,
+    entry: 'src/main.ts',
+    files: {
+      'src/main.ts': main,
+      'src/contracts.ts': 'export interface Result { ok: boolean }\n',
+    },
+  };
+}
+
+function makeValidSingleLesson(): ConversationalProjectLesson & { conversation: SingleRoundConversation } {
+  const starter = makeProject('demo-start-v1', 'export function run() { return { ok: false }; }\n');
+  const reference = makeProject('demo-v1', 'export function run(input: string) {\n  if (!input.trim()) throw new Error("empty");\n  return { ok: true };\n}\n');
+  return {
+    id: 'demo-single',
+    title: '演示单轮课时',
+    order: 1,
+    stage: 'S1',
+    version: '2',
+    checksVersion: '1',
+    status: 'published',
+    prerequisites: ['能阅读基础 TypeScript 函数'],
+    legacyTopics: [],
+    starter,
+    reference,
+    input: '示例输入',
+    sampleOutput: '示例输出',
+    check: 'request',
+    conversation: {
+      mode: 'single-round',
+      promptScaffold: 'guided',
+      relatedFiles: ['src/contracts.ts'],
+      intro: {
+        summary: '本课把空输入拦截接入入口函数。',
+        scaffoldNotice: {
+          text: 'src/contracts.ts 已提供，本课只改 src/main.ts。',
+          anchors: [{ target: 'starter', file: 'src/contracts.ts', snippet: 'export interface Result { ok: boolean }' }],
+        },
+        observe: {
+          prompt: '先运行练习起点观察返回值。',
+          expectedPhenomenon: '起点只返回 ok: false。',
+          anchor: { target: 'starter', file: 'src/main.ts', snippet: 'return { ok: false };' },
+        },
+      },
+      criteria: [
+        { id: 'empty', label: '空输入拦截', hint: '补充空输入检查', anyOf: ['空输入', 'input.*trim'] },
+        { id: 'ok', label: '返回成功状态', hint: '返回 ok 为 true', anyOf: ['ok.*true', '返回成功'] },
+      ],
+      referencePrompt: '先检查空输入再返回 ok 为 true。',
+      assistant: {
+        intentSummary: '已在 src/main.ts 加入空输入拦截并返回成功结果。',
+        callouts: [
+          {
+            anchor: { target: 'reference', file: 'src/main.ts', snippet: 'if (!input.trim()) throw new Error("empty");' },
+            text: '空输入在程序入口直接拦截。',
+          },
+        ],
+        nextAction: { kind: 'run-checks', label: '运行验收套件' },
+      },
+    },
+  };
+}
+
+test('courseBatches partitions all 110 published projectLessons into B1..B8 without overlap or omission', () => {
+  const seen = new Set<string>();
+  const batchIds = ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8'] as const;
+  for (const id of batchIds) {
+    assert.equal(parseBatchId(id.toLowerCase()), id);
+    const items = getBatchLessons(id);
+    assert.ok(items.length > 0, id);
+    for (const lesson of items) {
+      assert.equal(seen.has(lesson.id), false, `duplicate lesson ${lesson.id}`);
+      seen.add(lesson.id);
+    }
+  }
+  assert.equal(Object.keys(courseBatches).length, 8);
+  assert.equal(seen.size, projectLessons.length);
+  assert.equal(getBatchLessons('B1').length, 11);
+  assert.equal(parseBatchId('B9'), undefined);
+});
+
+test('auditConversationalLesson passes a clean lesson and catches violations across Gates 2, 3, 5, and 6', () => {
+  const valid = makeValidSingleLesson();
+  assert.deepEqual(auditConversationalLesson(valid), []);
+
+  // Gate 2: broken anchor and missing relatedFile
+  const brokenAnchor: ConversationalProjectLesson = {
+    ...valid,
+    conversation: {
+      ...valid.conversation,
+      relatedFiles: ['src/not-there.ts'],
+      assistant: {
+        ...valid.conversation.assistant,
+        callouts: [{ anchor: { target: 'reference', file: 'src/main.ts', snippet: 'doesNotExist()' }, text: '说明' }],
+      },
+    },
+  };
+  const gate2Errors = auditConversationalLesson(brokenAnchor);
+  assert.ok(gate2Errors.some(e => e.gate === 2 && e.message.includes('src/not-there.ts')));
+  assert.ok(gate2Errors.some(e => e.gate === 2 && e.message.includes('doesNotExist')));
+
+  // Gate 3: single-round with identical starter and reference
+  const noDiff: ConversationalProjectLesson = { ...valid, reference: valid.starter };
+  assert.ok(auditConversationalLesson(noDiff).some(e => e.gate === 3));
+
+  // Gate 5: referencePrompt misses a criterion
+  const weakPrompt: ConversationalProjectLesson = {
+    ...valid,
+    conversation: {
+      ...valid.conversation,
+      referencePrompt: '只检查空输入',
+    },
+  };
+  assert.ok(auditConversationalLesson(weakPrompt).some(e => e.gate === 5));
+
+  // Gate 6: legacy terms, em dash, chatbot cliché
+  const dirtyCopy: ConversationalProjectLesson = {
+    ...valid,
+    conversation: {
+      ...valid.conversation,
+      intro: {
+        ...valid.conversation.intro,
+        summary: '好问题！先在我的工程保存工程检查点——接下来让我们开始。',
+      },
+    },
+  };
+  const gate6Errors = auditConversationalLesson(dirtyCopy);
+  assert.ok(gate6Errors.some(e => e.gate === 6 && e.message.includes('我的工程')));
+  assert.ok(gate6Errors.some(e => e.gate === 6 && e.message.includes('工程检查点')));
+  assert.ok(gate6Errors.some(e => e.gate === 6 && e.message.includes('——')));
+  assert.ok(gate6Errors.some(e => e.gate === 6 && e.message.includes('好问题')));
+});
+
+test('Batch B1 (S1 + E0) has all 11 lessons migrated with exact topologies, bumped versions, and zero audit violations', () => {
+  const b1 = getBatchLessons('B1');
+  assert.equal(b1.length, 11);
+  const modes = { 'single-round': 0, 'two-round': 0, diagnostic: 0 };
+  for (const lesson of b1) {
+    assert.ok(lesson.conversation, `${lesson.id} should be migrated to LessonConversation`);
+    assert.equal(lesson.version, '2', `${lesson.id} should bump lesson.version`);
+    modes[lesson.conversation.mode]++;
+    assert.deepEqual(auditConversationalLesson(lesson), [], lesson.id);
+    if (lesson.id === 'structured-answer-challenge') {
+      assert.equal(lesson.conversation.promptScaffold, 'challenge');
+    } else {
+      assert.equal(lesson.conversation.promptScaffold, 'guided');
+    }
+  }
+  assert.deepEqual(modes, { 'single-round': 5, 'two-round': 3, diagnostic: 3 });
+});

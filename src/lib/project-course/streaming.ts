@@ -63,6 +63,13 @@ export async function streamAnswer(request: ModelRequest, adapters: Adapters): P
 ` },
 };
 
+export const streamingRecoveryInitialProject: ProjectSource = {
+  ...streamingProject, version: 'stream-errors-v1-initial',
+  files: { ...streamingProject.files, 'src/model.ts': streamingProject.files['src/model.ts'].replace('  } finally {', `  } catch (error) {
+    throw new Error('stream_interrupted：' + (error instanceof Error ? error.message : String(error)));
+  } finally {`) },
+};
+
 export const streamingRecoveryProject: ProjectSource = {
   ...streamingProject, version: 'stream-errors-v1',
   files: { ...streamingProject.files, 'src/model.ts': streamingProject.files['src/model.ts'].replace('  } finally {', `  } catch (error) {

@@ -5,7 +5,7 @@ import { runProjectChecks } from '../src/lib/project-course/guide-checks';
 import { ProjectProgressStore } from '../src/lib/project-course/progress';
 import { executeSandbox } from '../src/lib/execution/sandbox';
 import { simulateProjectModel } from '../src/lib/execution/project-simulation';
-import { referenceCode } from '../src/lib/project-course/guide';
+import { collectLessonCodeAnchors, isConversationalLesson, referenceCode, resolveCodeAnchor } from '../src/lib/project-course/guide';
 
 test('analysis challenge checks actual artifacts, keeps the whole plan, and persists source and failure evidence', async () => {
   const lesson = getProjectLesson('bounded-analysis-challenge'); assert.ok(lesson);
@@ -30,7 +30,8 @@ test('analysis challenge checks actual artifacts, keeps the whole plan, and pers
 
 test('analysis lessons expose accurate source ranges and accept equivalent dispatch while rejecting fixed answers', async () => {
   const lesson = getProjectLesson('bounded-analysis-contract'); assert.ok(lesson);
-  for (const block of lesson.blocks) if(block.kind==='code') assert.ok(referenceCode(lesson,block));
+  if(isConversationalLesson(lesson)) for (const anchor of collectLessonCodeAnchors(lesson.conversation)) assert.equal(resolveCodeAnchor(lesson,anchor).ok,true);
+  else for (const block of lesson.blocks) if(block.kind==='code') assert.ok(referenceCode(lesson,block));
   const equivalent={...lesson.reference,files:{...lesson.reference.files,'src/analysis-tool.ts':lesson.reference.files['src/analysis-tool.ts'].replaceAll('expected','calculated')}};
   assert.equal((await runProjectChecks(lesson,{project:equivalent,revision:1})).status,'passed');
   const fake={...lesson.reference,files:{...lesson.reference.files,'src/main.ts':'export function run() { console.log("analysis-result passed"); return {facts:[],errors:[]}; }'}};

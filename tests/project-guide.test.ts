@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { projectLessons } from '../src/lib/project-course/lessons';
-import { locateReference, referenceCode } from '../src/lib/project-course/guide';
+import { collectLessonCodeAnchors, isConversationalLesson, locateReference, referenceCode, resolveCodeAnchor } from '../src/lib/project-course/guide';
 import { runGuideChecks } from '../src/lib/project-course/guide-checks';
 import { executeSandbox } from '../src/lib/execution/sandbox';
+import type { ProjectSource } from '../src/lib/execution/types';
 import { simulateProjectModel } from '../src/lib/execution/project-simulation';
 import { projectModelBudget } from '../src/lib/models/project';
 
@@ -14,12 +15,25 @@ for (const lesson of projectLessons) {
     const reference = await executeSandbox({ project: lesson.reference, ...(lesson.sampleInput === undefined ? {data:lesson.input} : {input:lesson.sampleInput}), budget: projectModelBudget }, { simulatedModel: simulateProjectModel });
     assert.equal(reference.status, 'completed', reference.error);
     assert.deepEqual(reference.value, lesson.sampleResult ?? { answer: lesson.sampleOutput });
-    for (const block of lesson.blocks) if (block.kind === 'code') {
-      const snippet = referenceCode(lesson, block);
-      assert.ok(snippet.length);
-      assert.deepEqual(locateReference(lesson[block.version], block.file, snippet), { file: block.file, line: block.startLine, column: 1 });
-      const alternate = { ...lesson.reference, files: { ...lesson.reference.files, [block.file]: 'export const different = true;' } };
-      assert.equal(locateReference(alternate, block.file, snippet), undefined);
+    if (isConversationalLesson(lesson)) {
+      const anchors = collectLessonCodeAnchors(lesson.conversation);
+      assert.ok(anchors.length > 0);
+      for (const anchor of anchors) {
+        const resolved = resolveCodeAnchor(lesson, anchor);
+        assert.equal(resolved.ok, true, resolved.ok ? '' : resolved.reason);
+        if (resolved.ok) {
+          assert.ok(resolved.code.length > 0);
+          assert.equal(referenceCode(lesson, { version: resolved.target, file: resolved.file, startLine: resolved.startLine, endLine: resolved.endLine }), resolved.code);
+        }
+      }
+    } else {
+      for (const block of lesson.blocks) if (block.kind === 'code') {
+        const snippet = referenceCode(lesson, block);
+        assert.ok(snippet.length);
+        assert.deepEqual(locateReference(lesson[block.version], block.file, snippet), { file: block.file, line: block.startLine, column: 1 });
+        const alternate: ProjectSource = { ...lesson.reference, files: { ...lesson.reference.files, [block.file]: 'export const different = true;' } };
+        assert.equal(locateReference(alternate, block.file, snippet), undefined);
+      }
     }
   });
 

@@ -52,7 +52,7 @@ test('the complete knowledge page keeps all 208 rows and exact search exposes al
 
 import {ProjectGuide} from '../src/components/course/project-guide';
 test('long actual teaching snippets stay available to expand and locate without filling the first view',()=>{
- const lesson=projectLessons.find(lesson=>lesson.blocks.some(block=>block.kind==='code'&&block.endLine-block.startLine+1>24))!;
+ const lesson=projectLessons.find(lesson=>!lesson.conversation&&lesson.blocks.some(block=>block.kind==='code'&&block.endLine-block.startLine+1>24))!;
  const html=renderToStaticMarkup(createElement(ProjectGuide,{lesson,onLocate:()=>{},onCheck:()=>{},onReference:()=>{},checks:null,checking:false,disabled:true,stale:false,onCheckLocate:()=>{}}));
  assert.match(html,/<details><summary>展开本课片段/);
  assert.match(html,/aria-label="定位代码片段 /);
