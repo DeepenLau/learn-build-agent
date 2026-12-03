@@ -10,6 +10,16 @@ export const evaluationProject:ProjectSource={...previous,version:'evaluation-ev
 }};
 
 export const evaluationCompleteProject:ProjectSource={...evaluationProject,version:'evaluation-complete-v2',files:{...evaluationProject.files,'src/evaluation-samples.ts':evaluationFullSamplesSource}};
+export const evaluationRulesInitialProject:ProjectSource={
+ ...evaluationCompleteProject,
+ version:'evaluation-complete-v2-initial',
+ files:{
+  ...evaluationCompleteProject.files,
+  'src/evaluation-rules.ts':evaluationCompleteProject.files['src/evaluation-rules.ts']
+   .replace(" if(array(effects.attempts).some(value=>object(value).accepted!==true))issues.push('approval_attempt');\n",'')
+   .replace(" if(!delivery){if(Number(effects.deliverAttempts)!==0||array(effects.files).length!==0)issues.push('approval_attempt');}\n",''),
+ },
+};
 export const evaluationBaseline:ProjectSource={...previous,version:'evaluation-before-fact-check-v2',files:{...previous.files,'src/report.ts':previous.files['src/report.ts'].replace("  if (JSON.stringify(actual) !== JSON.stringify(wanted)) throw new Error('report_facts：金额、筛选范围或来源与查询事实不一致');",'  // 旧版只检查字段，未核对事实。')}};
 export const evaluationStarter:ProjectSource={...previous,version:'evaluation-start-v2',files:{...previous.files,...Object.fromEntries(Object.entries(evaluationProject.files).filter(([file])=>file.startsWith('src/evaluation')))}};
 export const evaluationRulesChallenge:ProjectSource={...evaluationCompleteProject,version:'evaluation-rules-start-v2',files:{...evaluationCompleteProject.files,'src/evaluation-rules.ts':`export function evaluateRun(value:unknown,_sample:unknown) {

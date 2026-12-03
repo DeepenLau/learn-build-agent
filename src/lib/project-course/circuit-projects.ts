@@ -26,5 +26,6 @@ export const circuitOpenStarter:ProjectSource={...circuitOpenProject,version:'ci
 export const circuitProbeStarter:ProjectSource={...circuitOpenProject,version:'circuit-probe-start-v2'};
 const fallbackSource=circuitProject.files['src/circuit-fallback.ts'];
 export const circuitFallbackStarter:ProjectSource={...circuitProbeProject,version:'circuit-fallback-start-v2',files:{...circuitProbeProject.files,'src/circuit-fallback.ts':fallbackSource.slice(0,fallbackSource.indexOf(' return async(query:Query)=>'))+" return async(_query:Query)=>{throw circuitError('fallback_unavailable');};\n}\n"}};
+export const circuitFallbackInitialProject:ProjectSource={...circuitFallbackProject,version:'circuit-fallback-v2-initial',files:{...circuitFallbackProject.files,'src/circuit-fallback.ts':fallbackSource.replace('||factKey(parsed.data)!==factKey(known.data)','')}};
 export const circuitPartialStarter:ProjectSource={...circuitFallbackProject,version:'circuit-partial-start-v2'};
 export const circuitChallengeStarter:ProjectSource={...circuitPartialProject,version:'circuit-challenge-v2',files:{...circuitPartialProject.files,'src/circuit-fallback.ts':fallbackSource.replace('||factKey(parsed.data)!==factKey(known.data)','')}};
