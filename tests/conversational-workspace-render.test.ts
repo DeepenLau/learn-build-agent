@@ -4,13 +4,17 @@ import { createElement, type ComponentType, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ConversationalLessonWorkspace } from '../src/components/course/conversational-workspace/conversational-lesson-workspace';
 import { MobileLessonReader } from '../src/components/course/conversational-workspace/mobile-reader';
+import { SandboxConsole } from '../src/components/course/conversational-workspace/sandbox-console';
 import { ModelProvider } from '../src/components/course/model-settings';
 import { ProjectContextProvider } from '../src/components/course/project-context-provider';
 import { ProjectProgressV2Provider } from '../src/components/course/project-progress-v2-provider';
+import { ProjectReportControls } from '../src/components/course/project-report-controls';
+import { ProjectTasks } from '../src/components/course/project-tasks';
 import { createInitialLessonConversationRecord } from '../src/lib/project-course/conversation-store';
 import { getProjectLesson } from '../src/lib/project-course/lessons';
 import { projectNavigation } from '../src/lib/project-course/navigation-data';
 import { projectLessonsProgressMeta } from '../src/lib/project-course/progress-meta';
+import { resolveWorkspaceCapabilities } from '../src/lib/project-course/workspace-helpers';
 
 const ProgressProvider = ProjectProgressV2Provider as ComponentType<{
   lessonsMeta: typeof projectLessonsProgressMeta;
@@ -48,6 +52,7 @@ test('single-round S1 lesson renders single-rail header, guided criteria, flat f
   assert.match(html, /发出一次模型请求/);
   assert.match(html, /运行与轨迹/);
   assert.match(html, /验收套件/);
+  assert.match(html, /id="project-checks"/);
   assert.doesNotMatch(html, /业务账本/);
   assert.doesNotMatch(html, /工程评测/);
   assert.doesNotMatch(html, /我的工程|本课示例|工程检查点/);
@@ -107,4 +112,89 @@ test('MobileLessonReader renders three-segment read-only switcher and reference 
   assert.match(html, /示例结果/);
   assert.match(html, /窄屏为只读阅读回看模式/);
   assert.match(html, /展开参考对话回看/);
+});
+
+test('SandboxConsole evaluation tab exposes explicit 清空本类测试记录 control', () => {
+  const lesson = getProjectLesson('evaluation-replay')!;
+  const html = renderToStaticMarkup(
+    createElement(
+      ContextProviderCmp,
+      null,
+      createElement(SandboxConsole, {
+        lesson,
+        capabilities: resolveWorkspaceCapabilities(lesson),
+        mountedProject: lesson.reference,
+        mountedSnapshotLabel: '参考实现',
+        isDiagnostic: true,
+        conversationCompleted: false,
+        lessonStatus: 'unstarted',
+        modelMode: 'simulated',
+        activeTab: 'eval',
+        onChangeTab: () => {},
+        ledgerTab: 'reports',
+        onChangeLedgerTab: () => {},
+        expanded: false,
+        onToggleExpand: () => {},
+        businessInput: lesson.input,
+        onChangeBusinessInput: () => {},
+        scenario: 'normal',
+        onChangeScenario: () => {},
+        mirrorDisabled: false,
+        onChangeMirrorDisabled: () => {},
+        running: false,
+        result: null,
+        events: [],
+        runMeta: null,
+        sessionNotice: '',
+        activeTraceEventId: null,
+        onRunSandbox: async () => undefined,
+        onStopSandbox: () => {},
+        onLocateTraceEvent: () => {},
+        onLocateSource: () => {},
+        checks: null,
+        checksTargetLabel: '参考实现',
+        checking: false,
+        onRunChecks: async () => {},
+        onStopChecks: () => {},
+        onLocateCheckRow: () => {},
+        evalBaselineId: 'evaluation-baseline',
+        onChangeEvalBaselineId: () => {},
+        evalPlanMode: 'default',
+        onChangeEvalPlanMode: () => {},
+        evaluating: false,
+        onEvaluatingChange: () => {},
+      }),
+    ),
+  );
+  assert.match(html, /id="project-checks"/);
+  assert.match(html, /清空本类测试记录/);
+  assert.match(html, /内置对照基准/);
+});
+
+test('ProjectReportControls and ProjectTasks expose zero retired legacy terms', () => {
+  const reportHtml = renderToStaticMarkup(
+    createElement(ProjectReportControls, {
+      question: '2026-10华东线上销售额',
+      disabled: false,
+      io: { list: async () => [], review: async () => undefined },
+      execute: async () => undefined,
+    }),
+  );
+  assert.doesNotMatch(reportHtml, /工程草稿|工程检查点|我的工程|本课示例/);
+  assert.match(reportHtml, /学习进度/);
+
+  const taskHtml = renderToStaticMarkup(
+    createElement(ProjectTasks, {
+      question: '2026-10华东线上销售额',
+      disabled: false,
+      io: {
+        list: async () => [],
+        reports: { list: async () => [], review: async () => undefined },
+      },
+      execute: async () => undefined,
+    }),
+  );
+  assert.doesNotMatch(taskHtml, /工程草稿|工程检查点|我的工程|本课示例/);
+  assert.match(taskHtml, /任务检查点/);
+  assert.match(taskHtml, /学习进度/);
 });

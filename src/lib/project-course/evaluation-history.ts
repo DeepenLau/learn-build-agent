@@ -2,7 +2,7 @@ import {readEvaluationPlan,readEvaluationTextPreviews,validEvaluationRow} from '
 import type { ProjectEvaluation } from './evaluation';
 import { readProjectSource } from './source';
 export const evaluationHistoryKey='business-assistant:project-evaluations:v1';
-export interface EvaluationStorage {getItem(key:string):string|null|Promise<string|null>;setItem(key:string,value:string):void|Promise<void>}
+export interface EvaluationStorage {getItem(key:string):string|null|Promise<string|null>;setItem(key:string,value:string):void|Promise<void>;removeItem?(key:string):void|Promise<void>}
 export function readEvaluationReport(value:unknown):ProjectEvaluation {
  if(!value||typeof value!=='object')throw new Error('评测报告格式无效');
  const report=value as ProjectEvaluation;
@@ -45,6 +45,21 @@ export class EvaluationHistory {
    return true;
   }catch{
    this.state={...this.state,status:'memory',error:'评测记录未能写入存储；旧持久记录未改，本次结果仍在本页，可下载备份。'};
+   return false;
+  }
+ }
+ async clear(){
+  try{
+   if(this.storage.removeItem){
+    await this.storage.removeItem(evaluationHistoryKey);
+   }else{
+    await this.storage.setItem(evaluationHistoryKey,JSON.stringify({version:1,reports:[]}));
+   }
+   this.writable=true;
+   this.state={reports:[],persistedIds:[],status:'saved',error:null,originalRaw:null};
+   return true;
+  }catch{
+   this.state={...this.state,error:'未能清空工程评测记录，请稍后重试。'};
    return false;
   }
  }

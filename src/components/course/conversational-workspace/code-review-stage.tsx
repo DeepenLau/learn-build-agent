@@ -22,6 +22,7 @@ export interface CodeReviewStageProps {
   mountedProject: ProjectSource;
   mountedSnapshot: SnapshotTarget;
   conversationSnapshot: SnapshotTarget;
+  inspectedSnapshot?: SnapshotTarget | null;
   diffBaseProject: ProjectSource;
   diffTargetProject: ProjectSource;
   diffSummary: ProjectDiffSummary | null;
@@ -48,6 +49,7 @@ export function CodeReviewStage({
   mountedProject,
   mountedSnapshot,
   conversationSnapshot,
+  inspectedSnapshot = null,
   diffBaseProject,
   diffTargetProject,
   diffSummary,
@@ -81,11 +83,14 @@ export function CodeReviewStage({
   const filteredOther = filterItems(categorized.other);
 
   const hasGeneratedCode = !isDiagnostic && conversationSnapshot !== 'starter';
+  const isInspectingDeepLink = !isDiagnostic && inspectedSnapshot !== null && inspectedSnapshot !== conversationSnapshot;
   const effectiveViewMode: CodeStageViewMode = isDiagnostic
     ? 'full'
-    : hasGeneratedCode
-      ? viewMode
-      : 'starter';
+    : isInspectingDeepLink
+      ? (inspectedSnapshot === 'starter' ? 'starter' : 'full')
+      : hasGeneratedCode
+        ? viewMode
+        : 'starter';
 
   const isComparingStarter = hasGeneratedCode && effectiveViewMode === 'starter';
   const safeFile = Object.hasOwn(mountedProject.files, activeFile)
@@ -161,14 +166,15 @@ export function CodeReviewStage({
             data-mounted-snapshot={mountedSnapshot}
             className={cn(
               'hidden items-center gap-1 rounded-[4px] px-2 py-0.5 text-[11px] font-medium lg:inline-flex',
-              isComparingStarter
+              isComparingStarter || isInspectingDeepLink
                 ? 'bg-[var(--status-amber-soft)] text-[var(--status-amber)]'
                 : 'bg-muted text-muted-foreground',
             )}
           >
             <span>
-              沙箱挂载：{SNAPSHOT_LABEL[mountedSnapshot]}
-              {isComparingStarter ? '（对照中）' : ''}
+              {isInspectingDeepLink
+                ? `锚点定位：${SNAPSHOT_LABEL[mountedSnapshot]}`
+                : `沙箱挂载：${SNAPSHOT_LABEL[mountedSnapshot]}${isComparingStarter ? '（对照中）' : ''}`}
             </span>
           </span>
 

@@ -10,6 +10,12 @@ import { createProjectArchive } from '../src/lib/project-course/export';
 import { finalProject, stageReferences } from '../src/lib/project-course/final-project';
 import { resolveExperienceStage } from '../src/lib/project-course/experience';
 import { detectProjectCapabilities, getHostCopy } from '../src/components/business-assistant/types';
+import {
+  TASK_POSITIONS,
+  TaskCheckpointCard,
+  isTaskTerminalPosition,
+  taskStepIndex,
+} from '../src/components/business-assistant/artifact-cards';
 import { BusinessAssistantWorkbench } from '../src/components/business-assistant/workbench';
 import type { ReportRecord } from '../src/lib/project-course/report-store';
 
@@ -163,8 +169,54 @@ test('BusinessAssistantWorkbench enforces web vs standalone host boundaries', ()
   const webCopy = getHostCopy('web');
   const localCopy = getHostCopy('standalone');
   assert.notEqual(webCopy.primaryApproveDeliverLabel, localCopy.primaryApproveDeliverLabel);
+  assert.equal(webCopy.taskStoragePath, 'localStorage (:experience)');
+  assert.equal(localCopy.taskStoragePath, '.course-tasks/records.json');
   assert.match(webCopy.deliveredReceiptBody('a.json'), /不写入宿主机磁盘/);
   assert.match(localCopy.deliveredReceiptBody('a.json'), /\.course-reports\/a\.json/);
+});
+
+test('taskStepIndex and TaskCheckpointCard map all real TaskPosition values accurately and disable resume on delivery/complete', () => {
+  const expectedStep: Record<(typeof TASK_POSITIONS)[number], number> = {
+    query: 2,
+    blocked: 2,
+    report: 3,
+    'partial-report': 3,
+    partial: 3,
+    approval: 3,
+    'needs-review': 3,
+    delivery: 4,
+    complete: 4,
+  };
+
+  for (const position of TASK_POSITIONS) {
+    assert.equal(taskStepIndex(position), expectedStep[position], `unexpected step for ${position}`);
+    const terminal = position === 'delivery' || position === 'complete';
+    assert.equal(isTaskTerminalPosition(position), terminal, `unexpected terminal state for ${position}`);
+
+    const html = renderToStaticMarkup(createElement(TaskCheckpointCard, {
+      host: 'web',
+      taskId: 'tsk-pos-check',
+      revision: 3,
+      taskValue: { id: 'tsk-pos-check', position, facts: [] },
+      disabled: false,
+      readonlyMobile: false,
+      onResume: () => {},
+      onInspect: () => {},
+      onRequestApproval: () => {},
+      onReviewAndResume: () => {},
+    }));
+
+    assert.match(html, /存储：localStorage \(:experience\)/);
+    assert.doesNotMatch(html, /IndexedDB \(:experience\)/);
+
+    if (terminal) {
+      assert.match(html, /disabled=""[^>]*>四阶段已完成<\/button>/);
+      assert.match(html, /disabled=""[^>]*>推进两阶段<\/button>/);
+    } else {
+      assert.match(html, />推进下一阶段<\/button>/);
+      assert.doesNotMatch(html, /四阶段已完成/);
+    }
+  }
 });
 
 test('exported standalone server exposes live /api/source, Blueprint Studio styles.css, and confirmed disk report receipts', { timeout: 25000 }, async () => {

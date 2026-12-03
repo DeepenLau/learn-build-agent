@@ -4,16 +4,21 @@ import { computeProjectDiffSummary } from '../src/lib/code-view/diff';
 import { executeSandbox } from '../src/lib/execution/sandbox';
 import { simulateProjectModel } from '../src/lib/execution/project-simulation';
 import { projectModelBudget } from '../src/lib/models/project';
+import { downloadProjectExportArchive } from '../src/lib/project-course/download-export';
 import { runProjectEvaluation } from '../src/lib/project-course/evaluation';
 import { evaluationCompleteProject } from '../src/lib/project-course/evaluation-projects';
 import { graduationDataProject } from '../src/lib/project-course/graduation-projects';
 import { graduationFact } from '../src/lib/project-course/graduation-source';
+import { getKnowledgeMapping } from '../src/lib/project-course/knowledge-map';
+import { deriveLessonCodeLocations, parseLessonDeepLinkHash } from '../src/lib/project-course/lesson-hash';
 import { getProjectLesson, projectLessons } from '../src/lib/project-course/lessons';
 import { projectNavigation } from '../src/lib/project-course/navigation-data';
 import {
   buildDisabledMirrorData,
   buildEvaluationBaselines,
   categorizeProjectFiles,
+  clearBrowserEvaluationRecords,
+  evaluationHistoryKey,
   getLessonNeighborNavigation,
   resolveWorkspaceCapabilities,
   twoMonthReplayEvaluationPlan,
@@ -173,4 +178,167 @@ test('twoMonthReplayEvaluationPlan runs both loop-reversed and loop-sequential c
   const sequentialRequests = report.runs[1].steps[0].result.events?.filter(event => event.kind === 'model-request').length ?? 0;
   assert.ok(sequentialRequests > reversedRequests, `expected sequential (${sequentialRequests}) > reversed (${reversedRequests})`);
   assert.equal(JSON.stringify(evaluationCompleteProject), before);
+});
+
+test('parseLessonDeepLinkHash resolves #project-checks and #project-block-N identically to knowledge-map.ts', () => {
+  const first = getProjectLesson('first-model-request')!;
+  assert.deepEqual(parseLessonDeepLinkHash('#project-checks', first), { kind: 'checks' });
+  assert.deepEqual(parseLessonDeepLinkHash('project-checks', first), { kind: 'checks' });
+  assert.equal(parseLessonDeepLinkHash('', first), null);
+  assert.equal(parseLessonDeepLinkHash('#', first), null);
+  assert.equal(parseLessonDeepLinkHash('#unknown', first), null);
+  assert.equal(parseLessonDeepLinkHash('#project-block--1', first), null);
+  assert.equal(parseLessonDeepLinkHash('#project-block-abc', first), null);
+  assert.equal(parseLessonDeepLinkHash('#project-block-999', first), null);
+
+  // Check single-round, two-round (with intermediate), and diagnostic lessons against knowledge-map mapping
+  const twoRound = getProjectLesson('validate-model-fields')!;
+  const twoRoundLocations = deriveLessonCodeLocations(twoRound);
+  assert.ok(twoRoundLocations.length >= 2);
+  assert.ok(twoRoundLocations.some(loc => loc.version === 'intermediate'));
+  for (const [index, loc] of twoRoundLocations.entries()) {
+    const parsed = parseLessonDeepLinkHash(`#${loc.anchor}`, twoRound);
+    assert.deepEqual(parsed, { kind: 'code', index, location: loc });
+  }
+
+  // Verify exact parity with getKnowledgeMapping output
+  const topicId = first.legacyTopics[0]!;
+  assert.ok(topicId, 'first-model-request should map to a legacy topic');
+  const topic = getKnowledgeMapping(topicId)!;
+  const mappedFirst = topic.lessons.find(item => item.id === 'first-model-request')!;
+  assert.ok(mappedFirst && mappedFirst.code.length > 0);
+  for (const [index, loc] of mappedFirst.code.entries()) {
+    assert.deepEqual(parseLessonDeepLinkHash(`#${loc.anchor}`, first), {
+      kind: 'code',
+      index,
+      location: loc,
+    });
+  }
+
+  const diagnostic = getProjectLesson('model-failure-evidence')!;
+  const diagLocations = deriveLessonCodeLocations(diagnostic);
+  assert.ok(diagLocations.length > 0);
+  assert.deepEqual(parseLessonDeepLinkHash('#project-block-0', diagnostic), {
+    kind: 'code',
+    index: 0,
+    location: diagLocations[0],
+  });
+});
+
+test('clearBrowserEvaluationRecords clears only business-assistant:project-evaluations:v1 without touching progress or legacy backups', async () => {
+  const backing = new Map<string, string>([
+    [evaluationHistoryKey, JSON.stringify({ version: 1, reports: [{ id: 'eval-1' }] })],
+    ['agent-lab:project-progress:v2', '{"schema":2,"passed":true}'],
+    ['agent-lab:project-progress:v1', '{"schema":1}'],
+    ['agent-lab:project-draft:v1:business-assistant', '{"draft":"legacy"}'],
+    ['agent-lab:lesson-conversations:v1', '{"first-model-request":{"phase":"completed"}}'],
+  ]);
+
+  // Storage supporting removeItem (mirrors createBrowserRecordStorage)
+  const storageWithRemove = {
+    getItem: (key: string) => backing.get(key) ?? null,
+    setItem: (key: string, value: string) => { backing.set(key, value); },
+    removeItem: (key: string) => { backing.delete(key); },
+  };
+  assert.equal(await clearBrowserEvaluationRecords(storageWithRemove), true);
+  assert.equal(backing.has(evaluationHistoryKey), false);
+  assert.equal(backing.get('agent-lab:project-progress:v2'), '{"schema":2,"passed":true}');
+  assert.equal(backing.get('agent-lab:project-progress:v1'), '{"schema":1}');
+  assert.equal(backing.get('agent-lab:project-draft:v1:business-assistant'), '{"draft":"legacy"}');
+  assert.equal(backing.get('agent-lab:lesson-conversations:v1'), '{"first-model-request":{"phase":"completed"}}');
+
+  // Fallback storage without removeItem writes empty v1 reports list only to evaluationHistoryKey
+  backing.set(evaluationHistoryKey, JSON.stringify({ version: 1, reports: [{ id: 'eval-2' }] }));
+  const storageWithoutRemove = {
+    getItem: (key: string) => backing.get(key) ?? null,
+    setItem: (key: string, value: string) => { backing.set(key, value); },
+  };
+  assert.equal(await clearBrowserEvaluationRecords(storageWithoutRemove), true);
+  assert.deepEqual(JSON.parse(backing.get(evaluationHistoryKey)!), { version: 1, reports: [] });
+  assert.equal(backing.get('agent-lab:project-draft:v1:business-assistant'), '{"draft":"legacy"}');
+});
+
+test('downloadProjectExportArchive posts expected payload, triggers blob download, and surfaces HTTP errors', async () => {
+  const first = getProjectLesson('first-model-request')!;
+  let capturedUrl = '';
+  let capturedInit: RequestInit | undefined;
+  let downloadedFile = '';
+  let downloadedSize = 0;
+
+  const okFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    capturedUrl = String(input);
+    capturedInit = init;
+    return new Response(new Uint8Array([1, 2, 3, 4]), {
+      status: 200,
+      headers: { 'content-type': 'application/x-tar' },
+    });
+  }) as typeof fetch;
+
+  const name = await downloadProjectExportArchive(first.reference, {
+    baseline: first.starter,
+    filename: 'custom-export.tar',
+    fetchImpl: okFetch,
+    onBlob: (blob, filename) => {
+      downloadedFile = filename;
+      downloadedSize = blob.size;
+    },
+  });
+
+  assert.equal(name, 'custom-export.tar');
+  assert.equal(capturedUrl, '/api/project-export');
+  assert.equal(capturedInit?.method, 'POST');
+  const sentBody = JSON.parse(String(capturedInit?.body));
+  assert.equal(sentBody.version, first.reference.version);
+  assert.equal(sentBody.baseline.version, first.starter.version);
+  assert.equal(downloadedFile, 'custom-export.tar');
+  assert.equal(downloadedSize, 4);
+
+  const failFetch = (async () => new Response('bad', { status: 500 })) as typeof fetch;
+  await assert.rejects(
+    () =>
+      downloadProjectExportArchive(first.reference, {
+        errorMessage: '自定义导出错误',
+        fetchImpl: failFetch,
+        onBlob: () => {},
+      }),
+    /自定义导出错误/,
+  );
+});
+
+test('browser-conversational-e2e verifyServerRoutes validates all core routes and rejects missing markers or retired tokens', async () => {
+  const mod = await import('./browser-conversational-e2e.mjs');
+  const htmlByPath: Record<string, string> = {
+    '/': '<header class="bp-top-rail"></header><span class="bp-code-token"></span>',
+    '/curriculum': '<header class="bp-top-rail"></header>108 课',
+    '/knowledge-map': '<header class="bp-top-rail"></header>原知识点与新版工程位置映射',
+    '/project': '<header class="bp-top-rail"></header>',
+    '/project/first-model-request': '<header class="bp-top-rail"></header>发出一次模型请求 验收套件',
+    '/project/evaluation-replay': '<header class="bp-top-rail"></header>工程评测 验收套件',
+    '/experience': '<header class="bp-top-rail"></header><div data-host="web">:experience</div>',
+    '/archive': '<div>旧版归档</div>',
+  };
+
+  const results = await mod.verifyServerRoutes(
+    'http://127.0.0.1:4000/',
+    (async (url: string | URL | Request) => {
+      const path = new URL(String(url)).pathname;
+      return new Response(htmlByPath[path] ?? '', { status: 200 });
+    }) as typeof fetch,
+  );
+  assert.equal(results.length, mod.ROUTE_CHECKS.length);
+
+  await assert.rejects(
+    () =>
+      mod.verifyServerRoutes(
+        'http://127.0.0.1:4000',
+        (async (url: string | URL | Request) => {
+          const path = new URL(String(url)).pathname;
+          const body = path === '/experience'
+            ? '<header class="bp-top-rail"></header><div data-host="web">:experience IndexedDB (:experience)</div>'
+            : (htmlByPath[path] ?? '');
+          return new Response(body, { status: 200 });
+        }) as typeof fetch,
+      ),
+    /IndexedDB \(:experience\)/,
+  );
 });

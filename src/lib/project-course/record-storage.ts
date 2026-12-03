@@ -2,6 +2,7 @@
 export interface RecordStorage {
   getItem(key:string): string|null|Promise<string|null>;
   setItem(key:string,value:string): void|Promise<void>;
+  removeItem?(key:string): void|Promise<void>;
   commitMigration?(key:string,validatedRaw:string): Promise<void>;
   getMigrationBackup?(key:string): Promise<string|null>;
 }
@@ -71,6 +72,18 @@ export function createBrowserRecordStorage(access:()=>Pick<Window,'indexedDB'|'l
         };
       });
       observed.set(key,value);
+    },
+    async removeItem(key){
+      if(pending.has(key))throw new Error('旧工程记录尚未完成迁移，原记录仍保留。');
+      const known=observed.has(key),expected=observed.get(key);
+      await write((store,abort)=>{
+        const current=store.get(key);
+        current.onsuccess=()=>{
+          if(known&&(current.result??null)!==expected){abort(new Error('工程记录已被另一页面更新，当前操作未覆盖它，请导出后刷新核对。'));return;}
+          try{store.delete(key);}catch(error){abort(error instanceof Error?error:new Error('工程记录未能清空。'));}
+        };
+      });
+      observed.set(key,null);
     },
     async commitMigration(key,validatedRaw){
       const migration=pending.get(key);if(!migration)return;
