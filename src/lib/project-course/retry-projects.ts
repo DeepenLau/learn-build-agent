@@ -28,6 +28,8 @@ const withoutAccounting=withoutFacts.replace(' await adapters.resources(remainin
 const noWaiting=retryPolicySource.replace(" return {kind:'wait' as const,ms};"," return {kind:'handoff' as const,reason:'已识别暂时故障；下一课接入有界等待'};");
 export const retryClassifyProject:ProjectSource={...retryTaskProject,version:'retry-classify-v2',files:{...retryTaskProject.files,'src/retry-policy.ts':noWaiting,'src/retry-run.ts':withoutAccounting}};
 export const retryClassifyStarter:ProjectSource={...retryClassifyProject,version:'retry-classify-start-v2',files:{...retryClassifyProject.files,'src/retry-policy.ts':noWaiting.replace('return parsed.success?parsed.data:{code:\'unknown\'};',"return {code:'unknown'};")}};
+const withoutWaitBudgetGuard=retryPolicySource.replace(" if(ms>=Math.min(remainingMs,failure.remainingMs??remainingMs))return {kind:'handoff' as const,reason:'等待将用完剩余执行时间'};\n",'');
+export const retryBackoffInitialProject:ProjectSource={...retryClassifyProject,version:'retry-backoff-v2-initial',files:{...retryClassifyProject.files,'src/retry-policy.ts':withoutWaitBudgetGuard}};
 export const retryBackoffProject:ProjectSource={...retryClassifyProject,version:'retry-backoff-v2',files:{...retryClassifyProject.files,'src/retry-policy.ts':retryPolicySource}};
 export const retryBudgetProject:ProjectSource={...retryBackoffProject,version:'retry-budget-v2',files:{...retryBackoffProject.files,'src/retry-run.ts':withoutFacts}};
 export const retryChallengeStarter:ProjectSource={...retryTaskProject,version:'retry-challenge-v2',files:{...retryTaskProject.files,
