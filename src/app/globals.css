@@ -1,5 +1,6 @@
 @import "../components/course/agent-demo.css";
 @import "../components/course/site-shell.css";
+@import "../components/business-assistant/workbench.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";

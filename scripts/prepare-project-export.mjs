@@ -4,7 +4,7 @@ import { build } from 'esbuild';
 import './prepare-zod.mjs';
 const require = createRequire(import.meta.url);
 const runtime = await build({ entryPoints: ['src/lib/project-course/standalone/runtime.ts'], bundle: true, platform: 'node', format: 'esm', write: false, minify: true, external: ['typescript', 'quickjs-emscripten', '@modelcontextprotocol/sdk'] });
-const client = await build({ entryPoints: ['src/lib/project-course/standalone/client.tsx'], bundle: true, platform: 'browser', format: 'esm', write: false, minify: true, define: { 'process.env.NODE_ENV': '"production"' } });
+const client = await build({ entryPoints: ['src/lib/project-course/standalone/client.tsx'], bundle: true, platform: 'browser', format: 'esm', write: false, minify: true, charset: 'utf8', define: { 'process.env.NODE_ENV': '"production"' } });
 const model = await build({ entryPoints: ['src/lib/project-course/standalone/model.ts'], bundle: true, platform: 'node', format: 'esm', write: false, minify: true, external: ['openai'] });
 const evaluation=await build({entryPoints:['src/lib/project-course/evaluation-engine.ts'],bundle:true,platform:'node',format:'esm',write:false,minify:true});
 const verify=await build({entryPoints:['src/lib/project-course/standalone/verify.ts'],bundle:true,platform:'node',format:'esm',write:false});
@@ -15,7 +15,8 @@ const tasks=await build({entryPoints:['src/lib/project-course/standalone/tasks.t
 const preferences=await build({entryPoints:['src/lib/project-course/standalone/preferences.ts'],bundle:true,platform:'node',format:'esm',write:false,minify:true});
 const assets = {'verify.mjs':verify.outputFiles[0].text, 'evaluation.mjs':evaluation.outputFiles[0].text, 'tasks.mjs':tasks.outputFiles[0].text, 'preferences.mjs':preferences.outputFiles[0].text, 'reports.mjs':reports.outputFiles[0].text, 'context.mjs': context.outputFiles[0].text, 'source.mjs': source.outputFiles[0].text, 'model.mjs': model.outputFiles[0].text, 'runtime.mjs': runtime.outputFiles[0].text, 'app.js': client.outputFiles[0].text };
 for (const [name, entry] of [['mcp.mjs','mcp.ts'],['mcp-server.mjs','mcp-server.ts'],['mcp-http-server.mjs','mcp-http-server.ts']]) { const result = await build({ entryPoints: [`src/lib/project-course/standalone/${entry}`], bundle: true, platform: 'node', format: 'esm', write: false, external: ['@modelcontextprotocol/sdk'] }); assets[name] = result.outputFiles[0].text; }
-for (const name of ['mcp-query-worker.mjs', 'server.mjs', 'worker.mjs', 'index.html', 'styles.css', 'README.md', 'GRADUATION.md']) assets[name] = await readFile(`src/lib/project-course/standalone/${name}`, 'utf8');
+for (const name of ['mcp-query-worker.mjs', 'server.mjs', 'worker.mjs', 'index.html', 'README.md', 'GRADUATION.md']) assets[name] = await readFile(`src/lib/project-course/standalone/${name}`, 'utf8');
+assets['styles.css'] = `${await readFile('src/lib/project-course/standalone/styles.css', 'utf8')}\n${await readFile('src/components/business-assistant/workbench.css', 'utf8')}`;
 for (const name of ['gateway.ts', 'client.ts', 'validation.ts']) assets[`scaffold/models/${name}`] = await readFile(`src/lib/models/${name}`, 'utf8');
 for (const name of ['diagnostics.ts','client.ts','server.ts','http-client.ts','http-server.ts','query.ts','query-entry.ts','types.ts','isolated.ts','scope.ts','attack-samples.ts']) assets[`scaffold/mcp/${name}`] = await readFile(`src/lib/mcp/${name}`, 'utf8');
 for (const name of ['mcp.ts','mcp-http.ts','mcp-http-server.ts','mcp-server.ts','mcp-query-worker.mjs']) assets[`scaffold/mcp/${name}`] = await readFile(`src/lib/project-course/standalone/${name}`, 'utf8');
