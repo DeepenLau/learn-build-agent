@@ -4,6 +4,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { LearningProgressProvider } from "@/components/course/learning-progress";
 import { ModelProvider } from "@/components/course/model-settings";
+import { ProjectProgressV2Provider } from "@/components/course/project-progress-v2-provider";
+import { projectLessonsProgressMeta } from "@/lib/project-course/progress-meta";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,7 +36,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             }
           }, true);
         `}</Script>
-        <LearningProgressProvider><ModelProvider>{children}</ModelProvider></LearningProgressProvider>
+        <ProjectProgressV2Provider lessonsMeta={projectLessonsProgressMeta}>
+          <LearningProgressProvider>
+            <ModelProvider>{children}</ModelProvider>
+          </LearningProgressProvider>
+        </ProjectProgressV2Provider>
       </body>
     </html>
   );

@@ -62,6 +62,8 @@ function readProgress(value: unknown): ProjectProgress {
   return { schema: 1, readings: [...new Set(item.readings.map(text))], references, checks };
 }
 
+export { checkReport as readProjectCheckReport, readProgress as readProjectProgress };
+
 export function projectCheckIsCurrent(report: CheckReport | undefined, lesson: ProjectLesson, draft: Pick<ProjectDraft, 'project' | 'revision'>) {
   const snapshot = report?.snapshot;
   return !!report && !!snapshot && report.mode === 'simulated' && snapshot.lessonId === lesson.id && snapshot.lessonVersion === lesson.version && report.checksVersion === lesson.checksVersion && snapshot.revision === draft.revision && sameValue(snapshot.project, draft.project);
