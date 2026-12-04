@@ -29,6 +29,8 @@ const sample = {
   },
 };
 
+const previewCommand = { action: 'preview-report', question: '2026-10华东线上销售额' };
+
 const common = {
   stage: 'S4',
   version: '3',
@@ -36,7 +38,10 @@ const common = {
   status: 'published' as const,
   streaming: true,
   input: '2026-10华东线上销售额',
-  sampleInput: { action: 'preview-report', question: '2026-10华东线上销售额' },
+  sampleInput: previewCommand,
+  suggestedInputs: [
+    { label: '预览报告', input: previewCommand },
+  ],
   sampleOutput: sample,
   sampleResult: sample,
 };
@@ -50,6 +55,10 @@ export const reportLessons: ProjectLesson[] = [
     check: 'report-contract',
     starter: reportStarter,
     reference: reportContractProject,
+    suggestedInputs: [
+      { label: '预览报告', input: previewCommand, note: '运行报告预览命令，观察生成与结构校验' },
+      { label: '比较两月报告预览', input: { action: 'preview-report', question: '比较2026-09和2026-10华东线上销售额' }, note: '基于两月比较事实生成报告预览' },
+    ],
     prerequisites: ['能比较两个月的销售事实，保留完整会话与来源摘要；能在新会话读回并纠正明确保存的偏好'],
     legacyTopics: ['0.9', '1.11', '3.7', '8.10', '11.1'],
     conversation: {
@@ -70,7 +79,7 @@ export const reportLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: '先运行练习起点（默认执行 preview-report 命令）并运行验收套件，观察起点为何无法识别 preview-report 且缺少报告结构校验。',
+          prompt: '先点沙箱输入框下方的「预览报告」命令运行练习起点，再运行验收套件，观察起点为何无法识别 preview-report 且缺少报告结构校验。',
           expectedPhenomenon: 'src/main.ts 尚未处理 preview-report 命令，src/report.ts 的 parseReport 也只用 as Report 做类型断言，没有调用 reportSchema.safeParse。',
           anchor: {
             target: 'starter',
@@ -142,6 +151,9 @@ export const reportLessons: ProjectLesson[] = [
     check: 'report-facts',
     starter: reportContractProject,
     reference: reportPreviewProject,
+    suggestedInputs: [
+      { label: '预览报告', input: previewCommand, note: '配合「报告错金额」场景测试事实核对' },
+    ],
     prerequisites: ['完成「让模型依据查询事实写报告」，能区分 JSON 解码、字段规则和工具事实'],
     legacyTopics: ['2.11', '3.11', '4.7', '16.2'],
     conversation: {
@@ -162,7 +174,7 @@ export const reportLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: '先在「报告错金额」场景运行练习起点，或直接运行验收套件，观察 report-amount 与 report-scope 检查项为何被放行。',
+          prompt: '先在「报告错金额」场景点沙箱输入框下方的「预览报告」命令运行练习起点，或直接运行验收套件，观察 report-amount 与 report-scope 检查项为何被放行。',
           expectedPhenomenon: '起点只做了 reportSchema 校验并把 actual 与 wanted 算了出来，但没有比对两者是否相等，导致结构合法的错误金额和错误范围直接通过。',
           presetScenarioId: 'report-wrong-amount',
           anchor: {

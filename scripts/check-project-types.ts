@@ -238,6 +238,8 @@ function inspectBatchedProjects(uniqueProjects: readonly { key: string; project:
 
 type CourseProjects = Pick<ProjectLesson, 'id' | 'title' | 'status' | 'starter' | 'reference'> & {
   optional?: boolean;
+  input?: string;
+  suggestedInputs?: ProjectLesson['suggestedInputs'];
   conversation?: LessonConversation;
   prerequisites?: string[];
   blocks?: unknown;

@@ -55,6 +55,9 @@ export const queryCacheLessons: ProjectLesson[] = [
     check: 'cache-key',
     starter: queryCacheProvided,
     reference: queryCacheProject,
+    suggestedInputs: [
+      { label: '重复查询缓存实验', input: repeatLab, note: '连查两次同一范围，观察 1 次读取与 1 次复用' },
+    ],
     prerequisites: ['完成「重建环境后不重开失败链」，能保留任务账本并找到 withQueries 的实际查询接线'],
     legacyTopics: ['14.8'],
     conversation: {
@@ -168,6 +171,9 @@ export const queryCacheLessons: ProjectLesson[] = [
     check: 'cache-ttl',
     starter: queryCacheProject,
     reference: queryTtlProject,
+    suggestedInputs: [
+      { label: '1200ms 过期重读实验', input: ttlLab, note: '先命中复用，等待 1200ms 过期后重新读取' },
+    ],
     prerequisites: ['完成「复用已经完成的只读查询」，能区分实际读取与复用'],
     legacyTopics: ['14.8'],
     conversation: {
@@ -188,7 +194,7 @@ export const queryCacheLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: '先用包含 1200ms 等待的实验脚本运行起点，观察等待过期后的第三次查询是否重新读取。',
+          prompt: '先点下方「1200ms 过期重读实验」填入并运行起点，观察等待过期后的第三次查询是否重新读取。',
           expectedPhenomenon: '起点条目没有 expires 过期时间，等待 1200ms 后第三次查询仍直接命中旧缓存，实际读取数保持为 1。',
           anchor: {
             target: 'starter',
@@ -260,6 +266,9 @@ export const queryCacheLessons: ProjectLesson[] = [
     check: 'cache-version',
     starter: queryTtlProject,
     reference: queryVersionProject,
+    suggestedInputs: [
+      { label: '版本与授权切换实验', input: versionLab, note: '升级数据版本触发重读，收窄授权拦截旧范围' },
+    ],
     prerequisites: ['完成「让缓存按完成时间过期」，能在同一 run 中观察命中与重新读取'],
     legacyTopics: ['14.8'],
     conversation: {
@@ -352,6 +361,9 @@ export const queryCacheLessons: ProjectLesson[] = [
     check: 'cache-pool',
     starter: queryPoolStarter,
     reference: queryPoolProject,
+    suggestedInputs: [
+      { label: '四路并发上限实验', input: poolLab, note: '并发 4 路查询，核对最大在途不超过 2' },
+    ],
     prerequisites: ['完成「把缓存绑定到数据与授权版本」，能识别哪些查询彼此独立'],
     legacyTopics: ['14.2'],
     conversation: {
@@ -378,7 +390,7 @@ export const queryCacheLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: '先用四路并发实验脚本运行起点，观察实际读取的最大并发峰值。',
+          prompt: '先点下方「四路并发上限实验」填入并运行起点，观察实际读取的最大并发峰值。',
           expectedPhenomenon: '起点中 createQueryPool 直接放行 work()，四路查询同时进入底层读取（峰值达 4）；而普通问答中 agent.ts 仍逐项串行 await。',
           anchor: {
             target: 'starter',
@@ -465,6 +477,9 @@ export const queryCacheLessons: ProjectLesson[] = [
     check: 'cache-singleflight',
     starter: queryPoolProject,
     reference: querySingleflightProject,
+    suggestedInputs: [
+      { label: '三路同键单飞实验', input: singleflightLab, note: '并发 3 路同键查询，合并为 1 次读取与 2 次复用' },
+    ],
     prerequisites: ['完成「给独立查询设置并发上限」，能区分排队与正在执行'],
     legacyTopics: ['14.2'],
     conversation: {
@@ -486,7 +501,7 @@ export const queryCacheLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: '先用三个相同查询的并发实验脚本运行起点，观察实际读取次数与复用次数。',
+          prompt: '先点下方「三路同键单飞实验」填入并运行起点，观察实际读取次数与复用次数。',
           expectedPhenomenon: '三个相同查询同时到达时 completed 尚无结果，起点会连续发起 3 次实际读取，复用次数为 0。',
           anchor: {
             target: 'starter',
@@ -593,6 +608,9 @@ export const queryCacheLessons: ProjectLesson[] = [
     check: 'cache-cancel',
     starter: querySingleflightProject,
     reference: queryCancelProject,
+    suggestedInputs: [
+      { label: '取消排队保留成果实验', input: cancelLab, note: '20ms 后取消排队项，保留预热缓存与在途读取' },
+    ],
     prerequisites: ['完成「合并同一个键的在途查询」，能清理成功与失败的 Promise'],
     legacyTopics: ['14.2'],
     conversation: {
@@ -617,7 +635,7 @@ export const queryCacheLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: '先用带 cancelAfterMs: 20 的多步实验脚本运行起点，观察排队项是否被及时拒绝。',
+          prompt: '先点下方「取消排队保留成果实验」填入并运行起点，观察排队项是否被及时拒绝。',
           expectedPhenomenon: '起点尚未在 query-pool.ts 和 queries.ts 暴露 cancelQueued，排队的查询不会被取消，全部 4 个并发项都会依次启动读取。',
           anchor: {
             target: 'starter',
@@ -696,6 +714,11 @@ export const queryCacheLessons: ProjectLesson[] = [
     check: 'cache-challenge',
     starter: queryCacheChallenge,
     reference: queryCancelProject,
+    suggestedInputs: [
+      { label: '重复查询缓存实验', input: repeatLab },
+      { label: '四路并发上限实验', input: poolLab },
+      { label: '取消排队保留成果实验', input: cancelLab },
+    ],
     prerequisites: ['完成「取消等待中的查询并保留成果」，能用实际事件核对缓存和队列'],
     legacyTopics: ['14.8', '14.2'],
     conversation: {

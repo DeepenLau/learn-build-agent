@@ -141,6 +141,10 @@ export const contextBudgetLessons: ProjectLesson[] = [
     prerequisites: ['完成「先给当前请求和输出留出空间」，能找到剩余上下文和输出预留'],
     starter: contextFixedProject,
     reference: contextBudgetProject,
+    suggestedInputs: [
+      { label: '追问上个月', input: '那上个月呢？', note: '先运行默认查询再追问', requiresHistory: true },
+      { label: '追问同地区线下', input: '同地区线下呢？', note: '继续追加一轮会话历史', requiresHistory: true },
+    ],
     conversation: {
       mode: 'two-round',
       promptScaffold: 'guided',
@@ -254,6 +258,9 @@ export const contextBudgetLessons: ProjectLesson[] = [
     prerequisites: ['完成「按完整轮选择最近的历史」，能在实际请求中找到配对的工具回执'],
     starter: contextCompactStarter,
     reference: contextCompactProject,
+    suggestedInputs: [
+      { label: '追问上个月（看精简回执）', input: '那上个月呢？', note: '先运行默认查询再发追问', requiresHistory: true },
+    ],
     conversation: {
       mode: 'single-round',
       promptScaffold: 'guided',
@@ -344,6 +351,10 @@ export const contextBudgetLessons: ProjectLesson[] = [
     prerequisites: ['完成「精简工具结果并保留查询依据」，能区分原始会话、发送窗口和当前事实'],
     starter: contextSummaryStarter,
     reference: contextSummaryProject,
+    suggestedInputs: [
+      { label: '追问上个月', input: '那上个月呢？', note: '先运行默认查询再追问', requiresHistory: true },
+      { label: '追问同地区线下', input: '同地区线下呢？', note: '继续追加轮次观察摘要滚动', requiresHistory: true },
+    ],
     conversation: {
       mode: 'single-round',
       promptScaffold: 'guided',
@@ -563,6 +574,9 @@ export const contextBudgetLessons: ProjectLesson[] = [
     prerequisites: ['完成「用原工具证据核对摘要」和两月销售比较，能区分零基期与缺事实'],
     starter: contextSummaryChallengeStarter,
     reference: contextSummaryProject,
+    suggestedInputs: [
+      { label: '追问上个月（核对线上渠道）', input: '那上个月呢？', note: '先运行默认查询再追问，核对渠道保持 online', requiresHistory: true },
+    ],
     conversation: {
       mode: 'single-round',
       promptScaffold: 'challenge',

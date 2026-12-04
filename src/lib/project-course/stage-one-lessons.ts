@@ -1,7 +1,8 @@
 import type { ProjectLesson } from './guide';
 import { firstModelStarter, firstModelProject, instructionStarter, instructionProject } from './stage-one';
 
-const input = '华东 2026-01 的销售额为 32000 分，来源 row-01。请概括这份记录。';
+const firstRequestInput = '帮我用一句话概括这条销售记录：华东 2026-01 销售额 32000 分，来源 row-01。';
+const recordInput = '华东 2026-01 销售额 32000 分，来源 row-01。';
 
 export const stageOneLessons: ProjectLesson[] = [
   {
@@ -16,8 +17,15 @@ export const stageOneLessons: ProjectLesson[] = [
     legacyTopics: ['0.1', '0.2', '0.3', '0.5', '16.1'],
     starter: firstModelStarter,
     reference: firstModelProject,
-    input,
-    sampleOutput: `模拟回答：${input}`,
+    input: firstRequestInput,
+    suggestedInputs: [
+      {
+        label: '换一条华南记录',
+        input: '帮我用一句话概括这条销售记录：华南 2026-02 销售额 47000 分，来源 south-02。',
+        note: '核对回复是否随输入变化',
+      },
+    ],
+    sampleOutput: `模拟回答：${firstRequestInput}`,
     check: 'request',
     conversation: {
       mode: 'single-round',
@@ -118,8 +126,8 @@ export const stageOneLessons: ProjectLesson[] = [
     legacyTopics: ['0.6'],
     starter: instructionStarter,
     reference: instructionProject,
-    input,
-    sampleOutput: `模拟回答：${input}\n收到的指令：你是业务助理，只根据给定记录，用列表回答。`,
+    input: recordInput,
+    sampleOutput: `模拟回答：${recordInput}\n收到的指令：你是业务助理，只根据给定记录，用列表回答。`,
     check: 'instructions',
     conversation: {
       mode: 'single-round',

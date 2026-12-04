@@ -131,7 +131,7 @@ test('an older structured draft keeps a matching default input when opened on th
   assert.equal(current.input, undefined, 'old records do not need rewriting');
   assert.deepEqual(current.project, structuredAnswerProject);
   const input = projectRunInput(current, projectLessons);
-  assert.deepEqual(JSON.parse(input), { region: '华东', amountCents: 32000, source: 'row-01' });
+  assert.deepEqual(JSON.parse(input), { region: '华北', amountCents: 70000, source: 'north-01' });
   const result = await executeSandbox({ project: current.project, input }, { simulatedModel: simulateProjectModel });
   assert.equal(result.status, 'completed', result.error);
 });
@@ -163,7 +163,7 @@ test('reference switches and checkpoint restores keep each input with its own co
   await store.saveCheckpoint('代码与输入', first.lessonId);
   const point = store.getSnapshot().record!.checkpoints[0];
   await store.useReference({ lessonId: 'validate-model-fields', stage: 'S1', kind: 'reference', project: structuredAnswerProject });
-  assert.deepEqual(JSON.parse(projectRunInput(store.getSnapshot().record!.current, projectLessons)), { region: '华东', amountCents: 32000, source: 'row-01' });
+  assert.deepEqual(JSON.parse(projectRunInput(store.getSnapshot().record!.current, projectLessons)), { region: '华北', amountCents: 70000, source: 'north-01' });
   assert.equal(store.getSnapshot().record!.checkpoints.at(-1)!.draft.input, '我的输入');
   await store.restoreCheckpoint(point.id);
   assert.equal(store.getSnapshot().record!.current.input, '我的输入');

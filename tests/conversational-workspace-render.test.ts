@@ -198,3 +198,75 @@ test('ProjectReportControls and ProjectTasks expose zero retired legacy terms', 
   assert.match(taskHtml, /任务检查点/);
   assert.match(taskHtml, /学习进度/);
 });
+
+test('SandboxConsole renders text and command suggestedInputs, disables them while busy, and omits strip when empty', () => {
+  const renderConsole = (lessonId: string, running = false) => {
+    const lesson = getProjectLesson(lessonId)!;
+    return renderToStaticMarkup(
+      createElement(
+        ContextProviderCmp,
+        null,
+        createElement(SandboxConsole, {
+          lesson,
+          capabilities: resolveWorkspaceCapabilities(lesson),
+          mountedProject: lesson.reference,
+          mountedSnapshotLabel: '参考实现',
+          isDiagnostic: lesson.conversation.mode === 'diagnostic',
+          conversationCompleted: false,
+          lessonStatus: 'unstarted',
+          modelMode: 'simulated',
+          activeTab: 'runtime',
+          onChangeTab: () => {},
+          ledgerTab: 'sessions',
+          onChangeLedgerTab: () => {},
+          expanded: false,
+          onToggleExpand: () => {},
+          businessInput: lesson.input,
+          onChangeBusinessInput: () => {},
+          scenario: 'normal',
+          onChangeScenario: () => {},
+          mirrorDisabled: false,
+          onChangeMirrorDisabled: () => {},
+          running,
+          result: null,
+          events: [],
+          runMeta: null,
+          sessionNotice: '',
+          activeTraceEventId: null,
+          onRunSandbox: async () => undefined,
+          onStopSandbox: () => {},
+          onLocateTraceEvent: () => {},
+          onLocateSource: () => {},
+          checks: null,
+          checksTargetLabel: '参考实现',
+          checking: false,
+          onRunChecks: async () => {},
+          onStopChecks: () => {},
+          onLocateCheckRow: () => {},
+          evalBaselineId: 'evaluation-baseline',
+          onChangeEvalBaselineId: () => {},
+          evalPlanMode: 'default',
+          onChangeEvalPlanMode: () => {},
+          evaluating: false,
+          onEvaluatingChange: () => {},
+        }),
+      ),
+    );
+  };
+
+  const textHtml = renderConsole('compare-sales-months');
+  assert.match(textHtml, /试试这些输入：/);
+  assert.match(textHtml, /data-suggested-kind="text"/);
+  assert.match(textHtml, /比较两月华东线上/);
+
+  const commandHtml = renderConsole('generate-sales-report');
+  assert.match(commandHtml, /data-suggested-kind="command"/);
+  assert.match(commandHtml, /预览报告/);
+  assert.match(commandHtml, />命令</);
+
+  const busyHtml = renderConsole('compare-sales-months', true);
+  assert.match(busyHtml, /disabled=""[^>]*data-suggested-kind="text"|data-suggested-kind="text"[^>]*disabled=""/);
+
+  const emptyHtml = renderConsole('stream-text');
+  assert.doesNotMatch(emptyHtml, /试试这些输入：/);
+});

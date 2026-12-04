@@ -43,6 +43,9 @@ export const loopLessons: ProjectLesson[] = [
     starter: decisionStarter,
     reference: decisionProject,
     input: '2026-10 华东销售额是多少？',
+    suggestedInputs: [
+      { label: '介绍当前能力（直答）', input: '介绍当前能力', note: '验证不调工具的直答分支' },
+    ],
     sampleOutput: singleAnswer,
     sampleResult: singleAnswer,
     conversation: {
@@ -63,7 +66,7 @@ export const loopLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: '先用默认销售问题运行起点，再把输入改为「介绍当前能力」运行一次，观察无工具调用时的报错信息。',
+          prompt: '先用默认销售问题运行起点，再点下方「介绍当前能力（直答）」填入并运行一次，观察无工具调用时的报错信息。',
           expectedPhenomenon: '起点只接受工具查询或 S1 摘要 JSON，输入「介绍当前能力」会触发 missing_tool 失败。',
           anchor: {
             target: 'starter',
@@ -116,7 +119,7 @@ export const loopLessons: ProjectLesson[] = [
               snippet: "if (decide(final).kind === 'tools') throw new Error('call_limit：终答阶段再次请求工具');",
             },
             text: '第二次响应同样经过 decide 校验，阻止空白响应或继续请求工具绕过终答约束。',
-            simulationNote: '可以输入「介绍当前能力」观察 1 次模型请求、0 次工具调用的直答结果，再运行验收套件核对 loop-empty 与 loop-duplicate-id 拦截。',
+            simulationNote: '可以点「介绍当前能力（直答）」填入并运行，观察 1 次模型请求、0 次工具调用的直答结果，再运行验收套件核对 loop-empty 与 loop-duplicate-id 拦截。',
           },
         ],
         nextAction: {
@@ -137,6 +140,10 @@ export const loopLessons: ProjectLesson[] = [
     starter: decisionProject,
     reference: batchToolProject,
     input: '2026-10 华东销售额是多少？',
+    suggestedInputs: [
+      { label: '同批查华东和华南', input: '2026-10 华东和华南销售额', note: '观察同一轮两条 query_sales 调用' },
+      { label: '同批查三个地区', input: '2026-10 华东、华南和华北销售额' },
+    ],
     sampleOutput: singleAnswer,
     sampleResult: singleAnswer,
     conversation: {
@@ -156,7 +163,7 @@ export const loopLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: '先运行默认单地区查询，再把输入换成「2026-10 华东和华南销售额」运行起点，观察模型提出了几条调用以及入口在哪里停止。',
+          prompt: '先运行默认单地区查询，再点下方「同批查华东和华南」填入并运行起点，观察模型提出了几条调用以及入口在哪里停止。',
           expectedPhenomenon: '第一轮模型返回了华东与华南两条不同 call_id 的 query_sales 调用，但起点在 calls.length !== 1 处抛出 call_limit 停止。',
           anchor: {
             target: 'starter',
@@ -228,7 +235,7 @@ export const loopLessons: ProjectLesson[] = [
     check: 'loop-bounds',
     starter: loopStarter,
     reference: boundedAgentProject,
-    input: '2026-10 华东和华南销售额',
+    input: '2026-10 华东和华南销售额分别是多少？',
     sampleOutput: batchAnswer,
     sampleResult: batchAnswer,
     conversation: {
@@ -332,7 +339,7 @@ export const loopLessons: ProjectLesson[] = [
     check: 'loop-partial',
     starter: boundedAgentProject,
     reference: resilientAgentProject,
-    input: '2026-10 华东和华南销售额',
+    input: '2026-10 华东和华南销售额分别是多少？查不到的地区请单独说明。',
     sampleOutput: batchAnswer,
     sampleResult: batchAnswer,
     conversation: {

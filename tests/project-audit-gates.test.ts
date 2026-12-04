@@ -189,3 +189,33 @@ test('Batch B1 (S1 + E0) has all 11 lessons migrated with exact topologies, bump
   }
   assert.deepEqual(modes, { 'single-round': 5, 'two-round': 3, diagnostic: 3 });
 });
+
+test('auditConversationalLesson validates suggestedInputs shape, uniqueness, count, and Gate 6 copy hygiene', () => {
+  const valid = makeValidSingleLesson();
+  const cleanWithSuggestions: ProjectLesson = {
+    ...valid,
+    suggestedInputs: [
+      { label: '换一条查询', input: '另一条输入', note: '核对动态结果' },
+      { label: '运行命令', input: { action: 'preview-report', question: '2026-10华东线上销售额' } },
+    ],
+  };
+  assert.deepEqual(auditConversationalLesson(cleanWithSuggestions), []);
+
+  const invalidSuggestions: ProjectLesson = {
+    ...valid,
+    suggestedInputs: [
+      { label: '重复标签', input: valid.input },
+      { label: '重复标签', input: '   ' },
+      { label: '坏命令', input: {} },
+      { label: '超出三条——带破折号', input: '第四条', note: '好问题！' },
+    ],
+  };
+  const errors = auditConversationalLesson(invalidSuggestions);
+  assert.ok(errors.some(e => e.gate === 2 && e.message.includes('不应超过 3 条')));
+  assert.ok(errors.some(e => e.gate === 2 && e.message.includes('完全重复')));
+  assert.ok(errors.some(e => e.gate === 2 && e.message.includes('重复 label')));
+  assert.ok(errors.some(e => e.gate === 2 && e.message.includes('不能为空')));
+  assert.ok(errors.some(e => e.gate === 2 && e.message.includes('非空普通对象')));
+  assert.ok(errors.some(e => e.gate === 6 && e.message.includes('——')));
+  assert.ok(errors.some(e => e.gate === 6 && e.message.includes('好问题')));
+});

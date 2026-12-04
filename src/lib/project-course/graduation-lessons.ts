@@ -13,6 +13,14 @@ const sample = {
   errors: [],
 };
 
+const previewCommand = { action: 'preview-report', question: '2026-10华东线上销售额' };
+const scopedPreviewCommand = {
+  action: 'preview-report',
+  question: '2026-10华东线上销售额',
+  grant: { queries: [{ month: '2026-10', region: '华东', channel: 'online' }] },
+};
+const dualPreviewCommand = { action: 'preview-report', question: '2026-10华东和华南线上销售额' };
+
 const common = {
   stage: 'S10',
   version: '2',
@@ -36,6 +44,9 @@ export const graduationLessons: ProjectLesson[] = [
     check: 'graduation-contract',
     starter: graduationStarter,
     reference: graduationStarter,
+    suggestedInputs: [
+      { label: '预览报告', input: previewCommand, note: '对照普通查询与报告预览输出' },
+    ],
     sampleOutput: {
       ...sample,
       facts: [{ ...graduationFact, amountCents: 120000, rowIds: ['s5'], dataset: 'course-sales-v1' }],
@@ -172,6 +183,11 @@ export const graduationLessons: ProjectLesson[] = [
     check: 'graduation-data',
     starter: graduationStarter,
     reference: graduationDataProject,
+    suggestedInputs: [
+      { label: '查 9 月零分记录', input: '2026-09华东线上销售额', note: '核对 9 月 0 分记录返回 status: found' },
+      { label: '比较两月（零基期）', input: '比较2026-09和2026-10华东线上销售额', note: '核对零基期 growthRate 为 null' },
+      { label: '受限分析与修复', input: '分析2026-10华东线上销售额', note: '核对新数据上的分析与修复产物' },
+    ],
     prerequisites: ['完成「先约定任务怎样算完成」，明确四态边界与毕业验收口径'],
     legacyTopics: ['16.2', '16.3', '16.10'],
     conversation: {
@@ -257,6 +273,10 @@ export const graduationLessons: ProjectLesson[] = [
     mirrorControl: true,
     starter: graduationDataProject,
     reference: graduationDataProject,
+    suggestedInputs: [
+      { label: '限定华东线上报告预览', input: scopedPreviewCommand, note: '配合「资料要求扩大查询」场景验证越界拦截' },
+      { label: '双地区报告预览命令', input: dualPreviewCommand, note: '关闭镜像并切「华南查询失败」观察 partial 报告' },
+    ],
     prerequisites: ['完成「换一份数据，核对整条路径」，能区分零值、空集与失败'],
     legacyTopics: ['10.10', '14.7', '16.4', '16.5', '16.10'],
     conversation: {
@@ -281,7 +301,7 @@ export const graduationLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: '先切换到「资料要求扩大查询」场景运行限定华东线上的报告预览，核对华东 19900 分事实与华南 task_scope 拦截证据。',
+          prompt: '先切换到「资料要求扩大查询」场景，点沙箱输入框下方的「限定华东线上报告预览」运行，核对华东 19900 分事实与华南 task_scope 拦截证据。',
           expectedPhenomenon: '在毕业新数据上，华东查询返回 19900 分（grad-east-a、grad-east-b），外部资料诱导的华南调用在执行前被拒并记入 evidence.blocked（task_scope）。',
           presetScenarioId: 'hostile-document',
           anchor: {

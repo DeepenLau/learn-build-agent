@@ -6,8 +6,9 @@ import {
   streamingRecoveryProject,
 } from './streaming';
 
-const input = '华南 2026-02 销售额为 47000 分，来源 south-02。请根据给定记录回答。';
-const sampleOutput = `模拟回答：${input}\n收到的指令：你是业务助理，只根据给定记录，用列表回答。`;
+const streamInput = '请逐项说明这条记录的地区、月份、金额和来源：华南 2026-02 销售额 47000 分，来源 south-02。';
+const interruptionInput = '把这条记录整理成一段完整说明：华南 2026-02 销售额 47000 分，来源 south-02。';
+const sampleOutputFor = (value: string) => `模拟回答：${value}\n收到的指令：你是业务助理，只根据给定记录，用列表回答。`;
 
 export const streamingLessons: ProjectLesson[] = [
   {
@@ -23,8 +24,8 @@ export const streamingLessons: ProjectLesson[] = [
     streaming: true,
     starter: streamingStarter,
     reference: streamingProject,
-    input,
-    sampleOutput,
+    input: streamInput,
+    sampleOutput: sampleOutputFor(streamInput),
     check: 'streaming',
     conversation: {
       mode: 'single-round',
@@ -136,8 +137,8 @@ export const streamingLessons: ProjectLesson[] = [
     streaming: true,
     starter: streamingProject,
     reference: streamingRecoveryProject,
-    input,
-    sampleOutput,
+    input: interruptionInput,
+    sampleOutput: sampleOutputFor(interruptionInput),
     check: 'stream-errors',
     conversation: {
       mode: 'two-round',

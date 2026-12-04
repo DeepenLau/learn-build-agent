@@ -28,6 +28,10 @@ export const salesLessons: ProjectLesson[] = [
     reference: describeToolProject,
     check: 'tool-description',
     input: '{"region":"华东","amountCents":32000,"source":"row-01"}',
+    suggestedInputs: [
+      { label: '查 2026-10 华东销售额', input: question, note: '观察模型提出的 query_sales 调用' },
+      { label: '查 2026-10 华南销售额', input: '2026-10 华南销售额是多少？' },
+    ],
     sampleOutput: { region: '华东', amountCents: 32000, source: 'row-01' },
     conversation: {
       mode: 'single-round',
@@ -111,7 +115,7 @@ export const salesLessons: ProjectLesson[] = [
               endSnippet: 'return { decision: calls[0] };',
             },
             text: '程序先检查完整 output 中的 function_call：销售问题没有工具请求直接报 missing_tool，超出单次调用报 call_limit，合法单次请求先返回原始 decision，本课暂不执行工具。',
-            simulationNote: '现在把业务输入换成「2026-10 华东销售额是多少？」运行，可以在返回里看到 query_sales、参数字符串与 call_id，轨迹中没有 tool-call 事件。',
+            simulationNote: '点下方「查 2026-10 华东销售额」填入输入后运行，可以在返回里看到 query_sales、参数字符串与 call_id，轨迹中没有 tool-call 事件。',
           },
           {
             anchor: {
@@ -256,6 +260,10 @@ export const salesLessons: ProjectLesson[] = [
     starter: validateToolProject,
     reference: executeToolProject,
     input: question,
+    suggestedInputs: [
+      { label: '查全部地区汇总', input: '2026-10 全部地区销售额是多少？' },
+      { label: '查无记录月份（空集）', input: '2026-08 华东销售额是多少？', note: '观察合法空集回执（status: empty）' },
+    ],
     check: 'tool-execution',
     sampleOutput: { receipt },
     sampleResult: { receipt },
@@ -355,6 +363,9 @@ export const salesLessons: ProjectLesson[] = [
     starter: executeToolProject,
     reference: salesToolProject,
     input: question,
+    suggestedInputs: [
+      { label: '查无记录月份（空集）', input: '2026-08 华东销售额是多少？', note: '观察无记录时的终答与空集事实' },
+    ],
     check: 'tool-feedback',
     sampleOutput: answer,
     sampleResult: answer,

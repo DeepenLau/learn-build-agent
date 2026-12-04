@@ -432,6 +432,10 @@ export const mcpLessons: ProjectLesson[] = [
     check: 'mcp-challenge',
     starter: mcpChallengeStarter,
     reference: mcpValidatedProject,
+    suggestedInputs: [
+      { label: '查 2026-10 华南销售额', input: '2026-10 华南销售额', note: '核对跨地区筛选参数已完整转发' },
+      { label: '查无记录月份（空集）', input: '2026-08 华东销售额', note: '核对空集在 MCP 下与 local 一致' },
+    ],
     prerequisites: ['完成「核对工具文本与结构化事实」，能分清协议错误、工具失败和非法结果'],
     legacyTopics: ['6.6', '6.7', '6.11', '10.1', '10.6'],
     conversation: {

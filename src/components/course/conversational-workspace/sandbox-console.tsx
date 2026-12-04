@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Circle,
   CircleAlert,
+  CornerDownLeft,
   Database,
   FileCode2,
   FlaskConical,
@@ -86,6 +87,7 @@ export interface SandboxConsoleProps {
     snapshotVersion: string;
     snapshotLabel: string;
     input: string;
+    isCommand?: boolean;
     scenario: ProjectScenario;
     mirrorDisabled: boolean;
     mode: 'simulated' | 'real';
@@ -196,7 +198,7 @@ export function SandboxConsole({
   const isStaleRun =
     Boolean(runMeta) &&
     (runMeta!.snapshotVersion !== mountedProject.version ||
-      runMeta!.input !== businessInput ||
+      (!runMeta!.isCommand && runMeta!.input !== businessInput) ||
       (runMeta!.mode === 'simulated' && runMeta!.scenario !== scenario) ||
       runMeta!.mirrorDisabled !== mirrorDisabled);
 
@@ -353,123 +355,184 @@ export function SandboxConsole({
       {/* Tab 1: Runtime & Trace */}
       {activeTab === 'runtime' ? (
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex flex-wrap items-center gap-2 border-b border-border bg-[var(--bg-canvas)] px-4 py-2">
-            <div className="relative flex min-w-[200px] flex-1 items-center">
-              <input
-                type="text"
-                aria-label="业务助理输入"
-                value={businessInput}
-                onChange={event => onChangeBusinessInput(event.target.value)}
-                onKeyDown={event => {
-                  if (event.key === 'Enter' && !event.nativeEvent.isComposing && !running && !checking && !evaluating) {
-                    void onRunSandbox();
-                  }
-                }}
-                placeholder="输入业务问题，驱动右侧沙箱真实运行…"
-                className="h-8 w-full rounded-[5px] border border-border bg-background pr-16 pl-2.5 text-xs text-foreground outline-none focus:border-primary"
-              />
-              {businessInput !== lesson.input ? (
-                <button
-                  type="button"
-                  onClick={() => onChangeBusinessInput(lesson.input)}
-                  className="absolute right-2 rounded px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
-                  恢复默认
-                </button>
+          <div className="flex flex-col gap-1.5 border-b border-border bg-[var(--bg-canvas)] px-4 py-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative flex min-w-[200px] flex-1 items-center">
+                <input
+                  type="text"
+                  aria-label="业务助理输入"
+                  value={businessInput}
+                  onChange={event => onChangeBusinessInput(event.target.value)}
+                  onKeyDown={event => {
+                    if (event.key === 'Enter' && !event.nativeEvent.isComposing && !running && !checking && !evaluating) {
+                      void onRunSandbox();
+                    }
+                  }}
+                  placeholder="输入业务问题，驱动右侧沙箱真实运行…"
+                  className="h-8 w-full rounded-[5px] border border-border bg-background pr-16 pl-2.5 text-xs text-foreground outline-none focus:border-primary"
+                />
+                {businessInput !== lesson.input ? (
+                  <button
+                    type="button"
+                    onClick={() => onChangeBusinessInput(lesson.input)}
+                    className="absolute right-2 rounded px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground"
+                  >
+                    恢复默认
+                  </button>
+                ) : null}
+              </div>
+
+              {capabilities.showScenarioSelector && modelMode === 'simulated' ? (
+                <label className="inline-flex items-center">
+                  <span className="sr-only">模拟故障场景</span>
+                  <select
+                    aria-label="模拟故障场景"
+                    data-fault-active={scenario !== 'normal' ? 'true' : undefined}
+                    value={scenario}
+                    disabled={running || checking || evaluating}
+                    onChange={event => onChangeScenario(event.target.value as ProjectScenario)}
+                    className={cn(
+                      'h-8 max-w-[210px] rounded-[5px] border px-2.5 text-xs outline-none transition-colors',
+                      scenario !== 'normal'
+                        ? 'border-[var(--status-amber)] bg-[var(--status-amber-soft)] font-medium text-[var(--status-amber)]'
+                        : 'border-border bg-background text-foreground',
+                    )}
+                  >
+                    {capabilities.scenarioOptions.map(option => (
+                      <option key={option.id} value={option.id}>
+                        场景：{option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               ) : null}
+
+              {capabilities.mirrorControl ? (
+                <div
+                  role="group"
+                  aria-label="本地镜像数据源开关"
+                  className={cn(
+                    'inline-flex h-8 items-center rounded-[5px] border p-0.5 text-xs',
+                    mirrorDisabled
+                      ? 'border-[var(--status-amber)] bg-[var(--status-amber-soft)]'
+                      : 'border-border bg-background',
+                  )}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={!mirrorDisabled}
+                    disabled={running || checking || evaluating}
+                    onClick={() => onChangeMirrorDisabled(false)}
+                    className={cn(
+                      'h-6.5 rounded-[4px] px-2 text-xs transition-colors',
+                      !mirrorDisabled
+                        ? 'bg-muted font-medium text-foreground'
+                        : 'text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    本地镜像：默认开启
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={mirrorDisabled}
+                    disabled={running || checking || evaluating}
+                    onClick={() => onChangeMirrorDisabled(true)}
+                    className={cn(
+                      'h-6.5 rounded-[4px] px-2 text-xs transition-colors',
+                      mirrorDisabled
+                        ? 'bg-[var(--status-amber)] font-semibold text-white dark:text-[#1c1305]'
+                        : 'text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    关闭镜像（backup: null）
+                  </button>
+                </div>
+              ) : null}
+
+              {running ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="destructive"
+                  onClick={onStopSandbox}
+                  className="h-8 gap-1.5 px-3 text-xs"
+                >
+                  <Square className="size-3" aria-hidden="true" />
+                  <span>停止运行</span>
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={emphasizeRunButton ? 'default' : 'outline'}
+                  disabled={checking || evaluating}
+                  onClick={() => void onRunSandbox()}
+                  className="h-8 gap-1.5 px-3 text-xs"
+                >
+                  <Play className="size-3" aria-hidden="true" />
+                  <span>运行助理</span>
+                </Button>
+              )}
             </div>
 
-            {capabilities.showScenarioSelector && modelMode === 'simulated' ? (
-              <label className="inline-flex items-center">
-                <span className="sr-only">模拟故障场景</span>
-                <select
-                  aria-label="模拟故障场景"
-                  data-fault-active={scenario !== 'normal' ? 'true' : undefined}
-                  value={scenario}
-                  disabled={running || checking || evaluating}
-                  onChange={event => onChangeScenario(event.target.value as ProjectScenario)}
-                  className={cn(
-                    'h-8 max-w-[210px] rounded-[5px] border px-2.5 text-xs outline-none transition-colors',
-                    scenario !== 'normal'
-                      ? 'border-[var(--status-amber)] bg-[var(--status-amber-soft)] font-medium text-[var(--status-amber)]'
-                      : 'border-border bg-background text-foreground',
-                  )}
-                >
-                  {capabilities.scenarioOptions.map(option => (
-                    <option key={option.id} value={option.id}>
-                      场景：{option.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : null}
-
-            {capabilities.mirrorControl ? (
+            {lesson.suggestedInputs?.length ? (
               <div
-                role="group"
-                aria-label="本地镜像数据源开关"
-                className={cn(
-                  'inline-flex h-8 items-center rounded-[5px] border p-0.5 text-xs',
-                  mirrorDisabled
-                    ? 'border-[var(--status-amber)] bg-[var(--status-amber-soft)]'
-                    : 'border-border bg-background',
-                )}
+                aria-label="试试这些输入"
+                className="flex flex-wrap items-center gap-1.5"
               >
-                <button
-                  type="button"
-                  aria-pressed={!mirrorDisabled}
-                  disabled={running || checking || evaluating}
-                  onClick={() => onChangeMirrorDisabled(false)}
-                  className={cn(
-                    'h-6.5 rounded-[4px] px-2 text-xs transition-colors',
-                    !mirrorDisabled
-                      ? 'bg-muted font-medium text-foreground'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  本地镜像：默认开启
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={mirrorDisabled}
-                  disabled={running || checking || evaluating}
-                  onClick={() => onChangeMirrorDisabled(true)}
-                  className={cn(
-                    'h-6.5 rounded-[4px] px-2 text-xs transition-colors',
-                    mirrorDisabled
-                      ? 'bg-[var(--status-amber)] font-semibold text-white dark:text-[#1c1305]'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  关闭镜像（backup: null）
-                </button>
+                <span className="shrink-0 text-[11px] font-medium text-muted-foreground">
+                  试试这些输入：
+                </span>
+                {lesson.suggestedInputs.map((item, index) => {
+                  const isCommand = typeof item.input !== 'string';
+                  const isActiveString = !isCommand && businessInput === item.input;
+                  const titleParts = [
+                    item.note,
+                    isCommand
+                      ? `点击立即运行命令：${JSON.stringify(item.input)}`
+                      : `点击填入输入框：${item.input}`,
+                  ].filter(Boolean);
+                  return (
+                    <Button
+                      key={`${item.label}-${index}`}
+                      type="button"
+                      size="xs"
+                      variant={isCommand ? 'secondary' : 'outline'}
+                      disabled={running || checking || evaluating}
+                      title={titleParts.join(' · ')}
+                      data-suggested-kind={isCommand ? 'command' : 'text'}
+                      onClick={() => {
+                        if (isCommand) {
+                          void onRunSandbox({ input: item.input }).catch(() => undefined);
+                        } else {
+                          onChangeBusinessInput(item.input as string);
+                        }
+                      }}
+                      className={cn(
+                        'h-6 max-w-full gap-1 rounded-[5px] px-2 text-[11px] font-normal',
+                        isCommand
+                          ? 'border-primary/30 bg-[var(--primary-soft)] text-[var(--primary-soft-foreground)] hover:bg-[var(--primary-soft)]/80'
+                          : isActiveString
+                            ? 'border-primary bg-[var(--primary-soft)] font-medium text-[var(--primary-soft-foreground)]'
+                            : 'border-border bg-background text-foreground/85 hover:border-primary/50 hover:text-foreground',
+                      )}
+                    >
+                      {isCommand ? (
+                        <Terminal className="size-3 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <CornerDownLeft className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      )}
+                      <span className="truncate">{item.label}</span>
+                      {isCommand ? (
+                        <span className="rounded bg-background/70 px-1 font-mono text-[10px] text-[var(--primary-soft-foreground)]">
+                          命令
+                        </span>
+                      ) : null}
+                    </Button>
+                  );
+                })}
               </div>
             ) : null}
-
-            {running ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="destructive"
-                onClick={onStopSandbox}
-                className="h-8 gap-1.5 px-3 text-xs"
-              >
-                <Square className="size-3" aria-hidden="true" />
-                <span>停止运行</span>
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                size="sm"
-                variant={emphasizeRunButton ? 'default' : 'outline'}
-                disabled={checking || evaluating}
-                onClick={() => void onRunSandbox()}
-                className="h-8 gap-1.5 px-3 text-xs"
-              >
-                <Play className="size-3" aria-hidden="true" />
-                <span>运行助理</span>
-              </Button>
-            )}
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3" aria-live="polite">

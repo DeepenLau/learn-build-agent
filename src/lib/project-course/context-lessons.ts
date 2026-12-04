@@ -151,6 +151,10 @@ export const contextLessons: ProjectLesson[] = [
     legacyTopics: ['1.6', '3.2', '3.3', '10.3'],
     starter: contextLifecycleProject,
     reference: contextProject,
+    suggestedInputs: [
+      { label: '追问上个月', input: '那上个月呢？', note: '先运行默认查询再追问', requiresHistory: true },
+      { label: '追问同月华南', input: '那华南呢？', note: '承接上一轮月份锚点', requiresHistory: true },
+    ],
     conversation: {
       mode: 'single-round',
       promptScaffold: 'guided',
@@ -214,7 +218,7 @@ export const contextLessons: ProjectLesson[] = [
               snippet: "const answer = await runAgent(input, adapters, instructions + '\\n' + contextInstructions, { items: historyFor(session), onTurn: items => { completed = items; } });",
             },
             text: 'main 只把 historyFor(session) 传给 runAgent，本次用户问题仍由 runAgent 在历史末尾追加一次，保证追问请求中旧轮次在前、新问题在后。',
-            simulationNote: '先问「2026-10 华东销售额是多少？」再追问「那上个月呢？」，模拟器会从同会话已配对结果取锚点并发起 2026-09 华东查询（150000 分，来源 s1/s2），不会用 10 月的 s5/s6 冒充新事实。',
+            simulationNote: '先用默认输入查询 2026-10 华东，再点下方「追问上个月」填入并运行，模拟器会从同会话已配对结果取锚点并发起 2026-09 华东查询（150000 分，来源 s1/s2），不会用 10 月的 s5/s6 冒充新事实。',
           },
           {
             anchor: {
@@ -242,6 +246,10 @@ export const contextLessons: ProjectLesson[] = [
     legacyTopics: ['2.9', '2.10', '3.3', '3.4'],
     starter: contextPairingStarter,
     reference: contextProject,
+    suggestedInputs: [
+      { label: '追问上个月', input: '那上个月呢？', note: '先运行默认查询再追问', requiresHistory: true },
+      { label: '追问同地区线上', input: '同地区线上呢？', note: '承接上一轮月份和地区', requiresHistory: true },
+    ],
     conversation: {
       mode: 'single-round',
       promptScaffold: 'guided',
@@ -334,6 +342,11 @@ export const contextLessons: ProjectLesson[] = [
     legacyTopics: ['3.5', '3.1', '10.3'],
     starter: contextFollowupStarter,
     reference: contextProject,
+    suggestedInputs: [
+      { label: '追问上个月', input: '那上个月呢？', note: '先运行默认查询再追问', requiresHistory: true },
+      { label: '追问同地区线下', input: '同地区线下呢？', note: '切换为线下渠道继续查询', requiresHistory: true },
+      { label: '追问同月华南', input: '那华南呢？', note: '切换地区承接上一轮月份', requiresHistory: true },
+    ],
     conversation: {
       mode: 'single-round',
       promptScaffold: 'guided',

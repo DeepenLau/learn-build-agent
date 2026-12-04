@@ -35,6 +35,8 @@ const sample = {
   },
 };
 
+const previewCommand = { action: 'preview-report', question: '2026-10华东线上销售额' };
+
 const common = {
   stage: 'S8',
   version: '3',
@@ -45,7 +47,7 @@ const common = {
   status: 'published' as const,
   streaming: true,
   input: '2026-10华东线上销售额',
-  sampleInput: { action: 'preview-report', question: '2026-10华东线上销售额' },
+  sampleInput: previewCommand,
   sampleOutput: sample,
   sampleResult: sample,
 };
@@ -59,6 +61,10 @@ export const circuitLessons: ProjectLesson[] = [
     check: 'circuit-open',
     starter: circuitOpenStarter,
     reference: circuitOpenProject,
+    suggestedInputs: [
+      { label: '熔断连续查询实验', input: opening, note: '配合「持续服务故障」场景观察第 3 次调用被熔断拦下' },
+      { label: '预览报告', input: previewCommand },
+    ],
     prerequisites: [
       '完成「修复跨渠道复用并验证取消」，能找到实际 MCP 读取与同一缓存入口',
       '完成「重建环境后不重开失败链」，会保存累计额度与交接终态',
@@ -86,7 +92,7 @@ export const circuitLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: `先在正常场景运行一次确认 120000 分与 s5 来源，再切换到「持续服务故障」场景并运行实验输入：${opening}`,
+          prompt: '先在正常场景运行一次确认 120000 分与 s5 来源，再切换到「持续服务故障」场景，点下方「熔断连续查询实验」填入并运行。',
           expectedPhenomenon: '起点在暂时错误分支漏掉了 consecutiveFailures 递增，导致连续三次查询仍然全部打到主服务 tools/call，状态始终停在 closed。',
           presetScenarioId: 'mcp-circuit-down',
           anchor: {
@@ -157,6 +163,11 @@ export const circuitLessons: ProjectLesson[] = [
     check: 'circuit-probe',
     starter: circuitProbeStarter,
     reference: circuitProbeProject,
+    suggestedInputs: [
+      { label: '冷却后并发探测实验', input: probing, note: '配合「服务恢复故障」场景观察 650ms 后单次半开探测' },
+      { label: '探测后恢复读取实验', input: healthyAfterProbe },
+      { label: '预览报告', input: previewCommand },
+    ],
     prerequisites: ['能根据安全错误分类计数，并在两次暂时失败后暂停主服务调用'],
     legacyTopics: ['14.3'],
     conversation: {
@@ -176,7 +187,7 @@ export const circuitLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: `切换到「服务恢复故障」场景并运行并发实验输入：${probing}，观察冷却 650 ms 后并发查询是否获得探测资格。`,
+          prompt: '切换到「服务恢复故障」场景，点下方「冷却后并发探测实验」填入并运行，观察冷却 650 ms 后并发查询是否获得探测资格。',
           expectedPhenomenon: '起点在 open 状态直接抛 circuit_open，即使过了 600 ms 冷却窗口也不会发起探测，服务永远无法恢复。',
           presetScenarioId: 'mcp-circuit-recover',
           anchor: {
@@ -248,6 +259,9 @@ export const circuitLessons: ProjectLesson[] = [
     check: 'circuit-fallback',
     starter: circuitFallbackStarter,
     reference: circuitFallbackProject,
+    suggestedInputs: [
+      { label: '预览报告', input: previewCommand, note: '配合「持续服务故障」场景观察镜像替代查询' },
+    ],
     prerequisites: ['能区分服务暂停、正在探测和恢复成功，并核对实际调用次数'],
     legacyTopics: ['14.4'],
     conversation: {
@@ -378,6 +392,10 @@ export const circuitLessons: ProjectLesson[] = [
     mirrorControl: true,
     starter: circuitPartialStarter,
     reference: circuitPartialProject,
+    suggestedInputs: [
+      { label: '双地区报告预览命令', input: { action: 'preview-report', question: '2026-10华东和华南线上销售额' }, note: '关闭镜像并切「华南查询失败」可观察 partial 报告' },
+      { label: '预览报告', input: previewCommand },
+    ],
     prerequisites: ['会拒绝不等价镜像，并保留已经核验的事实与失败回执'],
     legacyTopics: ['14.7'],
     conversation: {
@@ -402,7 +420,7 @@ export const circuitLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: '在运行栏将本地镜像切换为「关闭镜像（backup: null）」，选择「华南查询失败」场景运行，观察华东已查到而华南缺失时起点的行为。',
+          prompt: '在运行栏将本地镜像切换为「关闭镜像（backup: null）」，选择「华南查询失败」场景，再点沙箱输入框下方的「双地区报告预览命令」运行，观察华东已查到而华南缺失时起点的行为。',
           expectedPhenomenon: '起点在 generateReport 中遇到非空 missing 直接抛出 report_incomplete，任务查询阶段也会把有事实但有缺项的结果判为 blocked，无法进入 partial-report。',
           presetScenarioId: 'mcp-circuit-region',
           disableMirror: true,
@@ -475,6 +493,10 @@ export const circuitLessons: ProjectLesson[] = [
     check: 'circuit-challenge',
     starter: circuitChallengeStarter,
     reference: circuitProject,
+    suggestedInputs: [
+      { label: '预览报告', input: previewCommand },
+      { label: '熔断连续查询实验', input: opening },
+    ],
     prerequisites: ['能生成经核对的部分报告，且不会把 partial/handoff 送入完整批准或交付'],
     legacyTopics: ['14.1', '14.7', '14.10'],
     conversation: {

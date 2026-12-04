@@ -446,6 +446,26 @@ export function MobileLessonReader({
             <p className="mt-1 text-muted-foreground">
               默认输入：{lesson.input}（以下为静态参考样例，未在手机端执行沙箱）。
             </p>
+            {lesson.suggestedInputs?.length ? (
+              <div className="mt-2.5 border-t border-border pt-2.5">
+                <p className="font-medium text-foreground">桌面端可试输入</p>
+                <ul className="mt-1.5 flex flex-col gap-1 text-muted-foreground">
+                  {lesson.suggestedInputs.map((item, index) => {
+                    const isCommand = typeof item.input !== 'string';
+                    const formattedInput = typeof item.input === 'string' ? item.input : JSON.stringify(item.input);
+                    return (
+                      <li key={`${item.label}-${index}`} className="break-all">
+                        <span className="font-medium text-foreground/90">{item.label}</span>
+                        {isCommand ? '（命令）' : ''}：
+                        <code className="font-mono text-[11px] text-foreground/85">
+                          {formattedInput}
+                        </code>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : null}
             <pre className="mt-2.5 overflow-x-auto rounded border border-border bg-[var(--code-surface)] p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
               {typeof lesson.sampleOutput === 'string'
                 ? lesson.sampleOutput

@@ -32,6 +32,8 @@ const sample = {
   },
 };
 
+const previewCommand = { action: 'preview-report', question: '2026-10华东线上销售额' };
+
 const common = {
   stage: 'S5',
   version: '3',
@@ -39,7 +41,10 @@ const common = {
   status: 'published' as const,
   streaming: true,
   input: '2026-10华东线上销售额',
-  sampleInput: { action: 'preview-report', question: '2026-10华东线上销售额' },
+  sampleInput: previewCommand,
+  suggestedInputs: [
+    { label: '预览报告', input: previewCommand },
+  ],
   sampleOutput: sample,
   sampleResult: sample,
 };

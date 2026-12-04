@@ -24,6 +24,14 @@ export type ProjectLessonCheck =
   | 'request' | 'instructions' | 'streaming' | 'stream-errors' | 'budget' | 'json' | 'fields'
   | 'tool-description' | 'tool-validation' | 'tool-execution' | 'tool-feedback' | 'model-errors';
 
+export interface SuggestedInput {
+  label: string;
+  input: string | Record<string, unknown>;
+  note?: string;
+  /** True when this follow-up relies on an earlier turn in the same session. */
+  requiresHistory?: boolean;
+}
+
 export interface ProjectLesson {
   id: string;
   title: string;
@@ -37,6 +45,7 @@ export interface ProjectLesson {
   starter: ProjectSource;
   reference: ProjectSource;
   input: string;
+  suggestedInputs?: SuggestedInput[];
   sampleOutput: string | Record<string, unknown>;
   streaming?: boolean;
   optional?: boolean;

@@ -27,9 +27,9 @@ export const structuredLessons: ProjectLesson[] = [
     legacyTopics: ['0.5', '0.7', '4.2', '14.9'],
     starter: requestBudgetStarter,
     reference: requestBudgetProject,
-    input: '华东本月销售额为 32000 分，来源 row-01。',
+    input: '根据这条记录写一段简短说明：华东 2026-03 销售额 32000 分，来源 row-01。',
     check: 'budget',
-    sampleOutput: '模拟回答：华东本月销售额为 32000 分，来源 row-01。\n收到的指令：你是业务助理，只根据给定记录，用列表回答。',
+    sampleOutput: '模拟回答：根据这条记录写一段简短说明：华东 2026-03 销售额 32000 分，来源 row-01。\n收到的指令：你是业务助理，只根据给定记录，用列表回答。',
     conversation: {
       mode: 'single-round',
       promptScaffold: 'guided',
@@ -226,9 +226,16 @@ export const structuredLessons: ProjectLesson[] = [
     legacyTopics: ['0.9', '4.7'],
     starter: validateAnswerStarter,
     reference: structuredAnswerProject,
-    input,
+    input: '{"region":"华北","amountCents":70000,"source":"north-01"}',
+    suggestedInputs: [
+      {
+        label: '零金额合法记录',
+        input: '{"region":"华北","amountCents":0,"source":"north-01"}',
+        note: '核对 0 分记录通过非负整数校验',
+      },
+    ],
     check: 'fields',
-    sampleOutput: sample,
+    sampleOutput: { region: '华北', amountCents: 70000, source: 'north-01' },
     conversation: {
       mode: 'two-round',
       promptScaffold: 'guided',

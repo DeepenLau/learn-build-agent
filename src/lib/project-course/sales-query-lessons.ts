@@ -19,7 +19,6 @@ const fact = (amountCents: number, rowIds: string[], filters: Record<string, str
   unit: '分',
 });
 const answer = (value: unknown) => ({ answer: '已根据查询事实组织说明，金额单位为分。', facts: [value], errors: [] });
-const east = answer(fact(180000, ['s5', 's6'], { month: '2026-10', region: '华东' }));
 const online = answer(fact(120000, ['s5'], { month: '2026-10', region: '华东', channel: 'online' }));
 const allOnline = answer(fact(280000, ['s5', 's7', 's9'], { month: '2026-10', channel: 'online' }));
 const common = { stage: 'S2', version: '2', checksVersion: '1', status: 'published' as const, streaming: true };
@@ -35,9 +34,14 @@ export const salesQueryLessons: ProjectLesson[] = [
     legacyTopics: ['2.6', '2.8', '2.11', '2.13'],
     starter: channelQueryStarter,
     reference: channelQueryProject,
-    input: '2026-10华东销售额',
-    sampleOutput: east,
-    sampleResult: east,
+    input: '2026-10 华东线上销售额是多少？',
+    suggestedInputs: [
+      { label: '华东线下销售额', input: '2026-10华东线下销售额', note: '核对仅命中线下记录 s6' },
+      { label: '全部地区线上销售额', input: '2026-10全部地区线上销售额', note: '省略地区，只按线上渠道过滤' },
+      { label: '华东全渠道销售额', input: '2026-10华东销售额', note: '省略渠道，合并线上与线下' },
+    ],
+    sampleOutput: online,
+    sampleResult: online,
     conversation: {
       mode: 'single-round',
       promptScaffold: 'guided',
@@ -56,7 +60,7 @@ export const salesQueryLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: '先运行练习起点查看 2026-10 华东全渠道合计（s5、s6 共 180000 分），再把输入改为「2026-10华东线上销售额」观察当前工具和筛选结果。',
+          prompt: '先用默认问题运行练习起点，看返回的金额与 rowIds：线上应只有 s5 的 120000 分，起点却仍按全渠道返回 s5、s6 共 180000 分。',
           expectedPhenomenon: '起点入口仍指向旧 tool-contract 和 query-sales，且 src/sales-query.ts 的 selectedRows 尚未按 channel 过滤，无法把线上记录单独收窄为 s5 的 120000 分。',
           anchor: {
             target: 'starter',
@@ -112,7 +116,7 @@ export const salesQueryLessons: ProjectLesson[] = [
               snippet: "import { factSchema, factKey, type Receipt } from './tool-contract';",
             },
             text: '终答核对改用契约模块导出的 factKey，把 channel、后续地区分组与比较字段统一纳入一致性比对。',
-            simulationNote: '可尝试「2026-10华东线上销售额」「2026-10全部地区线上销售额」与「2026-10华东销售额」，再运行验收套件核对多组干扰记录下的 rowIds 与未知渠道拦截。',
+            simulationNote: '可点下方推荐输入对照华东线下、全部地区线上与华东全渠道的返回结果，再运行验收套件核对多组干扰记录下的 rowIds 与未知渠道拦截。',
           },
         ],
         nextAction: {
@@ -133,6 +137,10 @@ export const salesQueryLessons: ProjectLesson[] = [
     starter: channelQueryProject,
     reference: regionSummaryProject,
     input: '2026-10全部地区线上销售额',
+    suggestedInputs: [
+      { label: '全部地区线上排名', input: '2026-10全部地区线上排名', note: '调用 sales_by_region 输出地区分组' },
+      { label: '按地区汇总线下销售', input: '2026-10按地区汇总线下销售额' },
+    ],
     sampleOutput: allOnline,
     sampleResult: allOnline,
     conversation: {
@@ -152,7 +160,7 @@ export const salesQueryLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: '先用默认输入查看全部地区线上总额，再输入「2026-10全部地区线上排名」观察起点是否公开了地区分组工具。',
+          prompt: '先用默认输入查看全部地区线上总额，再点下方「全部地区线上排名」填入并运行，观察起点是否公开了地区分组工具。',
           expectedPhenomenon: '起点 salesTools 里只有 queryTool，尚未公开和注册 sales_by_region，无法输出按地区排序的 groups（默认数据应为华东 120000 分、华南 90000 分、华北 70000 分）。',
           anchor: {
             target: 'starter',
@@ -231,6 +239,11 @@ export const salesQueryLessons: ProjectLesson[] = [
     starter: regionSummaryProject,
     reference: salesComparisonProject,
     input: '2026-10华东线上销售额',
+    suggestedInputs: [
+      { label: '比较两月华东线上', input: '比较2026-09和2026-10华东线上销售额', note: '先查两月再由 compare_sales 算差额和增幅' },
+      { label: '比较两月全部地区线上', input: '比较2026-09和2026-10全部地区线上销售额' },
+      { label: '比较空基期月份', input: '比较2026-08和2026-10华东线上销售额', note: '观察无记录基期返回 incomplete' },
+    ],
     sampleOutput: online,
     sampleResult: online,
     conversation: {
@@ -251,7 +264,7 @@ export const salesQueryLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: '先运行默认单月查询，再把输入换成「比较2026-09和2026-10华东线上销售额」，观察起点能否完成两期程序比较。',
+          prompt: '先运行默认单月查询，再点下方「比较两月华东线上」填入并运行，观察起点能否完成两期程序比较。',
           expectedPhenomenon: '起点尚未公开和注册 compare_sales，且 src/limits.ts 上限仍为 3 次模型请求、4 次工具尝试，无法容纳两期拆批查询、程序比较和终答。',
           anchor: {
             target: 'starter',
@@ -372,6 +385,10 @@ export const salesQueryLessons: ProjectLesson[] = [
     starter: salesRegionChallengeStarter,
     reference: salesComparisonProject,
     input: '2026-10华东线上销售额',
+    suggestedInputs: [
+      { label: '全部地区线上排名', input: '2026-10全部地区线上排名', note: '核对 sales_by_region 是否已公开注册' },
+      { label: '比较两月华东线上', input: '比较2026-09和2026-10华东线上销售额' },
+    ],
     sampleOutput: online,
     sampleResult: online,
     conversation: {
@@ -391,7 +408,7 @@ export const salesQueryLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: '先运行验收套件，或输入「2026-10全部地区线上排名」运行起点，查看模型为何无法调用 sales_by_region。',
+          prompt: '先运行验收套件，或点下方「全部地区线上排名」填入并运行起点，查看模型为何无法调用 sales_by_region。',
           expectedPhenomenon: '普通单月查询与两月比较正常，但地区排名相关检查全部失败：salesTools 缺少 regionTool，registerSales 也未注册 sales_by_region。',
           anchor: {
             target: 'starter',
@@ -460,6 +477,10 @@ export const salesQueryLessons: ProjectLesson[] = [
     starter: salesQueryDebugStarter,
     reference: salesComparisonProject,
     input: '2026-10华东线上销售额',
+    suggestedInputs: [
+      { label: '全部地区线上排名', input: '2026-10全部地区线上排名' },
+      { label: '比较两月华东线上', input: '比较2026-09和2026-10华东线上销售额' },
+    ],
     sampleOutput: online,
     sampleResult: online,
     conversation: {

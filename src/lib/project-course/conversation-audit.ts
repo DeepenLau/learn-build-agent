@@ -155,6 +155,15 @@ function collectLearnerTexts(lesson: ProjectLesson): { field: string; text: stri
     { field: 'title', text: lesson.title },
     ...(lesson.prerequisites ?? []).map((text, i) => ({ field: `prerequisites[${i}]`, text })),
   ];
+  lesson.suggestedInputs?.forEach((suggestion, i) => {
+    items.push({ field: `suggestedInputs[${i}].label`, text: suggestion.label });
+    if (typeof suggestion.input === 'string') {
+      items.push({ field: `suggestedInputs[${i}].input`, text: suggestion.input });
+    }
+    if (suggestion.note) {
+      items.push({ field: `suggestedInputs[${i}].note`, text: suggestion.note });
+    }
+  });
   const { conversation } = lesson;
   items.push(
     { field: 'intro.summary', text: conversation.intro.summary },
@@ -224,6 +233,36 @@ function auditConversationGate2(lesson: ProjectLesson, violations: ConversationA
     if (lesson.reference.files[file] === undefined && lesson.starter.files[file] === undefined) {
       violations.push({ lessonId: lesson.id, gate: 2, message: `relatedFiles 文件不存在于 starter 或 reference 快照：${file}` });
     }
+  }
+
+  if (lesson.suggestedInputs !== undefined) {
+    if (lesson.suggestedInputs.length > 3) {
+      violations.push({
+        lessonId: lesson.id,
+        gate: 2,
+        message: `suggestedInputs 数量不应超过 3 条（当前 ${lesson.suggestedInputs.length} 条）`,
+      });
+    }
+    const seenLabels = new Set<string>();
+    lesson.suggestedInputs.forEach((item, index) => {
+      const label = item.label.trim();
+      if (!label) {
+        violations.push({ lessonId: lesson.id, gate: 2, message: `suggestedInputs[${index}] 缺少 label` });
+      } else if (seenLabels.has(label)) {
+        violations.push({ lessonId: lesson.id, gate: 2, message: `suggestedInputs 存在重复 label：${label}` });
+      } else {
+        seenLabels.add(label);
+      }
+      if (typeof item.input === 'string') {
+        if (!item.input.trim()) {
+          violations.push({ lessonId: lesson.id, gate: 2, message: `suggestedInputs[${index}] 的文本 input 不能为空` });
+        } else if (lesson.input !== undefined && item.input === lesson.input) {
+          violations.push({ lessonId: lesson.id, gate: 2, message: `suggestedInputs[${index}] 与默认 input 完全重复` });
+        }
+      } else if (!item.input || typeof item.input !== 'object' || Array.isArray(item.input) || Object.keys(item.input).length === 0) {
+        violations.push({ lessonId: lesson.id, gate: 2, message: `suggestedInputs[${index}] 的命令对象必须是非空普通对象` });
+      }
+    });
   }
 
   const anchors = collectLessonCodeAnchors(conversation);

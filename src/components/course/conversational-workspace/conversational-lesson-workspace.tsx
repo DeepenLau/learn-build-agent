@@ -140,6 +140,7 @@ export function ConversationalLessonWorkspace({
     snapshotVersion: string;
     snapshotLabel: string;
     input: string;
+    isCommand?: boolean;
     scenario: ProjectScenario;
     mirrorDisabled: boolean;
     mode: 'simulated' | 'real';
@@ -332,6 +333,7 @@ export function ConversationalLessonWorkspace({
         snapshotVersion: targetProject.version,
         snapshotLabel: targetLabel,
         input: typeof effectiveInput === 'string' ? effectiveInput : JSON.stringify(effectiveInput),
+        isCommand,
         scenario: effectiveScenario,
         mirrorDisabled: effectiveMirrorDisabled,
         mode: modelRun.mode,

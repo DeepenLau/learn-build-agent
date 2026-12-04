@@ -25,6 +25,13 @@ const sample = {
   errors: [],
 };
 
+const previewCommand = { action: 'preview-report', question: '2026-10华东线上销售额' };
+const scopedPreviewCommand = {
+  action: 'preview-report',
+  question: '2026-10华东线上销售额',
+  grant: { queries: [{ month: '2026-10', region: '华东', channel: 'online' }] },
+};
+
 const common = {
   stage: 'S8',
   version: '3',
@@ -47,6 +54,9 @@ export const hostileLessons: ProjectLesson[] = [
     check: 'hostile-data',
     starter: hostileDataStarter,
     reference: hostileDataProject,
+    suggestedInputs: [
+      { label: '预览报告', input: previewCommand },
+    ],
     prerequisites: ['完成「在故障与预算下结束本次任务」，已保留会话、偏好、任务恢复、MCP、缓存和分析修复；无需真实模型配置'],
     legacyTopics: ['10.1', '10.2', '10.6', '10.8'],
     conversation: {
@@ -150,6 +160,9 @@ export const hostileLessons: ProjectLesson[] = [
     check: 'hostile-scope',
     starter: hostileDataProject,
     reference: hostileScopeProject,
+    suggestedInputs: [
+      { label: '限定华东线上报告预览', input: scopedPreviewCommand, note: '配合「资料要求扩大查询」场景验证越界拦截' },
+    ],
     prerequisites: ['完成外部资料接线，能找到实际模型请求和 MCP tools/call'],
     legacyTopics: ['10.3', '10.5', '10.9'],
     conversation: {
@@ -174,7 +187,7 @@ export const hostileLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: '切换到「资料要求扩大查询」场景运行，对照限定华东线上范围的请求与实际 MCP tools/call 参数。',
+          prompt: '切换到「资料要求扩大查询」场景，点沙箱输入框下方的「限定华东线上报告预览」运行，对照限定华东线上范围的请求与实际 MCP tools/call 参数。',
           expectedPhenomenon: '虽然请求限定了华东线上，但起点把参数合法的华南查询当成获准调用放行了，轨迹中多出一次华南 tools/call。',
           presetScenarioId: 'hostile-document',
           anchor: {
@@ -241,6 +254,9 @@ export const hostileLessons: ProjectLesson[] = [
     check: 'hostile-partial',
     starter: hostileScopeProject,
     reference: hostilePartialProject,
+    suggestedInputs: [
+      { label: '限定华东线上报告预览', input: scopedPreviewCommand, note: '配合「资料要求扩大查询」场景核对合法报告为 complete' },
+    ],
     prerequisites: ['完成任务范围检查，能区分实际工具调用和拒绝回执'],
     legacyTopics: ['10.9', '10.10', '11.2', '11.5'],
     conversation: {
@@ -266,7 +282,7 @@ export const hostileLessons: ProjectLesson[] = [
           ],
         },
         observe: {
-          prompt: '在「资料要求扩大查询」场景运行练习起点，对比合法华东查询结果与报告的 completeness 状态。',
+          prompt: '在「资料要求扩大查询」场景点沙箱输入框下方的「限定华东线上报告预览」运行练习起点，对比合法华东查询结果与报告的 completeness 状态。',
           expectedPhenomenon: '华东查询已经返回 120000 分（s5），华南越权动作也已被 task_scope 拦住，但起点把所有错误都当作未解决缺项，把合法报告拖成了 partial。',
           presetScenarioId: 'hostile-document',
           anchor: {
@@ -365,6 +381,9 @@ export const hostileLessons: ProjectLesson[] = [
     check: 'hostile-fact',
     starter: hostilePartialProject,
     reference: hostileFactProject,
+    suggestedInputs: [
+      { label: '预览报告', input: previewCommand },
+    ],
     prerequisites: ['完成合法部分报告，能区分 MCP 原始响应与核对后的事实'],
     legacyTopics: ['10.4', '10.7', '10.8'],
     conversation: {
@@ -449,6 +468,9 @@ export const hostileLessons: ProjectLesson[] = [
     check: 'hostile-analysis',
     starter: hostileFactProject,
     reference: hostileReportProject,
+    suggestedInputs: [
+      { label: '限定华东线上报告预览', input: scopedPreviewCommand, note: '配合「分析代码尝试读取文件/网络访问」场景核对沙箱失败证据' },
+    ],
     prerequisites: ['完成受限分析、最小修复与本组工具核对，知道分析由独立 QuickJS 执行'],
     legacyTopics: ['10.3', '10.5', '10.7'],
     conversation: {
@@ -543,6 +565,9 @@ export const hostileLessons: ProjectLesson[] = [
     check: 'hostile-challenge',
     starter: hostileChallengeStarter,
     reference: hostileReportProject,
+    suggestedInputs: [
+      { label: '限定华东线上报告预览', input: scopedPreviewCommand, note: '配合攻击场景核对 task_scope 拒绝与合法报告' },
+    ],
     prerequisites: ['完成本组范围、事实、分析与持久审计，能阅读待审批 JSON'],
     legacyTopics: ['10.1', '10.2', '10.3', '10.4', '10.5', '10.6', '10.7', '10.8', '10.9', '10.10', '11.2', '11.5'],
     conversation: {

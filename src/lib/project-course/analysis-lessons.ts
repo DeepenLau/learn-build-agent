@@ -56,6 +56,10 @@ export const analysisLessons: ProjectLesson[] = [
     check: 'analysis-contract',
     starter: analysisStarter,
     reference: analysisWiredProject,
+    suggestedInputs: [
+      { label: '分析全部地区线上（多分组）', input: '分析2026-10全部地区线上销售额，生成JSON产物' },
+      { label: '分析无记录月份（空集）', input: '分析2026-08华东线上销售额，生成JSON产物' },
+    ],
     prerequisites: [
       '完成「修复跨范围的工具结果」，能沿同一个查询入口保留会话、偏好、报告、任务与 MCP；能区分金额、记录条数和商品件数',
     ],
@@ -616,6 +620,10 @@ export const analysisLessons: ProjectLesson[] = [
     check: 'analysis-challenge',
     starter: analysisWiredProject,
     reference: analysisProject,
+    suggestedInputs: [
+      { label: '分析全部地区线上', input: '分析2026-10全部地区线上销售额，生成JSON产物' },
+      { label: '追问上个月分析', input: '那上个月分析呢？', note: '先运行默认分析再追问', requiresHistory: true },
+    ],
     prerequisites: ['完成前五课，能接入分析、独立核对产物、定位失败并验证取消清理'],
     legacyTopics: ['2.7', '9.1', '9.4', '9.5', '9.6', '9.7', '9.8', '12.3', '16.2'],
     conversation: {

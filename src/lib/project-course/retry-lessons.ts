@@ -20,6 +20,7 @@ const common = {
   streaming: true,
   input: '2026-10华东线上销售额',
   sampleInput: taskLessons[0].sampleInput,
+  suggestedInputs: taskLessons[0].suggestedInputs,
   sampleOutput: taskLessons[0].sampleOutput,
   sampleResult: taskLessons[0].sampleResult,
 };
