@@ -213,10 +213,13 @@ export function ConversationalLessonWorkspace({
     return computeProjectDiffSummary(diffBaseProject, diffTargetProject);
   }, [isDiagnostic, effectiveDiffTargetSnapshot, diffBaseProject, diffTargetProject]);
 
+  const defaultChangedFile = diffSummary?.changedFiles.find(item =>
+    Object.hasOwn(codeDisplayProject.files, item.path),
+  )?.path;
   const selectedFile =
     userSelectedFile && Object.hasOwn(codeDisplayProject.files, userSelectedFile)
       ? userSelectedFile
-      : (diffSummary?.changedFiles[0]?.path ?? codeDisplayProject.entry);
+      : (defaultChangedFile ?? codeDisplayProject.entry);
 
   const persistedCheckReport = progress.record.checks[lesson.id] ?? null;
   const visibleCheckReport = localCheckReport ?? persistedCheckReport;

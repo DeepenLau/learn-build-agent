@@ -178,7 +178,7 @@ test('Batch B1 (S1 + E0) has all 11 lessons migrated with exact topologies, bump
   const modes = { 'single-round': 0, 'two-round': 0, diagnostic: 0 };
   for (const lesson of b1) {
     assert.ok(lesson.conversation, `${lesson.id} should be migrated to LessonConversation`);
-    assert.equal(lesson.version, '2', `${lesson.id} should bump lesson.version`);
+    assert.ok(Number(lesson.version) >= 2, `${lesson.id} should bump lesson.version`);
     modes[lesson.conversation.mode]++;
     assert.deepEqual(auditConversationalLesson(lesson), [], lesson.id);
     if (lesson.id === 'structured-answer-challenge') {

@@ -221,8 +221,8 @@ function auditConversationGate2(lesson: ProjectLesson, violations: ConversationA
       continue;
     }
     seenRelated.add(file);
-    if (lesson.reference.files[file] === undefined) {
-      violations.push({ lessonId: lesson.id, gate: 2, message: `relatedFiles 文件不存在于 reference 快照：${file}` });
+    if (lesson.reference.files[file] === undefined && lesson.starter.files[file] === undefined) {
+      violations.push({ lessonId: lesson.id, gate: 2, message: `relatedFiles 文件不存在于 starter 或 reference 快照：${file}` });
     }
   }
 

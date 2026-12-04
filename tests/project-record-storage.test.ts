@@ -50,24 +50,24 @@ async function initialDraftRaw(){let raw:string|null=null;const store=new Projec
 test('an engineering draft loads and saves through an asynchronous backend without losing its source',async()=>{
  let raw=await initialDraftRaw();const storage={async getItem(){return raw;},async setItem(key:string,value:string){assert.equal(key,projectDraftKey);raw=value;}};
  const store=new ProjectDraftStore(()=>storage);await store.load(initialDraft);assert.equal(store.getSnapshot().status,'saved');
- store.edit('src/greeting.ts','export function greet(){return "async personal";}');assert.equal(await store.flush(),true);
- const reopened=new ProjectDraftStore(()=>storage);await reopened.load(initialDraft);assert.equal(reopened.getSnapshot().record!.current.project.files['src/greeting.ts'],'export function greet(){return "async personal";}');
+ store.edit('src/local-reply.ts','export function localReply(){return "async personal";}');assert.equal(await store.flush(),true);
+ const reopened=new ProjectDraftStore(()=>storage);await reopened.load(initialDraft);assert.equal(reopened.getSnapshot().record!.current.project.files['src/local-reply.ts'],'export function localReply(){return "async personal";}');
 });
 
 test('a slow draft save drains later edits without publishing the older source as saved',async()=>{
  let raw=await initialDraftRaw();const writes:{finish:()=>void;value:string}[]=[];
  const storage={async getItem(){return raw;},async setItem(_key:string,value:string){await new Promise<void>(resolve=>writes.push({finish:resolve,value}));raw=value;}};
- const store=new ProjectDraftStore(()=>storage);await store.load(initialDraft);store.edit('src/greeting.ts','export const value="first";');const saving=store.flush();await new Promise(resolve=>setImmediate(resolve));
- store.edit('src/greeting.ts','export const value="latest";');writes[0].finish();await new Promise(resolve=>setImmediate(resolve));
- try{assert.equal(store.getSnapshot().record!.current.project.files['src/greeting.ts'],'export const value="latest";');assert.equal(store.getSnapshot().status,'saving');assert.equal(writes.length,2);writes[1].finish();assert.equal(await saving,true);assert.equal(store.getSnapshot().status,'saved');const reopened=new ProjectDraftStore(()=>storage);await reopened.load(initialDraft);assert.equal(reopened.getSnapshot().record!.current.project.files['src/greeting.ts'],'export const value="latest";');}finally{for(const write of writes)write.finish();}
+ const store=new ProjectDraftStore(()=>storage);await store.load(initialDraft);store.edit('src/local-reply.ts','export const value="first";');const saving=store.flush();await new Promise(resolve=>setImmediate(resolve));
+ store.edit('src/local-reply.ts','export const value="latest";');writes[0].finish();await new Promise(resolve=>setImmediate(resolve));
+ try{assert.equal(store.getSnapshot().record!.current.project.files['src/local-reply.ts'],'export const value="latest";');assert.equal(store.getSnapshot().status,'saving');assert.equal(writes.length,2);writes[1].finish();assert.equal(await saving,true);assert.equal(store.getSnapshot().status,'saved');const reopened=new ProjectDraftStore(()=>storage);await reopened.load(initialDraft);assert.equal(reopened.getSnapshot().record!.current.project.files['src/local-reply.ts'],'export const value="latest";');}finally{for(const write of writes)write.finish();}
 });
 
 test('editing during a pending reference switch keeps and durably restores the latest personal source',async()=>{
  let raw=await initialDraftRaw();const writes:{finish:()=>void}[]=[];const storage={async getItem(){return raw;},async setItem(_key:string,value:string){await new Promise<void>(resolve=>writes.push({finish:resolve}));raw=value;}};
  const store=new ProjectDraftStore(()=>storage);await store.load(initialDraft);
  const switching=store.useReference({lessonId:'model-instructions',stage:'S1',kind:'starter',project:instructionStarter});await new Promise(resolve=>setImmediate(resolve));
- store.edit('src/greeting.ts','export const personal="keep during switch";');writes[0].finish();await new Promise(resolve=>setImmediate(resolve));
- try{assert.equal(store.getSnapshot().record!.current.project.version,firstModelStarter.version);assert.match(store.getSnapshot().record!.current.project.files['src/greeting.ts'],/keep during switch/);assert.equal(writes.length,2);writes[1].finish();assert.equal(await switching,false);assert.equal(store.getSnapshot().status,'saved');const reopened=new ProjectDraftStore(()=>storage);await reopened.load(initialDraft);assert.match(reopened.getSnapshot().record!.current.project.files['src/greeting.ts'],/keep during switch/);assert.equal(reopened.getSnapshot().record!.current.project.version,firstModelStarter.version);}finally{for(const write of writes)write.finish();}
+ store.edit('src/local-reply.ts','export const personal="keep during switch";');writes[0].finish();await new Promise(resolve=>setImmediate(resolve));
+ try{assert.equal(store.getSnapshot().record!.current.project.version,firstModelStarter.version);assert.match(store.getSnapshot().record!.current.project.files['src/local-reply.ts'],/keep during switch/);assert.equal(writes.length,2);writes[1].finish();assert.equal(await switching,false);assert.equal(store.getSnapshot().status,'saved');const reopened=new ProjectDraftStore(()=>storage);await reopened.load(initialDraft);assert.match(reopened.getSnapshot().record!.current.project.files['src/local-reply.ts'],/keep during switch/);assert.equal(reopened.getSnapshot().record!.current.project.version,firstModelStarter.version);}finally{for(const write of writes)write.finish();}
 });
 
 test('editing input during a pending reference switch preserves the matching personal code and newest input', async () => {
@@ -91,9 +91,9 @@ test('a delayed failed draft write retains the newest edit and retry saves that 
  let raw=await initialDraftRaw(),fail=true,rejectWrite!:(error:Error)=>void;
  const storage={async getItem(){return raw;},async setItem(_key:string,value:string){if(fail)await new Promise<void>((_resolve,reject)=>{rejectWrite=reject;});raw=value;}};
  const store=new ProjectDraftStore(()=>storage);await store.load(initialDraft);const previous=raw;
- store.edit('src/greeting.ts','export const value="pending";');const saving=store.flush();await new Promise(resolve=>setImmediate(resolve));store.edit('src/greeting.ts','export const value="keep after failure";');rejectWrite(new Error('disk unavailable'));
- assert.equal(await saving,false);assert.equal(raw,previous);assert.equal(store.getSnapshot().status,'failed');assert.match(store.getSnapshot().record!.current.project.files['src/greeting.ts'],/keep after failure/);
- fail=false;assert.equal(await store.flush(),true);const reopened=new ProjectDraftStore(()=>storage);await reopened.load(initialDraft);assert.match(reopened.getSnapshot().record!.current.project.files['src/greeting.ts'],/keep after failure/);
+ store.edit('src/local-reply.ts','export const value="pending";');const saving=store.flush();await new Promise(resolve=>setImmediate(resolve));store.edit('src/local-reply.ts','export const value="keep after failure";');rejectWrite(new Error('disk unavailable'));
+ assert.equal(await saving,false);assert.equal(raw,previous);assert.equal(store.getSnapshot().status,'failed');assert.match(store.getSnapshot().record!.current.project.files['src/local-reply.ts'],/keep after failure/);
+ fail=false;assert.equal(await store.flush(),true);const reopened=new ProjectDraftStore(()=>storage);await reopened.load(initialDraft);assert.match(reopened.getSnapshot().record!.current.project.files['src/local-reply.ts'],/keep after failure/);
 });
 
 test('queued reference choices preserve each preceding whole project and finish with the last choice',async()=>{

@@ -9,7 +9,7 @@ export const stageOneLessons: ProjectLesson[] = [
     title: '发出一次模型请求',
     order: 10,
     stage: 'S1',
-    version: '2',
+    version: '3',
     checksVersion: '1',
     status: 'published',
     prerequisites: ['能读写 TypeScript 函数、对象与 async/await'],
@@ -22,11 +22,11 @@ export const stageOneLessons: ProjectLesson[] = [
     conversation: {
       mode: 'single-round',
       promptScaffold: 'guided',
-      relatedFiles: ['src/contracts.ts', 'src/greeting.ts'],
+      relatedFiles: ['src/contracts.ts', 'src/local-reply.ts'],
       intro: {
-        summary: '本课把业务助理 Agent 的入口从本地问候函数改成异步模型调用，并在派发请求前拦截空白输入。',
+        summary: '本课把业务助理 Agent 的入口从本地占位回复改成异步模型调用，并在派发请求前拦截空白输入。',
         scaffoldNotice: {
-          text: '网页沙箱、运行轨迹和 src/contracts.ts 中的 Adapters 接口已经提供，本课只改动 src/main.ts。工具查询在 S2 加入，金额字段校验与报告审批分别在 S1 后续课时和 S4 展开。',
+          text: '网页沙箱、运行轨迹和 src/contracts.ts 中的 Adapters 接口已经提供，本课只改动 src/main.ts。起点里的 src/local-reply.ts 只是本地占位，接入模型后不再需要，参考实现会把它删掉。工具查询在 S2 加入，金额字段校验与报告审批分别在 S1 后续课时和 S4 展开。',
           anchors: [
             {
               target: 'starter',
@@ -38,11 +38,11 @@ export const stageOneLessons: ProjectLesson[] = [
         },
         observe: {
           prompt: '先运行练习起点，查看执行轨迹与返回值，确认当前工程尚未发起任何模型请求。',
-          expectedPhenomenon: '入口函数只调用 greet 返回问候语，执行轨迹中没有 model-request 事件。',
+          expectedPhenomenon: '入口函数只调用 localReply 返回本地占位回答，执行轨迹中没有 model-request 事件。',
           anchor: {
             target: 'starter',
             file: 'src/main.ts',
-            snippet: 'const message = greet(name);',
+            snippet: 'const answer = localReply(input);',
           },
         },
         notes: [

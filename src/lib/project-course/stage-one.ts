@@ -1,5 +1,4 @@
 import type { ProjectSource } from '../execution/types';
-import { minimalProject } from './minimal';
 
 const contracts = `export interface ModelRequest {
   input: string;
@@ -13,20 +12,41 @@ export interface Adapters {
 `;
 
 export const firstModelStarter: ProjectSource = {
-  ...minimalProject, version: 'request-start-v1',
-  files: { ...minimalProject.files, 'src/contracts.ts': contracts },
+  id: 'business-assistant',
+  version: 'request-start-v2',
+  entry: 'src/main.ts',
+  files: {
+    'src/main.ts': `import { localReply } from './local-reply';
+
+export function run(input: string) {
+  const answer = localReply(input);
+  console.log(answer);
+  return { answer };
+}
+`,
+    'src/local-reply.ts': `export function localReply(input: string) {
+  return '尚未接入模型，收到：' + input;
+}
+`,
+    'src/contracts.ts': contracts,
+  },
 };
 
 export const firstModelProject: ProjectSource = {
-  ...firstModelStarter, version: 'request-v1',
-  files: { ...firstModelStarter.files, 'src/main.ts': `import type { Adapters } from './contracts';
+  id: 'business-assistant',
+  version: 'request-v2',
+  entry: 'src/main.ts',
+  files: {
+    'src/contracts.ts': contracts,
+    'src/main.ts': `import type { Adapters } from './contracts';
 
 export async function run(input: string, adapters: Adapters) {
   if (!input.trim()) throw new Error('请输入问题');
   const response = await adapters.model({ input, max_output_tokens: 512 });
   return { answer: response.output_text };
 }
-` },
+`,
+  },
 };
 
 export const instructionStarter: ProjectSource = {

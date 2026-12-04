@@ -25,16 +25,16 @@ test('one project draft continues through lessons and a new runtime reads the sa
   const store = new ProjectDraftStore(() => storage);
   const server = store.getServerSnapshot(); await store.load(first);
   assert.equal(store.getServerSnapshot(), server); assert.equal(server.record, null);
-  store.edit('src/greeting.ts', 'export function greet(name: string) { return "mine:" + name; }');
+  store.edit('src/local-reply.ts', 'export function localReply(input: string) { return "mine:" + input; }');
   await store.load(second);
-  assert.match(store.getSnapshot().record!.current.project.files['src/greeting.ts'], /mine:/);
+  assert.match(store.getSnapshot().record!.current.project.files['src/local-reply.ts'], /mine:/);
   assert.equal(store.getSnapshot().record!.current.base.project.version, firstModelStarter.version);
   assert.equal(await store.flush(), true);
   const restored = new ProjectDraftStore(() => storage);
   await restored.load(second);
   const current = restored.getSnapshot().record!.current;
   assert.equal(current.revision, 1);
-  assert.deepEqual((await executeSandbox({ project: current.project, data: 'next lesson' })).value, { message: 'mine:next lesson' });
+  assert.deepEqual((await executeSandbox({ project: current.project, data: 'next lesson' })).value, { answer: 'mine:next lesson' });
   assert.equal(storage.getItem('agent-lab:draft:v1:0.3'), 'legacy original');
 });
 
@@ -42,15 +42,15 @@ test('reference and checkpoint switches archive the entire current draft before 
   const storage = memoryStorage();
   const store = new ProjectDraftStore(() => storage); await store.load(first);
   store.edit('src/main.ts', 'export function run() { return "my main"; }');
-  store.edit('src/greeting.ts', 'export const original = "my module";');
+  store.edit('src/local-reply.ts', 'export const original = "my module";');
   assert.equal(await store.saveCheckpoint('完成首次修改', first.lessonId), true);
   const point = store.getSnapshot().record!.checkpoints[0];
   assert.equal(await store.useReference({ ...first, kind: 'reference', project: firstModelProject }), true);
-  assert.equal(store.getSnapshot().record!.checkpoints.at(-1)!.draft.project.files['src/greeting.ts'], 'export const original = "my module";');
+  assert.equal(store.getSnapshot().record!.checkpoints.at(-1)!.draft.project.files['src/local-reply.ts'], 'export const original = "my module";');
   assert.equal(store.getSnapshot().record!.checkpoints.at(-1)!.reason, 'before-switch');
   assert.equal(await store.restoreCheckpoint(point.id), true);
   assert.equal(store.getSnapshot().record!.current.project.files['src/main.ts'], 'export function run() { return "my main"; }');
-  assert.equal(store.getSnapshot().record!.current.project.files['src/greeting.ts'], 'export const original = "my module";');
+  assert.equal(store.getSnapshot().record!.current.project.files['src/local-reply.ts'], 'export const original = "my module";');
   assert.equal(store.getSnapshot().record!.checkpoints.at(-1)!.draft.project.version, firstModelProject.version);
   const reopened = new ProjectDraftStore(() => storage); await reopened.load(second);
   assert.deepEqual(reopened.getSnapshot().record, store.getSnapshot().record);
@@ -61,7 +61,7 @@ test('failed archival cannot replace code and autosave failure retains edits for
   let quota = false;
   const access = () => ({ getItem: storage.getItem, setItem: (key: string, value: string) => { if (quota) throw new Error('quota'); storage.setItem(key, value); } });
   const store = new ProjectDraftStore(access); await store.load(first);
-  store.edit('src/greeting.ts', 'export function greet() { return "unsaved work"; }');
+  store.edit('src/local-reply.ts', 'export function localReply() { return "unsaved work"; }');
   quota = true;
   assert.equal(await store.flush(), false);
   const before = structuredClone(store.getSnapshot().record);
@@ -71,7 +71,7 @@ test('failed archival cannot replace code and autosave failure retains edits for
   assert.match(JSON.stringify(store.getSnapshot().record), /unsaved work/);
   quota = false; assert.equal(await store.flush(), true);
   const reopened = new ProjectDraftStore(access); await reopened.load(first);
-  assert.equal(reopened.getSnapshot().record!.current.project.files['src/greeting.ts'], before!.current.project.files['src/greeting.ts']);
+  assert.equal(reopened.getSnapshot().record!.current.project.files['src/local-reply.ts'], before!.current.project.files['src/local-reply.ts']);
 });
 
 test('a later lesson adds only explicitly requested missing scaffold files', async () => {
@@ -82,9 +82,9 @@ test('a later lesson adds only explicitly requested missing scaffold files', asy
   assert.equal(await store.addProvidedFiles(instructionStarter), true);
   assert.equal(store.getSnapshot().record!.current.project.files['src/main.ts'], 'export function run() { return "my implementation"; }');
   assert.equal(store.getSnapshot().record!.current.project.files['src/prompt.ts'], instructionStarter.files['src/prompt.ts']);
-  const updated = { ...first, project: { ...firstModelStarter, version: 'request-start-v2' } };
+  const updated = { ...first, project: { ...firstModelStarter, version: 'request-start-v3' } };
   const reopened = new ProjectDraftStore(() => storage); await reopened.load(updated);
-  assert.equal(reopened.getSnapshot().record!.current.base.project.version, 'request-start-v1');
+  assert.equal(reopened.getSnapshot().record!.current.base.project.version, firstModelStarter.version);
   assert.equal(reopened.getSnapshot().record!.current.base.project.files['src/main.ts'], firstModelStarter.files['src/main.ts']);
   assert.equal(reopened.getSnapshot().record!.current.project.files['src/main.ts'], 'export function run() { return "my implementation"; }');
 });
@@ -139,7 +139,7 @@ test('an older structured draft keeps a matching default input when opened on th
 test('custom and empty inputs survive lesson changes and refresh without changing code revisions', async () => {
   const storage = memoryStorage();
   const store = new ProjectDraftStore(() => storage); await store.load(first);
-  store.edit('src/greeting.ts', 'export function greet() { return "my preserved code"; }');
+  store.edit('src/local-reply.ts', 'export function localReply() { return "my preserved code"; }');
   const before = structuredClone(store.getSnapshot().record!.current);
   const input = '我的第一行问题\n我的补充要求';
   store.editInput(input);

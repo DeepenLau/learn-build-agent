@@ -57,11 +57,15 @@ export function MobileLessonReader({
   );
 
   const defaultFile = useMemo(() => {
+    const firstPresent = diffSummary?.changedFiles.find(item =>
+      Object.hasOwn(lesson.reference.files, item.path),
+    );
+    if (firstPresent) return firstPresent.path;
     if (diffSummary && diffSummary.changedFiles.length > 0) {
       return diffSummary.changedFiles[0].path;
     }
     return lesson.reference.entry;
-  }, [diffSummary, lesson.reference.entry]);
+  }, [diffSummary, lesson.reference.entry, lesson.reference.files]);
 
   const [segment, setSegment] = useState<MobileSegment>('dialog');
   const [selectedFile, setSelectedFile] = useState(defaultFile);
@@ -90,9 +94,11 @@ export function MobileLessonReader({
       .map(path => ({ path, added: 0, removed: 0 }));
   }, [diffSummary, conversation, lesson.reference.files]);
 
-  const safeFile = Object.hasOwn(lesson.reference.files, selectedFile)
-    ? selectedFile
-    : defaultFile;
+  const safeFile =
+    Object.hasOwn(lesson.reference.files, selectedFile) ||
+    (!isDiagnostic && Object.hasOwn(lesson.starter.files, selectedFile))
+      ? selectedFile
+      : defaultFile;
 
   function jumpToAnchor(anchor: CodeAnchor) {
     const resolved = resolveCodeAnchor(lesson, anchor);
