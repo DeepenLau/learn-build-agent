@@ -47,7 +47,7 @@ export const contextBudgetLessons: ProjectLesson[] = [
     order: 440,
     check: 'context-fixed',
     legacyTopics: ['0.7', '3.6'],
-    prerequisites: ['完成「换月份与渠道复验连续追问」，能区分保存的完整轮与本次模型请求'],
+    prerequisites: ['完成「按完整轮保留调用与回执」，能区分保存的完整轮与本次模型请求'],
     starter: contextFixedStarter,
     reference: contextFixedProject,
     conversation: {
@@ -153,7 +153,7 @@ export const contextBudgetLessons: ProjectLesson[] = [
       intro: {
         summary: '本课在 src/context-budget.ts 中按完整轮倒序选择最近的历史对话，并结合 maxHistoryTurns 与上下文窗口余量决定实际发送的轮数。',
         scaffoldNotice: {
-          text: '练习起点已把旧历史按用户消息拆分为 previous 轮次并逐轮调用 validateTurn 校验配对，也已算好当前轮固定成本和 output。本课只修改 src/context-budget.ts 的历史选择循环；精简冗长工具回执与滚动摘要在后两课展开。',
+          text: '练习起点已把旧历史按用户消息拆分为 previous 轮次并逐轮调用 validateTurn 校验配对，也已算好当前轮固定成本和 output。本课只修改 src/context-budget.ts 的历史选择循环；滚动摘要在下一课展开，精简冗长工具回执在进阶课「精简工具结果并保留查询依据」展开。',
           anchors: [
             {
               target: 'starter',
@@ -348,7 +348,7 @@ export const contextBudgetLessons: ProjectLesson[] = [
     order: 470,
     check: 'context-summary',
     legacyTopics: ['3.9', '3.6', '16.3'],
-    prerequisites: ['完成「精简工具结果并保留查询依据」，能区分原始会话、发送窗口和当前事实'],
+    prerequisites: ['完成「按完整轮选择最近的历史」，能区分原始会话、发送窗口和当前事实'],
     starter: contextSummaryStarter,
     reference: contextSummaryProject,
     suggestedInputs: [
@@ -362,7 +362,7 @@ export const contextBudgetLessons: ProjectLesson[] = [
       intro: {
         summary: '本课把超出发送窗口的历史完整轮自动合并进程序核对的结构化滚动摘要，让较早轮次的查询条件可以继续支撑追问，同时强制当前金额重新查工具。',
         scaffoldNotice: {
-          text: '练习起点已提供 src/context-memory.ts（兼容 schema 1 并写入 schema 2，接近 16 KB 时按顺序整轮移出更新摘要）与 src/context-summary.ts（事实提取、合并、投影与校验）。本课修改 src/main.ts、src/context-budget.ts 和 src/context-prompt.ts 完成接线；摘要证据核对规则在下一课拆解。',
+          text: '练习起点已提供 src/context-memory.ts（兼容 schema 1 并写入 schema 2，接近 16 KB 时按顺序整轮移出更新摘要）与 src/context-summary.ts（事实提取、合并、投影与校验）。本课修改 src/main.ts、src/context-budget.ts 和 src/context-prompt.ts 完成接线；摘要证据核对规则在进阶课「用原工具证据核对摘要」拆解。',
           anchors: [
             {
               target: 'starter',

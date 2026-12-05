@@ -659,6 +659,8 @@ export interface LessonNeighborNavigation {
   current: ProjectNavigationItem | null;
   prev: ProjectNavigationItem | null;
   next: ProjectNavigationItem | null;
+  /** 从核心课前往下一节核心课时，中间跳过的进阶课数量。 */
+  skippedAdvanced: number;
   isOptional: boolean;
   requiredIndex: number | null;
   requiredTotal: number;
@@ -671,10 +673,18 @@ export function getLessonNeighborNavigation(
 ): LessonNeighborNavigation {
   const index = navigation.findIndex(item => item.id === lessonId);
   const current = index >= 0 ? navigation[index] : null;
-  const prev = index > 0 ? navigation[index - 1] : null;
-  const next = index >= 0 && index + 1 < navigation.length ? navigation[index + 1] : null;
+  const sequentialPrev = index > 0 ? navigation[index - 1] : null;
+  const prevCore = current?.core ? (navigation.slice(0, index).findLast(item => item.core) ?? null) : null;
+  const prev = prevCore ?? sequentialPrev;
+  const sequentialNext = index >= 0 && index + 1 < navigation.length ? navigation[index + 1] : null;
+  // 在核心课上，下一课直接指向下一节核心课，中间的进阶课从目录进入。
+  const nextCore = current?.core ? (navigation.slice(index + 1).find(item => item.core) ?? null) : null;
+  const next = nextCore ?? sequentialNext;
+  const skippedAdvanced = nextCore ? navigation.indexOf(nextCore) - index - 1 : 0;
   const required = navigation.filter(item => !item.optional);
   const requiredPos = required.findIndex(item => item.id === lessonId);
+  const corePath = required.filter(item => item.core);
+  const corePos = corePath.findIndex(item => item.id === lessonId);
   const isOptional = Boolean(current?.optional);
   const requiredIndex = requiredPos >= 0 ? requiredPos + 1 : null;
   const requiredTotal = required.length;
@@ -684,8 +694,11 @@ export function getLessonNeighborNavigation(
     if (isOptional) {
       badgeText = 'E0 · 选修';
     } else if (requiredIndex !== null) {
-      const padded = String(requiredIndex).padStart(2, '0');
-      badgeText = `${current.stage} · ${padded}/${requiredTotal}`;
+      // 核心课显示它在核心路径上的位置；进阶课不占核心序号。
+      badgeText =
+        corePos >= 0
+          ? `${current.stage} · 核心 ${String(corePos + 1).padStart(2, '0')}/${corePath.length}`
+          : `${current.stage} · 进阶`;
     }
   }
 
@@ -693,6 +706,7 @@ export function getLessonNeighborNavigation(
     current,
     prev,
     next,
+    skippedAdvanced,
     isOptional,
     requiredIndex,
     requiredTotal,

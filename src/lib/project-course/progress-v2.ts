@@ -7,6 +7,7 @@ import {
   readProjectProgress,
 } from './progress';
 import type { RecordStorage } from './record-storage';
+import { isCoreLesson } from './tracks';
 
 export const projectProgressV2Key = 'agent-lab:project-progress:v2';
 
@@ -77,6 +78,14 @@ export interface ProjectProgressSummary {
   optionalTotal: number;
   optionalPassedCount: number;
   optionalDialogCompletedCount: number;
+  /** 核心路径课时数与进度；主进度以它为准。 */
+  coreTotal: number;
+  corePassedCount: number;
+  coreDialogCompletedCount: number;
+  coreUnstartedCount: number;
+  /** 主线中不在核心路径上的进阶课，单独计数。 */
+  advancedTotal: number;
+  advancedPassedCount: number;
   lastLessonId: string | null;
   statusByLessonId: Record<string, LessonProgressStatus>;
   byStage: Record<string, StageProgressSummary>;
@@ -198,6 +207,11 @@ export function summarizeProjectProgress(
   let optionalTotal = 0;
   let optionalPassedCount = 0;
   let optionalDialogCompletedCount = 0;
+  let coreTotal = 0;
+  let corePassedCount = 0;
+  let coreDialogCompletedCount = 0;
+  let advancedTotal = 0;
+  let advancedPassedCount = 0;
 
   const statusByLessonId: Record<string, LessonProgressStatus> = {};
   const byStage: Record<string, StageProgressSummary> = {};
@@ -229,6 +243,14 @@ export function summarizeProjectProgress(
       if (status === 'passed') passedCount += 1;
       else if (status === 'dialog-completed') dialogCompletedCount += 1;
       else unstartedCount += 1;
+      if (isCoreLesson(lesson.id)) {
+        coreTotal += 1;
+        if (status === 'passed') corePassedCount += 1;
+        else if (status === 'dialog-completed') coreDialogCompletedCount += 1;
+      } else {
+        advancedTotal += 1;
+        if (status === 'passed') advancedPassedCount += 1;
+      }
     }
   }
 
@@ -240,6 +262,12 @@ export function summarizeProjectProgress(
     optionalTotal,
     optionalPassedCount,
     optionalDialogCompletedCount,
+    coreTotal,
+    corePassedCount,
+    coreDialogCompletedCount,
+    coreUnstartedCount: coreTotal - corePassedCount - coreDialogCompletedCount,
+    advancedTotal,
+    advancedPassedCount,
     lastLessonId: progress.lastLessonId,
     statusByLessonId,
     byStage,

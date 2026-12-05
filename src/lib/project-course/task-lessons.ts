@@ -58,7 +58,7 @@ export const taskLessons: ProjectLesson[] = [
     check: 'task-order',
     starter: taskSequenceStarter,
     reference: taskSequenceProject,
-    prerequisites: ['完成「关联旧值并保存偏好纠正」和报告生成与审批；能找到 answerQuestion、composeReport 与 runReportCommand'],
+    prerequisites: ['完成报告生成与审批；能找到 answerQuestion、composeReport 与 runReportCommand'],
     legacyTopics: ['1.2', '3.1', '5.1', '5.2', '5.3'],
     conversation: {
       mode: 'single-round',
@@ -67,7 +67,7 @@ export const taskLessons: ProjectLesson[] = [
       intro: {
         summary: '本课在入口接入 task- 命令分发，并把 runProgress 的推进上限调整为最多两步，让程序按 query → report → approval 的明确顺序推进并在查询失败时转入 blocked。',
         scaffoldNotice: {
-          text: '练习起点已提供 src/task-context.ts（捕获当前会话的来源摘要供任务沿用）、src/task-run.ts（内存任务入口）和 src/task-progress.ts 中的 advanceProgress，上一阶段的 src/report.ts 也已导出 composeReport。本课只修改 src/main.ts 与 src/task-progress.ts；JSON 序列化与持久任务检查点将在后两课展开。',
+          text: '练习起点已提供 src/task-context.ts（捕获当前会话的来源摘要供任务沿用）、src/task-run.ts（内存任务入口）和 src/task-progress.ts 中的 advanceProgress，上一阶段的 src/report.ts 也已导出 composeReport。本课只修改 src/main.ts 与 src/task-progress.ts；持久任务检查点将在下一课展开，任务状态 JSON 序列化与校验在进阶课「只把可恢复的数据写进 JSON」展开。',
           anchors: [
             {
               target: 'starter',
@@ -247,7 +247,7 @@ export const taskLessons: ProjectLesson[] = [
     check: 'task-checkpoint',
     starter: taskCheckpointStarter,
     reference: taskCheckpointProject,
-    prerequisites: ['完成任务 JSON 校验，能区分业务状态与临时资源'],
+    prerequisites: ['完成「按执行位置推进查询与报告」，能按 query 与 report 阶段顺序推进任务并核对任务状态'],
     legacyTopics: ['5.5', '5.6', '5.12', '16.4'],
     conversation: {
       mode: 'single-round',
@@ -256,7 +256,7 @@ export const taskLessons: ProjectLesson[] = [
       intro: {
         summary: '本课在 src/task-run.ts 的阶段推进循环中接入真实 io.save 持久化，确保查到的事实和生成的报告按 revision 落盘后才返回 persisted: true，后续新运行恢复时不再重复查询。',
         scaffoldNotice: {
-          text: '练习起点已在 src/task-run.ts 准备好 task-start、task-inspect、task-resume 命令、io.lock 与 io.load 读写以及源码与模式守卫，只在推进循环末尾用本地递增 revision 假装保存。本课只修改 src/task-run.ts 一处写入调用；源码与模式复核将在下一课拆解验证。',
+          text: '练习起点已在 src/task-run.ts 准备好 task-start、task-inspect、task-resume 命令、io.lock 与 io.load 读写以及源码与模式守卫，只在推进循环末尾用本地递增 revision 假装保存。本课只修改 src/task-run.ts 一处写入调用；源码与模式复核在进阶课「核对源码与配置后再恢复」拆解验证。',
           anchors: [
             {
               target: 'starter',
@@ -444,7 +444,7 @@ export const taskLessons: ProjectLesson[] = [
     check: 'task-approval',
     starter: taskApprovalStarter,
     reference: taskApprovalProject,
-    prerequisites: ['完成恢复前校验；完成「交付已批准报告并核对实际文件」，能核对批准、撤销与幂等交付'],
+    prerequisites: ['完成「保存下一步并从新运行读回」和「交付已批准报告并核对实际文件」，能从检查点恢复任务并核对批准、撤销与幂等交付'],
     legacyTopics: ['11.3', '11.4', '11.5', '11.6', '11.7', '13.2'],
     conversation: {
       mode: 'single-round',
@@ -453,7 +453,7 @@ export const taskLessons: ProjectLesson[] = [
       intro: {
         summary: '本课打通持久任务检查点与报告审批账本：把已生成的报告登记为固定审批对象，在恢复时始终以报告账本中的可信决定与有效期为准推进审批、续期与交付。',
         scaffoldNotice: {
-          text: '练习起点已在 src/report-approval.ts 导出 checkStored，并在 src/task-approval.ts 提供了 approvalSnapshot 与 readTaskReport，但 ensureTaskReport 仍是占位错误，src/task-run.ts 也尚未接入审批与交付分支。本课修改 src/task-approval.ts 与 src/task-run.ts；下一课将在挑战场景下核对未知交付回执。',
+          text: '练习起点已在 src/report-approval.ts 导出 checkStored，并在 src/task-approval.ts 提供了 approvalSnapshot 与 readTaskReport，但 ensureTaskReport 仍是占位错误，src/task-run.ts 也尚未接入审批与交付分支。本课修改 src/task-approval.ts 与 src/task-run.ts；重建环境后核对未知交付回执在进阶课「重建运行环境并核对未知交付」展开。',
           anchors: [
             {
               target: 'starter',

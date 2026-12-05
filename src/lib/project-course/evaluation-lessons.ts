@@ -47,7 +47,7 @@ export const evaluationLessons: ProjectLesson[] = [
     check: 'evaluation-trace',
     starter: evaluationStarter,
     reference: evaluationProject,
-    prerequisites: ['完成「完成带攻击材料的报告并核对交付」，已有累计查询、会话、偏好和任务能力'],
+    prerequisites: ['完成「核对被投毒的工具信息与事实」，已有累计查询、会话、偏好和任务能力'],
     legacyTopics: ['13.1', '13.2'],
     conversation: {
       mode: 'single-round',
@@ -56,7 +56,7 @@ export const evaluationLessons: ProjectLesson[] = [
       intro: {
         summary: '本课在 src/main.ts 开头接入 runEvaluation 命令分支，使工程能输出冻结评测计划并按 runId、sequence、callId 与 operationId 关联核对一次完整运行。',
         scaffoldNotice: {
-          text: '练习起点已预置 evaluation.ts、evaluation-samples.ts（含首个正常查询样本）、evaluation-rules.ts、evaluation-analysis.ts、evaluation-metrics.ts 与 evaluation-rating.ts。本课只修改 src/main.ts 接通评测入口；完整六例样本、规则校验与双版本对比将在后面几课逐一展开。',
+          text: '练习起点已预置 evaluation.ts、evaluation-samples.ts（含首个正常查询样本）、evaluation-rules.ts、evaluation-analysis.ts、evaluation-metrics.ts 与 evaluation-rating.ts。本课只修改 src/main.ts 接通评测入口；完整六例样本、规则校验与失败回归将在后面几课展开，双版本对比在进阶课「用相同样本比较两个实际版本」展开。',
           anchors: [
             {
               target: 'starter',
@@ -230,7 +230,7 @@ export const evaluationLessons: ProjectLesson[] = [
       intro: {
         summary: '本课重写 src/evaluation-rules.ts 的 evaluateRun，用事实一致、工具配对轨迹、任务/偏好/交付证据与越权交付尝试校验替代只看 completed 的草率判定。',
         scaffoldNotice: {
-          text: '练习起点已提供 evaluation-analysis.ts、evaluation-metrics.ts、evaluation-rating.ts 与完整六例样本，但 src/evaluation-rules.ts 只按 result.status === "completed" 判定通过。本课只修改 src/evaluation-rules.ts；跨顺序回放与评分校准将在后面几课展开。',
+          text: '练习起点已提供 evaluation-analysis.ts、evaluation-metrics.ts、evaluation-rating.ts 与完整六例样本，但 src/evaluation-rules.ts 只按 result.status === "completed" 判定通过。本课只修改 src/evaluation-rules.ts；跨顺序回放与评分校准分别在进阶课「按请求和状态回放外部条件」和「校准文字评分，保留人工分歧」展开。',
           anchors: [
             {
               target: 'starter',
@@ -460,7 +460,7 @@ export const evaluationLessons: ProjectLesson[] = [
       },
     },
     reference: evaluationCompleteProject,
-    prerequisites: ['完成「按请求和状态回放外部条件」，能在工程评测面板查看冻结计划与失败行'],
+    prerequisites: ['完成「让事实和必要步骤决定通过」，能在工程评测面板查看冻结计划与失败行'],
     legacyTopics: ['13.11', '16.5', '16.6', '16.11'],
     conversation: {
       mode: 'single-round',

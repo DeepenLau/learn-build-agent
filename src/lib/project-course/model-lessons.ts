@@ -204,7 +204,7 @@ export const modelLessons: ProjectLesson[] = [
     checksVersion: '1',
     status: 'published',
     modelErrors: true,
-    prerequisites: ['完成「分清断流、停止与完整回答」与字段校验；无需真实模型配置'],
+    prerequisites: ['能区分流式片段与完整响应，并完成字段校验；无需真实模型配置'],
     legacyTopics: ['4.2', '4.3', '4.4', '4.5', '4.12'],
     starter: structuredAnswerProject,
     reference: structuredAnswerProject,

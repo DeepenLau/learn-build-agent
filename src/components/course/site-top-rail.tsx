@@ -42,8 +42,8 @@ export function SiteTopRail({
     [summary.lastLessonId, lessons],
   );
 
-  const totalMain = summary.requiredTotal || requiredTotal;
-  const passedCount = loaded ? summary.passedCount : 0;
+  const totalMain = summary.coreTotal || requiredTotal;
+  const passedCount = loaded ? summary.corePassedCount : 0;
 
   const syncSlider = useCallback(
     (instant: boolean) => {
@@ -131,7 +131,7 @@ export function SiteTopRail({
               <span className="bp-hide-mobile">课程目录</span>
               <span className="bp-show-mobile">目录</span>
               <span className="bp-nav-count bp-hide-mobile">
-                已通过 {passedCount}/{totalMain}
+                核心已通过 {passedCount}/{totalMain}
               </span>
             </Link>
             <Link

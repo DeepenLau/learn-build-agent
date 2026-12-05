@@ -22,7 +22,7 @@ export const salesLessons: ProjectLesson[] = [
     id: 'describe-sales-tool',
     title: '观察模型提出的查询请求',
     order: 200,
-    prerequisites: ['完成「换一批记录检查结构化回答」，能找到模型的完整 output'],
+    prerequisites: ['完成「检查金额与来源字段」，能找到模型的完整 output'],
     legacyTopics: ['0.2', '1.1', '1.2', '1.3', '1.5', '1.6', '2.1', '2.2', '4.1', '10.1'],
     starter: describeToolStarter,
     reference: describeToolProject,

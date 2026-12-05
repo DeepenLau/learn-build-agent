@@ -231,8 +231,8 @@ export function WorkspaceTopRail({
             <SheetHeader className="border-b border-border px-4 py-3.5 pr-12">
               <SheetTitle className="text-sm font-semibold">课程目录</SheetTitle>
               <SheetDescription className="font-mono text-xs tabular-nums">
-                主线已通过 {progress.summary.passedCount}/{progress.summary.requiredTotal} ·
-                已完成对话 {progress.summary.dialogCompletedCount}
+                核心已通过 {progress.summary.corePassedCount}/{progress.summary.coreTotal} · 进阶{' '}
+                {progress.summary.advancedPassedCount}/{progress.summary.advancedTotal}
               </SheetDescription>
               <div className="relative mt-2.5">
                 <Search
@@ -324,6 +324,11 @@ export function WorkspaceTopRail({
                                     />
                                   )}
                                   <span className="min-w-0 flex-1 truncate">{item.title}</span>
+                                  {!item.core && !item.optional ? (
+                                    <span className="shrink-0 rounded-[4px] border border-border px-1 text-[10px] font-normal text-muted-foreground">
+                                      进阶
+                                    </span>
+                                  ) : null}
                                 </Link>
                               </li>
                             );
@@ -407,7 +412,7 @@ export function WorkspaceTopRail({
               <Link
                 href={`/project/${neighbors.next.id}`}
                 aria-label={`下一课：${neighbors.next.title}`}
-                title={`下一课：${neighbors.next.title}`}
+                title={`下一课：${neighbors.next.title}${neighbors.skippedAdvanced > 0 ? `（中间 ${neighbors.skippedAdvanced} 节进阶课可从目录进入）` : ''}`}
                 className="inline-grid h-full w-6 shrink-0 place-items-center text-muted-foreground no-underline hover:bg-accent hover:text-foreground sm:w-7"
               >
                 <ChevronRight className="size-3.5" aria-hidden="true" />

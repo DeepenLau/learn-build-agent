@@ -122,7 +122,7 @@ test('getLessonNeighborNavigation returns required index, optional badge, and pr
   assert.ok(first.next);
   assert.equal(first.requiredIndex, 1);
   assert.equal(first.requiredTotal, 108);
-  assert.equal(first.badgeText, 'S1 · 01/108');
+  assert.equal(first.badgeText, 'S1 · 核心 01/53');
 
   const optional = getLessonNeighborNavigation(projectNavigation, 'configure-openai');
   assert.equal(optional.isOptional, true);

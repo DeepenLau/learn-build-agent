@@ -61,7 +61,7 @@ export const analysisLessons: ProjectLesson[] = [
       { label: '分析无记录月份（空集）', input: '分析2026-08华东线上销售额，生成JSON产物' },
     ],
     prerequisites: [
-      '完成「修复跨范围的工具结果」，能沿同一个查询入口保留会话、偏好、报告、任务与 MCP；能区分金额、记录条数和商品件数',
+      '完成「核对工具文本与结构化事实」，能沿同一个查询入口保留会话、偏好、报告、任务与 MCP；能区分金额、记录条数和商品件数',
     ],
     legacyTopics: ['2.2', '2.4', '9.1', '9.2', '9.3', '10.1'],
     conversation: {
@@ -72,7 +72,7 @@ export const analysisLessons: ProjectLesson[] = [
       intro: {
         summary: '本课把受限分析工具 analyze_sales 接入现有的工具循环、上下文摘要与精简链路，让模型在同一个 Agent 中生成受限片段并读回 JSON 产物元数据。',
         scaffoldNotice: {
-          text: '练习起点已提供 src/analysis-contract.ts、src/analysis-tool.ts（第一版结构校验）和 src/analysis-history.ts（含分析证据与下一阶段修复预留 helper），隔离子 QuickJS 运行器由宿主提供。本课修改 src/agent.ts、src/queries.ts、src/prompt.ts、src/context-summary.ts 与 src/context-compact.ts；独立金额与来源核对在下一课展开，受控代码修复在 S8 展开。',
+          text: '练习起点已提供 src/analysis-contract.ts、src/analysis-tool.ts（第一版结构校验）和 src/analysis-history.ts（含分析证据与进阶修复预留 helper），隔离子 QuickJS 运行器由宿主提供。本课修改 src/agent.ts、src/queries.ts、src/prompt.ts、src/context-summary.ts 与 src/context-compact.ts；独立金额与来源核对在下一课展开，受控代码修复在 S8 的分析修复进阶课展开。',
           anchors: [
             {
               target: 'starter',
@@ -98,7 +98,7 @@ export const analysisLessons: ProjectLesson[] = [
           },
           {
             title: '为什么 analysis-history.ts 里已经出现了 repair_analysis？',
-            body: 'analysis-history.ts 预置了 S8 受控修复会复用的历史证据配对校验。本课没有注册 repair_analysis，只接入 analyze_sales 的成功与失败分支。',
+            body: 'analysis-history.ts 预置了 S8 分析修复进阶课会复用的历史证据配对校验。本课没有注册 repair_analysis，只接入 analyze_sales 的成功与失败分支。',
           },
         ],
       },
@@ -296,7 +296,7 @@ export const analysisLessons: ProjectLesson[] = [
       intro: {
         summary: '本课零源码改动，通过切换编译错误、运行异常和普通 error 日志三个场景，辨认不同失败阶段以及不可变分析快照 sourceDigest 的定位边界。',
         scaffoldNotice: {
-          text: '业务工程沿用上一课已完成的完整核对实现，本课不修改源码。请通过沙箱控制台的场景切换器依次观察 analysis-compile、analysis-runtime 与 analysis-log；基于快照与补丁的受控代码修复会在 S8 展开。',
+          text: '业务工程沿用上一课已完成的完整核对实现，本课不修改源码。请通过沙箱控制台的场景切换器依次观察 analysis-compile、analysis-runtime 与 analysis-log；基于快照与补丁的受控代码修复在 S8 的分析修复进阶课展开。',
           anchors: [
             {
               target: 'reference',
@@ -387,7 +387,7 @@ export const analysisLessons: ProjectLesson[] = [
                   file: 'src/analysis-tool.ts',
                   snippet: "    const invalid = (message: string, fields: string[]) => ({ ok: false, code: 'analysis_validation', analysisId: execution.snapshot.id, failure: { kind: 'validation', code: 'analysis_validation', message, fields } });",
                 },
-                text: '无论是运行器报错还是业务校验失败，回执都携带本次 execution.snapshot.id，为 S8 绑定 baseDigest 的最小补丁修复留出准确证据。',
+                text: '无论是运行器报错还是业务校验失败，回执都携带本次 execution.snapshot.id，为 S8 分析修复进阶课中绑定 baseDigest 的最小补丁修复留出准确证据。',
               },
             ],
             nextAction: {

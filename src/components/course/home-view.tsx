@@ -339,7 +339,7 @@ export function HomeView({ catalog, slices }: HomeViewProps) {
                   <>
                     <div className="bp-resume-strip">
                       <span className="bp-role-tag bp-tabular" data-tone="agent">
-                        已通过 {summary.passedCount} / {totalMain}
+                        核心已通过 {summary.corePassedCount} / {summary.coreTotal}
                       </span>
                       <span>
                         上次停在：

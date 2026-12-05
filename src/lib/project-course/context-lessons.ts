@@ -41,7 +41,7 @@ export const contextLessons: ProjectLesson[] = [
     title: '让完整对话留在选中的会话',
     order: 400,
     check: 'context-lifecycle',
-    prerequisites: ['完成「沿首个错误修复查询与比较」，能核对 runAgent 的完整工具轮和事实来源；无需真实模型配置'],
+    prerequisites: ['完成「修复多发一次的循环并核对中断」，能核对 runAgent 的完整工具轮和事实来源；无需真实模型配置'],
     legacyTopics: ['3.1', '3.2'],
     starter: contextStarter,
     reference: contextLifecycleProject,
@@ -257,7 +257,7 @@ export const contextLessons: ProjectLesson[] = [
       intro: {
         summary: '本课修复 historyFor 过滤掉 function_call 导致的调用回执断链问题，确保送入模型的每一轮历史都按完整轮成对保留。',
         scaffoldNotice: {
-          text: '练习起点在 src/context-session.ts 的 historyFor 中故意过滤掉了 function_call，其余的 readSession、validateTurn 与 src/main.ts 接线均已就绪。本课只修复 src/context-session.ts 的 historyFor；按预算精简大回执在后续上下文预算课展开。',
+          text: '练习起点在 src/context-session.ts 的 historyFor 中故意过滤掉了 function_call，其余的 readSession、validateTurn 与 src/main.ts 接线均已就绪。本课只修复 src/context-session.ts 的 historyFor；按预算精简大回执在进阶课「精简工具结果并保留查询依据」展开。',
           anchors: [
             {
               target: 'starter',

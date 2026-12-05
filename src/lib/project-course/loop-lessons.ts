@@ -37,7 +37,7 @@ export const loopLessons: ProjectLesson[] = [
     id: 'decide-agent-step',
     title: '分清工具请求与最终回答',
     order: 250,
-    prerequisites: ['完成「换记录复验有来源的回答」，能在完整 output 中找到调用和回执'],
+    prerequisites: ['完成「把查询结果交回模型」，能在完整 output 中找到调用和回执'],
     legacyTopics: ['1.4', '1.6', '13.2'],
     check: 'loop-decision',
     starter: decisionStarter,
@@ -175,7 +175,7 @@ export const loopLessons: ProjectLesson[] = [
         notes: [
           {
             title: '同一批里有一项工具失败，其余项还要继续执行吗？',
-            body: '要继续。本课按顺序遍历 calls 并逐个 await dispatch，把成功、合法空集与失败都分别记录为独立 receipt，避免一次异常抹掉其他地区已经查到的事实；并发控制会在后续查询缓存课展开。',
+            body: '要继续。本课按顺序遍历 calls 并逐个 await dispatch，把成功、合法空集与失败都分别记录为独立 receipt，避免一次异常抹掉其他地区已经查到的事实；并发控制会在进阶课「给独立查询设置并发上限」展开。',
           },
         ],
       },

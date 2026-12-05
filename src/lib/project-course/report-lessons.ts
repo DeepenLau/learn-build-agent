@@ -59,7 +59,7 @@ export const reportLessons: ProjectLesson[] = [
       { label: '预览报告', input: previewCommand, note: '运行报告预览命令，观察生成与结构校验' },
       { label: '比较两月报告预览', input: { action: 'preview-report', question: '比较2026-09和2026-10华东线上销售额' }, note: '基于两月比较事实生成报告预览' },
     ],
-    prerequisites: ['能比较两个月的销售事实，保留完整会话与来源摘要；能在新会话读回并纠正明确保存的偏好'],
+    prerequisites: ['完成「按关键词召回并筛选记忆」，能查询带来源的销售事实、保留完整会话与滚动摘要，并在新会话读回明确保存的偏好'],
     legacyTopics: ['0.9', '1.11', '3.7', '8.10', '11.1'],
     conversation: {
       mode: 'single-round',

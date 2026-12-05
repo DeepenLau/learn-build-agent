@@ -3,6 +3,7 @@ import { chapters, lessons as legacyLessons } from '../course/catalog';
 import { getKnowledgeMapping, knowledgeMap } from './knowledge-map';
 import { getProjectLesson, projectLessons } from './lessons';
 import { projectStageTitle } from './stages';
+import { isCoreLesson } from './tracks';
 import {
   type ArchiveChapterSummary,
   type CurriculumCatalog,
@@ -102,6 +103,7 @@ export function buildCurriculumCatalog(): CurriculumCatalog {
       mainNumber,
       seq,
       optional,
+      core: isCoreLesson(lesson.id),
       challenge,
       diagnostic,
       primaryFile,

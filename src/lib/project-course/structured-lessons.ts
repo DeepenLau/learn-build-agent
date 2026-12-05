@@ -134,7 +134,7 @@ export const structuredLessons: ProjectLesson[] = [
     version: '2',
     checksVersion: '1',
     status: 'published',
-    prerequisites: ['完成「在调用前留出输出预算」，能从错误跳到运行快照'],
+    prerequisites: ['完成「边接收边显示回答」，能从错误跳到运行快照'],
     legacyTopics: ['0.9', '0.12', '4.7'],
     starter: parseAnswerStarter,
     reference: parsedAnswerProject,

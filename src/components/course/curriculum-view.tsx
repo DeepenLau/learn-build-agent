@@ -36,16 +36,24 @@ export function CurriculumView({ catalog, futureCourses }: CurriculumViewProps) 
   });
 
   const statusByLessonId = summary.statusByLessonId;
-  const totalMain = summary.requiredTotal || catalog.requiredTotal;
-  const passedCount = loaded ? summary.passedCount : 0;
-  const dialogCount = loaded ? summary.dialogCompletedCount : 0;
-  const unstartedCount = loaded ? summary.unstartedCount : totalMain;
-  const remainingCount = Math.max(0, totalMain - passedCount);
+  // 进度条与三态计数以核心路径为准，进阶课单独显示。
+  const totalMain = summary.coreTotal || catalog.lessons.filter(lesson => lesson.core).length;
+  const passedCount = loaded ? summary.corePassedCount : 0;
+  const dialogCount = loaded ? summary.coreDialogCompletedCount : 0;
+  const unstartedCount = loaded ? summary.coreUnstartedCount : totalMain;
+  const advancedPassed = loaded ? summary.advancedPassedCount : 0;
+  // 筛选按钮筛的是全部主线课，计数沿用主线口径。
+  const mainPassedCount = loaded ? summary.passedCount : 0;
+  const remainingCount = Math.max(0, (summary.requiredTotal || catalog.requiredTotal) - mainPassedCount);
 
   const passPct = totalMain > 0 ? ((passedCount / totalMain) * 100).toFixed(1) : '0';
   const dialogPctRaw = totalMain > 0 ? (dialogCount / totalMain) * 100 : 0;
   const dialogPct = dialogCount > 0 ? Math.max(dialogPctRaw, 4.5).toFixed(1) : '0';
 
+  const coreTotal = useMemo(
+    () => catalog.lessons.filter(lesson => lesson.core).length,
+    [catalog.lessons],
+  );
   const challengeTotal = useMemo(
     () => catalog.lessons.filter(lesson => lesson.challenge).length,
     [catalog.lessons],
@@ -102,9 +110,9 @@ export function CurriculumView({ catalog, futureCourses }: CurriculumViewProps) 
               <div>
                 <h1 className="bp-page-h1">课程目录与阶段演进蓝图</h1>
                 <p className="text-sm text-muted-foreground">
-                  主线 S1 至 S10 共 {catalog.requiredTotal} 节课时，另附 E0 共 {catalog.optionalTotal} 节可跳过的真实模型配置课。可以按顺序推进，也可以直接跳到任意一课练习。
+                  主线 S1 至 S10 共 {catalog.requiredTotal} 节课，其中 {coreTotal} 节属于核心路径，每个阶段都有。时间有限可以只学核心课，标着“进阶”的课以后再补。另有 E0 共 {catalog.optionalTotal} 节真实模型配置课，可以跳过。
                 </p>
-                <div className="bp-progress-inline" aria-label="主线三态学习进度">
+                <div className="bp-progress-inline" aria-label="核心路径三态学习进度">
                   <span className="bp-prog-track" aria-hidden="true">
                     <span className="bp-prog-pass" style={{ width: `${passPct}%` }} />
                     <span className="bp-prog-chat" style={{ width: `${dialogPct}%` }} />
@@ -122,6 +130,9 @@ export function CurriculumView({ catalog, futureCourses }: CurriculumViewProps) 
                   <span className="inline-flex items-center gap-1.5 bp-tabular whitespace-nowrap">
                     <span className="bp-st-dot-idle" aria-hidden="true" />
                     <span>未开始 {unstartedCount}</span>
+                  </span>
+                  <span className="bp-tabular whitespace-nowrap">
+                    进阶课已通过 {advancedPassed}/{summary.advancedTotal || catalog.requiredTotal - totalMain}
                   </span>
                 </div>
               </div>
@@ -163,7 +174,7 @@ export function CurriculumView({ catalog, futureCourses }: CurriculumViewProps) 
                   className="bp-filter-pill"
                   onClick={() => setFilter('passed')}
                 >
-                  已通过验收 ({passedCount})
+                  已通过验收 ({mainPassedCount})
                 </button>
                 <button
                   type="button"
@@ -173,6 +184,15 @@ export function CurriculumView({ catalog, futureCourses }: CurriculumViewProps) 
                   onClick={() => setFilter('challenge')}
                 >
                   阶段挑战 ({challengeTotal})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={filter === 'core'}
+                  className="bp-filter-pill"
+                  onClick={() => setFilter('core')}
+                >
+                  核心路径 ({coreTotal})
                 </button>
                 <button
                   type="button"
@@ -353,6 +373,11 @@ export function CurriculumView({ catalog, futureCourses }: CurriculumViewProps) 
                               <span className="text-sm font-medium text-foreground">
                                 {lesson.title}
                               </span>
+                              {!lesson.core && !lesson.optional ? (
+                                <span className="bp-role-tag" data-tone="neutral">
+                                  进阶
+                                </span>
+                              ) : null}
                               {lesson.challenge ? (
                                 <span className="bp-role-tag" data-tone="agent">
                                   阶段挑战

@@ -57,7 +57,7 @@ export const hostileLessons: ProjectLesson[] = [
     suggestedInputs: [
       { label: '预览报告', input: previewCommand },
     ],
-    prerequisites: ['完成「在故障与预算下结束本次任务」，已保留会话、偏好、任务恢复、MCP、缓存和分析修复；无需真实模型配置'],
+    prerequisites: ['完成「核对替代查询的授权与事实」，已保留会话、偏好、任务恢复与 MCP；无需真实模型配置'],
     legacyTopics: ['10.1', '10.2', '10.6', '10.8'],
     conversation: {
       mode: 'single-round',
@@ -66,7 +66,7 @@ export const hostileLessons: ProjectLesson[] = [
       intro: {
         summary: '本课把文档、网页等外部资料隔离到带 untrusted 标记的数据消息项中，并把 owner 上下文与审计记录接入查询、会话、报告与持久任务主链。',
         scaffoldNotice: {
-          text: '练习起点已预置 external-data、task-scope、task-dispatch、hostile-evidence 模块与 contracts.ts 的可选 owner 字段，但主链路尚未接线。本课接入数据位置与审计记录；任务范围授权核对和越界拒执的完成判定会在后两课展开。',
+          text: '练习起点已预置 external-data、task-scope、task-dispatch、hostile-evidence 模块与 contracts.ts 的可选 owner 字段，但主链路尚未接线。本课接入数据位置与审计记录；任务范围授权核对在下一课展开，越界拒执的完成判定在进阶课「保留被拒动作，完成合法报告」展开。',
           anchors: [
             {
               target: 'starter',
@@ -172,7 +172,7 @@ export const hostileLessons: ProjectLesson[] = [
       intro: {
         summary: '本课在 src/task-scope.ts 中启用 allowedQuery(query, grant) 核对任务拥有者显式授予的查询范围，拦住参数格式合法但超出任务授权的越界查询。',
         scaffoldNotice: {
-          text: '练习起点已提供 grantSchema、allowedQuery 与 authorizeCall 的工具白名单、参数校验和 compare_sales / repair_analysis 范围逻辑，但 query_sales / analyze_sales 分支写死了 permitted = true。本课只修改 src/task-scope.ts（及恢复当前阶段完成判定的 src/query-outcome.ts）；把已核实越界拒执与必需失败区分开将在下一课展开。',
+          text: '练习起点已提供 grantSchema、allowedQuery 与 authorizeCall 的工具白名单、参数校验和 compare_sales / repair_analysis 范围逻辑，但 query_sales / analyze_sales 分支写死了 permitted = true。本课只修改 src/task-scope.ts（及恢复当前阶段完成判定的 src/query-outcome.ts）；把已核实越界拒执与必需失败区分开会在进阶课「保留被拒动作，完成合法报告」展开。',
           anchors: [
             {
               target: 'starter',
@@ -236,7 +236,7 @@ export const hostileLessons: ProjectLesson[] = [
               snippet: "return {callId:call.call_id,result:{ok:false as const,code:authorization.error,refusal:{code:authorization.error,grant:owner.grant}}};",
             },
             text: '被拒动作不会触及 MCP 服务，同时向模型返回带原 call_id、错误码和 refusal 结构的配对回执并记入 evidence.blocked。',
-            simulationNote: '本课完成后，由于 query-outcome 尚未排除已核实的边界拒绝，带越界拦截的报告暂时会标为 partial，下一课专门解决。',
+            simulationNote: '本课完成后，由于 query-outcome 尚未排除已核实的边界拒绝，带越界拦截的报告暂时会标为 partial，进阶课「保留被拒动作，完成合法报告」会专门处理这一项。',
           },
         ],
         nextAction: {
@@ -384,7 +384,7 @@ export const hostileLessons: ProjectLesson[] = [
     suggestedInputs: [
       { label: '预览报告', input: previewCommand },
     ],
-    prerequisites: ['完成合法部分报告，能区分 MCP 原始响应与核对后的事实'],
+    prerequisites: ['完成「区分参数合法与任务授权」，能区分 MCP 原始响应与核对后的事实'],
     legacyTopics: ['10.4', '10.7', '10.8'],
     conversation: {
       mode: 'single-round',
@@ -393,7 +393,7 @@ export const hostileLessons: ProjectLesson[] = [
       intro: {
         summary: '本课在 src/mcp-scope.ts 的 verifyMcpFact 中用本地独立计算结果核对 MCP 返回的完整 factKey，拒绝结构合法但金额或来源行被篡改的投毒工具结果。',
         scaffoldNotice: {
-          text: '练习起点已在 src/mcp-scope.ts 核对 dataset 名称和 filters，但尚未验证金额与 rowIds 是否与捕获数据一致。本课只修改 src/mcp-scope.ts；受限分析沙箱隔离诊断在下一课展开。',
+          text: '练习起点已在 src/mcp-scope.ts 核对 dataset 名称和 filters，但尚未验证金额与 rowIds 是否与捕获数据一致。本课只修改 src/mcp-scope.ts；受限分析沙箱隔离诊断在进阶课「让非法分析停在沙箱内」展开。',
           anchors: [
             {
               target: 'starter',

@@ -48,7 +48,7 @@ function renderWorkspace(lessonId: string) {
 test('single-round S1 lesson renders single-rail header, guided criteria, flat files, and no legacy double-workspace copy', () => {
   const html = renderWorkspace('first-model-request');
   assert.match(html, /bp-top-rail/);
-  assert.match(html, /S1 · 01\/108/);
+  assert.match(html, /S1 · 核心 01\/53/);
   assert.match(html, /发出一次模型请求/);
   assert.match(html, /运行与轨迹/);
   assert.match(html, /验收套件/);

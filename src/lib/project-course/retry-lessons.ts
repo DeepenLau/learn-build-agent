@@ -35,8 +35,8 @@ export const retryLessons: ProjectLesson[] = [
     starter: retryClassifyStarter,
     reference: retryClassifyProject,
     prerequisites: [
-      '能恢复任务并核对未知交付',
-      '完成「修复分析并证明已有行为未回归」，能区分片段修复与权限/资源错误',
+      '能从检查点恢复任务，并核对报告审批与交付状态',
+      '完成「区分编译、运行异常与普通日志」，能区分模型权限故障、暂时故障与分析编译/运行错误',
     ],
     legacyTopics: ['0.7', '1.8', '1.9', '1.12', '2.8', '2.10', '4.1', '4.2', '4.3', '4.7', '4.10', '4.12', '6.9', '9.5', '12.2'],
     conversation: {
@@ -46,7 +46,7 @@ export const retryLessons: ProjectLesson[] = [
       intro: {
         summary: '本课在 src/retry-policy.ts 中完善 safeFailure，只按白名单 Schema 提取结构化错误码和可选等待元数据，让任务能把认证权限、分析修复与暂时故障分开处置。',
         scaffoldNotice: {
-          text: '练习起点已提供 ResourceAdapter、retryStateSchema、task-snapshot 的 initialRetry、task-run 的 retrySession 串行保存接线以及 nextAction 分类骨架（暂对暂时故障直接交接）。本课只修改 src/retry-policy.ts 的 safeFailure；有界等待、累计额度和交接事实持久化在后三课展开。',
+          text: '练习起点已提供 ResourceAdapter、retryStateSchema、task-snapshot 的 initialRetry、task-run 的 retrySession 串行保存接线以及 nextAction 分类骨架（暂对暂时故障直接交接）。本课只修改 src/retry-policy.ts 的 safeFailure；有界等待和交接事实持久化在随后两节核心课展开，跨阶段累计额度在进阶课「保存自动链已经花掉的额度」展开。',
           anchors: [
             {
               target: 'starter',
@@ -144,7 +144,7 @@ export const retryLessons: ProjectLesson[] = [
       intro: {
         summary: '本课在 src/retry-policy.ts 的 nextAction 中接入有界退避等待，并核对等待时长与剩余总执行预算，防止超预算盲目等待。',
         scaffoldNotice: {
-          text: '练习起点已在 src/retry-run.ts 接好单次模型流读取、3 次同类失败上限、8 次总请求上限、wait 计时器调用和取消清理，本课只修改 src/retry-policy.ts 的 nextAction。跨阶段累计额度扣减在下一课展开。',
+          text: '练习起点已在 src/retry-run.ts 接好单次模型流读取、3 次同类失败上限、8 次总请求上限、wait 计时器调用和取消清理，本课只修改 src/retry-policy.ts 的 nextAction。跨阶段累计额度扣减在进阶课「保存自动链已经花掉的额度」展开。',
           anchors: [
             {
               target: 'starter',
@@ -235,7 +235,7 @@ export const retryLessons: ProjectLesson[] = [
                 endSnippet: "return {kind:'wait' as const,ms};",
               },
               text: '同时取本地剩余时间与错误自带 remainingMs 的较小值，只有等待严格小于剩余预算时才返回 wait，否则立即 handoff，避免明知超时仍发请求。',
-              simulationNote: '本课仅校验单次宿主运行的等待与 3 次停止边界，跨任务阶段累计资源扣减会在下一课完成。',
+              simulationNote: '本课仅校验单次宿主运行的等待与 3 次停止边界，跨任务阶段累计资源扣减会在进阶课「保存自动链已经花掉的额度」完成。',
             },
           ],
           nextAction: {
@@ -348,7 +348,7 @@ export const retryLessons: ProjectLesson[] = [
     check: 'retry-handoff',
     starter: retryBudgetProject,
     reference: retryTaskProject,
-    prerequisites: ['能保存累计额度并拒绝自动恢复未结算链'],
+    prerequisites: ['完成「等待后再重试同一请求」，能区分自动重试上限与需要人工交接的故障，并能按 factKey 核对工具事实'],
     legacyTopics: ['1.9', '5.8', '11.7', '12.10', '12.12', '14.9', '16.11'],
     conversation: {
       mode: 'single-round',
@@ -357,7 +357,7 @@ export const retryLessons: ProjectLesson[] = [
       intro: {
         summary: '本课在 src/retry-run.ts 的工具包装层把经过 factSchema 核验并去重的工具事实实时持久化到 retry.facts，避免后续模型断线抹去已有查询成果。',
         scaffoldNotice: {
-          text: '练习起点已在 src/retry-run.ts 写好 toolAttempts 记录、firstError 首错锁定、factSchema 校验与 factKey 去重判断，以及 src/task-run.ts 的报告审批与未知交付交接（needs-review）。本课只修改 src/retry-run.ts 中的工具事实入账语句；重建环境防重开挑战在下一课展开。',
+          text: '练习起点已在 src/retry-run.ts 写好 toolAttempts 记录、firstError 首错锁定、factSchema 校验与 factKey 去重判断，以及 src/task-run.ts 的报告审批与未知交付交接（needs-review）。本课只修改 src/retry-run.ts 中的工具事实入账语句；重建环境防重开挑战在进阶课「重建环境后不重开失败链」展开。',
           anchors: [
             {
               target: 'starter',

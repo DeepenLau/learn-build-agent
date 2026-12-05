@@ -44,7 +44,7 @@ export const mcpLessons: ProjectLesson[] = [
     check: 'mcp-initialize',
     starter: mcpStarter,
     reference: mcpInitializeProject,
-    prerequisites: ['完成「重建运行环境并核对未知交付」，能从已保存的任务上下文继续查询，并核对报告审批和交付状态'],
+    prerequisites: ['完成「恢复待审批报告并复核当前决定」，能从已保存的任务上下文继续查询，并核对报告审批和交付状态'],
     legacyTopics: ['6.1', '6.2', '6.3', '6.4', '6.5', '10.1', '10.3', '10.5', '10.6'],
     conversation: {
       mode: 'single-round',
@@ -53,7 +53,7 @@ export const mcpLessons: ProjectLesson[] = [
       intro: {
         summary: '本课把实际查询路径接入 withQueries 连接生命周期，先跑通 MCP 的 initialize 与 notifications/initialized 能力协商，暂时保持 query_sales 在本地执行。',
         scaffoldNotice: {
-          text: '练习起点已在 src/contracts.ts 加入 adapters.mcp 窄代理、在 src/tools.ts 补齐导出，并预置 src/queries.ts、src/mcp-client.ts、src/mcp-service.ts、src/mcp-result.ts 与 src/mcp-mode.ts。本课只修改 src/conversation.ts、src/memory-observation.ts 与 src/main.ts；工具发现、MCP 查询注册、结果校验与传输切换在后四课展开。',
+          text: '练习起点已在 src/contracts.ts 加入 adapters.mcp 窄代理、在 src/tools.ts 补齐导出，并预置 src/queries.ts、src/mcp-client.ts、src/mcp-service.ts、src/mcp-result.ts 与 src/mcp-mode.ts。本课只修改 src/conversation.ts、src/memory-observation.ts 与 src/main.ts；工具发现、MCP 查询注册与结果校验在随后三课展开，HTTP 传输切换在进阶课「用 HTTP 连接同一查询服务」展开。',
           anchors: [
             {
               target: 'starter',
@@ -283,7 +283,7 @@ export const mcpLessons: ProjectLesson[] = [
           },
           {
             title: '工具执行失败的 isError 和 JSON-RPC error 有什么区别？',
-            body: 'isError 表示请求已经到达工具但业务查询失败，当前 dispatch 会记为 data_unavailable 并保留其它已取得的事实，绝不伪装成 empty 或 0 分；JSON-RPC error 属于协议层拒绝，会在后续 MCP HTTP 课程中单独分类。',
+            body: 'isError 表示请求已经到达工具但业务查询失败，当前 dispatch 会记为 data_unavailable 并保留其它已取得的事实，绝不伪装成 empty 或 0 分；JSON-RPC error 属于协议层拒绝，会在进阶课「分清协议错误与工具失败」中单独分类。',
           },
         ],
       },
@@ -349,7 +349,7 @@ export const mcpLessons: ProjectLesson[] = [
       intro: {
         summary: '本课加固 src/mcp-result.ts 的 parseMcpResult，支持在缺少 structuredContent 时解码单段 JSON 文本事实，并在文本与结构化结果同时存在且矛盾时抛出 invalid_result。',
         scaffoldNotice: {
-          text: 'src/tools.ts 的 dispatch 已把 invalid_result： 前缀保留为 invalid_result 分类，其余查询异常保持 data_unavailable。本课只修改 src/mcp-result.ts；跨地区范围与数据集绑定校验在后续 MCP HTTP 课程展开。',
+          text: 'src/tools.ts 的 dispatch 已把 invalid_result： 前缀保留为 invalid_result 分类，其余查询异常保持 data_unavailable。本课只修改 src/mcp-result.ts；跨地区范围与数据集绑定校验在进阶课「核对外部事实与服务授权范围」展开。',
           anchors: [
             {
               target: 'starter',

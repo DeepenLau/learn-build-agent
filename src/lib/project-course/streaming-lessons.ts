@@ -34,7 +34,7 @@ export const streamingLessons: ProjectLesson[] = [
       intro: {
         summary: '本课将模型辅助模块 src/model.ts 改为消费流式迭代器，在接收文本片段的同时校验最终正文一致性并确保关闭流。',
         scaffoldNotice: {
-          text: '练习起点已在 src/contracts.ts 声明 adapters.stream 异步迭代器，并把 src/main.ts 接到 streamAnswer。本课只修改 src/model.ts，后续故障分类在下一课展开。',
+          text: '练习起点已在 src/contracts.ts 声明 adapters.stream 异步迭代器，并把 src/main.ts 接到 streamAnswer。本课只修改 src/model.ts，流式断流与停止的故障分类在进阶课「分清断流、停止与完整回答」展开。',
           anchors: [
             {
               target: 'starter',

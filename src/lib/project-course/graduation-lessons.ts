@@ -55,7 +55,7 @@ export const graduationLessons: ProjectLesson[] = [
       ...sample,
       facts: [{ ...graduationFact, amountCents: 120000, rowIds: ['s5'], dataset: 'course-sales-v1' }],
     },
-    prerequisites: ['完成「用相同样本比较两个实际版本」，能核对查询、报告、任务检查点与批准文件'],
+    prerequisites: ['完成「保存失败，再同时回归正常样本」，能核对查询、报告、任务检查点与批准文件'],
     legacyTopics: ['0.1', '16.1', '16.2'],
     conversation: {
       mode: 'diagnostic',
@@ -64,7 +64,7 @@ export const graduationLessons: ProjectLesson[] = [
       intro: {
         summary: '本课是 S10 毕业起点（零源码改动）：在切换毕业新数据前，先通过运行观察与只读审阅锁定毕业任务的四类结果状态与验收边界。',
         scaffoldNotice: {
-          text: '毕业起点已预置新合成数据集 src/graduation-data.ts 与六例毕业评测计划 src/graduation-samples.ts，尚未替换默认数据入口或评测入口。本课不改源码；下一课接通毕业数据，第五课接通毕业评测。',
+          text: '毕业起点已预置新合成数据集 src/graduation-data.ts 与六例毕业评测计划 src/graduation-samples.ts，尚未替换默认数据入口或评测入口。本课不改源码；下一课接通毕业数据，毕业评测接入在进阶课「保留一次失败，用原计划回放」展开。',
           anchors: [
             {
               target: 'reference',
@@ -147,7 +147,7 @@ export const graduationLessons: ProjectLesson[] = [
             {
               id: 'cumulative-architecture-continuity',
               label: '沿用同一套累计工程模块，分步接通毕业数据与毕业评测',
-              hint: '指出毕业沿用 main、conversation/agent、queries、report、task-run 与 report-approval 累计底座，先由下一课接通 graduation-data.ts，第五课再接通 graduation-samples.ts。',
+              hint: '指出毕业沿用 main、conversation/agent、queries、report、task-run 与 report-approval 累计底座，先由下一课接通 graduation-data.ts，再在进阶课「保留一次失败，用原计划回放」接通 graduation-samples.ts。',
               anyOf: ['累计工程', '同一套', 'graduation-data', 'graduation-samples', '不换', '分步'],
               allowNegated: true,
             },

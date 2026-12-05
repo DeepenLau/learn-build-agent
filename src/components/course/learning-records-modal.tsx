@@ -216,14 +216,15 @@ export function LearningRecordsModal({
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-foreground">当前学习进度</h3>
               <span className="font-mono text-xs tabular-nums text-primary">
-                已通过 {progress.summary.passedCount} / {progress.summary.requiredTotal}
+                核心已通过 {progress.summary.corePassedCount} / {progress.summary.coreTotal}
               </span>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-              主线 {progress.summary.requiredTotal} 课中，已通过验收 {progress.summary.passedCount} 课，已完成对话{' '}
-              {progress.summary.dialogCompletedCount} 课，未开始 {progress.summary.unstartedCount} 课。
+              核心路径 {progress.summary.coreTotal} 课中，已通过验收 {progress.summary.corePassedCount} 课，已完成对话{' '}
+              {progress.summary.coreDialogCompletedCount} 课，未开始 {progress.summary.coreUnstartedCount} 课。进阶课已通过{' '}
+              {progress.summary.advancedPassedCount} / {progress.summary.advancedTotal} 课，单独统计。
               {progress.summary.optionalPassedCount > 0
-                ? ` 选做 E0 已通过 ${progress.summary.optionalPassedCount} / ${progress.summary.optionalTotal} 课，单独统计，不计入 108 课主线分母。`
+                ? ` 选做 E0 已通过 ${progress.summary.optionalPassedCount} / ${progress.summary.optionalTotal} 课，也单独统计。`
                 : ''}
             </p>
             {progress.importedFromV1 ? (

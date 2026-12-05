@@ -60,7 +60,7 @@ export const preferenceLessons: ProjectLesson[] = [
       intro: {
         summary: '本课接入跨会话偏好存储适配器，并在写入校验中收紧显式意愿与长期复用门槛，拦下临时信息、整段对话与凭据。',
         scaffoldNotice: {
-          text: '练习起点已提供 src/memory-contract.ts（受限偏好键 report_length、report_format、answer_language 及凭据正则检查）与 src/memory.ts 框架。本课修改 src/contracts.ts、src/main.ts 与 src/memory.ts；历史查询观察与关键词召回将在接下来两课展开。',
+          text: '练习起点已提供 src/memory-contract.ts（受限偏好键 report_length、report_format、answer_language 及凭据正则检查）与 src/memory.ts 框架。本课修改 src/contracts.ts、src/main.ts 与 src/memory.ts；关键词召回将在下一课展开，历史查询观察记录在进阶课「给记忆保留来源与有效期」展开。',
           anchors: [
             {
               target: 'starter',
@@ -279,7 +279,7 @@ export const preferenceLessons: ProjectLesson[] = [
     check: 'preference-recall',
     starter: preferenceRecallStarter,
     reference: preferenceRecallProject,
-    prerequisites: ['能核对条目的类型、来源、创建时间和有效期'],
+    prerequisites: ['完成「只保存明确值得复用的偏好」，能用 readMemory 和 list-memory 读回已保存的偏好条目'],
     legacyTopics: ['8.4', '8.6', '8.8'],
     conversation: {
       mode: 'single-round',
@@ -288,7 +288,7 @@ export const preferenceLessons: ProjectLesson[] = [
       intro: {
         summary: '本课实现基于关键词规范化匹配的记忆召回，明确区分正常命中、无匹配、已过期、同组冲突与存储错误五种状态。',
         scaffoldNotice: {
-          text: '练习起点已在 src/memory-recall.ts 定义好 MemoryRecall 返回类型、NFKC 小写规范化函数和来源优先级（user-correction > explicit-user > tool-observation），但 recallMemory 固定返回 no_match。本课修改 src/main.ts 与 src/memory-recall.ts；把召回结果按预算注入模型请求在下一课展开。',
+          text: '练习起点已在 src/memory-recall.ts 定义好 MemoryRecall 返回类型、NFKC 小写规范化函数和来源优先级（user-correction > explicit-user > tool-observation），但 recallMemory 固定返回 no_match。本课修改 src/main.ts 与 src/memory-recall.ts；把召回结果按预算注入模型请求在进阶课「给可选记忆留出有限空间」展开。',
           anchors: [
             {
               target: 'starter',

@@ -15,6 +15,8 @@ export interface CurriculumLessonSummary {
   /** Display sequence string such as '01', '11', 'E0·1'. */
   seq: string;
   optional: boolean;
+  /** True for lessons on the core path; mainline lessons that are not core are 进阶课. */
+  core: boolean;
   challenge: boolean;
   diagnostic: boolean;
   primaryFile: string;
@@ -48,6 +50,7 @@ export type CurriculumFilterMode =
   | 'dialog-completed'
   | 'passed'
   | 'challenge'
+  | 'core'
   | 'optional';
 
 export interface CurriculumFilterOptions {
@@ -230,6 +233,7 @@ export function filterCurriculumLessons(
     if (options.filter === 'dialog-completed' && status !== 'dialog-completed') return false;
     if (options.filter === 'passed' && status !== 'passed') return false;
     if (options.filter === 'challenge' && !lesson.challenge) return false;
+    if (options.filter === 'core' && !lesson.core) return false;
     if (options.filter === 'optional' && !lesson.optional) return false;
 
     if (!needle) return true;

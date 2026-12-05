@@ -66,8 +66,7 @@ export const circuitLessons: ProjectLesson[] = [
       { label: '预览报告', input: previewCommand },
     ],
     prerequisites: [
-      '完成「修复跨渠道复用并验证取消」，能找到实际 MCP 读取与同一缓存入口',
-      '完成「重建环境后不重开失败链」，会保存累计额度与交接终态',
+      '完成「把事实与不确定影响交给人核对」，能找到实际 MCP 读取调用，并能区分暂时故障与交接终态',
     ],
     legacyTopics: ['6.9', '14.1', '14.3'],
     conversation: {
@@ -77,7 +76,7 @@ export const circuitLessons: ProjectLesson[] = [
       intro: {
         summary: '本课把熔断状态机接到已有的缓存未命中读取上，在连续两次暂时故障后打开熔断并拦住第三次主服务调用。',
         scaffoldNotice: {
-          text: '练习起点已提供熔断契约（circuit-contract）、来源解析（circuit-sources）、实验驱动（circuit-lab）以及 queries、conversation、report 与 task 的接线。本课只修改 src/circuit-read.ts 的失败计数与打开分支；半开探测、备用镜像核对与部分报告会在后面三课分别展开。',
+          text: '练习起点已提供熔断契约（circuit-contract）、来源解析（circuit-sources）、实验驱动（circuit-lab）以及 queries、conversation、report 与 task 的接线。本课只修改 src/circuit-read.ts 的失败计数与打开分支；备用镜像核对在下一课展开，半开探测与部分报告分别在进阶课「用一次冷却探测决定是否恢复」和「保留已核事实并生成部分报告」展开。',
           anchors: [
             {
               target: 'starter',
@@ -262,7 +261,7 @@ export const circuitLessons: ProjectLesson[] = [
     suggestedInputs: [
       { label: '预览报告', input: previewCommand, note: '配合「持续服务故障」场景观察镜像替代查询' },
     ],
-    prerequisites: ['能区分服务暂停、正在探测和恢复成功，并核对实际调用次数'],
+    prerequisites: ['完成「让持续失败的服务暂停调用」，能区分主服务暂时故障与熔断暂停，并核对实际调用次数与 factKey'],
     legacyTopics: ['14.4'],
     conversation: {
       mode: 'two-round',
@@ -272,7 +271,7 @@ export const circuitLessons: ProjectLesson[] = [
       intro: {
         summary: '本课在 src/circuit-fallback.ts 中实现受控镜像的替代查询，校验镜像授权月份、剩余额度、返回 Schema，并与主来源授权快照核对事实等价性。',
         scaffoldNotice: {
-          text: '练习起点已提供 resolveSources、query_sales_backup 工具注册与 candidate 包装，但返回的异步读取函数直接抛出 fallback_unavailable。本课只修改 src/circuit-fallback.ts；部分报告与缺项留存将在下一课展开。',
+          text: '练习起点已提供 resolveSources、query_sales_backup 工具注册与 candidate 包装，但返回的异步读取函数直接抛出 fallback_unavailable。本课只修改 src/circuit-fallback.ts；部分报告与缺项留存会在进阶课「保留已核事实并生成部分报告」展开。',
           anchors: [
             {
               target: 'starter',
