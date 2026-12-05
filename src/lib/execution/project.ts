@@ -66,13 +66,19 @@ export function compileProject(project: ProjectSource, options: { presetZod?: bo
     if (code === undefined) throw new Error('模块不在工程中');
     return code;
   }
-  function source(stack: string): SourceLocation | undefined {
+  /** 栈里所有能映射回工程源码的帧，从最内层到最外层。 */
+  function frames(stack: string): SourceLocation[] {
+    const found: SourceLocation[] = [];
     for (const match of stack.matchAll(/\(([^()\n]+):(\d+):(\d+)\)/g)) {
       const mapping = mappings.get(match[1]);
       if (!mapping) continue;
       const position = originalPositionFor(mapping, { line: Number(match[2]), column: Number(match[3]) - 1 });
-      if (position.line) return { file: match[1], line: position.line, column: (position.column ?? 0) + 1 };
+      if (position.line) found.push({ file: match[1], line: position.line, column: (position.column ?? 0) + 1 });
     }
+    return found;
   }
-  return { resolve, load, source };
+  function source(stack: string): SourceLocation | undefined {
+    return frames(stack)[0];
+  }
+  return { resolve, load, source, frames };
 }

@@ -823,3 +823,20 @@ a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visibl
     animation: none !important;
   }
 }
+
+/* 执行轨迹回放：当前帧的箭头从起点画到终点。全局的减少动态规则会关掉它。 */
+@keyframes trace-replay-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes trace-replay-head {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.trace-replay-draw line {
+  stroke-dasharray: 1;
+  animation: trace-replay-draw 420ms ease-out both;
+}
+.trace-replay-draw path {
+  animation: trace-replay-head 160ms ease-out 300ms both;
+}

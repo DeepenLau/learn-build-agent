@@ -30,6 +30,8 @@ export interface TraceEvent {
   output?: unknown;
   error?: string;
   source?: SourceLocation;
+  /** 触发这一事件的完整调用链（从 source 开始由内到外），只在多于一帧时出现。 */
+  stack?: SourceLocation[];
 }
 export interface ModelRequest { input: string | unknown[]; instructions?: string; tools?: unknown[]; max_output_tokens?: number; stream?: boolean; model?: string }
 export interface FunctionCall { type: 'function_call'; call_id: string; name: string; arguments: string }

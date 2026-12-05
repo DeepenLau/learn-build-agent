@@ -55,7 +55,12 @@ export async function runExerciseChecks(exercise: CheckPlan, source: string | Pr
       row.error = result.error;
       row.source = result.source;
       row.runId = runId ?? result.events?.[0]?.runId; row.resultStatus = result.status;
-      row.events = structuredClone(result.events ?? []);
+      // 调用链只给运行面板的轨迹回放用；验收证据按原有格式保存，重新载入后保持一致。
+      row.events = (result.events ?? []).map(event => {
+        const copy = structuredClone(event);
+        delete copy.stack;
+        return copy;
+      });
       row.evidence = `${result.status}：${result.error ?? JSON.stringify(result.value) ?? '没有返回值'}`;
       if (cancelled()) { row.state = 'stopped'; return { ...report, status: 'stopped', message: '已停止检查；未完成的规则不算通过。' }; }
       if (result.errorKind === 'infrastructure') {

@@ -47,12 +47,15 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
     if (outputChars + text.length > budget.outputChars) limit('输出字符数已达到上限');
     outputChars += text.length;
   }
+  // 记录宿主调用时的完整调用链，供轨迹回放定位到循环代码而不是最内层的适配函数。
+  const callStacks = new WeakMap<SourceLocation, SourceLocation[]>();
   function emit(event: Omit<TraceEvent, 'runId' | 'sequence' | 'id' | 'elapsedMs'>) {
     if (!alive) return;
     if (events.length >= 511 && event.kind !== 'error') limit('执行事件数量已达到上限');
     if (events.length >= 512) { limited ||= '执行事件数量已达到上限'; return; }
     const sequence = events.length + 1;
-    const item = { ...event, runId, sequence, id: `${runId}:${sequence}`, elapsedMs: Date.now() - started };
+    const stack = event.source ? callStacks.get(event.source) : undefined;
+    const item = { ...event, ...(stack && stack.length > 1 ? { stack } : {}), runId, sequence, id: `${runId}:${sequence}`, elapsedMs: Date.now() - started };
     events.push(item); options.onEvent?.(item);
   }
   function reserve(model = false) {
@@ -386,7 +389,8 @@ export async function executeSandbox(request: SandboxRequest, options: Execution
       if (pending.size >= 8) limit('同时等待的操作已达到上限');
       const operation = vm.getString(op), text = vm.getString(payload);
       if (text.length > 16000) throw new Error('请求参数超过 16 KB');
-      const value = JSON.parse(text), location = source(vm.getString(stack));
+      const stackText = vm.getString(stack), value = JSON.parse(text), location = source(stackText);
+      if (location && projectCompilation) callStacks.set(location, projectCompilation.frames(stackText));
       const deferred = vm.newPromise(); pending.add(deferred);
       void dispatch(operation,value,location).then(value => {
         if (!alive || controller.signal.aborted || limited) return;

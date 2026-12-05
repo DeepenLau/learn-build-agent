@@ -30,6 +30,8 @@ import { ProjectReportControls } from '@/components/course/project-report-contro
 import { ProjectTasks, type TaskControlsIO } from '@/components/course/project-tasks';
 import { ProjectConversations } from '@/components/course/project-conversations';
 import { Button } from '@/components/ui/button';
+import { TraceReplayPanel } from '@/components/course/conversational-workspace/trace-replay-panel';
+import { buildReplayFrames, readLoopLimits, replayFocusFiles, type ReplayFrame } from '@/lib/project-course/trace-replay';
 import type { CheckReport, CheckRow } from '@/lib/execution/check';
 import { startExecution } from '@/lib/execution/client';
 import type {
@@ -102,6 +104,8 @@ export interface SandboxConsoleProps {
   onStopSandbox: () => void;
   onLocateTraceEvent: (event: TraceEvent) => void;
   onLocateSource: (source: SourceLocation) => void;
+  /** 轨迹回放播到某一帧时调用，用来同步代码面板。 */
+  onFocusReplayFrame: (frame: ReplayFrame) => void;
   checks: CheckReport | null;
   checksTargetLabel: string;
   checking: boolean;
@@ -160,6 +164,7 @@ export function SandboxConsole({
   onStopSandbox,
   onLocateTraceEvent,
   onLocateSource,
+  onFocusReplayFrame,
   checks,
   checksTargetLabel,
   checking,
@@ -178,6 +183,28 @@ export function SandboxConsole({
   const [ledgerNotice, setLedgerNotice] = useState('');
   const [evalVersion, setEvalVersion] = useState(0);
   const [evalNotice, setEvalNotice] = useState('');
+  const [traceView, setTraceView] = useState<'replay' | 'list'>('replay');
+
+  const replayFocus = useMemo(
+    () => replayFocusFiles(lesson.starter.files, lesson.reference.files, lesson.conversation?.relatedFiles),
+    [lesson],
+  );
+  const replayLimits = useMemo(() => readLoopLimits(lesson.reference.files), [lesson]);
+  const replayFrames = useMemo(
+    () =>
+      result && !running && runMeta && !runMeta.isCommand
+        ? buildReplayFrames({
+            input: runMeta.input,
+            events,
+            status: result.status,
+            error: result.error,
+            errorSource: result.source,
+            focusFiles: replayFocus,
+          })
+        : [],
+    [result, running, runMeta, events, replayFocus],
+  );
+  const canReplay = replayFrames.length > 2;
 
   const taskIO = useMemo<TaskControlsIO>(
     () => ({
@@ -556,7 +583,14 @@ export function SandboxConsole({
               </p>
             ) : null}
 
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+            <div
+              className={cn(
+                'grid grid-cols-1 gap-4',
+                canReplay && traceView === 'replay'
+                  ? 'xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]'
+                  : 'xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]',
+              )}
+            >
               {/* Structured Business Assistant Output */}
               <div className="min-w-0">
                 <ProjectRunOutput result={result} events={events} running={running}>
@@ -582,13 +616,42 @@ export function SandboxConsole({
               {/* Continuous 1px vertical Trace Timeline */}
               <div className="min-w-0 border-t border-border pt-3 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-4">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <h3 className="text-xs font-semibold text-foreground">执行轨迹时间轴</h3>
-                  <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
-                    {events.length > 0 ? `${events.length} 步` : `挂载 ${mountedSnapshotLabel}`}
-                  </span>
+                  <h3 className="text-xs font-semibold text-foreground">执行轨迹</h3>
+                  <div className="flex items-center gap-2">
+                    {canReplay ? (
+                      <div className="inline-flex rounded-md border border-border p-0.5 text-[11px]" role="group" aria-label="轨迹显示方式">
+                        {(['replay', 'list'] as const).map(view => (
+                          <button
+                            key={view}
+                            type="button"
+                            aria-pressed={traceView === view}
+                            onClick={() => setTraceView(view)}
+                            className={cn(
+                              'rounded px-1.5 py-0.5',
+                              traceView === view ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted',
+                            )}
+                          >
+                            {view === 'replay' ? '回放' : '明细'}
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                    <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                      {events.length > 0 ? `${events.length} 个事件` : `挂载 ${mountedSnapshotLabel}`}
+                    </span>
+                  </div>
                 </div>
 
-                {events.length === 0 ? (
+                {canReplay && traceView === 'replay' ? (
+                  <TraceReplayPanel
+                    key={runMeta?.id}
+                    frames={replayFrames}
+                    limits={replayLimits}
+                    onFocusFrame={frame => {
+                      if (!isStaleRun) onFocusReplayFrame(frame);
+                    }}
+                  />
+                ) : events.length === 0 ? (
                   <p className="py-4 text-xs text-muted-foreground">
                     点击「运行助理」后，模型请求、工具调用、结果与状态变化会按时间刻度展示在这里，并可点击源码位置与上方代码联动。
                   </p>

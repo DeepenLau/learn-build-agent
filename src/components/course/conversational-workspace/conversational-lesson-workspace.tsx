@@ -14,6 +14,7 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/componen
 import { computeProjectDiffSummary } from '@/lib/code-view';
 import type { CheckReport, CheckRow } from '@/lib/execution/check';
 import { startExecution } from '@/lib/execution/client';
+import type { ReplayFrame } from '@/lib/project-course/trace-replay';
 import type {
   ProjectScenario,
   ProjectSource,
@@ -673,6 +674,11 @@ export function ConversationalLessonWorkspace({
     }
   }
 
+  function handleFocusReplayFrame(frame: ReplayFrame) {
+    setActiveTraceEventId(frame.eventId ?? null);
+    if (frame.focus?.file) handleLocateSource(frame.focus);
+  }
+
   function handleLocateCheckRow(row: CheckRow) {
     if (row.source?.file) {
       handleLocateSource(row.source);
@@ -997,6 +1003,7 @@ export function ConversationalLessonWorkspace({
                     }}
                     onLocateTraceEvent={handleLocateTraceEvent}
                     onLocateSource={handleLocateSource}
+                    onFocusReplayFrame={handleFocusReplayFrame}
                     checks={visibleCheckReport}
                     checksTargetLabel={SNAPSHOT_LABELS[mountedSnapshot]}
                     checking={checking}
