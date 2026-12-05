@@ -9,6 +9,7 @@ import {
   useLessonConversations,
   useProjectProgressV2,
 } from '@/components/course/project-progress-v2-provider';
+import { Button } from '@/components/ui/button';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { computeProjectDiffSummary } from '@/lib/code-view';
 import type { CheckReport, CheckRow } from '@/lib/execution/check';
@@ -39,11 +40,17 @@ import { browserReportStore } from '@/lib/project-course/report-browser';
 import { browserTaskStore } from '@/lib/project-course/task-browser';
 import {
   buildDisabledMirrorData,
+  deriveLessonStep,
+  getLessonNeighborNavigation,
+  lessonSteps,
   resolveWorkspaceCapabilities,
+  summarizeRunAnswer,
+  type LessonStep,
   type ConsoleTabId,
   type LedgerSubTabId,
 } from '@/lib/project-course/workspace-helpers';
 import { CodeReviewStage, type CodeStageViewMode } from './code-review-stage';
+import { LessonStepBar, type LessonStepAction } from './lesson-step-bar';
 import { ConversationPane } from './conversation-pane';
 import { MobileLessonReader } from './mobile-reader';
 import { SandboxConsole, type EvalPlanMode } from './sandbox-console';
@@ -68,6 +75,36 @@ function readIsDesktop() {
 
 function serverIsDesktop() {
   return true;
+}
+
+// "全部展开"是每位学习者自己的界面偏好，只存在本机浏览器里。
+const EXPANDED_KEY = 'agent-lab:workspace-expanded';
+const expandedListeners = new Set<() => void>();
+
+function subscribeExpanded(callback: () => void) {
+  expandedListeners.add(callback);
+  return () => expandedListeners.delete(callback);
+}
+
+function readExpanded() {
+  try {
+    return localStorage.getItem(EXPANDED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function serverExpanded() {
+  return false;
+}
+
+function writeExpanded(value: boolean) {
+  try {
+    localStorage.setItem(EXPANDED_KEY, value ? '1' : '0');
+  } catch {
+    // 存储不可用时只在本次页面内生效。
+  }
+  expandedListeners.forEach(listener => listener());
 }
 
 const SNAPSHOT_LABELS: Record<SnapshotTarget, string> = {
@@ -156,6 +193,48 @@ export function ConversationalLessonWorkspace({
   const [evalPlanMode, setEvalPlanMode] = useState<EvalPlanMode>('default');
   const [evaluating, setEvaluating] = useState(false);
 
+  // 分步聚焦：本次访问内的步骤推进状态
+  const expanded = useSyncExternalStore(subscribeExpanded, readExpanded, serverExpanded);
+  const [viewingStarterRun, setViewingStarterRun] = useState(false);
+  const [reviewAcknowledged, setReviewAcknowledged] = useState(false);
+  const [checksRunThisVisit, setChecksRunThisVisit] = useState(false);
+  const [viewStepOverride, setViewStepOverride] = useState<{ step: LessonStep; from: LessonStep } | null>(null);
+  const [consoleRequestedStep, setConsoleRequestedStep] = useState<LessonStep | null>(null);
+  const [userTab, setUserTab] = useState<{ tab: ConsoleTabId; step: LessonStep } | null>(null);
+  const [starterRun, setStarterRun] = useState<{ input: string; answer: string | null } | null>(null);
+  const [afterAnswer, setAfterAnswer] = useState<string | null>(null);
+
+  const steps = lessonSteps(isDiagnostic);
+  const reachedStep = deriveLessonStep({
+    phase: record.phase,
+    observedStarter: record.observedStarter,
+    isDiagnostic,
+    passed: lessonStatus === 'passed',
+    viewingStarterRun,
+    reviewAcknowledged,
+    checksRunThisVisit,
+  });
+  // 点回较早步骤只是查看；学习者一推进，覆盖自动失效。
+  const step: LessonStep =
+    viewStepOverride && viewStepOverride.from === reachedStep ? viewStepOverride.step : reachedStep;
+  const focused = !expanded;
+  const showCodePanel = !focused || step !== 'verify';
+  // 诊断课作答、两轮课第二轮都要对照运行证据，这两种情况保留控制台。
+  const promptNeedsEvidence = step === 'prompt' && (isDiagnostic || record.phase === 'round-1');
+  const showConsolePanel =
+    !focused ||
+    step === 'observe' ||
+    step === 'verify' ||
+    promptNeedsEvidence ||
+    consoleRequestedStep === step;
+  const bothPanels = showCodePanel && showConsolePanel;
+  const defaultTabForStep: ConsoleTabId = step === 'verify' ? 'checks' : 'runtime';
+  const effectiveConsoleTab: ConsoleTabId = !focused
+    ? consoleTab
+    : userTab && userTab.step === step
+      ? userTab.tab
+      : defaultTabForStep;
+
   const activeExecutionRef = useRef<ReturnType<typeof startExecution> | null>(null);
   const activeChecksRef = useRef<AbortController | null>(null);
 
@@ -228,17 +307,20 @@ export function ConversationalLessonWorkspace({
   // Helpers for vertical layout sizing
   const setVerticalSplit = useCallback(
     (codePct: number, consolePct: number) => {
+      if (!bothPanels) return;
       verticalGroupRef.current?.setLayout({
         [`${lesson.id}-code`]: codePct,
         [`${lesson.id}-console`]: consolePct,
       });
     },
-    [verticalGroupRef, lesson.id],
+    [verticalGroupRef, lesson.id, bothPanels],
   );
 
   const handleChangeConsoleTab = useCallback(
     (nextTab: ConsoleTabId) => {
       setConsoleTab(nextTab);
+      setUserTab({ tab: nextTab, step });
+      setConsoleRequestedStep(step);
       if (!consoleExpanded) {
         if (nextTab === 'checks' || nextTab === 'eval') {
           setVerticalSplit(44, 56);
@@ -247,7 +329,7 @@ export function ConversationalLessonWorkspace({
         }
       }
     },
-    [consoleExpanded, setVerticalSplit],
+    [consoleExpanded, setVerticalSplit, step],
   );
 
   // Sync /knowledge-map deep links (#project-checks and #project-block-N) on mount and hashchange
@@ -370,6 +452,13 @@ export function ConversationalLessonWorkspace({
       try {
         const completed = await execution.result;
         setResult(completed);
+        if (!isCommand) {
+          const answer = summarizeRunAnswer(completed);
+          if (targetProject.version === lesson.starter.version && typeof effectiveInput === 'string') {
+            setStarterRun({ input: effectiveInput, answer });
+          }
+          else if (targetProject.version === lesson.reference.version) setAfterAnswer(answer);
+        }
         if (isCommand && completed.status !== 'completed') {
           throw new Error(completed.error ?? '操作未完成');
         }
@@ -394,6 +483,8 @@ export function ConversationalLessonWorkspace({
       scenario,
       mirrorDisabled,
       businessInput,
+      lesson.starter.version,
+      lesson.reference.version,
     ],
   );
 
@@ -404,6 +495,7 @@ export function ConversationalLessonWorkspace({
     const checkProject = isCompleted ? lesson.reference : mountedProject;
     const controller = new AbortController();
     activeChecksRef.current = controller;
+    setChecksRunThisVisit(true);
     setChecking(true);
     setLocalCheckReport(null);
 
@@ -458,6 +550,7 @@ export function ConversationalLessonWorkspace({
   // Left-cabin handlers
   async function handleObserveStarter() {
     await lessonConversations.store.markObservedStarter(lesson);
+    setViewingStarterRun(true);
     const observe = lesson.conversation.intro.observe;
     const presetScenario = (observe.presetScenarioId as ProjectScenario | undefined) ?? 'normal';
     const nextMirrorDisabled = Boolean(observe.disableMirror);
@@ -531,6 +624,10 @@ export function ConversationalLessonWorkspace({
     setFocusLines(null);
     setRevealDiff(false);
     setLocalCheckReport(null);
+    setViewingStarterRun(false);
+    setReviewAcknowledged(false);
+    setChecksRunThisVisit(false);
+    setViewStepOverride(null);
   }
 
   function handleLocateAnchor(anchor: CodeAnchor) {
@@ -641,6 +738,54 @@ export function ConversationalLessonWorkspace({
     }
   }
 
+  const nextLesson = getLessonNeighborNavigation(navigation, lesson.id).next;
+  const busy = running || checking || evaluating;
+  const passed = lessonStatus === 'passed';
+  let stepGuidance: string;
+  let stepAction: LessonStepAction | undefined;
+  if (step === 'observe') {
+    if (viewingStarterRun || record.observedStarter) {
+      stepGuidance = running
+        ? '练习起点正在运行。'
+        : `对照运行结果和执行轨迹：${lesson.conversation.intro.observe.expectedPhenomenon ?? lesson.conversation.intro.observe.prompt}`;
+      stepAction =
+        reachedStep === 'observe'
+          ? {
+              label: isDiagnostic ? '下一步：作答' : '下一步：写提示词',
+              disabled: running,
+              onClick: () => setViewingStarterRun(false),
+            }
+          : undefined;
+    } else {
+      stepGuidance = lesson.conversation.intro.observe.prompt;
+      stepAction = { label: '运行练习起点', disabled: busy, onClick: () => void handleObserveStarter() };
+    }
+  } else if (step === 'prompt') {
+    stepGuidance = isDiagnostic
+      ? '在左侧回答诊断问题，说清你依据的现象和判断。'
+      : '在左侧写开发提示词，说清本课要改哪里、怎么改。卡住时可以点输入框下方的“提示思路”。';
+  } else if (step === 'review') {
+    stepGuidance = '左侧是编码助手的说明，右侧是这次改了哪些代码。对照说明看懂改动，再去验收。';
+    stepAction =
+      reachedStep === 'review'
+        ? { label: '看懂了，去验收', onClick: () => setReviewAcknowledged(true) }
+        : undefined;
+  } else if (passed) {
+    // 顶栏已有"下一课"主按钮，这里不再重复。
+    stepGuidance = nextLesson
+      ? `本课已通过验收。下一课是「${nextLesson.title}」。`
+      : '本课已通过验收。';
+  } else {
+    stepGuidance = checking
+      ? '验收套件正在逐条运行。'
+      : '验收套件会用几组输入运行改好的工程，逐条核对本课目标。';
+    stepAction = { label: checking ? '验收中…' : '运行验收', disabled: busy, onClick: () => void handleRunChecks() };
+  }
+  const stepSecondary =
+    focused && !showConsolePanel
+      ? { label: '打开控制台', onClick: () => setConsoleRequestedStep(step) }
+      : undefined;
+
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-foreground">
       <WorkspaceTopRail
@@ -657,10 +802,25 @@ export function ConversationalLessonWorkspace({
         mcpSources={mcpSources}
       />
 
+      {isDesktop ? (
+        <LessonStepBar
+          steps={steps}
+          reachedStep={reachedStep}
+          viewStep={step}
+          passed={passed}
+          guidance={stepGuidance}
+          action={stepAction}
+          secondaryAction={stepSecondary}
+          expanded={expanded}
+          onSelectStep={target => setViewStepOverride(target === reachedStep ? null : { step: target, from: reachedStep })}
+          onToggleExpanded={() => writeExpanded(!expanded)}
+        />
+      ) : null}
+
       {!isDesktop ? (
         <MobileLessonReader lesson={lesson} navigation={navigation} record={record} />
       ) : (
-        <div className="h-[calc(100dvh-48px)] min-h-0 w-full overflow-hidden">
+        <div className="h-[calc(100dvh-92px)] min-h-0 w-full overflow-hidden">
           <ResizablePanelGroup
             id={`workspace-h-${lesson.id}`}
             orientation="horizontal"
@@ -716,16 +876,18 @@ export function ConversationalLessonWorkspace({
               className="min-h-0 min-w-0 overflow-hidden"
             >
               <ResizablePanelGroup
+                key={`${showCodePanel ? 'c' : ''}${showConsolePanel ? 'k' : ''}`}
                 id={`workspace-v-${lesson.id}`}
                 orientation="vertical"
                 groupRef={verticalGroupRef}
                 className="h-full w-full"
               >
+                {showCodePanel ? (
                 <ResizablePanel
                   id={`${lesson.id}-code`}
-                  defaultSize="54%"
-                  minSize="28%"
-                  maxSize="72%"
+                  defaultSize={bothPanels ? '54%' : '100%'}
+                  minSize={bothPanels ? '28%' : '100%'}
+                  maxSize={bothPanels ? '72%' : '100%'}
                   className="min-h-0 min-w-0 overflow-hidden"
                 >
                   <CodeReviewStage
@@ -761,7 +923,9 @@ export function ConversationalLessonWorkspace({
                     }}
                   />
                 </ResizablePanel>
+                ) : null}
 
+                {bothPanels ? (
                 <ResizableHandle
                   aria-label="调整代码区与沙箱控制台高度，双击复位"
                   title="拖动调整高度，双击复位默认比例"
@@ -775,14 +939,31 @@ export function ConversationalLessonWorkspace({
                   }}
                   className="h-[5px] bg-border/60 transition-colors hover:bg-primary/50"
                 />
+                ) : null}
 
+                {showConsolePanel ? (
                 <ResizablePanel
                   id={`${lesson.id}-console`}
-                  defaultSize="46%"
-                  minSize="28%"
-                  maxSize="72%"
-                  className="min-h-0 min-w-0 overflow-hidden"
+                  defaultSize={bothPanels ? '46%' : '100%'}
+                  minSize={bothPanels ? '28%' : '100%'}
+                  maxSize={bothPanels ? '72%' : '100%'}
+                  className="flex min-h-0 min-w-0 flex-col overflow-hidden"
                 >
+                  {focused && step === 'verify' && passed && starterRun ? (
+                    <BeforeAfterStrip
+                      before={starterRun.answer}
+                      after={afterAnswer}
+                      running={running}
+                      onRunAfter={() =>
+                        void runSandbox({
+                          project: lesson.reference,
+                          snapshotLabel: SNAPSHOT_LABELS.reference,
+                          input: starterRun.input,
+                        })
+                      }
+                    />
+                  ) : null}
+                  <div className="min-h-0 flex-1">
                   <SandboxConsole
                     lesson={lesson}
                     capabilities={capabilities}
@@ -792,7 +973,7 @@ export function ConversationalLessonWorkspace({
                     conversationCompleted={record.phase === 'completed'}
                     lessonStatus={lessonStatus}
                     modelMode={models.mode}
-                    activeTab={consoleTab}
+                    activeTab={effectiveConsoleTab}
                     onChangeTab={handleChangeConsoleTab}
                     ledgerTab={ledgerTab}
                     onChangeLedgerTab={setLedgerTab}
@@ -832,12 +1013,46 @@ export function ConversationalLessonWorkspace({
                     evaluating={evaluating}
                     onEvaluatingChange={setEvaluating}
                   />
+                  </div>
                 </ResizablePanel>
+                ) : null}
               </ResizablePanelGroup>
             </ResizablePanel>
           </ResizablePanelGroup>
         </div>
       )}
+    </div>
+  );
+}
+
+/** 验收通过后，把同一输入在改之前和改之后的回答并排放在一起。 */
+function BeforeAfterStrip({
+  before,
+  after,
+  running,
+  onRunAfter,
+}: {
+  before: string | null;
+  after: string | null;
+  running: boolean;
+  onRunAfter: () => void;
+}) {
+  return (
+    <div className="grid shrink-0 grid-cols-2 gap-3 border-b border-border bg-[var(--bg-canvas)] px-4 py-3 text-xs">
+      <div className="min-w-0">
+        <p className="mb-1 font-semibold text-muted-foreground">改之前</p>
+        <p className="line-clamp-3 text-foreground">{before ?? '练习起点没有返回回答。'}</p>
+      </div>
+      <div className="min-w-0">
+        <p className="mb-1 font-semibold text-muted-foreground">改之后</p>
+        {after ? (
+          <p className="line-clamp-3 text-foreground">{after}</p>
+        ) : (
+          <Button variant="outline" size="sm" disabled={running} onClick={onRunAfter}>
+            {running ? '运行中…' : '用同一个输入运行改好的版本'}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

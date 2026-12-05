@@ -776,12 +776,19 @@ export function SandboxConsole({
                       key={row.id}
                       data-check-id={row.id}
                       data-check-state={row.state}
-                      className="flex flex-col gap-1.5 px-3 py-2.5 text-xs"
+                      className={cn(
+                        'flex flex-col gap-1.5 px-3 py-2.5 text-xs transition-colors duration-500',
+                        row.state === 'passed' && 'bg-[var(--role-agent-soft)]/40',
+                      )}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           {row.state === 'passed' ? (
-                            <CheckCircle2 className="size-3.5 shrink-0 text-[var(--role-agent)]" aria-hidden="true" />
+                            <CheckCircle2
+                              key="passed"
+                              className="size-3.5 shrink-0 text-[var(--role-agent)] animate-in zoom-in-50 fade-in duration-300 motion-reduce:animate-none"
+                              aria-hidden="true"
+                            />
                           ) : row.state === 'failed' || row.state === 'error' ? (
                             <CircleAlert className="size-3.5 shrink-0 text-destructive" aria-hidden="true" />
                           ) : (

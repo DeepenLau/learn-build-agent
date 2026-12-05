@@ -745,3 +745,59 @@ export async function clearBrowserEvaluationRecords(
 }
 
 export { evaluationHistoryKey };
+
+/** 分步聚焦工作区的四个步骤；诊断课没有审阅步骤。 */
+export type LessonStep = 'observe' | 'prompt' | 'review' | 'verify';
+
+export function lessonSteps(isDiagnostic: boolean): { id: LessonStep; label: string }[] {
+  return isDiagnostic
+    ? [
+        { id: 'observe', label: '观察' },
+        { id: 'prompt', label: '作答' },
+        { id: 'verify', label: '验收' },
+      ]
+    : [
+        { id: 'observe', label: '观察' },
+        { id: 'prompt', label: '提示' },
+        { id: 'review', label: '审阅' },
+        { id: 'verify', label: '验收' },
+      ];
+}
+
+export interface LessonStepInput {
+  phase: 'unstarted' | 'round-1' | 'completed';
+  observedStarter: boolean;
+  isDiagnostic: boolean;
+  passed: boolean;
+  /** 本次访问运行过练习起点，且还没点"下一步"。用来让学习者先看完运行结果。 */
+  viewingStarterRun: boolean;
+  reviewAcknowledged: boolean;
+  checksRunThisVisit: boolean;
+}
+
+/** 根据对话阶段和验收状态推导学习者当前所在的步骤。 */
+export function deriveLessonStep(input: LessonStepInput): LessonStep {
+  if (input.passed) return 'verify';
+  if (input.phase === 'completed') {
+    if (input.isDiagnostic || input.reviewAcknowledged || input.checksRunThisVisit) return 'verify';
+    return 'review';
+  }
+  if (input.phase === 'unstarted' && (!input.observedStarter || input.viewingStarterRun)) return 'observe';
+  return 'prompt';
+}
+
+/** 把一次运行结果压成一行可读文字，用于改前改后对比。 */
+export function summarizeRunAnswer(result: { value?: unknown; outputText?: string; error?: string } | null | undefined): string | null {
+  if (!result) return null;
+  const value = result.value;
+  if (value && typeof value === 'object' && typeof (value as { answer?: unknown }).answer === 'string') {
+    return (value as { answer: string }).answer;
+  }
+  if (typeof value === 'string') return value;
+  if (result.outputText) return result.outputText;
+  if (value !== undefined) {
+    const text = JSON.stringify(value);
+    return text.length > 200 ? `${text.slice(0, 200)}…` : text;
+  }
+  return result.error ? `运行出错：${result.error}` : null;
+}
