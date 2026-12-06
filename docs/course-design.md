@@ -1,8 +1,8 @@
 # Agent 课程设计
 
-本文记录需求访谈中已确认的设计决定；具体实现与尚未确认的体验设计不视为已经完成。
+> 已被 [docs/course-redesign.md](course-redesign.md) 替代。
 
-本文保留旧版设计基线。新版已确认采用[同一成品工程主线](adr/0004-project-led-course.md)，独立运行交付、跨课工程和旧版归档以 ADR 0004～0008 为准；完整阶段路线、知识覆盖和验收要求见[新版正式规格](../.scratch/project-course-refactor/spec.md)。规格已发布，不表示新版已经实现。
+本文记录早期需求访谈中的设计决定，仅作历史参考。原 ADR 0004～0009 已被 [ADR 0010](adr/0010-single-file-type-along-lessons.md) 替代并删除。
 
 ## 读者与目标
 

@@ -1,0 +1,735 @@
+<!doctype html>
+<!--
+  PROTOTYPE，用完即弃。
+  要回答的问题：课时改成「一个最小可运行的文件 + 照着灰色占位代码敲几行 + 运行/提交立即反馈」之后，
+  课时页用起来是什么感觉？版式已定为左文右码。
+  流程：先运行起点代码看到问题 → 编辑器把要写的几行换成灰色占位 → 照着敲，敲对的字符恢复颜色、敲错标红 → 提交检查。
+  可试玩：0.3、1.3、2.2 三课。业务背景是一个查天气、管待办的小助手。
+  代码在 Web Worker 里运行，模型是确定性的模拟模型。状态只在内存里，刷新即清空。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Lab 原型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- TypeScript 转译器：先用同目录 vendor/ 里的副本（从 node_modules 拷来，已 gitignore），
+     再试仓库的 node_modules（直接双击打开时可用），最后才从 CDN 加载 Babel -->
+<script src="vendor/typescript.js"></script>
+<script>if (!window.ts) document.write('<script src="../../node_modules/typescript/lib/typescript.js"><\/script>');</script>
+<script>if (!window.ts) document.write('<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.24.7/babel.min.js"><\/script>');</script>
+<style>
+:root {
+  --canvas: oklch(0.978 0.004 240);
+  --surface: oklch(1 0 0);
+  --fg: oklch(0.206 0.019 252.1);
+  --fg-2: oklch(0.497 0.034 253.2);
+  --border: oklch(0.908 0.011 245);
+  --muted: oklch(0.953 0.008 245);
+  --code-bg: oklch(0.985 0.004 245);
+  --primary: oklch(0.462 0.077 191.2);
+  --primary-fg: oklch(1 0 0);
+  --primary-soft: oklch(0.953 0.016 192.1);
+  --primary-soft-fg: oklch(0.374 0.062 191.7);
+  --ok: oklch(0.460 0.093 166.1);
+  --ok-soft: oklch(0.956 0.019 167.9);
+  --err: oklch(0.515 0.195 27.3);
+  --err-soft: oklch(0.955 0.017 21.8);
+  --warn: oklch(0.468 0.118 51.9);
+  --warn-soft: oklch(0.972 0.023 75.9);
+  --todo-bg: oklch(0.962 0.03 85);
+  --write-bg: oklch(0.965 0.012 192);
+  --err-line: oklch(0.94 0.035 22);
+  --ghost: oklch(0.62 0.01 250);
+  --tk-kw: oklch(0.466 0.200 267.1);
+  --tk-str: oklch(0.46 0.10 150);
+  --tk-com: oklch(0.6 0.02 250);
+  --tk-num: oklch(0.52 0.14 40);
+  --tk-fn: oklch(0.45 0.09 200);
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.06), 0 4px 16px oklch(0 0 0 / 0.06);
+  --radius: 8px;
+  --sans: "Geist", ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: oklch(0.168 0.012 240);
+    --surface: oklch(0.205 0.015 242);
+    --fg: oklch(0.93 0.01 245);
+    --fg-2: oklch(0.70 0.025 245);
+    --border: oklch(0.30 0.02 245);
+    --muted: oklch(0.25 0.018 242);
+    --code-bg: oklch(0.185 0.014 242);
+    --primary: oklch(0.750 0.110 190.6);
+    --primary-fg: oklch(0.227 0.033 191.7);
+    --primary-soft: oklch(0.28 0.04 192);
+    --primary-soft-fg: oklch(0.84 0.08 191);
+    --ok: oklch(0.76 0.11 166);
+    --ok-soft: oklch(0.27 0.04 167);
+    --err: oklch(0.72 0.15 27);
+    --err-soft: oklch(0.28 0.05 22);
+    --warn: oklch(0.80 0.12 75);
+    --warn-soft: oklch(0.29 0.05 70);
+    --todo-bg: oklch(0.27 0.035 85);
+    --write-bg: oklch(0.24 0.025 192);
+    --err-line: oklch(0.30 0.06 22);
+    --ghost: oklch(0.62 0.015 250);
+    --tk-kw: oklch(0.76 0.12 275);
+    --tk-str: oklch(0.78 0.11 150);
+    --tk-com: oklch(0.58 0.02 250);
+    --tk-num: oklch(0.80 0.11 55);
+    --tk-fn: oklch(0.80 0.09 200);
+    --shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 4px 16px oklch(0 0 0 / 0.3);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--canvas); }
+body { background: var(--canvas); color: var(--fg); font: 14px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+code, pre, textarea { font-family: var(--mono); }
+:not(pre) > code { font-size: 0.9em; background: var(--muted); padding: 1px 5px; border-radius: 4px; }
+a { color: var(--primary); }
+
+/* ---------- 顶栏 ---------- */
+.top { height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 20; }
+.brand { font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+.crumb { color: var(--fg-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.crumb b { color: var(--fg); font-weight: 500; }
+.btn { border: 1px solid var(--border); background: var(--surface); border-radius: 6px; padding: 5px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; line-height: 1.4; }
+.btn:hover { background: var(--muted); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--fg-2); }
+.btn.ghost:hover { background: var(--muted); color: var(--fg); }
+.btn.sm { padding: 2px 8px; font-size: 12px; }
+.kbd { font: 11px var(--mono); opacity: 0.7; }
+.dots { display: flex; gap: 4px; }
+.dots span { width: 10px; height: 4px; border-radius: 2px; background: var(--border); }
+.dots span.gap { margin-left: 6px; }
+.dots span.done { background: var(--ok); }
+.dots span.cur { background: var(--primary); }
+
+/* ---------- 课文 ---------- */
+.lesson { padding: 24px 28px 40px; }
+.lesson .eyebrow { color: var(--fg-2); font-size: 12px; }
+.lesson h1 { font-size: 22px; line-height: 1.35; margin: 4px 0 14px; letter-spacing: -0.01em; }
+.lesson p { margin: 0 0 12px; }
+.goal { border-left: 3px solid var(--primary); background: var(--primary-soft); color: var(--primary-soft-fg); padding: 8px 12px; border-radius: 0 6px 6px 0; margin-bottom: 16px; }
+.lesson h2 { font-size: 13px; color: var(--fg-2); font-weight: 500; margin: 22px 0 8px; }
+.lesson ol { margin: 0 0 12px; padding-left: 20px; }
+.lesson li { margin-bottom: 6px; }
+.predict { border: 1px dashed var(--border); border-radius: var(--radius); padding: 12px 14px; margin: 16px 0; }
+.predict .q { font-weight: 500; margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--border); border-radius: 999px; padding: 3px 12px; cursor: pointer; background: var(--surface); }
+.chip.on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-soft-fg); }
+.predict .verdict { margin-top: 10px; font-size: 13px; }
+details.api { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; margin: 16px 0; background: var(--surface); }
+details.api summary { cursor: pointer; color: var(--fg-2); }
+details.api dl { margin: 8px 0 0; }
+details.api dt { font-family: var(--mono); font-size: 12.5px; }
+details.api dd { margin: 0 0 8px; color: var(--fg-2); font-size: 13px; }
+.hints { margin-top: 16px; }
+.hint { background: var(--warn-soft); border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; font-size: 13.5px; }
+.hint b { color: var(--warn); font-weight: 500; margin-right: 6px; }
+.done-card { margin-top: 20px; border: 1px solid var(--ok); background: var(--ok-soft); border-radius: var(--radius); padding: 14px 16px; }
+.done-card .head { color: var(--ok); font-weight: 600; margin-bottom: 6px; }
+.done-card .try { margin-top: 8px; font-size: 13px; color: var(--fg-2); }
+
+/* ---------- 编辑器 ---------- */
+.editor { position: relative; background: var(--code-bg); overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+.editor .file { display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-bottom: 1px solid var(--border); font: 12px var(--mono); color: var(--fg-2); background: var(--surface); min-height: 37px; }
+.editor .file .name { flex: none; }
+.editor .file .mode { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; font-family: var(--sans); }
+.editor .file .mode b { color: var(--fg); font-weight: 500; }
+.editor .file .mode .ok { color: var(--ok); font-weight: 500; }
+.bar { width: 80px; height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--primary); transition: width .2s; }
+.bar.full i { background: var(--ok); }
+.scroll { overflow: auto; flex: 1; display: flex; min-height: 0; }
+.stepbar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--primary-soft); color: var(--primary-soft-fg); border-bottom: 1px solid var(--border); font-size: 13px; }
+.stepbar b { font-weight: 600; }
+.stepbar .sp { flex: 1; }
+.gutter { position: sticky; left: 0; z-index: 2; background: var(--code-bg); color: var(--fg-2); text-align: right; padding: 12px 10px 12px 12px; font: 13px/20px var(--mono); user-select: none; min-width: 44px; }
+.gutter div { height: 20px; opacity: 0.6; }
+.gutter div.gl { color: var(--primary); opacity: 1; }
+.gutter div.done { color: var(--ok); opacity: 1; }
+.gutter div.bad, .gutter div.err { color: var(--err); opacity: 1; font-weight: 600; }
+.code { position: relative; display: inline-block; min-width: 100%; flex: 1; }
+.code pre, .code textarea { margin: 0; padding: 12px 16px 12px 4px; font: 13px/20px var(--mono); tab-size: 2; white-space: pre; letter-spacing: 0; }
+.code pre { pointer-events: none; color: var(--fg); min-height: 100%; }
+.code pre .ln { display: block; height: 20px; margin: 0 -16px 0 -4px; padding: 0 16px 0 4px; transition: background .25s; }
+.code pre .ln.todo { background: var(--todo-bg); }
+.code pre .ln.gl { background: var(--write-bg); }
+.code pre .ln.gl.done { background: transparent; }
+.code pre .ln.err { background: var(--err-line); }
+.code.flash pre .ln.gl { animation: flash 1.4s ease-out; }
+@keyframes flash { 0% { background: var(--primary-soft); } 100% { background: var(--write-bg); } }
+.ghost { color: var(--ghost); opacity: 0.55; }
+.miss { color: var(--err); text-decoration: underline wavy var(--err); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.code textarea { position: absolute; inset: 0; width: 100%; height: 100%; resize: none; border: 0; outline: none; background: transparent; color: transparent; caret-color: var(--fg); overflow: hidden; }
+.code textarea::selection { background: oklch(0.7 0.1 220 / 0.35); color: transparent; }
+.tk-kw { color: var(--tk-kw); } .tk-str { color: var(--tk-str); } .tk-com { color: var(--tk-com); font-style: italic; }
+.tk-num { color: var(--tk-num); } .tk-fn { color: var(--tk-fn); }
+
+/* ---------- 操作条 ---------- */
+.actions { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--border); background: var(--surface); }
+.actions .sp { flex: 0; }
+.actions .status { color: var(--fg-2); font-size: 12.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 0; }
+
+/* ---------- 结果区 ---------- */
+.out { display: flex; flex-direction: column; min-height: 0; background: var(--surface); flex: 1; }
+.tabs { display: flex; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--border); }
+.tab { border: 0; background: none; padding: 9px 10px 8px; cursor: pointer; color: var(--fg-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab.on { color: var(--fg); border-bottom-color: var(--primary); }
+.tab .n { font-size: 11px; background: var(--muted); border-radius: 999px; padding: 0 6px; margin-left: 4px; }
+.tab .n.bad { background: var(--err-soft); color: var(--err); }
+.tab .n.good { background: var(--ok-soft); color: var(--ok); }
+.pane { overflow: auto; padding: 12px 14px; flex: 1; min-height: 0; }
+.placeholder { color: var(--fg-2); font-size: 13px; }
+.statusline { font-size: 12.5px; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+.statusline .ok { color: var(--ok); font-weight: 500; }
+.statusline .bad { color: var(--err); font-weight: 500; }
+.statusline .meta { color: var(--fg-2); }
+.logs { font: 13px/1.6 var(--mono); white-space: pre-wrap; word-break: break-word; margin: 0; }
+.logs .e { color: var(--err); }
+.errbox { margin-top: 10px; border: 1px solid var(--err); background: var(--err-soft); border-radius: 6px; padding: 8px 12px; font-size: 13px; }
+.errbox .t { color: var(--err); font-weight: 500; }
+.errbox .loc { font-family: var(--mono); font-size: 12px; color: var(--fg-2); }
+.step { border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px; }
+.step summary { padding: 6px 10px; cursor: pointer; display: flex; gap: 8px; align-items: baseline; list-style: none; font-size: 13px; }
+.step summary::-webkit-details-marker { display: none; }
+.badge { font: 11px var(--mono); border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
+.badge.m { background: var(--primary-soft); color: var(--primary-soft-fg); }
+.badge.t { background: var(--warn-soft); color: var(--warn); }
+.badge.x { background: var(--err-soft); color: var(--err); }
+.step .sum { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.step pre { margin: 0; padding: 8px 10px; border-top: 1px solid var(--border); font: 12px/1.55 var(--mono); white-space: pre-wrap; word-break: break-word; background: var(--code-bg); max-height: 280px; overflow: auto; }
+.step .lbl { font: 11px var(--sans); color: var(--fg-2); display: block; margin-top: 6px; }
+.check { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+.check:last-child { border-bottom: 0; }
+.check .ic { width: 18px; flex: none; text-align: center; font-weight: 600; }
+.check.pass .ic { color: var(--ok); }
+.check.fail .ic { color: var(--err); }
+.check.skip { color: var(--fg-2); }
+.check .msg { color: var(--err); font-size: 13px; margin-top: 2px; }
+.check .msg.sub { color: var(--fg-2); }
+.allpass { background: var(--ok-soft); color: var(--ok); border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; font-weight: 500; }
+
+/* ---------- 版式：左文右码 ---------- */
+.va { display: grid; grid-template-columns: minmax(320px, 40%) 1fr; height: calc(100vh - 52px); }
+.va .left { overflow: auto; border-right: 1px solid var(--border); background: var(--surface); }
+.va .right { display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(180px, 36%); min-height: 0; }
+#out-slot { min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+
+/* ---------- 目录抽屉 ---------- */
+.drawer-mask { position: fixed; inset: 52px 0 0 0; background: oklch(0 0 0 / 0.25); z-index: 30; }
+.drawer { position: fixed; top: 52px; bottom: 0; right: 0; width: min(520px, 92vw); background: var(--surface); z-index: 31; overflow: auto; box-shadow: var(--shadow); border-left: 1px solid var(--border); }
+.map { padding: 20px 22px 60px; }
+.map h3 { margin: 18px 0 6px; font-size: 14px; }
+.map .ch-goal { color: var(--fg-2); font-size: 12.5px; margin-bottom: 6px; }
+.map .row { display: flex; gap: 10px; padding: 5px 8px; border-radius: 6px; font-size: 13.5px; align-items: baseline; }
+.map .row.play { cursor: pointer; }
+.map .row.play:hover { background: var(--muted); }
+.map .row.cur { background: var(--primary-soft); }
+.map .num { font: 12px var(--mono); color: var(--fg-2); width: 34px; flex: none; }
+.map .row .tag { margin-left: auto; font-size: 11px; color: var(--primary); white-space: nowrap; }
+.map .row .tag.done { color: var(--ok); }
+.map .row:not(.play) .ttl { color: var(--fg-2); }
+.map .note { font-size: 12.5px; color: var(--fg-2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
+
+@media (max-width: 820px) {
+  .va { display: block; height: auto; }
+  .va .left { border-right: 0; }
+  .va .right { display: block; }
+  .editor .scroll { max-height: 60vh; }
+  .pane { max-height: 50vh; }
+  .crumb { display: none; }
+  .lesson { padding: 20px 16px 32px; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- 模拟模型与工具在 runtime.js，课时内容在 lessons.js -->
+<script src="runtime.js"></script>
+<script src="lessons.js"></script>
+<script>
+const WORKER_SRC = '(' + workerMain.toString() + ')()';
+
+/* =====================================================================
+ * 状态
+ * phase：observe（看起点代码运行）→ write（照着灰色占位敲）
+ * ghost[id]：和代码逐行对齐的数组。占位行存 { t: 目标文本, free: 是否自己写 }，其余为 null
+ * ===================================================================*/
+const params = new URLSearchParams(location.search);
+const S = {
+  id: ORDER.includes(params.get('lesson')) ? params.get('lesson') : ORDER[0],
+  code: {}, phase: {}, ghost: {}, prevLines: {}, run: {}, submit: {}, hints: {}, guess: {}, passed: {}, ran: {}, submitted: {},
+  showGhost: true, tab: 'output', running: null, errLine: null, map: false, flash: false, traceFrom: 'run',
+};
+ORDER.forEach((id) => { S.code[id] = LESSONS[id].starter; S.phase[id] = 'observe'; S.hints[id] = 0; });
+const L = () => LESSONS[S.id];
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function enterWrite(id) {
+  const { text, ghosts } = parsePractice(LESSONS[id].practice);
+  S.code[id] = text; S.ghost[id] = ghosts; S.prevLines[id] = text.split('\n'); S.phase[id] = 'write';
+}
+// 编辑后让占位标记跟着行走：前后相同的行原样对齐，中间改动的行按位置继承
+function realign(oldLines, newLines, ghosts) {
+  let p = 0;
+  while (p < oldLines.length && p < newLines.length && oldLines[p] === newLines[p]) p++;
+  let s = 0;
+  while (s < oldLines.length - p && s < newLines.length - p && oldLines[oldLines.length - 1 - s] === newLines[newLines.length - 1 - s]) s++;
+  const midOld = oldLines.length - p - s, midNew = newLines.length - p - s;
+  const res = ghosts.slice(0, p);
+  for (let i = 0; i < midNew; i++) res.push(i < midOld ? ghosts[p + i] : null);
+  return res.concat(ghosts.slice(oldLines.length - s));
+}
+const lineDone = (line, g) => g.free ? line.trim() !== '' : line === g.t;
+function ghostStats(id) {
+  const g = S.ghost[id]; if (!g) return null;
+  const lines = S.code[id].split('\n');
+  let total = 0, done = 0, free = 0;
+  g.forEach((x, i) => { if (x != null) { total++; if (x.free) free++; if (lineDone(lines[i] || '', x)) done++; } });
+  return { total, done, allFree: total > 0 && free === total, someFree: free > 0 };
+}
+
+/* =====================================================================
+ * 语法高亮（够原型用的简化版）
+ * ===================================================================*/
+const KW = new Set('async await function const let var return if else for of in while true false null undefined new type interface import export from as typeof throw try catch finally break continue default class extends any string number boolean'.split(' '));
+const TOKEN = /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)|([\s\S])/g;
+function highlight(src) {
+  const lines = [[]];
+  const push = (cls, t) => t.split('\n').forEach((part, i) => {
+    if (i > 0) lines.push([]);
+    if (part) lines[lines.length - 1].push(cls ? `<span class="tk-${cls}">${esc(part)}</span>` : esc(part));
+  });
+  const re = new RegExp(TOKEN.source, 'g');
+  let m;
+  while ((m = re.exec(src))) {
+    if (m[1]) push('com', m[1]);
+    else if (m[2]) push('str', m[2]);
+    else if (m[3]) push('num', m[3]);
+    else if (m[4]) {
+      const w = m[4];
+      const call = /^\s*\(/.test(src.slice(re.lastIndex, re.lastIndex + 8));
+      push(KW.has(w) ? 'kw' : call ? 'fn' : null, w);
+    } else push(null, m[5]);
+  }
+  return lines.map((l) => l.join(''));
+}
+// 一行占位：已敲对的部分正常着色，敲错的部分标红，没敲到的部分灰色显示
+function ghostLineHTML(typed, g) {
+  // 自己写的行：不比对，只在空着时给一个记号
+  if (g.free) return { html: typed.trim() === '' ? esc(typed) + '<span class="ghost">✎</span>' : (highlight(typed)[0] || ''), bad: false };
+  const target = g.t;
+  let k = 0;
+  while (k < typed.length && k < target.length && typed[k] === target[k]) k++;
+  const good = highlight(typed.slice(0, k))[0] || '';
+  const bad = typed.length > k ? `<span class="miss">${esc(typed.slice(k))}</span>` : '';
+  const tail = S.showGhost && typed.length < target.length ? `<span class="ghost">${esc(target.slice(typed.length))}</span>` : '';
+  return { html: good + bad + tail, bad: typed.length > k };
+}
+
+/* =====================================================================
+ * 渲染
+ * ===================================================================*/
+function header() {
+  const idx = ORDER.indexOf(S.id);
+  const dots = ORDER.map((id, i) => `<span class="${S.passed[id] ? 'done' : id === S.id ? 'cur' : ''}${i > 0 && LESSONS[id].chapter !== LESSONS[ORDER[i - 1]].chapter ? ' gap' : ''}" title="${LESSONS[id].num} ${esc(LESSONS[id].title)}"></span>`).join('');
+  return `<header class="top">
+    <span class="brand">Agent Lab</span>
+    <span class="crumb">${esc(L().chapter)} / <b>${L().num} ${esc(L().title)}</b></span>
+    <span class="dots">${dots}</span>
+    <button class="btn ghost" data-act="prev" ${idx === 0 ? 'disabled' : ''}>上一课</button>
+    <button class="btn ${S.passed[S.id] ? 'primary' : ''}" data-act="next" ${idx === ORDER.length - 1 ? 'disabled' : ''}>下一课</button>
+    <button class="btn ghost" data-act="map">目录</button>
+  </header>`;
+}
+
+function lessonHTML() {
+  const l = L();
+  const p = l.predict;
+  const guess = S.guess[S.id];
+  let predict = '';
+  if (p) {
+    const verdict = guess == null ? '' : !S.ran[S.id] ? '<div class="verdict placeholder">好，现在点「运行」验证。</div>'
+      : `<div class="verdict">${guess === p.answer ? '<span style="color:var(--ok)">猜对了。</span>' : '<span style="color:var(--warn)">和你猜的不一样。</span>'}${esc(p.reveal)}</div>`;
+    predict = `<div class="predict"><div class="q">${esc(p.q)}</div><div class="chips">${p.options.map((o, i) => `<button class="chip ${guess === i ? 'on' : ''}" data-guess="${i}">${esc(o)}</button>`).join('')}</div>${verdict}</div>`;
+  }
+  const shown = S.hints[S.id];
+  const hints = l.hints.slice(0, shown).map((h, i) => `<div class="hint"><b>提示 ${i + 1}</b>${h}</div>`).join('');
+  const done = S.passed[S.id] ? `<div class="done-card" id="done-card"><div class="head">通过了</div><div>${esc(l.after)}</div><div class="try">再试试：${esc(l.tryNext)}</div>
+    ${ORDER.indexOf(S.id) < ORDER.length - 1 ? '<div style="margin-top:12px"><button class="btn primary" data-act="next">下一课</button></div>' : ''}</div>` : '';
+  return `<article class="lesson">
+    <div class="eyebrow">${esc(l.chapter)} · ${l.num}</div><h1>${esc(l.title)}</h1>
+    <div class="goal">${esc(l.goal)}</div>
+    ${l.body.map((b) => `<p>${b}</p>`).join('')}
+    ${predict}
+    <h2>要做的事</h2>
+    <ol>${l.task.map((t) => `<li>${t}</li>`).join('')}</ol>
+    <details class="api"><summary>这一课可以直接用的函数</summary><dl>${l.api.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>
+    <div class="hints">${hints}
+      ${shown < l.hints.length ? `<button class="btn ghost" data-act="hint">${shown === 0 ? '要个提示' : '再要一个提示'}（${shown}/${l.hints.length}）</button>` : ''}
+    </div>
+    ${done}
+  </article>`;
+}
+
+function fileBarHTML() {
+  if (S.phase[S.id] === 'observe') return `<span class="name">${L().file}</span><span class="mode">${S.ran[S.id] ? '看完运行结果了？<button class="btn primary sm" data-act="start-write">开始写</button>' : '先运行起点代码看看现在会怎样，运行后要写的几行会变成灰色'}</span>`;
+  const st = ghostStats(S.id);
+  const full = st.done === st.total;
+  const label = st.allFree ? '按注释自己写' : '照着灰色代码敲';
+  return `<span class="name">${L().file}</span><span class="mode">
+    ${full ? '<span class="ok">写完了，点「提交」检查</span>' : `${label} · <b>${st.done}/${st.total}</b> 行`}
+    <span class="bar ${full ? 'full' : ''}"><i style="width:${st.total ? (st.done / st.total) * 100 : 0}%"></i></span>
+    ${st.allFree ? '' : `<button class="btn ghost sm" data-act="toggle-ghost">${S.showGhost ? '隐藏灰色提示' : '显示灰色提示'}</button>`}</span>`;
+}
+
+function stepBarHTML() {
+  if (S.phase[S.id] === 'observe' && !S.ran[S.id]) return `<div class="stepbar"><span><b>第 1 步</b>：先运行起点代码，看看它现在有什么问题。运行后，要改的几行会变成灰色，照着敲就行。</span><span class="sp"></span><button class="btn primary sm" data-act="run">运行</button></div>`;
+  if (S.phase[S.id] === 'write') {
+    const st = ghostStats(S.id);
+    if (st.done > 0) return '';
+    if (st.allFree) return `<div class="stepbar"><span><b>第 2 步</b>：这一课没有灰色提示。带 ✎ 的空白行按上方注释自己写，写完点「提交」。</span></div>`;
+    return `<div class="stepbar"><span><b>第 2 步</b>：照着灰色代码敲。敲对的字会恢复颜色，敲错的会标红；在灰色行里按回车跳到下一行。${st.someFree ? '带 ✎ 的空白行没有提示，按上方注释自己写。' : ''}</span></div>`;
+  }
+  return '';
+}
+function editorHTML() {
+  return `<div class="editor">
+    <div class="file" id="filebar">${fileBarHTML()}</div>
+    <div id="stepbar">${stepBarHTML()}</div>
+    <div class="scroll"><div class="gutter" id="gutter"></div><div class="code ${S.flash ? 'flash' : ''}" id="codebox"><pre id="hl"></pre><textarea id="ta" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="代码编辑器"></textarea></div></div>
+  </div>`;
+}
+
+function actionsHTML() {
+  const ran = S.ran[S.id];
+  const running = S.running;
+  const st = S.phase[S.id] === 'write' ? ghostStats(S.id) : null;
+  const status = running ? (running === 'run' ? '运行中…' : '检查中…')
+    : !ran ? '先运行，看看起点代码现在会怎样'
+    : st && st.done < st.total ? '运行不计次数，可以先跑跑看' : '';
+  return `<div class="actions" id="actions">
+    ${running ? `<button class="btn" data-act="stop">停止</button>` : `<button class="btn ${ran ? '' : 'primary'}" data-act="run">运行 <span class="kbd">⌘↵</span></button>
+    <button class="btn ${ran ? 'primary' : ''}" data-act="submit" ${ran ? '' : 'disabled'}>提交 <span class="kbd">⌘⇧↵</span></button>`}
+    <span class="status">${status}</span>
+    <span class="sp"></span>
+    ${S.phase[S.id] === 'write' ? '<button class="btn ghost" data-act="view-starter" title="按住查看起点代码，松开回到你的代码">看起点</button>' : ''}
+    <button class="btn ghost" data-act="reset">重置</button>
+  </div>`;
+}
+
+function stepHTML(s) {
+  if (s.kind === 'limit') return `<details class="step"><summary><span class="badge x">中止</span><span class="sum">平台在这里停下了这次运行</span></summary></details>`;
+  if (s.kind === 'tool') return `<details class="step"><summary><span class="badge t">工具</span><span class="sum">${esc(s.name)}(${esc(JSON.stringify(s.args))}) → ${esc(JSON.stringify(s.result))}</span></summary>
+    <pre><span class="lbl">参数</span>${esc(JSON.stringify(s.args, null, 2))}<span class="lbl">返回</span>${esc(JSON.stringify(s.result, null, 2))}</pre></details>`;
+  const input = s.request && s.request.input;
+  const nIn = Array.isArray(input) ? `input ${input.length} 项` : 'input 是字符串';
+  let res = '';
+  if (s.error) res = `<span style="color:var(--err)">请求被拒绝</span>`;
+  else if (s.response) {
+    const fc = s.response.output.filter((o) => o.type === 'function_call');
+    res = fc.length ? `请求工具 ${fc.map((f) => `${esc(f.name)}(${esc(f.arguments)})`).join('、')}` : `回答"${esc(s.response.output_text.slice(0, 40))}${s.response.output_text.length > 40 ? '…' : ''}"`;
+  }
+  const toolNames = s.request && Array.isArray(s.request.tools) ? `<span class="lbl">tools</span>${esc(s.request.tools.map((t) => t.name).join(', '))}` : '';
+  return `<details class="step"><summary><span class="badge ${s.error ? 'x' : 'm'}">模型</span><span class="sum">${nIn} → ${res}</span></summary>
+    <pre><span class="lbl">发出的 input</span>${esc(JSON.stringify(input, null, 2))}${toolNames}<span class="lbl">${s.error ? '错误' : '返回的 output'}</span>${esc(s.error || JSON.stringify(s.response && s.response.output, null, 2))}</pre></details>`;
+}
+
+function outputHTML() {
+  const r = S.run[S.id], sub = S.submit[S.id];
+  const failed = sub ? (sub.results.find((x) => !x.ok) || sub.results[0]) : null;
+  const traceSrc = S.traceFrom === 'check' && sub ? failed.trace : r && r.trace;
+  const traceCount = r ? r.trace.length : 0;
+  const nPass = sub ? sub.results.filter((x) => x.ok).length : 0;
+  const tabs = `<div class="tabs">
+    <button class="tab ${S.tab === 'output' ? 'on' : ''}" data-tab="output">输出</button>
+    <button class="tab ${S.tab === 'trace' ? 'on' : ''}" data-tab="trace">轨迹${traceCount ? `<span class="n">${traceCount}</span>` : ''}</button>
+    <button class="tab ${S.tab === 'checks' ? 'on' : ''}" data-tab="checks">检查${sub ? `<span class="n ${nPass === sub.results.length ? 'good' : 'bad'}">${nPass}/${sub.results.length}</span>` : ''}</button>
+  </div>`;
+  let body = '';
+  if (S.tab === 'output') {
+    if (!r) body = `<div class="placeholder">${S.running ? '运行中…' : '这里显示 console.log 的内容。'}</div>`;
+    else if (r.timeout) body = `<div class="statusline"><span class="bad">运行超时</span><span class="meta">3 秒内没有结束</span></div><div class="errbox"><div class="t">代码一直没有返回，平台已经强行停止了它。</div>可能是一个停不下来的循环，也可能是在等一个一直不回复的请求。</div>`;
+    else {
+      const logs = r.logs.length ? `<pre class="logs">${r.logs.map((x) => `<span class="${x.k === 'error' ? 'e' : ''}">${esc(x.t)}</span>`).join('\n')}</pre>` : `<div class="placeholder">（没有输出）</div>`;
+      const err = r.error ? `<div class="errbox"><div class="t">${r.error.limit ? '平台中止了这次运行' : r.error.mock ? '模拟模型拒绝了请求' : '运行出错'}</div>${esc(r.error.message)}${r.error.line ? `<div class="loc">大约在第 ${r.error.line} 行</div>` : ''}${r.trace && r.trace.length ? '<div style="margin-top:6px"><a href="#" data-trace="run">在轨迹里看是哪一步</a></div>' : ''}</div>` : '';
+      body = `<div class="statusline">${r.error ? '<span class="bad">运行出错</span>' : '<span class="ok">运行结束</span>'}<span class="meta">模型请求 ${r.calls} 次 · ${(r.ms / 1000).toFixed(2)} 秒</span></div>${logs}${err}`;
+    }
+  } else if (S.tab === 'trace') {
+    const from = S.traceFrom === 'check' && sub ? `<div class="placeholder" style="margin-bottom:8px">显示的是检查「${esc(failed.label)}」那次运行的轨迹。<a href="#" data-trace="run">看我的运行</a></div>` : (sub ? `<div class="placeholder" style="margin-bottom:8px"><a href="#" data-trace="check">看检查时的轨迹</a></div>` : '');
+    body = !traceSrc || !traceSrc.length ? `<div class="placeholder">运行后，这里按顺序列出每一次模型请求和工具调用。点开能看到发给模型的完整 input。</div>`
+      : from + traceSrc.map(stepHTML).join('');
+  } else {
+    if (!sub) body = `<div class="placeholder">${S.running === 'submit' ? '检查中…' : '点「提交」后，平台会换几种情况调用你的代码，逐条检查。'}</div>`;
+    else {
+      let failedSeen = false;
+      const rows = sub.results.map((c) => {
+        if (c.ok) return `<div class="check pass"><span class="ic">✓</span><div>${esc(c.label)}</div></div>`;
+        if (failedSeen || c.skipped) return `<div class="check skip"><span class="ic">·</span><div>${esc(c.label)}<div class="msg sub">先解决上面那条</div></div></div>`;
+        failedSeen = true;
+        return `<div class="check fail"><span class="ic">✗</span><div>${esc(c.label)}<div class="msg">${c.error.runtime ? '运行出错：' : ''}${esc(c.error.message)}</div><div style="margin-top:4px;font-size:12.5px"><a href="#" data-trace="check">看这次检查的轨迹</a></div></div></div>`;
+      }).join('');
+      body = (nPass === sub.results.length ? `<div class="allpass">全部通过</div>` : '') + rows;
+    }
+  }
+  return `<section class="out" id="out">${tabs}<div class="pane">${body}</div></section>`;
+}
+
+function mapHTML() {
+  return `<div class="map">
+    <div class="note">新版课程：8 章必修 39 课，加 9 节选修。每课是一个能直接运行的小文件，照着灰色代码敲几行。题目背景是一个查天气、管待办的小助手。原型里第 0～2 章（16 课）可以试玩。</div>
+    ${CURRICULUM.map((ch) => `<h3>${ch.n === 'E' ? '' : `第 ${ch.n} 章 · `}${esc(ch.title)}</h3><div class="ch-goal">${esc(ch.goal)}</div>
+      ${ch.lessons.map(([num, title, play]) => `<div class="row ${play ? 'play' : ''} ${play === S.id ? 'cur' : ''}" ${play ? `data-go="${play}"` : ''}>
+        <span class="num">${num}</span><span class="ttl">${esc(title)}</span>${play ? `<span class="tag ${S.passed[play] ? 'done' : ''}">${S.passed[play] ? '已通过' : '可试玩'}</span>` : ''}</div>`).join('')}`).join('')}
+  </div>`;
+}
+
+function render() {
+  const map = S.map ? `<div class="drawer-mask" data-act="map"></div><aside class="drawer">${mapHTML()}</aside>` : '';
+  $('#app').innerHTML = header() + `<main class="va"><div class="left" id="lesson-slot">${lessonHTML()}</div>
+    <div class="right">${editorHTML()}<div id="actions-slot">${actionsHTML()}</div><div id="out-slot">${outputHTML()}</div></div></main>` + map;
+  mountEditor();
+}
+function refresh(parts) {
+  if (parts.includes('actions')) { const s = $('#actions-slot'); if (s) s.innerHTML = actionsHTML(); }
+  if (parts.includes('out')) { const s = $('#out-slot'); if (s) s.innerHTML = outputHTML(); }
+  if (parts.includes('lesson')) { const s = $('#lesson-slot'); if (s) s.innerHTML = lessonHTML(); }
+  if (parts.includes('header')) { const h = $('header.top'); if (h) h.outerHTML = header(); }
+  if (parts.includes('filebar')) { const f = $('#filebar'); if (f) f.innerHTML = fileBarHTML(); const b = $('#stepbar'); if (b) b.innerHTML = stepBarHTML(); }
+}
+
+/* =====================================================================
+ * 编辑器
+ * ===================================================================*/
+function paintCode() {
+  const src = S.code[S.id];
+  const raw = src.split('\n');
+  const hl = highlight(src);
+  const ghosts = S.phase[S.id] === 'write' ? S.ghost[S.id] : null;
+  const gut = [];
+  const html = raw.map((line, i) => {
+    const target = ghosts && ghosts[i];
+    const errCls = S.errLine === i + 1 ? ' err' : '';
+    if (target != null) {
+      const done = lineDone(line, target);
+      const g = done && !target.free ? { html: hl[i], bad: false } : ghostLineHTML(line, target);
+      gut.push(`<div class="${done ? 'done' : g.bad ? 'bad' : 'gl'}${errCls}">${i + 1}</div>`);
+      return `<span class="ln gl${done ? ' done' : ''}${errCls}">${g.html || ' '}</span>`;
+    }
+    gut.push(`<div class="${errCls.trim()}">${i + 1}</div>`);
+    const todo = !ghosts && /TODO/.test(line) ? ' todo' : '';
+    return `<span class="ln${todo}${errCls}">${hl[i] || ' '}</span>`;
+  }).join('');
+  $('#hl').innerHTML = html;
+  $('#gutter').innerHTML = gut.join('');
+}
+function lineInfo(ta) {
+  const v = ta.value, a = ta.selectionStart;
+  const ls = v.lastIndexOf('\n', a - 1) + 1;
+  return { v, a, line: v.slice(0, a).split('\n').length - 1, col: a - ls };
+}
+function caretToLineEnd(ta, line) {
+  const lines = ta.value.split('\n');
+  let pos = 0;
+  for (let i = 0; i < line; i++) pos += lines[i].length + 1;
+  pos += lines[line].length;
+  ta.selectionStart = ta.selectionEnd = pos;
+}
+function scrollToLine(ta, line) {
+  const sc = ta.closest('.scroll');
+  if (sc && getComputedStyle(sc).overflowY !== 'visible') sc.scrollTop = Math.max(0, line * 20 - 100);
+}
+function mountEditor() {
+  const ta = $('#ta');
+  const id = S.id;
+  ta.value = S.code[id];
+  paintCode();
+  const writing = S.phase[id] === 'write';
+  const lines = S.code[id].split('\n');
+  const first = writing ? S.ghost[id].findIndex((g, i) => g != null && lines[i] !== g) : lines.findIndex((l) => /TODO/.test(l));
+  if (first >= 0) scrollToLine(ta, first);
+  if (writing && S.flash && first >= 0) { ta.focus(); caretToLineEnd(ta, first); }
+  if (S.flash) setTimeout(() => { S.flash = false; const c = $('#codebox'); if (c) c.classList.remove('flash'); }, 1400);
+
+  ta.addEventListener('input', () => {
+    const next = ta.value.split('\n');
+    if (S.phase[id] === 'write') { S.ghost[id] = realign(S.prevLines[id], next, S.ghost[id]); S.prevLines[id] = next; }
+    const before = ghostStats(id);
+    S.code[id] = ta.value;
+    if (S.errLine) S.errLine = null;
+    paintCode();
+    if (S.phase[id] === 'write') { refresh(['filebar']); const after = ghostStats(id); if ((before && before.done) !== after.done) refresh(['actions']); }
+  });
+  ta.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); execute(e.shiftKey ? 'submit' : 'run'); return; }
+    const ghosts = S.phase[id] === 'write' ? S.ghost[id] : null;
+    const info = lineInfo(ta);
+    // 占位行里按回车：直接跳到下一行占位，不插入新行，灰色代码保持原位
+    if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey && !e.shiftKey && ghosts && ghosts[info.line] != null && !ghosts[info.line].free && ghosts[info.line + 1] != null) {
+      e.preventDefault(); caretToLineEnd(ta, info.line + 1); return;
+    }
+    // 占位行开头按退格：回到上一行末尾，不把两行拼在一起
+    if (e.key === 'Backspace' && ghosts && ghosts[info.line] != null && ta.selectionStart === ta.selectionEnd) {
+      const indent = ghosts[info.line].t.match(/^\s*/)[0].length;
+      const lineText = info.v.split('\n')[info.line];
+      if (info.col <= indent && lineText.slice(0, info.col).trim() === '' && info.line > 0) { e.preventDefault(); caretToLineEnd(ta, info.line - 1); return; }
+    }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const { selectionStart: a, selectionEnd: b, value } = ta;
+      ta.value = value.slice(0, a) + '  ' + value.slice(b);
+      ta.selectionStart = ta.selectionEnd = a + 2;
+      ta.dispatchEvent(new Event('input'));
+    }
+    if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault();
+      const { selectionStart: a, selectionEnd: b, value } = ta;
+      const lineStart = value.lastIndexOf('\n', a - 1) + 1;
+      const indent = value.slice(lineStart, a).match(/^\s*/)[0] + (/[{[(]\s*$/.test(value.slice(lineStart, a)) ? '  ' : '');
+      ta.value = value.slice(0, a) + '\n' + indent + value.slice(b);
+      ta.selectionStart = ta.selectionEnd = a + 1 + indent.length;
+      ta.dispatchEvent(new Event('input'));
+    }
+  });
+}
+
+/* =====================================================================
+ * 运行与提交
+ * ===================================================================*/
+let activeWorker = null;
+function transpile(src) {
+  if (window.ts) {
+    const out = ts.transpileModule(src, { reportDiagnostics: true, fileName: 'lesson.ts', compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None } });
+    const d = (out.diagnostics || [])[0];
+    if (d) throw { message: '语法错误：' + ts.flattenDiagnosticMessageText(d.messageText, ' '), line: d.file ? d.file.getLineAndCharacterOfPosition(d.start).line + 1 : null };
+    return out.outputText.replace(/^export \{\};?\s*$/m, '');
+  }
+  if (!window.Babel) throw { message: 'TypeScript 转译器没有加载出来。请在仓库里装好依赖后从 .scratch/minimal-course/ 打开，或联网打开一次。' };
+  try {
+    return Babel.transform(src, { presets: [['typescript', { allExtensions: true }]], filename: 'lesson.ts', sourceType: 'script', retainLines: true }).code;
+  } catch (e) {
+    throw { message: '语法错误：' + String(e.message).split('\n')[0].replace(/^.*?: /, ''), line: e.loc && e.loc.line };
+  }
+}
+function inWorker(payload, ms) {
+  return new Promise((resolve) => {
+    const w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' })));
+    activeWorker = { w, resolve };
+    const t = setTimeout(() => { w.terminate(); resolve({ timeout: true }); }, ms);
+    w.onmessage = (e) => { clearTimeout(t); w.terminate(); resolve(e.data); };
+    w.onerror = (e) => { clearTimeout(t); w.terminate(); resolve({ crash: e.message }); };
+    w.postMessage(payload);
+  });
+}
+async function execute(mode) {
+  if (S.running) return;
+  const l = L(), id = S.id;
+  if (mode === 'submit' && !S.ran[id]) return;
+  let js;
+  try { js = transpile(S.code[id]); }
+  catch (e) {
+    S.run[id] = { logs: [], trace: [], calls: 0, ms: 0, error: { message: e.message, line: e.line } };
+    S.errLine = e.line || null; S.tab = 'output'; S.ran[id] = true;
+    if (S.phase[id] === 'observe' && S.code[id] === l.starter && starterView == null) { enterWrite(id); S.errLine = null; S.flash = true; render(); return; }
+    paintCode(); refresh(['out', 'actions', 'filebar']); return;
+  }
+  S.running = mode; S.errLine = null;
+  if (mode === 'submit') { S.tab = 'checks'; S.traceFrom = 'check'; } else { S.tab = 'output'; S.traceFrom = 'run'; }
+  refresh(['actions', 'out']);
+  const res = mode === 'run'
+    ? await inWorker({ mode, js, exports: l.exports, provides: l.provides }, 3000)
+    : await inWorker({ mode, js, exports: l.exports, provides: l.provides, checks: l.checks.map((c) => ({ label: c.label, src: c.test.toString() })) }, 8000);
+  S.running = null;
+  if (mode === 'run') {
+    S.run[id] = res.timeout ? { timeout: true, logs: [], trace: [], calls: 0, ms: 3000 } : res;
+    if (res.error && res.error.line) S.errLine = res.error.line;
+    const firstRun = !S.ran[id];
+    S.ran[id] = true;
+    // 第一次运行起点代码后进入动手阶段：要写的几行换成灰色占位
+    if (S.phase[id] === 'observe' && S.code[id] === l.starter && starterView == null) {
+      enterWrite(id); S.errLine = null; S.flash = true;
+      render();
+      return;
+    }
+    paintCode(); refresh(['actions', 'out', 'filebar']);
+    if (firstRun && l.predict) refresh(['lesson']);
+  } else {
+    S.submitted[id] = true;
+    S.submit[id] = res.timeout ? { results: l.checks.map((c, i) => ({ label: c.label, ok: false, error: { message: i === 0 ? '检查超时：代码 8 秒内没有结束。' : '' }, trace: [] })) } : res;
+    const failed = S.submit[id].results.find((r) => !r.ok);
+    if (failed && failed.error && failed.error.line) S.errLine = failed.error.line;
+    const newly = !failed && !S.passed[id];
+    if (!failed) S.passed[id] = true;
+    paintCode(); refresh(['actions', 'out', 'header']);
+    if (newly) { refresh(['lesson']); const card = $('#done-card'); if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  }
+}
+
+/* =====================================================================
+ * 事件
+ * ===================================================================*/
+function go(id) {
+  S.id = id; S.tab = 'output'; S.errLine = null; S.map = false; S.traceFrom = 'run';
+  const u = new URL(location.href); u.searchParams.set('lesson', id); history.replaceState(null, '', u);
+  render();
+}
+let starterView = null;
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-act],[data-tab],[data-guess],[data-go],[data-trace]');
+  if (!t) return;
+  if (t.tagName === 'A') e.preventDefault();
+  if (t.dataset.go) return go(t.dataset.go);
+  if (t.dataset.tab) { S.tab = t.dataset.tab; return refresh(['out']); }
+  if (t.dataset.trace) { S.tab = 'trace'; S.traceFrom = t.dataset.trace; return refresh(['out']); }
+  if (t.dataset.guess != null) { S.guess[S.id] = Number(t.dataset.guess); return refresh(['lesson']); }
+  const act = t.dataset.act, idx = ORDER.indexOf(S.id), id = S.id;
+  if (act === 'run' || act === 'submit') execute(act);
+  else if (act === 'stop' && activeWorker) { activeWorker.w.terminate(); activeWorker.resolve({ timeout: true }); }
+  else if (act === 'prev' && idx > 0) go(ORDER[idx - 1]);
+  else if (act === 'next' && idx < ORDER.length - 1) go(ORDER[idx + 1]);
+  else if (act === 'map') { S.map = !S.map; render(); }
+  else if (act === 'hint') { S.hints[id] = Math.min(L().hints.length, S.hints[id] + 1); refresh(['lesson']); }
+  else if (act === 'toggle-ghost') { S.showGhost = !S.showGhost; paintCode(); refresh(['filebar']); $('#ta').focus(); }
+  else if (act === 'start-write') { enterWrite(id); S.errLine = null; S.flash = true; render(); }
+  else if (act === 'reset') {
+    if (!confirm(S.phase[id] === 'write' ? '清空你敲的内容，重新照着灰色代码敲？' : '恢复成起点代码？')) return;
+    if (S.phase[id] === 'write') enterWrite(id); else S.code[id] = L().starter;
+    S.errLine = null; S.flash = S.phase[id] === 'write'; render();
+  }
+});
+// 「看起点代码」按住期间生效：松开回到自己的代码
+document.addEventListener('pointerup', () => {
+  if (starterView == null) return;
+  const id = S.id;
+  S.code[id] = starterView.code; S.ghost[id] = starterView.ghost; S.prevLines[id] = starterView.prev; S.phase[id] = 'write';
+  starterView = null; render();
+});
+document.addEventListener('pointerdown', (e) => {
+  const t = e.target.closest('[data-act="view-starter"]');
+  if (!t || starterView != null) return;
+  const id = S.id;
+  starterView = { code: S.code[id], ghost: S.ghost[id], prev: S.prevLines[id] };
+  S.code[id] = L().starter; S.phase[id] = 'observe';
+  paintCode(); $('#ta').value = S.code[id]; refresh(['filebar']);
+  const f = $('#filebar'); if (f) f.innerHTML = `<span class="name">${L().file}</span><span class="mode">这是起点代码，松开鼠标回到你的代码</span>`;
+});
+document.addEventListener('keydown', (e) => {
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (tag === 'TEXTAREA' || tag === 'INPUT') return;
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') execute(e.shiftKey ? 'submit' : 'run');
+});
+render();
+</script>
+</body>
+</html>
