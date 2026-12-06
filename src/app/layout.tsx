@@ -1,11 +1,6 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { LearningProgressProvider } from "@/components/course/learning-progress";
-import { ModelProvider } from "@/components/course/model-settings";
-import { ProjectProgressV2Provider } from "@/components/course/project-progress-v2-provider";
-import { projectLessonsProgressMeta } from "@/lib/project-course/progress-meta";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Agent Lab · 在线 Agent 课程",
-  description: "在浏览器中阅读、编写和运行 TypeScript，逐步构建业务助理 Agent。",
+  title: "Agent Lab · 从零写一个 Agent",
+  description: "每课一个最小可运行的 TypeScript 文件，照着占位代码手写几行，提交后立刻看到行为检查与执行轨迹。",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -28,20 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="zh-CN"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <Script id="course-history-guard" strategy="beforeInteractive">{`
-          window.addEventListener('popstate', function (event) {
-            if (!window.dispatchEvent(new Event('course-history-navigation-request', { cancelable: true }))) {
-              event.stopImmediatePropagation();
-            }
-          }, true);
-        `}</Script>
-        <ProjectProgressV2Provider lessonsMeta={projectLessonsProgressMeta}>
-          <LearningProgressProvider>
-            <ModelProvider>{children}</ModelProvider>
-          </LearningProgressProvider>
-        </ProjectProgressV2Provider>
-      </body>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

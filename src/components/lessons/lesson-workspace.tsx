@@ -1,0 +1,309 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, DownloadIcon, EyeIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { startRun, warmUpRunner } from '@/lib/lessons/client';
+import { getLesson, lessonOrder, lessons } from '@/lib/lessons/curriculum';
+import { downloadMiniAgentZip } from '@/lib/lessons/export/bundle';
+import { parsePractice, progressOf, type PendingLine } from '@/lib/lessons/practice';
+import { loadLesson, passedLessons, saveLesson, type SavedLesson } from '@/lib/lessons/progress';
+import type { CheckResult } from '@/lib/lessons/runner';
+import type { Lesson } from '@/lib/lessons/types';
+import { CodeEditor } from './code-editor';
+import { ResultPanel, type ResultTab, type RunView } from './result-panel';
+
+const RUN_MS = 3000, SUBMIT_MS = 10_000;
+const writeState = (lesson: Lesson, prev: SavedLesson): SavedLesson => {
+  const { text, pending } = parsePractice(lesson.practice);
+  return { ...prev, phase: 'write', code: text, pending };
+};
+/** 打开课时就显示灰色占位；ran 记录是否运行过起点代码（用于"先猜一猜"揭晓）。 */
+const freshState = (lesson: Lesson): SavedLesson => writeState(lesson, { phase: 'write', code: '', pending: null, ran: false, submitted: false, passed: false, hints: 0 });
+// 旧版本保存的"观察阶段"进度直接换成练习代码
+const restore = (lesson: Lesson): SavedLesson => {
+  const saved = loadLesson(lesson.id);
+  if (!saved) return freshState(lesson);
+  return saved.phase === 'write' && saved.pending ? saved : writeState(lesson, saved);
+};
+
+const subscribeNoop = () => () => {};
+/** 进度存在 localStorage 里，服务端渲染时拿不到，所以工作区只在浏览器里渲染。 */
+export function LessonWorkspace({ lessonId }: { lessonId: string }) {
+  const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  const lesson = getLesson(lessonId);
+  if (!lesson) return null;
+  if (!isClient) return <div className="flex h-dvh items-center justify-center text-sm text-muted-foreground">正在打开课时…</div>;
+  return <Workspace lesson={lesson} />;
+}
+
+function Workspace({ lesson }: { lesson: Lesson }) {
+  const [saved, setSaved] = useState<SavedLesson>(() => restore(lesson));
+  const [passed, setPassed] = useState(() => passedLessons(lessonOrder));
+  const [running, setRunning] = useState<'run' | 'submit' | null>(null);
+  const [run, setRun] = useState<RunView | null>(null);
+  const [checks, setChecks] = useState<CheckResult[] | null>(null);
+  const [tab, setTab] = useState<ResultTab>('output');
+  const [traceFrom, setTraceFrom] = useState<'run' | 'check'>('run');
+  const [errorLine, setErrorLine] = useState<number | null>(null);
+  const [showGhost, setShowGhost] = useState(true);
+  const [flash, setFlash] = useState(() => progressOf(saved.code, saved.pending ?? []).done === 0);
+  const [guess, setGuess] = useState<number | null>(null);
+  const [peek, setPeek] = useState(false);
+  const stopRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => { warmUpRunner(); }, []);
+  useEffect(() => { saveLesson(lesson.id, saved); }, [lesson.id, saved]);
+  useEffect(() => {
+    if (!flash) return;
+    const t = setTimeout(() => setFlash(false), 1500);
+    return () => clearTimeout(t);
+  }, [flash]);
+
+  const progress = saved.phase === 'write' && saved.pending ? progressOf(saved.code, saved.pending) : null;
+  const index = lessonOrder.indexOf(lesson.id);
+  const prevId = lessonOrder[index - 1], nextId = lessonOrder[index + 1];
+
+  /** starter 为 true 时运行起点代码（改之前的版本），编辑器里的内容不受影响。 */
+  const execute = useCallback(async (mode: 'run' | 'submit', starter = false) => {
+    if (running) return;
+    const fromStarter = mode === 'run' && (starter || peek);
+    setRunning(mode);
+    setErrorLine(null);
+    setTab(mode === 'run' ? 'output' : 'checks');
+    setTraceFrom(mode === 'run' ? 'run' : 'check');
+    const { result, stop } = startRun({
+      mode,
+      source: fromStarter ? lesson.starter : saved.code,
+      exports: lesson.exports,
+      provides: lesson.provides,
+      timeMs: mode === 'run' ? RUN_MS : SUBMIT_MS,
+      checks: mode === 'submit' ? lesson.checks.map((c) => ({ label: c.label, src: c.test.toString() })) : undefined,
+    });
+    stopRef.current = stop;
+    const reply = await result;
+    stopRef.current = null;
+    setRunning(null);
+
+    if (mode === 'run') {
+      let view: RunView;
+      if (reply.kind === 'stopped') view = { status: 'failure', message: '已停止运行。' };
+      else if (reply.kind === 'failure') view = { status: 'failure', message: reply.message };
+      else if (reply.kind === 'compile-error') view = { status: 'error', error: { message: reply.message, line: reply.line }, logs: [], trace: [], calls: 0, ms: 0 };
+      else if (reply.outcome.mode !== 'run') return;
+      else view = reply.outcome.timeout
+        ? { status: 'timeout', logs: reply.outcome.logs, trace: reply.outcome.trace, calls: reply.outcome.calls, ms: reply.outcome.ms }
+        : { status: reply.outcome.error ? 'error' : 'ok', error: reply.outcome.error, logs: reply.outcome.logs, trace: reply.outcome.trace, calls: reply.outcome.calls, ms: reply.outcome.ms };
+      setRun(view.status === 'failure' ? view : { ...view, fromStarter });
+      if (!fromStarter && view.status === 'error' && view.error?.line) setErrorLine(view.error.line);
+      if (fromStarter) setSaved((s) => ({ ...s, ran: true }));
+      return;
+    }
+
+    let results: CheckResult[];
+    if (reply.kind === 'outcome' && reply.outcome.mode === 'submit') results = reply.outcome.results;
+    else {
+      const message = reply.kind === 'compile-error' ? reply.message : reply.kind === 'failure' ? reply.message : '已停止检查。';
+      results = lesson.checks.map((c, i) => ({ label: c.label, ok: false, skipped: i > 0, error: i === 0 ? { message, line: reply.kind === 'compile-error' ? reply.line : undefined, runtime: true } : null, trace: [], calls: 0 }));
+    }
+    setChecks(results);
+    const failed = results.find((r) => !r.ok && !r.skipped);
+    if (failed?.error?.line) setErrorLine(failed.error.line);
+    const allPassed = !failed;
+    setSaved((s) => ({ ...s, submitted: true, passed: s.passed || allPassed }));
+    if (allPassed) {
+      setPassed((p) => new Set(p).add(lesson.id));
+      requestAnimationFrame(() => document.getElementById('done-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+    }
+  }, [running, saved, lesson, peek]);
+
+  // ⌘↵ 运行、⌘⇧↵ 提交：编辑器外也能用（编辑器里由 CodeEditor 自己处理）
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.key !== 'Enter' || (e.target as HTMLElement | null)?.tagName === 'TEXTAREA') return;
+      e.preventDefault();
+      void execute(e.shiftKey ? 'submit' : 'run');
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [execute]);
+
+  const reset = () => {
+    if (!confirm('清空你写的内容，回到灰色占位？')) return;
+    setSaved((s) => writeState(lesson, s));
+    setFlash(true);
+    setErrorLine(null);
+  };
+
+  const onChange = (code: string, pending: (PendingLine | null)[] | null) => {
+    setSaved((s) => ({ ...s, code, pending }));
+    if (errorLine) setErrorLine(null);
+  };
+
+  const status = running ? (running === 'run' ? '运行中…' : '检查中…')
+    : progress && progress.done < progress.total ? '运行不计次数，可以先跑跑看' : '';
+
+  return (
+    <div className="flex h-dvh flex-col bg-background text-foreground">
+      <Header lesson={lesson} passed={passed} prevId={prevId} nextId={nextId} />
+      <main className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(320px,40%)_1fr]">
+        <div className="overflow-auto border-b lg:border-r lg:border-b-0">
+          <LessonText lesson={lesson} saved={saved} guess={guess} onGuess={setGuess} onHint={() => setSaved((s) => ({ ...s, hints: Math.min(lesson.hints.length, s.hints + 1) }))} nextId={nextId} />
+        </div>
+        <div className="grid min-h-[70dvh] grid-rows-[minmax(0,1fr)_auto_minmax(180px,36%)] lg:min-h-0">
+          <div className="flex min-h-0 flex-col">
+            <FileBar lesson={lesson} progress={progress} peek={peek} showGhost={showGhost} onToggleGhost={() => setShowGhost((v) => !v)} />
+            <StepBar progress={progress} onRunStarter={() => execute('run', true)} />
+            <CodeEditor
+              value={peek ? lesson.starter : saved.code}
+              pending={peek ? null : saved.pending}
+              showGhost={showGhost}
+              errorLine={errorLine}
+              flash={flash}
+              readOnly={peek}
+              onChange={onChange}
+              onShortcut={execute}
+            />
+          </div>
+          <div className="flex items-center gap-2 border-t px-3 py-2">
+            {running
+              ? <Button variant="outline" onClick={() => stopRef.current?.()}><SquareIcon />停止</Button>
+              : <>
+                  <Button variant="outline" onClick={() => execute('run')}><PlayIcon />运行<kbd className="ml-1 font-mono text-[11px] opacity-70">⌘↵</kbd></Button>
+                  <Button onClick={() => execute('submit')}><SendIcon />提交<kbd className="ml-1 font-mono text-[11px] opacity-70">⌘⇧↵</kbd></Button>
+                </>}
+            <span className="min-w-0 flex-1 truncate text-[12.5px] text-muted-foreground">{status}</span>
+            <Button variant="ghost" title="运行改之前的起点代码，看看问题在哪；编辑器里的内容不变" onClick={() => execute('run', true)}><PlayIcon />运行起点代码</Button>
+            <Button variant="ghost" title="按住查看起点代码，松开回到你的代码" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)}><EyeIcon />看起点</Button>
+            <Button variant="ghost" onClick={reset}><RotateCcwIcon />重置</Button>
+          </div>
+          <div className="flex min-h-0 flex-col border-t">
+            <ResultPanel tab={tab} onTab={setTab} running={running} run={run} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} />
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function Header({ lesson, passed, prevId, nextId }: { lesson: Lesson; passed: Set<string>; prevId?: string; nextId?: string }) {
+  return (
+    <header className="flex h-13 flex-none items-center gap-3 border-b px-4">
+      <Link href="/learn" className="font-semibold tracking-tight whitespace-nowrap">Agent Lab</Link>
+      <span className="hidden min-w-0 flex-1 truncate text-sm text-muted-foreground md:block">{lesson.chapter} / <span className="font-medium text-foreground">{lesson.num} {lesson.title}</span></span>
+      <span className="flex-1 md:hidden" />
+      <span className="hidden items-center gap-0.5 xl:flex" aria-label="课时进度">
+        {lessonOrder.map((id, i) => (
+          <Link key={id} href={`/learn/${id}`} title={`${lessons[id].num} ${lessons[id].title}`}
+            className={cn('h-1.5 w-1.5 rounded-full bg-border', passed.has(id) && 'bg-role-agent', id === lesson.id && 'bg-primary', i > 0 && lessons[id].chapter !== lessons[lessonOrder[i - 1]].chapter && 'ml-1')} />
+        ))}
+      </span>
+      <Button variant="ghost" size="sm" disabled={!prevId} render={prevId ? <Link href={`/learn/${prevId}`} /> : undefined} nativeButton={!prevId}><ArrowLeftIcon />上一课</Button>
+      <Button variant={passed.has(lesson.id) ? 'default' : 'outline'} size="sm" disabled={!nextId} render={nextId ? <Link href={`/learn/${nextId}`} /> : undefined} nativeButton={!nextId}>下一课<ArrowRightIcon /></Button>
+      <Button variant="ghost" size="sm" render={<Link href="/learn" />} nativeButton={false}><BookOpenIcon />目录</Button>
+    </header>
+  );
+}
+
+function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson: Lesson; saved: SavedLesson; guess: number | null; onGuess: (i: number) => void; onHint: () => void; nextId?: string }) {
+  const p = lesson.predict;
+  return (
+    <article className="px-7 pt-6 pb-10 text-sm leading-relaxed">
+      <div className="text-xs text-muted-foreground">{lesson.chapter} · {lesson.num}</div>
+      <h1 className="mt-1 mb-3.5 text-[22px] leading-snug font-semibold tracking-tight">{lesson.title}</h1>
+      <div className="mb-4 rounded-r-md border-l-[3px] border-primary bg-primary-soft px-3 py-2 text-primary-soft-foreground">{lesson.goal}</div>
+      {lesson.body.map((html, i) => <p key={i} className="mb-3 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-px [&_code]:font-mono [&_code]:text-[0.9em]" dangerouslySetInnerHTML={{ __html: html }} />)}
+      {p && (
+        <div className="my-4 rounded-lg border border-dashed px-3.5 py-3">
+          <div className="mb-2 font-medium">{p.q}</div>
+          <div className="flex flex-wrap gap-1.5">
+            {p.options.map((option, i) => (
+              <button key={option} type="button" onClick={() => onGuess(i)} className={cn('rounded-full border px-3 py-0.5', guess === i ? 'border-primary bg-primary-soft text-primary-soft-foreground' : 'hover:bg-muted')}>{option}</button>
+            ))}
+          </div>
+          {guess != null && (
+            <div className="mt-2.5 text-[13px]">
+              {!saved.ran ? <span className="text-muted-foreground">好，点「运行起点代码」验证。</span>
+                : <>{guess === p.answer ? <span className="text-role-agent">猜对了。</span> : <span className="text-status-amber">和你猜的不一样。</span>}{p.reveal}</>}
+            </div>
+          )}
+        </div>
+      )}
+      <h2 className="mt-5 mb-2 text-[13px] font-medium text-muted-foreground">要做的事</h2>
+      <ol className="mb-3 list-decimal space-y-1.5 pl-5 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-px [&_code]:font-mono [&_code]:text-[0.9em]">
+        {lesson.task.map((html, i) => <li key={i} dangerouslySetInnerHTML={{ __html: html }} />)}
+      </ol>
+      <details className="my-4 rounded-lg border px-3 py-2">
+        <summary className="cursor-pointer text-muted-foreground">这一课可以直接用的函数</summary>
+        <dl className="mt-2">
+          {lesson.api.map(([name, desc]) => (
+            <div key={name} className="mb-2"><dt className="font-mono text-[12.5px]">{name}</dt><dd className="text-[13px] text-muted-foreground">{desc}</dd></div>
+          ))}
+        </dl>
+      </details>
+      <div className="mt-4">
+        {lesson.hints.slice(0, saved.hints).map((html, i) => (
+          <div key={i} className="mb-2 rounded-md bg-status-amber-soft px-3 py-2 text-[13.5px] [&_code]:font-mono [&_code]:text-[0.9em]"><span className="mr-1.5 font-medium text-status-amber">提示 {i + 1}</span><span dangerouslySetInnerHTML={{ __html: html }} /></div>
+        ))}
+        {saved.hints < lesson.hints.length && (
+          <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={onHint}>{saved.hints === 0 ? '要个提示' : '再要一个提示'}（{saved.hints}/{lesson.hints.length}）</Button>
+        )}
+      </div>
+      {saved.passed && (
+        <div id="done-card" className="mt-5 rounded-lg border border-role-agent bg-role-agent-soft px-4 py-3.5">
+          <div className="mb-1.5 font-semibold text-role-agent">通过了</div>
+          <div>{lesson.after}</div>
+          <div className="mt-2 text-[13px] text-muted-foreground">再试试：{lesson.tryNext}</div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {lesson.id === 'graduation' && (
+              <Button onClick={() => downloadMiniAgentZip()}><DownloadIcon />下载我的最小 Agent</Button>
+            )}
+            {nextId && (
+              <Button variant={lesson.id === 'graduation' ? 'outline' : 'default'} render={<Link href={`/learn/${nextId}`} />} nativeButton={false}>
+                下一课<ArrowRightIcon />
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+    </article>
+  );
+}
+
+function FileBar({ lesson, progress, peek, showGhost, onToggleGhost }: {
+  lesson: Lesson; progress: ReturnType<typeof progressOf> | null; peek: boolean; showGhost: boolean; onToggleGhost: () => void;
+}) {
+  let right: React.ReactNode = null;
+  if (peek) right = '这是起点代码，松开鼠标回到你的代码';
+  else if (progress) {
+    const full = progress.done === progress.total;
+    right = (
+      <>
+        {full ? <span className="font-medium text-role-agent">写完了，点「提交」检查</span> : <span>{progress.allFree ? '按注释自己写' : '照着灰色代码敲'} · <b className="font-medium text-foreground">{progress.done}/{progress.total}</b> 行</span>}
+        <span className="h-1 w-20 overflow-hidden rounded-full bg-border"><span className={cn('block h-full transition-[width]', full ? 'bg-role-agent' : 'bg-primary')} style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} /></span>
+        {!progress.allFree && <Button variant="ghost" size="xs" onClick={onToggleGhost}>{showGhost ? '隐藏灰色提示' : '显示灰色提示'}</Button>}
+      </>
+    );
+  }
+  return (
+    <div className="flex min-h-9 flex-none items-center gap-3 border-b px-3 py-1.5 text-xs text-muted-foreground">
+      <span className="font-mono">{lesson.file}</span>
+      <span className="ml-auto flex items-center gap-2.5">{right}</span>
+    </div>
+  );
+}
+
+function StepBar({ progress, onRunStarter }: { progress: ReturnType<typeof progressOf> | null; onRunStarter: () => void }) {
+  if (!progress || progress.done > 0) return null;
+  const how = progress.allFree
+    ? '这一课没有灰色提示，带 ✎ 的空白行按上方注释自己写。'
+    : `灰色的代码就是这一课要写的，照着敲：敲对的字恢复颜色，敲错的标红，在灰色行里按回车跳到下一行。${progress.someFree ? '带 ✎ 的空白行没有提示，按上方注释自己写。' : ''}`;
+  return (
+    <div className="flex flex-none items-center gap-2.5 border-b bg-primary-soft px-3 py-2 text-[13px] text-primary-soft-foreground">
+      <span>{how}想先看看改之前有什么问题，可以运行起点代码。</span>
+      <Button size="xs" variant="outline" className="ml-auto" onClick={onRunStarter}><PlayIcon />运行起点代码</Button>
+    </div>
+  );
+}

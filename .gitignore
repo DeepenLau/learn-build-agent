@@ -40,8 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Locally bundled editor and sandbox resources
-/public/monaco/
+# Locally bundled sandbox resources
 /public/runtime/
-/src/lib/execution/generated/
-/src/lib/project-course/generated/
+/src/lib/lessons/generated/

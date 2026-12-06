@@ -1,12 +1,25 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   allowedDevOrigins: ['127.0.0.1'],
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
     agentUpgrade: "security",
+  },
+  async redirects() {
+    return [
+      { source: '/', destination: '/learn', permanent: false },
+      { source: '/lessons', destination: '/learn', permanent: true },
+      { source: '/lessons/:path*', destination: '/learn', permanent: true },
+      { source: '/project', destination: '/learn', permanent: true },
+      { source: '/project/:path*', destination: '/learn', permanent: true },
+      { source: '/curriculum', destination: '/learn', permanent: true },
+      { source: '/experience', destination: '/learn', permanent: true },
+      { source: '/knowledge-map', destination: '/learn', permanent: true },
+      { source: '/archive', destination: '/learn', permanent: true },
+      { source: '/archive/:path*', destination: '/learn', permanent: true },
+    ];
   },
   turbopack: {
     rules: {

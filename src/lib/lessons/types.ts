@@ -1,0 +1,89 @@
+/** 平台注入课时代码的已提供函数和工具（顺序与 runner.ts、guest-runtime.ts 保持一致）。 */
+export const PROVIDED_NAMES = [
+  'model',
+  'getWeather',
+  'getAirQuality',
+  'tools',
+  'runTool',
+  'listTodos',
+  'addTodo',
+  'completeTodo',
+  'deleteTodo',
+  'todoTools',
+  'allTools',
+  'z',
+  'sleep',
+  'addTodoFlaky',
+  'miniAgent',
+  'previewConfig',
+  'modelStream',
+  'mcpTransport',
+  'McpClient',
+  'mockMcpTransport',
+  'checkpointStore',
+  'memoryStore',
+  'StateGraph',
+  'START',
+  'END',
+  'SdkAgent',
+  'runSdkAgent',
+] as const;
+
+export type ProvidedName = (typeof PROVIDED_NAMES)[number];
+
+/** 轨迹里的一步：模型请求、工具调用，或平台中止。字段由沙箱里的模拟模型写入。 */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type TraceStep = { kind: 'model' | 'tool' | 'limit'; n: number; [key: string]: any };
+
+export interface CheckContext {
+  /** 学员代码导出的函数，按课时的 exports 列表取出。 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  exp: Record<string, any>;
+  trace: () => TraceStep[];
+  calls: () => number;
+  /** 条件不成立时以 message 作为失败原因结束这条检查。 */
+  expect: (condition: unknown, message: string) => void;
+}
+
+export interface Check {
+  label: string;
+  /** 在沙箱里执行；函数会被序列化，函数体只能使用 ctx。 */
+  test: (ctx: CheckContext) => Promise<void>;
+}
+
+/** 常见错误回归：对参考实现做一次替换，期望停在 fails 指定的检查。 */
+export interface Mistake { name: string; replace: [string, string]; fails: string }
+
+export interface Predict { q: string; options: string[]; answer: number; reveal: string }
+
+export interface LessonData {
+  num: string;
+  chapter: string;
+  title: string;
+  goal: string;
+  /** 以下三个字段是课程自己编写的 HTML 片段，只含 <code>。 */
+  body: string[];
+  task: string[];
+  hints: string[];
+  predict?: Predict;
+  api: [string, string][];
+  after: string;
+  tryNext: string;
+  file: string;
+  provides: ProvidedName[];
+  exports: string[];
+  starter: string;
+  practice: string;
+  checks: Check[];
+  mistakes?: Mistake[];
+}
+
+export interface Lesson extends LessonData { id: string }
+
+export interface ChapterOutline {
+  n: number | string;
+  title: string;
+  goal: string;
+  /** [课号, 标题, 已上线课时的 id] */
+  lessons: [string, string, string?][];
+}
