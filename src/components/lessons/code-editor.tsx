@@ -20,9 +20,9 @@ interface CodeEditorProps {
   onShortcut: (mode: 'run' | 'submit') => void;
 }
 
-/** 一行灰色占位：敲对的部分正常着色，敲错的部分标红，还没敲到的部分灰色显示。 */
+/** 一行待写的代码：灰色占位里敲对的部分正常着色，敲错的部分标红，还没敲到的部分灰色显示；自己写的行只显示底色。 */
 function pendingLineHtml(typed: string, mark: PendingLine, showGhost: boolean) {
-  if (mark.free) return { html: typed.trim() === '' ? escapeHtml(typed) + '<span class="text-muted-foreground/60">✎</span>' : highlightLines(typed)[0] ?? '', wrong: false };
+  if (mark.free) return { html: highlightLines(typed)[0] ?? '', wrong: false };
   let k = 0;
   while (k < typed.length && k < mark.text.length && typed[k] === mark.text[k]) k++;
   const good = highlightLines(typed.slice(0, k))[0] ?? '';
