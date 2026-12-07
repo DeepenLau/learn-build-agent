@@ -133,7 +133,7 @@ export function CodeEditor({ value, pending, showGhost, errorLine, flash, readOn
 
   return (
     <div ref={scroller} className="flex min-h-0 flex-1 overflow-auto bg-code-surface/60 font-mono text-[13px] leading-5">
-      <div className="sticky left-0 z-10 min-w-11 select-none bg-code-surface py-3 pr-2.5 pl-3 text-right">
+      <div className="sticky left-0 z-10 h-max min-h-full min-w-11 select-none bg-code-surface py-3 pr-2.5 pl-3 text-right">
         {lines.map((line, i) => {
           const mark = pending?.[i];
           const done = mark ? isLineDone(line, mark) : false;
@@ -143,7 +143,8 @@ export function CodeEditor({ value, pending, showGhost, errorLine, flash, readOn
           );
         })}
       </div>
-      <div className={cn('relative min-w-full flex-1', flash && 'motion-safe:[&_.pending]:animate-pulse')}>
+      {/* 这一层要撑到和代码一样大：输入框比代码小时会在内部自己滚动，光标就和底下的高亮文字错开 */}
+      <div className={cn('relative h-max min-h-full w-max shrink-0 grow', flash && 'motion-safe:[&_.pending]:animate-pulse')}>
         <pre aria-hidden className="pointer-events-none m-0 min-h-full py-3 pr-4 pl-1 font-mono whitespace-pre text-foreground">
           {lines.map((line, i) => {
             const mark = pending?.[i];
