@@ -201,4 +201,10 @@
   html {
     @apply font-sans;
   }
+  /* Tailwind v4 不再给按钮默认手形光标：可点击的元素统一显示手形，禁用时不显示 */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
 }

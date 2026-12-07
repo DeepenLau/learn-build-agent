@@ -251,7 +251,7 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
         {lesson.task.map((html, i) => <li key={i} dangerouslySetInnerHTML={{ __html: html }} />)}
       </ol>
       <details className="my-4 rounded-lg border px-3 py-2">
-        <summary className="cursor-pointer text-muted-foreground">这一课可以直接用的函数</summary>
+        <summary className="text-muted-foreground">这一课可以直接用的函数</summary>
         <dl className="mt-2">
           {lesson.api.map(([name, desc]) => (
             <div key={name} className="mb-2"><dt className="font-mono text-[12.5px]">{name}</dt><dd className="text-[13px] text-muted-foreground">{desc}</dd></div>

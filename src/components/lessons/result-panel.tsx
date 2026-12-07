@@ -31,7 +31,7 @@ function StepRow({ step }: { step: TraceStep }) {
   if (step.kind === 'tool') {
     return (
       <details className="mb-1.5 rounded-md border">
-        <summary className="flex cursor-pointer list-none items-baseline gap-2 px-2.5 py-1.5 text-[13px]">
+        <summary className="flex list-none items-baseline gap-2 px-2.5 py-1.5 text-[13px]">
           <Badge tone="tool">工具</Badge>
           <span className="truncate">{step.name}({JSON.stringify(step.args)}) → {step.error ? <span className="text-destructive">抛出异常：{step.error}</span> : JSON.stringify(step.result)}</span>
         </summary>
@@ -50,7 +50,7 @@ function StepRow({ step }: { step: TraceStep }) {
     : `回答"${text.slice(0, 40)}${text.length > 40 ? '…' : ''}"${step.response?.status === 'incomplete' ? '（被截断）' : ''}`;
   return (
     <details className="mb-1.5 rounded-md border">
-      <summary className="flex cursor-pointer list-none items-baseline gap-2 px-2.5 py-1.5 text-[13px]">
+      <summary className="flex list-none items-baseline gap-2 px-2.5 py-1.5 text-[13px]">
         <Badge tone={step.error ? 'bad' : 'model'}>模型</Badge>
         <span className="truncate">{Array.isArray(input) ? `input ${input.length} 项` : 'input 是字符串'} → {summary}</span>
       </summary>
