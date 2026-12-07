@@ -87,3 +87,9 @@ test('报错带上学员代码的行号', async () => {
   const out = await runLesson({ mode: 'run', js: 'async function main() {\n  const x = null;\n  x.y;\n}', exports: ['main'], provides: [], timeMs: 1000 });
   assert.equal(out.mode === 'run' && out.error?.line, 3);
 });
+
+test('编译擦掉类型后，空行和长语句不影响报错行号', async () => {
+  const source = 'import OpenAI from "openai";\n\ntype Todo = { title: string };\n\nasync function main(): Promise<void> {\n  const todo: Todo | null = null;\n\n  if (!todo) throw new Error("没有待办");\n}\n';
+  const out = await runLesson({ mode: 'run', js: compile(source), exports: ['main'], provides: [], timeMs: 1000 });
+  assert.equal(out.mode === 'run' && out.error?.line, 8);
+});

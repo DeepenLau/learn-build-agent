@@ -1,3 +1,4 @@
+import tsBlankSpace from 'ts-blank-space';
 import ts from 'typescript';
 
 export type CompileResult = { ok: true; js: string } | { ok: false; message: string; line?: number };
@@ -28,5 +29,9 @@ export function compileLesson(source: string): CompileResult {
     const line = diagnostic.file && diagnostic.start != null ? diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start).line + 1 : undefined;
     return { ok: false, message: '语法错误：' + ts.flattenDiagnosticMessageText(diagnostic.messageText, ' '), line };
   }
-  return { ok: true, js: out.outputText.replace(/^export \{\};?\s*$/m, '') };
+  // transpileModule 会删空行、拆长语句，运行时报错的行号就和编辑器对不上。
+  // 优先用 ts-blank-space 把类型换成空格，行列都不变；遇到 enum 这类没法原地擦除的语法，再退回 transpileModule。
+  let unsupported = false;
+  const blanked = tsBlankSpace(prepared, () => { unsupported = true; });
+  return { ok: true, js: unsupported ? out.outputText.replace(/^export \{\};?\s*$/m, '') : blanked };
 }

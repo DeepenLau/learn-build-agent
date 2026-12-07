@@ -38,6 +38,9 @@ importers:
       shadcn:
         specifier: ^4.22.1
         version: 4.22.1
+      ts-blank-space:
+        specifier: 0.9.0
+        version: 0.9.0
       tw-animate-css:
         specifier: ^1.4.0
         version: 1.4.0
@@ -3030,6 +3033,10 @@ packages:
     engines: {node: '>=18.12'}
     peerDependencies:
       typescript: '>=4.8.4'
+
+  ts-blank-space@0.9.0:
+    resolution: {integrity: sha512-TU6coIZm6RxGgAjroRKmi6aCQ7Pq7cT+1I+bTKBepD6joOuWqUCOptVlz+eurqTnatnQOimlR8XB5sQZ6ULwbw==}
+    engines: {node: '>=18.0.0'}
 
   ts-morph@26.0.0:
     resolution: {integrity: sha512-ztMO++owQnz8c/gIENcM9XfCEzgoGphTv+nKpYNM1bgsdOVC/jRZuEBf6N+mLLDNg68Kl+GgUZfOySaRiG1/Ug==}
@@ -6281,6 +6288,10 @@ snapshots:
   toidentifier@1.0.1: {}
 
   ts-api-utils@2.5.0(typescript@5.9.3):
+    dependencies:
+      typescript: 5.9.3
+
+  ts-blank-space@0.9.0:
     dependencies:
       typescript: 5.9.3
 
