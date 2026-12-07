@@ -4,6 +4,8 @@ import { BotIcon, CheckIcon, OctagonXIcon, WrenchIcon, XIcon } from 'lucide-reac
 import { cn } from '@/lib/utils';
 import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from '@/components/ui/trace';
 import type { CheckResult, LogLine, RunError } from '@/lib/lessons/runner';
+import { finalAttempt, groupTrace, type TraceRound } from '@/lib/lessons/trace-view';
+import { highlightJson } from './highlight';
 import type { TraceStep } from '@/lib/lessons/types';
 
 export type RunView =
@@ -23,48 +25,131 @@ interface ResultPanelProps {
   onTraceFrom: (from: 'run' | 'check') => void;
 }
 
-const json = (value: unknown) => JSON.stringify(value, null, 2);
+/** 按轮次分组的轨迹：每轮一次模型请求，它请求的工具调用缩进挂在下面。 */
+function TraceView({ steps }: { steps: TraceStep[] }) {
+  const entries = groupTrace(steps);
+  return (
+    <Trace>
+      {entries.map((entry, i) => {
+        if (entry.kind !== 'round') return entry.kind === 'limit' ? <LimitLine key={i} /> : <ToolLine key={i} step={entry.step} direct />;
+        // 前面已经有过请求、又从第 1 轮开始：中间隔一条分隔线，说明这是另一段对话
+        const divider = entry.fresh && entries.slice(0, i).some((e) => e.kind === 'round');
+        return (
+          <div key={i} className="flex min-w-0 flex-col gap-1.5">
+            {divider && <div className="mt-1 border-t pt-2 text-[11px] text-muted-foreground">另一段对话（input 和前面没有重叠）</div>}
+            <RoundBlock round={entry} />
+          </div>
+        );
+      })}
+    </Trace>
+  );
+}
 
-/** 轨迹里的一步：一行摘要，点开看完整的请求和返回。 */
-function StepRow({ step }: { step: TraceStep }) {
-  if (step.kind === 'limit') {
-    return (
-      <TraceLine status="error" className="text-[13px]">
-        <TraceIcon><OctagonXIcon /></TraceIcon>
-        <TraceTitle><Kind>中止</Kind>平台在这里停下了这次运行</TraceTitle>
-      </TraceLine>
-    );
-  }
-  if (step.kind === 'tool') {
-    return (
-      <StepCollapsible
-        status={step.error ? 'error' : undefined}
-        icon={<WrenchIcon className="text-status-amber" />}
-        title={<><Kind>工具</Kind>{step.name}({JSON.stringify(step.args)}) → {step.error ? `抛出异常：${step.error}` : JSON.stringify(step.result)}</>}
-      >
-        <Label>参数</Label>{json(step.args)}<Label>{step.error ? '异常' : '返回'}</Label>{step.error ?? json(step.result)}
-      </StepCollapsible>
-    );
-  }
-  const input = step.request?.input;
+function RoundBlock({ round }: { round: TraceRound }) {
+  const step = finalAttempt(round);
   const calls = step.response?.output?.filter((o: { type: string }) => o.type === 'function_call') ?? [];
   const text: string = step.response?.output_text ?? '';
   const summary = step.error ? (step.error.startsWith('请求被取消') ? '请求被取消' : '请求被拒绝')
     : step.pending ? '等待回复…'
     : calls.length ? `请求工具 ${calls.map((c: { name: string; arguments: string }) => `${c.name}(${c.arguments})`).join('、')}`
     : `回答"${text.slice(0, 40)}${text.length > 40 ? '…' : ''}"${step.response?.status === 'incomplete' ? '（被截断）' : ''}`;
+  const added = round.added.filter(Boolean).length;
+  const meta = [
+    `input ${round.items.length} 项`,
+    added > 0 && `新增 ${added}`,
+    round.removed > 0 && `裁掉 ${round.removed}`,
+    round.attempts.length > 1 && `重试 ${round.attempts.length - 1} 次`,
+  ].filter(Boolean).join(' · ');
+  return (
+    <>
+      <StepCollapsible
+        status={step.error ? 'error' : step.pending ? 'running' : undefined}
+        icon={<BotIcon className={step.error ? undefined : 'text-primary'} />}
+        title={<><Kind>第 {round.n} 轮</Kind>{summary}</>}
+        description={meta}
+      >
+        <RoundDetail round={round} />
+      </StepCollapsible>
+      {round.tools.length > 0 && (
+        <div className="ml-[7px] flex min-w-0 flex-col gap-1.5 border-l pl-4">
+          {round.tools.map((t, i) => <ToolLine key={i} step={t} />)}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** 一轮的详情：原始 JSON 着色显示；input 里比上一轮新增的条目加底色。 */
+function RoundDetail({ round }: { round: TraceRound }) {
+  const step = finalAttempt(round);
+  const input = step.request?.input;
+  const newCount = round.added.filter(Boolean).length;
+  return (
+    <JsonPre>
+      {step.request?.instructions != null && <><Label>instructions</Label>{String(step.request.instructions)}</>}
+      <Label>发出的 input{newCount > 0 && <span className="ml-2 text-primary">底色是比上一轮新增的 {newCount} 项</span>}</Label>
+      {Array.isArray(input) ? <InputArray items={input} added={round.added} /> : <Json value={input} />}
+      {round.removed > 0 && <Label>上一轮的 {round.removed} 项这次没有发出去（被裁剪了）</Label>}
+      {Array.isArray(step.request?.tools) && <><Label>tools</Label>{step.request.tools.map((t: { name?: string }) => t?.name).join(', ')}</>}
+      {round.attempts.slice(0, -1).map((a, i) => (
+        <span key={i}><Label>第 {i + 1} 次请求失败，原样重发</Label><span className="text-destructive">{String(a.error)}</span></span>
+      ))}
+      <Label>{step.error ? '错误' : '返回的 output'}</Label>
+      {step.error ? <span className="text-destructive">{String(step.error)}</span> : step.pending ? '（还没有回复）' : <Json value={step.response?.output} />}
+    </JsonPre>
+  );
+}
+
+/** input 数组按 JSON.stringify(_, null, 2) 的样子逐项排出来，方便给新增的条目加底色。 */
+function InputArray({ items, added }: { items: unknown[]; added: boolean[] }) {
+  if (items.length === 0) return <>[]</>;
+  return (
+    <>
+      {'['}
+      {items.map((item, i) => (
+        <span key={i} className={cn('-mx-2.5 block px-2.5', added[i] && 'bg-primary-soft')}>
+          <Json value={item} indent="  " />{i < items.length - 1 ? ',' : ''}
+        </span>
+      ))}
+      {']'}
+    </>
+  );
+}
+
+function Json({ value, indent = '' }: { value: unknown; indent?: string }) {
+  const text = indent + (JSON.stringify(value, null, 2) ?? 'undefined').replace(/\n/g, '\n' + indent);
+  return <span dangerouslySetInnerHTML={{ __html: highlightJson(text) }} />;
+}
+
+function JsonPre({ children }: { children: React.ReactNode }) {
+  return (
+    <pre className="m-0 max-h-72 overflow-auto rounded-md bg-code-surface/60 px-2.5 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-foreground">
+      {children}
+    </pre>
+  );
+}
+
+function ToolLine({ step, direct }: { step: TraceStep; direct?: boolean }) {
   return (
     <StepCollapsible
-      status={step.error ? 'error' : step.pending ? 'running' : undefined}
-      icon={<BotIcon className={step.error ? undefined : 'text-primary'} />}
-      title={<><Kind>模型</Kind>{summary}</>}
-      description={Array.isArray(input) ? `input ${input.length} 项` : 'input 是字符串'}
+      status={step.error ? 'error' : undefined}
+      icon={<WrenchIcon className="text-status-amber" />}
+      title={<><Kind>{direct ? '程序调用' : '工具'}</Kind>{step.name}({JSON.stringify(step.args)}) → {step.error ? `抛出异常：${step.error}` : JSON.stringify(step.result)}</>}
     >
-      {step.request?.instructions != null && <><Label>instructions</Label>{String(step.request.instructions)}</>}
-      <Label>发出的 input</Label>{json(input)}
-      {Array.isArray(step.request?.tools) && <><Label>tools</Label>{step.request.tools.map((t: { name?: string }) => t?.name).join(', ')}</>}
-      <Label>{step.error ? '错误' : '返回的 output'}</Label>{step.error ?? (step.pending ? '（还没有回复）' : json(step.response?.output))}
+      <JsonPre>
+        <Label>参数</Label><Json value={step.args} />
+        <Label>{step.error ? '异常' : '返回'}</Label>{step.error ? <span className="text-destructive">{step.error}</span> : <Json value={step.result} />}
+      </JsonPre>
     </StepCollapsible>
+  );
+}
+
+function LimitLine() {
+  return (
+    <TraceLine status="error" className="text-[13px]">
+      <TraceIcon><OctagonXIcon /></TraceIcon>
+      <TraceTitle><Kind>中止</Kind>平台在这里停下了这次运行</TraceTitle>
+    </TraceLine>
   );
 }
 
@@ -80,11 +165,7 @@ function StepCollapsible({ status, icon, title, description, children }: {
           {description && <TraceDescription>{description}</TraceDescription>}
         </TraceLine>
       </TraceCollapsibleTrigger>
-      <TraceCollapsibleContent>
-        <pre className="m-0 max-h-72 overflow-auto rounded-md bg-code-surface/60 px-2.5 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-foreground">
-          {children}
-        </pre>
-      </TraceCollapsibleContent>
+      <TraceCollapsibleContent>{children}</TraceCollapsibleContent>
     </TraceCollapsible>
   );
 }
@@ -122,7 +203,7 @@ export function ResultPanel({ tab, onTab, running, run, checks, traceFrom, onTra
         {tab === 'output' && <OutputView run={run} running={running} onTrace={() => { onTraceFrom('run'); onTab('trace'); }} />}
         {tab === 'trace' && (
           traceSteps.length === 0
-            ? <p className="text-[13px] text-muted-foreground">运行后，这里按顺序列出每一次模型请求和工具调用。点开能看到发给模型的完整 input。</p>
+            ? <p className="text-[13px] text-muted-foreground">运行后，这里按轮次列出每一次模型请求，它请求的工具调用挂在下面。点开一轮，能看到这次发给模型的 input 比上一轮多了什么。</p>
             : <>
                 {checks && (
                   <p className="mb-2 text-[13px] text-muted-foreground">
@@ -131,7 +212,7 @@ export function ResultPanel({ tab, onTab, running, run, checks, traceFrom, onTra
                       : <button type="button" className="text-primary hover:underline" onClick={() => onTraceFrom('check')}>看检查时的轨迹</button>}
                   </p>
                 )}
-                <Trace>{traceSteps.map((step, i) => <StepRow key={i} step={step} />)}</Trace>
+                <TraceView steps={traceSteps} />
               </>
         )}
         {tab === 'checks' && (
