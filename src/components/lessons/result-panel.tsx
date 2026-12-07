@@ -1,7 +1,8 @@
 'use client';
 
-import { CheckIcon, XIcon } from 'lucide-react';
+import { BotIcon, CheckIcon, OctagonXIcon, WrenchIcon, XIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from '@/components/ui/trace';
 import type { CheckResult, LogLine, RunError } from '@/lib/lessons/runner';
 import type { TraceStep } from '@/lib/lessons/types';
 
@@ -24,51 +25,73 @@ interface ResultPanelProps {
 
 const json = (value: unknown) => JSON.stringify(value, null, 2);
 
+/** 轨迹里的一步：一行摘要，点开看完整的请求和返回。 */
 function StepRow({ step }: { step: TraceStep }) {
   if (step.kind === 'limit') {
-    return <div className="mb-1.5 rounded-md border px-2.5 py-1.5 text-[13px]"><Badge tone="bad">中止</Badge> 平台在这里停下了这次运行</div>;
+    return (
+      <TraceLine status="error" className="text-[13px]">
+        <TraceIcon><OctagonXIcon /></TraceIcon>
+        <TraceTitle><Kind>中止</Kind>平台在这里停下了这次运行</TraceTitle>
+      </TraceLine>
+    );
   }
   if (step.kind === 'tool') {
     return (
-      <details className="mb-1.5 rounded-md border">
-        <summary className="flex list-none items-baseline gap-2 px-2.5 py-1.5 text-[13px]">
-          <Badge tone="tool">工具</Badge>
-          <span className="truncate">{step.name}({JSON.stringify(step.args)}) → {step.error ? <span className="text-destructive">抛出异常：{step.error}</span> : JSON.stringify(step.result)}</span>
-        </summary>
-        <pre className="m-0 max-h-72 overflow-auto border-t bg-code-surface/60 px-2.5 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
-          <Label>参数</Label>{json(step.args)}<Label>{step.error ? '异常' : '返回'}</Label>{step.error ?? json(step.result)}
-        </pre>
-      </details>
+      <StepCollapsible
+        status={step.error ? 'error' : undefined}
+        icon={<WrenchIcon className="text-status-amber" />}
+        title={<><Kind>工具</Kind>{step.name}({JSON.stringify(step.args)}) → {step.error ? `抛出异常：${step.error}` : JSON.stringify(step.result)}</>}
+      >
+        <Label>参数</Label>{json(step.args)}<Label>{step.error ? '异常' : '返回'}</Label>{step.error ?? json(step.result)}
+      </StepCollapsible>
     );
   }
   const input = step.request?.input;
   const calls = step.response?.output?.filter((o: { type: string }) => o.type === 'function_call') ?? [];
   const text: string = step.response?.output_text ?? '';
-  const summary = step.error ? <span className="text-destructive">{step.error.startsWith('请求被取消') ? '请求被取消' : '请求被拒绝'}</span>
-    : step.pending ? <span className="text-muted-foreground">等待回复…</span>
+  const summary = step.error ? (step.error.startsWith('请求被取消') ? '请求被取消' : '请求被拒绝')
+    : step.pending ? '等待回复…'
     : calls.length ? `请求工具 ${calls.map((c: { name: string; arguments: string }) => `${c.name}(${c.arguments})`).join('、')}`
     : `回答"${text.slice(0, 40)}${text.length > 40 ? '…' : ''}"${step.response?.status === 'incomplete' ? '（被截断）' : ''}`;
   return (
-    <details className="mb-1.5 rounded-md border">
-      <summary className="flex list-none items-baseline gap-2 px-2.5 py-1.5 text-[13px]">
-        <Badge tone={step.error ? 'bad' : 'model'}>模型</Badge>
-        <span className="truncate">{Array.isArray(input) ? `input ${input.length} 项` : 'input 是字符串'} → {summary}</span>
-      </summary>
-      <pre className="m-0 max-h-72 overflow-auto border-t bg-code-surface/60 px-2.5 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
-        {step.request?.instructions != null && <><Label>instructions</Label>{String(step.request.instructions)}</>}
-        <Label>发出的 input</Label>{json(input)}
-        {Array.isArray(step.request?.tools) && <><Label>tools</Label>{step.request.tools.map((t: { name?: string }) => t?.name).join(', ')}</>}
-        <Label>{step.error ? '错误' : '返回的 output'}</Label>{step.error ?? (step.pending ? '（还没有回复）' : json(step.response?.output))}
-      </pre>
-    </details>
+    <StepCollapsible
+      status={step.error ? 'error' : step.pending ? 'running' : undefined}
+      icon={<BotIcon className={step.error ? undefined : 'text-primary'} />}
+      title={<><Kind>模型</Kind>{summary}</>}
+      description={Array.isArray(input) ? `input ${input.length} 项` : 'input 是字符串'}
+    >
+      {step.request?.instructions != null && <><Label>instructions</Label>{String(step.request.instructions)}</>}
+      <Label>发出的 input</Label>{json(input)}
+      {Array.isArray(step.request?.tools) && <><Label>tools</Label>{step.request.tools.map((t: { name?: string }) => t?.name).join(', ')}</>}
+      <Label>{step.error ? '错误' : '返回的 output'}</Label>{step.error ?? (step.pending ? '（还没有回复）' : json(step.response?.output))}
+    </StepCollapsible>
   );
 }
 
-const Label = ({ children }: { children: React.ReactNode }) => <span className="mt-1.5 block font-sans text-[11px] text-muted-foreground first:mt-0">{children}</span>;
-
-function Badge({ tone, children }: { tone: 'model' | 'tool' | 'bad'; children: React.ReactNode }) {
-  return <span className={cn('rounded px-1.5 py-px font-mono text-[11px] whitespace-nowrap', tone === 'model' && 'bg-primary-soft text-primary-soft-foreground', tone === 'tool' && 'bg-status-amber-soft text-status-amber', tone === 'bad' && 'bg-destructive/10 text-destructive')}>{children}</span>;
+function StepCollapsible({ status, icon, title, description, children }: {
+  status?: 'running' | 'error'; icon: React.ReactNode; title: React.ReactNode; description?: string; children: React.ReactNode;
+}) {
+  return (
+    <TraceCollapsible>
+      <TraceCollapsibleTrigger>
+        <TraceLine status={status} className="text-[13px]">
+          <TraceIcon>{icon}</TraceIcon>
+          <TraceTitle>{title}</TraceTitle>
+          {description && <TraceDescription>{description}</TraceDescription>}
+        </TraceLine>
+      </TraceCollapsibleTrigger>
+      <TraceCollapsibleContent>
+        <pre className="m-0 max-h-72 overflow-auto rounded-md bg-code-surface/60 px-2.5 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-foreground">
+          {children}
+        </pre>
+      </TraceCollapsibleContent>
+    </TraceCollapsible>
+  );
 }
+
+const Kind = ({ children }: { children: React.ReactNode }) => <span className="mr-1.5 font-medium">{children}</span>;
+
+const Label = ({ children }: { children: React.ReactNode }) => <span className="mt-1.5 block font-sans text-[11px] text-muted-foreground first:mt-0">{children}</span>;
 
 function TabButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -108,7 +131,7 @@ export function ResultPanel({ tab, onTab, running, run, checks, traceFrom, onTra
                       : <button type="button" className="text-primary hover:underline" onClick={() => onTraceFrom('check')}>看检查时的轨迹</button>}
                   </p>
                 )}
-                {traceSteps.map((step, i) => <StepRow key={i} step={step} />)}
+                <Trace>{traceSteps.map((step, i) => <StepRow key={i} step={step} />)}</Trace>
               </>
         )}
         {tab === 'checks' && (
