@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, DownloadIcon, EyeIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon } from 'lucide-react';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -51,6 +52,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
   const [traceFrom, setTraceFrom] = useState<'run' | 'check'>('run');
   const [errorLine, setErrorLine] = useState<number | null>(null);
   const [showGhost, setShowGhost] = useState(true);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [flash, setFlash] = useState(() => progressOf(saved.code, saved.pending ?? []).done === 0);
   const [guess, setGuess] = useState<number | null>(null);
   const [peek, setPeek] = useState(false);
@@ -133,7 +135,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
   }, [execute]);
 
   const reset = () => {
-    if (!confirm('清空你写的内容，回到灰色占位？')) return;
+    setConfirmReset(false);
     setSaved((s) => writeState(lesson, s));
     setFlash(true);
     setErrorLine(null);
@@ -186,7 +188,19 @@ function Workspace({ lesson }: { lesson: Lesson }) {
                 <TooltipTrigger render={<Button variant="ghost" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)} />}><EyeIcon />看起点</TooltipTrigger>
                 <TooltipContent>按住查看起点代码，松开回到你的代码</TooltipContent>
               </Tooltip>
-              <Button variant="ghost" onClick={reset}><RotateCcwIcon />重置</Button>
+              <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
+                <AlertDialogTrigger render={<Button variant="ghost" />}><RotateCcwIcon />重置</AlertDialogTrigger>
+                <AlertDialogContent size="sm">
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>清空你写的代码？</AlertDialogTitle>
+                    <AlertDialogDescription>编辑器会回到这一课开始时的灰色占位，写过的内容找不回来。</AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>取消</AlertDialogCancel>
+                    <AlertDialogAction variant="destructive" onClick={reset}>清空</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
             <div className="flex min-h-0 flex-col border-t">
               <ResultPanel tab={tab} onTab={setTab} running={running} run={run} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} />
