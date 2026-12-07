@@ -1,11 +1,14 @@
 'use client';
 
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { applyEdit, diffEdit, foldView, lineAt, revealLine, shiftFolds, toFullEdit, type TextEdit } from '@/lib/lessons/fold';
 import { isLineDone, realign, type PendingLine } from '@/lib/lessons/practice';
 import { escapeHtml, highlightLines } from './highlight';
 
 const LINE = 20;
+const NO_FOLDS: ReadonlySet<number> = new Set();
 
 interface CodeEditorProps {
   value: string;
@@ -38,62 +41,131 @@ function lineEndOffset(value: string, line: number) {
   return pos + (lines[line]?.length ?? 0);
 }
 
+const firstTodo = (lines: string[], pending: (PendingLine | null)[]) => pending.findIndex((m, i) => m && !isLineDone(lines[i] ?? '', m));
+
 export function CodeEditor({ value, pending, showGhost, errorLine, flash, readOnly, onChange, onShortcut }: CodeEditorProps) {
   const textarea = useRef<HTMLTextAreaElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const caret = useRef<number | null>(null);
+  /** 下次渲染后要放回的选区，用完整代码里的位置表示。 */
+  const caret = useRef<{ from: number; to: number } | null>(null);
   const lines = value.split('\n');
   const highlighted = highlightLines(value);
 
+  // 折起来的区域按起始行记录；代码从外面整个换掉（重置、格式化、看起点代码）时全部展开
+  const [folds, setFolds] = useState({ source: value, closed: NO_FOLDS });
+  const closed = folds.source === value ? folds.closed : NO_FOLDS;
+  const view = foldView(value, closed);
+
+  // 报错的行、要开始写的行被折起来时，先展开
+  const [seen, setSeen] = useState({ errorLine, flash });
+  if (seen.errorLine !== errorLine || seen.flash !== flash) {
+    setSeen({ errorLine, flash });
+    let next = closed;
+    if (errorLine != null && errorLine !== seen.errorLine) next = revealLine(value, next, errorLine - 1);
+    const first = flash && !seen.flash && pending ? firstTodo(lines, pending) : -1;
+    if (first >= 0) next = revealLine(value, next, first);
+    if (next !== closed) setFolds({ source: value, closed: next });
+  }
+
   // 受控输入框里改了值之后，恢复光标位置
   useLayoutEffect(() => {
-    if (caret.current != null && textarea.current) {
-      textarea.current.selectionStart = textarea.current.selectionEnd = caret.current;
-      caret.current = null;
-    }
+    const ta = textarea.current, sel = caret.current;
+    if (sel == null || !ta) return;
+    caret.current = null;
+    const from = view.toVisible(sel.from), to = view.toVisible(sel.to);
+    if (from != null && to != null) { ta.selectionStart = from; ta.selectionEnd = to; }
   });
 
   // 进入动手阶段时，滚到第一行待写处并把光标放在行尾
   useLayoutEffect(() => {
     const ta = textarea.current, sc = scroller.current;
     if (!ta || !sc) return;
-    const current = ta.value.split('\n');
-    const first = pending ? pending.findIndex((m, i) => m && !isLineDone(current[i] ?? '', m)) : current.findIndex((l) => /TODO/.test(l));
-    if (first >= 0) sc.scrollTop = Math.max(0, first * LINE - 100);
-    if (flash && pending && first >= 0 && !readOnly) {
+    const first = pending ? firstTodo(lines, pending) : lines.findIndex((l) => /TODO/.test(l));
+    if (first >= 0) sc.scrollTop = Math.max(0, view.rowOf(first) * LINE - 100);
+    const at = view.toVisible(lineEndOffset(value, first));
+    if (flash && pending && first >= 0 && !readOnly && at != null) {
       ta.focus();
-      ta.selectionStart = ta.selectionEnd = lineEndOffset(ta.value, first);
+      ta.selectionStart = ta.selectionEnd = at;
     }
     // 只在课时阶段切换时执行
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pending === null, flash]);
 
-  const commit = (next: string, nextCaret?: number) => {
-    const marks = pending ? realign(value.split('\n'), next.split('\n'), pending) : null;
-    if (nextCaret != null) caret.current = nextCaret;
+  /** 提交完整代码的一次修改；nextCaret 是修改后光标在完整代码里的位置，被折起来时会先展开。 */
+  const commit = (next: string, edit: TextEdit, nextCaret?: number) => {
+    const marks = pending ? realign(lines, next.split('\n'), pending) : null;
+    let nextClosed: ReadonlySet<number> = shiftFolds(value, closed, edit);
+    if (nextCaret != null) {
+      nextClosed = revealLine(next, nextClosed, lineAt(next, nextCaret));
+      caret.current = { from: nextCaret, to: nextCaret };
+    }
+    setFolds({ source: next, closed: nextClosed });
     onChange(next, marks);
+  };
+
+  /** 把看得到的代码里的 [from, to) 换成 insert。typed 表示浏览器已经改好了输入框（普通输入）。 */
+  const replace = (visible: TextEdit, typed?: { value: string; forward: boolean }) => {
+    const edit = toFullEdit(view, visible, typed?.forward);
+    const next = applyEdit(value, edit);
+    const at = edit.from + edit.insert.length;
+    // 普通输入时浏览器已经放好了光标；只有折叠跟着变了、输入框内容会被换掉时才要重新放
+    const keep = typed && foldView(next, shiftFolds(value, closed, edit)).text === typed.value;
+    commit(next, edit, keep ? undefined : at);
+  };
+
+  /** 把光标放到完整代码的某个位置，被折起来就先展开。 */
+  const placeCaret = (ta: HTMLTextAreaElement, offset: number) => {
+    const at = view.toVisible(offset);
+    if (at != null) { ta.selectionStart = ta.selectionEnd = at; return; }
+    caret.current = { from: offset, to: offset };
+    setFolds({ source: value, closed: revealLine(value, closed, lineAt(value, offset)) });
+  };
+
+  const toggleFold = (line: number) => {
+    const next = new Set(closed);
+    if (!next.delete(line)) next.add(line);
+    // 折叠会换掉输入框的内容，先记下选区；选区被折进去时，光标停在起始行末尾
+    const ta = textarea.current;
+    if (ta) {
+      const after = foldView(value, next);
+      const from = view.toFull(ta.selectionStart), to = view.toFull(ta.selectionEnd);
+      const end = lineEndOffset(value, line);
+      caret.current = after.toVisible(from) != null && after.toVisible(to) != null ? { from, to } : { from: end, to: end };
+    }
+    setFolds({ source: value, closed: next });
+  };
+
+  // 选区跨过折叠区时，复制和剪切带上藏起来的代码
+  const onClipboard = (e: React.ClipboardEvent<HTMLTextAreaElement>, cut: boolean) => {
+    const ta = e.currentTarget;
+    if (!view.folded.size || ta.selectionStart === ta.selectionEnd) return;
+    const edit = { from: view.toFull(ta.selectionStart), to: view.toFull(ta.selectionEnd), insert: '' };
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', value.slice(edit.from, edit.to));
+    if (cut && !readOnly) commit(applyEdit(value, edit), edit, edit.from);
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     const ta = e.currentTarget;
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); onShortcut(e.shiftKey ? 'submit' : 'run'); return; }
     const { selectionStart: a, selectionEnd: b } = ta;
-    const line = ta.value.slice(0, a).split('\n').length - 1;
+    const row = ta.value.slice(0, a).split('\n').length - 1;
+    const line = view.rows[row];
     const col = a - (ta.value.lastIndexOf('\n', a - 1) + 1);
     const mark = pending?.[line];
     // 灰色占位行里按回车：跳到下面最近的待写行（跨过中间的注释等已有代码），不插入新行，灰色代码保持原位
     const nextPending = pending ? pending.findIndex((m, i) => i > line && m) : -1;
     if (e.key === 'Enter' && !e.shiftKey && mark && !mark.free && nextPending > line) {
       e.preventDefault();
-      ta.selectionStart = ta.selectionEnd = lineEndOffset(ta.value, nextPending);
+      placeCaret(ta, lineEndOffset(value, nextPending));
       return;
     }
     // 待写行的开头按退格：回到上一行末尾，不把两行拼在一起
-    if (e.key === 'Backspace' && mark && a === b && line > 0) {
+    if (e.key === 'Backspace' && mark && a === b && row > 0) {
       const indent = mark.text.match(/^\s*/)![0].length;
       if (col <= indent && lines[line].slice(0, col).trim() === '') {
         e.preventDefault();
-        ta.selectionStart = ta.selectionEnd = lineEndOffset(ta.value, line - 1);
+        placeCaret(ta, lineEndOffset(value, view.rows[row - 1]));
         return;
       }
     }
@@ -112,14 +184,14 @@ export function CodeEditor({ value, pending, showGhost, errorLine, flash, readOn
         let target = next.findIndex((_, i) => i > end && undone(i));
         if (target < 0) target = next.findIndex((_, i) => undone(i));
         if (target < 0) target = end;
-        const value = next.join('\n');
-        commit(value, lineEndOffset(value, target));
+        const joined = next.join('\n');
+        commit(joined, diffEdit(value, joined), lineEndOffset(joined, target));
       }
       return;
     }
     if (e.key === 'Tab') {
       e.preventDefault();
-      commit(ta.value.slice(0, a) + '  ' + ta.value.slice(b), a + 2);
+      replace({ from: a, to: b, insert: '  ' });
       return;
     }
     if (e.key === 'Enter') {
@@ -127,29 +199,56 @@ export function CodeEditor({ value, pending, showGhost, errorLine, flash, readOn
       const lineStart = ta.value.lastIndexOf('\n', a - 1) + 1;
       const before = ta.value.slice(lineStart, a);
       const indent = before.match(/^\s*/)![0] + (/[{[(]\s*$/.test(before) ? '  ' : '');
-      commit(ta.value.slice(0, a) + '\n' + indent + ta.value.slice(b), a + 1 + indent.length);
+      replace({ from: a, to: b, insert: '\n' + indent });
     }
   };
 
+  /** 折起来的区域里还有没写完的行。 */
+  const hidesTodo = (head: number, last: number) => !!pending?.some((m, i) => i > head && i <= last && m && !isLineDone(lines[i] ?? '', m));
+
   return (
     <div ref={scroller} className="flex min-h-0 flex-1 overflow-auto bg-code-surface/60 font-mono text-[13px] leading-5">
-      <div className="sticky left-0 z-10 h-max min-h-full min-w-11 select-none bg-code-surface py-3 pr-2.5 pl-3 text-right">
-        {lines.map((line, i) => {
+      <div className="group/gutter sticky left-0 z-10 h-max min-h-full select-none bg-code-surface py-3 pr-1 pl-2.5">
+        {view.rows.map((i) => {
+          const line = lines[i];
           const mark = pending?.[i];
           const done = mark ? isLineDone(line, mark) : false;
           const wrong = mark && !mark.free && !done ? pendingLineHtml(line, mark, showGhost).wrong : false;
+          const folded = view.folded.has(i);
           return (
-            <div key={i} className={cn('h-5 text-muted-foreground/60', mark && 'text-primary', done && 'text-role-agent', (wrong || errorLine === i + 1) && 'font-semibold text-destructive')}>{i + 1}</div>
+            <div key={i} className="flex h-5 items-center">
+              <span className={cn('min-w-6 text-right text-muted-foreground/60', mark && 'text-primary', done && 'text-role-agent', (wrong || errorLine === i + 1) && 'font-semibold text-destructive')}>{i + 1}</span>
+              <span className="flex w-4 justify-end">
+                {view.ranges.has(i) && (
+                  <button
+                    type="button"
+                    aria-label={folded ? `展开第 ${i + 1} 行` : `折叠第 ${i + 1} 行`}
+                    aria-expanded={!folded}
+                    // 不抢输入框的焦点
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => toggleFold(i)}
+                    className={cn(
+                      'flex size-3.5 items-center justify-center rounded-sm text-muted-foreground transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring pointer-coarse:opacity-100',
+                      folded ? 'text-foreground' : 'opacity-0 group-hover/gutter:opacity-100',
+                    )}
+                  >
+                    {folded ? <ChevronRightIcon className="size-3" /> : <ChevronDownIcon className="size-3" />}
+                  </button>
+                )}
+              </span>
+            </div>
           );
         })}
       </div>
       {/* 这一层要撑到和代码一样大：输入框比代码小时会在内部自己滚动，光标就和底下的高亮文字错开 */}
       <div className={cn('relative h-max min-h-full w-max shrink-0 grow', flash && 'motion-safe:[&_.pending]:animate-pulse')}>
         <pre aria-hidden className="pointer-events-none m-0 min-h-full py-3 pr-4 pl-1 font-mono whitespace-pre text-foreground">
-          {lines.map((line, i) => {
+          {view.rows.map((i) => {
+            const line = lines[i];
             const mark = pending?.[i];
             const done = mark ? isLineDone(line, mark) : false;
             const html = mark && !(done && !mark.free) ? pendingLineHtml(line, mark, showGhost).html : highlighted[i];
+            const last = view.folded.get(i);
             return (
               <span
                 key={i}
@@ -159,17 +258,27 @@ export function CodeEditor({ value, pending, showGhost, errorLine, flash, readOn
                   mark && !done && 'pending bg-primary-soft',
                   errorLine === i + 1 && 'bg-destructive/10',
                 )}
-                dangerouslySetInnerHTML={{ __html: html || ' ' }}
-              />
+              >
+                <span dangerouslySetInnerHTML={{ __html: html || ' ' }} />
+                {last != null && (
+                  <span className={cn('ml-1.5 rounded-sm px-1 text-muted-foreground', hidesTodo(i, last) ? 'bg-primary-soft text-primary' : 'bg-muted')}>⋯</span>
+                )}
+              </span>
             );
           })}
         </pre>
         <textarea
           ref={textarea}
-          value={value}
+          value={view.text}
           readOnly={readOnly}
-          onChange={(e) => commit(e.target.value)}
+          onChange={(e) => {
+            const ta = e.currentTarget;
+            const forward = (e.nativeEvent as InputEvent).inputType === 'deleteContentForward';
+            replace(diffEdit(view.text, ta.value, ta.selectionEnd), { value: ta.value, forward });
+          }}
           onKeyDown={onKeyDown}
+          onCopy={(e) => onClipboard(e, false)}
+          onCut={(e) => onClipboard(e, true)}
           spellCheck={false}
           autoCapitalize="off"
           autoComplete="off"
