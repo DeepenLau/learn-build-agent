@@ -59,6 +59,7 @@ export const GUEST_RUNTIME = String.raw`
     if (extra) Object.assign(e, extra);
     return e;
   }
+  var MODEL = 'gpt-4.1-mini';
   function CheckFail(message) { var e = new Error(message); e.checkFail = true; return e; }
 
   function sleep(ms, signal) {
@@ -553,6 +554,10 @@ export const GUEST_RUNTIME = String.raw`
     if (!items) throw MockError('400 请求无效：input 只能是字符串或数组。', false, { status: 400 });
     var step = { kind: 'model', n: ++seq, request: clone(req), signal: !!signal };
     trace.push(step);
+    if (typeof req.model !== 'string' || req.model.trim() === '') {
+      step.error = '400 请求无效：缺少 model，要写明用哪个模型，例如 model: "gpt-4.1-mini"。';
+      throw MockError(step.error, false, { status: 400 });
+    }
 
     // 3.1 / 3.2 输入上下文上限检查（按 1 字 ≈ 1 token 计算）
     if (typeof req.max_input_tokens === 'number') {
@@ -627,7 +632,7 @@ export const GUEST_RUNTIME = String.raw`
     var input = [{ role: 'user', content: question }];
     var steps = [];
     for (var s = 0; s < maxSteps; s++) {
-      var req = { input: input, tools: TOOLS };
+      var req = { model: MODEL, input: input, tools: TOOLS };
       if (opts.instructions) req.instructions = opts.instructions;
       var response = await model(req);
       var fcs = response.output.filter(function (item) { return item.type === 'function_call'; });
@@ -670,6 +675,7 @@ export const GUEST_RUNTIME = String.raw`
               if (calls > activeCap) { trace.push({ kind: 'limit', n: ++seq }); throw MockError('平台中止：超过请求次数上限。', true); }
               var items = typeof req.input === 'string' ? [{ role: 'user', content: req.input }] : Array.isArray(req.input) ? req.input : [];
               var step = { kind: 'model', n: ++seq, request: clone(req), signal: !!signal };
+              if (typeof req.model !== 'string' || req.model.trim() === '') { trace.push(step); step.error = '400 请求无效：缺少 model。'; throw MockError(step.error, false, { status: 400 }); }
               trace.push(step);
               fullOut = respond(items, req);
               if (fullOut.slow) fullOut = text('今天全国大部分地区天气平稳，北方偏冷，南方温和，出门前建议查看当地实时预报。');
@@ -688,6 +694,20 @@ export const GUEST_RUNTIME = String.raw`
       }
     };
   }
+
+  // 模拟的 openai 包：课时代码写 import OpenAI from "openai"，编译时换成这个类。
+  // 只实现课程用到的 client.responses.create，stream: true 时返回可以 for await 的事件流。
+  function OpenAI(options) {
+    if (!(this instanceof OpenAI)) throw new TypeError('OpenAI 是一个类，要用 new OpenAI() 创建客户端。');
+    this.options = options || {};
+    this.responses = {
+      create: async function (req, requestOptions) {
+        if (req && req.stream) return modelStream(req, requestOptions);
+        return model(req, requestOptions);
+      }
+    };
+  }
+  globalThis.__OpenAI = OpenAI;
 
   // E3 / E4 模拟 MCP 服务端（JSON-RPC 2.0）
   async function mcpTransport(message) {
@@ -814,7 +834,7 @@ export const GUEST_RUNTIME = String.raw`
   async function runSdkAgent(agent, question) {
     var input = [{ role: 'user', content: question }];
     for (var s = 0; s < 5; s++) {
-      var res = await model({ instructions: agent.instructions, input: input, tools: agent.tools });
+      var res = await model({ model: MODEL, instructions: agent.instructions, input: input, tools: agent.tools });
       var fcs = res.output.filter(function (o) { return o.type === 'function_call'; });
       if (fcs.length === 0) return { finalOutput: res.output_text };
       for (var j = 0; j < fcs.length; j++) input.push(fcs[j], runTool(fcs[j]));
@@ -852,7 +872,6 @@ export const GUEST_RUNTIME = String.raw`
     activeCap = (p.indexOf('miniAgent') >= 0 || p.indexOf('StateGraph') >= 0) ? 40 : 12;
   };
   var IMPL = {
-    model: model,
     getWeather: getWeather,
     getAirQuality: getAirQuality,
     tools: TOOLS,
@@ -868,7 +887,6 @@ export const GUEST_RUNTIME = String.raw`
     addTodoFlaky: addTodoFlaky,
     miniAgent: miniAgent,
     previewConfig: previewConfig,
-    modelStream: modelStream,
     mcpTransport: mcpTransport,
     McpClient: McpClient,
     mockMcpTransport: mockMcpTransport,
@@ -881,9 +899,9 @@ export const GUEST_RUNTIME = String.raw`
     runSdkAgent: runSdkAgent
   };
   var NAMES = [
-    'model', 'getWeather', 'getAirQuality', 'tools', 'runTool',
+    'getWeather', 'getAirQuality', 'tools', 'runTool',
     'listTodos', 'addTodo', 'completeTodo', 'deleteTodo', 'todoTools', 'allTools',
-    'z', 'sleep', 'addTodoFlaky', 'miniAgent', 'previewConfig', 'modelStream',
+    'z', 'sleep', 'addTodoFlaky', 'miniAgent', 'previewConfig',
     'mcpTransport', 'McpClient', 'mockMcpTransport', 'checkpointStore', 'memoryStore',
     'StateGraph', 'START', 'END', 'SdkAgent', 'runSdkAgent'
   ];

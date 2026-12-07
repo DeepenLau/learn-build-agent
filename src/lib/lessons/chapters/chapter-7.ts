@@ -198,18 +198,20 @@ async function main() {
       '常见做法是用另一个模型调用当"裁判"：给出评分标准（rubric），要求输出 1～5 分和理由。起点代码只检查字数大于 5，把敷衍回答也放过去了。',
     ],
     task: [
-      '在 <code>judgeAnswer(question, answer, rubric)</code> 里调用 <code>model()</code>，用 <code>instructions</code> 设定裁判身份和评分标准，并用 <code>text.format</code> 要求返回 JSON Schema（<code>score</code>、<code>reason</code>）。',
+      '在 <code>judgeAnswer(question, answer, rubric)</code> 里请求一次模型，用 <code>instructions</code> 设定裁判身份和评分标准，并用 <code>text.format</code> 要求返回 JSON Schema（<code>score</code>、<code>reason</code>）。',
       '解析出 <code>{ score, reason }</code>，按 <code>score >= 4</code> 判定 <code>pass</code>，返回 <code>{ pass, score, reason }</code>。',
     ],
-    api: [['model({ instructions, input, text })', 'instructions 包含"评分/裁判"时，模拟模型会按回答质量返回 { score, reason } 的 JSON。']],
+    api: [['client.responses.create({ model, instructions, input, text })', 'instructions 包含"评分/裁判"时，模拟模型会按回答质量返回 { score, reason } 的 JSON。']],
     hints: [
       '把原问题、待评估的回答和评分标准一起拼进 <code>input</code> 发给裁判模型。',
       '<code>pass: data.score >= 4</code> 作为是否达标的门槛。',
     ],
     after: '用模型打分（LLM-as-a-Judge）也有偏差，例如偏爱长回答。实际项目里常把确定性检查（关键词、轨迹）放在前面，模型打分只用于开放维度，并用人工样本定期校准。',
     tryNext: '传入一句"我不知道"，看看裁判模型给几分、理由写了什么。',
-    file: 'llm-judge.ts', provides: ['model'], exports: ['main', 'judgeAnswer'],
-    starter: `// 已提供：model()
+    file: 'llm-judge.ts', provides: [], exports: ['main', 'judgeAnswer'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
 
 async function judgeAnswer(question: string, answer: string, rubric: string) {
   // TODO：只看字数，敷衍的回答也会通过
@@ -222,11 +224,14 @@ async function main() {
   console.log("差回答：", await judgeAnswer("杭州今天天气怎么样？", "今天天气看起来还不错哦。", rubric));
 }
 `,
-    practice: `// 已提供：model()
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
 
 async function judgeAnswer(question: string, answer: string, rubric: string) {
   // 请裁判模型按标准打 1～5 分并给出理由
-@@  const res = await model({
+@@  const res = await client.responses.create({
+@@    model: "gpt-4.1-mini",
 @@    instructions: "你是严格的评分裁判。请根据评分标准给回答打 1 到 5 分，只输出 JSON。",
 @@    input: "问题：" + question + "\\n回答：" + answer + "\\n评分标准：" + rubric,
 @@    text: {

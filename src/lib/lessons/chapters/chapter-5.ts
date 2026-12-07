@@ -16,15 +16,17 @@ export const chapter5: Record<string, LessonData> = {
       '实现 <code>isRetryable(err)</code>：只有 <code>status === 429</code> 或 <code>status >= 500 && status < 600</code> 才返回 <code>true</code>。',
       '在 <code>askWithRetry</code> 里，遇到不可重试的错误立刻 <code>throw err</code>，不再继续循环。',
     ],
-    api: [['model({ input })', '问包含"抖动"的问题第一次抛 503、第二次成功；问包含"无效密钥"的问题始终抛 401。']],
+    api: [['client.responses.create({ model, input })', '问包含"抖动"的问题第一次抛 503、第二次成功；问包含"无效密钥"的问题始终抛 401。']],
     hints: [
       '错误对象的状态码在 <code>err?.status</code> 上。',
       '判断 <code>if (!isRetryable(err) || attempt === maxRetries) throw err;</code>。',
     ],
     after: '盲目重试会放大故障，还会触发更严格的限流。重试前先看状态码，4xx（除 429）通常需要改代码或改配置，不要重发。',
     tryNext: '传入"参数格式错"，确认只发了 1 次请求就立刻抛出 400。',
-    file: 'classify-error.ts', provides: ['model'], exports: ['main', 'isRetryable', 'askWithRetry'],
-    starter: `// 已提供：model()
+    file: 'classify-error.ts', provides: [], exports: ['main', 'isRetryable', 'askWithRetry'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
 
 function isRetryable(err: any): boolean {
   // TODO：目前把所有错误都当成可以重试
@@ -34,7 +36,7 @@ function isRetryable(err: any): boolean {
 async function askWithRetry(question: string, maxRetries = 2) {
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      const res = await model({ input: question });
+      const res = await client.responses.create({ model: "gpt-4.1-mini", input: question });
       return res.output_text;
     } catch (err: any) {
       if (!isRetryable(err) || attempt === maxRetries) throw err;
@@ -51,7 +53,9 @@ async function main() {
   }
 }
 `,
-    practice: `// 已提供：model()
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
 
 function isRetryable(err: any): boolean {
   // 只有 429 限流和 5xx 服务端错误值得重试
@@ -62,7 +66,7 @@ function isRetryable(err: any): boolean {
 async function askWithRetry(question: string, maxRetries = 2) {
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      const res = await model({ input: question });
+      const res = await client.responses.create({ model: "gpt-4.1-mini", input: question });
       return res.output_text;
     } catch (err: any) {
       if (!isRetryable(err) || attempt === maxRetries) throw err;
@@ -115,7 +119,7 @@ async function main() {
       '重试前调用 <code>await sleep(delay)</code>，并把每次等待时长记进 <code>delays</code> 返回。',
     ],
     api: [
-      ['model({ input })', '问包含"限流"的问题前两次抛 429（带 retryAfterMs: 120），第三次成功。'],
+      ['client.responses.create({ model, input })', '问包含"限流"的问题前两次抛 429（带 retryAfterMs: 120），第三次成功。'],
       ['sleep(ms)', '等待指定毫秒数。'],
     ],
     hints: [
@@ -124,8 +128,12 @@ async function main() {
     ],
     after: '线上系统通常还会在退避时间上加一点随机抖动（jitter），避免成千上万个客户端在同一毫秒一起重发。',
     tryNext: '问一个"抖动"（503，没有 retryAfterMs）的问题，看看 delays 变成了什么。',
-    file: 'backoff-retry.ts', provides: ['model', 'sleep'], exports: ['main', 'getDelayMs', 'askWithBackoff'],
-    starter: `// 已提供：model()、sleep(ms)
+    file: 'backoff-retry.ts', provides: ['sleep'], exports: ['main', 'getDelayMs', 'askWithBackoff'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：sleep(ms)
 
 function getDelayMs(attempt: number, err: any, baseMs = 50): number {
   // TODO：没有退避，也没有看 err.retryAfterMs
@@ -136,7 +144,7 @@ async function askWithBackoff(question: string, maxRetries = 3, baseMs = 50) {
   const delays: number[] = [];
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      const res = await model({ input: question });
+      const res = await client.responses.create({ model: "gpt-4.1-mini", input: question });
       return { answer: res.output_text, delays };
     } catch (err: any) {
       const retryable = err.status === 429 || (err.status >= 500 && err.status < 600);
@@ -152,7 +160,11 @@ async function main() {
   console.log(await askWithBackoff("触发限流时你好"));
 }
 `,
-    practice: `// 已提供：model()、sleep(ms)
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：sleep(ms)
 
 function getDelayMs(attempt: number, err: any, baseMs = 50): number {
   // 服务端给了 retryAfterMs 时优先遵守
@@ -167,7 +179,7 @@ async function askWithBackoff(question: string, maxRetries = 3, baseMs = 50) {
   const delays: number[] = [];
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      const res = await model({ input: question });
+      const res = await client.responses.create({ model: "gpt-4.1-mini", input: question });
       return { answer: res.output_text, delays };
     } catch (err: any) {
       const retryable = err.status === 429 || (err.status >= 500 && err.status < 600);
@@ -313,7 +325,7 @@ async function main() {
       '在 <code>runAgent(question, maxSteps)</code> 里用 <code>callModelWithRetry</code> 请求模型并跑完工具循环。',
     ],
     api: [
-      ['model({ input, tools })', '支持"限流"（两次 429）、"抖动"（一次 503）、"无效密钥"（401）、"一直故障"（持续 503）。'],
+      ['client.responses.create({ model, input, tools })', '支持"限流"（两次 429）、"抖动"（一次 503）、"无效密钥"（401）、"一直故障"（持续 503）。'],
       ['tools / runTool(call) / sleep(ms)', '工具和等待函数。'],
     ],
     hints: [
@@ -323,18 +335,22 @@ async function main() {
     ],
     after: '现在你的 Agent 能扛住短时限流和网络抖动，也不会在配置错误时白白重试。下一章处理另一个绕不开的问题：安全边界。',
     tryNext: '试着用"一直故障"调用 runAgent，看看一共发了多少次请求才抛出。',
-    file: 'resilient-agent.ts', provides: ['model', 'tools', 'runTool', 'sleep'], exports: ['main', 'callModelWithRetry', 'runAgent'],
-    starter: `// 已提供：model()、tools、runTool()、sleep(ms)
+    file: 'resilient-agent.ts', provides: ['tools', 'runTool', 'sleep'], exports: ['main', 'callModelWithRetry', 'runAgent'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools、runTool()、sleep(ms)
 
 async function callModelWithRetry(req: any, maxRetries = 3) {
   // TODO：没有重试，一抖动就失败
-  return model(req);
+  return client.responses.create(req);
 }
 
 async function runAgent(question: string, maxSteps = 5) {
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < maxSteps; step++) {
-    const response = await callModelWithRetry({ input, tools });
+    const response = await callModelWithRetry({ model: "gpt-4.1-mini", input, tools });
     const calls = response.output.filter((item: any) => item.type === "function_call");
     if (calls.length === 0) return response.output_text;
     for (const call of calls) input.push(call, runTool(call));
@@ -346,13 +362,17 @@ async function main() {
   console.log(await runAgent("网络限流时查一下杭州天气"));
 }
 `,
-    practice: `// 已提供：model()、tools、runTool()、sleep(ms)
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools、runTool()、sleep(ms)
 
 async function callModelWithRetry(req: any, maxRetries = 3) {
   // 1. 最多尝试 maxRetries + 1 次
 @?  for (let attempt = 0; attempt <= maxRetries; attempt++) {
 @?    try {
-@?      return await model(req);
+@?      return await client.responses.create(req);
 @?    } catch (err: any) {
       // 2. 分清能重试（429 / 5xx）和不能重试的错误
 @?      const retryable = err && (err.status === 429 || (err.status >= 500 && err.status < 600));
@@ -367,7 +387,7 @@ async function callModelWithRetry(req: any, maxRetries = 3) {
 async function runAgent(question: string, maxSteps = 5) {
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < maxSteps; step++) {
-    const response = await callModelWithRetry({ input, tools });
+    const response = await callModelWithRetry({ model: "gpt-4.1-mini", input, tools });
     const calls = response.output.filter((item: any) => item.type === "function_call");
     if (calls.length === 0) return response.output_text;
     for (const call of calls) input.push(call, runTool(call));
@@ -397,7 +417,7 @@ async function main() {
       }},
       { label: '一直故障时按上限停下并抛出', test: async (ctx) => {
         let threw = false;
-        try { await ctx.exp.callModelWithRetry({ input: '一直故障' }, 2); }
+        try { await ctx.exp.callModelWithRetry({ model: 'gpt-4.1-mini', input: '一直故障' }, 2); }
         catch (e: any) { threw = e && e.status === 503; }
         ctx.expect(threw && ctx.calls() === 3, `maxRetries=2 应该请求 3 次后抛 503，实际请求 ${ctx.calls()} 次。`);
       }},

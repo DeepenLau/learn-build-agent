@@ -12,22 +12,24 @@ export const chapter4: Record<string, LessonData> = {
       '起点代码直接对模型回复做 <code>JSON.parse</code>，结果模型回了自然语言，直接报错。',
     ],
     task: [
-      '在 <code>model()</code> 请求里加上 <code>text.format</code>，类型为 <code>"json_schema"</code>，指定 <code>name</code> 和 <code>schema</code>（包含必填的字符串字段 <code>title</code> 和 <code>priority</code>）。',
+      '在请求里加上 <code>text.format</code>，类型为 <code>"json_schema"</code>，指定 <code>name</code> 和 <code>schema</code>（包含必填的字符串字段 <code>title</code> 和 <code>priority</code>）。',
       '用 <code>JSON.parse(response.output_text)</code> 返回解析后的对象。',
     ],
-    api: [['model({ input, text })', 'OpenAI Responses API 用 text.format 约束输出格式，例如 { format: { type: "json_schema", name, schema } }。']],
+    api: [['client.responses.create({ model, input, text })', 'OpenAI Responses API 用 text.format 约束输出格式，例如 { format: { type: "json_schema", name, schema } }。']],
     hints: [
       '<code>text</code> 字段结构：<code>text: { format: { type: "json_schema", name: "todo_item", schema: { ... } } }</code>。',
       '<code>schema</code> 和第 1 章工具参数的 JSON Schema 写法相同，<code>properties</code> 里写 <code>title</code> 和 <code>priority</code>。',
     ],
     after: '在接口层指定 JSON Schema 后，模型会按给定结构输出 JSON，不再夹杂"好的，我帮你记下了"这类寒暄。',
     tryNext: '把输入改成"帮我记一下：周末买咖啡豆，不急"，看看 priority 变成了什么。',
-    file: 'json-schema-output.ts', provides: ['model'], exports: ['main', 'extractTodo'],
-    starter: `// 已提供：model()
+    file: 'json-schema-output.ts', provides: [], exports: ['main', 'extractTodo'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
 
 async function extractTodo(note: string) {
   // TODO：没有要求按 JSON Schema 输出，模型回了自然语言
-  const response = await model({ input: note });
+  const response = await client.responses.create({ model: "gpt-4.1-mini", input: note });
   return JSON.parse(response.output_text);
 }
 
@@ -36,11 +38,14 @@ async function main() {
   console.log(todo);
 }
 `,
-    practice: `// 已提供：model()
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
 
 async function extractTodo(note: string) {
   // 用 text.format 约束模型按 JSON Schema 输出
-@@  const response = await model({
+@@  const response = await client.responses.create({
+@@    model: "gpt-4.1-mini",
 @@    input: note,
 @@    text: {
 @@      format: {
@@ -98,7 +103,7 @@ async function main() {
     ],
     api: [
       ['z', '课程注入的 Zod，支持 z.object / z.string().min(1) / z.enum([...]) / safeParse()。'],
-      ['model({ input, text })', '请求"解析待办：整理桌面（坏数据）"时，模拟模型会返回不合规的 JSON。'],
+      ['client.responses.create({ model, input, text })', '请求"解析待办：整理桌面（坏数据）"时，模拟模型会返回不合规的 JSON。'],
     ],
     hints: [
       '<code>z.string().min(1)</code> 可以拦住空字符串，<code>z.enum(["high", "medium", "low"])</code> 限定取值。',
@@ -106,11 +111,15 @@ async function main() {
     ],
     after: '永远把模型输出当成不可信的外部输入。JSON Schema 负责约束模型，Zod 负责在程序入口兜底。',
     tryNext: '把 JSON 字符串故意改成 "{坏了"，看看 JSON.parse 失败时你的函数会不会崩。',
-    file: 'zod-validate.ts', provides: ['model', 'z'], exports: ['main', 'parseTodo'],
-    starter: `// 已提供：model()、z（Zod）
+    file: 'zod-validate.ts', provides: ['z'], exports: ['main', 'parseTodo'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：z（Zod）
 
 async function parseTodo(note: string) {
-  const res = await model({ input: note, text: { format: { type: "json_schema", name: "todo" } } });
+  const res = await client.responses.create({ model: "gpt-4.1-mini", input: note, text: { format: { type: "json_schema", name: "todo" } } });
   // TODO：没有校验字段内容，坏数据直接通过了
   return { ok: true, data: JSON.parse(res.output_text) };
 }
@@ -120,7 +129,11 @@ async function main() {
   console.log("坏数据：", await parseTodo("解析待办：整理桌面（坏数据）"));
 }
 `,
-    practice: `// 已提供：model()、z（Zod）
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：z（Zod）
 
 // 定义待办的 Zod 校验规则
 @@const TodoSchema = z.object({
@@ -129,7 +142,7 @@ async function main() {
 @@});
 
 async function parseTodo(note: string) {
-  const res = await model({ input: note, text: { format: { type: "json_schema", name: "todo" } } });
+  const res = await client.responses.create({ model: "gpt-4.1-mini", input: note, text: { format: { type: "json_schema", name: "todo" } } });
   let raw: unknown;
 @@  try {
 @@    raw = JSON.parse(res.output_text);
@@ -181,7 +194,7 @@ async function main() {
     ],
     api: [
       ['z', 'Zod，用于校验 { title, priority }。'],
-      ['model({ input, text })', '问"解析待办：提交季度报告"时第一次会给 priority: "ASAP"，收到错误后第二次会改对；问"解析待办：无法修复"时每次都错。'],
+      ['client.responses.create({ model, input, text })', '问"解析待办：提交季度报告"时第一次会给 priority: "ASAP"，收到错误后第二次会改对；问"解析待办：无法修复"时每次都错。'],
     ],
     hints: [
       '先准备数组 <code>const input: any[] = [{ role: "user", content: note }]</code>。',
@@ -190,8 +203,12 @@ async function main() {
     ],
     after: '把机器校验的报错喂回给模型，是一种便宜又有效的自修复手段。关键是设好上限，别无限重试。',
     tryNext: '试着把发回模型的错误提示改成空字符串，看看模拟模型还能不能修好。',
-    file: 'repair-json.ts', provides: ['model', 'z'], exports: ['main', 'extractWithRepair'],
-    starter: `// 已提供：model()、z（Zod）
+    file: 'repair-json.ts', provides: ['z'], exports: ['main', 'extractWithRepair'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：z（Zod）
 
 const TodoSchema = z.object({
   title: z.string().min(1),
@@ -201,7 +218,7 @@ const TodoSchema = z.object({
 async function extractWithRepair(note: string) {
   const input: any[] = [{ role: "user", content: note }];
   // TODO：只试了一次，校验失败就放弃了
-  const res = await model({ input, text: { format: { type: "json_schema", name: "todo" } } });
+  const res = await client.responses.create({ model: "gpt-4.1-mini", input, text: { format: { type: "json_schema", name: "todo" } } });
   const checked = TodoSchema.safeParse(JSON.parse(res.output_text));
   if (checked.success) return { ok: true, data: checked.data };
   return { ok: false, error: checked.error.issues[0].message };
@@ -211,7 +228,11 @@ async function main() {
   console.log(await extractWithRepair("解析待办：提交季度报告"));
 }
 `,
-    practice: `// 已提供：model()、z（Zod）
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：z（Zod）
 
 const TodoSchema = z.object({
   title: z.string().min(1),
@@ -223,7 +244,7 @@ async function extractWithRepair(note: string) {
   let lastError = "";
   // 最多试 2 次：初试 1 次 + 修正 1 次
 @@  for (let attempt = 0; attempt < 2; attempt++) {
-@@    const res = await model({ input, text: { format: { type: "json_schema", name: "todo" } } });
+@@    const res = await client.responses.create({ model: "gpt-4.1-mini", input, text: { format: { type: "json_schema", name: "todo" } } });
 @@    try {
 @@      const checked = TodoSchema.safeParse(JSON.parse(res.output_text));
       // 校验通过直接返回
@@ -284,7 +305,7 @@ async function main() {
     ],
     api: [
       ['listTodos()', '返回 { todos: Array<{ id, title, done }> }。'],
-      ['model({ input })', '提示里包含"总共 / 已完成 / 完成率 X%"时，模拟模型会按这些精确数字生成播报。'],
+      ['client.responses.create({ model, input })', '提示里包含"总共 / 已完成 / 完成率 X%"时，模拟模型会按这些精确数字生成播报。'],
     ],
     hints: [
       '<code>completed = todos.filter((t) => t.done).length</code>。',
@@ -293,13 +314,17 @@ async function main() {
     ],
     after: '这是构建可靠 Agent 的基本分工：程序负责事实和计算，模型负责理解和表达。财务、库存、统计报表都该遵守这条边界。',
     tryNext: '先调用 addTodo 添加一条新待办，再调用 reportTodoProgress，确认完成率从 33% 变成了 25%。',
-    file: 'program-math.ts', provides: ['model', 'listTodos', 'addTodo'], exports: ['main', 'reportTodoProgress'],
-    starter: `// 已提供：model()、listTodos()、addTodo()
+    file: 'program-math.ts', provides: ['listTodos', 'addTodo'], exports: ['main', 'reportTodoProgress'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：listTodos()、addTodo()
 
 async function reportTodoProgress() {
   const { todos } = listTodos();
   // TODO：把原始列表直接扔给模型去心算
-  const res = await model({ input: "统计待办完成率：" + JSON.stringify(todos) });
+  const res = await client.responses.create({ model: "gpt-4.1-mini", input: "统计待办完成率：" + JSON.stringify(todos) });
   return { stats: null, summary: res.output_text };
 }
 
@@ -307,7 +332,11 @@ async function main() {
   console.log(await reportTodoProgress());
 }
 `,
-    practice: `// 已提供：model()、listTodos()、addTodo()
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：listTodos()、addTodo()
 
 async function reportTodoProgress() {
   const { todos } = listTodos();
@@ -318,7 +347,7 @@ async function reportTodoProgress() {
 @?  const rate = total === 0 ? 0 : Math.round((completed / total) * 100);
   // 2. 把算好的数字交给模型，只让它组织语言
 @@  const prompt = "播报待办进度：总共 " + total + "，已完成 " + completed + "，完成率 " + rate + "%";
-@?  const res = await model({ input: prompt });
+@?  const res = await client.responses.create({ model: "gpt-4.1-mini", input: prompt });
 @@  return { stats: { total, completed, rate }, summary: res.output_text };
 }
 

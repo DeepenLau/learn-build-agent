@@ -9,7 +9,7 @@ export const chapterE: Record<string, LessonData> = {
     num: 'E1', chapter: CHE, title: '换成真实模型：OpenAI 或 DeepSeek',
     goal: '写出兼容 OpenAI 与 DeepSeek 的客户端配置和请求体，不硬编码密钥，也不依赖不兼容字段。',
     body: [
-      '主线课时全部用模拟模型，不需要密钥。把最小 Agent 下载到本地后，只要把 <code>model()</code> 换成官方 <code>openai</code> SDK，就能接 OpenAI 或兼容接口（如 DeepSeek）。',
+      '主线课时全部用模拟模型，不需要密钥。课时代码用的就是官方 <code>openai</code> SDK。放到本地后，给 <code>new OpenAI({ apiKey, baseURL })</code> 传上密钥和服务地址，再把请求里的 <code>model</code> 换成对应的模型名，就能接 OpenAI 或兼容接口（如 DeepSeek）。',
       '沙箱里不发真实网络请求，也不保存任何密钥。密钥只从环境变量读取，不写进源码（临时密钥边界见 ADR 0003）。另外 DeepSeek 不支持 <code>previous_response_id</code>，所以始终显式传完整 <code>input</code> 数组最稳妥。',
     ],
     task: [
@@ -99,15 +99,16 @@ async function main() {
     goal: '用 for await 逐块读取模型流式输出，并在触发 AbortController 时及时中断。',
     body: [
       '长回答如果等全部生成完再显示，用户要干等好几秒。流式输出（Streaming）让模型每生成几个字就发一个 <code>response.output_text.delta</code> 事件。',
-      '起点代码用的是一次性 <code>model()</code>，<code>onDelta</code> 从未被调用，也无法中途停止。',
+      '请求里加上 <code>stream: true</code> 后，<code>client.responses.create</code> 返回一串事件，可以用 <code>for await</code> 逐个读取。',
+      '起点代码还是一次性拿完整响应，<code>onDelta</code> 从未被调用，也无法中途停止。',
     ],
     task: [
-      '改用 <code>for await (const event of modelStream({ input: question }, { signal }))</code>。',
+      '请求时加上 <code>stream: true</code>，第二个参数传 <code>{ signal }</code>，再用 <code>for await (const event of stream)</code> 逐个读取事件。',
       '遇到 <code>event.type === "response.output_text.delta"</code> 时，把 <code>event.delta</code> 拼进结果并调用 <code>onDelta(event.delta)</code>。',
       '如果捕获到 <code>AbortError</code>，返回 <code>{ text, aborted: true }</code>；正常结束返回 <code>{ text, aborted: false }</code>。',
     ],
     api: [
-      ['modelStream({ input }, { signal })', '异步可迭代对象，依次产出 { type: "response.output_text.delta", delta } 和 { type: "response.completed", response }。'],
+      ['client.responses.create({ model, input, stream: true }, { signal })', '返回事件流，依次产出 { type: "response.output_text.delta", delta } 和 { type: "response.completed", response }。'],
     ],
     hints: [
       '在 <code>try</code> 块里执行 <code>for await</code> 循环，在 <code>catch (err)</code> 里判断 <code>err.name === "AbortError"</code>。',
@@ -115,12 +116,14 @@ async function main() {
     ],
     after: '流式输出改善的是等待体感，中途取消省的是无谓的 token 和时间。界面上的"停止生成"按钮，背后调用的就是 controller.abort()。',
     tryNext: '把 main 里的取消定时器从 90ms 改成 40ms，看看收到几块文字就停下了。',
-    file: 'streaming.ts', provides: ['model', 'modelStream'], exports: ['main', 'streamAsk'],
-    starter: `// 已提供：model()、modelStream(req, { signal })
+    file: 'streaming.ts', provides: [], exports: ['main', 'streamAsk'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
 
 async function streamAsk(question: string, onDelta: (chunk: string) => void, signal?: AbortSignal) {
   // TODO：没有用流式接口，onDelta 没被触发，也无法中途取消
-  const res = await model({ input: question });
+  const res = await client.responses.create({ model: "gpt-4.1-mini", input: question });
   return { text: res.output_text, aborted: false };
 }
 
@@ -131,12 +134,18 @@ async function main() {
   console.log("完整文本：", res.text);
 }
 `,
-    practice: `// 已提供：model()、modelStream(req, { signal })
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
 
 async function streamAsk(question: string, onDelta: (chunk: string) => void, signal?: AbortSignal) {
   let text = "";
 @@  try {
-@@    for await (const event of modelStream({ input: question }, { signal })) {
+@@    const stream = await client.responses.create(
+@@      { model: "gpt-4.1-mini", input: question, stream: true },
+@@      { signal },
+@@    );
+@@    for await (const event of stream) {
 @@      if (event.type === "response.output_text.delta") {
 @@        text += event.delta;
         // 每收到一块文字就回调 onDelta
@@ -181,7 +190,7 @@ async function main() {
       }},
     ],
     mistakes: [
-      { name: '忘了把 signal 传给 modelStream', replace: ['modelStream({ input: question }, { signal })', 'modelStream({ input: question })'], fails: '中途调用 abort 时停止并返回已收到的片段' },
+      { name: '忘了传 signal', replace: ['      { signal },\n', ''], fails: '中途调用 abort 时停止并返回已收到的片段' },
     ],
   },
 
@@ -263,32 +272,36 @@ async function main() {
 
   'mcp-sdk': {
     num: 'E4', chapter: CHE, title: '用 MCP SDK 连接一个服务',
-    goal: '用 MCP 客户端 SDK 动态发现工具、转成模型工具说明，并在循环里通过 client.callTool 执行。',
+    goal: '用 MCP 客户端 SDK 动态发现工具、转成模型工具说明，并在循环里通过 mcpClient.callTool 执行。',
     body: [
       '真实项目里不会手拼 JSON-RPC，而是用官方 <code>@modelcontextprotocol/sdk</code> 的 <code>Client</code> 和传输层（如 <code>StdioClientTransport</code>）。',
       '<strong>模拟说明</strong>：浏览器沙箱里无法启动本地子进程和真实 npm 包，本课提供的 <code>McpClient</code> 与 <code>mockMcpTransport</code> 是与官方 SDK 方法签名一致的最小模拟客户端（<code>connect</code> / <code>listTools</code> / <code>callTool</code> / <code>close</code>），底层仍走模拟天气数据。',
     ],
     task: [
-      '创建 <code>new McpClient({ name: "agent-lab", version: "1.0.0" })</code>，调用 <code>await client.connect(mockMcpTransport)</code>。',
-      '调用 <code>await client.listTools()</code>，把每个 MCP 工具的 <code>inputSchema</code> 映射成 Responses API 要求的 <code>parameters</code>。',
-      '跑完 Agent 循环，用 <code>await client.callTool({ name, arguments })</code> 执行工具，并在 <code>finally</code> 里调用 <code>await client.close()</code>。',
+      '创建 <code>new McpClient({ name: "agent-lab", version: "1.0.0" })</code>，调用 <code>await mcpClient.connect(mockMcpTransport)</code>。',
+      '调用 <code>await mcpClient.listTools()</code>，把每个 MCP 工具的 <code>inputSchema</code> 映射成 Responses API 要求的 <code>parameters</code>。',
+      '跑完 Agent 循环，用 <code>await mcpClient.callTool({ name, arguments })</code> 执行工具，并在 <code>finally</code> 里调用 <code>await mcpClient.close()</code>。',
     ],
     api: [
       ['McpClient / mockMcpTransport', '接口对齐官方 MCP TypeScript SDK 的最小模拟客户端和传输层。'],
-      ['model({ input, tools })', '收到转换后的工具列表后发起工具调用。'],
+      ['client.responses.create({ model, input, tools })', '收到转换后的工具列表后发起工具调用。'],
     ],
     hints: [
       'MCP 工具字段是 <code>inputSchema</code>，OpenAI Responses API 工具字段是 <code>{ type: "function", name, description, parameters: t.inputSchema }</code>。',
-      '<code>client.callTool</code> 返回 <code>{ content: [{ type: "text", text }] }</code>，取出 <code>res.content[0].text</code> 放进 <code>function_call_output.output</code>。',
+      '<code>mcpClient.callTool</code> 返回 <code>{ content: [{ type: "text", text }] }</code>，取出 <code>res.content[0].text</code> 放进 <code>function_call_output.output</code>。',
     ],
     after: '有了 MCP，Agent 代码里不用再写死每个工具的 Schema 和实现：换一个 MCP 服务，重启连接就能自动发现新工具。',
     tryNext: '把问题改成"北京空气怎么样？"，确认 Agent 自动发现了 MCP 服务里的第二个工具。',
-    file: 'mcp-sdk.ts', provides: ['model', 'McpClient', 'mockMcpTransport'], exports: ['main', 'runWithMcp'],
-    starter: `// 已提供：model()、McpClient（模拟官方 MCP SDK）、mockMcpTransport
+    file: 'mcp-sdk.ts', provides: ['McpClient', 'mockMcpTransport'], exports: ['main', 'runWithMcp'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：McpClient（模拟官方 MCP SDK）、mockMcpTransport
 
 async function runWithMcp(question: string) {
   // TODO：连接 MCP 服务，把 listTools() 转换成模型可用的 tools，再用 callTool() 执行
-  const res = await model({ input: question });
+  const res = await client.responses.create({ model: "gpt-4.1-mini", input: question });
   return res.output_text;
 }
 
@@ -296,29 +309,33 @@ async function main() {
   console.log(await runWithMcp("杭州今天天气怎么样？"));
 }
 `,
-    practice: `// 已提供：model()、McpClient（模拟官方 MCP SDK）、mockMcpTransport
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：McpClient（模拟官方 MCP SDK）、mockMcpTransport
 
 async function runWithMcp(question: string) {
-@@  const client = new McpClient({ name: "agent-lab", version: "1.0.0" });
-@@  await client.connect(mockMcpTransport);
+@@  const mcpClient = new McpClient({ name: "agent-lab", version: "1.0.0" });
+@@  await mcpClient.connect(mockMcpTransport);
 @@  try {
     // 动态拉取工具列表，并把 inputSchema 映射为 Responses API 的 parameters
-@@    const { tools: mcpTools } = await client.listTools();
+@@    const { tools: mcpTools } = await mcpClient.listTools();
 @?    const tools = mcpTools.map((t: any) => ({ type: "function", name: t.name, description: t.description, parameters: t.inputSchema }));
     const input: any[] = [{ role: "user", content: question }];
     for (let step = 0; step < 5; step++) {
-      const res = await model({ input, tools });
+      const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
       const calls = res.output.filter((i: any) => i.type === "function_call");
       if (calls.length === 0) return res.output_text;
       for (const call of calls) {
         // 通过 MCP 客户端执行工具并取回文本结果
-@?        const toolRes = await client.callTool({ name: call.name, arguments: JSON.parse(call.arguments || "{}") });
+@?        const toolRes = await mcpClient.callTool({ name: call.name, arguments: JSON.parse(call.arguments || "{}") });
 @@        input.push(call, { type: "function_call_output", call_id: call.call_id, output: toolRes.content[0].text });
       }
     }
     return "已达到步数上限";
 @@  } finally {
-@@    await client.close();
+@@    await mcpClient.close();
 @@  }
 }
 
@@ -340,7 +357,7 @@ async function main() {
       { label: '用完后关闭了 MCP 连接', test: async (ctx) => {
         await ctx.exp.runWithMcp('杭州今天天气怎么样？');
         const names = ctx.trace().filter((s) => s.kind === 'tool' && String(s.name).startsWith('mcp:')).map((s) => s.name);
-        ctx.expect(names[names.length - 1] === 'mcp:close', `MCP 调用记录：${names.join(',')}，最后应该调用 client.close()。`);
+        ctx.expect(names[names.length - 1] === 'mcp:close', `MCP 调用记录：${names.join(',')}，最后应该调用 mcpClient.close()。`);
       }},
     ],
     mistakes: [
@@ -356,12 +373,12 @@ async function main() {
       '起点代码跳过规划，直接把复杂目标丢给模型，没有形成分步计划和每步产出。',
     ],
     task: [
-      '先调用 <code>model()</code>（带"拆解步骤/计划"的 <code>instructions</code> 和 <code>json_schema</code>），解析出 <code>plan: string[]</code>。',
+      '先请求一次模型（带"拆解步骤/计划"的 <code>instructions</code> 和 <code>json_schema</code>），解析出 <code>plan: string[]</code>。',
       '依次执行每一步（调用已提供的 <code>runStep</code> 逻辑或带工具的循环），把每步输出收集进 <code>results</code>。',
       '返回 <code>{ plan, results, summary }</code>，其中 <code>summary</code> 是最后一步的结果。',
     ],
     api: [
-      ['model({ instructions, input, text, tools })', '带计划 instructions + json_schema 时返回 { steps: string[] }。'],
+      ['client.responses.create({ model, instructions, input, text, tools })', '带计划 instructions + json_schema 时返回 { steps: string[] }。'],
       ['tools / runTool(call)', '执行具体步骤时调用天气工具。'],
     ],
     hints: [
@@ -370,13 +387,17 @@ async function main() {
     ],
     after: '先规划再执行（Plan-and-Execute）让过程更可控，也方便在执行前把计划展示给人确认或修改。代价是多了规划的延迟，任务太简单时反而没必要。',
     tryNext: '把目标改成"对比上海和广州的天气"，观察生成的 plan 是否自动换成了上海和广州。',
-    file: 'plan-and-execute.ts', provides: ['model', 'tools', 'runTool'], exports: ['main', 'planAndExecute'],
-    starter: `// 已提供：model()、tools、runTool()
+    file: 'plan-and-execute.ts', provides: ['tools', 'runTool'], exports: ['main', 'planAndExecute'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools、runTool()
 
 async function runStep(task: string) {
   const input: any[] = [{ role: "user", content: task }];
   for (let i = 0; i < 3; i++) {
-    const res = await model({ input, tools });
+    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
     const calls = res.output.filter((o: any) => o.type === "function_call");
     if (calls.length === 0) return res.output_text;
     for (const c of calls) input.push(c, runTool(c));
@@ -394,12 +415,16 @@ async function main() {
   console.log(await planAndExecute("对比杭州和北京的天气并给出总结"));
 }
 `,
-    practice: `// 已提供：model()、tools、runTool()
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools、runTool()
 
 async function runStep(task: string) {
   const input: any[] = [{ role: "user", content: task }];
   for (let i = 0; i < 3; i++) {
-    const res = await model({ input, tools });
+    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
     const calls = res.output.filter((o: any) => o.type === "function_call");
     if (calls.length === 0) return res.output_text;
     for (const c of calls) input.push(c, runTool(c));
@@ -409,7 +434,8 @@ async function runStep(task: string) {
 
 async function planAndExecute(goal: string) {
   // 1. 先让模型产出结构化步骤计划
-@@  const planRes = await model({
+@@  const planRes = await client.responses.create({
+@@    model: "gpt-4.1-mini",
 @@    instructions: "把目标拆解成按顺序执行的简短计划步骤，输出 JSON。",
 @@    input: goal,
 @@    text: { format: { type: "json_schema", name: "plan", schema: { type: "object", properties: { steps: { type: "array" } }, required: ["steps"] } } },
@@ -461,7 +487,7 @@ async function main() {
     ],
     api: [
       ['tools / todoTools / runTool', '分别是天气工具、待办工具和执行器。'],
-      ['model({ input, tools })', '主 Agent 收到两个委派工具说明后，会并行分派子任务。'],
+      ['client.responses.create({ model, input, tools })', '主 Agent 收到两个委派工具说明后，会并行分派子任务。'],
     ],
     hints: [
       '子 Agent 就是第 2 章的最小循环，区别在于每次调用都新建独立的 <code>input = [{ role: "user", content: task }]</code>。',
@@ -469,8 +495,12 @@ async function main() {
     ],
     after: '多 Agent 协作最常见的落地写法，是让主 Agent 把子 Agent 当成普通工具来调用：上下文隔离、权限隔离、接口也简单。',
     tryNext: '打印主 Agent 最后一次请求的 input，确认里面只有子 Agent 的总结，没有子 Agent 内部的天气/待办原始工具轨迹。',
-    file: 'sub-agent.ts', provides: ['model', 'tools', 'todoTools', 'runTool'], exports: ['main', 'runSubAgent', 'runOrchestrator'],
-    starter: `// 已提供：model()、tools（天气）、todoTools（待办）、runTool()
+    file: 'sub-agent.ts', provides: ['tools', 'todoTools', 'runTool'], exports: ['main', 'runSubAgent', 'runOrchestrator'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools（天气）、todoTools（待办）、runTool()
 
 const delegateTools = [
   { type: "function", name: "ask_weather_agent", description: "把天气查询任务交给天气子 Agent", parameters: { type: "object", properties: { task: { type: "string" } }, required: ["task"] } },
@@ -485,7 +515,7 @@ async function runSubAgent(subTools: any[], task: string) {
 async function runOrchestrator(question: string) {
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < 5; step++) {
-    const res = await model({ input, tools: delegateTools });
+    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools: delegateTools });
     const calls = res.output.filter((i: any) => i.type === "function_call");
     if (calls.length === 0) return res.output_text;
     for (const call of calls) {
@@ -501,7 +531,11 @@ async function main() {
   console.log(await runOrchestrator("看看杭州天气，再查一下待办"));
 }
 `,
-    practice: `// 已提供：model()、tools（天气）、todoTools（待办）、runTool()
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools（天气）、todoTools（待办）、runTool()
 
 const delegateTools = [
   { type: "function", name: "ask_weather_agent", description: "把天气查询任务交给天气子 Agent", parameters: { type: "object", properties: { task: { type: "string" } }, required: ["task"] } },
@@ -512,7 +546,7 @@ async function runSubAgent(subTools: any[], task: string) {
   // 每个子 Agent 有自己独立的 input 和受限工具集
 @@  const input: any[] = [{ role: "user", content: task }];
 @@  for (let step = 0; step < 4; step++) {
-@@    const res = await model({ input, tools: subTools });
+@@    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools: subTools });
 @@    const calls = res.output.filter((i: any) => i.type === "function_call");
     // 子任务完成时只返回文字总结
 @?    if (calls.length === 0) return res.output_text;
@@ -524,7 +558,7 @@ async function runSubAgent(subTools: any[], task: string) {
 async function runOrchestrator(question: string) {
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < 5; step++) {
-    const res = await model({ input, tools: delegateTools });
+    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools: delegateTools });
     const calls = res.output.filter((i: any) => i.type === "function_call");
     if (calls.length === 0) return res.output_text;
     for (const call of calls) {
@@ -583,14 +617,18 @@ async function main() {
     ],
     after: '真实环境里，检查点会写进数据库或由 Temporal、LangGraph Checkpointer 这类引擎托管。核心数据结构就是你刚才保存的 input 和 status。',
     tryNext: '任务完成后再用同一个 taskId 再调一次 runWithCheckpoint，确认模型请求次数为 0。',
-    file: 'checkpoints.ts', provides: ['model', 'tools', 'runTool', 'checkpointStore'], exports: ['main', 'runWithCheckpoint'],
-    starter: `// 已提供：model()、tools、runTool()、checkpointStore
+    file: 'checkpoints.ts', provides: ['tools', 'runTool', 'checkpointStore'], exports: ['main', 'runWithCheckpoint'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools、runTool()、checkpointStore
 
 async function runWithCheckpoint(taskId: string, question: string, pauseAfterStep?: number) {
   // TODO：没有从 checkpointStore 恢复，也没有保存每一步进度
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < 5; step++) {
-    const res = await model({ input, tools });
+    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
     const calls = res.output.filter((i: any) => i.type === "function_call");
     if (calls.length === 0) return { status: "done", answer: res.output_text };
     for (const call of calls) input.push(call, runTool(call));
@@ -604,7 +642,11 @@ async function main() {
   console.log("恢复继续跑：", await runWithCheckpoint("job-1", "杭州现在适合跑步吗？"));
 }
 `,
-    practice: `// 已提供：model()、tools、runTool()、checkpointStore
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools、runTool()、checkpointStore
 
 async function runWithCheckpoint(taskId: string, question: string, pauseAfterStep?: number) {
   // 1. 先尝试从检查点恢复；已经完成就直接返回
@@ -613,7 +655,7 @@ async function runWithCheckpoint(taskId: string, question: string, pauseAfterSte
 @@  const input: any[] = saved ? saved.input : [{ role: "user", content: question }];
 
   for (let step = 0; step < 5; step++) {
-    const res = await model({ input, tools });
+    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
     const calls = res.output.filter((i: any) => i.type === "function_call");
     if (calls.length === 0) {
       // 2. 完成时存盘，避免重复运行
@@ -672,7 +714,7 @@ async function main() {
     ],
     api: [
       ['memoryStore', '提供 get(userId) 和 set(userId, prefs) 的跨会话记忆存储。'],
-      ['model({ instructions, input, tools })', '问"我这边多少度？"时会从 instructions 里找用户常驻城市。'],
+      ['client.responses.create({ model, instructions, input, tools })', '问"我这边多少度？"时会从 instructions 里找用户常驻城市。'],
     ],
     hints: [
       '用正则提取城市：<code>question.match(/我住在([\\u4e00-\\u9fa5]{2,3})/)</code>。',
@@ -680,14 +722,18 @@ async function main() {
     ],
     after: '短期上下文靠 input，长期偏好靠外部记忆库。记得让用户能查看、修改和清空自己的记忆，避免存进过时或错误的信息。',
     tryNext: '换一个 userId（如 "u2"）问"我这边多少度？"，确认不同用户的记忆互相隔离。',
-    file: 'user-memory.ts', provides: ['model', 'tools', 'runTool', 'memoryStore'], exports: ['main', 'chatSession'],
-    starter: `// 已提供：model()、tools、runTool()、memoryStore
+    file: 'user-memory.ts', provides: ['tools', 'runTool', 'memoryStore'], exports: ['main', 'chatSession'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools、runTool()、memoryStore
 
 async function chatSession(userId: string, question: string) {
   // TODO：没有读写 memoryStore，新会话记不住用户偏好
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < 4; step++) {
-    const res = await model({ input, tools });
+    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
     const calls = res.output.filter((i: any) => i.type === "function_call");
     if (calls.length === 0) return res.output_text;
     for (const call of calls) input.push(call, runTool(call));
@@ -700,7 +746,11 @@ async function main() {
   console.log("会话 2：", await chatSession("u1", "今天我这边多少度？"));
 }
 `,
-    practice: `// 已提供：model()、tools、runTool()、memoryStore
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools、runTool()、memoryStore
 
 async function chatSession(userId: string, question: string) {
   // 1. 读取该用户的长期偏好，并从当前话里更新偏好
@@ -719,7 +769,7 @@ async function chatSession(userId: string, question: string) {
 
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < 4; step++) {
-    const res = await model({ instructions, input, tools });
+    const res = await client.responses.create({ model: "gpt-4.1-mini", instructions, input, tools });
     const calls = res.output.filter((i: any) => i.type === "function_call");
     if (calls.length === 0) return res.output_text;
     for (const call of calls) input.push(call, runTool(call));
@@ -750,7 +800,7 @@ async function main() {
       }},
     ],
     mistakes: [
-      { name: '忘了把 instructions 传给 model', replace: ['model({ instructions, input, tools })', 'model({ input, tools })'], fails: '新会话能记住上一会话说过的城市并查出温度' },
+      { name: '忘了把 instructions 传给 model', replace: ['client.responses.create({ model: "gpt-4.1-mini", instructions, input, tools })', 'client.responses.create({ model: "gpt-4.1-mini", input, tools })'], fails: '新会话能记住上一会话说过的城市并查出温度' },
     ],
   },
 
@@ -776,13 +826,17 @@ async function main() {
     ],
     after: '看懂了手写的 20 行循环，再看任何 Agent 框架都不再是黑盒：你可以清楚判断什么时候该直接手写循环，什么时候才值得引入框架。',
     tryNext: '把问题换成"杭州现在适合跑步吗？"，观察 StateGraph 的 model -> tools -> model 走了两圈。',
-    file: 'framework-loop.ts', provides: ['model', 'tools', 'runTool', 'StateGraph', 'START', 'END', 'SdkAgent', 'runSdkAgent'], exports: ['main', 'compareFrameworks'],
-    starter: `// 已提供：model()、tools、runTool()，以及极简等价的 StateGraph/START/END 与 SdkAgent/runSdkAgent
+    file: 'framework-loop.ts', provides: ['tools', 'runTool', 'StateGraph', 'START', 'END', 'SdkAgent', 'runSdkAgent'], exports: ['main', 'compareFrameworks'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools、runTool()，以及极简等价的 StateGraph/START/END 与 SdkAgent/runSdkAgent
 
 function buildGraph() {
   return new StateGraph()
     .addNode("model", async (state: any) => {
-      const res = await model({ input: state.input, tools });
+      const res = await client.responses.create({ model: "gpt-4.1-mini", input: state.input, tools });
       const calls = res.output.filter((i: any) => i.type === "function_call");
       return { calls, answer: res.output_text };
     })
@@ -809,12 +863,16 @@ async function main() {
   console.log(await compareFrameworks("杭州现在适合跑步吗？"));
 }
 `,
-    practice: `// 已提供：model()、tools、runTool()，以及极简等价的 StateGraph/START/END 与 SdkAgent/runSdkAgent
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools、runTool()，以及极简等价的 StateGraph/START/END 与 SdkAgent/runSdkAgent
 
 function buildGraph() {
   return new StateGraph()
     .addNode("model", async (state: any) => {
-      const res = await model({ input: state.input, tools });
+      const res = await client.responses.create({ model: "gpt-4.1-mini", input: state.input, tools });
       const calls = res.output.filter((i: any) => i.type === "function_call");
       return { calls, answer: res.output_text };
     })

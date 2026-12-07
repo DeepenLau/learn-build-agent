@@ -134,7 +134,7 @@
 | 文件 | 内容 |
 | --- | --- |
 | `mini-agent.ts` | 学习者自己在各章综合课和结业课里写的代码，按章拼成一个文件（约 150 行）。没通过的综合课用参考实现补上，并在文件里注明 |
-| `runtime.ts` | 课里的已提供函数：`model()`、`getWeather()`、待办工具。`model()` 有两种实现，设置了密钥就走真实模型，否则用和网页里相同的模拟模型 |
+| `runtime.ts` | 课里的已提供函数：`client`、`getWeather()`、待办工具。`client.responses.create` 有两种实现，设置了密钥就交给官方 `openai` SDK 发出，否则用和网页里相同的模拟模型 |
 | `README.md` | 本地运行说明 |
 
 本地运行说明要写清楚：
@@ -152,9 +152,11 @@
 
 ### 课时代码能用什么
 
-平台向课时代码注入少量全局函数，每课在"可用的函数"里列出：
+课时代码按官方 `openai` SDK 的写法请求模型，文件开头写 `import OpenAI from "openai"` 和 `const client = new OpenAI()`。编译时这行 import 原地换成沙箱里的模拟 `OpenAI` 类，行号不变；除此之外不允许其他 import。
 
-- `model(request)`：模拟模型。请求和返回值与 OpenAI Responses API 同形（`input` 可以是字符串或数组，返回 `output` 和 `output_text`）。它会像真实 API 一样校验 `function_call` 与 `function_call_output` 的配对，不合法时抛出 400 错误。
+- `client.responses.create(request, options)`：模拟模型。请求和返回值与 OpenAI Responses API 同形（`model` 必填但不影响回答，`input` 可以是字符串或数组，返回 `output` 和 `output_text`；`stream: true` 时返回事件流）。它会像真实 API 一样校验 `function_call` 与 `function_call_output` 的配对，不合法时抛出 400 错误。
+
+平台另外向课时代码注入少量全局函数，每课在"可用的函数"里列出：
 - 业务工具，例如 `getWeather({ city })`，读课程提供的模拟数据。
 - 前面课时写过的东西，在后续课时以"已提供"的形式注入，例如 2.2 里的 `tools`。综合课把它们放回文件里，让学习者看到全貌。
 
@@ -186,7 +188,7 @@
 
 原型用 Web Worker 加超时终止。正式实现建议复用现有的 QuickJS 沙箱（`src/lib/execution/sandbox.ts`）：它已经支持单文件 `code` 模式、TypeScript 转译、执行预算、轨迹事件、源码行号映射、模拟模型和真实模型转发。需要新增的是按课注入全局函数、按课加载模拟模型规则，以及在沙箱里跑检查。
 
-编辑器需要重新选型。原来选的 Monaco 已在 ticket 11 移除；单文件、短代码、要求手机可读、需要灰色占位装饰的场景更适合 CodeMirror 6。是否接 TypeScript 类型提示（让学习者看到 `model()` 返回值的类型）需要单独调研后决定。
+编辑器需要重新选型。原来选的 Monaco 已在 ticket 11 移除；单文件、短代码、要求手机可读、需要灰色占位装饰的场景更适合 CodeMirror 6。是否接 TypeScript 类型提示（让学习者看到 `client.responses.create()` 返回值的类型）需要单独调研后决定。
 
 ## 和原有决策的关系
 

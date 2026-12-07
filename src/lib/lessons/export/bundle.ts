@@ -1,6 +1,6 @@
 import { lessons } from '../curriculum';
 import { referenceOf } from '../practice';
-import { loadLesson, type SavedLesson } from '../progress';
+import { loadLesson, practiceVersion, type SavedLesson } from '../progress';
 import { createZip, type ZipEntry } from './zip';
 
 const CAPSTONE_SECTIONS = [
@@ -9,8 +9,14 @@ const CAPSTONE_SECTIONS = [
   { id: 'safe-agent', label: '第 6 章综合（6.5 权限、防注入与确认）', varName: 'chapter6Safety', exports: ['runSafeAgent'] },
 ] as const;
 
-function stripProvidedComment(code: string): string {
-  return code.replace(/^\/\/\s*已提供[：:][^\n]*\n+/, '').trim();
+/** 去掉课时文件开头的 import OpenAI、new OpenAI() 和"已提供"注释，改由 mini-agent.ts 顶部统一引入 client。 */
+function stripLessonHeader(code: string): string {
+  let rest = code.trimStart();
+  for (;;) {
+    const next = rest.replace(/^(?:import\s+OpenAI\s+from\s+["']openai["'];?|const\s+client\s*=\s*new\s+OpenAI\(\s*\);?|\/\/\s*已提供[：:][^\n]*)[ \t]*(?:\n+|$)/, '');
+    if (next === rest) return rest.trim();
+    rest = next;
+  }
 }
 
 function indent(code: string, spaces = 2): string {
@@ -20,11 +26,12 @@ function indent(code: string, spaces = 2): string {
 
 function pickSource(id: string, getSaved: (lessonId: string) => SavedLesson | null): { code: string; fromUser: boolean } {
   const saved = getSaved(id);
-  if (saved?.passed && saved.code.trim()) {
-    return { code: stripProvidedComment(saved.code), fromUser: true };
-  }
   const lesson = lessons[id];
-  return { code: stripProvidedComment(lesson ? referenceOf(lesson) : ''), fromUser: false };
+  // 课时代码更新前通过的草稿可能还是旧写法，不能拼进导出包
+  if (lesson && saved?.passed && saved.version === practiceVersion(lesson.practice) && saved.code.trim()) {
+    return { code: stripLessonHeader(saved.code), fromUser: true };
+  }
+  return { code: stripLessonHeader(lesson ? referenceOf(lesson) : ''), fromUser: false };
 }
 
 function ensureExport(code: string, fnName: string): string {
@@ -58,7 +65,8 @@ function buildMiniAgentSource(getSaved: (lessonId: string) => SavedLesson | null
 // 默认使用本地模拟模型；设置 OPENAI_API_KEY 后自动切到 OpenAI / DeepSeek 真实模型（见 README.md）。
 ${ch2Note}
 import { pathToFileURL } from 'node:url';
-import { model, tools, allTools, runTool, sleep, listTodos, addTodo } from './runtime.ts';
+// client 在 runtime.ts 里创建：设置了 OPENAI_API_KEY 时就是 new OpenAI()，否则是同样用法的模拟模型。
+import { client, tools, allTools, runTool, sleep, listTodos, addTodo } from './runtime.ts';
 
 ${sectionBlocks.join('\n\n')}
 
@@ -316,7 +324,7 @@ async function getRealClient() {
   return realClientPromise;
 }
 
-export async function model(req: any, options?: { signal?: AbortSignal }) {
+async function model(req: any, options?: { signal?: AbortSignal }) {
   calls++;
   seq++;
   const step: TraceStep = { kind: 'model', request: structuredClone(req) };
@@ -326,7 +334,7 @@ export async function model(req: any, options?: { signal?: AbortSignal }) {
     const client = await getRealClient();
     const response = await client.responses.create(
       {
-        model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
+        model: process.env.OPENAI_MODEL || req.model,
         instructions: req.instructions,
         input: req.input,
         tools: req.tools,
@@ -345,6 +353,11 @@ export async function model(req: any, options?: { signal?: AbortSignal }) {
   step.response = out;
   return out;
 }
+
+/** 课程代码里用的 client：用法和 new OpenAI() 一样，只实现 responses.create。 */
+export const client = {
+  responses: { create: model },
+};
 `;
 }
 
@@ -433,7 +446,7 @@ function buildReadmeSource(): string {
 | 文件 | 说明 |
 | --- | --- |
 | \`mini-agent.ts\` | 你的最小 Agent 主文件（未通过的综合课已用参考实现补齐并在文件内注明） |
-| \`runtime.ts\` | 课程的已提供函数：\`model()\`、天气/空气/待办工具。不设环境变量时走模拟模型，设置 \`OPENAI_API_KEY\` 时走 OpenAI 官方 SDK 的 Responses API |
+| \`runtime.ts\` | 课程的已提供函数：\`client\`、天气/空气/待办工具。设置了 \`OPENAI_API_KEY\` 时，\`client.responses.create\` 交给 OpenAI 官方 SDK 发出；没设置时走模拟模型 |
 | \`checks.ts\` | 与网页上 8.1 结业课一致的行为检查（始终在模拟模型下运行） |
 | \`README.md\` | 本地运行说明 |
 

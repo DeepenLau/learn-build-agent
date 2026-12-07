@@ -1,6 +1,5 @@
 /** 平台注入课时代码的已提供函数和工具（顺序与 runner.ts、guest-runtime.ts 保持一致）。 */
 export const PROVIDED_NAMES = [
-  'model',
   'getWeather',
   'getAirQuality',
   'tools',
@@ -16,7 +15,6 @@ export const PROVIDED_NAMES = [
   'addTodoFlaky',
   'miniAgent',
   'previewConfig',
-  'modelStream',
   'mcpTransport',
   'McpClient',
   'mockMcpTransport',

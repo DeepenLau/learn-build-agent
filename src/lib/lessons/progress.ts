@@ -9,6 +9,15 @@ export interface SavedLesson {
   submitted: boolean;
   passed: boolean;
   hints: number;
+  /** 草稿对应的练习代码版本（见 practiceVersion）。课时代码改过之后，旧草稿不再恢复。 */
+  version?: string;
+}
+
+/** 练习代码的指纹：课程更新了某课的代码，指纹就变，浏览器里存的旧草稿随之作废。 */
+export function practiceVersion(practice: string): string {
+  let h = 5381;
+  for (let i = 0; i < practice.length; i++) h = ((h << 5) + h + practice.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
 }
 
 const PREFIX = 'agent-lab:lesson:';

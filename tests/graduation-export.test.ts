@@ -7,7 +7,7 @@ import test from 'node:test';
 import { lessons } from '../src/lib/lessons/curriculum';
 import { buildGraduationFiles, buildMiniAgentZip } from '../src/lib/lessons/export/bundle';
 import { referenceOf } from '../src/lib/lessons/practice';
-import type { SavedLesson } from '../src/lib/lessons/progress';
+import { practiceVersion, type SavedLesson } from '../src/lib/lessons/progress';
 
 test('结课导出包包含 4 个文件并注明未通过综合课的参考实现补齐', () => {
   const files = buildGraduationFiles(() => null);
@@ -19,6 +19,18 @@ test('结课导出包包含 4 个文件并注明未通过综合课的参考实�
   assert.ok(mini.includes('已用参考实现补齐'), '未通过的综合课应注明用参考实现补齐');
 });
 
+test('课时代码更新前通过的旧草稿不拼进导出包，改用参考实现', () => {
+  const stale: SavedLesson = {
+    phase: 'write',
+    code: '// 已提供：model()\nasync function main() { await model({ input: "旧写法" }); }',
+    pending: null, ran: true, submitted: true, passed: true, hints: 0,
+    version: 'old',
+  };
+  const mini = String(buildGraduationFiles((id) => (id === 'graduation' ? stale : null))[0].content);
+  assert.ok(!mini.includes('旧写法') && !mini.includes('model({'), '导出包里不应出现旧草稿');
+  assert.ok(mini.includes('client.responses.create'), '应改用参考实现');
+});
+
 test('结课导出 zip 解压后可用 bun 和 node 运行 mini-agent.ts 与 checks.ts', () => {
   const savedGrad: SavedLesson = {
     phase: 'write',
@@ -28,6 +40,7 @@ test('结课导出 zip 解压后可用 bun 和 node 运行 mini-agent.ts 与 che
     submitted: true,
     passed: true,
     hints: 0,
+    version: practiceVersion(lessons.graduation.practice),
   };
   const zip = buildMiniAgentZip((id) => (id === 'graduation' ? savedGrad : null));
   const dir = mkdtempSync(join(tmpdir(), 'agent-lab-export-'));

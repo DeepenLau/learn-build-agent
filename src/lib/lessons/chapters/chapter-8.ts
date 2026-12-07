@@ -18,7 +18,7 @@ export const chapter8: Record<string, LessonData> = {
       '实现 <code>runAgent(question, options?)</code>：支持 <code>maxSteps</code>（默认 6）和 <code>onConfirm</code>（删除待办前先确认）；捕获工具异常并交回模型；返回 <code>{ answer, steps }</code>。',
     ],
     api: [
-      ['model({ input, tools })', '问"杭州现在适合穿什么？"时，会先调 get_weather，再调你定义的 recommend_outfit。'],
+      ['client.responses.create({ model, input, tools })', '问"杭州现在适合穿什么？"时，会先调 get_weather，再调你定义的 recommend_outfit。'],
       ['allTools / runTool(call)', '已有的天气、空气与待办工具；recommend_outfit 由你自己分发处理。'],
     ],
     hints: [
@@ -28,8 +28,12 @@ export const chapter8: Record<string, LessonData> = {
     ],
     after: '恭喜结业！你已经亲手写出了从模型调用、工具扩展、循环保护到安全确认的完整最小 Agent。现在可以点击下方按钮下载代码包到本地运行，或者继续选修 E1～E9。',
     tryNext: '点击「下载我的最小 Agent」，在本地终端执行 bun mini-agent.ts 和 bun checks.ts。',
-    file: 'mini-agent.ts', provides: ['model', 'allTools', 'runTool'], exports: ['main', 'recommendOutfit', 'runAgent'],
-    starter: `// 已提供：model()、allTools、runTool()
+    file: 'mini-agent.ts', provides: ['allTools', 'runTool'], exports: ['main', 'recommendOutfit', 'runAgent'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：allTools、runTool()
 
 function recommendOutfit(args: { temp: number; condition: string }) {
   // TODO：按温度和天气返回 { outfit, bringUmbrella }
@@ -50,7 +54,11 @@ async function main() {
   console.log("共 " + r.steps.length + " 步");
 }
 `,
-    practice: `// 已提供：model()、allTools、runTool()
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：allTools、runTool()
 
 function recommendOutfit(args: { temp: number; condition: string }) {
   // 按温度选衣物，遇雨雪标记 bringUmbrella: true
@@ -87,7 +95,7 @@ async function runAgent(
 @?  const steps: any[] = [];
   // 循环请求模型并分发工具调用
 @?  for (let step = 0; step < maxSteps; step++) {
-@?    const res = await model({ input, tools: agentTools });
+@?    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools: agentTools });
 @?    const calls = res.output.filter((i: any) => i.type === "function_call");
 @?    steps.push({ type: "model", calls: calls.length });
 @?    if (calls.length === 0) return { answer: res.output_text, steps };

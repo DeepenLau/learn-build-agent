@@ -4,12 +4,13 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, DownloadIcon, EyeIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { startRun, warmUpRunner } from '@/lib/lessons/client';
 import { getLesson, lessonOrder, lessons } from '@/lib/lessons/curriculum';
 import { downloadMiniAgentZip } from '@/lib/lessons/export/bundle';
 import { parsePractice, progressOf, type PendingLine } from '@/lib/lessons/practice';
-import { loadLesson, passedLessons, saveLesson, type SavedLesson } from '@/lib/lessons/progress';
+import { loadLesson, passedLessons, practiceVersion, saveLesson, type SavedLesson } from '@/lib/lessons/progress';
 import type { CheckResult } from '@/lib/lessons/runner';
 import type { Lesson } from '@/lib/lessons/types';
 import { CodeEditor } from './code-editor';
@@ -18,15 +19,16 @@ import { ResultPanel, type ResultTab, type RunView } from './result-panel';
 const RUN_MS = 3000, SUBMIT_MS = 10_000;
 const writeState = (lesson: Lesson, prev: SavedLesson): SavedLesson => {
   const { text, pending } = parsePractice(lesson.practice);
-  return { ...prev, phase: 'write', code: text, pending };
+  return { ...prev, phase: 'write', code: text, pending, version: practiceVersion(lesson.practice) };
 };
 /** 打开课时就显示灰色占位；ran 记录是否运行过起点代码（用于"先猜一猜"揭晓）。 */
 const freshState = (lesson: Lesson): SavedLesson => writeState(lesson, { phase: 'write', code: '', pending: null, ran: false, submitted: false, passed: false, hints: 0 });
-// 旧版本保存的"观察阶段"进度直接换成练习代码
+// 旧版本保存的"观察阶段"进度，以及课时代码更新前的草稿，都换成当前的练习代码；是否通过等记录保留
 const restore = (lesson: Lesson): SavedLesson => {
   const saved = loadLesson(lesson.id);
   if (!saved) return freshState(lesson);
-  return saved.phase === 'write' && saved.pending ? saved : writeState(lesson, saved);
+  const current = saved.phase === 'write' && saved.pending && saved.version === practiceVersion(lesson.practice);
+  return current ? saved : writeState(lesson, saved);
 };
 
 const subscribeNoop = () => () => {};
@@ -146,45 +148,53 @@ function Workspace({ lesson }: { lesson: Lesson }) {
     : progress && progress.done < progress.total ? '运行不计次数，可以先跑跑看' : '';
 
   return (
-    <div className="flex h-dvh flex-col bg-background text-foreground">
-      <Header lesson={lesson} passed={passed} prevId={prevId} nextId={nextId} />
-      <main className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(320px,40%)_1fr]">
-        <div className="overflow-auto border-b lg:border-r lg:border-b-0">
-          <LessonText lesson={lesson} saved={saved} guess={guess} onGuess={setGuess} onHint={() => setSaved((s) => ({ ...s, hints: Math.min(lesson.hints.length, s.hints + 1) }))} nextId={nextId} />
-        </div>
-        <div className="grid min-h-[70dvh] grid-rows-[minmax(0,1fr)_auto_minmax(180px,36%)] lg:min-h-0">
-          <div className="flex min-h-0 flex-col">
-            <FileBar lesson={lesson} progress={progress} peek={peek} showGhost={showGhost} onToggleGhost={() => setShowGhost((v) => !v)} />
-            <StepBar progress={progress} onRunStarter={() => execute('run', true)} />
-            <CodeEditor
-              value={peek ? lesson.starter : saved.code}
-              pending={peek ? null : saved.pending}
-              showGhost={showGhost}
-              errorLine={errorLine}
-              flash={flash}
-              readOnly={peek}
-              onChange={onChange}
-              onShortcut={execute}
-            />
+    <TooltipProvider delay={300}>
+      <div className="flex h-dvh flex-col bg-background text-foreground">
+        <Header lesson={lesson} passed={passed} prevId={prevId} nextId={nextId} />
+        <main className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(320px,40%)_1fr]">
+          <div className="overflow-auto border-b lg:border-r lg:border-b-0">
+            <LessonText lesson={lesson} saved={saved} guess={guess} onGuess={setGuess} onHint={() => setSaved((s) => ({ ...s, hints: Math.min(lesson.hints.length, s.hints + 1) }))} nextId={nextId} />
           </div>
-          <div className="flex items-center gap-2 border-t px-3 py-2">
-            {running
-              ? <Button variant="outline" onClick={() => stopRef.current?.()}><SquareIcon />停止</Button>
-              : <>
-                  <Button variant="outline" onClick={() => execute('run')}><PlayIcon />运行<kbd className="ml-1 font-mono text-[11px] opacity-70">⌘↵</kbd></Button>
-                  <Button onClick={() => execute('submit')}><SendIcon />提交<kbd className="ml-1 font-mono text-[11px] opacity-70">⌘⇧↵</kbd></Button>
-                </>}
-            <span className="min-w-0 flex-1 truncate text-[12.5px] text-muted-foreground">{status}</span>
-            <Button variant="ghost" title="运行改之前的起点代码，看看问题在哪；编辑器里的内容不变" onClick={() => execute('run', true)}><PlayIcon />运行起点代码</Button>
-            <Button variant="ghost" title="按住查看起点代码，松开回到你的代码" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)}><EyeIcon />看起点</Button>
-            <Button variant="ghost" onClick={reset}><RotateCcwIcon />重置</Button>
+          <div className="grid min-h-[70dvh] grid-rows-[minmax(0,1fr)_auto_minmax(180px,36%)] lg:min-h-0">
+            <div className="flex min-h-0 flex-col">
+              <FileBar lesson={lesson} progress={progress} peek={peek} showGhost={showGhost} onToggleGhost={() => setShowGhost((v) => !v)} />
+              <StepBar progress={progress} onRunStarter={() => execute('run', true)} />
+              <CodeEditor
+                value={peek ? lesson.starter : saved.code}
+                pending={peek ? null : saved.pending}
+                showGhost={showGhost}
+                errorLine={errorLine}
+                flash={flash}
+                readOnly={peek}
+                onChange={onChange}
+                onShortcut={execute}
+              />
+            </div>
+            <div className="flex items-center gap-2 border-t px-3 py-2">
+              {running
+                ? <Button variant="outline" onClick={() => stopRef.current?.()}><SquareIcon />停止</Button>
+                : <>
+                    <Button variant="outline" onClick={() => execute('run')}><PlayIcon />运行<kbd className="ml-1 font-mono text-[11px] opacity-70">⌘↵</kbd></Button>
+                    <Button onClick={() => execute('submit')}><SendIcon />提交<kbd className="ml-1 font-mono text-[11px] opacity-70">⌘⇧↵</kbd></Button>
+                  </>}
+              <span className="min-w-0 flex-1 truncate text-[12.5px] text-muted-foreground">{status}</span>
+              <Tooltip>
+                <TooltipTrigger render={<Button variant="ghost" onClick={() => execute('run', true)} />}><PlayIcon />运行起点代码</TooltipTrigger>
+                <TooltipContent>运行改之前的起点代码，看看问题在哪；编辑器里的内容不变</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger render={<Button variant="ghost" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)} />}><EyeIcon />看起点</TooltipTrigger>
+                <TooltipContent>按住查看起点代码，松开回到你的代码</TooltipContent>
+              </Tooltip>
+              <Button variant="ghost" onClick={reset}><RotateCcwIcon />重置</Button>
+            </div>
+            <div className="flex min-h-0 flex-col border-t">
+              <ResultPanel tab={tab} onTab={setTab} running={running} run={run} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} />
+            </div>
           </div>
-          <div className="flex min-h-0 flex-col border-t">
-            <ResultPanel tab={tab} onTab={setTab} running={running} run={run} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} />
-          </div>
-        </div>
-      </main>
-    </div>
+        </main>
+      </div>
+    </TooltipProvider>
   );
 }
 
@@ -196,8 +206,13 @@ function Header({ lesson, passed, prevId, nextId }: { lesson: Lesson; passed: Se
       <span className="flex-1 md:hidden" />
       <span className="hidden items-center gap-0.5 xl:flex" aria-label="课时进度">
         {lessonOrder.map((id, i) => (
-          <Link key={id} href={`/learn/${id}`} title={`${lessons[id].num} ${lessons[id].title}`}
-            className={cn('h-1.5 w-1.5 rounded-full bg-border', passed.has(id) && 'bg-role-agent', id === lesson.id && 'bg-primary', i > 0 && lessons[id].chapter !== lessons[lessonOrder[i - 1]].chapter && 'ml-1')} />
+          <Tooltip key={id}>
+            <TooltipTrigger
+              render={<Link href={`/learn/${id}`} aria-label={`${lessons[id].num} ${lessons[id].title}`} />}
+              className={cn('h-1.5 w-1.5 rounded-full bg-border', passed.has(id) && 'bg-role-agent', id === lesson.id && 'bg-primary', i > 0 && lessons[id].chapter !== lessons[lessonOrder[i - 1]].chapter && 'ml-1')}
+            />
+            <TooltipContent side="bottom">{lessons[id].num} {lessons[id].title}</TooltipContent>
+          </Tooltip>
         ))}
       </span>
       <Button variant="ghost" size="sm" disabled={!prevId} render={prevId ? <Link href={`/learn/${prevId}`} /> : undefined} nativeButton={!prevId}><ArrowLeftIcon />上一课</Button>
@@ -299,7 +314,7 @@ function StepBar({ progress, onRunStarter }: { progress: ReturnType<typeof progr
   if (!progress || progress.done > 0) return null;
   const how = progress.allFree
     ? '这一课没有灰色提示，带 ✎ 的空白行按上方注释自己写。'
-    : `灰色的代码就是这一课要写的，照着敲：敲对的字恢复颜色，敲错的标红，在灰色行里按回车跳到下一行。${progress.someFree ? '带 ✎ 的空白行没有提示，按上方注释自己写。' : ''}`;
+    : `灰色的代码就是这一课要写的，照着敲：敲对的字恢复颜色，敲错的标红，在灰色行里按 Tab 补全这一行，按回车跳到下一行。${progress.someFree ? '带 ✎ 的空白行没有提示，按上方注释自己写。' : ''}`;
   return (
     <div className="flex flex-none items-center gap-2.5 border-b bg-primary-soft px-3 py-2 text-[13px] text-primary-soft-foreground">
       <span>{how}想先看看改之前有什么问题，可以运行起点代码。</span>

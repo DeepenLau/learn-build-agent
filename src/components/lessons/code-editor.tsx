@@ -97,6 +97,13 @@ export function CodeEditor({ value, pending, showGhost, errorLine, flash, readOn
         return;
       }
     }
+    // 灰色占位行里按 Tab：把这一行补全成灰色代码（敲错的部分一并改正），光标放到行尾
+    if (e.key === 'Tab' && !e.shiftKey && showGhost && mark && !mark.free && !isLineDone(lines[line], mark) && !ta.value.slice(a, b).includes('\n')) {
+      e.preventDefault();
+      const lineStart = a - col;
+      commit(ta.value.slice(0, lineStart) + mark.text + ta.value.slice(lineStart + lines[line].length), lineStart + mark.text.length);
+      return;
+    }
     if (e.key === 'Tab') {
       e.preventDefault();
       commit(ta.value.slice(0, a) + '  ' + ta.value.slice(b), a + 2);

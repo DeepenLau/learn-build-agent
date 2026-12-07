@@ -16,15 +16,19 @@ export const chapter3: Record<string, LessonData> = {
       '在 <code>estimateTokens</code> 里遍历 <code>items</code>，累加每条消息里的文字长度（可能是 <code>content</code>、<code>output</code> 或 <code>arguments</code>）。',
       '在 <code>askWithinBudget</code> 里，估算长度大于 <code>budget</code> 时不请求模型，直接返回包含"超过预算"的提示。',
     ],
-    api: [['model({ input, max_input_tokens })', '模拟模型按 1 字 ≈ 1 token 计算输入长度，超限时返回 400 错误。']],
+    api: [['client.responses.create({ model, input, max_input_tokens })', '模拟模型按 1 字 ≈ 1 token 计算输入长度，超限时返回 400 错误。']],
     hints: [
       '一条消息的文字可以写成 <code>item.content ?? item.output ?? item.arguments ?? ""</code>。',
       '在 <code>askWithinBudget</code> 里调用 <code>estimateTokens(input)</code>，和 <code>budget</code> 比较。',
     ],
     after: '真实项目里会用对应模型的分词器，或者按字符数做保守估算（中文通常 1 字约 1～2 token）。发请求前先算账，后面裁剪历史才知道该裁多少。',
     tryNext: '把一条工具调用和一条工具结果放进 history，打印它们的估算长度。',
-    file: 'estimate-tokens.ts', provides: ['model'], exports: ['main', 'estimateTokens', 'askWithinBudget'],
-    starter: `// 已提供：model()。模拟模型里 1 个字算 1 个 token。
+    file: 'estimate-tokens.ts', provides: [], exports: ['main', 'estimateTokens', 'askWithinBudget'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 模拟模型里 1 个字算 1 个 token。
 
 function estimateTokens(items: any[]): number {
   // TODO：这里没有统计任何消息的长度
@@ -35,7 +39,7 @@ async function askWithinBudget(input: any[], budget: number) {
   if (estimateTokens(input) > budget) {
     return "输入超过预算，请先裁剪对话。";
   }
-  const res = await model({ input, max_input_tokens: budget });
+  const res = await client.responses.create({ model: "gpt-4.1-mini", input, max_input_tokens: budget });
   return res.output_text;
 }
 
@@ -49,7 +53,11 @@ async function main() {
   console.log(await askWithinBudget(longHistory, 50));
 }
 `,
-    practice: `// 已提供：model()。模拟模型里 1 个字算 1 个 token。
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 模拟模型里 1 个字算 1 个 token。
 
 function estimateTokens(items: any[]): number {
   // 累加每条记录里实际文本的长度
@@ -65,7 +73,7 @@ async function askWithinBudget(input: any[], budget: number) {
   if (estimateTokens(input) > budget) {
     return "输入超过预算，请先裁剪对话。";
   }
-  const res = await model({ input, max_input_tokens: budget });
+  const res = await client.responses.create({ model: "gpt-4.1-mini", input, max_input_tokens: budget });
   return res.output_text;
 }
 
@@ -123,15 +131,17 @@ async function main() {
       '实现 <code>trimHistory(history, keep)</code>，只返回数组末尾的 <code>keep</code> 条记录。',
       '在 <code>askWithWindow</code> 里把历史裁到 <code>keep</code> 条后再发给模型。',
     ],
-    api: [['model({ input, max_input_tokens })', '超限时返回 400 错误。']],
+    api: [['client.responses.create({ model, input, max_input_tokens })', '超限时返回 400 错误。']],
     hints: [
       '数组的 <code>slice(-keep)</code> 会取最后 <code>keep</code> 项。',
       '注意先在副本里加上新问题，或者把历史加新问题一起裁，别把刚问的问题裁掉。',
     ],
     after: '滑动窗口实现简单，代价是早期的信息会被永久忘掉。而且如果历史里有工具调用，直接 slice 还会踩到一个坑，下一课马上看到。',
     tryNext: '把 keep 改成 2，再问"我住在哪个城市？"，确认早期的信息确实被裁掉了。',
-    file: 'sliding-window.ts', provides: ['model'], exports: ['main', 'trimHistory', 'askWithWindow'],
-    starter: `// 已提供：model()
+    file: 'sliding-window.ts', provides: [], exports: ['main', 'trimHistory', 'askWithWindow'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
 
 function trimHistory(history: any[], keep: number) {
   // TODO：没有裁剪，历史越长请求越大
@@ -140,7 +150,7 @@ function trimHistory(history: any[], keep: number) {
 
 async function askWithWindow(history: any[], question: string, keep = 4) {
   const input = trimHistory([...history, { role: "user", content: question }], keep);
-  const res = await model({ input, max_input_tokens: 80 });
+  const res = await client.responses.create({ model: "gpt-4.1-mini", input, max_input_tokens: 80 });
   return res.output_text;
 }
 
@@ -154,7 +164,9 @@ async function main() {
   console.log(await askWithWindow(history, "我住在哪个城市？", 3));
 }
 `,
-    practice: `// 已提供：model()
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
 
 function trimHistory(history: any[], keep: number) {
   // 只保留末尾 keep 条消息
@@ -164,7 +176,7 @@ function trimHistory(history: any[], keep: number) {
 
 async function askWithWindow(history: any[], question: string, keep = 4) {
   const input = trimHistory([...history, { role: "user", content: question }], keep);
-  const res = await model({ input, max_input_tokens: 80 });
+  const res = await client.responses.create({ model: "gpt-4.1-mini", input, max_input_tokens: 80 });
   return res.output_text;
 }
 
@@ -222,15 +234,17 @@ async function main() {
       '在 <code>trimSafe(items, keep)</code> 里先取末尾 <code>keep</code> 条。',
       '如果开头落在了 <code>function_call_output</code> 上，把开头这些找不到配对调用的结果顺手去掉。',
     ],
-    api: [['model({ input })', '遇到没有配对 function_call 的 function_call_output 会返回 400 错误。']],
+    api: [['client.responses.create({ model, input })', '遇到没有配对 function_call 的 function_call_output 会返回 400 错误。']],
     hints: [
       '用 <code>while</code> 循环检查第一项：<code>sliced[0]?.type === "function_call_output"</code>。',
       '满足条件就 <code>sliced.shift()</code>，这样即使一次回复有两个工具调用也不会留下半截。',
     ],
     after: '工具调用和结果是成对出现的。无论是滑动窗口还是按 token 预算裁剪，都要把整对一起留或一起丢。',
     tryNext: '在历史里放两条连续的 function_call_output，验证你的 while 循环都能清干净。',
-    file: 'pair-safe-trim.ts', provides: ['model'], exports: ['main', 'trimSafe', 'askSafe'],
-    starter: `// 已提供：model()
+    file: 'pair-safe-trim.ts', provides: [], exports: ['main', 'trimSafe', 'askSafe'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
 
 function trimSafe(items: any[], keep: number) {
   // TODO：直接 slice 可能切在 function_call 和 function_call_output 中间
@@ -239,7 +253,7 @@ function trimSafe(items: any[], keep: number) {
 
 async function askSafe(history: any[], question: string, keep = 3) {
   const input = trimSafe([...history, { role: "user", content: question }], keep);
-  const res = await model({ input });
+  const res = await client.responses.create({ model: "gpt-4.1-mini", input });
   return res.output_text;
 }
 
@@ -253,7 +267,9 @@ async function main() {
   console.log(await askSafe(history, "你好", 3));
 }
 `,
-    practice: `// 已提供：model()
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
 
 function trimSafe(items: any[], keep: number) {
   // 先取末尾 keep 条
@@ -268,7 +284,7 @@ function trimSafe(items: any[], keep: number) {
 
 async function askSafe(history: any[], question: string, keep = 3) {
   const input = trimSafe([...history, { role: "user", content: question }], keep);
-  const res = await model({ input });
+  const res = await client.responses.create({ model: "gpt-4.1-mini", input });
   return res.output_text;
 }
 
@@ -333,7 +349,7 @@ async function main() {
       '用 <code>instructions</code> 要求模型把 <code>old</code> 压成一句摘要。',
       '把 <code>{ role: "assistant", content: "摘要：" + summary }</code> 放在 <code>recent</code> 前面返回。',
     ],
-    api: [['model({ instructions, input })', 'instructions 里要求做摘要时，模拟模型会提炼出关键事实。']],
+    api: [['client.responses.create({ model, instructions, input })', 'instructions 里要求做摘要时，模拟模型会提炼出关键事实。']],
     hints: [
       '历史条数不超过 <code>keep</code> 时不用压缩，直接返回原数组。',
       '<code>old = history.slice(0, -keep)</code>，<code>recent = history.slice(-keep)</code>。',
@@ -341,8 +357,10 @@ async function main() {
     ],
     after: '压缩摘要用一次额外的模型请求换取更长的记忆。真实项目里通常在输入超过阈值时才触发压缩，不会每轮都做。',
     tryNext: '把历史里的城市改成"成都"，确认摘要里也跟着变成了成都。',
-    file: 'summarize-history.ts', provides: ['model'], exports: ['main', 'compactHistory'],
-    starter: `// 已提供：model()
+    file: 'summarize-history.ts', provides: [], exports: ['main', 'compactHistory'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
 
 async function compactHistory(history: any[], keep = 2) {
   if (history.length <= keep) return history;
@@ -358,12 +376,14 @@ async function main() {
     { role: "assistant", content: "去湖边走走，晒晒太阳。" },
   ];
   const compacted = await compactHistory(history, 2);
-  const res = await model({ input: [...compacted, { role: "user", content: "我住在哪个城市？" }] });
+  const res = await client.responses.create({ model: "gpt-4.1-mini", input: [...compacted, { role: "user", content: "我住在哪个城市？" }] });
   console.log("压缩后条数：", compacted.length);
   console.log("回答：", res.output_text);
 }
 `,
-    practice: `// 已提供：model()
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
 
 async function compactHistory(history: any[], keep = 2) {
   if (history.length <= keep) return history;
@@ -371,7 +391,8 @@ async function compactHistory(history: any[], keep = 2) {
 @@  const old = history.slice(0, -keep);
 @@  const recent = history.slice(-keep);
   // 请模型把早期对话压成一句摘要
-@@  const res = await model({
+@@  const res = await client.responses.create({
+@@    model: "gpt-4.1-mini",
 @@    instructions: "把下面的对话压缩成一句摘要，保留关键事实。",
     // 把早期对话传给模型
 @?    input: old,
@@ -388,7 +409,7 @@ async function main() {
     { role: "assistant", content: "去湖边走走，晒晒太阳。" },
   ];
   const compacted = await compactHistory(history, 2);
-  const res = await model({ input: [...compacted, { role: "user", content: "我住在哪个城市？" }] });
+  const res = await client.responses.create({ model: "gpt-4.1-mini", input: [...compacted, { role: "user", content: "我住在哪个城市？" }] });
   console.log("压缩后条数：", compacted.length);
   console.log("回答：", res.output_text);
 }
@@ -444,7 +465,7 @@ async function main() {
       '返回 <code>{ answer, history }</code>，返回的 <code>history</code> 经过安全裁剪。',
     ],
     api: [
-      ['model({ input, tools })', '追问"那明天呢"时，会从前文找最近提到的城市。'],
+      ['client.responses.create({ model, input, tools })', '追问"那明天呢"时，会从前文找最近提到的城市。'],
       ['tools / runTool(call)', '天气和空气质量工具。'],
     ],
     hints: [
@@ -454,8 +475,12 @@ async function main() {
     ],
     after: '到这里，你的 Agent 已经能多轮追问、调工具、控长度了。接下来第 4 章解决另一个问题：如何让程序可靠地读懂模型返回的数据。',
     tryNext: '连续问三轮："北京今天天气怎么样？" -> "那明天呢？" -> "杭州呢？"。',
-    file: 'context-agent.ts', provides: ['model', 'tools', 'runTool'], exports: ['main', 'trimSafe', 'chat'],
-    starter: `// 已提供：model()、tools、runTool()
+    file: 'context-agent.ts', provides: ['tools', 'runTool'], exports: ['main', 'trimSafe', 'chat'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools、runTool()
 
 function trimSafe(items: any[], maxItems: number) {
   return items;
@@ -463,7 +488,7 @@ function trimSafe(items: any[], maxItems: number) {
 
 async function chat(history: any[], question: string, maxItems = 8) {
   // TODO：这里没有把 history 传给模型，第二轮追问接不上
-  const res = await model({ input: question, tools });
+  const res = await client.responses.create({ model: "gpt-4.1-mini", input: question, tools });
   return { answer: res.output_text, history };
 }
 
@@ -476,7 +501,11 @@ async function main() {
   console.log("第二轮：", r2.answer);
 }
 `,
-    practice: `// 已提供：model()、tools、runTool()
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools、runTool()
 
 function trimSafe(items: any[], maxItems: number) {
   // 1. 取末尾 maxItems 条，去掉开头孤立的 function_call_output
@@ -492,7 +521,7 @@ async function chat(history: any[], question: string, maxItems = 8) {
 @?  const next = trimSafe([...history, { role: "user", content: question }], maxItems);
   // 3. 跑完工具循环（最多 5 步）
 @?  for (let step = 0; step < 5; step++) {
-@?    const response = await model({ input: next, tools });
+@?    const response = await client.responses.create({ model: "gpt-4.1-mini", input: next, tools });
 @?    const calls = response.output.filter((item) => item.type === "function_call");
 @?    if (calls.length === 0) {
 @?      next.push({ role: "assistant", content: response.output_text });

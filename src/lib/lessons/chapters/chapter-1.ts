@@ -17,16 +17,18 @@ export const chapter1: Record<string, LessonData> = {
       '写一个 <code>tools</code> 数组，放一个工具：name 是 <code>get_weather</code>，description 说明用途，parameters 用 JSON Schema 描述一个必填的字符串参数 <code>city</code>。',
       '请求模型时带上 <code>tools</code>。',
     ],
-    api: [['model({ input, tools })', 'tools 是工具说明的数组。模型想用工具时，output 里会有 type 为 function_call 的项。']],
+    api: [['client.responses.create({ model, input, tools })', 'tools 是工具说明的数组。模型想用工具时，output 里会有 type 为 function_call 的项。']],
     hints: ['parameters 本身是一个 JSON Schema：<code>type: "object"</code>，参数写在 properties 里。', '必填参数列在 <code>required</code> 数组里。'],
     after: '模型只是返回了"请调用 get_weather，参数是 { city: 杭州 }"，并没有真的去查，工具一直在你的程序里。description 写得越清楚，模型越知道什么时候该用它。',
     tryNext: '把 description 改成空字符串再运行，看看模型怎么说。',
-    file: 'tool-schema.ts', provides: ['model'], exports: ['main', 'runAgent'],
-    starter: `// 已提供：model()
+    file: 'tool-schema.ts', provides: [], exports: ['main', 'runAgent'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
 
 async function runAgent(question: string) {
   // TODO：模型没有可用的工具，只能说查不到
-  const response = await model({ input: question });
+  const response = await client.responses.create({ model: "gpt-4.1-mini", input: question });
   return response.output;
 }
 
@@ -35,7 +37,9 @@ async function main() {
   console.log(output);
 }
 `,
-    practice: `// 已提供：model()
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
 
 // 工具说明：名字、用途、参数（JSON Schema）
 @@const tools = [{
@@ -53,7 +57,7 @@ async function main() {
 
 async function runAgent(question: string) {
   // 把工具说明一起发给模型
-@@  const response = await model({ input: question, tools });
+@@  const response = await client.responses.create({ model: "gpt-4.1-mini", input: question, tools });
   return response.output;
 }
 
@@ -88,7 +92,7 @@ async function main() {
         ctx.expect(c && JSON.parse(c.arguments).city === '北京', '问北京时，模型没有请求查北京。');
       }},
     ],
-    mistakes: [{ name: '没传 tools', replace: ['model({ input: question, tools })', 'model({ input: question })'], fails: '请求里带了 get_weather 工具' }],
+    mistakes: [{ name: '没传 tools', replace: ['client.responses.create({ model: "gpt-4.1-mini", input: question, tools })', 'client.responses.create({ model: "gpt-4.1-mini", input: question })'], fails: '请求里带了 get_weather 工具' }],
   },
 
   'read-call': {
@@ -104,18 +108,22 @@ async function main() {
       '用 <code>JSON.parse</code> 解析 arguments，传给 <code>getWeather</code>，返回它的结果。',
     ],
     api: [
-      ['model({ input, tools })', '请求模型。'],
+      ['client.responses.create({ model, input, tools })', '请求模型。'],
       ['tools', '上一课写好的工具说明。'],
       ['getWeather({ city })', '查询模拟天气，返回 { city, temp, condition, updatedAt }。'],
     ],
     hints: ['数组的 <code>find</code> 可以按条件找到第一项。', 'arguments 是字符串 <code>\'{"city":"杭州"}\'</code>，解析后才是对象。'],
     after: '工具已经真正执行了，但查到的数据还停在程序里，用户看到的是原始数据。下一课把它交回给模型。',
     tryNext: '打印 call.call_id，下一课会用到它。',
-    file: 'read-call.ts', provides: ['model', 'getWeather', 'tools'], exports: ['main', 'runAgent'],
-    starter: `// 已提供：model()、getWeather()，以及上一课写好的 tools
+    file: 'read-call.ts', provides: ['getWeather', 'tools'], exports: ['main', 'runAgent'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：getWeather()，以及上一课写好的 tools
 
 async function runAgent(question: string) {
-  const response = await model({ input: question, tools });
+  const response = await client.responses.create({ model: "gpt-4.1-mini", input: question, tools });
   // TODO：模型这次没有说话，只请求了工具
   return response.output_text;
 }
@@ -125,10 +133,14 @@ async function main() {
   console.log(result);
 }
 `,
-    practice: `// 已提供：model()、getWeather()，以及上一课写好的 tools
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：getWeather()，以及上一课写好的 tools
 
 async function runAgent(question: string) {
-  const response = await model({ input: question, tools });
+  const response = await client.responses.create({ model: "gpt-4.1-mini", input: question, tools });
   // 找到模型发出的工具调用
 @@  const call = response.output.find((item) => item.type === "function_call");
   // arguments 是 JSON 字符串，解析后传给工具
@@ -173,14 +185,18 @@ async function main() {
       '用新的 <code>input</code> 再请求一次模型，返回它的 <code>output_text</code>。',
     ],
     api: [
-      ['model({ input, tools })', '请求模型。'],
+      ['client.responses.create({ model, input, tools })', '请求模型。'],
       ['getWeather({ city })', '查询模拟天气。'],
     ],
     hints: ['工具结果长这样：<code>{ type: "function_call_output", call_id, output }</code>。', 'output 要是字符串，用 <code>JSON.stringify(result)</code>。'],
     after: '模型和工具之间没有直接连接，是程序在中间传话：模型说要调哪个工具，程序去调，再把结果放回 input。这一来一回是 Agent 的基本单元。',
     tryNext: '删掉 input.push(call) 那一行再运行，看看模拟模型报什么错。',
-    file: 'tool-result.ts', provides: ['model', 'getWeather'], exports: ['main', 'runAgent'],
-    starter: `const tools = [{
+    file: 'tool-result.ts', provides: ['getWeather'], exports: ['main', 'runAgent'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+const tools = [{
   type: "function",
   name: "get_weather",
   description: "查询某个城市现在的天气",
@@ -195,7 +211,7 @@ async function main() {
 
 async function runAgent(question: string) {
   const input: any[] = [{ role: "user", content: question }];
-  const response = await model({ input, tools });
+  const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
 
   const call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
@@ -211,7 +227,11 @@ async function main() {
   console.log(answer);
 }
 `,
-    practice: `const tools = [{
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+const tools = [{
   type: "function",
   name: "get_weather",
   description: "查询某个城市现在的天气",
@@ -226,7 +246,7 @@ async function main() {
 
 async function runAgent(question: string) {
   const input: any[] = [{ role: "user", content: question }];
-  const response = await model({ input, tools });
+  const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
 
   const call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
@@ -242,7 +262,7 @@ async function runAgent(question: string) {
 @@    output: JSON.stringify(result),
 @@  });
   // 3. 带着新的 input 再问一次模型
-@@  const final = await model({ input, tools });
+@@  const final = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
 @@  return final.output_text;
 }
 
@@ -300,8 +320,12 @@ async function main() {
     hints: ['对象可以用 <code>handlers[call.name]</code> 按名字取值。', '取不到时值是 undefined，用 if 判断。'],
     after: '工具一多，按名字分发是最常见的写法。模型可能请求一个你没提供的名字，分发时要兜住，把错误交回给它。',
     tryNext: '在 tools 里删掉 get_air_quality 再问空气，看看模型怎么说。',
-    file: 'dispatch.ts', provides: ['model', 'getWeather', 'getAirQuality', 'tools'], exports: ['main', 'runAgent', 'callTool'],
-    starter: `// 已提供：model()、getWeather()、getAirQuality()，以及包含两个工具说明的 tools
+    file: 'dispatch.ts', provides: ['getWeather', 'getAirQuality', 'tools'], exports: ['main', 'runAgent', 'callTool'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：getWeather()、getAirQuality()，以及包含两个工具说明的 tools
 
 function callTool(call: any) {
   const args = JSON.parse(call.arguments);
@@ -311,13 +335,13 @@ function callTool(call: any) {
 
 async function runAgent(question: string) {
   const input: any[] = [{ role: "user", content: question }];
-  const response = await model({ input, tools });
+  const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
   const call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
 
   const result = callTool(call);
   input.push(call, { type: "function_call_output", call_id: call.call_id, output: JSON.stringify(result) });
-  const final = await model({ input, tools });
+  const final = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
   return final.output_text;
 }
 
@@ -325,7 +349,11 @@ async function main() {
   console.log(await runAgent("北京空气怎么样？"));
 }
 `,
-    practice: `// 已提供：model()、getWeather()、getAirQuality()，以及包含两个工具说明的 tools
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：getWeather()、getAirQuality()，以及包含两个工具说明的 tools
 
 // 工具名对应到函数
 @@const handlers: any = {
@@ -344,13 +372,13 @@ function callTool(call: any) {
 
 async function runAgent(question: string) {
   const input: any[] = [{ role: "user", content: question }];
-  const response = await model({ input, tools });
+  const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
   const call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
 
   const result = callTool(call);
   input.push(call, { type: "function_call_output", call_id: call.call_id, output: JSON.stringify(result) });
-  const final = await model({ input, tools });
+  const final = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
   return final.output_text;
 }
 
@@ -398,19 +426,23 @@ async function main() {
     hints: ['<code>filter</code> 返回所有符合条件的项，是一个数组。', '用 <code>for (const call of calls)</code> 逐条处理。'],
     after: '一次回复里的多个调用彼此独立，可以按顺序执行，也可以并行。每一条都要有对应的 function_call_output，少一条，真实接口会直接报错。',
     tryNext: '问"上海和广州哪个更冷？"',
-    file: 'parallel-calls.ts', provides: ['model', 'tools', 'runTool'], exports: ['main', 'runAgent'],
-    starter: `// 已提供：model()、tools、runTool()
+    file: 'parallel-calls.ts', provides: ['tools', 'runTool'], exports: ['main', 'runAgent'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools、runTool()
 
 async function runAgent(question: string) {
   const input: any[] = [{ role: "user", content: question }];
-  const response = await model({ input, tools });
+  const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
 
   // TODO：find 只拿到第一条工具调用
   const call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
   input.push(call, runTool(call));
 
-  const final = await model({ input, tools });
+  const final = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
   return final.output_text;
 }
 
@@ -418,11 +450,15 @@ async function main() {
   console.log(await runAgent("杭州和北京哪个更冷？"));
 }
 `,
-    practice: `// 已提供：model()、tools、runTool()
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools、runTool()
 
 async function runAgent(question: string) {
   const input: any[] = [{ role: "user", content: question }];
-  const response = await model({ input, tools });
+  const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
 
   // 取出所有工具调用，一条都不能漏
 @@  const calls = response.output.filter((item) => item.type === "function_call");
@@ -432,7 +468,7 @@ async function runAgent(question: string) {
 @?    input.push(call, runTool(call));
 @@  }
 
-  const final = await model({ input, tools });
+  const final = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
   return final.output_text;
 }
 
@@ -477,8 +513,12 @@ async function main() {
     hints: ['用 <code>typeof args.city !== "string"</code> 判断类型。', '错误也是一种工具结果，格式和正常结果一样。'],
     after: '工具出错时把原因交回模型，模型往往能自己改正。这一课同样的处理写了两遍；问题要是需要三次工具，就得写三遍。下一章把它改成循环。',
     tryNext: '把错误信息改得含糊一点，比如"出错了"，看看模型还能不能改对。',
-    file: 'bad-args.ts', provides: ['model', 'tools', 'getWeather'], exports: ['main', 'runAgent'],
-    starter: `// 已提供：model()、tools、getWeather()
+    file: 'bad-args.ts', provides: ['tools', 'getWeather'], exports: ['main', 'runAgent'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools、getWeather()
 
 function handleCall(call: any) {
   const args = JSON.parse(call.arguments);
@@ -491,18 +531,18 @@ async function runAgent(question: string) {
   const input: any[] = [{ role: "user", content: question }];
 
   // 第一轮
-  let response = await model({ input, tools });
+  let response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
   let call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
   input.push(call, handleCall(call));
 
   // 第二轮：模型可能还要再调一次工具
-  response = await model({ input, tools });
+  response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
   call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
   input.push(call, handleCall(call));
 
-  response = await model({ input, tools });
+  response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
   return response.output_text;
 }
 
@@ -510,7 +550,11 @@ async function main() {
   console.log(await runAgent("帝都今天冷不冷？"));
 }
 `,
-    practice: `// 已提供：model()、tools、getWeather()
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：tools、getWeather()
 
 function handleCall(call: any) {
   const args = JSON.parse(call.arguments);
@@ -528,18 +572,18 @@ async function runAgent(question: string) {
   const input: any[] = [{ role: "user", content: question }];
 
   // 第一轮
-  let response = await model({ input, tools });
+  let response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
   let call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
   input.push(call, handleCall(call));
 
   // 第二轮：模型可能还要再调一次工具
-  response = await model({ input, tools });
+  response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
   call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
   input.push(call, handleCall(call));
 
-  response = await model({ input, tools });
+  response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
   return response.output_text;
 }
 
