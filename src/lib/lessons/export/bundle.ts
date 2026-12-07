@@ -98,6 +98,12 @@ const WEATHER: Record<string, [number, string]> = {
   武汉: [13, '晴'], 西安: [8, '晴'], 南京: [12, '小雨'], 长沙: [15, '阴'], 沈阳: [-3, '晴'],
   哈尔滨: [-12, '小雪'], 昆明: [17, '晴'], 拉萨: [5, '晴'], 福州: [21, '多云'], 南昌: [16, '阴'],
 };
+// 明天的预报：get_weather 传 date: 'tomorrow' 时返回
+const FORECAST: Record<string, [number, string]> = {
+  杭州: [15, '多云'], 北京: [3, '多云'], 上海: [14, '小雨'], 广州: [22, '晴'], 成都: [12, '小雨'],
+  武汉: [10, '多云'], 西安: [5, '阴'], 南京: [9, '多云'], 长沙: [13, '小雨'], 沈阳: [-6, '晴'],
+  哈尔滨: [-15, '晴'], 昆明: [16, '多云'], 拉萨: [3, '晴'], 福州: [19, '小雨'], 南昌: [14, '多云'],
+};
 const AIR: Record<string, [number, string]> = {
   杭州: [42, '优'], 北京: [128, '轻度污染'], 上海: [61, '良'], 广州: [55, '良'], 成都: [88, '良'],
 };
@@ -144,7 +150,7 @@ export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 export const tools = [
-  { type: 'function', name: 'get_weather', description: '查询某个城市现在的天气', parameters: { type: 'object', properties: { city: { type: 'string', description: '城市名，例如 杭州' } }, required: ['city'] } },
+  { type: 'function', name: 'get_weather', description: '查询某个城市今天或明天的天气', parameters: { type: 'object', properties: { city: { type: 'string', description: '城市名，例如 杭州' }, date: { type: 'string', enum: ['today', 'tomorrow'], description: '查哪一天，不填就是今天' } }, required: ['city'] } },
   { type: 'function', name: 'get_air_quality', description: '查询某个城市现在的空气质量指数', parameters: { type: 'object', properties: { city: { type: 'string', description: '城市名，例如 北京' } }, required: ['city'] } },
 ];
 
@@ -157,15 +163,25 @@ export const todoTools = [
 
 export const allTools = [...tools, ...todoTools];
 
-export function getWeather(args: { city?: string }) {
+export function getWeather(args: { city?: string; date?: string }) {
   const step: TraceStep = { kind: 'tool', name: 'getWeather', args: structuredClone(args || {}) };
   trace.push(step);
   if (typeof args?.city !== 'string' || !args.city) {
     step.error = 'getWeather 需要字符串参数 city';
     throw new Error(step.error);
   }
-  const w = WEATHER[args.city];
-  const result = w ? { city: args.city, temp: w[0], condition: w[1], updatedAt: '2026-12-06 08:00' } : { error: '没有 ' + args.city + ' 的天气数据' };
+  if (args.date != null && args.date !== 'today' && args.date !== 'tomorrow') {
+    step.error = 'getWeather 的 date 只能是 "today" 或 "tomorrow"';
+    throw new Error(step.error);
+  }
+  let result;
+  if (args.date === 'tomorrow') {
+    const f = FORECAST[args.city];
+    result = f ? { city: args.city, date: '2026-12-07', temp: f[0], condition: f[1] } : { error: '没有 ' + args.city + ' 的天气预报' };
+  } else {
+    const w = WEATHER[args.city];
+    result = w ? { city: args.city, temp: w[0], condition: w[1], updatedAt: '2026-12-06 08:00' } : { error: '没有 ' + args.city + ' 的天气数据' };
+  }
   step.result = result;
   return result;
 }
@@ -286,12 +302,14 @@ function mockRespond(items: any[], req: any) {
   }
 
   if (/适合跑步/.test(q)) {
-    const city = citiesIn(q)[0] || '杭州';
+    const city = citiesIn(q)[0];
+    if (!city) return textResp('你想在哪个城市跑步？');
     const w = resultFor('get_weather', city);
     if (!w) return callTools(fc('get_weather', { city }));
     const a = resultFor('get_air_quality', city);
     if (!a && hasTool(req.tools, 'get_air_quality')) return callTools(fc('get_air_quality', { city }));
     const wd = w.data || {};
+    if (wd.temp == null) return textResp('没有查到' + city + '的天气。');
     const ad = a?.data;
     const head = city + '现在' + wd.condition + '，' + wd.temp + '°C';
     if (!ad || ad.aqi == null) return textResp(head + '。空气质量暂时查不到，出门前最好再看一眼当地的实时数据。');
@@ -300,10 +318,12 @@ function mockRespond(items: any[], req: any) {
 
   if (/天气|多少度|气温/.test(q)) {
     if (/所有|每个|全部/.test(q)) return callTools(fc('get_weather', { city: CITIES[results.length % CITIES.length] }));
-    const city = citiesIn(q)[0] || '杭州';
+    const city = citiesIn(q)[0];
+    if (!city) return textResp('你想查哪个城市的天气？');
     const w = resultFor('get_weather', city);
     if (!w) return callTools(fc('get_weather', { city }));
     const wd = w.data || {};
+    if (wd.temp == null) return textResp('没有查到' + city + '的天气。');
     return textResp(wd.city + '现在' + wd.condition + '，' + wd.temp + '°C。');
   }
 

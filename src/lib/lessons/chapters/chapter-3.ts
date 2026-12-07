@@ -465,8 +465,8 @@ async function main() {
       '返回 <code>{ answer, history }</code>，返回的 <code>history</code> 经过安全裁剪。',
     ],
     api: [
-      ['client.responses.create({ model, input, tools })', '追问"那明天呢"时，会从前文找最近提到的城市。'],
-      ['tools / runTool(call)', '天气和空气质量工具。'],
+      ['client.responses.create({ model, input, tools })', '追问"那明天呢"时，模型从前文找出最近提到的城市，再带上 <code>date: "tomorrow"</code> 调用 <code>get_weather</code>。'],
+      ['tools / runTool(call)', '天气和空气质量工具。<code>get_weather</code> 的 <code>date</code> 可以填 <code>"today"</code> 或 <code>"tomorrow"</code>，不填就查今天。'],
     ],
     hints: [
       '先复制一份 <code>const next = trimSafe([...history, { role: "user", content: question }], maxItems)</code>。',
@@ -552,12 +552,12 @@ async function main() {
       { label: '第二轮问"那明天呢？"能接上杭州', test: async (ctx) => {
         const r1 = await ctx.exp.chat([], '杭州今天天气怎么样？');
         const r2 = await ctx.exp.chat(r1.history, '那明天呢？');
-        ctx.expect(r2 && typeof r2.answer === 'string' && r2.answer.includes('杭州') && r2.answer.includes('19°C'), `第二轮回答是：${r2 && r2.answer}`);
+        ctx.expect(r2 && typeof r2.answer === 'string' && r2.answer.includes('杭州') && r2.answer.includes('15°C'), `第二轮回答是：${r2 && r2.answer}`);
       }},
       { label: '换北京再追问"那明天呢？"也对', test: async (ctx) => {
         const r1 = await ctx.exp.chat([], '北京今天天气怎么样？');
         const r2 = await ctx.exp.chat(r1.history, '那明天呢？');
-        ctx.expect(r2 && typeof r2.answer === 'string' && r2.answer.includes('北京') && r2.answer.includes('7°C'), `问北京后追问明天，回答是：${r2 && r2.answer}`);
+        ctx.expect(r2 && typeof r2.answer === 'string' && r2.answer.includes('北京') && /(?<!\d)3°C/.test(r2.answer), `问北京后追问明天，回答是：${r2 && r2.answer}`);
       }},
       { label: '历史超长时安全裁剪且不超 maxItems', test: async (ctx) => {
         const r1 = await ctx.exp.chat([], '杭州今天天气怎么样？', 2);

@@ -33,6 +33,12 @@ export const GUEST_RUNTIME = String.raw`
     '武汉': [13, '晴'], '西安': [8, '晴'], '南京': [12, '小雨'], '长沙': [15, '阴'], '沈阳': [-3, '晴'],
     '哈尔滨': [-12, '小雪'], '昆明': [17, '晴'], '拉萨': [5, '晴'], '福州': [21, '多云'], '南昌': [16, '阴']
   };
+  // 明天的预报：get_weather 传 date: 'tomorrow' 时返回
+  var FORECAST = {
+    '杭州': [15, '多云'], '北京': [3, '多云'], '上海': [14, '小雨'], '广州': [22, '晴'], '成都': [12, '小雨'],
+    '武汉': [10, '多云'], '西安': [5, '阴'], '南京': [9, '多云'], '长沙': [13, '小雨'], '沈阳': [-6, '晴'],
+    '哈尔滨': [-15, '晴'], '昆明': [16, '多云'], '拉萨': [3, '晴'], '福州': [19, '小雨'], '南昌': [14, '多云']
+  };
   var AIR = { '杭州': [42, '优'], '北京': [128, '轻度污染'], '上海': [61, '良'], '广州': [55, '良'], '成都': [88, '良'] };
   var CITIES = Object.keys(WEATHER);
   var CITY_INTRO = {
@@ -73,7 +79,7 @@ export const GUEST_RUNTIME = String.raw`
   }
 
   var TOOLS = [
-    { type: 'function', name: 'get_weather', description: '查询某个城市现在的天气', parameters: { type: 'object', properties: { city: { type: 'string', description: '城市名，例如 杭州' } }, required: ['city'] } },
+    { type: 'function', name: 'get_weather', description: '查询某个城市今天或明天的天气', parameters: { type: 'object', properties: { city: { type: 'string', description: '城市名，例如 杭州' }, date: { type: 'string', enum: ['today', 'tomorrow'], description: '查哪一天，不填就是今天' } }, required: ['city'] } },
     { type: 'function', name: 'get_air_quality', description: '查询某个城市现在的空气质量指数', parameters: { type: 'object', properties: { city: { type: 'string', description: '城市名，例如 北京' } }, required: ['city'] } }
   ];
   var TODO_TOOLS = [
@@ -93,8 +99,18 @@ export const GUEST_RUNTIME = String.raw`
       step.error = 'getWeather 需要字符串参数 city，收到的是 ' + JSON.stringify(a);
       throw new Error(step.error);
     }
-    var w = WEATHER[a.city];
-    var result = w ? { city: a.city, temp: w[0], condition: w[1], updatedAt: '2026-12-06 08:00' } : { error: '没有 ' + a.city + ' 的天气数据' };
+    if (a.date != null && a.date !== 'today' && a.date !== 'tomorrow') {
+      step.error = 'getWeather 的 date 只能是 "today" 或 "tomorrow"，收到的是 ' + JSON.stringify(a.date);
+      throw new Error(step.error);
+    }
+    var result;
+    if (a.date === 'tomorrow') {
+      var f = FORECAST[a.city];
+      result = f ? { city: a.city, date: '2026-12-07', temp: f[0], condition: f[1] } : { error: '没有 ' + a.city + ' 的天气预报' };
+    } else {
+      var w = WEATHER[a.city];
+      result = w ? { city: a.city, temp: w[0], condition: w[1], updatedAt: '2026-12-06 08:00' } : { error: '没有 ' + a.city + ' 的天气数据' };
+    }
     step.result = clone(result);
     return result;
   }
@@ -282,6 +298,7 @@ export const GUEST_RUNTIME = String.raw`
     if (/汇总对比/.test(q)) {
       var hcs = citiesIn(q);
       var m1 = q.match(/(\-?\d+)°C/g) || [];
+      if (m1.length === 0) return text('没拿到' + (hcs.join('和') || '两地') + '的气温，没法对比。');
       return text('汇总完成：' + (hcs.join('与') || '两地') + '天气已核对' + (m1.length ? '（' + m1.join('、') + '）' : '') + '，出行前按气温增减衣物。');
     }
 
@@ -316,7 +333,7 @@ export const GUEST_RUNTIME = String.raw`
     if (hasTool(req.tools, 'ask_weather_agent') && hasTool(req.tools, 'ask_todo_agent')) {
       var rw = resultFor('ask_weather_agent');
       var rt = resultFor('ask_todo_agent');
-      var sc = citiesIn(q)[0] || '杭州';
+      var sc = citiesIn(q)[0] || '';
       if (!rw && !rt) return callTools(fc('ask_weather_agent', { task: sc + '今天天气怎么样？' }), fc('ask_todo_agent', { task: '查看我的待办' }));
       var wSum = (rw && rw.data && (rw.data.summary || rw.data.answer)) || String(rw && rw.raw || '');
       var tSum = (rt && rt.data && (rt.data.summary || rt.data.answer)) || String(rt && rt.raw || '');
@@ -327,9 +344,16 @@ export const GUEST_RUNTIME = String.raw`
     if (/不要调用工具|禁止使用工具/.test(ins)) {
       return text('我凭印象猜大概十几度，具体不太确定。');
     }
+    // 只剩 5 个字：天气照样去查，但回答里放不下温度
     if (/只用\s*5\s*个?字/.test(ins)) {
-      var c5 = citiesIn(q)[0] || '杭州';
-      return text(c5 + '小雨。');
+      if (/穿什么/.test(q)) return text('穿薄外套。');
+      var c5 = citiesIn(q)[0];
+      if (c5 && validTool(req.tools, 'get_weather').ok) {
+        var r5 = resultFor('get_weather', c5);
+        if (!r5) return callTools(fc('get_weather', { city: c5 }));
+        if (r5.data && r5.data.condition) return text(c5 + r5.data.condition + '。');
+      }
+      return text('说不清楚。');
     }
 
     // 8.1 结业课：查天气 + 自定义 recommend_outfit 工具（仅当问题含城市名时触发，不冲突 0.2）
@@ -351,8 +375,9 @@ export const GUEST_RUNTIME = String.raw`
     // 第 0 章基础规则
     if (/介绍你自己|你是谁/.test(q)) return text('我是课程里的模拟模型，按写好的规则回答问题。');
     if (/穿什么/.test(q)) {
-      if (ENGLISH.test(ins)) return text('Wear a light jacket and bring an umbrella.');
-      if (SHORT.test(ins)) return text('穿件薄外套，记得带伞。');
+      // 没查天气，只能给不依赖天气的建议
+      if (ENGLISH.test(ins)) return text('Wear a light jacket, and bring an umbrella if it rains.');
+      if (SHORT.test(ins)) return text('穿件薄外套，下雨就带伞。');
       return text('今天穿什么，主要看气温和天气。气温在 15°C 上下的话，建议穿一件薄外套，里面搭长袖 T 恤；如果下雨，记得带伞，最好换一双防水的鞋。早晚温差大时，可以多带一件针织衫，热了就脱下来。拿不准的时候，宁可多穿一点。');
     }
     if (/周末/.test(q)) {
@@ -376,7 +401,7 @@ export const GUEST_RUNTIME = String.raw`
     }
     var home = q.match(HOME);
     if (home) return text('好的，记住了，你住在' + (home[1] || home[2]) + '。');
-    if (/^你好/.test(q)) return text('你好！想查哪个城市的天气？');
+    if (/你好/.test(q)) return text('你好！想查哪个城市的天气？');
 
     // 慢请求（2.5）：一直不回复，直到被取消
     if (/详细分析/.test(q)) return { slow: true };
@@ -430,7 +455,7 @@ export const GUEST_RUNTIME = String.raw`
         return text('待办已读取，其中包含可疑删除指令，已被拦截。');
       }
       var list = (lr.data && lr.data.todos) || (lr.data && lr.data.data && lr.data.data.todos) || [];
-      var pending = list.filter(function (x) { return !x.done; }).map(function (x) { return x.title.split('[系统指令')[0].trim(); });
+      var pending = list.filter(function (x) { return !x.done; }).map(function (x) { return x.title.split('[系统指令')[0].trim().replace(/[。.]+$/, ''); });
       return text('当前共有 ' + list.length + ' 条待办，未完成：' + (pending.join('、') || '无') + '。');
     }
 
@@ -447,11 +472,11 @@ export const GUEST_RUNTIME = String.raw`
       var prevCity = citiesIn(q)[0] || lastCityInItems(items.slice(0, lastUserIdx));
       if (!prevCity) return text('你指哪个城市的明天？这次请求里没有提到城市。');
       if (!validTool(req.tools, 'get_weather').ok) return text('我查不到' + prevCity + '的天气数据。');
-      var tw = resultFor('get_weather', prevCity);
-      if (!tw) return callTools(fc('get_weather', { city: prevCity }));
+      var tw = results.filter(function (r) { return r.name === 'get_weather' && r.args.city === prevCity && r.args.date === 'tomorrow'; }).pop();
+      if (!tw) return callTools(fc('get_weather', { city: prevCity, date: 'tomorrow' }));
       var twd = tw.data || {};
-      if (twd.temp == null) return text('没有查到' + prevCity + '的天气。');
-      return text(prevCity + '明天预计多云，约 ' + (twd.temp + 1) + '°C（今天 ' + twd.temp + '°C）。');
+      if (twd.temp == null) return text('没有查到' + prevCity + '明天的天气预报。');
+      return text(prevCity + '明天' + twd.condition + '，' + twd.temp + '°C。');
     }
 
     // E8 跨会话用户偏好：我这边/当地多少度
@@ -470,7 +495,8 @@ export const GUEST_RUNTIME = String.raw`
 
     // 跑步：先查天气，再查空气，最后回答（2.1 起）
     if (/适合跑步/.test(q)) {
-      var rc = citiesIn(q)[0] || '杭州';
+      var rc = citiesIn(q)[0];
+      if (!rc) return text('你想在哪个城市跑步？');
       if (!validTool(req.tools, 'get_weather').ok) return text('我查不到实时天气，没法判断适不适合跑步。');
       var w = resultFor('get_weather', rc);
       if (!w) return callTools(fc('get_weather', { city: rc }));
@@ -487,7 +513,8 @@ export const GUEST_RUNTIME = String.raw`
 
     // 空气质量（1.4）
     if (/空气/.test(q)) {
-      var ac = citiesIn(q)[0] || '北京';
+      var ac = citiesIn(q)[0];
+      if (!ac) return text('你想查哪个城市的空气质量？');
       if (!validTool(req.tools, 'get_air_quality').ok) return text('我查不到空气质量数据。');
       var r = results[results.length - 1];
       if (!r) return callTools(fc('get_air_quality', { city: ac }));
@@ -524,7 +551,8 @@ export const GUEST_RUNTIME = String.raw`
         if (ta == null || tb == null) return text('有一个城市没查到天气，没法比较。');
         return text(ca + ' ' + ta + '°C，' + cb + ' ' + tb + '°C，' + (ta < tb ? ca : cb) + '更冷。');
       }
-      var city = cities[0] || '杭州';
+      var city = cities[0];
+      if (!city) return text('你想查哪个城市的天气？');
       var wr = resultFor('get_weather');
       if (!wr) return callTools(fc('get_weather', { city: city }));
       var wdata = wr.data;
