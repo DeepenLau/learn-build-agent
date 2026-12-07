@@ -456,8 +456,8 @@ async function runAgent(question: string) {
 @@  const calls = response.output.filter((item) => item.type === "function_call");
 @@  if (calls.length === 0) return response.output_text;
 @@  for (const call of calls) {
-  // 每条调用后面跟着它的结果
-@?    input.push(call, runTool(call));
+    // 每条调用后面跟着它的结果
+@@    input.push(call, runTool(call));
 @@  }
 
   const final = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
@@ -554,7 +554,7 @@ function handleCall(call: any) {
 @@  if (typeof args.city !== "string" || args.city === "") {
 @@    const error = { error: "参数错误：需要字符串参数 city" };
   // 错误结果的格式和正常结果一样
-@?    return { type: "function_call_output", call_id: call.call_id, output: JSON.stringify(error) };
+@@    return { type: "function_call_output", call_id: call.call_id, output: JSON.stringify(error) };
 @@  }
   const result = getWeather(args);
   return { type: "function_call_output", call_id: call.call_id, output: JSON.stringify(result) };

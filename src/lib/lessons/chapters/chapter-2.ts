@@ -57,7 +57,7 @@ async function runAgent(question: string) {
 @@    const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
 @@    const calls = response.output.filter((item) => item.type === "function_call");
     // 没有工具调用：返回文字
-@?    if (calls.length === 0) return response.output_text;
+@@    if (calls.length === 0) return response.output_text;
 @@    for (const call of calls) {
 @@      input.push(call, runTool(call));
 @@    }
@@ -148,7 +148,7 @@ const client = new OpenAI();
     }
   }
   // 走到这里说明步数用完了：返回一句包含"步数上限"的说明
-@?  return "已达到步数上限（" + maxSteps + " 步）";
+@@  return "已达到步数上限（" + maxSteps + " 步）";
 }
 
 async function main() {
@@ -238,7 +238,7 @@ async function runAgent(question: string, maxSteps = 5) {
     const calls = response.output.filter((item) => item.type === "function_call");
 @@    steps.push({ type: "model", calls: calls.length });
     // 回答时把 steps 一起返回
-@?    if (calls.length === 0) return { answer: response.output_text, steps };
+@@    if (calls.length === 0) return { answer: response.output_text, steps };
 
     for (const call of calls) {
       const output = runTool(call);
@@ -247,7 +247,7 @@ async function runAgent(question: string, maxSteps = 5) {
     }
   }
   // 步数用完时也带上 steps
-@?  return { answer: "已达到步数上限", steps };
+@@  return { answer: "已达到步数上限", steps };
 }
 
 async function main() {
@@ -342,7 +342,7 @@ async function runAgent(question: string, maxSteps = 5) {
 @@      } catch (err: any) {
 @@        const output = JSON.stringify({ error: err.message });
         // 把调用和这条错误结果放进 input
-@?        input.push(call, { type: "function_call_output", call_id: call.call_id, output });
+@@        input.push(call, { type: "function_call_output", call_id: call.call_id, output });
 @@      }
     }
   }
@@ -439,7 +439,7 @@ async function runAgent(question: string, timeoutMs = 1000) {
     return "已达到步数上限";
 @@  } catch (err: any) {
     // 是超时就返回说明，别的错误继续抛出
-@?    if (err.name === "AbortError") return "超时：模型 " + timeoutMs + " 毫秒内没有回复";
+@@    if (err.name === "AbortError") return "超时：模型 " + timeoutMs + " 毫秒内没有回复";
 @@    throw err;
 @@  } finally {
 @@    clearTimeout(timer);
@@ -481,9 +481,9 @@ async function main() {
 
   'mini-agent': {
     num: '2.6', chapter: CH2, title: '综合：拼出最小 Agent',
-    goal: '不看灰色提示，写出完整的 runAgent：循环、步数上限、工具出错兜底、记录轨迹。',
+    goal: '写出完整的 runAgent：循环、步数上限、工具出错兜底、记录轨迹。',
     body: [
-      '这一课把本章的几块拼在一起。编辑器里只有函数骨架和注释，没有灰色提示，要写的行留成了空白。',
+      '这一课把本章的几块拼在一起，要写的行比前几课多。想检验自己，可以先点「隐藏灰色提示」，写不出来再打开。',
       '卡住了可以回看 2.1～2.4，或者展开提示。',
     ],
     task: [
@@ -521,29 +521,29 @@ const client = new OpenAI();
 
 async function runAgent(question: string, maxSteps = 5) {
   // 1. 准备 input 和 steps
-@?  const input: any[] = [{ role: "user", content: question }];
-@?  const steps: any[] = [];
+@@  const input: any[] = [{ role: "user", content: question }];
+@@  const steps: any[] = [];
   // 2. 最多循环 maxSteps 次
-@?  for (let step = 0; step < maxSteps; step++) {
+@@  for (let step = 0; step < maxSteps; step++) {
     // 3. 请求模型，记一条 model 步骤；没有工具调用就返回回答
-@?    const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
-@?    const calls = response.output.filter((item) => item.type === "function_call");
-@?    steps.push({ type: "model", calls: calls.length });
-@?    if (calls.length === 0) return { answer: response.output_text, steps };
+@@    const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+@@    const calls = response.output.filter((item) => item.type === "function_call");
+@@    steps.push({ type: "model", calls: calls.length });
+@@    if (calls.length === 0) return { answer: response.output_text, steps };
     // 4. 执行每个工具调用，出错时交回 { error }，记一条 tool 步骤
-@?    for (const call of calls) {
-@?      let output;
-@?      try {
-@?        output = runTool(call);
-@?      } catch (err: any) {
-@?        output = { type: "function_call_output", call_id: call.call_id, output: JSON.stringify({ error: err.message }) };
-@?      }
-@?      input.push(call, output);
-@?      steps.push({ type: "tool", name: call.name, output: output.output });
-@?    }
-@?  }
+@@    for (const call of calls) {
+@@      let output;
+@@      try {
+@@        output = runTool(call);
+@@      } catch (err: any) {
+@@        output = { type: "function_call_output", call_id: call.call_id, output: JSON.stringify({ error: err.message }) };
+@@      }
+@@      input.push(call, output);
+@@      steps.push({ type: "tool", name: call.name, output: output.output });
+@@    }
+@@  }
   // 5. 步数用完
-@?  return { answer: "已达到步数上限（" + maxSteps + " 步）", steps };
+@@  return { answer: "已达到步数上限（" + maxSteps + " 步）", steps };
 }
 
 async function main() {

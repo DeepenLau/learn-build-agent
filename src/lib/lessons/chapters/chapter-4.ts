@@ -152,7 +152,7 @@ async function parseTodo(note: string) {
   // 用 safeParse 校验数据结构
 @@  const checked = TodoSchema.safeParse(raw);
   // 校验失败时返回 { ok: false, error: ... }，成功返回 { ok: true, data: checked.data }
-@?  if (!checked.success) return { ok: false, error: checked.error.issues.map((i: any) => i.message).join("; ") };
+@@  if (!checked.success) return { ok: false, error: checked.error.issues.map((i: any) => i.message).join("; ") };
 @@  return { ok: true, data: checked.data };
 }
 
@@ -248,14 +248,14 @@ async function extractWithRepair(note: string) {
 @@    try {
 @@      const checked = TodoSchema.safeParse(JSON.parse(res.output_text));
       // 校验通过直接返回
-@?      if (checked.success) return { ok: true, data: checked.data };
+@@      if (checked.success) return { ok: true, data: checked.data };
 @@      lastError = checked.error.issues.map((i: any) => i.path.join(".") + ": " + i.message).join("; ");
 @@    } catch {
 @@      lastError = "不是合法 JSON";
 @@    }
     // 把错误输出和校验报错发回模型，请它按要求修改
 @@    input.push({ role: "assistant", content: res.output_text });
-@?    input.push({ role: "user", content: "校验错误：" + lastError + "。请修改后重新输出合法 JSON。" });
+@@    input.push({ role: "user", content: "校验错误：" + lastError + "。请修改后重新输出合法 JSON。" });
 @@  }
   return { ok: false, error: lastError };
 }
@@ -344,10 +344,10 @@ async function reportTodoProgress() {
 @@  const total = todos.length;
 @@  const completed = todos.filter((t: any) => t.done).length;
   // 算出百分比（四舍五入为整数，空列表为 0）
-@?  const rate = total === 0 ? 0 : Math.round((completed / total) * 100);
+@@  const rate = total === 0 ? 0 : Math.round((completed / total) * 100);
   // 2. 把算好的数字交给模型，只让它组织语言
 @@  const prompt = "播报待办进度：总共 " + total + "，已完成 " + completed + "，完成率 " + rate + "%";
-@?  const res = await client.responses.create({ model: "gpt-4.1-mini", input: prompt });
+@@  const res = await client.responses.create({ model: "gpt-4.1-mini", input: prompt });
 @@  return { stats: { total, completed, rate }, summary: res.output_text };
 }
 

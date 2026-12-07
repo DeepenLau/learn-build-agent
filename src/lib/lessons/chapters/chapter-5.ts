@@ -172,7 +172,7 @@ function getDelayMs(attempt: number, err: any, baseMs = 50): number {
 @@    return err.retryAfterMs;
 @@  }
   // 否则按指数退避：baseMs * 2^attempt
-@?  return baseMs * (2 ** attempt);
+@@  return baseMs * (2 ** attempt);
 }
 
 async function askWithBackoff(question: string, maxRetries = 3, baseMs = 50) {
@@ -276,7 +276,7 @@ async function safeAddTodo(title: string, requestKey?: string) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       // 每次重试都带上同一个 idempotencyKey
-@?      return addTodoFlaky({ title, idempotencyKey });
+@@      return addTodoFlaky({ title, idempotencyKey });
     } catch (err: any) {
       if (attempt === 2) throw err;
     }
@@ -318,7 +318,7 @@ async function main() {
     goal: '给最小 Agent 加上可重试判断、退避等待和上限控制，抖动时照样答对，401 立刻失败。',
     body: [
       '把本章学过的错误分类、退避等待和第 2 章的 Agent 循环拼在一起。',
-      '综合课没有灰色占位，按注释补全 <code>callModelWithRetry</code> 和 <code>runAgent</code>。',
+      '照着灰色代码补全 <code>callModelWithRetry</code> 和 <code>runAgent</code>。想先自己写，可以隐藏灰色提示。',
     ],
     task: [
       '实现 <code>callModelWithRetry(req, maxRetries)</code>：只重试 429 和 5xx，遵守 <code>retryAfterMs</code> 或指数退避（基数 50ms），超过次数就抛出。',
@@ -370,18 +370,18 @@ const client = new OpenAI();
 
 async function callModelWithRetry(req: any, maxRetries = 3) {
   // 1. 最多尝试 maxRetries + 1 次
-@?  for (let attempt = 0; attempt <= maxRetries; attempt++) {
-@?    try {
-@?      return await client.responses.create(req);
-@?    } catch (err: any) {
+@@  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+@@    try {
+@@      return await client.responses.create(req);
+@@    } catch (err: any) {
       // 2. 分清能重试（429 / 5xx）和不能重试的错误
-@?      const retryable = err && (err.status === 429 || (err.status >= 500 && err.status < 600));
-@?      if (!retryable || attempt === maxRetries) throw err;
+@@      const retryable = err && (err.status === 429 || (err.status >= 500 && err.status < 600));
+@@      if (!retryable || attempt === maxRetries) throw err;
       // 3. 优先按 retryAfterMs 等待，否则指数退避（50 * 2^attempt）
-@?      const delay = err.retryAfterMs > 0 ? err.retryAfterMs : 50 * (2 ** attempt);
-@?      await sleep(delay);
-@?    }
-@?  }
+@@      const delay = err.retryAfterMs > 0 ? err.retryAfterMs : 50 * (2 ** attempt);
+@@      await sleep(delay);
+@@    }
+@@  }
 }
 
 async function runAgent(question: string, maxSteps = 5) {

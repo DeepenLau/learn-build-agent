@@ -145,7 +145,7 @@ function checkTrace(
 @@    if (used.includes(name)) reasons.push("调用了禁用工具：" + name);
 @@  }
   // 3. 工具总次数不能超过 maxToolCalls
-@?  if (typeof rule.maxToolCalls === "number" && used.length > rule.maxToolCalls) {
+@@  if (typeof rule.maxToolCalls === "number" && used.length > rule.maxToolCalls) {
 @@    reasons.push("工具调用次数超限：" + used.length + " > " + rule.maxToolCalls);
 @@  }
   return { ok: reasons.length === 0, reasons };
@@ -250,8 +250,8 @@ async function judgeAnswer(question: string, answer: string, rubric: string) {
 @@    },
 @@  });
   // 解析评分结果，4 分及以上算通过
-@?  const data = JSON.parse(res.output_text);
-@?  return { pass: data.score >= 4, score: data.score, reason: data.reason };
+@@  const data = JSON.parse(res.output_text);
+@@  return { pass: data.score >= 4, score: data.score, reason: data.reason };
 }
 
 async function main() {
@@ -344,8 +344,8 @@ async function comparePrompts(
 @@  const improvements: string[] = [];
 @@  for (let i = 0; i < cases.length; i++) {
     // 旧版通过、新版失败 -> 回归；反之 -> 改进
-@?    if (base[i] && !cand[i]) regressions.push(cases[i].name);
-@?    if (!base[i] && cand[i]) improvements.push(cases[i].name);
+@@    if (base[i] && !cand[i]) regressions.push(cases[i].name);
+@@    if (!base[i] && cand[i]) improvements.push(cases[i].name);
 @@  }
   const baselineRate = cases.length ? base.filter(Boolean).length / cases.length : 0;
   const candidateRate = cases.length ? cand.filter(Boolean).length / cases.length : 0;

@@ -277,7 +277,7 @@ function trimSafe(items: any[], keep: number) {
   // 如果开头是孤立的 function_call_output，去掉直到配对完整
 @@  while (sliced.length > 0 && sliced[0].type === "function_call_output") {
     // 去掉开头那条找不到调用的结果
-@?    sliced.shift();
+@@    sliced.shift();
 @@  }
 @@  return sliced;
 }
@@ -395,10 +395,10 @@ async function compactHistory(history: any[], keep = 2) {
 @@    model: "gpt-4.1-mini",
 @@    instructions: "把下面的对话压缩成一句摘要，保留关键事实。",
     // 把早期对话传给模型
-@?    input: old,
+@@    input: old,
 @@  });
   // 把摘要放在最近消息前面返回
-@?  return [{ role: "assistant", content: "摘要：" + res.output_text }, ...recent];
+@@  return [{ role: "assistant", content: "摘要：" + res.output_text }, ...recent];
 }
 
 async function main() {
@@ -457,7 +457,7 @@ async function main() {
     goal: '写出支持多轮追问的 chat 函数：保存历史、走完工具循环，并在超长时安全裁剪。',
     body: [
       '第一轮问"杭州今天天气怎么样？"，第二轮只问"那明天呢？"。模型要知道你在问杭州，前提是把上一轮对话放进 <code>history</code>。',
-      '综合课没有灰色占位，按注释补全 <code>trimSafe</code> 和 <code>chat</code>。',
+      '照着灰色代码补全 <code>trimSafe</code> 和 <code>chat</code>。想先自己写，可以隐藏灰色提示。',
     ],
     task: [
       '实现 <code>trimSafe(items, maxItems)</code>，取末尾 <code>maxItems</code> 条并去掉开头孤立的 <code>function_call_output</code>。',
@@ -509,30 +509,30 @@ const client = new OpenAI();
 
 function trimSafe(items: any[], maxItems: number) {
   // 1. 取末尾 maxItems 条，去掉开头孤立的 function_call_output
-@?  const sliced = items.slice(-maxItems);
-@?  while (sliced.length > 0 && sliced[0].type === "function_call_output") {
-@?    sliced.shift();
-@?  }
-@?  return sliced;
+@@  const sliced = items.slice(-maxItems);
+@@  while (sliced.length > 0 && sliced[0].type === "function_call_output") {
+@@    sliced.shift();
+@@  }
+@@  return sliced;
 }
 
 async function chat(history: any[], question: string, maxItems = 8) {
   // 2. 把新问题拼到历史后面并安全裁剪
-@?  const next = trimSafe([...history, { role: "user", content: question }], maxItems);
+@@  const next = trimSafe([...history, { role: "user", content: question }], maxItems);
   // 3. 跑完工具循环（最多 5 步）
-@?  for (let step = 0; step < 5; step++) {
-@?    const response = await client.responses.create({ model: "gpt-4.1-mini", input: next, tools });
-@?    const calls = response.output.filter((item) => item.type === "function_call");
-@?    if (calls.length === 0) {
-@?      next.push({ role: "assistant", content: response.output_text });
-@?      return { answer: response.output_text, history: trimSafe(next, maxItems) };
-@?    }
-@?    for (const call of calls) {
-@?      next.push(call, runTool(call));
-@?    }
-@?  }
+@@  for (let step = 0; step < 5; step++) {
+@@    const response = await client.responses.create({ model: "gpt-4.1-mini", input: next, tools });
+@@    const calls = response.output.filter((item) => item.type === "function_call");
+@@    if (calls.length === 0) {
+@@      next.push({ role: "assistant", content: response.output_text });
+@@      return { answer: response.output_text, history: trimSafe(next, maxItems) };
+@@    }
+@@    for (const call of calls) {
+@@      next.push(call, runTool(call));
+@@    }
+@@  }
   // 4. 超过步数上限时返回当前历史
-@?  return { answer: "已达到步数上限", history: trimSafe(next, maxItems) };
+@@  return { answer: "已达到步数上限", history: trimSafe(next, maxItems) };
 }
 
 async function main() {

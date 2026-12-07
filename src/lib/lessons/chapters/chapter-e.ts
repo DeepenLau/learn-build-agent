@@ -60,7 +60,7 @@ function buildClientConfig(provider: "openai" | "deepseek", env: Record<string, 
 
 function buildRequest(modelName: string, input: any[], tools: any[] = []) {
   // 显式传完整 input，不使用 DeepSeek 不兼容的 previous_response_id
-@?  return { model: modelName, input, tools };
+@@  return { model: modelName, input, tools };
 }
 
 async function main() {
@@ -149,7 +149,7 @@ async function streamAsk(question: string, onDelta: (chunk: string) => void, sig
 @@      if (event.type === "response.output_text.delta") {
 @@        text += event.delta;
         // 每收到一块文字就回调 onDelta
-@?        onDelta(event.delta);
+@@        onDelta(event.delta);
 @@      }
 @@    }
 @@    return { text, aborted: false };
@@ -240,7 +240,7 @@ async function queryViaMcp(city: string) {
 @@    id: 3,
 @@    method: "tools/call",
     // params 里放工具名 name 和参数 arguments
-@?    params: { name: "get_weather", arguments: { city } },
+@@    params: { name: "get_weather", arguments: { city } },
 @@  });
 @@  const weather = JSON.parse(callRes.result.content[0].text);
   return { toolNames, weather };
@@ -321,7 +321,7 @@ async function runWithMcp(question: string) {
 @@  try {
     // 动态拉取工具列表，并把 inputSchema 映射为 Responses API 的 parameters
 @@    const { tools: mcpTools } = await mcpClient.listTools();
-@?    const tools = mcpTools.map((t: any) => ({ type: "function", name: t.name, description: t.description, parameters: t.inputSchema }));
+@@    const tools = mcpTools.map((t: any) => ({ type: "function", name: t.name, description: t.description, parameters: t.inputSchema }));
     const input: any[] = [{ role: "user", content: question }];
     for (let step = 0; step < 5; step++) {
       const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
@@ -329,7 +329,7 @@ async function runWithMcp(question: string) {
       if (calls.length === 0) return res.output_text;
       for (const call of calls) {
         // 通过 MCP 客户端执行工具并取回文本结果
-@?        const toolRes = await mcpClient.callTool({ name: call.name, arguments: JSON.parse(call.arguments || "{}") });
+@@        const toolRes = await mcpClient.callTool({ name: call.name, arguments: JSON.parse(call.arguments || "{}") });
 @@        input.push(call, { type: "function_call_output", call_id: call.call_id, output: toolRes.content[0].text });
       }
     }
@@ -445,8 +445,8 @@ async function planAndExecute(goal: string) {
 @@  const results: string[] = [];
 @@  for (const step of plan) {
     // 拼上已有结果再执行当前步骤
-@?    const prompt = results.length ? step + "\\n已有结果：" + results.join("；") : step;
-@?    results.push(await runStep(prompt));
+@@    const prompt = results.length ? step + "\\n已有结果：" + results.join("；") : step;
+@@    results.push(await runStep(prompt));
 @@  }
   return { plan, results, summary: results[results.length - 1] || "" };
 }
@@ -549,8 +549,8 @@ async function runSubAgent(subTools: any[], task: string) {
 @@    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools: subTools });
 @@    const calls = res.output.filter((i: any) => i.type === "function_call");
     // 子任务完成时只返回文字总结
-@?    if (calls.length === 0) return res.output_text;
-@?    for (const call of calls) input.push(call, runTool(call));
+@@    if (calls.length === 0) return res.output_text;
+@@    for (const call of calls) input.push(call, runTool(call));
 @@  }
   return "子任务达到步数上限";
 }
@@ -659,12 +659,12 @@ async function runWithCheckpoint(taskId: string, question: string, pauseAfterSte
     const calls = res.output.filter((i: any) => i.type === "function_call");
     if (calls.length === 0) {
       // 2. 完成时存盘，避免重复运行
-@?      checkpointStore.save(taskId, { input, status: "done", answer: res.output_text });
+@@      checkpointStore.save(taskId, { input, status: "done", answer: res.output_text });
       return { status: "done", answer: res.output_text };
     }
     for (const call of calls) input.push(call, runTool(call));
     // 3. 每轮工具执行完立刻保存检查点
-@?    checkpointStore.save(taskId, { input, status: "running" });
+@@    checkpointStore.save(taskId, { input, status: "running" });
     if (pauseAfterStep != null && step + 1 >= pauseAfterStep) return { status: "paused", answer: "" };
   }
   return { status: "limit", answer: "" };
@@ -759,13 +759,13 @@ async function chatSession(userId: string, question: string) {
 @@  if (cityMatch) prefs.city = cityMatch[1];
 @@  if (question.includes("简短")) prefs.brief = true;
   // 把更新后的偏好保存回 memoryStore
-@?  memoryStore.set(userId, prefs);
+@@  memoryStore.set(userId, prefs);
 
   // 2. 把偏好拼进 instructions，注入本次全新会话
 @@  const parts: string[] = [];
 @@  if (prefs.city) parts.push("用户常驻城市：" + prefs.city);
 @@  if (prefs.brief) parts.push("只用一句话简短回答。");
-@?  const instructions = parts.join(" ");
+@@  const instructions = parts.join(" ");
 
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < 4; step++) {
@@ -883,9 +883,9 @@ function buildGraph() {
     })
     .addEdge(START, "model")
     // 条件边：有工具调用去 tools，否则结束
-@?    .addConditionalEdges("model", (state: any) => (state.calls.length > 0 ? "tools" : END))
+@@    .addConditionalEdges("model", (state: any) => (state.calls.length > 0 ? "tools" : END))
     // 工具跑完回到 model，形成和第 2 章相同的循环
-@?    .addEdge("tools", "model")
+@@    .addEdge("tools", "model")
     .compile();
 }
 
