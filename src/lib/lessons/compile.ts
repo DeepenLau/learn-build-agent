@@ -4,15 +4,19 @@ export type CompileResult = { ok: true; js: string } | { ok: false; message: str
 
 /** 课时代码可以 import 的包：网页里换成沙箱提供的模拟实现，写法和本地项目一致。 */
 const IMPORT_OPENAI = /^import\s+OpenAI\s+from\s+["']openai["'];?[ \t]*$/m;
+/** z 由沙箱作为参数传给课时代码（课时 provides 含 'z'）。两种写法都是 Zod 4 文档里的标准引入方式。 */
+const IMPORT_ZOD = /^import\s+(?:\{\s*z\s*\}|\*\s+as\s+z)\s+from\s+["']zod["'];?[ \t]*$/m;
+/** 换成一行检查：这一课没有提供 Zod 时，给出明确提示，而不是之后报 z 是 undefined。 */
+const ZOD_GUARD = 'typeof z === "undefined" && (() => { throw new Error("这一课没有提供 Zod，删掉 import zod 这一行。"); })();';
 
 /** 把课时的 TypeScript 转成沙箱能执行的 JavaScript，只擦除类型，不做类型检查。 */
 export function compileLesson(source: string): CompileResult {
   // 原地替换成一行声明，保持行号不变
-  const prepared = source.replace(IMPORT_OPENAI, 'const OpenAI = globalThis.__OpenAI;');
+  const prepared = source.replace(IMPORT_OPENAI, 'const OpenAI = globalThis.__OpenAI;').replace(IMPORT_ZOD, ZOD_GUARD);
   const other = /^[ \t]*import\s/m.exec(prepared);
   if (other) {
     const line = prepared.slice(0, other.index).split('\n').length;
-    return { ok: false, message: '这里只能 import OpenAI from "openai"，其他函数和工具平台已经提供，不用 import。', line };
+    return { ok: false, message: '这里只能 import OpenAI from "openai" 和 import { z } from "zod"，其他函数和工具平台已经提供，不用 import。', line };
   }
   const out = ts.transpileModule(prepared, {
     fileName: 'lesson.ts',

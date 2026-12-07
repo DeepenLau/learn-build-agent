@@ -95,14 +95,14 @@ async function main() {
     goal: '用 Zod 校验解析出来的 JSON，拦住空标题或非法优先级。',
     body: [
       '即使要求了 JSON，模型仍可能给出合法 JSON 但不符合业务规则的数据，例如空的 <code>title</code>，或不在枚举里的 <code>priority: "urgent"</code>。',
-      '这一课平台注入了真实的 <code>z</code>（Zod）。起点代码只做了 <code>JSON.parse</code>，把坏数据直接放行了。',
+      '这一课用的是真实的 Zod，代码第 2 行的 <code>import { z } from "zod"</code> 已经写好。起点代码只做了 <code>JSON.parse</code>，把坏数据直接放行了。',
     ],
     task: [
       '用 <code>z.object</code> 定义 <code>TodoSchema</code>：<code>title</code> 是至少 1 个字的字符串，<code>priority</code> 只能是 <code>"high" | "medium" | "low"</code>。',
       '在 <code>parseTodo</code> 里用 <code>TodoSchema.safeParse</code> 校验，成功返回 <code>{ ok: true, data }</code>，失败返回 <code>{ ok: false, error }</code>。',
     ],
     api: [
-      ['z', '课程注入的 Zod，支持 z.object / z.string().min(1) / z.enum([...]) / safeParse()。'],
+      ['z', '用 <code>import { z } from "zod"</code> 引入的 Zod，支持 z.object / z.string().min(1) / z.enum([...]) / safeParse()。'],
       ['client.responses.create({ model, input, text })', '请求"解析待办：整理桌面（坏数据）"时，模拟模型会返回不合规的 JSON。'],
     ],
     hints: [
@@ -113,10 +113,9 @@ async function main() {
     tryNext: '把 JSON 字符串故意改成 "{坏了"，看看 JSON.parse 失败时你的函数会不会崩。',
     file: 'zod-validate.ts', provides: ['z'], exports: ['main', 'parseTodo'],
     starter: `import OpenAI from "openai";
+import { z } from "zod";
 
 const client = new OpenAI();
-
-// 已提供：z（Zod）
 
 async function parseTodo(note: string) {
   const res = await client.responses.create({ model: "gpt-4.1-mini", input: note, text: { format: { type: "json_schema", name: "todo" } } });
@@ -130,10 +129,9 @@ async function main() {
 }
 `,
     practice: `import OpenAI from "openai";
+import { z } from "zod";
 
 const client = new OpenAI();
-
-// 已提供：z（Zod）
 
 // 定义待办的 Zod 校验规则
 @@const TodoSchema = z.object({
@@ -205,10 +203,9 @@ async function main() {
     tryNext: '试着把发回模型的错误提示改成空字符串，看看模拟模型还能不能修好。',
     file: 'repair-json.ts', provides: ['z'], exports: ['main', 'extractWithRepair'],
     starter: `import OpenAI from "openai";
+import { z } from "zod";
 
 const client = new OpenAI();
-
-// 已提供：z（Zod）
 
 const TodoSchema = z.object({
   title: z.string().min(1),
@@ -229,10 +226,9 @@ async function main() {
 }
 `,
     practice: `import OpenAI from "openai";
+import { z } from "zod";
 
 const client = new OpenAI();
-
-// 已提供：z（Zod）
 
 const TodoSchema = z.object({
   title: z.string().min(1),
