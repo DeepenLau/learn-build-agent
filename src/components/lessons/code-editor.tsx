@@ -153,9 +153,11 @@ export function CodeEditor({ value, pending, showGhost, errorLine, flash, readOn
     const line = view.rows[row];
     const col = a - (ta.value.lastIndexOf('\n', a - 1) + 1);
     const mark = pending?.[line];
-    // 灰色占位行里按回车：跳到下面最近的待写行（跨过中间的注释等已有代码），不插入新行，灰色代码保持原位
+    // 行尾还显示灰色提示时按回车：跳到下面最近的待写行（跨过中间的注释等已有代码），不插入新行，灰色代码保持原位；
+    // 灰色提示已经敲满（写对了、写法不同或提示被隐藏）时照常换行
     const nextPending = pending ? pending.findIndex((m, i) => i > line && m) : -1;
-    if (e.key === 'Enter' && !e.shiftKey && mark && !mark.free && nextPending > line) {
+    const ghostTail = showGhost && !!mark && !mark.free && (lines[line] ?? '').length < mark.text.length;
+    if (e.key === 'Enter' && !e.shiftKey && ghostTail && nextPending > line) {
       e.preventDefault();
       placeCaret(ta, lineEndOffset(value, nextPending));
       return;
