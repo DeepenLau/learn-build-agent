@@ -311,14 +311,14 @@ async function main() {
     ],
     task: [
       '写一个 <code>handlers</code> 对象，把工具名对应到函数。',
-      '<code>callTool</code> 按 <code>call.name</code> 找到函数再调用；找不到时返回 <code>{ error: "没有这个工具：" + 名字 }</code>。',
+      '<code>callTool</code> 按 <code>call.name</code> 找到函数再调用。',
     ],
     api: [
       ['tools', '包含 get_weather 和 get_air_quality 两个工具说明。'],
       ['getWeather({ city }) / getAirQuality({ city })', '两个工具函数。getAirQuality 返回 { city, aqi, level }。'],
     ],
-    hints: ['对象可以用 <code>handlers[call.name]</code> 按名字取值。', '取不到时值是 undefined，用 if 判断。'],
-    after: '工具一多，按名字分发是最常见的写法。模型可能请求一个你没提供的名字，分发时要兜住，把错误交回给它。',
+    hints: ['对象可以用 <code>handlers[call.name]</code> 按名字取值。'],
+    after: '工具一多，按名字分发是最常见的写法。以后加新工具，写好函数和 tools 里的说明，再往 handlers 里加一行，callTool 不用动。',
     tryNext: '在 tools 里删掉 get_air_quality 再问空气，看看模型怎么说。',
     file: 'dispatch.ts', provides: ['getWeather', 'getAirQuality', 'tools'], exports: ['main', 'runAgent', 'callTool'],
     starter: `import OpenAI from "openai";
@@ -365,8 +365,6 @@ function callTool(call: any) {
   const args = JSON.parse(call.arguments);
   // 按名字找函数
 @@  const handler = handlers[call.name];
-  // 找不到时返回 { error: "没有这个工具：" + call.name }
-@?  if (!handler) return { error: "没有这个工具：" + call.name };
 @@  return handler(args);
 }
 
@@ -397,14 +395,8 @@ async function main() {
         const a = await ctx.exp.runAgent('杭州今天天气怎么样？');
         ctx.expect(typeof a === 'string' && a.includes('18°C'), `回答是：${a}`);
       }},
-      { label: '没有的工具名返回错误', test: async (ctx) => {
-        let r;
-        try { r = ctx.exp.callTool({ type: 'function_call', name: 'get_time', arguments: '{}', call_id: 'c1' }); }
-        catch (e) { ctx.expect(false, `callTool 抛出了异常：${(e as Error).message}。应该返回 { error }。`); }
-        ctx.expect(r && typeof r.error === 'string' && r.error.includes('get_time'), `返回的是 ${JSON.stringify(r)}。`);
-      }},
     ],
-    mistakes: [{ name: '没兜住未知工具', replace: ['  if (!handler) return { error: "没有这个工具：" + call.name };\n', ''], fails: '没有的工具名返回错误' }],
+    mistakes: [{ name: '还是一律调用 getWeather', replace: ['handlers[call.name]', 'handlers.get_weather'], fails: '问空气时调用了 getAirQuality' }],
   },
 
   'parallel-calls': {
