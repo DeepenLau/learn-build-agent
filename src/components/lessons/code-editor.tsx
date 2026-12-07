@@ -97,11 +97,24 @@ export function CodeEditor({ value, pending, showGhost, errorLine, flash, readOn
         return;
       }
     }
-    // 灰色占位行里按 Tab：把这一行补全成灰色代码（敲错的部分一并改正），光标放到行尾
-    if (e.key === 'Tab' && !e.shiftKey && showGhost && mark && !mark.free && !isLineDone(lines[line], mark) && !ta.value.slice(a, b).includes('\n')) {
+    // 灰色占位行里按 Tab：补全光标所在的整段连续灰色行（敲错的部分一并改正），光标跳到下一处还没写的行尾
+    if (e.key === 'Tab' && !e.shiftKey && showGhost && pending && mark && !mark.free && !ta.value.slice(a, b).includes('\n')) {
+      const isGhost = (i: number) => !!pending[i] && !pending[i]!.free;
+      let start = line, end = line;
+      while (start > 0 && isGhost(start - 1)) start--;
+      while (end < lines.length - 1 && isGhost(end + 1)) end++;
+      const next = lines.slice();
+      for (let i = start; i <= end; i++) next[i] = pending[i]!.text;
+      // 这一段已经写完时什么也不做，免得在敲对的行里插入空格
       e.preventDefault();
-      const lineStart = a - col;
-      commit(ta.value.slice(0, lineStart) + mark.text + ta.value.slice(lineStart + lines[line].length), lineStart + mark.text.length);
+      if (next.some((l, i) => l !== lines[i])) {
+        const undone = (i: number) => !!pending[i] && !isLineDone(next[i] ?? '', pending[i]!);
+        let target = next.findIndex((_, i) => i > end && undone(i));
+        if (target < 0) target = next.findIndex((_, i) => undone(i));
+        if (target < 0) target = end;
+        const value = next.join('\n');
+        commit(value, lineEndOffset(value, target));
+      }
       return;
     }
     if (e.key === 'Tab') {
