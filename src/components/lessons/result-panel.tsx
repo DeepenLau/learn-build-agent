@@ -8,7 +8,7 @@ import type { TraceStep } from '@/lib/lessons/types';
 export type RunView =
   | { status: 'ok' | 'error'; error: RunError | null; logs: LogLine[]; trace: TraceStep[]; calls: number; ms: number; fromStarter?: boolean }
   | { status: 'timeout'; logs: LogLine[]; trace: TraceStep[]; calls: number; ms: number; fromStarter?: boolean }
-  | { status: 'failure'; message: string };
+  | { status: 'failure'; message: string; title?: string };
 
 export type ResultTab = 'output' | 'trace' | 'checks';
 
@@ -140,7 +140,7 @@ export function ResultPanel({ tab, onTab, running, run, checks, traceFrom, onTra
 
 function OutputView({ run, running, onTrace }: { run: RunView | null; running: 'run' | 'submit' | null; onTrace: () => void }) {
   if (!run) return <p className="text-[13px] text-muted-foreground">{running ? '运行中…' : '这里显示 console.log 的内容。'}</p>;
-  if (run.status === 'failure') return <ErrorBox title="执行器出错">{run.message}</ErrorBox>;
+  if (run.status === 'failure') return <ErrorBox title={run.title ?? '执行器出错'}>{run.message}</ErrorBox>;
   const logs = run.logs.length
     ? <pre className="m-0 font-mono text-[13px] leading-relaxed whitespace-pre-wrap break-words">{run.logs.map((l, i) => <span key={i} className={cn('block', l.k === 'error' && 'text-destructive')}>{l.t}</span>)}</pre>
     : <p className="text-[13px] text-muted-foreground">（没有输出）</p>;

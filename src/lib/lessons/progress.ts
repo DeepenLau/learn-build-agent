@@ -9,6 +9,8 @@ export interface SavedLesson {
   submitted: boolean;
   passed: boolean;
   hints: number;
+  /** 写完后点过格式化：行已经重排，不再按行对照灰色占位。 */
+  formatted?: boolean;
   /** 草稿对应的练习代码版本（见 practiceVersion）。课时代码改过之后，旧草稿不再恢复。 */
   version?: string;
 }

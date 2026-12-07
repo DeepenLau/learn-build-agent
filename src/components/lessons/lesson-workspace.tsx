@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, DownloadIcon, EyeIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon } from 'lucide-react';
+import { AlignLeftIcon, ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, DownloadIcon, EyeIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { startRun, warmUpRunner } from '@/lib/lessons/client';
 import { getLesson, lessonOrder, lessons } from '@/lib/lessons/curriculum';
 import { downloadMiniAgentZip } from '@/lib/lessons/export/bundle';
+import { formatCode, FormatError } from '@/lib/lessons/format';
 import { parsePractice, progressOf, type PendingLine } from '@/lib/lessons/practice';
 import { loadLesson, passedLessons, practiceVersion, saveLesson, type SavedLesson } from '@/lib/lessons/progress';
 import type { CheckResult } from '@/lib/lessons/runner';
@@ -20,7 +21,7 @@ import { ResultPanel, type ResultTab, type RunView } from './result-panel';
 const RUN_MS = 3000, SUBMIT_MS = 10_000;
 const writeState = (lesson: Lesson, prev: SavedLesson): SavedLesson => {
   const { text, pending } = parsePractice(lesson.practice);
-  return { ...prev, phase: 'write', code: text, pending, version: practiceVersion(lesson.practice) };
+  return { ...prev, phase: 'write', code: text, pending, formatted: false, version: practiceVersion(lesson.practice) };
 };
 /** 打开课时就显示灰色占位；ran 记录是否运行过起点代码（用于"先猜一猜"揭晓）。 */
 const freshState = (lesson: Lesson): SavedLesson => writeState(lesson, { phase: 'write', code: '', pending: null, ran: false, submitted: false, passed: false, hints: 0 });
@@ -53,7 +54,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
   const [errorLine, setErrorLine] = useState<number | null>(null);
   const [showGhost, setShowGhost] = useState(true);
   const [confirmReset, setConfirmReset] = useState(false);
-  const [flash, setFlash] = useState(() => progressOf(saved.code, saved.pending ?? []).done === 0);
+  const [flash, setFlash] = useState(() => !saved.formatted && progressOf(saved.code, saved.pending ?? []).done === 0);
   const [guess, setGuess] = useState<number | null>(null);
   const [peek, setPeek] = useState(false);
   const stopRef = useRef<(() => void) | null>(null);
@@ -66,7 +67,9 @@ function Workspace({ lesson }: { lesson: Lesson }) {
     return () => clearTimeout(t);
   }, [flash]);
 
-  const progress = saved.phase === 'write' && saved.pending ? progressOf(saved.code, saved.pending) : null;
+  const progress = saved.phase === 'write' && saved.pending && !saved.formatted ? progressOf(saved.code, saved.pending) : null;
+  // 灰色占位按行对齐，格式化会重排行，所以要等灰色行都写完
+  const canFormat = !peek && !running && (saved.formatted || (progress != null && progress.done === progress.total));
   const index = lessonOrder.indexOf(lesson.id);
   const prevId = lessonOrder[index - 1], nextId = lessonOrder[index + 1];
 
@@ -141,6 +144,20 @@ function Workspace({ lesson }: { lesson: Lesson }) {
     setErrorLine(null);
   };
 
+  const format = async () => {
+    const source = saved.code;
+    try {
+      const code = await formatCode(source);
+      // 等 Prettier 加载的时候又改了代码，就不覆盖
+      setSaved((s) => (s.code === source ? { ...s, code, pending: [], formatted: true } : s));
+      setErrorLine(null);
+    } catch (e) {
+      setRun({ status: 'failure', title: '没法格式化', message: `代码里有语法错误，改好以后再试：${(e as Error).message}` });
+      setTab('output');
+      if (e instanceof FormatError && e.line) setErrorLine(e.line);
+    }
+  };
+
   const onChange = (code: string, pending: (PendingLine | null)[] | null) => {
     setSaved((s) => ({ ...s, code, pending }));
     if (errorLine) setErrorLine(null);
@@ -159,7 +176,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
           </div>
           <div className="grid min-h-[70dvh] grid-rows-[minmax(0,1fr)_auto_minmax(180px,36%)] lg:min-h-0">
             <div className="flex min-h-0 flex-col">
-              <FileBar lesson={lesson} progress={progress} peek={peek} showGhost={showGhost} onToggleGhost={() => setShowGhost((v) => !v)} />
+              <FileBar lesson={lesson} progress={progress} formatted={!!saved.formatted} peek={peek} showGhost={showGhost} onToggleGhost={() => setShowGhost((v) => !v)} />
               <StepBar progress={progress} onRunStarter={() => execute('run', true)} />
               <CodeEditor
                 value={peek ? lesson.starter : saved.code}
@@ -187,6 +204,10 @@ function Workspace({ lesson }: { lesson: Lesson }) {
               <Tooltip>
                 <TooltipTrigger render={<Button variant="ghost" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)} />}><EyeIcon />看起点</TooltipTrigger>
                 <TooltipContent>按住查看起点代码，松开回到你的代码</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger render={<Button variant="ghost" className="aria-disabled:opacity-50" disabled={!canFormat} focusableWhenDisabled onClick={format} />}><AlignLeftIcon />格式化</TooltipTrigger>
+                <TooltipContent>{canFormat ? '把长的行拆成多行，方便阅读。格式化以后不再显示灰色提示' : '写完所有灰色行后才能格式化'}</TooltipContent>
               </Tooltip>
               <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
                 <AlertDialogTrigger render={<Button variant="ghost" />}><RotateCcwIcon />重置</AlertDialogTrigger>
@@ -301,11 +322,12 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
   );
 }
 
-function FileBar({ lesson, progress, peek, showGhost, onToggleGhost }: {
-  lesson: Lesson; progress: ReturnType<typeof progressOf> | null; peek: boolean; showGhost: boolean; onToggleGhost: () => void;
+function FileBar({ lesson, progress, formatted, peek, showGhost, onToggleGhost }: {
+  lesson: Lesson; progress: ReturnType<typeof progressOf> | null; formatted: boolean; peek: boolean; showGhost: boolean; onToggleGhost: () => void;
 }) {
   let right: React.ReactNode = null;
   if (peek) right = '这是起点代码，松开鼠标回到你的代码';
+  else if (formatted) right = <span className="font-medium text-role-agent">写完了，点「提交」检查</span>;
   else if (progress) {
     const full = progress.done === progress.total;
     right = (
