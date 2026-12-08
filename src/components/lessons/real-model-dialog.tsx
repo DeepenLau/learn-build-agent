@@ -3,15 +3,17 @@
 import { useState, useSyncExternalStore } from 'react';
 import { CircleCheckIcon, CircleXIcon, KeyRoundIcon, LoaderCircleIcon, PlugZapIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from '@/components/ui/combobox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-import { getModelList, getRealModelConfig, rememberModelList, setRealModelConfig, subscribeRealModelConfig } from '@/lib/lessons/model-settings';
+import { getModelList, getRealModelConfig, getRealModelPrefs, isKeyRemembered, rememberModelList, setRealModelConfig, subscribeRealModelConfig } from '@/lib/lessons/model-settings';
 import { BASE_URL_PRESETS, DEFAULT_BASE_URL, REAL_CALL_CAP, resolveEndpoint, testConnection } from '@/lib/lessons/real-model';
 
-export const useRealModelConfig = () => useSyncExternalStore(subscribeRealModelConfig, getRealModelConfig, getRealModelConfig);
+// 设置存在浏览器存储里，服务端渲染时一律当作没开启
+export const useRealModelConfig = () => useSyncExternalStore(subscribeRealModelConfig, getRealModelConfig, () => null);
 
 const code = 'font-mono text-[12px]';
 
@@ -22,6 +24,7 @@ export function RealModelButton() {
   const [baseURL, setBaseURL] = useState('');
   const [apiKey, setApiKey] = useState('');
   const [model, setModel] = useState('');
+  const [remember, setRemember] = useState(false);
   const [error, setError] = useState('');
   const [testing, setTesting] = useState(false);
   const [tested, setTested] = useState<Awaited<ReturnType<typeof testConnection>> | null>(null);
@@ -51,7 +54,7 @@ export function RealModelButton() {
     if ('error' in endpoint) { setError(endpoint.error); return; }
     if (!apiKey.trim()) { setError('请填写 API Key。'); return; }
     if (!model.trim()) { setError('请填写模型名，可以先「测试连接」再从可用的模型里选。'); return; }
-    setRealModelConfig({ baseURL: baseURL.trim() || DEFAULT_BASE_URL, apiKey, model });
+    setRealModelConfig({ baseURL: baseURL.trim() || DEFAULT_BASE_URL, apiKey, model }, { remember });
     setOpen(false);
   };
 
@@ -59,7 +62,11 @@ export function RealModelButton() {
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (next) { setBaseURL(config?.baseURL ?? ''); setApiKey(config?.apiKey ?? ''); setModel(config?.model ?? ''); setModels(getModelList(config?.baseURL || DEFAULT_BASE_URL)); setError(''); setTested(null); }
+        if (next) {
+          // 没开启时带出上次保存的服务地址和模型名，只要重新填 Key
+          const last = config ?? { ...getRealModelPrefs(), apiKey: '' };
+          setBaseURL(last.baseURL); setApiKey(last.apiKey); setModel(last.model); setRemember(!!config && isKeyRemembered()); setModels(getModelList(last.baseURL || DEFAULT_BASE_URL)); setError(''); setTested(null);
+        }
         setOpen(next);
       }}
     >
@@ -70,16 +77,13 @@ export function RealModelButton() {
         <DialogHeader>
           <DialogTitle>用真实模型运行</DialogTitle>
           <DialogDescription>
-            保存以后，每一课点「运行」时，代码里的 <code className={code}>client.responses.create</code> 都会请求这个模型。「提交」的检查仍然用模拟模型。
+            保存后，每一课的「运行」都会请求这个模型，「提交」的检查仍用模拟模型。
           </DialogDescription>
         </DialogHeader>
         <ul className="list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-muted-foreground">
-          <li><b className="font-medium text-foreground">建议单独创建一个临时 Key</b>，在服务商控制台设好额度上限，练完就删除。</li>
-          <li>服务要兼容 OpenAI 的 Responses 接口（请求发到「服务地址/responses」），并且允许浏览器直接请求。</li>
-          <li>请求从你的浏览器直接发给这个服务，不经过本站服务器。Key 只保存在这个页面的内存里，课时代码读不到。切换课时不用重填，刷新页面后要重新填。</li>
-          <li>保存以后，编辑器里代码的 <code className={code}>model</code> 会自动改成这里填的模型名。代码里的 <code className={code}>baseURL</code> 和 <code className={code}>apiKey</code> 不用改，请求一律发往这里填的服务，用这里填的 Key。</li>
-          <li>真实模型每次的回答都不一样，和课文里模拟模型的输出对不上是正常的。</li>
-          <li>每次运行最多请求 {REAL_CALL_CAP} 次模型。</li>
+          <li><b className="font-medium text-foreground">建议用单独的临时 Key</b>，设好额度上限，练完删除。</li>
+          <li>服务要兼容 OpenAI 的 Responses 接口，并允许浏览器直接请求。请求从你的浏览器直接发出，不经过本站服务器。</li>
+          <li>代码里的 <code className={code}>model</code> 会自动换成这里的模型名，<code className={code}>baseURL</code> 和 <code className={code}>apiKey</code> 不用改。每次运行最多请求 {REAL_CALL_CAP} 次。</li>
         </ul>
         <form id="real-model-settings" className="grid gap-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
           <div className="grid gap-1.5">
@@ -112,6 +116,13 @@ export function RealModelButton() {
               value={apiKey}
               onChange={(e) => edit(() => setApiKey(e.target.value))}
             />
+            <Label className="mt-0.5 items-start gap-2 leading-snug font-normal">
+              <Checkbox className="mt-0.5" checked={remember} onCheckedChange={(checked) => setRemember(checked)} />
+              <span className="grid gap-0.5">
+                <span>在这台电脑上记住 Key</span>
+                <span className="text-[12.5px] text-muted-foreground">不勾的话，关掉标签页 Key 就清除。公用电脑上不要勾。</span>
+              </span>
+            </Label>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="real-model-name">模型（model）</Label>
