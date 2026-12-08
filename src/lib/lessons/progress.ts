@@ -13,6 +13,8 @@ export interface SavedLesson {
   formatted?: boolean;
   /** 草稿对应的练习代码版本（见 practiceVersion）。课时代码改过之后，旧草稿不再恢复。 */
   version?: string;
+  /** 草稿里 model: "…" 现在写的模型名，没有就是 LESSON_MODEL。开关真实模型时据此换回来。 */
+  model?: string;
 }
 
 /** 练习代码的指纹：课程更新了某课的代码，指纹就变，浏览器里存的旧草稿随之作废。 */

@@ -13,18 +13,35 @@ import { startRun, warmUpRunner } from '@/lib/lessons/client';
 import { getLesson, lessonOrder, lessons } from '@/lib/lessons/curriculum';
 import { downloadMiniAgentZip } from '@/lib/lessons/export/bundle';
 import { formatCode, FormatError } from '@/lib/lessons/format';
+import { getRealModelConfig } from '@/lib/lessons/model-settings';
+import { LESSON_MODEL, swapModel } from '@/lib/lessons/model-name';
 import { parsePractice, progressOf, type PendingLine } from '@/lib/lessons/practice';
 import { loadLesson, passedKey, practiceVersion, saveLesson, subscribeProgress, type SavedLesson } from '@/lib/lessons/progress';
 import type { CheckResult } from '@/lib/lessons/runner';
 import type { Lesson } from '@/lib/lessons/types';
 import { CodeEditor } from './code-editor';
+import { RealModelButton, useRealModelConfig } from './real-model-dialog';
 import { ResultPanel, type ResultTab, type RunView } from './result-panel';
 
-const RUN_MS = 3000, SUBMIT_MS = 10_000;
+// 真实模型一次回答常常要好几秒，真实运行单独放宽时间
+const RUN_MS = 3000, SUBMIT_MS = 10_000, REAL_RUN_MS = 60_000;
 const writeState = (lesson: Lesson, prev: SavedLesson): SavedLesson => {
   const { text, pending } = parsePractice(lesson.practice);
-  return { ...prev, phase: 'write', code: text, pending, formatted: false, version: practiceVersion(lesson.practice) };
+  return { ...prev, phase: 'write', code: text, pending, formatted: false, version: practiceVersion(lesson.practice), model: undefined };
 };
+/** 代码里的 model: "…" 换成 model 指定的名字（灰色占位一起换），开关真实模型时用。 */
+const withModel = (saved: SavedLesson, model: string): SavedLesson => {
+  const from = saved.model ?? LESSON_MODEL;
+  if (from === model) return saved;
+  return {
+    ...saved,
+    code: swapModel(saved.code, from, model),
+    pending: saved.pending && saved.pending.map((p) => p && { ...p, text: swapModel(p.text, from, model) }),
+    model: model === LESSON_MODEL ? undefined : model,
+  };
+};
+/** 保存了真实模型就用它的模型名，否则用课程默认的。 */
+const modelOf = (config: { model?: string } | null) => config?.model?.trim() || LESSON_MODEL;
 /** 打开课时就显示灰色占位；ran 记录是否运行过起点代码（用于"先猜一猜"揭晓）。 */
 const freshState = (lesson: Lesson): SavedLesson => writeState(lesson, { phase: 'write', code: '', pending: null, ran: false, submitted: false, passed: false, hints: 0 });
 // 旧版本保存的"观察阶段"进度，以及课时代码更新前的草稿，都换成当前的练习代码；是否通过等记录保留
@@ -46,7 +63,7 @@ export function LessonWorkspace({ lessonId }: { lessonId: string }) {
 }
 
 function Workspace({ lesson }: { lesson: Lesson }) {
-  const [saved, setSaved] = useState<SavedLesson>(() => restore(lesson));
+  const [saved, setSaved] = useState<SavedLesson>(() => withModel(restore(lesson), modelOf(getRealModelConfig())));
   const passedIds = useSyncExternalStore(subscribeProgress, () => passedKey(lessonOrder), () => '');
   const passed = useMemo(() => new Set(passedIds.split(' ')), [passedIds]);
   const [running, setRunning] = useState<'run' | 'submit' | null>(null);
@@ -61,6 +78,14 @@ function Workspace({ lesson }: { lesson: Lesson }) {
   const [guess, setGuess] = useState<number | null>(null);
   const [peek, setPeek] = useState(false);
   const stopRef = useRef<(() => void) | null>(null);
+  const realConfig = useRealModelConfig();
+  // 保存了真实模型以后，每一课的「运行」都走真实模型；「提交」的检查要稳定可重复，始终用模拟模型
+  const realOn = !!realConfig;
+  // 编辑器里的模型名跟着真实模型走：保存了 DeepSeek，代码里的 model 就显示成 DeepSeek 的模型名
+  const codeModel = modelOf(realConfig);
+  const starterCode = useMemo(() => swapModel(lesson.starter, LESSON_MODEL, codeModel), [lesson.starter, codeModel]);
+  // 在渲染时就换掉，不等 effect，编辑器不会先闪一下旧的模型名
+  if ((saved.model ?? LESSON_MODEL) !== codeModel) setSaved(withModel(saved, codeModel));
 
   useEffect(() => { warmUpRunner(); }, []);
   useEffect(() => { saveLesson(lesson.id, saved); }, [lesson.id, saved]);
@@ -80,16 +105,18 @@ function Workspace({ lesson }: { lesson: Lesson }) {
   const execute = useCallback(async (mode: 'run' | 'submit', starter = false) => {
     if (running) return;
     const fromStarter = mode === 'run' && (starter || peek);
+    const real = mode === 'run' && realOn;
     setRunning(mode);
     setErrorLine(null);
     setTab(mode === 'run' ? 'output' : 'checks');
     setTraceFrom(mode === 'run' ? 'run' : 'check');
     const { result, stop } = startRun({
       mode,
-      source: fromStarter ? lesson.starter : saved.code,
+      source: fromStarter ? starterCode : saved.code,
       exports: lesson.exports,
       provides: lesson.provides,
-      timeMs: mode === 'run' ? RUN_MS : SUBMIT_MS,
+      timeMs: mode === 'run' ? (real ? REAL_RUN_MS : RUN_MS) : SUBMIT_MS,
+      real: real && realConfig ? { config: realConfig } : undefined,
       checks: mode === 'submit' ? lesson.checks.map((c) => ({ label: c.label, src: c.test.toString() })) : undefined,
     });
     stopRef.current = stop;
@@ -106,7 +133,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
       else view = reply.outcome.timeout
         ? { status: 'timeout', logs: reply.outcome.logs, trace: reply.outcome.trace, calls: reply.outcome.calls, ms: reply.outcome.ms }
         : { status: reply.outcome.error ? 'error' : 'ok', error: reply.outcome.error, logs: reply.outcome.logs, trace: reply.outcome.trace, calls: reply.outcome.calls, ms: reply.outcome.ms };
-      setRun(view.status === 'failure' ? view : { ...view, fromStarter });
+      setRun(view.status === 'failure' ? view : { ...view, fromStarter, real });
       if (!fromStarter && view.status === 'error' && view.error?.line) setErrorLine(view.error.line);
       if (fromStarter) setSaved((s) => ({ ...s, ran: true }));
       return;
@@ -126,7 +153,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
     if (allPassed) {
       requestAnimationFrame(() => document.getElementById('done-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
     }
-  }, [running, saved, lesson, peek]);
+  }, [running, saved, lesson, peek, realOn, realConfig, starterCode]);
 
   // ⌘↵ 运行、⌘⇧↵ 提交：编辑器外也能用（编辑器里由 CodeEditor 自己处理）
   useEffect(() => {
@@ -141,7 +168,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
 
   const reset = () => {
     setConfirmReset(false);
-    setSaved((s) => writeState(lesson, s));
+    setSaved((s) => withModel(writeState(lesson, s), codeModel));
     setFlash(true);
     setErrorLine(null);
   };
@@ -165,7 +192,8 @@ function Workspace({ lesson }: { lesson: Lesson }) {
     if (errorLine) setErrorLine(null);
   };
 
-  const status = running ? (running === 'run' ? '运行中…' : '检查中…')
+  const status = running ? (running === 'run' ? (realOn ? '正在请求真实模型…' : '运行中…') : '检查中…')
+    : realOn ? '「运行」会请求真实模型，「提交」仍用模拟模型'
     : progress && progress.done < progress.total ? '运行不计次数，可以先跑跑看' : '';
 
   return (
@@ -180,7 +208,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
               <FileBar lesson={lesson} progress={progress} formatted={!!saved.formatted} peek={peek} showGhost={showGhost} onToggleGhost={() => setShowGhost((v) => !v)} />
               <StepBar progress={progress} onRunStarter={() => execute('run', true)} />
               <CodeEditor
-                value={peek ? lesson.starter : saved.code}
+                value={peek ? starterCode : saved.code}
                 pending={peek ? null : saved.pending}
                 showGhost={showGhost}
                 errorLine={errorLine}
@@ -288,6 +316,7 @@ function Header({ lesson, passed, prevId, nextId }: { lesson: Lesson; passed: Se
           </Tooltip>
         ))}
       </span>
+      <RealModelButton />
       <Button variant="ghost" size="sm" disabled={!prevId} render={prevId ? <Link href={`/learn/${prevId}`} /> : undefined} nativeButton={!prevId}><ArrowLeftIcon />上一课</Button>
       <Button variant={passed.has(lesson.id) ? 'default' : 'outline'} size="sm" disabled={!nextId} render={nextId ? <Link href={`/learn/${nextId}`} /> : undefined} nativeButton={!nextId}>下一课<ArrowRightIcon /></Button>
       <Button variant="ghost" size="sm" render={<Link href="/learn" />} nativeButton={false}><BookOpenIcon />目录</Button>

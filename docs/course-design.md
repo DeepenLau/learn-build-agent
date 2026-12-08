@@ -87,8 +87,9 @@
 - 明确标注模拟练习和真实调用各自的验证范围。
 - 真实调用失败时显示错误并保留轨迹，由学习者选择重试或切换模拟模式，不自动以模拟响应接续真实运行。
 - 将 Key 无效、限流、超时、输出格式错误、工具失败等设计为教学案例，提供可触发、可定位和可修复的练习。
-- API Key 只保存在当前页面内存，刷新后需要重新输入；请求由网站后端临时转发。
-- 后端仅在请求期间使用 API Key，不写入数据库或日志，不向可编辑的练习代码提供 Key，理由见 [ADR 0003](adr/0003-transient-model-credentials.md)。
+- 学习者填写服务地址和 API Key，任何兼容 OpenAI Responses 接口、允许浏览器跨域请求的服务都可以，界面提供 OpenAI 和 DeepSeek 的地址。
+- 服务地址和 Key 只保存在当前页面内存，刷新后需要重新输入；请求由运行课时代码的 Web Worker 从浏览器直接发出，不经过网站服务器。
+- Key 不进入可编辑的练习代码，课时代码也改不了请求地址；只有「运行」走真实模型，「提交」的检查仍用模拟模型，理由见 [ADR 0003](adr/0003-transient-model-credentials.md)。
 
 2026-10-20 核实：[DeepSeek 官方文档](https://api-docs.deepseek.com/zh-cn/guides/responses_api/) 已支持 Responses API，服务地址为 `https://api.deepseek.com`，包括函数工具调用，但不支持 `previous_response_id` 等服务端会话能力。
 官方 [Node.js 示例](https://api-docs.deepseek.com/zh-cn/api_samples/chat_nodejs/) 展示了 OpenAI SDK 的 DeepSeek 配置；完整 TypeScript Responses 课程示例仍需实际验证，不能将文档兼容性视为端到端验证。

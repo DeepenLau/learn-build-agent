@@ -723,13 +723,74 @@ export const GUEST_RUNTIME = String.raw`
     };
   }
 
+  // ---------------- 真实调用（保存了真实模型以后的「运行」） ----------------
+  // 请求由宿主发出：沙箱只交出请求体，服务地址和 Key 都用学习者在「真实模型」里填的，这里拿不到
+  var realMode = false;
+  var realModelName = '';
+  function realError(r) {
+    var e = new Error(r.message);
+    e.name = r.name || 'Error';
+    if (r.status) e.status = r.status;
+    return e;
+  }
+  function realStart(req, requestOptions) {
+    calls++;
+    if (calls > activeCap) { trace.push({ kind: 'limit', n: ++seq }); throw MockError('平台中止：这次运行已经请求了 ' + activeCap + ' 次真实模型。为了不一直扣费，真实运行每次最多请求 ' + activeCap + ' 次。', true); }
+    var signal = requestOptions && requestOptions.signal;
+    // 课时代码里的模型名是按 OpenAI 写的，换成学习者保存的模型名，换了服务也不用改代码
+    if (realModelName && req && typeof req === 'object') req = Object.assign({}, req, { model: realModelName });
+    var step = { kind: 'model', n: ++seq, request: clone(req), signal: !!signal, real: true, pending: true };
+    trace.push(step);
+    if (signal && signal.aborted) { delete step.pending; step.error = '请求被取消（AbortError）'; throw realError({ name: 'AbortError', message: '请求已取消' }); }
+    var id = __hostModelStart(JSON.stringify(req === undefined ? null : req));
+    var onAbort = function () { __hostModelAbort(id); };
+    if (signal) signal.addEventListener('abort', onAbort);
+    var finish = function (r) {
+      delete step.pending;
+      if (signal) signal.removeEventListener('abort', onAbort);
+      if (!r.ok) { step.error = r.name === 'AbortError' ? '请求被取消（AbortError）' : r.message; throw realError(r); }
+    };
+    return { id: id, step: step, finish: finish };
+  }
+  async function realCreate(req, requestOptions) {
+    var call = realStart(req, requestOptions);
+    var r = JSON.parse(await __hostModelResult(call.id));
+    call.finish(r);
+    call.step.response = clone(r.response);
+    return r.response;
+  }
+  function realStream(req, requestOptions) {
+    var call = realStart(req, requestOptions);
+    var done = false;
+    var iterator = {
+      next: async function () {
+        if (done) return { done: true, value: undefined };
+        var r = JSON.parse(await __hostModelNext(call.id));
+        if (!r.ok) { done = true; call.finish(r); }
+        if (r.done) { done = true; call.finish(r); return { done: true, value: undefined }; }
+        var event = r.event;
+        if (event && event.response && /^response\.(completed|incomplete|failed)$/.test(event.type)) call.step.response = clone(event.response);
+        return { done: false, value: event };
+      },
+      // for await 里 break 或抛错时，取消还没读完的请求
+      return: async function () {
+        if (!done) { done = true; __hostModelAbort(call.id); call.finish({ ok: true }); }
+        return { done: true, value: undefined };
+      }
+    };
+    iterator[Symbol.asyncIterator] = function () { return iterator; };
+    return iterator;
+  }
+
   // 模拟的 openai 包：课时代码写 import OpenAI from "openai"，编译时换成这个类。
   // 只实现课程用到的 client.responses.create，stream: true 时返回可以 for await 的事件流。
+  // 真实运行时改为请求学习者填的服务；这里的 options（baseURL、apiKey）不会被使用
   function OpenAI(options) {
     if (!(this instanceof OpenAI)) throw new TypeError('OpenAI 是一个类，要用 new OpenAI() 创建客户端。');
     this.options = options || {};
     this.responses = {
       create: async function (req, requestOptions) {
+        if (realMode) return req && req.stream ? realStream(req, requestOptions) : realCreate(req, requestOptions);
         if (req && req.stream) return modelStream(req, requestOptions);
         return model(req, requestOptions);
       }
@@ -946,8 +1007,10 @@ export const GUEST_RUNTIME = String.raw`
     var t0 = Date.now();
     var provides = payload.provides;
     state.mode = payload.mode;
+    realMode = !!payload.real;
     if (payload.mode === 'run') {
       reset(provides);
+      if (realMode) { activeCap = payload.real.cap; realModelName = payload.real.model || ''; }
       var error = null;
       try {
         var exp = await load(provides);

@@ -9,8 +9,8 @@ import { highlightJson } from './highlight';
 import type { TraceStep } from '@/lib/lessons/types';
 
 export type RunView =
-  | { status: 'ok' | 'error'; error: RunError | null; logs: LogLine[]; trace: TraceStep[]; calls: number; ms: number; fromStarter?: boolean }
-  | { status: 'timeout'; logs: LogLine[]; trace: TraceStep[]; calls: number; ms: number; fromStarter?: boolean }
+  | { status: 'ok' | 'error'; error: RunError | null; logs: LogLine[]; trace: TraceStep[]; calls: number; ms: number; fromStarter?: boolean; real?: boolean }
+  | { status: 'timeout'; logs: LogLine[]; trace: TraceStep[]; calls: number; ms: number; fromStarter?: boolean; real?: boolean }
   | { status: 'failure'; message: string; title?: string };
 
 export type ResultTab = 'output' | 'trace' | 'checks';
@@ -248,7 +248,7 @@ function OutputView({ run, running, onTrace }: { run: RunView | null; running: '
   const logs = run.logs.length
     ? <pre className="m-0 font-mono text-[13px] leading-relaxed whitespace-pre-wrap break-words">{run.logs.map((l, i) => <span key={i} className={cn('block', l.k === 'error' && 'text-destructive')}>{l.t}</span>)}</pre>
     : <p className="text-[13px] text-muted-foreground">（没有输出）</p>;
-  const meta = <span className="text-muted-foreground">{run.fromStarter && '起点代码 · '}模型请求 {run.calls} 次 · {(run.ms / 1000).toFixed(2)} 秒</span>;
+  const meta = <span className="text-muted-foreground">{run.fromStarter && '起点代码 · '}{run.real ? '真实模型请求' : '模型请求'} {run.calls} 次 · {(run.ms / 1000).toFixed(2)} 秒</span>;
   if (run.status === 'timeout') {
     return (
       <>

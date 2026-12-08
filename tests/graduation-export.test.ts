@@ -31,6 +31,20 @@ test('课时代码更新前通过的旧草稿不拼进导出包，改用参考�
   assert.ok(mini.includes('client.responses.create'), '应改用参考实现');
 });
 
+test('开着真实模型时保存的草稿，导出时模型名换回课程默认值', () => {
+  const reference = referenceOf(lessons.graduation);
+  assert.ok(reference.includes('model: "gpt-4.1-mini"'));
+  const saved: SavedLesson = {
+    phase: 'write',
+    code: reference.split('model: "gpt-4.1-mini"').join('model: "deepseek-flash"'),
+    pending: null, ran: true, submitted: true, passed: true, hints: 0,
+    version: practiceVersion(lessons.graduation.practice),
+    model: 'deepseek-flash',
+  };
+  const mini = String(buildGraduationFiles((id) => (id === 'graduation' ? saved : null))[0].content);
+  assert.ok(!mini.includes('deepseek-flash') && mini.includes('model: "gpt-4.1-mini"'));
+});
+
 test('结课导出 zip 解压后可用 bun 和 node 运行 mini-agent.ts 与 checks.ts', () => {
   const savedGrad: SavedLesson = {
     phase: 'write',

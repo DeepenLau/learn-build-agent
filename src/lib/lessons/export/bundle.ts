@@ -1,5 +1,6 @@
 import { lessons } from '../curriculum';
 import { referenceOf } from '../practice';
+import { LESSON_MODEL, swapModel } from '../model-name';
 import { loadLesson, practiceVersion, type SavedLesson } from '../progress';
 import { createZip, type ZipEntry } from './zip';
 
@@ -29,7 +30,8 @@ function pickSource(id: string, getSaved: (lessonId: string) => SavedLesson | nu
   const lesson = lessons[id];
   // 课时代码更新前通过的草稿可能还是旧写法，不能拼进导出包
   if (lesson && saved?.passed && saved.version === practiceVersion(lesson.practice) && saved.code.trim()) {
-    return { code: stripLessonHeader(saved.code), fromUser: true };
+    // 开着真实模型时草稿里的模型名换成了保存的那个，下载的代码统一换回课程默认的模型名
+    return { code: stripLessonHeader(swapModel(saved.code, saved.model ?? LESSON_MODEL, LESSON_MODEL)), fromUser: true };
   }
   return { code: stripLessonHeader(lesson ? referenceOf(lesson) : ''), fromUser: false };
 }
@@ -518,7 +520,7 @@ DeepSeek 兼容接口只需额外设置 \`OPENAI_BASE_URL\` 和 \`OPENAI_MODEL\`
 \`\`\`sh
 OPENAI_API_KEY=你的DeepSeek密钥 \\
 OPENAI_BASE_URL=https://api.deepseek.com \\
-OPENAI_MODEL=deepseek-chat \\
+OPENAI_MODEL=deepseek-flash \\
 bun mini-agent.ts
 \`\`\`
 `;

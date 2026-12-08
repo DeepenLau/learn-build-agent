@@ -10,23 +10,27 @@ export const chapterE: Record<string, LessonData> = {
     goal: '写出兼容 OpenAI 与 DeepSeek 的客户端配置和请求体，不硬编码密钥，也不依赖不兼容字段。',
     body: [
       '主线课时全部用模拟模型，不需要密钥。课时代码用的就是官方 <code>openai</code> SDK。放到本地后，给 <code>new OpenAI({ apiKey, baseURL })</code> 传上密钥和服务地址，再把请求里的 <code>model</code> 换成对应的模型名，就能接 OpenAI 或兼容接口（如 DeepSeek）。',
-      '沙箱里不发真实网络请求，也不保存任何密钥。密钥只从环境变量读取，不写进源码（临时密钥边界见 ADR 0003）。另外 DeepSeek 不支持 <code>previous_response_id</code>，所以始终显式传完整 <code>input</code> 数组最稳妥。',
+      '密钥只从环境变量读取，不写进源码。这一课只在沙箱里检查配置，不发网络请求。想让课时代码真的请求模型，点页面顶部的「真实模型」，保存服务地址、模型名和 Key，之后每一课的「运行」都会改用它。',
+      'DeepSeek 的旧模型名 <code>deepseek-chat</code> 已经停用，现在用 <code>deepseek-flash</code>。它的 Responses 接口不保存对话，也不支持 <code>previous_response_id</code>，所以每次都要显式传完整的 <code>input</code> 数组。',
     ],
     task: [
-      '实现 <code>buildClientConfig(provider, env)</code>：<code>"openai"</code> 用 <code>https://api.openai.com/v1</code>、<code>OPENAI_API_KEY</code> 和默认模型 <code>"gpt-4.1-mini"</code>；<code>"deepseek"</code> 用 <code>https://api.deepseek.com</code>、<code>DEEPSEEK_API_KEY</code> 和默认模型 <code>"deepseek-chat"</code>。缺少密钥时抛出错误。',
+      '实现 <code>buildClientConfig(provider, env)</code>：<code>"openai"</code> 用 <code>https://api.openai.com/v1</code>、<code>OPENAI_API_KEY</code> 和默认模型 <code>"gpt-4.1-mini"</code>；<code>"deepseek"</code> 用 <code>https://api.deepseek.com</code>、<code>DEEPSEEK_API_KEY</code> 和默认模型 <code>"deepseek-flash"</code>。环境变量里有 <code>OPENAI_BASE_URL</code>、<code>OPENAI_MODEL</code>（DeepSeek 是 <code>DEEPSEEK_BASE_URL</code>、<code>DEEPSEEK_MODEL</code>）时，优先用环境变量的值。缺少密钥时抛出错误。',
       '实现 <code>buildRequest(modelName, input, tools)</code>：构造标准的 Responses 请求对象 <code>{ model, input, tools }</code>，不包含 <code>previous_response_id</code>。',
     ],
     api: [['previewConfig(config)', '平台提供的配置检查函数，不发起网络请求，返回脱敏后的预览结果。']],
     hints: [
-      '先判断 <code>provider === "deepseek"</code>，分别取对应的 <code>baseURL</code>、环境变量里的 <code>apiKey</code> 和默认模型名。',
+      '先判断 <code>provider === "deepseek"</code>，再分别取环境变量里的 <code>apiKey</code>。<code>baseURL</code> 和模型名先看环境变量，没有再用默认值，比如 <code>env.OPENAI_MODEL || "gpt-4.1-mini"</code>。',
       '缺密钥时 <code>if (!apiKey) throw new Error("缺少 API Key")</code>，切勿给默认值或把真实密钥写死在代码里。',
     ],
-    after: '这套配置和结课下载里的 runtime.ts 完全一致：本地执行 OPENAI_API_KEY=... bun mini-agent.ts 即可切到真实 OpenAI；再加 OPENAI_BASE_URL=https://api.deepseek.com 和 OPENAI_MODEL=deepseek-chat 就能切到 DeepSeek。',
+    after: '这套配置和结课下载里的 runtime.ts 完全一致：本地执行 OPENAI_API_KEY=... bun mini-agent.ts 即可切到真实 OpenAI；再加 OPENAI_BASE_URL=https://api.deepseek.com 和 OPENAI_MODEL=deepseek-flash 就能切到 DeepSeek。',
     tryNext: '试着把 env 设成空对象 {} 调用 buildClientConfig，确认缺少密钥时会立刻报错。',
     file: 'real-model-config.ts', provides: ['previewConfig'], exports: ['main', 'buildClientConfig', 'buildRequest'],
     starter: `// 已提供：previewConfig(config)（只在沙箱校验配置，不发真实网络请求）
 
-function buildClientConfig(provider: "openai" | "deepseek", env: Record<string, string | undefined>) {
+function buildClientConfig(
+  provider: "openai" | "deepseek",
+  env: Record<string, string | undefined>,
+) {
   // TODO：没有按供应商切换 baseURL/model，也没有校验环境变量里的密钥
   return { baseURL: "", apiKey: "", model: "" };
 }
@@ -36,25 +40,43 @@ function buildRequest(modelName: string, input: any[], tools: any[] = []) {
 }
 
 async function main() {
-  const env = { OPENAI_API_KEY: "sk-demo-openai-0001", DEEPSEEK_API_KEY: "sk-demo-ds-0002" };
+  // 模拟的环境变量，里面是示例值，不是真实密钥
+  const env = {
+    OPENAI_API_KEY: "sk-demo-openai-0001",
+    DEEPSEEK_API_KEY: "sk-demo-ds-0002",
+  };
   console.log("OpenAI：", previewConfig(buildClientConfig("openai", env)));
   console.log("DeepSeek：", previewConfig(buildClientConfig("deepseek", env)));
-  console.log("请求体：", buildRequest("deepseek-chat", [{ role: "user", content: "杭州现在多少度？" }]));
+  console.log(
+    "请求体：",
+    buildRequest("deepseek-flash", [
+      { role: "user", content: "杭州现在多少度？" },
+    ]),
+  );
 }
 `,
     practice: `// 已提供：previewConfig(config)（只在沙箱校验配置，不发真实网络请求）
 
-function buildClientConfig(provider: "openai" | "deepseek", env: Record<string, string | undefined>) {
+function buildClientConfig(
+  provider: "openai" | "deepseek",
+  env: Record<string, string | undefined>,
+) {
   // 按供应商读取对应的环境变量和默认模型，不硬编码任何密钥
 @@  const isDeepSeek = provider === "deepseek";
 @@  const apiKey = isDeepSeek ? env.DEEPSEEK_API_KEY : env.OPENAI_API_KEY;
 @@  if (!apiKey || apiKey.trim() === "") {
-@@    throw new Error("缺少环境变量：" + (isDeepSeek ? "DEEPSEEK_API_KEY" : "OPENAI_API_KEY"));
+@@    throw new Error(
+@@      "缺少环境变量：" + (isDeepSeek ? "DEEPSEEK_API_KEY" : "OPENAI_API_KEY"),
+@@    );
 @@  }
 @@  return {
-@@    baseURL: isDeepSeek ? (env.DEEPSEEK_BASE_URL || "https://api.deepseek.com") : (env.OPENAI_BASE_URL || "https://api.openai.com/v1"),
+@@    baseURL: isDeepSeek
+@@      ? env.DEEPSEEK_BASE_URL || "https://api.deepseek.com"
+@@      : env.OPENAI_BASE_URL || "https://api.openai.com/v1",
 @@    apiKey,
-@@    model: isDeepSeek ? (env.DEEPSEEK_MODEL || "deepseek-chat") : (env.OPENAI_MODEL || "gpt-4.1-mini"),
+@@    model: isDeepSeek
+@@      ? env.DEEPSEEK_MODEL || "deepseek-flash"
+@@      : env.OPENAI_MODEL || "gpt-4.1-mini",
 @@  };
 }
 
@@ -64,10 +86,19 @@ function buildRequest(modelName: string, input: any[], tools: any[] = []) {
 }
 
 async function main() {
-  const env = { OPENAI_API_KEY: "sk-demo-openai-0001", DEEPSEEK_API_KEY: "sk-demo-ds-0002" };
+  // 模拟的环境变量，里面是示例值，不是真实密钥
+  const env = {
+    OPENAI_API_KEY: "sk-demo-openai-0001",
+    DEEPSEEK_API_KEY: "sk-demo-ds-0002",
+  };
   console.log("OpenAI：", previewConfig(buildClientConfig("openai", env)));
   console.log("DeepSeek：", previewConfig(buildClientConfig("deepseek", env)));
-  console.log("请求体：", buildRequest("deepseek-chat", [{ role: "user", content: "杭州现在多少度？" }]));
+  console.log(
+    "请求体：",
+    buildRequest("deepseek-flash", [
+      { role: "user", content: "杭州现在多少度？" },
+    ]),
+  );
 }
 `,
     checks: [
@@ -77,7 +108,11 @@ async function main() {
       }},
       { label: 'DeepSeek 配置使用兼容地址和模型名', test: async (ctx) => {
         const cfg = ctx.exp.buildClientConfig('deepseek', { DEEPSEEK_API_KEY: 'sk-ds-9999' });
-        ctx.expect(cfg.baseURL === 'https://api.deepseek.com' && cfg.apiKey === 'sk-ds-9999' && cfg.model === 'deepseek-chat', `DeepSeek 配置：${JSON.stringify(cfg)}`);
+        ctx.expect(cfg.baseURL === 'https://api.deepseek.com' && cfg.apiKey === 'sk-ds-9999' && cfg.model === 'deepseek-flash', `DeepSeek 配置：${JSON.stringify(cfg)}`);
+      }},
+      { label: '环境变量里配了服务地址和模型名时优先使用', test: async (ctx) => {
+        const cfg = ctx.exp.buildClientConfig('openai', { OPENAI_API_KEY: 'sk-test-1234', OPENAI_BASE_URL: 'https://api.deepseek.com', OPENAI_MODEL: 'deepseek-flash' });
+        ctx.expect(cfg.baseURL === 'https://api.deepseek.com' && cfg.model === 'deepseek-flash', `配了 OPENAI_BASE_URL 和 OPENAI_MODEL 以后：${JSON.stringify(cfg)}。本地运行时就靠这两个环境变量切换服务和模型。`);
       }},
       { label: '缺少 API Key 时明确报错，不会返回空密钥', test: async (ctx) => {
         let threw = false;
@@ -85,8 +120,8 @@ async function main() {
         ctx.expect(threw, '环境变量没有 OPENAI_API_KEY 时应该抛出错误。');
       }},
       { label: '请求体兼容 DeepSeek（不含 previous_response_id）', test: async (ctx) => {
-        const req = ctx.exp.buildRequest('deepseek-chat', [{ role: 'user', content: '你好' }], []);
-        ctx.expect(req.model === 'deepseek-chat' && Array.isArray(req.input) && !('previous_response_id' in req), `请求体：${JSON.stringify(req)}`);
+        const req = ctx.exp.buildRequest('deepseek-flash', [{ role: 'user', content: '你好' }], []);
+        ctx.expect(req.model === 'deepseek-flash' && Array.isArray(req.input) && !('previous_response_id' in req), `请求体：${JSON.stringify(req)}`);
       }},
     ],
     mistakes: [
@@ -101,6 +136,7 @@ async function main() {
       '长回答如果等全部生成完再显示，用户要干等好几秒。流式输出（Streaming）让模型每生成几个字就发一个 <code>response.output_text.delta</code> 事件。',
       '请求里加上 <code>stream: true</code> 后，<code>client.responses.create</code> 返回一串事件，可以用 <code>for await</code> 逐个读取。',
       '起点代码还是一次性拿完整响应，<code>onDelta</code> 从未被调用，也无法中途停止。',
+      '想看真实效果，可以点页面顶部的「真实模型」，保存服务地址、模型名和 Key 再运行，文字会从真实模型一块块传回来。代码里的 <code>model</code> 会换成你保存的模型名。',
     ],
     task: [
       '请求时加上 <code>stream: true</code>，第二个参数传 <code>{ signal }</code>，再用 <code>for await (const event of stream)</code> 逐个读取事件。',
@@ -121,9 +157,16 @@ async function main() {
 
 const client = new OpenAI();
 
-async function streamAsk(question: string, onDelta: (chunk: string) => void, signal?: AbortSignal) {
+async function streamAsk(
+  question: string,
+  onDelta: (chunk: string) => void,
+  signal?: AbortSignal,
+) {
   // TODO：没有用流式接口，onDelta 没被触发，也无法中途取消
-  const res = await client.responses.create({ model: "gpt-4.1-mini", input: question });
+  const res = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input: question,
+  });
   return { text: res.output_text, aborted: false };
 }
 
@@ -138,7 +181,11 @@ async function main() {
 
 const client = new OpenAI();
 
-async function streamAsk(question: string, onDelta: (chunk: string) => void, signal?: AbortSignal) {
+async function streamAsk(
+  question: string,
+  onDelta: (chunk: string) => void,
+  signal?: AbortSignal,
+) {
   let text = "";
 @@  try {
 @@    const stream = await client.responses.create(
