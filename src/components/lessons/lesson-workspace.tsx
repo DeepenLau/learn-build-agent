@@ -1,10 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useDefaultLayout } from 'react-resizable-panels';
 import { AlignLeftIcon, ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, DownloadIcon, EyeIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { startRun, warmUpRunner } from '@/lib/lessons/client';
@@ -170,11 +172,10 @@ function Workspace({ lesson }: { lesson: Lesson }) {
     <TooltipProvider delay={300}>
       <div className="flex h-dvh flex-col bg-background text-foreground">
         <Header lesson={lesson} passed={passed} prevId={prevId} nextId={nextId} />
-        <main className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(320px,40%)_1fr]">
-          <div className="overflow-auto border-b lg:border-r lg:border-b-0">
-            <LessonText lesson={lesson} saved={saved} guess={guess} onGuess={setGuess} onHint={() => setSaved((s) => ({ ...s, hints: Math.min(lesson.hints.length, s.hints + 1) }))} nextId={nextId} />
-          </div>
-          <div className="grid min-h-[70dvh] grid-rows-[minmax(0,1fr)_auto_minmax(180px,36%)] lg:min-h-0">
+        <SplitLayout
+          lessonPane={<LessonText lesson={lesson} saved={saved} guess={guess} onGuess={setGuess} onHint={() => setSaved((s) => ({ ...s, hints: Math.min(lesson.hints.length, s.hints + 1) }))} nextId={nextId} />}
+        >
+          <div className="grid h-full min-h-[70dvh] grid-rows-[minmax(0,1fr)_auto_minmax(180px,36%)] lg:min-h-0">
             <div className="flex min-h-0 flex-col">
               <FileBar lesson={lesson} progress={progress} formatted={!!saved.formatted} peek={peek} showGhost={showGhost} onToggleGhost={() => setShowGhost((v) => !v)} />
               <StepBar progress={progress} onRunStarter={() => execute('run', true)} />
@@ -227,9 +228,46 @@ function Workspace({ lesson }: { lesson: Lesson }) {
               <ResultPanel tab={tab} onTab={setTab} running={running} run={run} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} />
             </div>
           </div>
-        </main>
+        </SplitLayout>
       </div>
     </TooltipProvider>
+  );
+}
+
+const DESKTOP = '(min-width: 64rem)'; // 与 Tailwind 的 lg 断点一致
+const subscribeDesktop = (onChange: () => void) => {
+  const mq = window.matchMedia(DESKTOP);
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
+};
+// 分栏宽度存在 localStorage；存储不可用时只是记不住宽度
+const layoutStorage = {
+  getItem: (key: string) => { try { return localStorage.getItem(key); } catch { return null; } },
+  setItem: (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* 忽略 */ } },
+};
+
+/** 宽屏时课文和编辑器左右分栏，中间的分界线可以拖动；窄屏时上下排列。 */
+function SplitLayout({ lessonPane, children }: { lessonPane: ReactNode; children: ReactNode }) {
+  const desktop = useSyncExternalStore(subscribeDesktop, () => window.matchMedia(DESKTOP).matches, () => true);
+  const { defaultLayout, onLayoutChanged } = useDefaultLayout({ id: 'agent-lab:lesson-split', storage: layoutStorage });
+  if (!desktop) {
+    return (
+      <main className="min-h-0 flex-1 overflow-auto">
+        <div className="border-b">{lessonPane}</div>
+        {children}
+      </main>
+    );
+  }
+  return (
+    <main className="min-h-0 flex-1">
+      <ResizablePanelGroup defaultLayout={defaultLayout} onLayoutChanged={onLayoutChanged}>
+        <ResizablePanel id="lesson" defaultSize="40" minSize={280} maxSize="60">
+          <div className="h-full overflow-auto">{lessonPane}</div>
+        </ResizablePanel>
+        <ResizableHandle withHandle aria-label="拖动调整课文和编辑器的宽度" className="after:w-2 data-[separator=active]:bg-primary data-[separator=hover]:bg-primary/50" />
+        <ResizablePanel id="editor" minSize={480}>{children}</ResizablePanel>
+      </ResizablePanelGroup>
+    </main>
   );
 }
 
