@@ -924,13 +924,24 @@ export const GUEST_RUNTIME = String.raw`
 
   // ---------------- 执行 ----------------
   var fmt = function (v) { if (typeof v === 'string') return v; try { return JSON.stringify(v, null, 2); } catch (e) { return String(v); } };
+  // 「运行」时每条输出都同步交给宿主，界面边跑边显示
+  var emit = function (line) {
+    logs.push(line);
+    if (state.mode === 'run' && typeof __hostLog === 'function') __hostLog(JSON.stringify(line));
+  };
+  var logLine = function (k, args) { emit({ k: k, t: Array.prototype.map.call(args, fmt).join(' ') }); };
   var fakeConsole = {
-    log: function () { logs.push({ k: 'log', t: Array.prototype.map.call(arguments, fmt).join(' ') }); },
-    info: function () { logs.push({ k: 'log', t: Array.prototype.map.call(arguments, fmt).join(' ') }); },
-    warn: function () { logs.push({ k: 'warn', t: Array.prototype.map.call(arguments, fmt).join(' ') }); },
-    error: function () { logs.push({ k: 'error', t: Array.prototype.map.call(arguments, fmt).join(' ') }); }
+    log: function () { logLine('log', arguments); },
+    info: function () { logLine('log', arguments); },
+    warn: function () { logLine('warn', arguments); },
+    error: function () { logLine('error', arguments); }
   };
   globalThis.console = fakeConsole;
+  // 和 Node 一样，process.stdout.write 输出后不换行，流式输出可以一块块接在同一行后面
+  globalThis.process = {
+    env: {},
+    stdout: { write: function (chunk) { emit({ k: 'log', t: String(chunk), w: true }); return true; } }
+  };
   function lineOf(err) {
     var m = String(err && err.stack || '').match(/lesson\.js:(\d+)/);
     return m ? Number(m[1]) : null;

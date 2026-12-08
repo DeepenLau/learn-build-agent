@@ -20,6 +20,8 @@ interface ResultPanelProps {
   onTab: (tab: ResultTab) => void;
   running: 'run' | 'submit' | null;
   run: RunView | null;
+  /** 「运行」进行中已经收到的输出，边跑边显示。 */
+  live: LogLine[] | null;
   checks: CheckResult[] | null;
   traceFrom: 'run' | 'check';
   onTraceFrom: (from: 'run' | 'check') => void;
@@ -186,7 +188,7 @@ const Count = ({ children, tone }: { children: React.ReactNode; tone?: 'good' | 
   <span className={cn('ml-1 rounded-full bg-muted px-1.5 text-[11px]', tone === 'good' && 'bg-role-agent-soft text-role-agent', tone === 'bad' && 'bg-destructive/10 text-destructive')}>{children}</span>
 );
 
-export function ResultPanel({ tab, onTab, running, run, checks, traceFrom, onTraceFrom }: ResultPanelProps) {
+export function ResultPanel({ tab, onTab, running, run, live, checks, traceFrom, onTraceFrom }: ResultPanelProps) {
   const firstFail = checks?.find((c) => !c.ok && !c.skipped) ?? null;
   const passed = checks ? checks.filter((c) => c.ok).length : 0;
   const runTrace = run && run.status !== 'failure' ? run.trace : [];
@@ -200,7 +202,7 @@ export function ResultPanel({ tab, onTab, running, run, checks, traceFrom, onTra
         <TabButton active={tab === 'checks'} onClick={() => onTab('checks')}>检查{checks && <Count tone={passed === checks.length ? 'good' : 'bad'}>{passed}/{checks.length}</Count>}</TabButton>
       </div>
       <div className="min-h-0 flex-1 overflow-auto px-3.5 py-3 text-sm">
-        {tab === 'output' && <OutputView run={run} running={running} onTrace={() => { onTraceFrom('run'); onTab('trace'); }} />}
+        {tab === 'output' && <OutputView run={run} running={running} live={live} onTrace={() => { onTraceFrom('run'); onTab('trace'); }} />}
         {tab === 'trace' && (
           traceSteps.length === 0
             ? <p className="text-[13px] text-muted-foreground">运行后，这里按轮次列出每一次模型请求，它请求的工具调用挂在下面。点开一轮，能看到这次发给模型的 input 比上一轮多了什么。</p>
@@ -242,11 +244,28 @@ export function ResultPanel({ tab, onTab, running, run, checks, traceFrom, onTra
   );
 }
 
-function OutputView({ run, running, onTrace }: { run: RunView | null; running: 'run' | 'submit' | null; onTrace: () => void }) {
+/** console.log 每条占一行；process.stdout.write 的内容不换行，接着往后写。 */
+function LogText({ logs }: { logs: LogLine[] }) {
+  return (
+    <pre className="m-0 font-mono text-[13px] leading-relaxed whitespace-pre-wrap break-words">
+      {logs.map((l, i) => <span key={i} className={cn(l.k === 'error' && 'text-destructive')}>{l.t}{!l.w && i < logs.length - 1 && '\n'}</span>)}
+    </pre>
+  );
+}
+
+function OutputView({ run, running, live, onTrace }: { run: RunView | null; running: 'run' | 'submit' | null; live: LogLine[] | null; onTrace: () => void }) {
+  if (!run && running === 'run' && live?.length) {
+    return (
+      <>
+        <div className="mb-2 text-[12.5px] text-muted-foreground">运行中…</div>
+        <LogText logs={live} />
+      </>
+    );
+  }
   if (!run) return <p className="text-[13px] text-muted-foreground">{running ? '运行中…' : '这里显示 console.log 的内容。'}</p>;
   if (run.status === 'failure') return <ErrorBox title={run.title ?? '执行器出错'}>{run.message}</ErrorBox>;
   const logs = run.logs.length
-    ? <pre className="m-0 font-mono text-[13px] leading-relaxed whitespace-pre-wrap break-words">{run.logs.map((l, i) => <span key={i} className={cn('block', l.k === 'error' && 'text-destructive')}>{l.t}</span>)}</pre>
+    ? <LogText logs={run.logs} />
     : <p className="text-[13px] text-muted-foreground">（没有输出）</p>;
   const meta = <span className="text-muted-foreground">{run.fromStarter && '起点代码 · '}{run.real ? '真实模型请求' : '模型请求'} {run.calls} 次 · {(run.ms / 1000).toFixed(2)} 秒</span>;
   if (run.status === 'timeout') {

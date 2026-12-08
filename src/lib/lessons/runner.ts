@@ -5,7 +5,8 @@ import { createModelBridge, REAL_CALL_CAP, type ModelBridge, type RealModelConfi
 import { PROVIDED_NAMES, type ProvidedName, type TraceStep } from './types';
 
 export interface RunError { message: string; line?: number; mock?: boolean; limit?: boolean; runtime?: boolean }
-export interface LogLine { k: 'log' | 'warn' | 'error'; t: string }
+/** 一条输出。w 为 true 表示来自 process.stdout.write，末尾不换行。 */
+export interface LogLine { k: 'log' | 'warn' | 'error'; t: string; w?: boolean }
 export interface CheckResult { label: string; ok: boolean; skipped?: boolean; error?: RunError | null; trace: TraceStep[]; calls: number }
 
 export interface RunRequest {
@@ -37,7 +38,8 @@ function factorySource(js: string, exportsList: string[]) {
 }
 
 /** 在一个全新的 QuickJS 环境里运行一次课时代码或一组检查。 */
-export async function runLesson(request: RunRequest): Promise<RunOutcome> {
+/** onLog：「运行」时每输出一条就回调一次，界面可以边跑边显示。 */
+export async function runLesson(request: RunRequest, hooks: { onLog?: (line: LogLine) => void } = {}): Promise<RunOutcome> {
   const QuickJS = await loadEngine();
   const started = Date.now();
   const deadline = started + request.timeMs;
@@ -105,6 +107,11 @@ export async function runLesson(request: RunRequest): Promise<RunOutcome> {
     });
     vm.setProp(vm.global, '__hostSetTimeout', setTimer); setTimer.dispose();
     vm.setProp(vm.global, '__hostClearTimeout', clearTimer); clearTimer.dispose();
+    const onLog = hooks.onLog;
+    if (onLog && request.mode === 'run') {
+      const hostLog = vm.newFunction('__hostLog', (line) => { onLog(JSON.parse(vm.getString(line))); });
+      vm.setProp(vm.global, '__hostLog', hostLog); hostLog.dispose();
+    }
     if (request.real) {
       bridge = createModelBridge(request.real.config);
       exposeModelBridge(bridge);

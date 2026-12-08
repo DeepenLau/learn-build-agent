@@ -12,6 +12,7 @@ export const chapterE: Record<string, LessonData> = {
       '长回答如果等全部生成完再显示，用户要干等好几秒。流式输出（Streaming）让模型每生成几个字就发一个 <code>response.output_text.delta</code> 事件。',
       '请求里加上 <code>stream: true</code> 后，<code>client.responses.create</code> 返回一串事件，可以用 <code>for await</code> 逐个读取。',
       '起点代码还是一次性拿完整响应，<code>onDelta</code> 从未被调用，也无法中途停止。',
+      '<code>main</code> 已经写好：每收到一块就用 <code>process.stdout.write</code> 打印出来。它和 <code>console.log</code> 的区别是打印完不换行，所以一块块文字会接成一段。',
       '想看真实效果，可以点页面顶部的「真实模型」，保存服务地址、模型名和 Key 再运行，文字会从真实模型一块块传回来。代码里的 <code>model</code> 会换成你保存的模型名。',
     ],
     task: [
@@ -27,7 +28,7 @@ export const chapterE: Record<string, LessonData> = {
       '已收到的文字保存在 <code>let text = ""</code> 里，中途取消时也能保留前面已经输出的那一半。',
     ],
     after: '流式输出改善的是等待体感，中途取消省的是无谓的 token 和时间。界面上的"停止生成"按钮，背后调用的就是 controller.abort()。',
-    tryNext: '把 main 里的取消定时器从 90ms 改成 40ms，看看收到几块文字就停下了。',
+    tryNext: '在 main 里建一个 AbortController，把 controller.signal 传给 streamAsk，收到 5 块以后调用 controller.abort()，看看文字停在哪里。',
     file: 'streaming.ts', provides: [], exports: ['main', 'streamAsk'],
     starter: `import OpenAI from "openai";
 
@@ -47,10 +48,15 @@ async function streamAsk(
 }
 
 async function main() {
-  const chunks: string[] = [];
-  const res = await streamAsk("介绍一下杭州", (c) => chunks.push(c));
-  console.log("收到片段数：", chunks.length);
-  console.log("完整文本：", res.text);
+  let count = 0;
+  const res = await streamAsk("介绍一下杭州", (chunk) => {
+    count++;
+    // 收到一块就打印一块，不换行，文字接成一段
+    process.stdout.write(chunk);
+  });
+  // 一块都没收到，说明没走流式，只能一次性打印完整回答
+  if (count === 0) console.log(res.text);
+  console.log("\\n收到片段数：", count);
 }
 `,
     practice: `import OpenAI from "openai";
@@ -83,10 +89,15 @@ async function streamAsk(
 }
 
 async function main() {
-  const chunks: string[] = [];
-  const res = await streamAsk("介绍一下杭州", (c) => chunks.push(c));
-  console.log("收到片段数：", chunks.length);
-  console.log("完整文本：", res.text);
+  let count = 0;
+  const res = await streamAsk("介绍一下杭州", (chunk) => {
+    count++;
+    // 收到一块就打印一块，不换行，文字接成一段
+    process.stdout.write(chunk);
+  });
+  // 一块都没收到，说明没走流式，只能一次性打印完整回答
+  if (count === 0) console.log(res.text);
+  console.log("\\n收到片段数：", count);
 }
 `,
     checks: [

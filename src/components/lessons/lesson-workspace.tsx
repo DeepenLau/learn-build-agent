@@ -17,7 +17,7 @@ import { getRealModelConfig } from '@/lib/lessons/model-settings';
 import { LESSON_MODEL, swapModel } from '@/lib/lessons/model-name';
 import { parsePractice, progressOf, type PendingLine } from '@/lib/lessons/practice';
 import { loadLesson, passedKey, practiceVersion, saveLesson, subscribeProgress, type SavedLesson } from '@/lib/lessons/progress';
-import type { CheckResult } from '@/lib/lessons/runner';
+import type { CheckResult, LogLine } from '@/lib/lessons/runner';
 import type { Lesson } from '@/lib/lessons/types';
 import { CodeEditor } from './code-editor';
 import { RealModelButton, useRealModelConfig } from './real-model-dialog';
@@ -68,6 +68,8 @@ function Workspace({ lesson }: { lesson: Lesson }) {
   const passed = useMemo(() => new Set(passedIds.split(' ')), [passedIds]);
   const [running, setRunning] = useState<'run' | 'submit' | null>(null);
   const [run, setRun] = useState<RunView | null>(null);
+  // 「运行」进行中收到的输出，攒到下一帧再刷新，流式输出几百块也不会每块重渲染一次
+  const [live, setLive] = useState<LogLine[] | null>(null);
   const [checks, setChecks] = useState<CheckResult[] | null>(null);
   const [tab, setTab] = useState<ResultTab>('output');
   const [traceFrom, setTraceFrom] = useState<'run' | 'check'>('run');
@@ -110,6 +112,13 @@ function Workspace({ lesson }: { lesson: Lesson }) {
     setErrorLine(null);
     setTab(mode === 'run' ? 'output' : 'checks');
     setTraceFrom(mode === 'run' ? 'run' : 'check');
+    // 重新运行先清掉上一次的输出，这一次的输出边跑边显示
+    const buffer: { lines: LogLine[]; frame: number } = { lines: [], frame: 0 };
+    if (mode === 'run') { setRun(null); setLive(null); }
+    const onLog = mode === 'run' ? (line: LogLine) => {
+      buffer.lines.push(line);
+      buffer.frame ||= requestAnimationFrame(() => { buffer.frame = 0; setLive(buffer.lines.slice()); });
+    } : undefined;
     const { result, stop } = startRun({
       mode,
       source: fromStarter ? starterCode : saved.code,
@@ -118,10 +127,12 @@ function Workspace({ lesson }: { lesson: Lesson }) {
       timeMs: mode === 'run' ? (real ? REAL_RUN_MS : RUN_MS) : SUBMIT_MS,
       real: real && realConfig ? { config: realConfig } : undefined,
       checks: mode === 'submit' ? lesson.checks.map((c) => ({ label: c.label, src: c.test.toString() })) : undefined,
-    });
+    }, onLog);
     stopRef.current = stop;
     const reply = await result;
     stopRef.current = null;
+    cancelAnimationFrame(buffer.frame);
+    setLive(null);
     setRunning(null);
 
     if (mode === 'run') {
@@ -253,7 +264,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
               </AlertDialog>
             </div>
             <div className="flex min-h-0 flex-col border-t">
-              <ResultPanel tab={tab} onTab={setTab} running={running} run={run} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} />
+              <ResultPanel tab={tab} onTab={setTab} running={running} run={run} live={live} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} />
             </div>
           </div>
         </SplitLayout>
