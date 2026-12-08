@@ -180,24 +180,22 @@ export function CodeEditor({ value, pending, showGhost, errorLine, flash, readOn
         return;
       }
     }
-    // 灰色占位行里按 Tab：补全光标所在的整段连续灰色行（敲错的部分一并改正），光标跳到下一处还没写的行尾
+    // 灰色占位行里按 Tab：只补全光标所在这一行（敲错的部分一并改正），光标跳到下一处还没写的行、停在缩进之后。
+    // 这一行已经写完时只跳不改，所以可以连续按 Tab 一行行补下去
     if (e.key === 'Tab' && !e.shiftKey && showGhost && pending && mark && !mark.free && !ta.value.slice(a, b).includes('\n')) {
-      const isGhost = (i: number) => !!pending[i] && !pending[i]!.free;
-      let start = line, end = line;
-      while (start > 0 && isGhost(start - 1)) start--;
-      while (end < lines.length - 1 && isGhost(end + 1)) end++;
-      const next = lines.slice();
-      for (let i = start; i <= end; i++) next[i] = pending[i]!.text;
-      // 这一段已经写完时什么也不做，免得在敲对的行里插入空格
       e.preventDefault();
-      if (next.some((l, i) => l !== lines[i])) {
-        const undone = (i: number) => !!pending[i] && !isLineDone(next[i] ?? '', pending[i]!);
-        let target = next.findIndex((_, i) => i > end && undone(i));
-        if (target < 0) target = next.findIndex((_, i) => undone(i));
-        if (target < 0) target = end;
-        const joined = next.join('\n');
-        commit(joined, diffEdit(value, joined), lineEndOffset(joined, target));
-      }
+      const next = lines.slice();
+      next[line] = mark.text;
+      const undone = (i: number) => !!pending[i] && !isLineDone(next[i] ?? '', pending[i]!);
+      let target = next.findIndex((_, i) => i > line && undone(i));
+      if (target < 0) target = next.findIndex((_, i) => undone(i));
+      const joined = next.join('\n');
+      // 全部写完时光标停在这一行末尾
+      const at = target < 0
+        ? lineEndOffset(joined, line)
+        : lineEndOffset(joined, target) - next[target].length + next[target].match(/^\s*/)![0].length;
+      if (joined !== value) commit(joined, diffEdit(value, joined), at);
+      else placeCaret(ta, at);
       return;
     }
     if (e.key === 'Tab') {

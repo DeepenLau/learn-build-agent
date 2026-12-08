@@ -388,7 +388,7 @@ function StepBar({ progress, onRunStarter }: { progress: ReturnType<typeof progr
   if (!progress || progress.done > 0) return null;
   const how = progress.allFree
     ? '这一课没有灰色提示，带底色的空行按上方注释自己写。'
-    : `灰色的代码就是这一课要写的，照着敲：敲对的字恢复颜色，敲错的标红，在灰色行里按 Tab 补全这一段，按回车跳到下一行。${progress.someFree ? '带底色的空行没有提示，按上方注释自己写。' : ''}`;
+    : `灰色的代码就是这一课要写的，照着敲：敲对的字恢复颜色，敲错的标红，在灰色行里按 Tab 补全这一行，光标会跳到下一处要写的行，连着按可以一行行补下去；按回车跳到下一行。${progress.someFree ? '带底色的空行没有提示，按上方注释自己写。' : ''}`;
   return (
     <div className="flex flex-none items-center gap-2.5 border-b bg-primary-soft px-3 py-2 text-[13px] text-primary-soft-foreground">
       <span>{how}想先看看改之前有什么问题，可以运行起点代码。</span>
