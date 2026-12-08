@@ -1,136 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- 检查读取的是沙箱返回的松散数据 */
 import type { LessonData } from '../types';
 
-// 选修课时（E1～E9，互不依赖）
-const CHE = '选修 · 真实模型、协议与框架';
+// 选修课时（E1～E8，互不依赖）
+const CHE = '选修 · 流式、协议与框架';
 
 export const chapterE: Record<string, LessonData> = {
-  'real-model-config': {
-    num: 'E1', chapter: CHE, title: '换成真实模型：OpenAI 或 DeepSeek',
-    goal: '写出兼容 OpenAI 与 DeepSeek 的客户端配置和请求体，不硬编码密钥，也不依赖不兼容字段。',
-    body: [
-      '主线课时全部用模拟模型，不需要密钥。课时代码用的就是官方 <code>openai</code> SDK。放到本地后，给 <code>new OpenAI({ apiKey, baseURL })</code> 传上密钥和服务地址，再把请求里的 <code>model</code> 换成对应的模型名，就能接 OpenAI 或兼容接口（如 DeepSeek）。',
-      '密钥只从环境变量读取，不写进源码。这一课只在沙箱里检查配置，不发网络请求。想让课时代码真的请求模型，点页面顶部的「真实模型」，保存服务地址、模型名和 Key，之后每一课的「运行」都会改用它。',
-      'DeepSeek 的旧模型名 <code>deepseek-chat</code> 已经停用，现在用 <code>deepseek-flash</code>。它的 Responses 接口不保存对话，也不支持 <code>previous_response_id</code>，所以每次都要显式传完整的 <code>input</code> 数组。',
-    ],
-    task: [
-      '实现 <code>buildClientConfig(provider, env)</code>：<code>"openai"</code> 用 <code>https://api.openai.com/v1</code>、<code>OPENAI_API_KEY</code> 和默认模型 <code>"gpt-4.1-mini"</code>；<code>"deepseek"</code> 用 <code>https://api.deepseek.com</code>、<code>DEEPSEEK_API_KEY</code> 和默认模型 <code>"deepseek-flash"</code>。环境变量里有 <code>OPENAI_BASE_URL</code>、<code>OPENAI_MODEL</code>（DeepSeek 是 <code>DEEPSEEK_BASE_URL</code>、<code>DEEPSEEK_MODEL</code>）时，优先用环境变量的值。缺少密钥时抛出错误。',
-      '实现 <code>buildRequest(modelName, input, tools)</code>：构造标准的 Responses 请求对象 <code>{ model, input, tools }</code>，不包含 <code>previous_response_id</code>。',
-    ],
-    api: [['previewConfig(config)', '平台提供的配置检查函数，不发起网络请求，返回脱敏后的预览结果。']],
-    hints: [
-      '先判断 <code>provider === "deepseek"</code>，再分别取环境变量里的 <code>apiKey</code>。<code>baseURL</code> 和模型名先看环境变量，没有再用默认值，比如 <code>env.OPENAI_MODEL || "gpt-4.1-mini"</code>。',
-      '缺密钥时 <code>if (!apiKey) throw new Error("缺少 API Key")</code>，切勿给默认值或把真实密钥写死在代码里。',
-    ],
-    after: '这套配置和结课下载里的 runtime.ts 完全一致：本地执行 OPENAI_API_KEY=... bun mini-agent.ts 即可切到真实 OpenAI；再加 OPENAI_BASE_URL=https://api.deepseek.com 和 OPENAI_MODEL=deepseek-flash 就能切到 DeepSeek。',
-    tryNext: '试着把 env 设成空对象 {} 调用 buildClientConfig，确认缺少密钥时会立刻报错。',
-    file: 'real-model-config.ts', provides: ['previewConfig'], exports: ['main', 'buildClientConfig', 'buildRequest'],
-    starter: `// 已提供：previewConfig(config)（只在沙箱校验配置，不发真实网络请求）
-
-function buildClientConfig(
-  provider: "openai" | "deepseek",
-  env: Record<string, string | undefined>,
-) {
-  // TODO：没有按供应商切换 baseURL/model，也没有校验环境变量里的密钥
-  return { baseURL: "", apiKey: "", model: "" };
-}
-
-function buildRequest(modelName: string, input: any[], tools: any[] = []) {
-  return { model: modelName, input, tools, previous_response_id: "resp_old" };
-}
-
-async function main() {
-  // 模拟的环境变量，里面是示例值，不是真实密钥
-  const env = {
-    OPENAI_API_KEY: "sk-demo-openai-0001",
-    DEEPSEEK_API_KEY: "sk-demo-ds-0002",
-  };
-  console.log("OpenAI：", previewConfig(buildClientConfig("openai", env)));
-  console.log("DeepSeek：", previewConfig(buildClientConfig("deepseek", env)));
-  console.log(
-    "请求体：",
-    buildRequest("deepseek-flash", [
-      { role: "user", content: "杭州现在多少度？" },
-    ]),
-  );
-}
-`,
-    practice: `// 已提供：previewConfig(config)（只在沙箱校验配置，不发真实网络请求）
-
-function buildClientConfig(
-  provider: "openai" | "deepseek",
-  env: Record<string, string | undefined>,
-) {
-  // 按供应商读取对应的环境变量和默认模型，不硬编码任何密钥
-@@  const isDeepSeek = provider === "deepseek";
-@@  const apiKey = isDeepSeek ? env.DEEPSEEK_API_KEY : env.OPENAI_API_KEY;
-@@  if (!apiKey || apiKey.trim() === "") {
-@@    throw new Error(
-@@      "缺少环境变量：" + (isDeepSeek ? "DEEPSEEK_API_KEY" : "OPENAI_API_KEY"),
-@@    );
-@@  }
-@@  return {
-@@    baseURL: isDeepSeek
-@@      ? env.DEEPSEEK_BASE_URL || "https://api.deepseek.com"
-@@      : env.OPENAI_BASE_URL || "https://api.openai.com/v1",
-@@    apiKey,
-@@    model: isDeepSeek
-@@      ? env.DEEPSEEK_MODEL || "deepseek-flash"
-@@      : env.OPENAI_MODEL || "gpt-4.1-mini",
-@@  };
-}
-
-function buildRequest(modelName: string, input: any[], tools: any[] = []) {
-  // 显式传完整 input，不使用 DeepSeek 不兼容的 previous_response_id
-@@  return { model: modelName, input, tools };
-}
-
-async function main() {
-  // 模拟的环境变量，里面是示例值，不是真实密钥
-  const env = {
-    OPENAI_API_KEY: "sk-demo-openai-0001",
-    DEEPSEEK_API_KEY: "sk-demo-ds-0002",
-  };
-  console.log("OpenAI：", previewConfig(buildClientConfig("openai", env)));
-  console.log("DeepSeek：", previewConfig(buildClientConfig("deepseek", env)));
-  console.log(
-    "请求体：",
-    buildRequest("deepseek-flash", [
-      { role: "user", content: "杭州现在多少度？" },
-    ]),
-  );
-}
-`,
-    checks: [
-      { label: 'OpenAI 配置正确读取环境变量并使用官方地址', test: async (ctx) => {
-        const cfg = ctx.exp.buildClientConfig('openai', { OPENAI_API_KEY: 'sk-test-1234' });
-        ctx.expect(cfg.baseURL === 'https://api.openai.com/v1' && cfg.apiKey === 'sk-test-1234' && cfg.model === 'gpt-4.1-mini', `OpenAI 配置：${JSON.stringify(cfg)}`);
-      }},
-      { label: 'DeepSeek 配置使用兼容地址和模型名', test: async (ctx) => {
-        const cfg = ctx.exp.buildClientConfig('deepseek', { DEEPSEEK_API_KEY: 'sk-ds-9999' });
-        ctx.expect(cfg.baseURL === 'https://api.deepseek.com' && cfg.apiKey === 'sk-ds-9999' && cfg.model === 'deepseek-flash', `DeepSeek 配置：${JSON.stringify(cfg)}`);
-      }},
-      { label: '环境变量里配了服务地址和模型名时优先使用', test: async (ctx) => {
-        const cfg = ctx.exp.buildClientConfig('openai', { OPENAI_API_KEY: 'sk-test-1234', OPENAI_BASE_URL: 'https://api.deepseek.com', OPENAI_MODEL: 'deepseek-flash' });
-        ctx.expect(cfg.baseURL === 'https://api.deepseek.com' && cfg.model === 'deepseek-flash', `配了 OPENAI_BASE_URL 和 OPENAI_MODEL 以后：${JSON.stringify(cfg)}。本地运行时就靠这两个环境变量切换服务和模型。`);
-      }},
-      { label: '缺少 API Key 时明确报错，不会返回空密钥', test: async (ctx) => {
-        let threw = false;
-        try { ctx.exp.buildClientConfig('openai', {}); } catch { threw = true; }
-        ctx.expect(threw, '环境变量没有 OPENAI_API_KEY 时应该抛出错误。');
-      }},
-      { label: '请求体兼容 DeepSeek（不含 previous_response_id）', test: async (ctx) => {
-        const req = ctx.exp.buildRequest('deepseek-flash', [{ role: 'user', content: '你好' }], []);
-        ctx.expect(req.model === 'deepseek-flash' && Array.isArray(req.input) && !('previous_response_id' in req), `请求体：${JSON.stringify(req)}`);
-      }},
-    ],
-    mistakes: [
-      { name: '请求体里还留着 previous_response_id', replace: ['return { model: modelName, input, tools };', 'return { model: modelName, input, tools, previous_response_id: "resp_1" };'], fails: '请求体兼容 DeepSeek（不含 previous_response_id）' },
-    ],
-  },
-
   streaming: {
-    num: 'E2', chapter: CHE, title: '流式输出与中途取消',
+    num: 'E1', chapter: CHE, title: '流式输出与中途取消',
     goal: '用 for await 逐块读取模型流式输出，并在触发 AbortController 时及时中断。',
     body: [
       '长回答如果等全部生成完再显示，用户要干等好几秒。流式输出（Streaming）让模型每生成几个字就发一个 <code>response.output_text.delta</code> 事件。',
@@ -242,7 +118,7 @@ async function main() {
   },
 
   'mcp-jsonrpc': {
-    num: 'E3', chapter: CHE, title: '手写 MCP：用 JSON-RPC 列出并调用工具',
+    num: 'E2', chapter: CHE, title: '手写 MCP：用 JSON-RPC 列出并调用工具',
     goal: '直接发送 JSON-RPC 2.0 消息完成 MCP 握手、列出工具和调用工具。',
     body: [
       'MCP（Model Context Protocol）把工具做成独立服务，客户端和服务端通过 JSON-RPC 2.0 通信。每条请求都有 <code>jsonrpc: "2.0"</code>、<code>id</code>、<code>method</code> 和 <code>params</code>。',
@@ -318,7 +194,7 @@ async function main() {
   },
 
   'mcp-sdk': {
-    num: 'E4', chapter: CHE, title: '用 MCP SDK 连接一个服务',
+    num: 'E3', chapter: CHE, title: '用 MCP SDK 连接一个服务',
     goal: '用 MCP 客户端 SDK 动态发现工具、转成模型工具说明，并在循环里通过 mcpClient.callTool 执行。',
     body: [
       '真实项目里不会手拼 JSON-RPC，而是用官方 <code>@modelcontextprotocol/sdk</code> 的 <code>Client</code> 和传输层（如 <code>StdioClientTransport</code>）。',
@@ -413,7 +289,7 @@ async function main() {
   },
 
   'plan-and-execute': {
-    num: 'E5', chapter: CHE, title: '先列计划再执行',
+    num: 'E4', chapter: CHE, title: '先列计划再执行',
     goal: '面对多步任务，先让模型生成结构化步骤列表，再按步骤依次执行并汇总结果。',
     body: [
       '一步步即兴发挥有时会走偏。对于步骤清晰的任务，可以先用一次结构化调用列出计划 <code>steps: string[]</code>，再逐条执行。',
@@ -522,7 +398,7 @@ async function main() {
   },
 
   'sub-agent': {
-    num: 'E6', chapter: CHE, title: '把子任务交给另一个 Agent',
+    num: 'E5', chapter: CHE, title: '把子任务交给另一个 Agent',
     goal: '把天气和待办拆成两个上下文隔离的子 Agent，主 Agent 像调用普通工具一样分派任务。',
     body: [
       '把所有工具和十几轮中间结果全堆进一个 Agent 的 <code>input</code>，上下文会迅速变乱。把专职能力包成子 Agent（各自有独立的 <code>input</code> 和受限工具），主 Agent 只收它们的结论。',
@@ -643,7 +519,7 @@ async function main() {
   },
 
   checkpoints: {
-    num: 'E7', chapter: CHE, title: '检查点：中断后接着跑',
+    num: 'E6', chapter: CHE, title: '检查点：中断后接着跑',
     goal: '每完成一步工具调用就保存任务检查点；中断恢复后从断点接着跑，不重复调用已完成的工具。',
     body: [
       '跑了三步的任务如果中途断电、进程重启或等人工审批暂停，从头再跑既浪费钱又可能重复执行副作用。保存任务检查点（checkpoint）就能从断点接着跑。',
@@ -748,7 +624,7 @@ async function main() {
   },
 
   'user-memory': {
-    num: 'E8', chapter: CHE, title: '跨会话记住用户偏好',
+    num: 'E7', chapter: CHE, title: '跨会话记住用户偏好',
     goal: '把用户提到的常驻城市和回答风格存进 memoryStore，新会话自动注入 instructions。',
     body: [
       '第 3 章的上下文只在同一次对话里有效；关掉窗口重开一个新会话，<code>input</code> 又清空了。跨会话记忆的做法是把长期偏好存进外部存储，每次开新会话时读出来拼进 <code>instructions</code>。',
@@ -852,7 +728,7 @@ async function main() {
   },
 
   'framework-loop': {
-    num: 'E9', chapter: CHE, title: '对照框架：LangGraph 与 Agents SDK 里的同一个循环',
+    num: 'E8', chapter: CHE, title: '对照框架：LangGraph 与 Agents SDK 里的同一个循环',
     goal: '用极简等价的 StateGraph 和 SdkAgent 跑同一道天气题，看清框架外壳下还是第 2 章的同一个循环。',
     body: [
       'LangGraph 把 Agent 写成状态图（节点 + 条件边），OpenAI Agents SDK 把 Agent 写成配置对象 + <code>run()</code>。表面写法差别很大，底层跑的都是第 2 章那个循环：请求模型 -> 有工具调用就执行并回到模型 -> 没有就结束。',

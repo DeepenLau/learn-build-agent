@@ -10,7 +10,7 @@ export const chapter8: Record<string, LessonData> = {
     goal: '实现一个带自定义穿衣建议工具、轨迹记录、异常兜底和删除确认的最小 Agent。',
     body: [
       '你要给最小 Agent 新接一个自己实现的工具 <code>recommend_outfit</code>：根据气温和天气给出穿衣与带伞建议。编辑器里有灰色代码可以照着敲；想独立完成，先点「隐藏灰色提示」。',
-      '通过这一课后，你可以把整套最小 Agent 下载到本地，用 Bun 或 Node 24 运行，并按选修 E1 接入真实模型。',
+      '通过这一课后，你可以把整套最小 Agent 下载到本地，用 Bun 或 Node 24 运行。代码包里的 README 写了怎么接 OpenAI 或 DeepSeek。',
     ],
     task: [
       '实现 <code>recommendOutfit({ temp, condition })</code>：<code>temp < 10</code> 建议穿羽绒服或厚外套，<code>10～20</code> 穿薄外套，<code>> 20</code> 穿短袖；天气含"雨"或"雪"时 <code>bringUmbrella: true</code>，否则 <code>false</code>，返回 <code>{ outfit, bringUmbrella }</code>。',
@@ -26,7 +26,7 @@ export const chapter8: Record<string, LessonData> = {
       '在循环里处理每个 call：<code>recommend_outfit</code> 调用你自己的 <code>recommendOutfit(args)</code>；<code>delete_todo</code> 先问 <code>options.onConfirm</code>；其余交给 <code>runTool(call)</code>，整体用 <code>try/catch</code> 包住。',
       '别忘了按 2.3 的格式把 <code>{ type: "model", calls }</code> 和 <code>{ type: "tool", name, output }</code> 记进 <code>steps</code>。',
     ],
-    after: '恭喜结业！你已经亲手写出了从模型调用、工具扩展、循环保护到安全确认的完整最小 Agent。现在可以点击下方按钮下载代码包到本地运行，或者继续选修 E1～E9。',
+    after: '恭喜结业！你已经亲手写出了从模型调用、工具扩展、循环保护到安全确认的完整最小 Agent。现在可以点击下方按钮下载代码包到本地运行，或者继续选修 E1～E8。',
     tryNext: '点击「下载我的最小 Agent」，在本地终端执行 bun mini-agent.ts 和 bun checks.ts。',
     file: 'mini-agent.ts', provides: ['allTools', 'runTool'], exports: ['main', 'recommendOutfit', 'runAgent'],
     starter: `import OpenAI from "openai";

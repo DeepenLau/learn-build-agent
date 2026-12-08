@@ -253,7 +253,7 @@ test('测试连接：分清 Key 无效、没有 /models、网络不通和地址�
   assert.match((await testConnection(config, slow, 20)).message, /没有响应/);
 });
 
-test('编辑器里的模型名跟着真实模型换，E1 里的默认值不受影响', () => {
+test('编辑器里的模型名跟着真实模型换，环境变量的默认值不受影响', () => {
   const code = 'await client.responses.create({ model: "gpt-4.1-mini", input });\nconst m = env.OPENAI_MODEL || "gpt-4.1-mini";';
   const swapped = swapModel(code, LESSON_MODEL, 'deepseek-flash');
   assert.equal(swapped, 'await client.responses.create({ model: "deepseek-flash", input });\nconst m = env.OPENAI_MODEL || "gpt-4.1-mini";');

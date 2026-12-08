@@ -20,8 +20,8 @@ const submit = async (lesson: Lesson, source: string) => {
 };
 const firstFailure = (results: Awaited<ReturnType<typeof submit>>) => results.find((r) => !r.ok && !r.skipped);
 
-test('课程顺序覆盖第 0～8 章与选修 E1～E9 共 48 课', () => {
-  assert.equal(lessonOrder.length, 48);
+test('课程顺序覆盖第 0～8 章与选修 E1～E8 共 47 课', () => {
+  assert.equal(lessonOrder.length, 47);
   assert.equal(lessonOrder[0], 'first-call');
   assert.equal(lessonOrder.at(-1), 'framework-loop');
 });

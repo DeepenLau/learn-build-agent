@@ -69,16 +69,15 @@ export const curriculum: ChapterOutline[] = [
   { n: 8, title: '结业', goal: '只给需求和检查，不给步骤', lessons: [
     ['8.1', '给最小 Agent 接一个你自己设计的工具', 'graduation'],
   ]},
-  { n: 'E', title: '选修（互不依赖）', goal: '真实模型、协议与框架', lessons: [
-    ['E1', '换成真实模型：OpenAI 或 DeepSeek', 'real-model-config'],
-    ['E2', '流式输出与中途取消', 'streaming'],
-    ['E3', '手写 MCP：用 JSON-RPC 列出并调用工具', 'mcp-jsonrpc'],
-    ['E4', '用 MCP SDK 连接一个服务', 'mcp-sdk'],
-    ['E5', '先列计划再执行', 'plan-and-execute'],
-    ['E6', '把子任务交给另一个 Agent', 'sub-agent'],
-    ['E7', '检查点：中断后接着跑', 'checkpoints'],
-    ['E8', '跨会话记住用户偏好', 'user-memory'],
-    ['E9', '对照框架：LangGraph 与 Agents SDK 里的同一个循环', 'framework-loop'],
+  { n: 'E', title: '选修（互不依赖）', goal: '流式输出、MCP 协议、常见 Agent 模式与框架', lessons: [
+    ['E1', '流式输出与中途取消', 'streaming'],
+    ['E2', '手写 MCP：用 JSON-RPC 列出并调用工具', 'mcp-jsonrpc'],
+    ['E3', '用 MCP SDK 连接一个服务', 'mcp-sdk'],
+    ['E4', '先列计划再执行', 'plan-and-execute'],
+    ['E5', '把子任务交给另一个 Agent', 'sub-agent'],
+    ['E6', '检查点：中断后接着跑', 'checkpoints'],
+    ['E7', '跨会话记住用户偏好', 'user-memory'],
+    ['E8', '对照框架：LangGraph 与 Agents SDK 里的同一个循环', 'framework-loop'],
   ]},
 ];
 

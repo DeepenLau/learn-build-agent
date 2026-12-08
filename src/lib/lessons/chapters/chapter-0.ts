@@ -11,7 +11,7 @@ export const chapter0: Record<string, LessonData> = {
     goal: '让 ask 返回模型回复的那句话。',
     body: [
       '开头两行代码是 OpenAI 官方 SDK 的写法：从 <code>openai</code> 包引入 <code>OpenAI</code>，再用 <code>new OpenAI()</code> 创建客户端。<code>client.responses.create()</code> 发出一次请求，传进一个请求对象，拿回一个响应对象。',
-      '在网页里，<code>openai</code> 包被换成了模拟模型，不用密钥，同一个问题每次的回答都一样。<code>model</code> 照常要写模型名，模拟模型不看它的值。把这段代码放进本地项目，装上 <code>openai</code> 包并设置 <code>OPENAI_API_KEY</code>，请求就会发给真实模型（选修课 E1 会讲）。',
+      '在网页里，<code>openai</code> 包被换成了模拟模型，不用密钥，同一个问题每次的回答都一样。<code>model</code> 照常要写模型名，模拟模型不看它的值。把这段代码放进本地项目，装上 <code>openai</code> 包并设置 <code>OPENAI_API_KEY</code>，请求就会发给真实模型。想在网页里直接试，可以点页面顶部的「真实模型」。',
       '起点代码已经发出了请求，但把整个响应对象原样返回了。点「运行起点代码」，看看响应里有哪些字段。',
     ],
     task: ['把 <code>ask</code> 的返回值改成 <code>response.output_text</code>，也就是模型回复的文字。'],

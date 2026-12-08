@@ -523,6 +523,8 @@ OPENAI_BASE_URL=https://api.deepseek.com \\
 OPENAI_MODEL=deepseek-flash \\
 bun mini-agent.ts
 \`\`\`
+
+DeepSeek 的旧模型名 \`deepseek-chat\` 已经停用，模型名填 \`deepseek-flash\`。
 `;
 }
 

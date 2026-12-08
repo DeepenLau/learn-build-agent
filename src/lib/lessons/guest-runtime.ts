@@ -289,7 +289,7 @@ export const GUEST_RUNTIME = String.raw`
       return text((parts.length ? parts.join('，') : '前面聊了一些日常问题') + '。');
     }
 
-    // E5 先列计划再执行
+    // E4 先列计划再执行
     if (/计划|拆解步骤/.test(ins) && wantJson) {
       var pcs = citiesIn(q);
       var c1 = pcs[0] || '杭州', c2 = pcs[1] || '北京';
@@ -329,7 +329,7 @@ export const GUEST_RUNTIME = String.raw`
       return text('我粗略数了一下，大约完成了 25%，还剩几条没做完。');
     }
 
-    // E6 主 Agent 分派子任务
+    // E5 主 Agent 分派子任务
     if (hasTool(req.tools, 'ask_weather_agent') && hasTool(req.tools, 'ask_todo_agent')) {
       var rw = resultFor('ask_weather_agent');
       var rt = resultFor('ask_todo_agent');
@@ -479,7 +479,7 @@ export const GUEST_RUNTIME = String.raw`
       return text(prevCity + '明天' + twd.condition + '，' + twd.temp + '°C。');
     }
 
-    // E8 跨会话用户偏好：我这边/当地多少度
+    // E7 跨会话用户偏好：我这边/当地多少度
     if (/我这边|当地/.test(q) && /天气|多少度|气温/.test(q)) {
       var prefCity = ins.match(/城市[：:\s]*([一-龥]{2,3})|住在([一-龥]{2,3})/);
       var pc = prefCity && (prefCity[1] || prefCity[2]);
@@ -678,17 +678,8 @@ export const GUEST_RUNTIME = String.raw`
     return { answer: '已达到步数上限', steps: steps };
   }
 
-  // ---------------- 选修课运行时（E1 / E2 / E3 / E4 / E7 / E8 / E9） ----------------
-  function previewConfig(config) {
-    if (!config || typeof config !== 'object') throw new Error('配置对象不能为空');
-    if (typeof config.baseURL !== 'string' || !/^https:\/\//.test(config.baseURL)) throw new Error('baseURL 必须是 https 地址');
-    if (typeof config.model !== 'string' || config.model.trim() === '') throw new Error('缺少模型名 model');
-    if (typeof config.apiKey !== 'string' || config.apiKey.trim() === '') throw new Error('缺少 apiKey');
-    var masked = config.apiKey.slice(0, 3) + '***' + config.apiKey.slice(-2);
-    return { ok: true, baseURL: config.baseURL, model: config.model, apiKeyMasked: masked };
-  }
-
-  // E2 流式输出模拟模型
+  // ---------------- 选修课运行时（E1 / E2 / E3 / E6 / E7 / E8） ----------------
+  // E1 流式输出模拟模型
   function modelStream(req, options) {
     var signal = options && options.signal;
     return {
@@ -798,7 +789,7 @@ export const GUEST_RUNTIME = String.raw`
   }
   globalThis.__OpenAI = OpenAI;
 
-  // E3 / E4 模拟 MCP 服务端（JSON-RPC 2.0）
+  // E2 / E3 模拟 MCP 服务端（JSON-RPC 2.0）
   async function mcpTransport(message) {
     var step = { kind: 'tool', n: ++seq, name: 'mcp:' + (message && message.method || 'unknown'), args: clone(message) };
     trace.push(step);
@@ -839,7 +830,7 @@ export const GUEST_RUNTIME = String.raw`
     return res;
   }
 
-  // E4 最小模拟 MCP SDK 客户端（接口对齐官方 @modelcontextprotocol/sdk Client）
+  // E3 最小模拟 MCP SDK 客户端（接口对齐官方 @modelcontextprotocol/sdk Client）
   var mockMcpTransport = { kind: 'mock-stdio', send: mcpTransport };
   function McpClient(info) {
     this.info = info || { name: 'client', version: '1.0.0' };
@@ -870,21 +861,21 @@ export const GUEST_RUNTIME = String.raw`
     this._closed = true;
   };
 
-  // E7 检查点存储
+  // E6 检查点存储
   var checkpointStore = {
     save: function (taskId, data) { checkpoints[taskId] = clone(data); },
     load: function (taskId) { return checkpoints[taskId] ? clone(checkpoints[taskId]) : null; },
     clear: function (taskId) { delete checkpoints[taskId]; }
   };
 
-  // E8 跨会话记忆存储
+  // E7 跨会话记忆存储
   var memoryStore = {
     get: function (userId) { return memories[userId] ? clone(memories[userId]) : {}; },
     set: function (userId, data) { memories[userId] = clone(data); },
     clear: function (userId) { delete memories[userId]; }
   };
 
-  // E9 极简 LangGraph StateGraph 与 OpenAI Agents SDK 等价接口
+  // E8 极简 LangGraph StateGraph 与 OpenAI Agents SDK 等价接口
   var START = '__start__';
   var END = '__end__';
   function StateGraph() {
@@ -975,7 +966,6 @@ export const GUEST_RUNTIME = String.raw`
     sleep: sleep,
     addTodoFlaky: addTodoFlaky,
     miniAgent: miniAgent,
-    previewConfig: previewConfig,
     mcpTransport: mcpTransport,
     McpClient: McpClient,
     mockMcpTransport: mockMcpTransport,
@@ -990,7 +980,7 @@ export const GUEST_RUNTIME = String.raw`
   var NAMES = [
     'getWeather', 'getAirQuality', 'tools', 'runTool',
     'listTodos', 'addTodo', 'completeTodo', 'deleteTodo', 'todoTools', 'allTools',
-    'z', 'sleep', 'addTodoFlaky', 'miniAgent', 'previewConfig',
+    'z', 'sleep', 'addTodoFlaky', 'miniAgent',
     'mcpTransport', 'McpClient', 'mockMcpTransport', 'checkpointStore', 'memoryStore',
     'StateGraph', 'START', 'END', 'SdkAgent', 'runSdkAgent'
   ];

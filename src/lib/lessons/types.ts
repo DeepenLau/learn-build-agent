@@ -14,7 +14,6 @@ export const PROVIDED_NAMES = [
   'sleep',
   'addTodoFlaky',
   'miniAgent',
-  'previewConfig',
   'mcpTransport',
   'McpClient',
   'mockMcpTransport',
