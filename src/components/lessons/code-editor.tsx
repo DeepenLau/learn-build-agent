@@ -154,12 +154,21 @@ export function CodeEditor({ value, pending, showGhost, errorLine, flash, readOn
     const col = a - (ta.value.lastIndexOf('\n', a - 1) + 1);
     const mark = pending?.[line];
     // 行尾还显示灰色提示时按回车：跳到下面最近的待写行（跨过中间的注释等已有代码），不插入新行，灰色代码保持原位；
-    // 灰色提示已经敲满（写对了、写法不同或提示被隐藏）时照常换行
+    // 灰色提示已经敲满（写对了、写法不同或提示被隐藏）时照常换行，下一行是空着的待写行时除外（见下）
     const nextPending = pending ? pending.findIndex((m, i) => i > line && m) : -1;
     const ghostTail = showGhost && !!mark && !mark.free && (lines[line] ?? '').length < mark.text.length;
     if (e.key === 'Enter' && !e.shiftKey && ghostTail && nextPending > line) {
       e.preventDefault();
       placeCaret(ta, lineEndOffset(value, nextPending));
+      return;
+    }
+    // 在行尾按回车，紧挨着的下一行就是还空着的待写行：直接移过去。再插一行会让后面的灰色代码整体下移，留下多余的空行
+    const rowEnd = ta.value.indexOf('\n', a);
+    const atLineEnd = a === b && a === (rowEnd < 0 ? ta.value.length : rowEnd);
+    const below = pending?.[line + 1];
+    if (e.key === 'Enter' && !e.shiftKey && atLineEnd && below && (lines[line + 1] ?? '').trim() === '') {
+      e.preventDefault();
+      placeCaret(ta, lineEndOffset(value, line + 1));
       return;
     }
     // 待写行的开头按退格：回到上一行末尾，不把两行拼在一起
