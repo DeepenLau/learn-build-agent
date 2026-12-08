@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AlignLeftIcon, ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, DownloadIcon, EyeIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,7 @@ import { getLesson, lessonOrder, lessons } from '@/lib/lessons/curriculum';
 import { downloadMiniAgentZip } from '@/lib/lessons/export/bundle';
 import { formatCode, FormatError } from '@/lib/lessons/format';
 import { parsePractice, progressOf, type PendingLine } from '@/lib/lessons/practice';
-import { loadLesson, passedLessons, practiceVersion, saveLesson, type SavedLesson } from '@/lib/lessons/progress';
+import { loadLesson, passedKey, practiceVersion, saveLesson, subscribeProgress, type SavedLesson } from '@/lib/lessons/progress';
 import type { CheckResult } from '@/lib/lessons/runner';
 import type { Lesson } from '@/lib/lessons/types';
 import { CodeEditor } from './code-editor';
@@ -45,7 +45,8 @@ export function LessonWorkspace({ lessonId }: { lessonId: string }) {
 
 function Workspace({ lesson }: { lesson: Lesson }) {
   const [saved, setSaved] = useState<SavedLesson>(() => restore(lesson));
-  const [passed, setPassed] = useState(() => passedLessons(lessonOrder));
+  const passedIds = useSyncExternalStore(subscribeProgress, () => passedKey(lessonOrder), () => '');
+  const passed = useMemo(() => new Set(passedIds.split(' ')), [passedIds]);
   const [running, setRunning] = useState<'run' | 'submit' | null>(null);
   const [run, setRun] = useState<RunView | null>(null);
   const [checks, setChecks] = useState<CheckResult[] | null>(null);
@@ -121,7 +122,6 @@ function Workspace({ lesson }: { lesson: Lesson }) {
     const allPassed = !failed;
     setSaved((s) => ({ ...s, submitted: true, passed: s.passed || allPassed }));
     if (allPassed) {
-      setPassed((p) => new Set(p).add(lesson.id));
       requestAnimationFrame(() => document.getElementById('done-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
     }
   }, [running, saved, lesson, peek]);

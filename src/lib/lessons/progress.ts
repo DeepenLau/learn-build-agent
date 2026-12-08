@@ -33,14 +33,28 @@ export function loadLesson(id: string): SavedLesson | null {
   }
 }
 
+// 页面被 <Activity> 隐藏后不会卸载，挂载时读一次的进度会过期，所以读进度的组件要订阅变化
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((l) => l());
+
+/** 订阅进度变化：本页保存、清除，以及其他标签页改了 localStorage。 */
+export function subscribeProgress(onChange: () => void) {
+  listeners.add(onChange);
+  window.addEventListener('storage', onChange);
+  return () => { listeners.delete(onChange); window.removeEventListener('storage', onChange); };
+}
+
 export function saveLesson(id: string, saved: SavedLesson) {
   try { localStorage.setItem(PREFIX + id, JSON.stringify(saved)); } catch { /* 存储不可用时只保留在内存里 */ }
+  notify();
 }
 
 export function clearLesson(id: string) {
   try { localStorage.removeItem(PREFIX + id); } catch { /* 同上 */ }
+  notify();
 }
 
-export function passedLessons(ids: string[]): Set<string> {
-  return new Set(ids.filter((id) => loadLesson(id)?.passed));
+/** 已通过的课时 id，用空格连接；返回字符串，useSyncExternalStore 的快照才能稳定比较。 */
+export function passedKey(ids: string[]): string {
+  return ids.filter((id) => loadLesson(id)?.passed).join(' ');
 }
