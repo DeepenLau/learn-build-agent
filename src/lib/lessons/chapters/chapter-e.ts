@@ -143,6 +143,7 @@ async function main() {
       '用 <code>callTool()</code> 替换 <code>runTool()</code>，把 <code>content[0].text</code> 交回模型。',
     ],
     api: [
+      ['streamResponse(request)', '写在文件开头：用 stream: true 请求模型，边生成边打印文字，返回完整回复，用法和 client.responses.create 一样。'],
       ['Client', 'connect(transport) 完成握手；listTools() 返回 { tools }；callTool({ name, arguments }) 返回 { content, isError }；close() 断开连接。'],
       ['StdioClientTransport', '把服务脚本作为子进程启动。沙箱里只有 weather-server.js。'],
       ['tools、runTool(call)', '第 2 章的本地工具，改完就用不到了。'],
@@ -164,12 +165,26 @@ const client = new OpenAI();
 
 // 已提供：tools、runTool()（第 2 章的本地工具），模拟的 MCP 服务 weather-server.js
 
+// 流式请求一次模型（E1 讲过）：边生成边打印文字，打完换行，最后返回完整回复
+async function streamResponse(request: any) {
+  const stream = await client.responses.create({ ...request, stream: true });
+  let response: any;
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      process.stdout.write(event.delta);
+    }
+    if (event.type === "response.completed") response = event.response;
+  }
+  if (response && response.output_text) process.stdout.write("\\n");
+  return response;
+}
+
 async function runAgent(question: string, maxSteps = 5) {
   // TODO：连上 weather-server.js，改用服务提供的工具
   const input: any[] = [{ role: "user", content: question }];
   const steps: any[] = [];
   for (let step = 0; step < maxSteps; step++) {
-    const response = await client.responses.create({
+    const response = await streamResponse({
       model: "gpt-4.1-mini",
       input,
       tools,
@@ -198,8 +213,7 @@ async function runAgent(question: string, maxSteps = 5) {
 }
 
 async function main() {
-  const { answer, steps } = await runAgent("杭州今天天气怎么样？");
-  console.log(answer);
+  const { steps } = await runAgent("杭州今天天气怎么样？");
   console.log(steps.length + " 步");
 }
 `,
@@ -210,6 +224,20 @@ import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 const client = new OpenAI();
 
 // 已提供：tools、runTool()（第 2 章的本地工具），模拟的 MCP 服务 weather-server.js
+
+// 流式请求一次模型（E1 讲过）：边生成边打印文字，打完换行，最后返回完整回复
+async function streamResponse(request: any) {
+  const stream = await client.responses.create({ ...request, stream: true });
+  let response: any;
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      process.stdout.write(event.delta);
+    }
+    if (event.type === "response.completed") response = event.response;
+  }
+  if (response && response.output_text) process.stdout.write("\\n");
+  return response;
+}
 
 async function runAgent(question: string, maxSteps = 5) {
   // 1. 连上 MCP 服务：weather-server.js 作为子进程启动
@@ -229,7 +257,7 @@ async function runAgent(question: string, maxSteps = 5) {
     const input: any[] = [{ role: "user", content: question }];
     const steps: any[] = [];
     for (let step = 0; step < maxSteps; step++) {
-      const response = await client.responses.create({
+      const response = await streamResponse({
         model: "gpt-4.1-mini",
         input,
         tools,
@@ -271,8 +299,7 @@ async function runAgent(question: string, maxSteps = 5) {
 }
 
 async function main() {
-  const { answer, steps } = await runAgent("杭州今天天气怎么样？");
-  console.log(answer);
+  const { steps } = await runAgent("杭州今天天气怎么样？");
   console.log(steps.length + " 步");
 }
 `,
@@ -335,7 +362,7 @@ async function main() {
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
-// 已提供：getWeather()、getAirQuality()，runAgent()（接上 MCP 的 miniAgent）
+// 已提供：getWeather()、getAirQuality()，runAgent()（接上 MCP 的 miniAgent，边生成边打印回答）
 
 function createServer() {
   const server = new McpServer({ name: "weather-server", version: "1.0.0" });
@@ -363,15 +390,14 @@ serveStdio(createServer);
 
 // 只在课程沙箱里用：让 Agent 连上这个服务提问
 async function main() {
-  const { answer } = await runAgent("北京空气怎么样？");
-  console.log(answer);
+  await runAgent("北京空气怎么样？");
 }
 `,
     practice: `import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
-// 已提供：getWeather()、getAirQuality()，runAgent()（接上 MCP 的 miniAgent）
+// 已提供：getWeather()、getAirQuality()，runAgent()（接上 MCP 的 miniAgent，边生成边打印回答）
 
 function createServer() {
   const server = new McpServer({ name: "weather-server", version: "1.0.0" });
@@ -413,8 +439,7 @@ serveStdio(createServer);
 
 // 只在课程沙箱里用：让 Agent 连上这个服务提问
 async function main() {
-  const { answer } = await runAgent("北京空气怎么样？");
-  console.log(answer);
+  await runAgent("北京空气怎么样？");
 }
 `,
     checks: [
@@ -452,7 +477,7 @@ async function main() {
     body: [
       '一步步即兴发挥有时会走偏。对于步骤清晰的任务，可以先用一次结构化调用列出计划 <code>steps: string[]</code>，再逐条执行。',
       '起点代码跳过规划，直接把复杂目标丢给模型，没有形成分步计划和每步产出。',
-      '已提供的 <code>runStep</code> 用 E1 讲过的流式输出，运行时能看到每一步边生成边打印。打印计划的那行也已经写好，放在解析出 <code>plan</code> 之后。',
+      '已提供的 <code>runStep</code> 用文件开头的 <code>streamResponse</code> 请求模型，运行时能看到每一步边生成边打印。打印计划的那行也已经写好，放在解析出 <code>plan</code> 之后。',
     ],
     task: [
       '先请求一次模型（带"拆解步骤/计划"的 <code>instructions</code> 和 <code>json_schema</code>），解析出 <code>plan: string[]</code>。在 <code>instructions</code> 里限定最多 3 步，每步都要能直接用天气工具或前面的结果完成。',
@@ -460,13 +485,14 @@ async function main() {
       '返回 <code>{ plan, results, summary }</code>，其中 <code>summary</code> 是最后一步的结果。',
     ],
     api: [
+      ['streamResponse(request)', '写在文件开头：用 stream: true 请求模型，边生成边打印文字，返回完整回复，用法和 client.responses.create 一样。'],
       ['client.responses.create({ model, instructions, input, text, tools })', '带计划 instructions + json_schema 时返回 { steps: string[] }。format 里加 <code>strict: true</code>，OpenAI 会严格按 schema 生成；开了 strict，数组要写 <code>items</code>，对象要写 <code>additionalProperties: false</code>。'],
       ['tools / runTool(call)', '执行具体步骤时调用天气工具。'],
     ],
     hints: [
       '执行一步时，提示里只有步骤本身的话，模型不知道要查哪座城市。把总目标和之前步骤的 <code>results</code> 一起拼进去，最后一步"汇总对比"也就能看到前面查到的温度。当前步骤放在最前面，让模型先看到这一步要做什么。',
       '每步跑一个小型工具循环（最多 3 步），拿到文本结果后 push 进 <code>results</code>。',
-      '有些服务（比如 DeepSeek）不一定严格遵守 schema，返回的 JSON 可能多出内容。<code>JSON.parse</code> 报错时，先在轨迹里看规划那一轮模型原样返回了什么。',
+      '有些服务（比如 DeepSeek）不一定严格遵守 schema，会把 schema 原样抄进回答，再接上 <code>steps</code>。所以 <code>instructions</code> 里给了一个输出示例，并说明不要写 schema。<code>JSON.parse</code> 还是报错时，先在轨迹里看规划那一轮模型原样返回了什么。',
     ],
     after: '先规划再执行（Plan-and-Execute）让过程更可控，也方便在执行前把计划展示给人确认或修改。代价是多了一次规划请求的延迟。计划每多一步，执行时还要多一到两次模型请求，所以规划时要限定步数。任务太简单时，就不用规划了。',
     tryNext: '把目标改成"对比上海和广州的天气"，观察生成的 plan 是否自动换成了上海和广州。',
@@ -478,24 +504,30 @@ const client = new OpenAI();
 
 // 已提供：tools、runTool()
 
-// 执行一步：用 E1 讲过的流式输出，边生成边打印
+// 流式请求一次模型（E1 讲过）：边生成边打印文字，打完换行，最后返回完整回复
+async function streamResponse(request: any) {
+  const stream = await client.responses.create({ ...request, stream: true });
+  let response: any;
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      process.stdout.write(event.delta);
+    }
+    if (event.type === "response.completed") response = event.response;
+  }
+  if (response && response.output_text) process.stdout.write("\\n");
+  return response;
+}
+
+// 执行一步：每轮都流式请求，边生成边打印
 async function runStep(task: string) {
-  console.log("\\n▶ " + task.split("\\n")[0]);
+  console.log("▶ " + task.split("\\n")[0]);
   const input: any[] = [{ role: "user", content: task }];
   for (let i = 0; i < 3; i++) {
-    const stream = await client.responses.create({
+    const res = await streamResponse({
       model: "gpt-4.1-mini",
       input,
       tools,
-      stream: true,
     });
-    let res: any;
-    for await (const event of stream) {
-      if (event.type === "response.output_text.delta") {
-        process.stdout.write(event.delta);
-      }
-      if (event.type === "response.completed") res = event.response;
-    }
     const calls = res.output.filter((o: any) => o.type === "function_call");
     if (calls.length === 0) return res.output_text;
     for (const c of calls) input.push(c, runTool(c));
@@ -513,7 +545,7 @@ async function main() {
   const goal = "对比杭州和北京的天气并给出总结";
   const { plan, results } = await planAndExecute(goal);
   console.log(
-    "\\n\\n计划 " + plan.length + " 步，执行了 " + results.length + " 步",
+    "\\n计划 " + plan.length + " 步，执行了 " + results.length + " 步",
   );
 }
 `,
@@ -523,24 +555,30 @@ const client = new OpenAI();
 
 // 已提供：tools、runTool()
 
-// 执行一步：用 E1 讲过的流式输出，边生成边打印
+// 流式请求一次模型（E1 讲过）：边生成边打印文字，打完换行，最后返回完整回复
+async function streamResponse(request: any) {
+  const stream = await client.responses.create({ ...request, stream: true });
+  let response: any;
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      process.stdout.write(event.delta);
+    }
+    if (event.type === "response.completed") response = event.response;
+  }
+  if (response && response.output_text) process.stdout.write("\\n");
+  return response;
+}
+
+// 执行一步：每轮都流式请求，边生成边打印
 async function runStep(task: string) {
-  console.log("\\n▶ " + task.split("\\n")[0]);
+  console.log("▶ " + task.split("\\n")[0]);
   const input: any[] = [{ role: "user", content: task }];
   for (let i = 0; i < 3; i++) {
-    const stream = await client.responses.create({
+    const res = await streamResponse({
       model: "gpt-4.1-mini",
       input,
       tools,
-      stream: true,
     });
-    let res: any;
-    for await (const event of stream) {
-      if (event.type === "response.output_text.delta") {
-        process.stdout.write(event.delta);
-      }
-      if (event.type === "response.completed") res = event.response;
-    }
     const calls = res.output.filter((o: any) => o.type === "function_call");
     if (calls.length === 0) return res.output_text;
     for (const c of calls) input.push(c, runTool(c));
@@ -553,7 +591,7 @@ async function planAndExecute(goal: string) {
 @@  const planRes = await client.responses.create({
 @@    model: "gpt-4.1-mini",
 @@    instructions:
-@@      "把目标拆成按顺序执行的计划，最多 3 步，每一步都要能直接用天气工具或前面的结果完成。输出 JSON。",
+@@      '把目标拆成按顺序执行的计划，最多 3 步，每一步都要能直接用天气工具或前面的结果完成。只输出一个 JSON 对象，形如 {"steps":["第一步","第二步"]}，不要把 schema 写进回答。',
 @@    input: goal,
 @@    text: {
 @@      format: {
@@ -588,7 +626,7 @@ async function main() {
   const goal = "对比杭州和北京的天气并给出总结";
   const { plan, results } = await planAndExecute(goal);
   console.log(
-    "\\n\\n计划 " + plan.length + " 步，执行了 " + results.length + " 步",
+    "\\n计划 " + plan.length + " 步，执行了 " + results.length + " 步",
   );
 }
 `,
@@ -631,6 +669,7 @@ async function main() {
       '在主 Agent 里，收到 <code>ask_weather_agent</code> 时用天气 <code>tools</code> 调子 Agent；收到 <code>ask_todo_agent</code> 时用 <code>todoTools</code> 调子 Agent。',
     ],
     api: [
+      ['streamResponse(request)', '写在文件开头：用 stream: true 请求模型，边生成边打印文字，返回完整回复，用法和 client.responses.create 一样。'],
       ['tools / todoTools / runTool', '分别是天气工具、待办工具和执行器。'],
       ['client.responses.create({ model, input, tools })', '主 Agent 收到两个委派工具说明后，会并行分派子任务。'],
     ],
@@ -671,6 +710,20 @@ const delegateTools = [
   },
 ];
 
+// 流式请求一次模型（E1 讲过）：边生成边打印文字，打完换行，最后返回完整回复
+async function streamResponse(request: any) {
+  const stream = await client.responses.create({ ...request, stream: true });
+  let response: any;
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      process.stdout.write(event.delta);
+    }
+    if (event.type === "response.completed") response = event.response;
+  }
+  if (response && response.output_text) process.stdout.write("\\n");
+  return response;
+}
+
 async function runSubAgent(subTools: any[], task: string) {
   // TODO：用独立的 input 和受限的 subTools 跑完子 Agent 循环
   return "未执行：" + task;
@@ -679,7 +732,8 @@ async function runSubAgent(subTools: any[], task: string) {
 async function runOrchestrator(question: string) {
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < 5; step++) {
-    const res = await client.responses.create({
+    console.log("▶ 主 Agent");
+    const res = await streamResponse({
       model: "gpt-4.1-mini",
       input,
       tools: delegateTools,
@@ -688,6 +742,7 @@ async function runOrchestrator(question: string) {
     if (calls.length === 0) return res.output_text;
     for (const call of calls) {
       const { task } = JSON.parse(call.arguments || "{}");
+      console.log("▶ " + call.name + "：" + task);
       const summary =
         call.name === "ask_weather_agent"
           ? await runSubAgent(tools, task)
@@ -703,7 +758,7 @@ async function runOrchestrator(question: string) {
 }
 
 async function main() {
-  console.log(await runOrchestrator("看看杭州天气，再查一下待办"));
+  await runOrchestrator("看看杭州天气，再查一下待办");
 }
 `,
     practice: `import OpenAI from "openai";
@@ -735,11 +790,25 @@ const delegateTools = [
   },
 ];
 
+// 流式请求一次模型（E1 讲过）：边生成边打印文字，打完换行，最后返回完整回复
+async function streamResponse(request: any) {
+  const stream = await client.responses.create({ ...request, stream: true });
+  let response: any;
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      process.stdout.write(event.delta);
+    }
+    if (event.type === "response.completed") response = event.response;
+  }
+  if (response && response.output_text) process.stdout.write("\\n");
+  return response;
+}
+
 async function runSubAgent(subTools: any[], task: string) {
   // 每个子 Agent 有自己独立的 input 和受限工具集
 @@  const input: any[] = [{ role: "user", content: task }];
 @@  for (let step = 0; step < 4; step++) {
-@@    const res = await client.responses.create({
+@@    const res = await streamResponse({
 @@      model: "gpt-4.1-mini",
 @@      input,
 @@      tools: subTools,
@@ -755,7 +824,8 @@ async function runSubAgent(subTools: any[], task: string) {
 async function runOrchestrator(question: string) {
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < 5; step++) {
-    const res = await client.responses.create({
+    console.log("▶ 主 Agent");
+    const res = await streamResponse({
       model: "gpt-4.1-mini",
       input,
       tools: delegateTools,
@@ -764,6 +834,7 @@ async function runOrchestrator(question: string) {
     if (calls.length === 0) return res.output_text;
     for (const call of calls) {
       const { task } = JSON.parse(call.arguments || "{}");
+      console.log("▶ " + call.name + "：" + task);
       const summary =
         call.name === "ask_weather_agent"
           ? await runSubAgent(tools, task)
@@ -779,7 +850,7 @@ async function runOrchestrator(question: string) {
 }
 
 async function main() {
-  console.log(await runOrchestrator("看看杭州天气，再查一下待办"));
+  await runOrchestrator("看看杭州天气，再查一下待办");
 }
 `,
     checks: [
@@ -817,6 +888,7 @@ async function main() {
       '支持 <code>pauseAfterStep</code> 参数模拟中断：如果已到达暂停点，返回 <code>{ status: "paused", answer: "" }</code>；拿到最终回答后保存 <code>status: "done"</code> 并返回。',
     ],
     api: [
+      ['streamResponse(request)', '写在文件开头：用 stream: true 请求模型，边生成边打印文字，返回完整回复，用法和 client.responses.create 一样。'],
       ['checkpointStore', '写在文件开头的检查点存储：save(taskId, data) 保存一份检查点，load(taskId) 读出来，没存过时返回 null。'],
       ['model / tools / runTool', '同主线课程。'],
     ],
@@ -846,6 +918,20 @@ const checkpointStore = {
   },
 };
 
+// 流式请求一次模型（E1 讲过）：边生成边打印文字，打完换行，最后返回完整回复
+async function streamResponse(request: any) {
+  const stream = await client.responses.create({ ...request, stream: true });
+  let response: any;
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      process.stdout.write(event.delta);
+    }
+    if (event.type === "response.completed") response = event.response;
+  }
+  if (response && response.output_text) process.stdout.write("\\n");
+  return response;
+}
+
 async function runWithCheckpoint(
   taskId: string,
   question: string,
@@ -854,7 +940,7 @@ async function runWithCheckpoint(
   // TODO：没有从 checkpointStore 恢复，也没有保存每一步进度
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < 5; step++) {
-    const res = await client.responses.create({
+    const res = await streamResponse({
       model: "gpt-4.1-mini",
       input,
       tools,
@@ -869,14 +955,13 @@ async function runWithCheckpoint(
 }
 
 async function main() {
-  console.log(
-    "第一次（第 1 步后中断）：",
-    await runWithCheckpoint("job-1", "杭州现在适合跑步吗？", 1),
-  );
-  console.log(
-    "恢复继续跑：",
-    await runWithCheckpoint("job-1", "杭州现在适合跑步吗？"),
-  );
+  const question = "杭州现在适合跑步吗？";
+  console.log("▶ 第一次：第 1 步后中断");
+  const first = await runWithCheckpoint("job-1", question, 1);
+  console.log("状态：" + first.status);
+  console.log("▶ 恢复继续跑");
+  const second = await runWithCheckpoint("job-1", question);
+  console.log("状态：" + second.status);
 }
 `,
     practice: `import OpenAI from "openai";
@@ -898,6 +983,20 @@ const checkpointStore = {
   },
 };
 
+// 流式请求一次模型（E1 讲过）：边生成边打印文字，打完换行，最后返回完整回复
+async function streamResponse(request: any) {
+  const stream = await client.responses.create({ ...request, stream: true });
+  let response: any;
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      process.stdout.write(event.delta);
+    }
+    if (event.type === "response.completed") response = event.response;
+  }
+  if (response && response.output_text) process.stdout.write("\\n");
+  return response;
+}
+
 async function runWithCheckpoint(
   taskId: string,
   question: string,
@@ -912,7 +1011,7 @@ async function runWithCheckpoint(
 @@    : [{ role: "user", content: question }];
 
   for (let step = 0; step < 5; step++) {
-    const res = await client.responses.create({
+    const res = await streamResponse({
       model: "gpt-4.1-mini",
       input,
       tools,
@@ -937,14 +1036,13 @@ async function runWithCheckpoint(
 }
 
 async function main() {
-  console.log(
-    "第一次（第 1 步后中断）：",
-    await runWithCheckpoint("job-1", "杭州现在适合跑步吗？", 1),
-  );
-  console.log(
-    "恢复继续跑：",
-    await runWithCheckpoint("job-1", "杭州现在适合跑步吗？"),
-  );
+  const question = "杭州现在适合跑步吗？";
+  console.log("▶ 第一次：第 1 步后中断");
+  const first = await runWithCheckpoint("job-1", question, 1);
+  console.log("状态：" + first.status);
+  console.log("▶ 恢复继续跑");
+  const second = await runWithCheckpoint("job-1", question);
+  console.log("状态：" + second.status);
 }
 `,
     checks: [
@@ -986,6 +1084,7 @@ async function main() {
       '把记住的偏好拼成 <code>instructions</code>（例如 <code>"用户常驻城市：" + prefs.city</code>，如果 <code>brief</code> 再加"只用一句话简短回答"）发给模型。',
     ],
     api: [
+      ['streamResponse(request)', '写在文件开头：用 stream: true 请求模型，边生成边打印文字，返回完整回复，用法和 client.responses.create 一样。'],
       ['memoryStore', '写在文件开头的跨会话记忆存储：get(userId) 读出偏好，没存过时返回 {}；set(userId, prefs) 保存偏好。'],
       ['client.responses.create({ model, instructions, input, tools })', '问"我这边多少度？"时会从 instructions 里找用户常驻城市。'],
     ],
@@ -1015,11 +1114,25 @@ const memoryStore = {
   },
 };
 
+// 流式请求一次模型（E1 讲过）：边生成边打印文字，打完换行，最后返回完整回复
+async function streamResponse(request: any) {
+  const stream = await client.responses.create({ ...request, stream: true });
+  let response: any;
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      process.stdout.write(event.delta);
+    }
+    if (event.type === "response.completed") response = event.response;
+  }
+  if (response && response.output_text) process.stdout.write("\\n");
+  return response;
+}
+
 async function chatSession(userId: string, question: string) {
   // TODO：没有读写 memoryStore，新会话记不住用户偏好
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < 4; step++) {
-    const res = await client.responses.create({
+    const res = await streamResponse({
       model: "gpt-4.1-mini",
       input,
       tools,
@@ -1032,11 +1145,10 @@ async function chatSession(userId: string, question: string) {
 }
 
 async function main() {
-  console.log(
-    "会话 1：",
-    await chatSession("u1", "我住在成都，以后请简短回答。"),
-  );
-  console.log("会话 2：", await chatSession("u1", "今天我这边多少度？"));
+  console.log("▶ 会话 1：我住在成都，以后请简短回答。");
+  await chatSession("u1", "我住在成都，以后请简短回答。");
+  console.log("▶ 会话 2：今天我这边多少度？");
+  await chatSession("u1", "今天我这边多少度？");
 }
 `,
     practice: `import OpenAI from "openai";
@@ -1058,6 +1170,20 @@ const memoryStore = {
   },
 };
 
+// 流式请求一次模型（E1 讲过）：边生成边打印文字，打完换行，最后返回完整回复
+async function streamResponse(request: any) {
+  const stream = await client.responses.create({ ...request, stream: true });
+  let response: any;
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      process.stdout.write(event.delta);
+    }
+    if (event.type === "response.completed") response = event.response;
+  }
+  if (response && response.output_text) process.stdout.write("\\n");
+  return response;
+}
+
 async function chatSession(userId: string, question: string) {
   // 1. 读取该用户的长期偏好，并从当前话里更新偏好
 @@  const prefs = memoryStore.get(userId);
@@ -1075,7 +1201,7 @@ async function chatSession(userId: string, question: string) {
 
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < 4; step++) {
-    const res = await client.responses.create({
+    const res = await streamResponse({
       model: "gpt-4.1-mini",
       instructions,
       input,
@@ -1089,11 +1215,10 @@ async function chatSession(userId: string, question: string) {
 }
 
 async function main() {
-  console.log(
-    "会话 1：",
-    await chatSession("u1", "我住在成都，以后请简短回答。"),
-  );
-  console.log("会话 2：", await chatSession("u1", "今天我这边多少度？"));
+  console.log("▶ 会话 1：我住在成都，以后请简短回答。");
+  await chatSession("u1", "我住在成都，以后请简短回答。");
+  console.log("▶ 会话 2：今天我这边多少度？");
+  await chatSession("u1", "今天我这边多少度？");
 }
 `,
     checks: [
@@ -1133,6 +1258,7 @@ async function main() {
       '在 <code>compareFrameworks(question)</code> 里同时运行图和 <code>runSdkAgent</code>，返回 <code>{ graphAnswer, sdkAnswer }</code>。',
     ],
     api: [
+      ['streamResponse(request)', '写在文件开头：用 stream: true 请求模型，边生成边打印文字，返回完整回复，用法和 client.responses.create 一样。'],
       ['StateGraph / START / END', '极简 LangGraph 等价接口：addNode / addEdge / addConditionalEdges / compile().invoke(state)。'],
       ['SdkAgent / runSdkAgent(agent, question)', '极简 OpenAI Agents SDK 等价接口，返回 { finalOutput }。'],
     ],
@@ -1148,13 +1274,27 @@ async function main() {
 
 const client = new OpenAI();
 
-// 已提供：tools、runTool()，以及极简等价的 StateGraph/START/END 与 SdkAgent/runSdkAgent
+// 已提供：tools、runTool()，以及极简等价的 StateGraph/START/END 与 SdkAgent/runSdkAgent（也是边生成边打印）
+
+// 流式请求一次模型（E1 讲过）：边生成边打印文字，打完换行，最后返回完整回复
+async function streamResponse(request: any) {
+  const stream = await client.responses.create({ ...request, stream: true });
+  let response: any;
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      process.stdout.write(event.delta);
+    }
+    if (event.type === "response.completed") response = event.response;
+  }
+  if (response && response.output_text) process.stdout.write("\\n");
+  return response;
+}
 
 function buildGraph() {
   return (
     new StateGraph()
       .addNode("model", async (state: any) => {
-        const res = await client.responses.create({
+        const res = await streamResponse({
           model: "gpt-4.1-mini",
           input: state.input,
           tools,
@@ -1176,6 +1316,7 @@ function buildGraph() {
 
 async function compareFrameworks(question: string) {
   const graph = buildGraph();
+  console.log("▶ StateGraph");
   const state = await graph.invoke({
     input: [{ role: "user", content: question }],
     calls: [],
@@ -1186,25 +1327,41 @@ async function compareFrameworks(question: string) {
     instructions: "查天气并回答",
     tools,
   });
+  console.log("▶ SdkAgent");
   const sdkRes = await runSdkAgent(sdkAgent, question);
   return { graphAnswer: state.answer, sdkAnswer: sdkRes.finalOutput };
 }
 
 async function main() {
-  console.log(await compareFrameworks("杭州现在适合跑步吗？"));
+  const r = await compareFrameworks("杭州现在适合跑步吗？");
+  console.log("两边回答" + (r.graphAnswer === r.sdkAnswer ? "一致" : "不一致"));
 }
 `,
     practice: `import OpenAI from "openai";
 
 const client = new OpenAI();
 
-// 已提供：tools、runTool()，以及极简等价的 StateGraph/START/END 与 SdkAgent/runSdkAgent
+// 已提供：tools、runTool()，以及极简等价的 StateGraph/START/END 与 SdkAgent/runSdkAgent（也是边生成边打印）
+
+// 流式请求一次模型（E1 讲过）：边生成边打印文字，打完换行，最后返回完整回复
+async function streamResponse(request: any) {
+  const stream = await client.responses.create({ ...request, stream: true });
+  let response: any;
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") {
+      process.stdout.write(event.delta);
+    }
+    if (event.type === "response.completed") response = event.response;
+  }
+  if (response && response.output_text) process.stdout.write("\\n");
+  return response;
+}
 
 function buildGraph() {
   return (
     new StateGraph()
       .addNode("model", async (state: any) => {
-        const res = await client.responses.create({
+        const res = await streamResponse({
           model: "gpt-4.1-mini",
           input: state.input,
           tools,
@@ -1230,6 +1387,7 @@ function buildGraph() {
 
 async function compareFrameworks(question: string) {
   const graph = buildGraph();
+  console.log("▶ StateGraph");
   const state = await graph.invoke({
     input: [{ role: "user", content: question }],
     calls: [],
@@ -1240,12 +1398,14 @@ async function compareFrameworks(question: string) {
     instructions: "查天气并回答",
     tools,
   });
+  console.log("▶ SdkAgent");
   const sdkRes = await runSdkAgent(sdkAgent, question);
   return { graphAnswer: state.answer, sdkAnswer: sdkRes.finalOutput };
 }
 
 async function main() {
-  console.log(await compareFrameworks("杭州现在适合跑步吗？"));
+  const r = await compareFrameworks("杭州现在适合跑步吗？");
+  console.log("两边回答" + (r.graphAnswer === r.sdkAnswer ? "一致" : "不一致"));
 }
 `,
     checks: [

@@ -572,9 +572,9 @@ export const GUEST_RUNTIME = String.raw`
     return s.length;
   }
 
-  async function model(req, options) {
+  // 计数、记进轨迹、校验请求，再算出模拟回复。普通请求和流式请求共用
+  function prepareModel(req, signal) {
     calls++;
-    var signal = options && options.signal;
     if (calls > activeCap) { trace.push({ kind: 'limit', n: ++seq }); throw MockError('平台中止：这次运行已经请求了 ' + activeCap + ' 次模型。循环是不是停不下来？', true); }
     if (!req || typeof req !== 'object' || req.input == null) throw MockError('400 请求无效：缺少 input。', false, { status: 400 });
     var items = typeof req.input === 'string' ? [{ role: 'user', content: req.input }] : Array.isArray(req.input) ? req.input : null;
@@ -637,7 +637,13 @@ export const GUEST_RUNTIME = String.raw`
       }
     }
 
-    var out = respond(items, req);
+    return { step: step, out: respond(items, req) };
+  }
+
+  async function model(req, options) {
+    var signal = options && options.signal;
+    var prepared = prepareModel(req, signal);
+    var step = prepared.step, out = prepared.out;
     step.pending = true;
     try { await sleep(out.slow ? 10000 : 60, signal); }
     catch (e) { delete step.pending; step.error = '请求被取消（AbortError）'; throw e; }
@@ -689,13 +695,9 @@ export const GUEST_RUNTIME = String.raw`
             if (done) return { done: true, value: undefined };
             if (!started) {
               started = true;
-              calls++;
-              if (calls > activeCap) { trace.push({ kind: 'limit', n: ++seq }); throw MockError('平台中止：超过请求次数上限。', true); }
-              var items = typeof req.input === 'string' ? [{ role: 'user', content: req.input }] : Array.isArray(req.input) ? req.input : [];
-              var step = { kind: 'model', n: ++seq, request: clone(req), signal: !!signal };
-              if (typeof req.model !== 'string' || req.model.trim() === '') { trace.push(step); step.error = '400 请求无效：缺少 model。'; throw MockError(step.error, false, { status: 400 }); }
-              trace.push(step);
-              fullOut = respond(items, req);
+              var prepared = prepareModel(req, signal);
+              var step = prepared.step;
+              fullOut = prepared.out;
               if (fullOut.slow) fullOut = text('今天全国大部分地区天气平稳，北方偏冷，南方温和，出门前建议查看当地实时预报。');
               var txt = fullOut.output_text || '';
               for (var k = 0; k < txt.length; k += 4) chunks.push(txt.slice(k, k + 4));
@@ -821,6 +823,20 @@ export const GUEST_RUNTIME = String.raw`
     };
     iterator[Symbol.asyncIterator] = function () { return iterator; };
     return iterator;
+  }
+
+  // 平台内置的 Agent（E3 的 runAgent、E8 的 runSdkAgent）和课时代码一样流式请求模型：
+  // 边生成边打印文字，打完换行，返回完整回复。开了真实模型时请求真实模型
+  async function streamModel(req) {
+    var r = Object.assign({}, req, { stream: true });
+    var stream = realMode ? realStream(r) : modelStream(r);
+    var response = null;
+    for await (var event of stream) {
+      if (event && event.type === 'response.output_text.delta') globalThis.process.stdout.write(event.delta);
+      if (event && event.type === 'response.completed') response = event.response;
+    }
+    if (response && response.output_text) globalThis.process.stdout.write('\n');
+    return response;
   }
 
   // 模拟的 openai 包：课时代码写 import OpenAI from "openai"，编译时换成这个类。
@@ -1020,7 +1036,7 @@ export const GUEST_RUNTIME = String.raw`
       var input = [{ role: 'user', content: question }];
       var steps = [];
       for (var s = 0; s < limit; s++) {
-        var response = await model({ model: MODEL, input: input, tools: tools });
+        var response = await streamModel({ model: MODEL, input: input, tools: tools });
         var fcs = response.output.filter(function (item) { return item.type === 'function_call'; });
         steps.push({ type: 'model', calls: fcs.length });
         if (fcs.length === 0) return { answer: response.output_text, steps: steps };
@@ -1082,7 +1098,7 @@ export const GUEST_RUNTIME = String.raw`
   async function runSdkAgent(agent, question) {
     var input = [{ role: 'user', content: question }];
     for (var s = 0; s < 5; s++) {
-      var res = await model({ model: MODEL, instructions: agent.instructions, input: input, tools: agent.tools });
+      var res = await streamModel({ model: MODEL, instructions: agent.instructions, input: input, tools: agent.tools });
       var fcs = res.output.filter(function (o) { return o.type === 'function_call'; });
       if (fcs.length === 0) return { finalOutput: res.output_text };
       for (var j = 0; j < fcs.length; j++) input.push(fcs[j], runTool(fcs[j]));
