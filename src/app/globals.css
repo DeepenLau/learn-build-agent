@@ -191,6 +191,13 @@
   --sidebar-ring: oklch(0.750 0.110 190.6);
 }
 
+/* 首页编辑器预览里闪烁的光标 */
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

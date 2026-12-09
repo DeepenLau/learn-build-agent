@@ -13,7 +13,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-打开 http://localhost:4000 （首页自动跳转到 `/learn` 目录页）。`pnpm dev` 会先执行 `pnpm prepare:runtime`，打包 Web Worker、QuickJS WASM 和沙箱内使用的 Zod 运行时到 `public/runtime/` 与 `src/lib/lessons/generated/`。
+打开 http://localhost:4000 是站点首页，介绍学法并列出全部课程（课程登记在 `src/lib/courses.ts`）。本课程的介绍页是 `/courses/build-agent`，课程目录是 `/learn`。`pnpm dev` 会先执行 `pnpm prepare:runtime`，打包 Web Worker、QuickJS WASM 和沙箱内使用的 Zod 运行时到 `public/runtime/` 与 `src/lib/lessons/generated/`。
 
 学习进度、代码草稿和提示展开状态保存在浏览器 `localStorage` 中，不上传服务器。
 

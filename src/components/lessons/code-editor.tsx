@@ -5,7 +5,7 @@ import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { applyEdit, diffEdit, foldView, lineAt, revealLine, shiftFolds, toFullEdit, type TextEdit } from '@/lib/lessons/fold';
 import { isLineDone, realign, type PendingLine } from '@/lib/lessons/practice';
-import { escapeHtml, highlightLines } from './highlight';
+import { highlightLines, pendingLineHtml } from './highlight';
 
 const LINE = 20;
 const NO_FOLDS: ReadonlySet<number> = new Set();
@@ -24,16 +24,6 @@ interface CodeEditorProps {
 }
 
 /** 一行待写的代码：灰色占位里敲对的部分正常着色，敲错的部分标红，还没敲到的部分灰色显示；自己写的行只显示底色。 */
-function pendingLineHtml(typed: string, mark: PendingLine, showGhost: boolean) {
-  if (mark.free) return { html: highlightLines(typed)[0] ?? '', wrong: false };
-  let k = 0;
-  while (k < typed.length && k < mark.text.length && typed[k] === mark.text[k]) k++;
-  const good = highlightLines(typed.slice(0, k))[0] ?? '';
-  const bad = typed.length > k ? `<span class="text-destructive underline decoration-wavy decoration-destructive underline-offset-4">${escapeHtml(typed.slice(k))}</span>` : '';
-  const tail = showGhost && typed.length < mark.text.length ? `<span class="text-muted-foreground/55">${escapeHtml(mark.text.slice(typed.length))}</span>` : '';
-  return { html: good + bad + tail, wrong: typed.length > k };
-}
-
 function lineEndOffset(value: string, line: number) {
   const lines = value.split('\n');
   let pos = 0;
