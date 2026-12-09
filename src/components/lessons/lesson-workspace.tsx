@@ -214,8 +214,10 @@ function Workspace({ lesson }: { lesson: Lesson }) {
         <SplitLayout
           lessonPane={<LessonText lesson={lesson} saved={saved} guess={guess} onGuess={setGuess} onHint={() => setSaved((s) => ({ ...s, hints: Math.min(lesson.hints.length, s.hints + 1) }))} nextId={nextId} />}
         >
-          <div className="grid h-full min-h-[70dvh] grid-rows-[minmax(0,1fr)_auto_minmax(180px,36%)] lg:min-h-0">
-            <div className="flex min-h-0 flex-col">
+          <EditorSplit
+            output={<ResultPanel tab={tab} onTab={setTab} running={running} run={run} live={live} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} />}
+          >
+            <div className="flex min-h-0 flex-1 flex-col">
               <FileBar lesson={lesson} progress={progress} formatted={!!saved.formatted} peek={peek} showGhost={showGhost} onToggleGhost={() => setShowGhost((v) => !v)} />
               <StepBar progress={progress} onRunStarter={() => execute('run', true)} />
               <CodeEditor
@@ -229,7 +231,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
                 onShortcut={execute}
               />
             </div>
-            <div className="flex items-center gap-2 border-t px-3 py-2">
+            <div className="flex flex-none items-center gap-2 border-t px-3 py-2">
               {running
                 ? <Button variant="outline" onClick={() => stopRef.current?.()}><SquareIcon />停止</Button>
                 : <>
@@ -263,10 +265,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
                 </AlertDialogContent>
               </AlertDialog>
             </div>
-            <div className="flex min-h-0 flex-col border-t">
-              <ResultPanel tab={tab} onTab={setTab} running={running} run={run} live={live} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} />
-            </div>
-          </div>
+          </EditorSplit>
         </SplitLayout>
       </div>
     </TooltipProvider>
@@ -285,9 +284,12 @@ const layoutStorage = {
   setItem: (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* 忽略 */ } },
 };
 
+const useDesktop = () => useSyncExternalStore(subscribeDesktop, () => window.matchMedia(DESKTOP).matches, () => true);
+const handleClass = 'data-[separator=active]:bg-primary data-[separator=hover]:bg-primary/50';
+
 /** 宽屏时课文和编辑器左右分栏，中间的分界线可以拖动；窄屏时上下排列。 */
 function SplitLayout({ lessonPane, children }: { lessonPane: ReactNode; children: ReactNode }) {
-  const desktop = useSyncExternalStore(subscribeDesktop, () => window.matchMedia(DESKTOP).matches, () => true);
+  const desktop = useDesktop();
   const { defaultLayout, onLayoutChanged } = useDefaultLayout({ id: 'agent-lab:lesson-split', storage: layoutStorage });
   if (!desktop) {
     return (
@@ -303,10 +305,35 @@ function SplitLayout({ lessonPane, children }: { lessonPane: ReactNode; children
         <ResizablePanel id="lesson" defaultSize="40" minSize={280} maxSize="60">
           <div className="h-full overflow-auto">{lessonPane}</div>
         </ResizablePanel>
-        <ResizableHandle withHandle aria-label="拖动调整课文和编辑器的宽度" className="after:w-2 data-[separator=active]:bg-primary data-[separator=hover]:bg-primary/50" />
+        <ResizableHandle withHandle aria-label="拖动调整课文和编辑器的宽度" className={cn('after:w-2', handleClass)} />
         <ResizablePanel id="editor" minSize={480}>{children}</ResizablePanel>
       </ResizablePanelGroup>
     </main>
+  );
+}
+
+/** 宽屏时编辑器和输出上下分栏，中间的分界线可以拖动，高度记在 localStorage；窄屏时输出固定占下面一部分。 */
+function EditorSplit({ children, output }: { children: ReactNode; output: ReactNode }) {
+  const desktop = useDesktop();
+  const { defaultLayout, onLayoutChanged } = useDefaultLayout({ id: 'agent-lab:editor-split', storage: layoutStorage });
+  if (!desktop) {
+    return (
+      <div className="grid h-full min-h-[70dvh] grid-rows-[minmax(0,1fr)_minmax(180px,36%)]">
+        <div className="flex min-h-0 flex-col">{children}</div>
+        <div className="flex min-h-0 flex-col border-t">{output}</div>
+      </div>
+    );
+  }
+  return (
+    <ResizablePanelGroup orientation="vertical" defaultLayout={defaultLayout} onLayoutChanged={onLayoutChanged}>
+      <ResizablePanel id="code" minSize={240}>
+        <div className="flex h-full min-h-0 flex-col">{children}</div>
+      </ResizablePanel>
+      <ResizableHandle withHandle aria-label="拖动调整编辑器和输出的高度" className={cn('aria-[orientation=horizontal]:after:h-2', handleClass)} />
+      <ResizablePanel id="output" defaultSize="36" minSize={140}>
+        <div className="flex h-full min-h-0 flex-col">{output}</div>
+      </ResizablePanel>
+    </ResizablePanelGroup>
   );
 }
 
