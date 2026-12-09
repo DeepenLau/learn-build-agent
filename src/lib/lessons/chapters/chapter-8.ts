@@ -1,24 +1,24 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- 检查读取的是沙箱返回的松散数据 */
 import type { LessonData } from '../types';
 
-// 第 8 章结业课：只给需求和检查，不给步骤和灰色占位
+// 第 8 章结业课：把前面各章的能力接到同一个最小 Agent 上
 const CH8 = '第 8 章 · 结业';
 
 export const chapter8: Record<string, LessonData> = {
   graduation: {
     num: '8.1', chapter: CH8, title: '给最小 Agent 接一个你自己设计的工具',
-    goal: '独立实现一个带自定义穿衣建议工具、轨迹记录、异常兜底和删除确认的最小 Agent。',
+    goal: '实现一个带自定义穿衣建议工具、轨迹记录、异常兜底和删除确认的最小 Agent。',
     body: [
-      '结业课没有灰色占位，也不给逐行步骤。你要给最小 Agent 新接一个自己实现的工具 <code>recommend_outfit</code>：根据气温和天气给出穿衣与带伞建议。',
-      '通过这一课后，你可以把整套最小 Agent 下载到本地，用 Bun 或 Node 24 运行，并按选修 E1 接入真实模型。',
+      '你要给最小 Agent 新接一个自己实现的工具 <code>recommend_outfit</code>：根据气温和天气给出穿衣与带伞建议。编辑器里有灰色代码可以照着敲；想独立完成，先点「隐藏灰色提示」。',
+      '通过这一课后，你可以把整套最小 Agent 下载到本地，用 Bun 或 Node 24 运行。代码包里的 README 写了怎么接 OpenAI 或 DeepSeek。',
     ],
     task: [
-      '实现 <code>recommendOutfit({ temp, condition })</code>：<code>temp < 10</code> 建议穿羽绒服或厚外套，<code>10～20</code> 穿薄外套，<code>> 20</code> 穿短袖；天气含"雨"或"雪"时 <code>bringUmbrella: true</code>，否则 <code>false</code>，返回 <code>{ outfit, bringUmbrella }</code>。',
+      '实现 <code>recommendOutfit({ temp, condition })</code>，返回 <code>{ outfit, bringUmbrella }</code>：<ul><li><code>temp &lt; 10</code> 建议穿羽绒服或厚外套，<code>10～20</code> 穿薄外套，<code>&gt; 20</code> 穿短袖。</li><li>天气含"雨"或"雪"时 <code>bringUmbrella: true</code>，否则 <code>false</code>。</li></ul>',
       '把 <code>recommend_outfit</code> 的工具说明加到 <code>allTools</code> 里（必填数字 <code>temp</code> 和字符串 <code>condition</code>）。',
       '实现 <code>runAgent(question, options?)</code>：支持 <code>maxSteps</code>（默认 6）和 <code>onConfirm</code>（删除待办前先确认）；捕获工具异常并交回模型；返回 <code>{ answer, steps }</code>。',
     ],
     api: [
-      ['model({ input, tools })', '问"杭州现在适合穿什么？"时，会先调 get_weather，再调你定义的 recommend_outfit。'],
+      ['client.responses.create({ model, input, tools })', '问"杭州现在适合穿什么？"时，会先调 get_weather，再调你定义的 recommend_outfit。'],
       ['allTools / runTool(call)', '已有的天气、空气与待办工具；recommend_outfit 由你自己分发处理。'],
     ],
     hints: [
@@ -26,10 +26,14 @@ export const chapter8: Record<string, LessonData> = {
       '在循环里处理每个 call：<code>recommend_outfit</code> 调用你自己的 <code>recommendOutfit(args)</code>；<code>delete_todo</code> 先问 <code>options.onConfirm</code>；其余交给 <code>runTool(call)</code>，整体用 <code>try/catch</code> 包住。',
       '别忘了按 2.3 的格式把 <code>{ type: "model", calls }</code> 和 <code>{ type: "tool", name, output }</code> 记进 <code>steps</code>。',
     ],
-    after: '恭喜结业！你已经亲手写出了从模型调用、工具扩展、循环保护到安全确认的完整最小 Agent。现在可以点击下方按钮下载代码包到本地运行，或者继续选修 E1～E9。',
+    after: '恭喜结业！你已经亲手写出了从模型调用、工具扩展、循环保护到安全确认的完整最小 Agent。现在可以点击下方按钮下载代码包到本地运行，或者继续选修 E1～E8。',
     tryNext: '点击「下载我的最小 Agent」，在本地终端执行 bun mini-agent.ts 和 bun checks.ts。',
-    file: 'mini-agent.ts', provides: ['model', 'allTools', 'runTool'], exports: ['main', 'recommendOutfit', 'runAgent'],
-    starter: `// 已提供：model()、allTools、runTool()
+    file: 'mini-agent.ts', provides: ['allTools', 'runTool'], exports: ['main', 'recommendOutfit', 'runAgent'],
+    starter: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：allTools、runTool()
 
 function recommendOutfit(args: { temp: number; condition: string }) {
   // TODO：按温度和天气返回 { outfit, bringUmbrella }
@@ -38,7 +42,10 @@ function recommendOutfit(args: { temp: number; condition: string }) {
 
 async function runAgent(
   question: string,
-  options: { maxSteps?: number; onConfirm?: (msg: string) => boolean | Promise<boolean> } = {},
+  options: {
+    maxSteps?: number;
+    onConfirm?: (msg: string) => boolean | Promise<boolean>;
+  } = {},
 ) {
   // TODO：注册 recommend_outfit 工具，跑完带步数上限、错误兜底、删除确认和轨迹记录的循环
   return { answer: "还没写", steps: [] as any[] };
@@ -50,67 +57,95 @@ async function main() {
   console.log("共 " + r.steps.length + " 步");
 }
 `,
-    practice: `// 已提供：model()、allTools、runTool()
+    practice: `import OpenAI from "openai";
+
+const client = new OpenAI();
+
+// 已提供：allTools、runTool()
 
 function recommendOutfit(args: { temp: number; condition: string }) {
   // 按温度选衣物，遇雨雪标记 bringUmbrella: true
-@?  const outfit = args.temp < 10 ? "羽绒服或厚外套" : args.temp <= 20 ? "薄外套" : "短袖";
-@?  const bringUmbrella = /雨|雪/.test(args.condition);
-@?  return { outfit, bringUmbrella };
+@@  const outfit =
+@@    args.temp < 10 ? "羽绒服或厚外套" : args.temp <= 20 ? "薄外套" : "短袖";
+@@  const bringUmbrella = /雨|雪/.test(args.condition);
+@@  return { outfit, bringUmbrella };
 }
 
 // 把自定义工具 recommend_outfit 拼进工具列表
-@?const agentTools = [
-@?  ...allTools,
-@?  {
-@?    type: "function",
-@?    name: "recommend_outfit",
-@?    description: "根据气温和天气状况给出穿衣与带伞建议",
-@?    parameters: {
-@?      type: "object",
-@?      properties: {
-@?        temp: { type: "number", description: "当前摄氏温度" },
-@?        condition: { type: "string", description: "天气状况，例如 晴、小雨" },
-@?      },
-@?      required: ["temp", "condition"],
-@?    },
-@?  },
-@?];
+@@const agentTools = [
+@@  ...allTools,
+@@  {
+@@    type: "function",
+@@    name: "recommend_outfit",
+@@    description: "根据气温和天气状况给出穿衣与带伞建议",
+@@    parameters: {
+@@      type: "object",
+@@      properties: {
+@@        temp: { type: "number", description: "当前摄氏温度" },
+@@        condition: { type: "string", description: "天气状况，例如 晴、小雨" },
+@@      },
+@@      required: ["temp", "condition"],
+@@    },
+@@  },
+@@];
 
 async function runAgent(
   question: string,
-  options: { maxSteps?: number; onConfirm?: (msg: string) => boolean | Promise<boolean> } = {},
+  options: {
+    maxSteps?: number;
+    onConfirm?: (msg: string) => boolean | Promise<boolean>;
+  } = {},
 ) {
   // 准备参数、对话输入和轨迹记录
-@?  const maxSteps = options.maxSteps ?? 6;
-@?  const input: any[] = [{ role: "user", content: question }];
-@?  const steps: any[] = [];
+@@  const maxSteps = options.maxSteps ?? 6;
+@@  const input: any[] = [{ role: "user", content: question }];
+@@  const steps: any[] = [];
   // 循环请求模型并分发工具调用
-@?  for (let step = 0; step < maxSteps; step++) {
-@?    const res = await model({ input, tools: agentTools });
-@?    const calls = res.output.filter((i: any) => i.type === "function_call");
-@?    steps.push({ type: "model", calls: calls.length });
-@?    if (calls.length === 0) return { answer: res.output_text, steps };
-@?    for (const call of calls) {
-@?      let output: any;
-@?      try {
-@?        const args = JSON.parse(call.arguments || "{}");
-@?        if (call.name === "recommend_outfit") {
-@?          output = { type: "function_call_output", call_id: call.call_id, output: JSON.stringify(recommendOutfit(args)) };
-@?        } else if (call.name === "delete_todo") {
-@?          const ok = options.onConfirm ? await options.onConfirm("确认删除待办 #" + args.id + " 吗？") : false;
-@?          output = ok ? runTool(call) : { type: "function_call_output", call_id: call.call_id, output: JSON.stringify({ error: "用户取消了删除操作" }) };
-@?        } else {
-@?          output = runTool(call);
-@?        }
-@?      } catch (err: any) {
-@?        output = { type: "function_call_output", call_id: call.call_id, output: JSON.stringify({ error: err.message }) };
-@?      }
-@?      input.push(call, output);
-@?      steps.push({ type: "tool", name: call.name, output: output.output });
-@?    }
-@?  }
-@?  return { answer: "已达到步数上限（" + maxSteps + " 步）", steps };
+@@  for (let step = 0; step < maxSteps; step++) {
+@@    const res = await client.responses.create({
+@@      model: "gpt-4.1-mini",
+@@      input,
+@@      tools: agentTools,
+@@    });
+@@    const calls = res.output.filter((i: any) => i.type === "function_call");
+@@    steps.push({ type: "model", calls: calls.length });
+@@    if (calls.length === 0) return { answer: res.output_text, steps };
+@@    for (const call of calls) {
+@@      let output: any;
+@@      try {
+@@        const args = JSON.parse(call.arguments || "{}");
+@@        if (call.name === "recommend_outfit") {
+@@          output = {
+@@            type: "function_call_output",
+@@            call_id: call.call_id,
+@@            output: JSON.stringify(recommendOutfit(args)),
+@@          };
+@@        } else if (call.name === "delete_todo") {
+@@          const ok = options.onConfirm
+@@            ? await options.onConfirm("确认删除待办 #" + args.id + " 吗？")
+@@            : false;
+@@          output = ok
+@@            ? runTool(call)
+@@            : {
+@@                type: "function_call_output",
+@@                call_id: call.call_id,
+@@                output: JSON.stringify({ error: "用户取消了删除操作" }),
+@@              };
+@@        } else {
+@@          output = runTool(call);
+@@        }
+@@      } catch (err: any) {
+@@        output = {
+@@          type: "function_call_output",
+@@          call_id: call.call_id,
+@@          output: JSON.stringify({ error: err.message }),
+@@        };
+@@      }
+@@      input.push(call, output);
+@@      steps.push({ type: "tool", name: call.name, output: output.output });
+@@    }
+@@  }
+@@  return { answer: "已达到步数上限（" + maxSteps + " 步）", steps };
 }
 
 async function main() {

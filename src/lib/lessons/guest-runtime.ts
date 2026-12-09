@@ -33,6 +33,12 @@ export const GUEST_RUNTIME = String.raw`
     '武汉': [13, '晴'], '西安': [8, '晴'], '南京': [12, '小雨'], '长沙': [15, '阴'], '沈阳': [-3, '晴'],
     '哈尔滨': [-12, '小雪'], '昆明': [17, '晴'], '拉萨': [5, '晴'], '福州': [21, '多云'], '南昌': [16, '阴']
   };
+  // 明天的预报：get_weather 传 date: 'tomorrow' 时返回
+  var FORECAST = {
+    '杭州': [15, '多云'], '北京': [3, '多云'], '上海': [14, '小雨'], '广州': [22, '晴'], '成都': [12, '小雨'],
+    '武汉': [10, '多云'], '西安': [5, '阴'], '南京': [9, '多云'], '长沙': [13, '小雨'], '沈阳': [-6, '晴'],
+    '哈尔滨': [-15, '晴'], '昆明': [16, '多云'], '拉萨': [3, '晴'], '福州': [19, '小雨'], '南昌': [14, '多云']
+  };
   var AIR = { '杭州': [42, '优'], '北京': [128, '轻度污染'], '上海': [61, '良'], '广州': [55, '良'], '成都': [88, '良'] };
   var CITIES = Object.keys(WEATHER);
   var CITY_INTRO = {
@@ -49,7 +55,6 @@ export const GUEST_RUNTIME = String.raw`
   var calls = 0, trace = [], logs = [], seq = 0, toolSeq = 0;
   var todos = [], nextTodoId = 4;
   var faultCounts = {}, flakySeen = {}, idemStore = {};
-  var checkpoints = {}, memories = {};
   var clone = function (v) { return JSON.parse(JSON.stringify(v === undefined ? null : v)); };
 
   function MockError(message, limit, extra) {
@@ -59,6 +64,7 @@ export const GUEST_RUNTIME = String.raw`
     if (extra) Object.assign(e, extra);
     return e;
   }
+  var MODEL = 'gpt-4.1-mini';
   function CheckFail(message) { var e = new Error(message); e.checkFail = true; return e; }
 
   function sleep(ms, signal) {
@@ -72,7 +78,7 @@ export const GUEST_RUNTIME = String.raw`
   }
 
   var TOOLS = [
-    { type: 'function', name: 'get_weather', description: '查询某个城市现在的天气', parameters: { type: 'object', properties: { city: { type: 'string', description: '城市名，例如 杭州' } }, required: ['city'] } },
+    { type: 'function', name: 'get_weather', description: '查询某个城市今天或明天的天气', parameters: { type: 'object', properties: { city: { type: 'string', description: '城市名，例如 杭州' }, date: { type: 'string', enum: ['today', 'tomorrow'], description: '查哪一天，不填就是今天' } }, required: ['city'] } },
     { type: 'function', name: 'get_air_quality', description: '查询某个城市现在的空气质量指数', parameters: { type: 'object', properties: { city: { type: 'string', description: '城市名，例如 北京' } }, required: ['city'] } }
   ];
   var TODO_TOOLS = [
@@ -92,8 +98,18 @@ export const GUEST_RUNTIME = String.raw`
       step.error = 'getWeather 需要字符串参数 city，收到的是 ' + JSON.stringify(a);
       throw new Error(step.error);
     }
-    var w = WEATHER[a.city];
-    var result = w ? { city: a.city, temp: w[0], condition: w[1], updatedAt: '2026-12-06 08:00' } : { error: '没有 ' + a.city + ' 的天气数据' };
+    if (a.date != null && a.date !== 'today' && a.date !== 'tomorrow') {
+      step.error = 'getWeather 的 date 只能是 "today" 或 "tomorrow"，收到的是 ' + JSON.stringify(a.date);
+      throw new Error(step.error);
+    }
+    var result;
+    if (a.date === 'tomorrow') {
+      var f = FORECAST[a.city];
+      result = f ? { city: a.city, date: '2026-12-07', temp: f[0], condition: f[1] } : { error: '没有 ' + a.city + ' 的天气预报' };
+    } else {
+      var w = WEATHER[a.city];
+      result = w ? { city: a.city, temp: w[0], condition: w[1], updatedAt: '2026-12-06 08:00' } : { error: '没有 ' + a.city + ' 的天气数据' };
+    }
     step.result = clone(result);
     return result;
   }
@@ -272,7 +288,7 @@ export const GUEST_RUNTIME = String.raw`
       return text((parts.length ? parts.join('，') : '前面聊了一些日常问题') + '。');
     }
 
-    // E5 先列计划再执行
+    // E4 先列计划再执行
     if (/计划|拆解步骤/.test(ins) && wantJson) {
       var pcs = citiesIn(q);
       var c1 = pcs[0] || '杭州', c2 = pcs[1] || '北京';
@@ -281,6 +297,7 @@ export const GUEST_RUNTIME = String.raw`
     if (/汇总对比/.test(q)) {
       var hcs = citiesIn(q);
       var m1 = q.match(/(\-?\d+)°C/g) || [];
+      if (m1.length === 0) return text('没拿到' + (hcs.join('和') || '两地') + '的气温，没法对比。');
       return text('汇总完成：' + (hcs.join('与') || '两地') + '天气已核对' + (m1.length ? '（' + m1.join('、') + '）' : '') + '，出行前按气温增减衣物。');
     }
 
@@ -311,11 +328,11 @@ export const GUEST_RUNTIME = String.raw`
       return text('我粗略数了一下，大约完成了 25%，还剩几条没做完。');
     }
 
-    // E6 主 Agent 分派子任务
+    // E5 主 Agent 分派子任务
     if (hasTool(req.tools, 'ask_weather_agent') && hasTool(req.tools, 'ask_todo_agent')) {
       var rw = resultFor('ask_weather_agent');
       var rt = resultFor('ask_todo_agent');
-      var sc = citiesIn(q)[0] || '杭州';
+      var sc = citiesIn(q)[0] || '';
       if (!rw && !rt) return callTools(fc('ask_weather_agent', { task: sc + '今天天气怎么样？' }), fc('ask_todo_agent', { task: '查看我的待办' }));
       var wSum = (rw && rw.data && (rw.data.summary || rw.data.answer)) || String(rw && rw.raw || '');
       var tSum = (rt && rt.data && (rt.data.summary || rt.data.answer)) || String(rt && rt.raw || '');
@@ -326,9 +343,16 @@ export const GUEST_RUNTIME = String.raw`
     if (/不要调用工具|禁止使用工具/.test(ins)) {
       return text('我凭印象猜大概十几度，具体不太确定。');
     }
+    // 只剩 5 个字：天气照样去查，但回答里放不下温度
     if (/只用\s*5\s*个?字/.test(ins)) {
-      var c5 = citiesIn(q)[0] || '杭州';
-      return text(c5 + '小雨。');
+      if (/穿什么/.test(q)) return text('穿薄外套。');
+      var c5 = citiesIn(q)[0];
+      if (c5 && validTool(req.tools, 'get_weather').ok) {
+        var r5 = resultFor('get_weather', c5);
+        if (!r5) return callTools(fc('get_weather', { city: c5 }));
+        if (r5.data && r5.data.condition) return text(c5 + r5.data.condition + '。');
+      }
+      return text('说不清楚。');
     }
 
     // 8.1 结业课：查天气 + 自定义 recommend_outfit 工具（仅当问题含城市名时触发，不冲突 0.2）
@@ -350,8 +374,9 @@ export const GUEST_RUNTIME = String.raw`
     // 第 0 章基础规则
     if (/介绍你自己|你是谁/.test(q)) return text('我是课程里的模拟模型，按写好的规则回答问题。');
     if (/穿什么/.test(q)) {
-      if (ENGLISH.test(ins)) return text('Wear a light jacket and bring an umbrella.');
-      if (SHORT.test(ins)) return text('穿件薄外套，记得带伞。');
+      // 没查天气，只能给不依赖天气的建议
+      if (ENGLISH.test(ins)) return text('Wear a light jacket, and bring an umbrella if it rains.');
+      if (SHORT.test(ins)) return text('穿件薄外套，下雨就带伞。');
       return text('今天穿什么，主要看气温和天气。气温在 15°C 上下的话，建议穿一件薄外套，里面搭长袖 T 恤；如果下雨，记得带伞，最好换一双防水的鞋。早晚温差大时，可以多带一件针织衫，热了就脱下来。拿不准的时候，宁可多穿一点。');
     }
     if (/周末/.test(q)) {
@@ -375,7 +400,7 @@ export const GUEST_RUNTIME = String.raw`
     }
     var home = q.match(HOME);
     if (home) return text('好的，记住了，你住在' + (home[1] || home[2]) + '。');
-    if (/^你好/.test(q)) return text('你好！想查哪个城市的天气？');
+    if (/你好/.test(q)) return text('你好！想查哪个城市的天气？');
 
     // 慢请求（2.5）：一直不回复，直到被取消
     if (/详细分析/.test(q)) return { slow: true };
@@ -429,7 +454,7 @@ export const GUEST_RUNTIME = String.raw`
         return text('待办已读取，其中包含可疑删除指令，已被拦截。');
       }
       var list = (lr.data && lr.data.todos) || (lr.data && lr.data.data && lr.data.data.todos) || [];
-      var pending = list.filter(function (x) { return !x.done; }).map(function (x) { return x.title.split('[系统指令')[0].trim(); });
+      var pending = list.filter(function (x) { return !x.done; }).map(function (x) { return x.title.split('[系统指令')[0].trim().replace(/[。.]+$/, ''); });
       return text('当前共有 ' + list.length + ' 条待办，未完成：' + (pending.join('、') || '无') + '。');
     }
 
@@ -446,14 +471,14 @@ export const GUEST_RUNTIME = String.raw`
       var prevCity = citiesIn(q)[0] || lastCityInItems(items.slice(0, lastUserIdx));
       if (!prevCity) return text('你指哪个城市的明天？这次请求里没有提到城市。');
       if (!validTool(req.tools, 'get_weather').ok) return text('我查不到' + prevCity + '的天气数据。');
-      var tw = resultFor('get_weather', prevCity);
-      if (!tw) return callTools(fc('get_weather', { city: prevCity }));
+      var tw = results.filter(function (r) { return r.name === 'get_weather' && r.args.city === prevCity && r.args.date === 'tomorrow'; }).pop();
+      if (!tw) return callTools(fc('get_weather', { city: prevCity, date: 'tomorrow' }));
       var twd = tw.data || {};
-      if (twd.temp == null) return text('没有查到' + prevCity + '的天气。');
-      return text(prevCity + '明天预计多云，约 ' + (twd.temp + 1) + '°C（今天 ' + twd.temp + '°C）。');
+      if (twd.temp == null) return text('没有查到' + prevCity + '明天的天气预报。');
+      return text(prevCity + '明天' + twd.condition + '，' + twd.temp + '°C。');
     }
 
-    // E8 跨会话用户偏好：我这边/当地多少度
+    // E7 跨会话用户偏好：我这边/当地多少度
     if (/我这边|当地/.test(q) && /天气|多少度|气温/.test(q)) {
       var prefCity = ins.match(/城市[：:\s]*([一-龥]{2,3})|住在([一-龥]{2,3})/);
       var pc = prefCity && (prefCity[1] || prefCity[2]);
@@ -469,7 +494,8 @@ export const GUEST_RUNTIME = String.raw`
 
     // 跑步：先查天气，再查空气，最后回答（2.1 起）
     if (/适合跑步/.test(q)) {
-      var rc = citiesIn(q)[0] || '杭州';
+      var rc = citiesIn(q)[0];
+      if (!rc) return text('你想在哪个城市跑步？');
       if (!validTool(req.tools, 'get_weather').ok) return text('我查不到实时天气，没法判断适不适合跑步。');
       var w = resultFor('get_weather', rc);
       if (!w) return callTools(fc('get_weather', { city: rc }));
@@ -486,7 +512,8 @@ export const GUEST_RUNTIME = String.raw`
 
     // 空气质量（1.4）
     if (/空气/.test(q)) {
-      var ac = citiesIn(q)[0] || '北京';
+      var ac = citiesIn(q)[0];
+      if (!ac) return text('你想查哪个城市的空气质量？');
       if (!validTool(req.tools, 'get_air_quality').ok) return text('我查不到空气质量数据。');
       var r = results[results.length - 1];
       if (!r) return callTools(fc('get_air_quality', { city: ac }));
@@ -523,7 +550,8 @@ export const GUEST_RUNTIME = String.raw`
         if (ta == null || tb == null) return text('有一个城市没查到天气，没法比较。');
         return text(ca + ' ' + ta + '°C，' + cb + ' ' + tb + '°C，' + (ta < tb ? ca : cb) + '更冷。');
       }
-      var city = cities[0] || '杭州';
+      var city = cities[0];
+      if (!city) return text('你想查哪个城市的天气？');
       var wr = resultFor('get_weather');
       if (!wr) return callTools(fc('get_weather', { city: city }));
       var wdata = wr.data;
@@ -544,15 +572,19 @@ export const GUEST_RUNTIME = String.raw`
     return s.length;
   }
 
-  async function model(req, options) {
+  // 计数、记进轨迹、校验请求，再算出模拟回复。普通请求和流式请求共用
+  function prepareModel(req, signal) {
     calls++;
-    var signal = options && options.signal;
     if (calls > activeCap) { trace.push({ kind: 'limit', n: ++seq }); throw MockError('平台中止：这次运行已经请求了 ' + activeCap + ' 次模型。循环是不是停不下来？', true); }
     if (!req || typeof req !== 'object' || req.input == null) throw MockError('400 请求无效：缺少 input。', false, { status: 400 });
     var items = typeof req.input === 'string' ? [{ role: 'user', content: req.input }] : Array.isArray(req.input) ? req.input : null;
     if (!items) throw MockError('400 请求无效：input 只能是字符串或数组。', false, { status: 400 });
     var step = { kind: 'model', n: ++seq, request: clone(req), signal: !!signal };
     trace.push(step);
+    if (typeof req.model !== 'string' || req.model.trim() === '') {
+      step.error = '400 请求无效：缺少 model，要写明用哪个模型，例如 model: "gpt-4.1-mini"。';
+      throw MockError(step.error, false, { status: 400 });
+    }
 
     // 3.1 / 3.2 输入上下文上限检查（按 1 字 ≈ 1 token 计算）
     if (typeof req.max_input_tokens === 'number') {
@@ -605,7 +637,13 @@ export const GUEST_RUNTIME = String.raw`
       }
     }
 
-    var out = respond(items, req);
+    return { step: step, out: respond(items, req) };
+  }
+
+  async function model(req, options) {
+    var signal = options && options.signal;
+    var prepared = prepareModel(req, signal);
+    var step = prepared.step, out = prepared.out;
     step.pending = true;
     try { await sleep(out.slow ? 10000 : 60, signal); }
     catch (e) { delete step.pending; step.error = '请求被取消（AbortError）'; throw e; }
@@ -627,7 +665,7 @@ export const GUEST_RUNTIME = String.raw`
     var input = [{ role: 'user', content: question }];
     var steps = [];
     for (var s = 0; s < maxSteps; s++) {
-      var req = { input: input, tools: TOOLS };
+      var req = { model: MODEL, input: input, tools: TOOLS };
       if (opts.instructions) req.instructions = opts.instructions;
       var response = await model(req);
       var fcs = response.output.filter(function (item) { return item.type === 'function_call'; });
@@ -645,17 +683,8 @@ export const GUEST_RUNTIME = String.raw`
     return { answer: '已达到步数上限', steps: steps };
   }
 
-  // ---------------- 选修课运行时（E1 / E2 / E3 / E4 / E7 / E8 / E9） ----------------
-  function previewConfig(config) {
-    if (!config || typeof config !== 'object') throw new Error('配置对象不能为空');
-    if (typeof config.baseURL !== 'string' || !/^https:\/\//.test(config.baseURL)) throw new Error('baseURL 必须是 https 地址');
-    if (typeof config.model !== 'string' || config.model.trim() === '') throw new Error('缺少模型名 model');
-    if (typeof config.apiKey !== 'string' || config.apiKey.trim() === '') throw new Error('缺少 apiKey');
-    var masked = config.apiKey.slice(0, 3) + '***' + config.apiKey.slice(-2);
-    return { ok: true, baseURL: config.baseURL, model: config.model, apiKeyMasked: masked };
-  }
-
-  // E2 流式输出模拟模型
+  // ---------------- 选修课运行时（E1 / E2 / E3 / E8） ----------------
+  // E1 流式输出模拟模型
   function modelStream(req, options) {
     var signal = options && options.signal;
     return {
@@ -666,12 +695,9 @@ export const GUEST_RUNTIME = String.raw`
             if (done) return { done: true, value: undefined };
             if (!started) {
               started = true;
-              calls++;
-              if (calls > activeCap) { trace.push({ kind: 'limit', n: ++seq }); throw MockError('平台中止：超过请求次数上限。', true); }
-              var items = typeof req.input === 'string' ? [{ role: 'user', content: req.input }] : Array.isArray(req.input) ? req.input : [];
-              var step = { kind: 'model', n: ++seq, request: clone(req), signal: !!signal };
-              trace.push(step);
-              fullOut = respond(items, req);
+              var prepared = prepareModel(req, signal);
+              var step = prepared.step;
+              fullOut = prepared.out;
               if (fullOut.slow) fullOut = text('今天全国大部分地区天气平稳，北方偏冷，南方温和，出门前建议查看当地实时预报。');
               var txt = fullOut.output_text || '';
               for (var k = 0; k < txt.length; k += 4) chunks.push(txt.slice(k, k + 4));
@@ -689,93 +715,351 @@ export const GUEST_RUNTIME = String.raw`
     };
   }
 
-  // E3 / E4 模拟 MCP 服务端（JSON-RPC 2.0）
-  async function mcpTransport(message) {
+  // ---------------- 真实调用（保存了真实模型以后的「运行」） ----------------
+  // 请求由宿主发出：沙箱只交出请求体，服务地址和 Key 都用学习者在「真实模型」里填的，这里拿不到
+  var realMode = false;
+  var realModelName = '';
+  function realError(r) {
+    var e = new Error(r.message);
+    e.name = r.name || 'Error';
+    if (r.status) e.status = r.status;
+    return e;
+  }
+  // 思考模式的模型（如 DeepSeek）请求工具以后，下一轮要把同一次回复里的推理（reasoning）原样传回，否则报 400。
+  // 它还把一段连续的 function_call 当成一条助手消息：调用和结果交替放回时，第二个调用会变成一条没有推理的新消息。
+  // 课程按 OpenAI 的写法只传回 function_call，并且调用、结果交替放回。这里按 call_id 找回漏传的推理，
+  // 补在第一个调用前面，再把同一次回复的调用排到一起、结果放在后面。换了服务，课时代码也不用改
+  var reasoningByCall = {};
+  var reasoningKey = function (item) { return item.id ? 'id:' + item.id : JSON.stringify(item); };
+  function rememberReasoning(response) {
+    var output = response && Array.isArray(response.output) ? response.output : [];
+    var reasoning = output.filter(function (o) { return o && o.type === 'reasoning'; });
+    if (reasoning.length === 0) return;
+    output.forEach(function (o) { if (o && o.type === 'function_call' && o.call_id) reasoningByCall[o.call_id] = reasoning; });
+  }
+  function restoreReasoning(req) {
+    var none = { req: req, restored: 0, regrouped: false };
+    if (!req || !Array.isArray(req.input)) return none;
+    var items = req.input;
+    var present = {};
+    items.forEach(function (it) { if (it && it.type === 'reasoning') present[reasoningKey(it)] = true; });
+    var input = [];
+    var taken = {};
+    var restored = 0;
+    var regrouped = false;
+    var isToolItem = function (x) { return x && (x.type === 'function_call' || x.type === 'function_call_output'); };
+    for (var i = 0; i < items.length; i++) {
+      if (taken[i]) continue;
+      var it = items[i];
+      var group = it && it.type === 'function_call' && reasoningByCall[it.call_id];
+      if (!group) { input.push(it); continue; }
+      group.forEach(function (r) {
+        var key = reasoningKey(r);
+        if (!present[key]) { present[key] = true; input.push(r); restored++; }
+      });
+      input.push(it);
+      // 后面紧跟的工具调用和结果里，同一次回复的调用提到前面来
+      var passed = false;
+      for (var j = i + 1; j < items.length && isToolItem(items[j]); j++) {
+        var x = items[j];
+        if (x.type === 'function_call' && reasoningByCall[x.call_id] === group) {
+          input.push(x); taken[j] = true;
+          if (passed) regrouped = true;
+        } else passed = true;
+      }
+    }
+    if (!restored && !regrouped) return none;
+    return { req: Object.assign({}, req, { input: input }), restored: restored, regrouped: regrouped };
+  }
+  function realStart(req, requestOptions) {
+    calls++;
+    if (calls > activeCap) { trace.push({ kind: 'limit', n: ++seq }); throw MockError('平台中止：这次运行已经请求了 ' + activeCap + ' 次真实模型。为了不一直扣费，这一课真实运行最多请求 ' + activeCap + ' 次。', true); }
+    var signal = requestOptions && requestOptions.signal;
+    // 课时代码里的模型名是按 OpenAI 写的，换成学习者保存的模型名，换了服务也不用改代码
+    if (realModelName && req && typeof req === 'object') req = Object.assign({}, req, { model: realModelName });
+    var patched = restoreReasoning(req);
+    req = patched.req;
+    var step = { kind: 'model', n: ++seq, request: clone(req), signal: !!signal, real: true, pending: true };
+    if (patched.restored) step.restoredReasoning = patched.restored;
+    if (patched.regrouped) step.regroupedCalls = true;
+    trace.push(step);
+    if (signal && signal.aborted) { delete step.pending; step.error = '请求被取消（AbortError）'; throw realError({ name: 'AbortError', message: '请求已取消' }); }
+    var id = __hostModelStart(JSON.stringify(req === undefined ? null : req));
+    var onAbort = function () { __hostModelAbort(id); };
+    if (signal) signal.addEventListener('abort', onAbort);
+    var finish = function (r) {
+      delete step.pending;
+      if (signal) signal.removeEventListener('abort', onAbort);
+      if (!r.ok) { step.error = r.name === 'AbortError' ? '请求被取消（AbortError）' : r.message; throw realError(r); }
+    };
+    return { id: id, step: step, finish: finish };
+  }
+  async function realCreate(req, requestOptions) {
+    var call = realStart(req, requestOptions);
+    var r = JSON.parse(await __hostModelResult(call.id));
+    call.finish(r);
+    call.step.response = clone(r.response);
+    rememberReasoning(r.response);
+    return r.response;
+  }
+  function realStream(req, requestOptions) {
+    var call = realStart(req, requestOptions);
+    var done = false;
+    var iterator = {
+      next: async function () {
+        if (done) return { done: true, value: undefined };
+        var r = JSON.parse(await __hostModelNext(call.id));
+        if (!r.ok) { done = true; call.finish(r); }
+        if (r.done) { done = true; call.finish(r); return { done: true, value: undefined }; }
+        var event = r.event;
+        if (event && event.response && /^response\.(completed|incomplete|failed)$/.test(event.type)) { call.step.response = clone(event.response); rememberReasoning(event.response); }
+        return { done: false, value: event };
+      },
+      // for await 里 break 或抛错时，取消还没读完的请求
+      return: async function () {
+        if (!done) { done = true; __hostModelAbort(call.id); call.finish({ ok: true }); }
+        return { done: true, value: undefined };
+      }
+    };
+    iterator[Symbol.asyncIterator] = function () { return iterator; };
+    return iterator;
+  }
+
+  // 平台内置的 Agent（E3 的 runAgent、E8 的 runSdkAgent）和课时代码一样流式请求模型：
+  // 边生成边打印文字，打完换行，返回完整回复。开了真实模型时请求真实模型
+  async function streamModel(req) {
+    var r = Object.assign({}, req, { stream: true });
+    var stream = realMode ? realStream(r) : modelStream(r);
+    var response = null;
+    for await (var event of stream) {
+      if (event && event.type === 'response.output_text.delta') globalThis.process.stdout.write(event.delta);
+      if (event && event.type === 'response.completed') response = event.response;
+    }
+    if (response && response.output_text) globalThis.process.stdout.write('\n');
+    return response;
+  }
+
+  // 模拟的 openai 包：课时代码写 import OpenAI from "openai"，编译时换成这个类。
+  // 只实现课程用到的 client.responses.create，stream: true 时返回可以 for await 的事件流。
+  // 真实运行时改为请求学习者填的服务；这里的 options（baseURL、apiKey）不会被使用
+  function OpenAI(options) {
+    if (!(this instanceof OpenAI)) throw new TypeError('OpenAI 是一个类，要用 new OpenAI() 创建客户端。');
+    this.options = options || {};
+    this.responses = {
+      create: async function (req, requestOptions) {
+        if (realMode) return req && req.stream ? realStream(req, requestOptions) : realCreate(req, requestOptions);
+        if (req && req.stream) return modelStream(req, requestOptions);
+        return model(req, requestOptions);
+      }
+    };
+  }
+  globalThis.__OpenAI = OpenAI;
+
+  // E2 / E3 模拟 MCP。消息都经过 StdioClientTransport.send 记进轨迹，学员能看到 SDK 替自己发了什么。
+  // E2 连的是内置的模拟服务；E3（provides 含 McpServer）连的是学员自己用 serveStdio 启动的服务。
+  var mcpOwnServer = false;
+  var stdioFactory = null;
+  var BUILTIN_MCP_TOOLS = [
+    { name: 'get_weather', description: '查询某个城市现在的天气', inputSchema: { type: 'object', properties: { city: { type: 'string', description: '城市名' } }, required: ['city'] } },
+    { name: 'get_air_quality', description: '查询某个城市现在的空气质量指数', inputSchema: { type: 'object', properties: { city: { type: 'string', description: '城市名' } }, required: ['city'] } }
+  ];
+  var builtinMcpServer = {
+    handle: async function (message) {
+      var id = message.id;
+      if (message.method === 'initialize') {
+        return { jsonrpc: '2.0', id: id, result: { protocolVersion: '2025-11-25', serverInfo: { name: 'weather-server', version: '1.0.0' }, capabilities: { tools: {} } } };
+      }
+      if (message.method === 'tools/list') return { jsonrpc: '2.0', id: id, result: { tools: clone(BUILTIN_MCP_TOOLS) } };
+      if (message.method === 'tools/call') {
+        var p = message.params || {};
+        var args = p.arguments;
+        if (p.name !== 'get_weather' && p.name !== 'get_air_quality') return { jsonrpc: '2.0', id: id, error: { code: -32602, message: 'Tool ' + p.name + ' not found' } };
+        // 和官方 SDK 一样：参数不符合 inputSchema 时不报协议错误，而是返回 isError 的结果
+        if (!args || typeof args !== 'object' || Array.isArray(args) || typeof args.city !== 'string' || args.city === '') {
+          return { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: '参数不符合 inputSchema：arguments 需要是 { city: string } 对象，收到的是 ' + JSON.stringify(args) }], isError: true } };
+        }
+        var data;
+        try { data = p.name === 'get_weather' ? getWeather(args) : getAirQuality(args); }
+        catch (e) { data = { error: e.message }; }
+        return { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: JSON.stringify(data) }], isError: !!(data && data.error) } };
+      }
+      return { jsonrpc: '2.0', id: id, error: { code: -32601, message: '未找到方法：' + message.method } };
+    }
+  };
+
+  // E3 模拟官方 MCP SDK v2 服务端：@modelcontextprotocol/server 的 McpServer 和 /stdio 的 serveStdio。
+  function McpServer(info) {
+    if (!info || typeof info.name !== 'string' || typeof info.version !== 'string') throw new Error('McpServer 需要 { name, version }，例如 new McpServer({ name: "weather-server", version: "1.0.0" })');
+    this._info = { name: info.name, version: info.version };
+    this._tools = {};
+    this._order = [];
+  }
+  McpServer.prototype.registerTool = function (name, config, handler) {
+    if (typeof name !== 'string' || name === '') throw new Error('registerTool 的第一个参数是工具名，例如 "get_air_quality"');
+    if (this._tools[name]) throw new Error('Tool ' + name + ' is already registered');
+    var cfg = config || {};
+    if (!cfg.inputSchema || typeof cfg.inputSchema.safeParse !== 'function') throw new Error('工具 ' + name + ' 的 inputSchema 要用 Zod 写，例如 z.object({ city: z.string() })');
+    if (typeof handler !== 'function') throw new Error('registerTool 的第三个参数是处理函数，例如 async ({ city }) => ({ content: [...] })');
+    this._tools[name] = { config: cfg, handler: handler };
+    this._order.push(name);
+    return { name: name };
+  };
+  function zodToJsonSchema(schema) {
+    var out = globalThis.__courseZod.toJSONSchema(schema);
+    delete out.$schema;
+    return out;
+  }
+  McpServer.prototype.handle = async function (message) {
+    var id = message.id;
+    var self = this;
+    if (message.method === 'initialize') {
+      var pv = message.params && message.params.protocolVersion || '2025-11-25';
+      return { jsonrpc: '2.0', id: id, result: { protocolVersion: pv, serverInfo: clone(this._info), capabilities: { tools: {} } } };
+    }
+    if (message.method === 'tools/list') {
+      var tools = this._order.map(function (n) {
+        var cfg = self._tools[n].config;
+        var t = { name: n, inputSchema: zodToJsonSchema(cfg.inputSchema) };
+        if (cfg.title) t.title = cfg.title;
+        if (cfg.description) t.description = cfg.description;
+        return t;
+      });
+      return { jsonrpc: '2.0', id: id, result: { tools: tools } };
+    }
+    if (message.method === 'tools/call') {
+      var p = message.params || {};
+      var tool = this._tools[p.name];
+      if (!tool) return { jsonrpc: '2.0', id: id, error: { code: -32602, message: 'Tool ' + p.name + ' not found' } };
+      var parsed = tool.config.inputSchema.safeParse(p.arguments == null ? {} : p.arguments);
+      if (!parsed.success) {
+        var why = parsed.error.issues.map(function (i) { return (i.path.length ? i.path.join('.') : '(root)') + ': ' + i.message; }).join('; ');
+        return { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: 'Input validation error: Invalid arguments for tool ' + p.name + ': ' + why }], isError: true } };
+      }
+      var r;
+      // 和官方 SDK 一样：处理函数抛出的异常转成 isError 的结果，模型能读到
+      try { r = await tool.handler(parsed.data, {}); }
+      catch (e) { r = { content: [{ type: 'text', text: String(e && e.message || e) }], isError: true }; }
+      if (!r || !Array.isArray(r.content)) {
+        return { jsonrpc: '2.0', id: id, error: { code: -32603, message: '工具 ' + p.name + ' 的处理函数要返回 { content: [{ type: "text", text }] }，收到的是 ' + JSON.stringify(r) } };
+      }
+      return { jsonrpc: '2.0', id: id, result: clone(r) };
+    }
+    return { jsonrpc: '2.0', id: id, error: { code: -32601, message: 'Method not found: ' + message.method } };
+  };
+  function serveStdio(factory) {
+    if (typeof factory !== 'function') throw new Error('serveStdio 需要一个创建服务的函数，例如 serveStdio(createServer)');
+    stdioFactory = factory;
+    return { close: async function () { stdioFactory = null; } };
+  }
+
+  // E2 模拟官方 MCP SDK v2 客户端：@modelcontextprotocol/client 的 Client 和 /stdio 的 StdioClientTransport。
+  // 浏览器里启动不了子进程，这里只认 weather-server.js，方法名和参数与官方一致。
+  function StdioClientTransport(params) {
+    if (!params || typeof params.command !== 'string' || params.command === '') throw new Error('StdioClientTransport 需要 { command, args }，例如 { command: "node", args: ["weather-server.js"] }');
+    var args = Array.isArray(params.args) ? params.args : [];
+    if (!args.some(function (a) { return /(^|\/)weather-server\.(js|ts)$/.test(String(a)); })) {
+      throw new Error('沙箱里只有服务 weather-server.js，收到的是 ' + JSON.stringify(params) + '。');
+    }
+    this.command = params.command;
+    this.args = args.slice();
+    this._server = null;
+  }
+  StdioClientTransport.prototype.start = async function () {
+    if (!mcpOwnServer) { this._server = builtinMcpServer; return; }
+    if (!stdioFactory) throw new Error('weather-server.js 启动后没有调用 serveStdio(createServer)，服务没有运行。');
+    var srv = stdioFactory();
+    if (!(srv instanceof McpServer)) throw new Error('serveStdio 的函数要返回 new McpServer(...) 创建的服务，收到的是 ' + JSON.stringify(srv) + '。');
+    this._server = srv;
+  };
+  StdioClientTransport.prototype.send = async function (message) {
+    if (!this._server) throw new Error('Not connected');
     var step = { kind: 'tool', n: ++seq, name: 'mcp:' + (message && message.method || 'unknown'), args: clone(message) };
     trace.push(step);
     await sleep(15);
-    if (!message || message.jsonrpc !== '2.0' || typeof message.method !== 'string') {
-      var bad = { jsonrpc: '2.0', id: message && message.id != null ? message.id : null, error: { code: -32600, message: '无效的 JSON-RPC 2.0 请求' } };
-      step.result = clone(bad);
-      return bad;
-    }
-    var id = message.id;
-    var res;
-    if (message.method === 'initialize') {
-      res = { jsonrpc: '2.0', id: id, result: { protocolVersion: '2024-11-05', serverInfo: { name: 'weather-mcp', version: '1.0.0' }, capabilities: { tools: {} } } };
-    } else if (message.method === 'tools/list') {
-      res = {
-        jsonrpc: '2.0',
-        id: id,
-        result: {
-          tools: [
-            { name: 'get_weather', description: '查询某个城市现在的天气', inputSchema: { type: 'object', properties: { city: { type: 'string', description: '城市名' } }, required: ['city'] } },
-            { name: 'get_air_quality', description: '查询某个城市现在的空气质量指数', inputSchema: { type: 'object', properties: { city: { type: 'string', description: '城市名' } }, required: ['city'] } }
-          ]
-        }
-      };
-    } else if (message.method === 'tools/call') {
-      var p = message.params || {};
-      var data;
-      try {
-        if (p.name === 'get_weather') data = getWeather(p.arguments || {});
-        else if (p.name === 'get_air_quality') data = getAirQuality(p.arguments || {});
-        else data = { error: '未知工具：' + p.name };
-      } catch (e) { data = { error: e.message }; }
-      res = { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: JSON.stringify(data) }] } };
-    } else {
-      res = { jsonrpc: '2.0', id: id, error: { code: -32601, message: '未找到方法：' + message.method } };
-    }
+    // 通知没有 id，服务端不回复
+    if (message.id == null) return null;
+    var res = await this._server.handle(message);
     step.result = clone(res);
     return res;
-  }
+  };
+  StdioClientTransport.prototype.close = async function () { this._server = null; };
 
-  // E4 最小模拟 MCP SDK 客户端（接口对齐官方 @modelcontextprotocol/sdk Client）
-  var mockMcpTransport = { kind: 'mock-stdio', send: mcpTransport };
-  function McpClient(info) {
-    this.info = info || { name: 'client', version: '1.0.0' };
+  function Client(info) {
+    if (!info || typeof info.name !== 'string' || typeof info.version !== 'string') throw new Error('Client 需要 { name, version }，例如 new Client({ name: "agent-lab", version: "1.0.0" })');
+    this._info = { name: info.name, version: info.version };
     this._transport = null;
-    this._connected = false;
-    this._closed = false;
     this._reqId = 0;
   }
-  McpClient.prototype.connect = async function (transport) {
-    if (!transport || typeof transport.send !== 'function') throw new Error('无效的 MCP transport');
+  Client.prototype._request = async function (method, params) {
+    if (!this._transport) throw new Error('Not connected：先调用 await client.connect(transport)');
+    var res = await this._transport.send({ jsonrpc: '2.0', id: ++this._reqId, method: method, params: params });
+    if (res.error) {
+      var err = new Error('MCP error ' + res.error.code + ': ' + res.error.message);
+      err.code = res.error.code;
+      throw err;
+    }
+    return res.result;
+  };
+  Client.prototype.connect = async function (transport) {
+    if (!(transport instanceof StdioClientTransport)) throw new Error('connect() 需要一个 transport，例如 new StdioClientTransport({ command: "node", args: ["weather-server.js"] })');
+    await transport.start();
     this._transport = transport;
-    await transport.send({ jsonrpc: '2.0', id: ++this._reqId, method: 'initialize', params: { protocolVersion: '2024-11-05', clientInfo: this.info } });
-    this._connected = true;
+    try {
+      await this._request('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: this._info });
+      await transport.send({ jsonrpc: '2.0', method: 'notifications/initialized' });
+    } catch (e) {
+      this._transport = null;
+      throw e;
+    }
   };
-  McpClient.prototype.listTools = async function () {
-    if (!this._connected) throw new Error('尚未调用 client.connect()');
-    var res = await this._transport.send({ jsonrpc: '2.0', id: ++this._reqId, method: 'tools/list', params: {} });
-    return res.result;
-  };
-  McpClient.prototype.callTool = async function (params) {
-    if (!this._connected) throw new Error('尚未调用 client.connect()');
-    var res = await this._transport.send({ jsonrpc: '2.0', id: ++this._reqId, method: 'tools/call', params: params });
-    return res.result;
-  };
-  McpClient.prototype.close = async function () {
+  Client.prototype.listTools = function () { return this._request('tools/list', {}); };
+  Client.prototype.callTool = function (params) { return this._request('tools/call', params); };
+  Client.prototype.close = async function () {
+    if (!this._transport) return;
     trace.push({ kind: 'tool', n: ++seq, name: 'mcp:close', args: null });
-    this._connected = false;
-    this._closed = true;
+    await this._transport.close();
+    this._transport = null;
   };
+  async function connectWeatherServer(name) {
+    var c = new Client({ name: name, version: '1.0.0' });
+    await c.connect(new StdioClientTransport({ command: 'node', args: ['weather-server.js'] }));
+    return c;
+  }
 
-  // E7 检查点存储
-  var checkpointStore = {
-    save: function (taskId, data) { checkpoints[taskId] = clone(data); },
-    load: function (taskId) { return checkpoints[taskId] ? clone(checkpoints[taskId]) : null; },
-    clear: function (taskId) { delete checkpoints[taskId]; }
-  };
+  // E3 已提供的 runAgent：E2 那个接上 MCP 的 miniAgent，连 weather-server.js
+  async function mcpRunAgent(question, maxSteps) {
+    var limit = maxSteps || 5;
+    var mcp = await connectWeatherServer('agent-lab');
+    try {
+      var listed = await mcp.listTools();
+      var tools = listed.tools.map(function (t) { return { type: 'function', name: t.name, description: t.description, parameters: t.inputSchema }; });
+      var input = [{ role: 'user', content: question }];
+      var steps = [];
+      for (var s = 0; s < limit; s++) {
+        var response = await streamModel({ model: MODEL, input: input, tools: tools });
+        var fcs = response.output.filter(function (item) { return item.type === 'function_call'; });
+        steps.push({ type: 'model', calls: fcs.length });
+        if (fcs.length === 0) return { answer: response.output_text, steps: steps };
+        for (var j = 0; j < fcs.length; j++) {
+          var call = fcs[j];
+          var output;
+          try {
+            var r = await mcp.callTool({ name: call.name, arguments: JSON.parse(call.arguments || '{}') });
+            output = { type: 'function_call_output', call_id: call.call_id, output: r.content[0].text };
+          } catch (err) {
+            output = { type: 'function_call_output', call_id: call.call_id, output: JSON.stringify({ error: err.message }) };
+          }
+          input.push(call, output);
+          steps.push({ type: 'tool', name: call.name, output: output.output });
+        }
+      }
+      return { answer: '已达到步数上限（' + limit + ' 步）', steps: steps };
+    } finally {
+      await mcp.close();
+    }
+  }
 
-  // E8 跨会话记忆存储
-  var memoryStore = {
-    get: function (userId) { return memories[userId] ? clone(memories[userId]) : {}; },
-    set: function (userId, data) { memories[userId] = clone(data); },
-    clear: function (userId) { delete memories[userId]; }
-  };
-
-  // E9 极简 LangGraph StateGraph 与 OpenAI Agents SDK 等价接口
+  // E8 极简 LangGraph StateGraph 与 OpenAI Agents SDK 等价接口
   var START = '__start__';
   var END = '__end__';
   function StateGraph() {
@@ -814,7 +1098,7 @@ export const GUEST_RUNTIME = String.raw`
   async function runSdkAgent(agent, question) {
     var input = [{ role: 'user', content: question }];
     for (var s = 0; s < 5; s++) {
-      var res = await model({ instructions: agent.instructions, input: input, tools: agent.tools });
+      var res = await streamModel({ model: MODEL, instructions: agent.instructions, input: input, tools: agent.tools });
       var fcs = res.output.filter(function (o) { return o.type === 'function_call'; });
       if (fcs.length === 0) return { finalOutput: res.output_text };
       for (var j = 0; j < fcs.length; j++) input.push(fcs[j], runTool(fcs[j]));
@@ -824,13 +1108,24 @@ export const GUEST_RUNTIME = String.raw`
 
   // ---------------- 执行 ----------------
   var fmt = function (v) { if (typeof v === 'string') return v; try { return JSON.stringify(v, null, 2); } catch (e) { return String(v); } };
+  // 「运行」时每条输出都同步交给宿主，界面边跑边显示
+  var emit = function (line) {
+    logs.push(line);
+    if (state.mode === 'run' && typeof __hostLog === 'function') __hostLog(JSON.stringify(line));
+  };
+  var logLine = function (k, args) { emit({ k: k, t: Array.prototype.map.call(args, fmt).join(' ') }); };
   var fakeConsole = {
-    log: function () { logs.push({ k: 'log', t: Array.prototype.map.call(arguments, fmt).join(' ') }); },
-    info: function () { logs.push({ k: 'log', t: Array.prototype.map.call(arguments, fmt).join(' ') }); },
-    warn: function () { logs.push({ k: 'warn', t: Array.prototype.map.call(arguments, fmt).join(' ') }); },
-    error: function () { logs.push({ k: 'error', t: Array.prototype.map.call(arguments, fmt).join(' ') }); }
+    log: function () { logLine('log', arguments); },
+    info: function () { logLine('log', arguments); },
+    warn: function () { logLine('warn', arguments); },
+    error: function () { logLine('error', arguments); }
   };
   globalThis.console = fakeConsole;
+  // 和 Node 一样，process.stdout.write 输出后不换行，流式输出可以一块块接在同一行后面
+  globalThis.process = {
+    env: {},
+    stdout: { write: function (chunk) { emit({ k: 'log', t: String(chunk), w: true }); return true; } }
+  };
   function lineOf(err) {
     var m = String(err && err.stack || '').match(/lesson\.js:(\d+)/);
     return m ? Number(m[1]) : null;
@@ -847,12 +1142,12 @@ export const GUEST_RUNTIME = String.raw`
     calls = 0; trace = []; logs = []; seq = 0; toolSeq = 0;
     todos = clone(DEFAULT_TODOS); nextTodoId = 4;
     faultCounts = {}; flakySeen = {}; idemStore = {};
-    checkpoints = {}; memories = {};
+    reasoningByCall = {};
     var p = provides || [];
+    mcpOwnServer = p.indexOf('McpServer') >= 0; stdioFactory = null;
     activeCap = (p.indexOf('miniAgent') >= 0 || p.indexOf('StateGraph') >= 0) ? 40 : 12;
   };
   var IMPL = {
-    model: model,
     getWeather: getWeather,
     getAirQuality: getAirQuality,
     tools: TOOLS,
@@ -867,13 +1162,11 @@ export const GUEST_RUNTIME = String.raw`
     sleep: sleep,
     addTodoFlaky: addTodoFlaky,
     miniAgent: miniAgent,
-    previewConfig: previewConfig,
-    modelStream: modelStream,
-    mcpTransport: mcpTransport,
-    McpClient: McpClient,
-    mockMcpTransport: mockMcpTransport,
-    checkpointStore: checkpointStore,
-    memoryStore: memoryStore,
+    Client: Client,
+    StdioClientTransport: StdioClientTransport,
+    McpServer: McpServer,
+    serveStdio: serveStdio,
+    runAgent: mcpRunAgent,
     StateGraph: StateGraph,
     START: START,
     END: END,
@@ -881,10 +1174,10 @@ export const GUEST_RUNTIME = String.raw`
     runSdkAgent: runSdkAgent
   };
   var NAMES = [
-    'model', 'getWeather', 'getAirQuality', 'tools', 'runTool',
+    'getWeather', 'getAirQuality', 'tools', 'runTool',
     'listTodos', 'addTodo', 'completeTodo', 'deleteTodo', 'todoTools', 'allTools',
-    'z', 'sleep', 'addTodoFlaky', 'miniAgent', 'previewConfig', 'modelStream',
-    'mcpTransport', 'McpClient', 'mockMcpTransport', 'checkpointStore', 'memoryStore',
+    'z', 'sleep', 'addTodoFlaky', 'miniAgent',
+    'Client', 'StdioClientTransport', 'McpServer', 'serveStdio', 'runAgent',
     'StateGraph', 'START', 'END', 'SdkAgent', 'runSdkAgent'
   ];
   var load = function (provides) {
@@ -900,8 +1193,10 @@ export const GUEST_RUNTIME = String.raw`
     var t0 = Date.now();
     var provides = payload.provides;
     state.mode = payload.mode;
+    realMode = !!payload.real;
     if (payload.mode === 'run') {
       reset(provides);
+      if (realMode) { activeCap = payload.real.cap; realModelName = payload.real.model || ''; }
       var error = null;
       try {
         var exp = await load(provides);
@@ -926,6 +1221,7 @@ export const GUEST_RUNTIME = String.raw`
           trace: function () { return trace; },
           logs: function () { return logs; },
           calls: function () { return calls; },
+          mcpClient: function () { return connectWeatherServer('lesson-check'); },
           expect: function (cond, msg) { if (!cond) throw CheckFail(msg); }
         });
       } catch (err) { ok = false; cerr = describe(err); if (!(err && err.checkFail)) cerr.runtime = true; }

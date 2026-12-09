@@ -29,3 +29,18 @@ export function highlightLines(source: string): string[] {
   }
   return lines.map((l) => l.join(''));
 }
+
+const JSON_TOKEN = /("(?:[^"\\]|\\.)*")(\s*:)?|(-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|\b(true|false|null)\b/g;
+
+/** 给 JSON.stringify 的结果着色：键、字符串值、数字、true/false/null 分开上色。 */
+export function highlightJson(text: string): string {
+  let html = '', last = 0;
+  for (const m of text.matchAll(JSON_TOKEN)) {
+    html += escapeHtml(text.slice(last, m.index));
+    if (m[1]) html += `<span class="${m[2] ? 'text-primary' : CLASS.str}">${escapeHtml(m[1])}</span>${m[2] ? escapeHtml(m[2]) : ''}`;
+    else if (m[3]) html += `<span class="${CLASS.num}">${m[3]}</span>`;
+    else html += `<span class="${CLASS.kw}">${m[4]}</span>`;
+    last = m.index + m[0].length;
+  }
+  return html + escapeHtml(text.slice(last));
+}

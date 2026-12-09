@@ -1,6 +1,7 @@
 import { lessons } from '../curriculum';
 import { referenceOf } from '../practice';
-import { loadLesson, type SavedLesson } from '../progress';
+import { LESSON_MODEL, swapModel } from '../model-name';
+import { loadLesson, practiceVersion, type SavedLesson } from '../progress';
 import { createZip, type ZipEntry } from './zip';
 
 const CAPSTONE_SECTIONS = [
@@ -9,8 +10,14 @@ const CAPSTONE_SECTIONS = [
   { id: 'safe-agent', label: '第 6 章综合（6.5 权限、防注入与确认）', varName: 'chapter6Safety', exports: ['runSafeAgent'] },
 ] as const;
 
-function stripProvidedComment(code: string): string {
-  return code.replace(/^\/\/\s*已提供[：:][^\n]*\n+/, '').trim();
+/** 去掉课时文件开头的 import OpenAI、new OpenAI() 和"已提供"注释，改由 mini-agent.ts 顶部统一引入 client。 */
+function stripLessonHeader(code: string): string {
+  let rest = code.trimStart();
+  for (;;) {
+    const next = rest.replace(/^(?:import\s+OpenAI\s+from\s+["']openai["'];?|const\s+client\s*=\s*new\s+OpenAI\(\s*\);?|\/\/\s*已提供[：:][^\n]*)[ \t]*(?:\n+|$)/, '');
+    if (next === rest) return rest.trim();
+    rest = next;
+  }
 }
 
 function indent(code: string, spaces = 2): string {
@@ -20,11 +27,13 @@ function indent(code: string, spaces = 2): string {
 
 function pickSource(id: string, getSaved: (lessonId: string) => SavedLesson | null): { code: string; fromUser: boolean } {
   const saved = getSaved(id);
-  if (saved?.passed && saved.code.trim()) {
-    return { code: stripProvidedComment(saved.code), fromUser: true };
-  }
   const lesson = lessons[id];
-  return { code: stripProvidedComment(lesson ? referenceOf(lesson) : ''), fromUser: false };
+  // 课时代码更新前通过的草稿可能还是旧写法，不能拼进导出包
+  if (lesson && saved?.passed && saved.version === practiceVersion(lesson.practice) && saved.code.trim()) {
+    // 开着真实模型时草稿里的模型名换成了保存的那个，下载的代码统一换回课程默认的模型名
+    return { code: stripLessonHeader(swapModel(saved.code, saved.model ?? LESSON_MODEL, LESSON_MODEL)), fromUser: true };
+  }
+  return { code: stripLessonHeader(lesson ? referenceOf(lesson) : ''), fromUser: false };
 }
 
 function ensureExport(code: string, fnName: string): string {
@@ -58,7 +67,8 @@ function buildMiniAgentSource(getSaved: (lessonId: string) => SavedLesson | null
 // 默认使用本地模拟模型；设置 OPENAI_API_KEY 后自动切到 OpenAI / DeepSeek 真实模型（见 README.md）。
 ${ch2Note}
 import { pathToFileURL } from 'node:url';
-import { model, tools, allTools, runTool, sleep, listTodos, addTodo } from './runtime.ts';
+// client 在 runtime.ts 里创建：设置了 OPENAI_API_KEY 时就是 new OpenAI()，否则是同样用法的模拟模型。
+import { client, tools, allTools, runTool, sleep, listTodos, addTodo } from './runtime.ts';
 
 ${sectionBlocks.join('\n\n')}
 
@@ -89,6 +99,12 @@ const WEATHER: Record<string, [number, string]> = {
   杭州: [18, '小雨'], 北京: [6, '晴'], 上海: [16, '多云'], 广州: [24, '多云'], 成都: [14, '阴'],
   武汉: [13, '晴'], 西安: [8, '晴'], 南京: [12, '小雨'], 长沙: [15, '阴'], 沈阳: [-3, '晴'],
   哈尔滨: [-12, '小雪'], 昆明: [17, '晴'], 拉萨: [5, '晴'], 福州: [21, '多云'], 南昌: [16, '阴'],
+};
+// 明天的预报：get_weather 传 date: 'tomorrow' 时返回
+const FORECAST: Record<string, [number, string]> = {
+  杭州: [15, '多云'], 北京: [3, '多云'], 上海: [14, '小雨'], 广州: [22, '晴'], 成都: [12, '小雨'],
+  武汉: [10, '多云'], 西安: [5, '阴'], 南京: [9, '多云'], 长沙: [13, '小雨'], 沈阳: [-6, '晴'],
+  哈尔滨: [-15, '晴'], 昆明: [16, '多云'], 拉萨: [3, '晴'], 福州: [19, '小雨'], 南昌: [14, '多云'],
 };
 const AIR: Record<string, [number, string]> = {
   杭州: [42, '优'], 北京: [128, '轻度污染'], 上海: [61, '良'], 广州: [55, '良'], 成都: [88, '良'],
@@ -136,7 +152,7 @@ export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 export const tools = [
-  { type: 'function', name: 'get_weather', description: '查询某个城市现在的天气', parameters: { type: 'object', properties: { city: { type: 'string', description: '城市名，例如 杭州' } }, required: ['city'] } },
+  { type: 'function', name: 'get_weather', description: '查询某个城市今天或明天的天气', parameters: { type: 'object', properties: { city: { type: 'string', description: '城市名，例如 杭州' }, date: { type: 'string', enum: ['today', 'tomorrow'], description: '查哪一天，不填就是今天' } }, required: ['city'] } },
   { type: 'function', name: 'get_air_quality', description: '查询某个城市现在的空气质量指数', parameters: { type: 'object', properties: { city: { type: 'string', description: '城市名，例如 北京' } }, required: ['city'] } },
 ];
 
@@ -149,15 +165,25 @@ export const todoTools = [
 
 export const allTools = [...tools, ...todoTools];
 
-export function getWeather(args: { city?: string }) {
+export function getWeather(args: { city?: string; date?: string }) {
   const step: TraceStep = { kind: 'tool', name: 'getWeather', args: structuredClone(args || {}) };
   trace.push(step);
   if (typeof args?.city !== 'string' || !args.city) {
     step.error = 'getWeather 需要字符串参数 city';
     throw new Error(step.error);
   }
-  const w = WEATHER[args.city];
-  const result = w ? { city: args.city, temp: w[0], condition: w[1], updatedAt: '2026-12-06 08:00' } : { error: '没有 ' + args.city + ' 的天气数据' };
+  if (args.date != null && args.date !== 'today' && args.date !== 'tomorrow') {
+    step.error = 'getWeather 的 date 只能是 "today" 或 "tomorrow"';
+    throw new Error(step.error);
+  }
+  let result;
+  if (args.date === 'tomorrow') {
+    const f = FORECAST[args.city];
+    result = f ? { city: args.city, date: '2026-12-07', temp: f[0], condition: f[1] } : { error: '没有 ' + args.city + ' 的天气预报' };
+  } else {
+    const w = WEATHER[args.city];
+    result = w ? { city: args.city, temp: w[0], condition: w[1], updatedAt: '2026-12-06 08:00' } : { error: '没有 ' + args.city + ' 的天气数据' };
+  }
   step.result = result;
   return result;
 }
@@ -278,12 +304,14 @@ function mockRespond(items: any[], req: any) {
   }
 
   if (/适合跑步/.test(q)) {
-    const city = citiesIn(q)[0] || '杭州';
+    const city = citiesIn(q)[0];
+    if (!city) return textResp('你想在哪个城市跑步？');
     const w = resultFor('get_weather', city);
     if (!w) return callTools(fc('get_weather', { city }));
     const a = resultFor('get_air_quality', city);
     if (!a && hasTool(req.tools, 'get_air_quality')) return callTools(fc('get_air_quality', { city }));
     const wd = w.data || {};
+    if (wd.temp == null) return textResp('没有查到' + city + '的天气。');
     const ad = a?.data;
     const head = city + '现在' + wd.condition + '，' + wd.temp + '°C';
     if (!ad || ad.aqi == null) return textResp(head + '。空气质量暂时查不到，出门前最好再看一眼当地的实时数据。');
@@ -292,10 +320,12 @@ function mockRespond(items: any[], req: any) {
 
   if (/天气|多少度|气温/.test(q)) {
     if (/所有|每个|全部/.test(q)) return callTools(fc('get_weather', { city: CITIES[results.length % CITIES.length] }));
-    const city = citiesIn(q)[0] || '杭州';
+    const city = citiesIn(q)[0];
+    if (!city) return textResp('你想查哪个城市的天气？');
     const w = resultFor('get_weather', city);
     if (!w) return callTools(fc('get_weather', { city }));
     const wd = w.data || {};
+    if (wd.temp == null) return textResp('没有查到' + city + '的天气。');
     return textResp(wd.city + '现在' + wd.condition + '，' + wd.temp + '°C。');
   }
 
@@ -316,7 +346,7 @@ async function getRealClient() {
   return realClientPromise;
 }
 
-export async function model(req: any, options?: { signal?: AbortSignal }) {
+async function model(req: any, options?: { signal?: AbortSignal }) {
   calls++;
   seq++;
   const step: TraceStep = { kind: 'model', request: structuredClone(req) };
@@ -326,7 +356,7 @@ export async function model(req: any, options?: { signal?: AbortSignal }) {
     const client = await getRealClient();
     const response = await client.responses.create(
       {
-        model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
+        model: process.env.OPENAI_MODEL || req.model,
         instructions: req.instructions,
         input: req.input,
         tools: req.tools,
@@ -345,6 +375,11 @@ export async function model(req: any, options?: { signal?: AbortSignal }) {
   step.response = out;
   return out;
 }
+
+/** 课程代码里用的 client：用法和 new OpenAI() 一样，只实现 responses.create。 */
+export const client = {
+  responses: { create: model },
+};
 `;
 }
 
@@ -433,7 +468,7 @@ function buildReadmeSource(): string {
 | 文件 | 说明 |
 | --- | --- |
 | \`mini-agent.ts\` | 你的最小 Agent 主文件（未通过的综合课已用参考实现补齐并在文件内注明） |
-| \`runtime.ts\` | 课程的已提供函数：\`model()\`、天气/空气/待办工具。不设环境变量时走模拟模型，设置 \`OPENAI_API_KEY\` 时走 OpenAI 官方 SDK 的 Responses API |
+| \`runtime.ts\` | 课程的已提供函数：\`client\`、天气/空气/待办工具。设置了 \`OPENAI_API_KEY\` 时，\`client.responses.create\` 交给 OpenAI 官方 SDK 发出；没设置时走模拟模型 |
 | \`checks.ts\` | 与网页上 8.1 结业课一致的行为检查（始终在模拟模型下运行） |
 | \`README.md\` | 本地运行说明 |
 
@@ -485,9 +520,11 @@ DeepSeek 兼容接口只需额外设置 \`OPENAI_BASE_URL\` 和 \`OPENAI_MODEL\`
 \`\`\`sh
 OPENAI_API_KEY=你的DeepSeek密钥 \\
 OPENAI_BASE_URL=https://api.deepseek.com \\
-OPENAI_MODEL=deepseek-chat \\
+OPENAI_MODEL=deepseek-flash \\
 bun mini-agent.ts
 \`\`\`
+
+DeepSeek 的旧模型名 \`deepseek-chat\` 已经停用，模型名填 \`deepseek-flash\`。
 `;
 }
 

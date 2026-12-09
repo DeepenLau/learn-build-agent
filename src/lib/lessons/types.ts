@@ -1,6 +1,5 @@
 /** 平台注入课时代码的已提供函数和工具（顺序与 runner.ts、guest-runtime.ts 保持一致）。 */
 export const PROVIDED_NAMES = [
-  'model',
   'getWeather',
   'getAirQuality',
   'tools',
@@ -15,13 +14,11 @@ export const PROVIDED_NAMES = [
   'sleep',
   'addTodoFlaky',
   'miniAgent',
-  'previewConfig',
-  'modelStream',
-  'mcpTransport',
-  'McpClient',
-  'mockMcpTransport',
-  'checkpointStore',
-  'memoryStore',
+  'Client',
+  'StdioClientTransport',
+  'McpServer',
+  'serveStdio',
+  'runAgent',
   'StateGraph',
   'START',
   'END',
@@ -41,6 +38,11 @@ export interface CheckContext {
   exp: Record<string, any>;
   trace: () => TraceStep[];
   calls: () => number;
+  /** 这次检查里 console.log 等输出的内容，t 是文本。 */
+  logs: () => { k: string; t: string }[];
+  /** 用 MCP 客户端连上 weather-server.js（E3 连学员自己写的服务），返回已连接的 Client。 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  mcpClient: () => Promise<any>;
   /** 条件不成立时以 message 作为失败原因结束这条检查。 */
   expect: (condition: unknown, message: string) => void;
 }
@@ -76,6 +78,11 @@ export interface LessonData {
   practice: string;
   checks: Check[];
   mistakes?: Mistake[];
+  /**
+   * 用真实模型「运行」时，这一课最多请求几次模型，不填就是 REAL_CALL_CAP。
+   * 至少留出参考实现在模拟模型下请求次数的两倍：真实模型常常多拆一步、多调一次工具。
+   */
+  realCap?: number;
 }
 
 export interface Lesson extends LessonData { id: string }

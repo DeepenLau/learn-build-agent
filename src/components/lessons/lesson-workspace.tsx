@@ -1,32 +1,55 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, DownloadIcon, EyeIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useDefaultLayout } from 'react-resizable-panels';
+import { AlignLeftIcon, ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, DownloadIcon, EyeIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon } from 'lucide-react';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { startRun, warmUpRunner } from '@/lib/lessons/client';
 import { getLesson, lessonOrder, lessons } from '@/lib/lessons/curriculum';
 import { downloadMiniAgentZip } from '@/lib/lessons/export/bundle';
+import { formatCode, FormatError } from '@/lib/lessons/format';
+import { getRealModelConfig } from '@/lib/lessons/model-settings';
+import { LESSON_MODEL, swapModel } from '@/lib/lessons/model-name';
 import { parsePractice, progressOf, type PendingLine } from '@/lib/lessons/practice';
-import { loadLesson, passedLessons, saveLesson, type SavedLesson } from '@/lib/lessons/progress';
-import type { CheckResult } from '@/lib/lessons/runner';
+import { loadLesson, passedKey, practiceVersion, saveLesson, subscribeProgress, type SavedLesson } from '@/lib/lessons/progress';
+import type { CheckResult, LogLine } from '@/lib/lessons/runner';
 import type { Lesson } from '@/lib/lessons/types';
 import { CodeEditor } from './code-editor';
+import { RealModelButton, useRealModelConfig } from './real-model-dialog';
 import { ResultPanel, type ResultTab, type RunView } from './result-panel';
 
-const RUN_MS = 3000, SUBMIT_MS = 10_000;
+// 真实模型一次回答常常要好几秒，真实运行单独放宽时间
+const RUN_MS = 3000, SUBMIT_MS = 10_000, REAL_RUN_MS = 60_000;
 const writeState = (lesson: Lesson, prev: SavedLesson): SavedLesson => {
   const { text, pending } = parsePractice(lesson.practice);
-  return { ...prev, phase: 'write', code: text, pending };
+  return { ...prev, phase: 'write', code: text, pending, formatted: false, version: practiceVersion(lesson.practice), model: undefined };
 };
+/** 代码里的 model: "…" 换成 model 指定的名字（灰色占位一起换），开关真实模型时用。 */
+const withModel = (saved: SavedLesson, model: string): SavedLesson => {
+  const from = saved.model ?? LESSON_MODEL;
+  if (from === model) return saved;
+  return {
+    ...saved,
+    code: swapModel(saved.code, from, model),
+    pending: saved.pending && saved.pending.map((p) => p && { ...p, text: swapModel(p.text, from, model) }),
+    model: model === LESSON_MODEL ? undefined : model,
+  };
+};
+/** 保存了真实模型就用它的模型名，否则用课程默认的。 */
+const modelOf = (config: { model?: string } | null) => config?.model?.trim() || LESSON_MODEL;
 /** 打开课时就显示灰色占位；ran 记录是否运行过起点代码（用于"先猜一猜"揭晓）。 */
 const freshState = (lesson: Lesson): SavedLesson => writeState(lesson, { phase: 'write', code: '', pending: null, ran: false, submitted: false, passed: false, hints: 0 });
-// 旧版本保存的"观察阶段"进度直接换成练习代码
+// 旧版本保存的"观察阶段"进度，以及课时代码更新前的草稿，都换成当前的练习代码；是否通过等记录保留
 const restore = (lesson: Lesson): SavedLesson => {
   const saved = loadLesson(lesson.id);
   if (!saved) return freshState(lesson);
-  return saved.phase === 'write' && saved.pending ? saved : writeState(lesson, saved);
+  const current = saved.phase === 'write' && saved.pending && saved.version === practiceVersion(lesson.practice);
+  return current ? saved : writeState(lesson, saved);
 };
 
 const subscribeNoop = () => () => {};
@@ -40,19 +63,31 @@ export function LessonWorkspace({ lessonId }: { lessonId: string }) {
 }
 
 function Workspace({ lesson }: { lesson: Lesson }) {
-  const [saved, setSaved] = useState<SavedLesson>(() => restore(lesson));
-  const [passed, setPassed] = useState(() => passedLessons(lessonOrder));
+  const [saved, setSaved] = useState<SavedLesson>(() => withModel(restore(lesson), modelOf(getRealModelConfig())));
+  const passedIds = useSyncExternalStore(subscribeProgress, () => passedKey(lessonOrder), () => '');
+  const passed = useMemo(() => new Set(passedIds.split(' ')), [passedIds]);
   const [running, setRunning] = useState<'run' | 'submit' | null>(null);
   const [run, setRun] = useState<RunView | null>(null);
+  // 「运行」进行中收到的输出，攒到下一帧再刷新，流式输出几百块也不会每块重渲染一次
+  const [live, setLive] = useState<LogLine[] | null>(null);
   const [checks, setChecks] = useState<CheckResult[] | null>(null);
   const [tab, setTab] = useState<ResultTab>('output');
   const [traceFrom, setTraceFrom] = useState<'run' | 'check'>('run');
   const [errorLine, setErrorLine] = useState<number | null>(null);
   const [showGhost, setShowGhost] = useState(true);
-  const [flash, setFlash] = useState(() => progressOf(saved.code, saved.pending ?? []).done === 0);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [flash, setFlash] = useState(() => !saved.formatted && progressOf(saved.code, saved.pending ?? []).done === 0);
   const [guess, setGuess] = useState<number | null>(null);
   const [peek, setPeek] = useState(false);
   const stopRef = useRef<(() => void) | null>(null);
+  const realConfig = useRealModelConfig();
+  // 保存了真实模型以后，每一课的「运行」都走真实模型；「提交」的检查要稳定可重复，始终用模拟模型
+  const realOn = !!realConfig;
+  // 编辑器里的模型名跟着真实模型走：保存了 DeepSeek，代码里的 model 就显示成 DeepSeek 的模型名
+  const codeModel = modelOf(realConfig);
+  const starterCode = useMemo(() => swapModel(lesson.starter, LESSON_MODEL, codeModel), [lesson.starter, codeModel]);
+  // 在渲染时就换掉，不等 effect，编辑器不会先闪一下旧的模型名
+  if ((saved.model ?? LESSON_MODEL) !== codeModel) setSaved(withModel(saved, codeModel));
 
   useEffect(() => { warmUpRunner(); }, []);
   useEffect(() => { saveLesson(lesson.id, saved); }, [lesson.id, saved]);
@@ -62,7 +97,9 @@ function Workspace({ lesson }: { lesson: Lesson }) {
     return () => clearTimeout(t);
   }, [flash]);
 
-  const progress = saved.phase === 'write' && saved.pending ? progressOf(saved.code, saved.pending) : null;
+  const progress = saved.phase === 'write' && saved.pending && !saved.formatted ? progressOf(saved.code, saved.pending) : null;
+  // 灰色占位按行对齐，格式化会重排行，所以要等灰色行都写完
+  const canFormat = !peek && !running && (saved.formatted || (progress != null && progress.done === progress.total));
   const index = lessonOrder.indexOf(lesson.id);
   const prevId = lessonOrder[index - 1], nextId = lessonOrder[index + 1];
 
@@ -70,21 +107,32 @@ function Workspace({ lesson }: { lesson: Lesson }) {
   const execute = useCallback(async (mode: 'run' | 'submit', starter = false) => {
     if (running) return;
     const fromStarter = mode === 'run' && (starter || peek);
+    const real = mode === 'run' && realOn;
     setRunning(mode);
     setErrorLine(null);
     setTab(mode === 'run' ? 'output' : 'checks');
     setTraceFrom(mode === 'run' ? 'run' : 'check');
+    // 重新运行先清掉上一次的输出，这一次的输出边跑边显示
+    const buffer: { lines: LogLine[]; frame: number } = { lines: [], frame: 0 };
+    if (mode === 'run') { setRun(null); setLive(null); }
+    const onLog = mode === 'run' ? (line: LogLine) => {
+      buffer.lines.push(line);
+      buffer.frame ||= requestAnimationFrame(() => { buffer.frame = 0; setLive(buffer.lines.slice()); });
+    } : undefined;
     const { result, stop } = startRun({
       mode,
-      source: fromStarter ? lesson.starter : saved.code,
+      source: fromStarter ? starterCode : saved.code,
       exports: lesson.exports,
       provides: lesson.provides,
-      timeMs: mode === 'run' ? RUN_MS : SUBMIT_MS,
+      timeMs: mode === 'run' ? (real ? REAL_RUN_MS : RUN_MS) : SUBMIT_MS,
+      real: real && realConfig ? { config: realConfig, cap: lesson.realCap } : undefined,
       checks: mode === 'submit' ? lesson.checks.map((c) => ({ label: c.label, src: c.test.toString() })) : undefined,
-    });
+    }, onLog);
     stopRef.current = stop;
     const reply = await result;
     stopRef.current = null;
+    cancelAnimationFrame(buffer.frame);
+    setLive(null);
     setRunning(null);
 
     if (mode === 'run') {
@@ -96,7 +144,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
       else view = reply.outcome.timeout
         ? { status: 'timeout', logs: reply.outcome.logs, trace: reply.outcome.trace, calls: reply.outcome.calls, ms: reply.outcome.ms }
         : { status: reply.outcome.error ? 'error' : 'ok', error: reply.outcome.error, logs: reply.outcome.logs, trace: reply.outcome.trace, calls: reply.outcome.calls, ms: reply.outcome.ms };
-      setRun(view.status === 'failure' ? view : { ...view, fromStarter });
+      setRun(view.status === 'failure' ? view : { ...view, fromStarter, real });
       if (!fromStarter && view.status === 'error' && view.error?.line) setErrorLine(view.error.line);
       if (fromStarter) setSaved((s) => ({ ...s, ran: true }));
       return;
@@ -114,10 +162,9 @@ function Workspace({ lesson }: { lesson: Lesson }) {
     const allPassed = !failed;
     setSaved((s) => ({ ...s, submitted: true, passed: s.passed || allPassed }));
     if (allPassed) {
-      setPassed((p) => new Set(p).add(lesson.id));
       requestAnimationFrame(() => document.getElementById('done-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
     }
-  }, [running, saved, lesson, peek]);
+  }, [running, saved, lesson, peek, realOn, realConfig, starterCode]);
 
   // ⌘↵ 运行、⌘⇧↵ 提交：编辑器外也能用（编辑器里由 CodeEditor 自己处理）
   useEffect(() => {
@@ -131,10 +178,24 @@ function Workspace({ lesson }: { lesson: Lesson }) {
   }, [execute]);
 
   const reset = () => {
-    if (!confirm('清空你写的内容，回到灰色占位？')) return;
-    setSaved((s) => writeState(lesson, s));
+    setConfirmReset(false);
+    setSaved((s) => withModel(writeState(lesson, s), codeModel));
     setFlash(true);
     setErrorLine(null);
+  };
+
+  const format = async () => {
+    const source = saved.code;
+    try {
+      const code = await formatCode(source);
+      // 等 Prettier 加载的时候又改了代码，就不覆盖
+      setSaved((s) => (s.code === source ? { ...s, code, pending: [], formatted: true } : s));
+      setErrorLine(null);
+    } catch (e) {
+      setRun({ status: 'failure', title: '没法格式化', message: `代码里有语法错误，改好以后再试：${(e as Error).message}` });
+      setTab('output');
+      if (e instanceof FormatError && e.line) setErrorLine(e.line);
+    }
   };
 
   const onChange = (code: string, pending: (PendingLine | null)[] | null) => {
@@ -142,49 +203,137 @@ function Workspace({ lesson }: { lesson: Lesson }) {
     if (errorLine) setErrorLine(null);
   };
 
-  const status = running ? (running === 'run' ? '运行中…' : '检查中…')
+  const status = running ? (running === 'run' ? (realOn ? '正在请求真实模型…' : '运行中…') : '检查中…')
+    : realOn ? '「运行」会请求真实模型，「提交」仍用模拟模型'
     : progress && progress.done < progress.total ? '运行不计次数，可以先跑跑看' : '';
 
   return (
-    <div className="flex h-dvh flex-col bg-background text-foreground">
-      <Header lesson={lesson} passed={passed} prevId={prevId} nextId={nextId} />
-      <main className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(320px,40%)_1fr]">
-        <div className="overflow-auto border-b lg:border-r lg:border-b-0">
-          <LessonText lesson={lesson} saved={saved} guess={guess} onGuess={setGuess} onHint={() => setSaved((s) => ({ ...s, hints: Math.min(lesson.hints.length, s.hints + 1) }))} nextId={nextId} />
-        </div>
-        <div className="grid min-h-[70dvh] grid-rows-[minmax(0,1fr)_auto_minmax(180px,36%)] lg:min-h-0">
-          <div className="flex min-h-0 flex-col">
-            <FileBar lesson={lesson} progress={progress} peek={peek} showGhost={showGhost} onToggleGhost={() => setShowGhost((v) => !v)} />
-            <StepBar progress={progress} onRunStarter={() => execute('run', true)} />
-            <CodeEditor
-              value={peek ? lesson.starter : saved.code}
-              pending={peek ? null : saved.pending}
-              showGhost={showGhost}
-              errorLine={errorLine}
-              flash={flash}
-              readOnly={peek}
-              onChange={onChange}
-              onShortcut={execute}
-            />
-          </div>
-          <div className="flex items-center gap-2 border-t px-3 py-2">
-            {running
-              ? <Button variant="outline" onClick={() => stopRef.current?.()}><SquareIcon />停止</Button>
-              : <>
-                  <Button variant="outline" onClick={() => execute('run')}><PlayIcon />运行<kbd className="ml-1 font-mono text-[11px] opacity-70">⌘↵</kbd></Button>
-                  <Button onClick={() => execute('submit')}><SendIcon />提交<kbd className="ml-1 font-mono text-[11px] opacity-70">⌘⇧↵</kbd></Button>
-                </>}
-            <span className="min-w-0 flex-1 truncate text-[12.5px] text-muted-foreground">{status}</span>
-            <Button variant="ghost" title="运行改之前的起点代码，看看问题在哪；编辑器里的内容不变" onClick={() => execute('run', true)}><PlayIcon />运行起点代码</Button>
-            <Button variant="ghost" title="按住查看起点代码，松开回到你的代码" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)}><EyeIcon />看起点</Button>
-            <Button variant="ghost" onClick={reset}><RotateCcwIcon />重置</Button>
-          </div>
-          <div className="flex min-h-0 flex-col border-t">
-            <ResultPanel tab={tab} onTab={setTab} running={running} run={run} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} />
-          </div>
-        </div>
+    <TooltipProvider delay={300}>
+      <div className="flex h-dvh flex-col bg-background text-foreground">
+        <Header lesson={lesson} passed={passed} prevId={prevId} nextId={nextId} />
+        <SplitLayout
+          lessonPane={<LessonText lesson={lesson} saved={saved} guess={guess} onGuess={setGuess} onHint={() => setSaved((s) => ({ ...s, hints: Math.min(lesson.hints.length, s.hints + 1) }))} nextId={nextId} />}
+        >
+          <EditorSplit
+            output={<ResultPanel tab={tab} onTab={setTab} running={running} run={run} live={live} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} />}
+          >
+            <div className="flex min-h-0 flex-1 flex-col">
+              <FileBar lesson={lesson} progress={progress} formatted={!!saved.formatted} peek={peek} showGhost={showGhost} onToggleGhost={() => setShowGhost((v) => !v)} />
+              <StepBar progress={progress} onRunStarter={() => execute('run', true)} />
+              <CodeEditor
+                value={peek ? starterCode : saved.code}
+                pending={peek ? null : saved.pending}
+                showGhost={showGhost}
+                errorLine={errorLine}
+                flash={flash}
+                readOnly={peek}
+                onChange={onChange}
+                onShortcut={execute}
+              />
+            </div>
+            <div className="flex flex-none items-center gap-2 border-t px-3 py-2">
+              {running
+                ? <Button variant="outline" onClick={() => stopRef.current?.()}><SquareIcon />停止</Button>
+                : <>
+                    <Button variant="outline" onClick={() => execute('run')}><PlayIcon />运行<kbd className="ml-1 font-mono text-[11px] opacity-70">⌘↵</kbd></Button>
+                    <Button onClick={() => execute('submit')}><SendIcon />提交<kbd className="ml-1 font-mono text-[11px] opacity-70">⌘⇧↵</kbd></Button>
+                  </>}
+              <span className="min-w-0 flex-1 truncate text-[12.5px] text-muted-foreground">{status}</span>
+              <Tooltip>
+                <TooltipTrigger render={<Button variant="ghost" onClick={() => execute('run', true)} />}><PlayIcon />运行起点代码</TooltipTrigger>
+                <TooltipContent>运行改之前的起点代码，看看问题在哪；编辑器里的内容不变</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger render={<Button variant="ghost" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)} />}><EyeIcon />看起点</TooltipTrigger>
+                <TooltipContent>按住查看起点代码，松开回到你的代码</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger render={<Button variant="ghost" className="aria-disabled:opacity-50" disabled={!canFormat} focusableWhenDisabled onClick={format} />}><AlignLeftIcon />格式化</TooltipTrigger>
+                <TooltipContent>{canFormat ? '把长的行拆成多行，方便阅读。格式化以后不再显示灰色提示' : '写完所有灰色行后才能格式化'}</TooltipContent>
+              </Tooltip>
+              <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
+                <AlertDialogTrigger render={<Button variant="ghost" />}><RotateCcwIcon />重置</AlertDialogTrigger>
+                <AlertDialogContent size="sm">
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>清空你写的代码？</AlertDialogTitle>
+                    <AlertDialogDescription>编辑器会回到这一课开始时的灰色占位，写过的内容找不回来。</AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>取消</AlertDialogCancel>
+                    <AlertDialogAction variant="destructive" onClick={reset}>清空</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          </EditorSplit>
+        </SplitLayout>
+      </div>
+    </TooltipProvider>
+  );
+}
+
+const DESKTOP = '(min-width: 64rem)'; // 与 Tailwind 的 lg 断点一致
+const subscribeDesktop = (onChange: () => void) => {
+  const mq = window.matchMedia(DESKTOP);
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
+};
+// 分栏宽度存在 localStorage；存储不可用时只是记不住宽度
+const layoutStorage = {
+  getItem: (key: string) => { try { return localStorage.getItem(key); } catch { return null; } },
+  setItem: (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* 忽略 */ } },
+};
+
+const useDesktop = () => useSyncExternalStore(subscribeDesktop, () => window.matchMedia(DESKTOP).matches, () => true);
+const handleClass = 'data-[separator=active]:bg-primary data-[separator=hover]:bg-primary/50';
+
+/** 宽屏时课文和编辑器左右分栏，中间的分界线可以拖动；窄屏时上下排列。 */
+function SplitLayout({ lessonPane, children }: { lessonPane: ReactNode; children: ReactNode }) {
+  const desktop = useDesktop();
+  const { defaultLayout, onLayoutChanged } = useDefaultLayout({ id: 'agent-lab:lesson-split', storage: layoutStorage });
+  if (!desktop) {
+    return (
+      <main className="min-h-0 flex-1 overflow-auto">
+        <div className="border-b">{lessonPane}</div>
+        {children}
       </main>
-    </div>
+    );
+  }
+  return (
+    <main className="min-h-0 flex-1">
+      <ResizablePanelGroup defaultLayout={defaultLayout} onLayoutChanged={onLayoutChanged}>
+        <ResizablePanel id="lesson" defaultSize="40" minSize={280} maxSize="60">
+          <div className="h-full overflow-auto">{lessonPane}</div>
+        </ResizablePanel>
+        <ResizableHandle withHandle aria-label="拖动调整课文和编辑器的宽度" className={cn('after:w-2', handleClass)} />
+        <ResizablePanel id="editor" minSize={480}>{children}</ResizablePanel>
+      </ResizablePanelGroup>
+    </main>
+  );
+}
+
+/** 宽屏时编辑器和输出上下分栏，中间的分界线可以拖动，高度记在 localStorage；窄屏时输出固定占下面一部分。 */
+function EditorSplit({ children, output }: { children: ReactNode; output: ReactNode }) {
+  const desktop = useDesktop();
+  const { defaultLayout, onLayoutChanged } = useDefaultLayout({ id: 'agent-lab:editor-split', storage: layoutStorage });
+  if (!desktop) {
+    return (
+      <div className="grid h-full min-h-[70dvh] grid-rows-[minmax(0,1fr)_minmax(180px,36%)]">
+        <div className="flex min-h-0 flex-col">{children}</div>
+        <div className="flex min-h-0 flex-col border-t">{output}</div>
+      </div>
+    );
+  }
+  return (
+    <ResizablePanelGroup orientation="vertical" defaultLayout={defaultLayout} onLayoutChanged={onLayoutChanged}>
+      <ResizablePanel id="code" minSize={240}>
+        <div className="flex h-full min-h-0 flex-col">{children}</div>
+      </ResizablePanel>
+      <ResizableHandle withHandle aria-label="拖动调整编辑器和输出的高度" className={cn('aria-[orientation=horizontal]:after:h-2', handleClass)} />
+      <ResizablePanel id="output" defaultSize="36" minSize={140}>
+        <div className="flex h-full min-h-0 flex-col">{output}</div>
+      </ResizablePanel>
+    </ResizablePanelGroup>
   );
 }
 
@@ -196,10 +345,16 @@ function Header({ lesson, passed, prevId, nextId }: { lesson: Lesson; passed: Se
       <span className="flex-1 md:hidden" />
       <span className="hidden items-center gap-0.5 xl:flex" aria-label="课时进度">
         {lessonOrder.map((id, i) => (
-          <Link key={id} href={`/learn/${id}`} title={`${lessons[id].num} ${lessons[id].title}`}
-            className={cn('h-1.5 w-1.5 rounded-full bg-border', passed.has(id) && 'bg-role-agent', id === lesson.id && 'bg-primary', i > 0 && lessons[id].chapter !== lessons[lessonOrder[i - 1]].chapter && 'ml-1')} />
+          <Tooltip key={id}>
+            <TooltipTrigger
+              render={<Link href={`/learn/${id}`} aria-label={`${lessons[id].num} ${lessons[id].title}`} aria-current={id === lesson.id ? 'page' : undefined} />}
+              className={cn('size-1.5 rounded-full bg-border', passed.has(id) && 'bg-role-agent', id === lesson.id && 'mx-1 size-2 bg-primary outline-1 outline-offset-2 outline-primary', i > 0 && lessons[id].chapter !== lessons[lessonOrder[i - 1]].chapter && 'ml-1')}
+            />
+            <TooltipContent side="bottom">{lessons[id].num} {lessons[id].title}</TooltipContent>
+          </Tooltip>
         ))}
       </span>
+      <RealModelButton />
       <Button variant="ghost" size="sm" disabled={!prevId} render={prevId ? <Link href={`/learn/${prevId}`} /> : undefined} nativeButton={!prevId}><ArrowLeftIcon />上一课</Button>
       <Button variant={passed.has(lesson.id) ? 'default' : 'outline'} size="sm" disabled={!nextId} render={nextId ? <Link href={`/learn/${nextId}`} /> : undefined} nativeButton={!nextId}>下一课<ArrowRightIcon /></Button>
       <Button variant="ghost" size="sm" render={<Link href="/learn" />} nativeButton={false}><BookOpenIcon />目录</Button>
@@ -214,7 +369,11 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
       <div className="text-xs text-muted-foreground">{lesson.chapter} · {lesson.num}</div>
       <h1 className="mt-1 mb-3.5 text-[22px] leading-snug font-semibold tracking-tight">{lesson.title}</h1>
       <div className="mb-4 rounded-r-md border-l-[3px] border-primary bg-primary-soft px-3 py-2 text-primary-soft-foreground">{lesson.goal}</div>
-      {lesson.body.map((html, i) => <p key={i} className="mb-3 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-px [&_code]:font-mono [&_code]:text-[0.9em]" dangerouslySetInnerHTML={{ __html: html }} />)}
+      {lesson.body.map((html, i) => {
+        // 带列表的段落用 div：<p> 里不能放 <ul>/<ol>，浏览器会把段落拆开。
+        const Block = /<(ul|ol)[\s>]/.test(html) ? 'div' : 'p';
+        return <Block key={i} className="mb-3 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-px [&_code]:font-mono [&_code]:text-[0.9em] [&_ol]:mt-1.5 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5 [&_ul]:mt-1.5 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: html }} />;
+      })}
       {p && (
         <div className="my-4 rounded-lg border border-dashed px-3.5 py-3">
           <div className="mb-2 font-medium">{p.q}</div>
@@ -232,11 +391,11 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
         </div>
       )}
       <h2 className="mt-5 mb-2 text-[13px] font-medium text-muted-foreground">要做的事</h2>
-      <ol className="mb-3 list-decimal space-y-1.5 pl-5 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-px [&_code]:font-mono [&_code]:text-[0.9em]">
+      <ol className="mb-3 list-decimal space-y-1.5 pl-5 [&_ul]:mt-1 [&_ul]:list-disc [&_ul]:space-y-0.5 [&_ul]:pl-5 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-px [&_code]:font-mono [&_code]:text-[0.9em]">
         {lesson.task.map((html, i) => <li key={i} dangerouslySetInnerHTML={{ __html: html }} />)}
       </ol>
       <details className="my-4 rounded-lg border px-3 py-2">
-        <summary className="cursor-pointer text-muted-foreground">这一课可以直接用的函数</summary>
+        <summary className="text-muted-foreground">这一课可以直接用的函数</summary>
         <dl className="mt-2">
           {lesson.api.map(([name, desc]) => (
             <div key={name} className="mb-2"><dt className="font-mono text-[12.5px]">{name}</dt><dd className="text-[13px] text-muted-foreground">{desc}</dd></div>
@@ -272,11 +431,12 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
   );
 }
 
-function FileBar({ lesson, progress, peek, showGhost, onToggleGhost }: {
-  lesson: Lesson; progress: ReturnType<typeof progressOf> | null; peek: boolean; showGhost: boolean; onToggleGhost: () => void;
+function FileBar({ lesson, progress, formatted, peek, showGhost, onToggleGhost }: {
+  lesson: Lesson; progress: ReturnType<typeof progressOf> | null; formatted: boolean; peek: boolean; showGhost: boolean; onToggleGhost: () => void;
 }) {
   let right: React.ReactNode = null;
   if (peek) right = '这是起点代码，松开鼠标回到你的代码';
+  else if (formatted) right = <span className="font-medium text-role-agent">写完了，点「提交」检查</span>;
   else if (progress) {
     const full = progress.done === progress.total;
     right = (
@@ -298,8 +458,8 @@ function FileBar({ lesson, progress, peek, showGhost, onToggleGhost }: {
 function StepBar({ progress, onRunStarter }: { progress: ReturnType<typeof progressOf> | null; onRunStarter: () => void }) {
   if (!progress || progress.done > 0) return null;
   const how = progress.allFree
-    ? '这一课没有灰色提示，带 ✎ 的空白行按上方注释自己写。'
-    : `灰色的代码就是这一课要写的，照着敲：敲对的字恢复颜色，敲错的标红，在灰色行里按回车跳到下一行。${progress.someFree ? '带 ✎ 的空白行没有提示，按上方注释自己写。' : ''}`;
+    ? '这一课没有灰色提示，带底色的空行按上方注释自己写。'
+    : `灰色的代码就是这一课要写的，照着敲：敲对的字恢复颜色，敲错的标红，在灰色行里按 Tab 补全这一行，光标会跳到下一处要写的行，连着按可以一行行补下去；按回车跳到下一行。${progress.someFree ? '带底色的空行没有提示，按上方注释自己写。' : ''}`;
   return (
     <div className="flex flex-none items-center gap-2.5 border-b bg-primary-soft px-3 py-2 text-[13px] text-primary-soft-foreground">
       <span>{how}想先看看改之前有什么问题，可以运行起点代码。</span>

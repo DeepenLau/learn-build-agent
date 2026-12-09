@@ -1,10 +1,12 @@
-import { getQuickJS, newQuickJSWASMModule, newVariant, RELEASE_SYNC, type QuickJSHandle, type QuickJSWASMModule } from 'quickjs-emscripten';
+import { getQuickJS, newQuickJSWASMModule, newVariant, RELEASE_SYNC, type QuickJSDeferredPromise, type QuickJSHandle, type QuickJSWASMModule } from 'quickjs-emscripten';
 import { zodSource } from './generated/zod-source';
 import { GUEST_RUNTIME } from './guest-runtime';
+import { createModelBridge, REAL_CALL_CAP, type ModelBridge, type RealModelConfig } from './real-model';
 import { PROVIDED_NAMES, type ProvidedName, type TraceStep } from './types';
 
 export interface RunError { message: string; line?: number; mock?: boolean; limit?: boolean; runtime?: boolean }
-export interface LogLine { k: 'log' | 'warn' | 'error'; t: string }
+/** 一条输出。w 为 true 表示来自 process.stdout.write，末尾不换行。 */
+export interface LogLine { k: 'log' | 'warn' | 'error'; t: string; w?: boolean }
 export interface CheckResult { label: string; ok: boolean; skipped?: boolean; error?: RunError | null; trace: TraceStep[]; calls: number }
 
 export interface RunRequest {
@@ -15,6 +17,9 @@ export interface RunRequest {
   provides: ProvidedName[];
   checks?: { label: string; src: string }[];
   timeMs: number;
+  /** 有值时，课时代码里的 client.responses.create 改为真实调用，请求这里填的服务。只用于选修课时的「运行」。 */
+  /** cap 是这次运行最多请求几次真实模型，不填就是 REAL_CALL_CAP。 */
+  real?: { config: RealModelConfig; cap?: number };
 }
 export type RunOutcome =
   | { mode: 'run'; timeout: boolean; error: RunError | null; logs: LogLine[]; trace: TraceStep[]; calls: number; ms: number }
@@ -34,7 +39,8 @@ function factorySource(js: string, exportsList: string[]) {
 }
 
 /** 在一个全新的 QuickJS 环境里运行一次课时代码或一组检查。 */
-export async function runLesson(request: RunRequest): Promise<RunOutcome> {
+/** onLog：「运行」时每输出一条就回调一次，界面可以边跑边显示。 */
+export async function runLesson(request: RunRequest, hooks: { onLog?: (line: LogLine) => void } = {}): Promise<RunOutcome> {
   const QuickJS = await loadEngine();
   const started = Date.now();
   const deadline = started + request.timeMs;
@@ -46,6 +52,34 @@ export async function runLesson(request: RunRequest): Promise<RunOutcome> {
   const vm = runtime.newContext();
   const timers = new Map<number, { timer: ReturnType<typeof setTimeout>; fn: QuickJSHandle }>();
   let nextTimer = 1;
+  let bridge: ModelBridge | undefined;
+  const waiting = new Set<QuickJSDeferredPromise>();
+
+  /** 真实调用的桥：沙箱里调用 __hostModelStart 等函数，网络请求在宿主这边完成，结果以 JSON 字符串交回。 */
+  const exposeModelBridge = (b: ModelBridge) => {
+    // 返回给沙箱的 promise 句柄由 quickjs-emscripten 在调用结束后释放；resolve 会释放内部的 resolve/reject 句柄。
+    // 运行结束时还没等到结果的，在 finally 里统一释放
+    const settle = (work: Promise<string>) => {
+      const deferred = vm.newPromise();
+      waiting.add(deferred);
+      work.then((text) => {
+        waiting.delete(deferred);
+        if (!alive) return;
+        const handle = vm.newString(text);
+        deferred.resolve(handle);
+        handle.dispose();
+        wake?.();
+      });
+      return deferred.handle;
+    };
+    const fns = {
+      __hostModelStart: vm.newFunction('__hostModelStart', (payload) => vm.newNumber(b.start(vm.getString(payload)))),
+      __hostModelResult: vm.newFunction('__hostModelResult', (id) => settle(b.result(vm.getNumber(id)))),
+      __hostModelNext: vm.newFunction('__hostModelNext', (id) => settle(b.next(vm.getNumber(id)))),
+      __hostModelAbort: vm.newFunction('__hostModelAbort', (id) => { b.abort(vm.getNumber(id)); }),
+    };
+    for (const [name, fn] of Object.entries(fns)) { vm.setProp(vm.global, name, fn); fn.dispose(); }
+  };
 
   const evalJson = (code: string, file: string) => {
     const result = vm.evalCode(code, file);
@@ -74,6 +108,15 @@ export async function runLesson(request: RunRequest): Promise<RunOutcome> {
     });
     vm.setProp(vm.global, '__hostSetTimeout', setTimer); setTimer.dispose();
     vm.setProp(vm.global, '__hostClearTimeout', clearTimer); clearTimer.dispose();
+    const onLog = hooks.onLog;
+    if (onLog && request.mode === 'run') {
+      const hostLog = vm.newFunction('__hostLog', (line) => { onLog(JSON.parse(vm.getString(line))); });
+      vm.setProp(vm.global, '__hostLog', hostLog); hostLog.dispose();
+    }
+    if (request.real) {
+      bridge = createModelBridge(request.real.config);
+      exposeModelBridge(bridge);
+    }
     if (request.provides.includes('z')) {
       evalJson(zodSource, 'zod.js');
     }
@@ -90,7 +133,7 @@ export async function runLesson(request: RunRequest): Promise<RunOutcome> {
     }
     loaded.value.dispose();
 
-    const payload = JSON.stringify({ mode: request.mode, provides: request.provides, checks: request.checks ?? [] });
+    const payload = JSON.stringify({ mode: request.mode, provides: request.provides, checks: request.checks ?? [], real: request.real ? { cap: request.real.cap ?? REAL_CALL_CAP, model: (request.real.config.model ?? '').trim() } : null });
     const call = vm.evalCode(`__lessonRun(${payload})`, 'host.js');
     if (call.error) { const err = vm.dump(call.error); call.error.dispose(); throw new Error(String(err?.message ?? err)); }
     const promise = call.value;
@@ -134,6 +177,9 @@ export async function runLesson(request: RunRequest): Promise<RunOutcome> {
     return { mode: 'submit', timeout: true, results, ms };
   } finally {
     alive = false;
+    bridge?.closeAll();
+    for (const deferred of waiting) deferred.dispose();
+    waiting.clear();
     for (const { timer, fn } of timers.values()) { clearTimeout(timer); fn.dispose(); }
     timers.clear();
     vm.dispose();

@@ -6,9 +6,8 @@ import { CheckIcon, DownloadIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { lessonOrder, lessons } from '@/lib/lessons/curriculum';
 import { downloadMiniAgentZip } from '@/lib/lessons/export/bundle';
-import { loadLesson } from '@/lib/lessons/progress';
+import { loadLesson, subscribeProgress as subscribe } from '@/lib/lessons/progress';
 
-const subscribe = (onChange: () => void) => { window.addEventListener('storage', onChange); return () => window.removeEventListener('storage', onChange); };
 const usePassed = (id: string) => useSyncExternalStore(subscribe, () => !!loadLesson(id)?.passed, () => false);
 // 第一节没通过的课；返回字符串，快照才能稳定比较
 const useNextLesson = () => useSyncExternalStore(subscribe, () => lessonOrder.find((id) => !loadLesson(id)?.passed) ?? '', () => '');

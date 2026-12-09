@@ -6,14 +6,24 @@ const require = createRequire(import.meta.url);
 await mkdir('public/runtime', { recursive: true });
 await mkdir('src/lib/lessons/generated', { recursive: true });
 
-// 把锁定的 Zod 打包成可注入 QuickJS 沙箱的源码（第 4 章 4.2/4.3 使用）
+// 把锁定的 Zod 打包成可注入 QuickJS 沙箱的源码（第 4 章 4.2/4.3 使用）。
+// 用和 package.json 一致的 Zod 4，学员代码里的 import { z } from "zod" 在本地也是同一个版本。
+// z.locales 里的几十种报错语言用不到，换成空模块，体积从约 490KB 降到约 200KB；默认的英文报错不受影响。
+const stubLocales = {
+  name: 'stub-zod-locales',
+  setup(b) {
+    b.onResolve({ filter: /locales\/index\.js$/ }, () => ({ path: 'zod-locales', namespace: 'stub' }));
+    b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export {}', loader: 'js' }));
+  },
+};
 const zodBundle = await build({
-  stdin: { contents: 'import { z } from "zod/v3"; globalThis.__courseZod = z;', resolveDir: process.cwd() },
+  stdin: { contents: 'import { z } from "zod"; globalThis.__courseZod = z;', resolveDir: process.cwd() },
   bundle: true,
   write: false,
   format: 'iife',
   platform: 'neutral',
   minify: true,
+  plugins: [stubLocales],
 });
 await writeFile(
   'src/lib/lessons/generated/zod-source.ts',
