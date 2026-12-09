@@ -8,7 +8,7 @@ export default function CatalogPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 pt-10 pb-20 text-sm sm:px-6">
       <header className="mb-8">
-        <div className="font-semibold tracking-tight">Agent Lab</div>
+        <Link href="/" className="font-semibold tracking-tight">Agent Lab</Link>
         <h1 className="mt-3 text-2xl font-semibold tracking-tight">从零写一个 Agent</h1>
         <p className="mt-2 max-w-xl leading-relaxed text-muted-foreground">
           每课是一段能直接运行的小代码。先运行，看看它哪里不对；再照着灰色提示敲几行，提交后马上知道对不对。模型是课程提供的模拟模型，不需要 API Key。

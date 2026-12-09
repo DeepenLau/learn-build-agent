@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { CheckIcon, DownloadIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { lessonOrder, lessons } from '@/lib/lessons/curriculum';
 import { downloadMiniAgentZip } from '@/lib/lessons/export/bundle';
 import { loadLesson, subscribeProgress as subscribe } from '@/lib/lessons/progress';
@@ -18,12 +19,13 @@ export function LessonDone({ id }: { id: string }) {
 
 const useAnyPassed = () => useSyncExternalStore(subscribe, () => lessonOrder.some((id) => loadLesson(id)?.passed), () => false);
 
-export function ContinueLink() {
+/** children 排在主按钮后面，比如首页的“查看课程目录”。 */
+export function ContinueLink({ className = 'mt-5', children }: { className?: string; children?: ReactNode }) {
   const next = useNextLesson() || lessonOrder[0];
   const started = useAnyPassed();
   const graduated = usePassed('graduation');
   return (
-    <div className="mt-5 flex flex-wrap items-center gap-2.5">
+    <div className={cn('flex flex-wrap items-center gap-2.5', className)}>
       <Button render={<Link href={`/learn/${next}`} />} nativeButton={false}>
         {started ? `继续学习：${lessons[next].num} ${lessons[next].title}` : '从第一课开始'}
       </Button>
@@ -32,6 +34,7 @@ export function ContinueLink() {
           <DownloadIcon />下载我的最小 Agent
         </Button>
       )}
+      {children}
     </div>
   );
 }

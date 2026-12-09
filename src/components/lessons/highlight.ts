@@ -1,3 +1,5 @@
+import type { PendingLine } from '@/lib/lessons/practice';
+
 // 课时代码只用到 TypeScript 的一小部分语法，按词法着色就够用。
 const KEYWORDS = new Set('async await function const let var return if else for of in while true false null undefined new type interface import export from as typeof throw try catch finally break continue default class extends any string number boolean'.split(' '));
 const TOKEN = /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)|([\s\S])/g;
@@ -43,4 +45,15 @@ export function highlightJson(text: string): string {
     last = m.index + m[0].length;
   }
   return html + escapeHtml(text.slice(last));
+}
+
+/** 一行占位代码的 HTML：敲对的部分正常着色，敲错的标红，没敲到的部分是灰字。 */
+export function pendingLineHtml(typed: string, mark: PendingLine, showGhost: boolean) {
+  if (mark.free) return { html: highlightLines(typed)[0] ?? '', wrong: false };
+  let k = 0;
+  while (k < typed.length && k < mark.text.length && typed[k] === mark.text[k]) k++;
+  const good = highlightLines(typed.slice(0, k))[0] ?? '';
+  const bad = typed.length > k ? `<span class="text-destructive underline decoration-wavy decoration-destructive underline-offset-4">${escapeHtml(typed.slice(k))}</span>` : '';
+  const tail = showGhost && typed.length < mark.text.length ? `<span class="text-muted-foreground/55">${escapeHtml(mark.text.slice(typed.length))}</span>` : '';
+  return { html: good + bad + tail, wrong: typed.length > k };
 }
