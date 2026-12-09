@@ -29,7 +29,10 @@ const client = new OpenAI();
 
 async function extractTodo(note: string) {
   // TODO：没有要求按 JSON Schema 输出，模型回了自然语言
-  const response = await client.responses.create({ model: "gpt-4.1-mini", input: note });
+  const response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input: note,
+  });
   return JSON.parse(response.output_text);
 }
 
@@ -118,7 +121,11 @@ import { z } from "zod";
 const client = new OpenAI();
 
 async function parseTodo(note: string) {
-  const res = await client.responses.create({ model: "gpt-4.1-mini", input: note, text: { format: { type: "json_schema", name: "todo" } } });
+  const res = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input: note,
+    text: { format: { type: "json_schema", name: "todo" } },
+  });
   // TODO：没有校验字段内容，坏数据直接通过了
   return { ok: true, data: JSON.parse(res.output_text) };
 }
@@ -140,7 +147,11 @@ const client = new OpenAI();
 @@});
 
 async function parseTodo(note: string) {
-  const res = await client.responses.create({ model: "gpt-4.1-mini", input: note, text: { format: { type: "json_schema", name: "todo" } } });
+  const res = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input: note,
+    text: { format: { type: "json_schema", name: "todo" } },
+  });
   let raw: unknown;
 @@  try {
 @@    raw = JSON.parse(res.output_text);
@@ -150,7 +161,11 @@ async function parseTodo(note: string) {
   // 用 safeParse 校验数据结构
 @@  const checked = TodoSchema.safeParse(raw);
   // 校验失败时返回 { ok: false, error: ... }，成功返回 { ok: true, data: checked.data }
-@@  if (!checked.success) return { ok: false, error: checked.error.issues.map((i: any) => i.message).join("; ") };
+@@  if (!checked.success)
+@@    return {
+@@      ok: false,
+@@      error: checked.error.issues.map((i: any) => i.message).join("; "),
+@@    };
 @@  return { ok: true, data: checked.data };
 }
 
@@ -215,7 +230,11 @@ const TodoSchema = z.object({
 async function extractWithRepair(note: string) {
   const input: any[] = [{ role: "user", content: note }];
   // TODO：只试了一次，校验失败就放弃了
-  const res = await client.responses.create({ model: "gpt-4.1-mini", input, text: { format: { type: "json_schema", name: "todo" } } });
+  const res = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    text: { format: { type: "json_schema", name: "todo" } },
+  });
   const checked = TodoSchema.safeParse(JSON.parse(res.output_text));
   if (checked.success) return { ok: true, data: checked.data };
   return { ok: false, error: checked.error.issues[0].message };
@@ -240,18 +259,27 @@ async function extractWithRepair(note: string) {
   let lastError = "";
   // 最多试 2 次：初试 1 次 + 修正 1 次
 @@  for (let attempt = 0; attempt < 2; attempt++) {
-@@    const res = await client.responses.create({ model: "gpt-4.1-mini", input, text: { format: { type: "json_schema", name: "todo" } } });
+@@    const res = await client.responses.create({
+@@      model: "gpt-4.1-mini",
+@@      input,
+@@      text: { format: { type: "json_schema", name: "todo" } },
+@@    });
 @@    try {
 @@      const checked = TodoSchema.safeParse(JSON.parse(res.output_text));
       // 校验通过直接返回
 @@      if (checked.success) return { ok: true, data: checked.data };
-@@      lastError = checked.error.issues.map((i: any) => i.path.join(".") + ": " + i.message).join("; ");
+@@      lastError = checked.error.issues
+@@        .map((i: any) => i.path.join(".") + ": " + i.message)
+@@        .join("; ");
 @@    } catch {
 @@      lastError = "不是合法 JSON";
 @@    }
     // 把错误输出和校验报错发回模型，请它按要求修改
 @@    input.push({ role: "assistant", content: res.output_text });
-@@    input.push({ role: "user", content: "校验错误：" + lastError + "。请修改后重新输出合法 JSON。" });
+@@    input.push({
+@@      role: "user",
+@@      content: "校验错误：" + lastError + "。请修改后重新输出合法 JSON。",
+@@    });
 @@  }
   return { ok: false, error: lastError };
 }
@@ -320,7 +348,10 @@ const client = new OpenAI();
 async function reportTodoProgress() {
   const { todos } = listTodos();
   // TODO：把原始列表直接扔给模型去心算
-  const res = await client.responses.create({ model: "gpt-4.1-mini", input: "统计待办完成率：" + JSON.stringify(todos) });
+  const res = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input: "统计待办完成率：" + JSON.stringify(todos),
+  });
   return { stats: null, summary: res.output_text };
 }
 
@@ -342,8 +373,18 @@ async function reportTodoProgress() {
   // 算出百分比（四舍五入为整数，空列表为 0）
 @@  const rate = total === 0 ? 0 : Math.round((completed / total) * 100);
   // 2. 把算好的数字交给模型，只让它组织语言
-@@  const prompt = "播报待办进度：总共 " + total + "，已完成 " + completed + "，完成率 " + rate + "%";
-@@  const res = await client.responses.create({ model: "gpt-4.1-mini", input: prompt });
+@@  const prompt =
+@@    "播报待办进度：总共 " +
+@@    total +
+@@    "，已完成 " +
+@@    completed +
+@@    "，完成率 " +
+@@    rate +
+@@    "%";
+@@  const res = await client.responses.create({
+@@    model: "gpt-4.1-mini",
+@@    input: prompt,
+@@  });
 @@  return { stats: { total, completed, rate }, summary: res.output_text };
 }
 

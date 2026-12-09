@@ -26,23 +26,39 @@ export const chapter7: Record<string, LessonData> = {
     file: 'first-eval.ts', provides: ['miniAgent'], exports: ['main', 'runEval'],
     starter: `// 已提供：miniAgent(question) -> Promise<{ answer, steps }>
 
-async function runEval(cases: Array<{ name: string; question: string; expectedIncludes: string[] }>) {
+async function runEval(
+  cases: Array<{ name: string; question: string; expectedIncludes: string[] }>,
+) {
   // TODO：目前没有批量运行用例，也没有算通过率
   return { total: 0, passed: 0, passRate: 0, details: [] };
 }
 
 async function main() {
   const cases = [
-    { name: "杭州天气", question: "杭州今天天气怎么样？", expectedIncludes: ["杭州", "18°C"] },
-    { name: "北京空气", question: "北京空气怎么样？", expectedIncludes: ["北京", "128"] },
-    { name: "两城比较", question: "杭州和北京哪个更冷？", expectedIncludes: ["北京更冷"] },
+    {
+      name: "杭州天气",
+      question: "杭州今天天气怎么样？",
+      expectedIncludes: ["杭州", "18°C"],
+    },
+    {
+      name: "北京空气",
+      question: "北京空气怎么样？",
+      expectedIncludes: ["北京", "128"],
+    },
+    {
+      name: "两城比较",
+      question: "杭州和北京哪个更冷？",
+      expectedIncludes: ["北京更冷"],
+    },
   ];
   console.log(await runEval(cases));
 }
 `,
     practice: `// 已提供：miniAgent(question) -> Promise<{ answer, steps }>
 
-async function runEval(cases: Array<{ name: string; question: string; expectedIncludes: string[] }>) {
+async function runEval(
+  cases: Array<{ name: string; question: string; expectedIncludes: string[] }>,
+) {
   // 依次运行每条用例，记录是否全部命中预期关键词
 @@  const details: any[] = [];
 @@  for (const c of cases) {
@@ -57,9 +73,21 @@ async function runEval(cases: Array<{ name: string; question: string; expectedIn
 
 async function main() {
   const cases = [
-    { name: "杭州天气", question: "杭州今天天气怎么样？", expectedIncludes: ["杭州", "18°C"] },
-    { name: "北京空气", question: "北京空气怎么样？", expectedIncludes: ["北京", "128"] },
-    { name: "两城比较", question: "杭州和北京哪个更冷？", expectedIncludes: ["北京更冷"] },
+    {
+      name: "杭州天气",
+      question: "杭州今天天气怎么样？",
+      expectedIncludes: ["杭州", "18°C"],
+    },
+    {
+      name: "北京空气",
+      question: "北京空气怎么样？",
+      expectedIncludes: ["北京", "128"],
+    },
+    {
+      name: "两城比较",
+      question: "杭州和北京哪个更冷？",
+      expectedIncludes: ["北京更冷"],
+    },
   ];
   console.log(await runEval(cases));
 }
@@ -101,7 +129,7 @@ async function main() {
     ],
     task: [
       '实现 <code>checkTrace(steps, rule)</code>，从 <code>steps</code> 里筛出 <code>type === "tool"</code> 的步骤。',
-      '依次检查：<code>mustCall</code> 里的工具名都出现过；<code>forbidCall</code> 里的工具名一个都没出现；总工具调用数不超过 <code>maxToolCalls</code>。',
+      '依次检查：<ul><li><code>mustCall</code> 里的工具名都出现过。</li><li><code>forbidCall</code> 里的工具名一个都没出现。</li><li>总工具调用数不超过 <code>maxToolCalls</code>。</li></ul>',
       '返回 <code>{ ok: reasons.length === 0, reasons }</code>，每项失败原因写进 <code>reasons</code>。',
     ],
     api: [['miniAgent(question)', '返回 { answer, steps }，其中工具步骤长这样：{ type: "tool", name, output }。']],
@@ -124,7 +152,13 @@ function checkTrace(
 
 async function main() {
   const { steps } = await miniAgent("杭州现在适合跑步吗？");
-  console.log("正常规则：", checkTrace(steps, { mustCall: ["get_weather", "get_air_quality"], maxToolCalls: 2 }));
+  console.log(
+    "正常规则：",
+    checkTrace(steps, {
+      mustCall: ["get_weather", "get_air_quality"],
+      maxToolCalls: 2,
+    }),
+  );
   console.log("严格次数：", checkTrace(steps, { maxToolCalls: 1 }));
 }
 `,
@@ -145,15 +179,26 @@ function checkTrace(
 @@    if (used.includes(name)) reasons.push("调用了禁用工具：" + name);
 @@  }
   // 3. 工具总次数不能超过 maxToolCalls
-@@  if (typeof rule.maxToolCalls === "number" && used.length > rule.maxToolCalls) {
-@@    reasons.push("工具调用次数超限：" + used.length + " > " + rule.maxToolCalls);
+@@  if (
+@@    typeof rule.maxToolCalls === "number" &&
+@@    used.length > rule.maxToolCalls
+@@  ) {
+@@    reasons.push(
+@@      "工具调用次数超限：" + used.length + " > " + rule.maxToolCalls,
+@@    );
 @@  }
   return { ok: reasons.length === 0, reasons };
 }
 
 async function main() {
   const { steps } = await miniAgent("杭州现在适合跑步吗？");
-  console.log("正常规则：", checkTrace(steps, { mustCall: ["get_weather", "get_air_quality"], maxToolCalls: 2 }));
+  console.log(
+    "正常规则：",
+    checkTrace(steps, {
+      mustCall: ["get_weather", "get_air_quality"],
+      maxToolCalls: 2,
+    }),
+  );
   console.log("严格次数：", checkTrace(steps, { maxToolCalls: 1 }));
 }
 `,
@@ -220,8 +265,22 @@ async function judgeAnswer(question: string, answer: string, rubric: string) {
 
 async function main() {
   const rubric = "必须给出具体温度，并附带实用的出行建议。";
-  console.log("好回答：", await judgeAnswer("杭州今天天气怎么样？", "杭州现在小雨，18°C，出门记得带伞。", rubric));
-  console.log("差回答：", await judgeAnswer("杭州今天天气怎么样？", "今天天气看起来还不错哦。", rubric));
+  console.log(
+    "好回答：",
+    await judgeAnswer(
+      "杭州今天天气怎么样？",
+      "杭州现在小雨，18°C，出门记得带伞。",
+      rubric,
+    ),
+  );
+  console.log(
+    "差回答：",
+    await judgeAnswer(
+      "杭州今天天气怎么样？",
+      "今天天气看起来还不错哦。",
+      rubric,
+    ),
+  );
 }
 `,
     practice: `import OpenAI from "openai";
@@ -232,7 +291,8 @@ async function judgeAnswer(question: string, answer: string, rubric: string) {
   // 请裁判模型按标准打 1～5 分并给出理由
 @@  const res = await client.responses.create({
 @@    model: "gpt-4.1-mini",
-@@    instructions: "你是严格的评分裁判。请根据评分标准给回答打 1 到 5 分，只输出 JSON。",
+@@    instructions:
+@@      "你是严格的评分裁判。请根据评分标准给回答打 1 到 5 分，只输出 JSON。",
 @@    input: "问题：" + question + "\\n回答：" + answer + "\\n评分标准：" + rubric,
 @@    text: {
 @@      format: {
@@ -256,8 +316,22 @@ async function judgeAnswer(question: string, answer: string, rubric: string) {
 
 async function main() {
   const rubric = "必须给出具体温度，并附带实用的出行建议。";
-  console.log("好回答：", await judgeAnswer("杭州今天天气怎么样？", "杭州现在小雨，18°C，出门记得带伞。", rubric));
-  console.log("差回答：", await judgeAnswer("杭州今天天气怎么样？", "今天天气看起来还不错哦。", rubric));
+  console.log(
+    "好回答：",
+    await judgeAnswer(
+      "杭州今天天气怎么样？",
+      "杭州现在小雨，18°C，出门记得带伞。",
+      rubric,
+    ),
+  );
+  console.log(
+    "差回答：",
+    await judgeAnswer(
+      "杭州今天天气怎么样？",
+      "今天天气看起来还不错哦。",
+      rubric,
+    ),
+  );
 }
 `,
     checks: [
@@ -305,27 +379,59 @@ async function main() {
     starter: `// 已提供：miniAgent(question, { instructions })
 
 async function comparePrompts(
-  cases: Array<{ name: string; question: string; check: (answer: string) => boolean }>,
+  cases: Array<{
+    name: string;
+    question: string;
+    check: (answer: string) => boolean;
+  }>,
   baseline: string,
   candidate: string,
 ) {
   // TODO：没有逐条对比两版结果，看不出哪些用例退化了
-  return { baselineRate: 0, candidateRate: 0, regressions: [] as string[], improvements: [] as string[], safeToShip: true };
+  return {
+    baselineRate: 0,
+    candidateRate: 0,
+    regressions: [] as string[],
+    improvements: [] as string[],
+    safeToShip: true,
+  };
 }
 
 async function main() {
   const cases = [
-    { name: "含温度", question: "杭州今天天气怎么样？", check: (a: string) => a.includes("18°C") },
-    { name: "够简短", question: "今天该穿什么出门？", check: (a: string) => a.length <= 20 },
+    {
+      name: "含温度",
+      question: "杭州今天天气怎么样？",
+      check: (a: string) => a.includes("18°C"),
+    },
+    {
+      name: "够简短",
+      question: "今天该穿什么出门？",
+      check: (a: string) => a.length <= 20,
+    },
   ];
-  console.log("坏改动：", await comparePrompts(cases, "准确回答问题。", "只用 5 个字回答。"));
-  console.log("好改动：", await comparePrompts(cases, "准确回答问题。", "用一句话简短回答，保留温度。"));
+  console.log(
+    "坏改动：",
+    await comparePrompts(cases, "准确回答问题。", "只用 5 个字回答。"),
+  );
+  console.log(
+    "好改动：",
+    await comparePrompts(
+      cases,
+      "准确回答问题。",
+      "用一句话简短回答，保留温度。",
+    ),
+  );
 }
 `,
     practice: `// 已提供：miniAgent(question, { instructions })
 
 async function comparePrompts(
-  cases: Array<{ name: string; question: string; check: (answer: string) => boolean }>,
+  cases: Array<{
+    name: string;
+    question: string;
+    check: (answer: string) => boolean;
+  }>,
   baseline: string,
   candidate: string,
 ) {
@@ -347,19 +453,47 @@ async function comparePrompts(
 @@    if (base[i] && !cand[i]) regressions.push(cases[i].name);
 @@    if (!base[i] && cand[i]) improvements.push(cases[i].name);
 @@  }
-  const baselineRate = cases.length ? base.filter(Boolean).length / cases.length : 0;
-  const candidateRate = cases.length ? cand.filter(Boolean).length / cases.length : 0;
+  const baselineRate = cases.length
+    ? base.filter(Boolean).length / cases.length
+    : 0;
+  const candidateRate = cases.length
+    ? cand.filter(Boolean).length / cases.length
+    : 0;
   // 零回归且通过率不下降才允许上线
-@@  return { baselineRate, candidateRate, regressions, improvements, safeToShip: regressions.length === 0 && candidateRate >= baselineRate };
+@@  return {
+@@    baselineRate,
+@@    candidateRate,
+@@    regressions,
+@@    improvements,
+@@    safeToShip: regressions.length === 0 && candidateRate >= baselineRate,
+@@  };
 }
 
 async function main() {
   const cases = [
-    { name: "含温度", question: "杭州今天天气怎么样？", check: (a: string) => a.includes("18°C") },
-    { name: "够简短", question: "今天该穿什么出门？", check: (a: string) => a.length <= 20 },
+    {
+      name: "含温度",
+      question: "杭州今天天气怎么样？",
+      check: (a: string) => a.includes("18°C"),
+    },
+    {
+      name: "够简短",
+      question: "今天该穿什么出门？",
+      check: (a: string) => a.length <= 20,
+    },
   ];
-  console.log("坏改动：", await comparePrompts(cases, "准确回答问题。", "只用 5 个字回答。"));
-  console.log("好改动：", await comparePrompts(cases, "准确回答问题。", "用一句话简短回答，保留温度。"));
+  console.log(
+    "坏改动：",
+    await comparePrompts(cases, "准确回答问题。", "只用 5 个字回答。"),
+  );
+  console.log(
+    "好改动：",
+    await comparePrompts(
+      cases,
+      "准确回答问题。",
+      "用一句话简短回答，保留温度。",
+    ),
+  );
 }
 `,
     checks: [

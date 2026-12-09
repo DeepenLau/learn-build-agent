@@ -13,7 +13,7 @@ export const chapter8: Record<string, LessonData> = {
       '通过这一课后，你可以把整套最小 Agent 下载到本地，用 Bun 或 Node 24 运行。代码包里的 README 写了怎么接 OpenAI 或 DeepSeek。',
     ],
     task: [
-      '实现 <code>recommendOutfit({ temp, condition })</code>：<code>temp < 10</code> 建议穿羽绒服或厚外套，<code>10～20</code> 穿薄外套，<code>> 20</code> 穿短袖；天气含"雨"或"雪"时 <code>bringUmbrella: true</code>，否则 <code>false</code>，返回 <code>{ outfit, bringUmbrella }</code>。',
+      '实现 <code>recommendOutfit({ temp, condition })</code>，返回 <code>{ outfit, bringUmbrella }</code>：<ul><li><code>temp &lt; 10</code> 建议穿羽绒服或厚外套，<code>10～20</code> 穿薄外套，<code>&gt; 20</code> 穿短袖。</li><li>天气含"雨"或"雪"时 <code>bringUmbrella: true</code>，否则 <code>false</code>。</li></ul>',
       '把 <code>recommend_outfit</code> 的工具说明加到 <code>allTools</code> 里（必填数字 <code>temp</code> 和字符串 <code>condition</code>）。',
       '实现 <code>runAgent(question, options?)</code>：支持 <code>maxSteps</code>（默认 6）和 <code>onConfirm</code>（删除待办前先确认）；捕获工具异常并交回模型；返回 <code>{ answer, steps }</code>。',
     ],
@@ -42,7 +42,10 @@ function recommendOutfit(args: { temp: number; condition: string }) {
 
 async function runAgent(
   question: string,
-  options: { maxSteps?: number; onConfirm?: (msg: string) => boolean | Promise<boolean> } = {},
+  options: {
+    maxSteps?: number;
+    onConfirm?: (msg: string) => boolean | Promise<boolean>;
+  } = {},
 ) {
   // TODO：注册 recommend_outfit 工具，跑完带步数上限、错误兜底、删除确认和轨迹记录的循环
   return { answer: "还没写", steps: [] as any[] };
@@ -62,7 +65,8 @@ const client = new OpenAI();
 
 function recommendOutfit(args: { temp: number; condition: string }) {
   // 按温度选衣物，遇雨雪标记 bringUmbrella: true
-@@  const outfit = args.temp < 10 ? "羽绒服或厚外套" : args.temp <= 20 ? "薄外套" : "短袖";
+@@  const outfit =
+@@    args.temp < 10 ? "羽绒服或厚外套" : args.temp <= 20 ? "薄外套" : "短袖";
 @@  const bringUmbrella = /雨|雪/.test(args.condition);
 @@  return { outfit, bringUmbrella };
 }
@@ -87,7 +91,10 @@ function recommendOutfit(args: { temp: number; condition: string }) {
 
 async function runAgent(
   question: string,
-  options: { maxSteps?: number; onConfirm?: (msg: string) => boolean | Promise<boolean> } = {},
+  options: {
+    maxSteps?: number;
+    onConfirm?: (msg: string) => boolean | Promise<boolean>;
+  } = {},
 ) {
   // 准备参数、对话输入和轨迹记录
 @@  const maxSteps = options.maxSteps ?? 6;
@@ -95,7 +102,11 @@ async function runAgent(
 @@  const steps: any[] = [];
   // 循环请求模型并分发工具调用
 @@  for (let step = 0; step < maxSteps; step++) {
-@@    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools: agentTools });
+@@    const res = await client.responses.create({
+@@      model: "gpt-4.1-mini",
+@@      input,
+@@      tools: agentTools,
+@@    });
 @@    const calls = res.output.filter((i: any) => i.type === "function_call");
 @@    steps.push({ type: "model", calls: calls.length });
 @@    if (calls.length === 0) return { answer: res.output_text, steps };
@@ -104,15 +115,31 @@ async function runAgent(
 @@      try {
 @@        const args = JSON.parse(call.arguments || "{}");
 @@        if (call.name === "recommend_outfit") {
-@@          output = { type: "function_call_output", call_id: call.call_id, output: JSON.stringify(recommendOutfit(args)) };
+@@          output = {
+@@            type: "function_call_output",
+@@            call_id: call.call_id,
+@@            output: JSON.stringify(recommendOutfit(args)),
+@@          };
 @@        } else if (call.name === "delete_todo") {
-@@          const ok = options.onConfirm ? await options.onConfirm("确认删除待办 #" + args.id + " 吗？") : false;
-@@          output = ok ? runTool(call) : { type: "function_call_output", call_id: call.call_id, output: JSON.stringify({ error: "用户取消了删除操作" }) };
+@@          const ok = options.onConfirm
+@@            ? await options.onConfirm("确认删除待办 #" + args.id + " 吗？")
+@@            : false;
+@@          output = ok
+@@            ? runTool(call)
+@@            : {
+@@                type: "function_call_output",
+@@                call_id: call.call_id,
+@@                output: JSON.stringify({ error: "用户取消了删除操作" }),
+@@              };
 @@        } else {
 @@          output = runTool(call);
 @@        }
 @@      } catch (err: any) {
-@@        output = { type: "function_call_output", call_id: call.call_id, output: JSON.stringify({ error: err.message }) };
+@@        output = {
+@@          type: "function_call_output",
+@@          call_id: call.call_id,
+@@          output: JSON.stringify({ error: err.message }),
+@@        };
 @@      }
 @@      input.push(call, output);
 @@      steps.push({ type: "tool", name: call.name, output: output.output });

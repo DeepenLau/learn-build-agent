@@ -51,7 +51,7 @@
 | 6 | 安全边界 | 6.1 工具白名单与参数范围；6.2 删除待办前先问人；6.3 工具结果里藏着指令；6.4 只给 Agent 它需要的权限；6.5 综合：一条藏着指令的待办 |
 | 7 | 评测 | 7.1 写第一个评测用例；7.2 检查轨迹：调用了哪个工具、调了几次；7.3 让模型给回答打分；7.4 改提示词前后跑一遍回归 |
 | 8 | 结业 | 8.1 给最小 Agent 接一个你自己设计的工具（只给需求和评测，不给步骤） |
-| E | 选修 | E1 流式输出与中途取消；E2 手写 MCP：用 JSON-RPC 列出并调用工具；E3 用 MCP SDK 连接一个服务；E4 先列计划再执行；E5 把子任务交给另一个 Agent；E6 检查点：中断后接着跑；E7 跨会话记住用户偏好；E8 对照框架：LangGraph 与 Agents SDK 里的同一个循环 |
+| E | 选修 | E1 流式输出与中途取消；E2 给 miniAgent 接上 MCP 服务；E3 自己写一个 MCP 服务；E4 先列计划再执行；E5 把子任务交给另一个 Agent；E6 检查点：中断后接着跑；E7 跨会话记住用户偏好；E8 对照框架：LangGraph 与 Agents SDK 里的同一个循环 |
 
 和现有 53 + 55 课的对应：第 0～4 章大致覆盖现有 S1～S3 的必修知识点；5、6、7 章从现有进阶内容里挑出不依赖真实基础设施的部分；数据库、浏览器自动化、容器、持久化工作流这类需要真实环境的内容不再进主线，改为选修或后续独立课程。旧的知识点清单（`legacyTopics`）可以用来核对有没有漏掉必须讲的东西。
 
@@ -212,4 +212,5 @@
 5. **与初版设计的不一致说明**：
    - **编辑器选型**：当前沿用轻量的自定义高亮 + 灰色占位编辑器（`src/components/lessons/code-editor.tsx`），未引入 CodeMirror 6，以保持体积小、零额外依赖且支持逐字符灰字对齐；后续如需 TypeScript 类型补全再评估替换。
    - **真实模型**：原来的选修 E1 在沙箱里编写 OpenAI/DeepSeek 兼容配置，不发真实请求。顶栏加了「真实模型」设置以后，每一课的「运行」都能直接请求真实模型，这一课就删掉了，后面的选修顺延编号。本地运行的配置写在结课下载包的 README 里，见 [ADR 0003](adr/0003-transient-model-credentials.md)。
-   - **选修 E3 / E8 沙箱模拟**：浏览器 QuickJS 沙箱无法直接加载本地子进程或外部框架 npm 包，因此 E3 提供接口对齐官方 `@modelcontextprotocol/sdk` 的最小模拟客户端 `McpClient`，E8 提供极简等价的 `StateGraph` 与 `SdkAgent`，并在课文中明确标注了模拟边界。
+   - **MCP 改成客户端、服务端各一课**：原来的选修 E2 让学员手拼 JSON-RPC 消息，真实开发里都用官方 SDK，这一课删掉了。新的 E2 在第 2 章的 `runAgent` 上改三处，改用 MCP 服务的工具，JSON-RPC 消息改在「轨迹」里观察；E3 用 `McpServer` 和 `serveStdio` 写出 E2 连的那个 `weather-server.js`，平台提供的 Agent 连上学员自己的服务提问。
+   - **选修 E2 / E3 / E8 沙箱模拟**：浏览器 QuickJS 沙箱无法启动子进程，也加载不了外部 npm 包。E2、E3 从 `@modelcontextprotocol/client`、`@modelcontextprotocol/server` 及各自 `/stdio` 子路径引入的 `Client`、`StdioClientTransport`、`McpServer`、`serveStdio` 由编译器换成沙箱里的模拟实现，类名、方法和参数对齐官方 SDK v2。`StdioClientTransport` 只认 `weather-server.js`：E2 连内置的模拟服务，E3 连学员用 `serveStdio` 启动的服务。E8 提供极简等价的 `StateGraph` 与 `SdkAgent`。三课都在课文中标注了模拟边界。

@@ -9,15 +9,26 @@ const IMPORT_OPENAI = /^import\s+OpenAI\s+from\s+["']openai["'];?[ \t]*$/m;
 const IMPORT_ZOD = /^import\s+(?:\{\s*z\s*\}|\*\s+as\s+z)\s+from\s+["']zod["'];?[ \t]*$/m;
 /** 换成一行检查：这一课没有提供 Zod 时，给出明确提示，而不是之后报 z 是 undefined。 */
 const ZOD_GUARD = 'typeof z === "undefined" && (() => { throw new Error("这一课没有提供 Zod，删掉 import zod 这一行。"); })();';
+/** MCP 官方 SDK v2 的客户端、服务端和各自的 stdio 入口，由沙箱作为参数传给课时代码（课时 provides 含同名项）。 */
+const MCP_IMPORTS: [RegExp, string][] = [
+  [/^import\s+\{\s*Client\s*\}\s+from\s+["']@modelcontextprotocol\/client["'];?[ \t]*$/m, 'Client'],
+  [/^import\s+\{\s*StdioClientTransport\s*\}\s+from\s+["']@modelcontextprotocol\/client\/stdio["'];?[ \t]*$/m, 'StdioClientTransport'],
+  [/^import\s+\{\s*McpServer\s*\}\s+from\s+["']@modelcontextprotocol\/server["'];?[ \t]*$/m, 'McpServer'],
+  [/^import\s+\{\s*serveStdio\s*\}\s+from\s+["']@modelcontextprotocol\/server\/stdio["'];?[ \t]*$/m, 'serveStdio'],
+];
+const guard = (name: string) => `typeof ${name} === "undefined" && (() => { throw new Error("这一课没有提供 ${name}，删掉 import ${name} 这一行。"); })();`;
 
 /** 把课时的 TypeScript 转成沙箱能执行的 JavaScript，只擦除类型，不做类型检查。 */
 export function compileLesson(source: string): CompileResult {
   // 原地替换成一行声明，保持行号不变
-  const prepared = source.replace(IMPORT_OPENAI, 'const OpenAI = globalThis.__OpenAI;').replace(IMPORT_ZOD, ZOD_GUARD);
+  const prepared = MCP_IMPORTS.reduce(
+    (code, [pattern, name]) => code.replace(pattern, guard(name)),
+    source.replace(IMPORT_OPENAI, 'const OpenAI = globalThis.__OpenAI;').replace(IMPORT_ZOD, ZOD_GUARD),
+  );
   const other = /^[ \t]*import\s/m.exec(prepared);
   if (other) {
     const line = prepared.slice(0, other.index).split('\n').length;
-    return { ok: false, message: '这里只能 import OpenAI from "openai" 和 import { z } from "zod"，其他函数和工具平台已经提供，不用 import。', line };
+    return { ok: false, message: '这里只能 import OpenAI、Zod 和 MCP SDK（Client、StdioClientTransport、McpServer、serveStdio），其他函数和工具平台已经提供，不用 import。', line };
   }
   const out = ts.transpileModule(prepared, {
     fileName: 'lesson.ts',

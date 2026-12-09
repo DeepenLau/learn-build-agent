@@ -11,6 +11,7 @@
     "build": "pnpm prepare:runtime && next build",
     "start": "next start",
     "lint": "eslint",
+    "format:lessons": "node scripts/format-lessons.mjs",
     "prepare:runtime": "node scripts/prepare-runtime.mjs",
     "test": "pnpm prepare:runtime && tsx --test tests/*.test.ts"
   },

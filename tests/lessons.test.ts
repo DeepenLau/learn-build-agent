@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { format } from 'prettier';
 import { compileLesson } from '../src/lib/lessons/compile';
+import { PRETTIER_OPTIONS } from '../src/lib/lessons/format';
 import { lessonOrder, lessons } from '../src/lib/lessons/curriculum';
 import { parsePractice, realign, referenceOf } from '../src/lib/lessons/practice';
 import { runLesson, type RunOutcome } from '../src/lib/lessons/runner';
@@ -29,6 +31,11 @@ test('课程顺序覆盖第 0～8 章与选修 E1～E8 共 47 课', () => {
 for (const id of lessonOrder) {
   const lesson = lessons[id];
   test(`${lesson.num} ${lesson.title}`, async (t) => {
+    await t.test('起点代码和参考实现已经格式化（不对就运行 pnpm format:lessons）', async () => {
+      assert.equal(await format(lesson.starter, PRETTIER_OPTIONS), lesson.starter);
+      assert.equal(await format(referenceOf(lesson), PRETTIER_OPTIONS), referenceOf(lesson));
+    });
+
     await t.test('起点代码能运行，但过不了检查', async () => {
       const out = await run(lesson, lesson.starter);
       assert.equal(out.mode, 'run');

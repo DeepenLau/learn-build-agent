@@ -320,8 +320,8 @@ function Header({ lesson, passed, prevId, nextId }: { lesson: Lesson; passed: Se
         {lessonOrder.map((id, i) => (
           <Tooltip key={id}>
             <TooltipTrigger
-              render={<Link href={`/learn/${id}`} aria-label={`${lessons[id].num} ${lessons[id].title}`} />}
-              className={cn('h-1.5 w-1.5 rounded-full bg-border', passed.has(id) && 'bg-role-agent', id === lesson.id && 'bg-primary', i > 0 && lessons[id].chapter !== lessons[lessonOrder[i - 1]].chapter && 'ml-1')}
+              render={<Link href={`/learn/${id}`} aria-label={`${lessons[id].num} ${lessons[id].title}`} aria-current={id === lesson.id ? 'page' : undefined} />}
+              className={cn('size-1.5 rounded-full bg-border', passed.has(id) && 'bg-role-agent', id === lesson.id && 'mx-1 size-2 bg-primary outline-1 outline-offset-2 outline-primary', i > 0 && lessons[id].chapter !== lessons[lessonOrder[i - 1]].chapter && 'ml-1')}
             />
             <TooltipContent side="bottom">{lessons[id].num} {lessons[id].title}</TooltipContent>
           </Tooltip>
@@ -342,7 +342,11 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
       <div className="text-xs text-muted-foreground">{lesson.chapter} · {lesson.num}</div>
       <h1 className="mt-1 mb-3.5 text-[22px] leading-snug font-semibold tracking-tight">{lesson.title}</h1>
       <div className="mb-4 rounded-r-md border-l-[3px] border-primary bg-primary-soft px-3 py-2 text-primary-soft-foreground">{lesson.goal}</div>
-      {lesson.body.map((html, i) => <p key={i} className="mb-3 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-px [&_code]:font-mono [&_code]:text-[0.9em]" dangerouslySetInnerHTML={{ __html: html }} />)}
+      {lesson.body.map((html, i) => {
+        // 带列表的段落用 div：<p> 里不能放 <ul>/<ol>，浏览器会把段落拆开。
+        const Block = /<(ul|ol)[\s>]/.test(html) ? 'div' : 'p';
+        return <Block key={i} className="mb-3 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-px [&_code]:font-mono [&_code]:text-[0.9em] [&_ol]:mt-1.5 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5 [&_ul]:mt-1.5 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5" dangerouslySetInnerHTML={{ __html: html }} />;
+      })}
       {p && (
         <div className="my-4 rounded-lg border border-dashed px-3.5 py-3">
           <div className="mb-2 font-medium">{p.q}</div>
@@ -360,7 +364,7 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
         </div>
       )}
       <h2 className="mt-5 mb-2 text-[13px] font-medium text-muted-foreground">要做的事</h2>
-      <ol className="mb-3 list-decimal space-y-1.5 pl-5 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-px [&_code]:font-mono [&_code]:text-[0.9em]">
+      <ol className="mb-3 list-decimal space-y-1.5 pl-5 [&_ul]:mt-1 [&_ul]:list-disc [&_ul]:space-y-0.5 [&_ul]:pl-5 [&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-px [&_code]:font-mono [&_code]:text-[0.9em]">
         {lesson.task.map((html, i) => <li key={i} dangerouslySetInnerHTML={{ __html: html }} />)}
       </ol>
       <details className="my-4 rounded-lg border px-3 py-2">

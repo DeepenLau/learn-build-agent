@@ -9,7 +9,7 @@ export const chapter5: Record<string, LessonData> = {
     num: '5.1', chapter: CH5, title: '分清能重试和不能重试的错误',
     goal: '429 和 5xx 错误才重试，400/401 这类客户端错误立刻抛出。',
     body: [
-      '网络和模型服务都会偶发报错：429 限流、503 服务暂时不可用，等一会儿重试通常能成功。但 400 参数错、401 密钥无效，重试一百次还是错。',
+      '网络和模型服务都会偶发报错，先分清两类：<ul><li>能重试：429 限流、503 服务暂时不可用，等一会儿重试通常能成功。</li><li>不能重试：400 参数错、401 密钥无效，重试一百次还是错。</li></ul>',
       '起点代码对所有错误一律重试 3 次，遇到 401 白白发了 3 次无效请求。',
     ],
     task: [
@@ -36,7 +36,10 @@ function isRetryable(err: any): boolean {
 async function askWithRetry(question: string, maxRetries = 2) {
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      const res = await client.responses.create({ model: "gpt-4.1-mini", input: question });
+      const res = await client.responses.create({
+        model: "gpt-4.1-mini",
+        input: question,
+      });
       return res.output_text;
     } catch (err: any) {
       if (!isRetryable(err) || attempt === maxRetries) throw err;
@@ -60,13 +63,19 @@ const client = new OpenAI();
 function isRetryable(err: any): boolean {
   // 只有 429 限流和 5xx 服务端错误值得重试
 @@  const status = err && err.status;
-@@  return status === 429 || (typeof status === "number" && status >= 500 && status < 600);
+@@  return (
+@@    status === 429 ||
+@@    (typeof status === "number" && status >= 500 && status < 600)
+@@  );
 }
 
 async function askWithRetry(question: string, maxRetries = 2) {
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      const res = await client.responses.create({ model: "gpt-4.1-mini", input: question });
+      const res = await client.responses.create({
+        model: "gpt-4.1-mini",
+        input: question,
+      });
       return res.output_text;
     } catch (err: any) {
       if (!isRetryable(err) || attempt === maxRetries) throw err;
@@ -103,7 +112,7 @@ async function main() {
       }},
     ],
     mistakes: [
-      { name: '忘了 429 也可以重试', replace: ['status === 429 || ', ''], fails: 'isRetryable 正确区分 429/503 和 400/401' },
+      { name: '忘了 429 也可以重试', replace: ['  return (\n    status === 429 ||\n    (typeof status === "number" && status >= 500 && status < 600)\n  );', '  return typeof status === "number" && status >= 500 && status < 600;'], fails: 'isRetryable 正确区分 429/503 和 400/401' },
     ],
   },
 
@@ -144,10 +153,14 @@ async function askWithBackoff(question: string, maxRetries = 3, baseMs = 50) {
   const delays: number[] = [];
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      const res = await client.responses.create({ model: "gpt-4.1-mini", input: question });
+      const res = await client.responses.create({
+        model: "gpt-4.1-mini",
+        input: question,
+      });
       return { answer: res.output_text, delays };
     } catch (err: any) {
-      const retryable = err.status === 429 || (err.status >= 500 && err.status < 600);
+      const retryable =
+        err.status === 429 || (err.status >= 500 && err.status < 600);
       if (!retryable || attempt === maxRetries) throw err;
       const ms = getDelayMs(attempt, err, baseMs);
       delays.push(ms);
@@ -172,17 +185,21 @@ function getDelayMs(attempt: number, err: any, baseMs = 50): number {
 @@    return err.retryAfterMs;
 @@  }
   // 否则按指数退避：baseMs * 2^attempt
-@@  return baseMs * (2 ** attempt);
+@@  return baseMs * 2 ** attempt;
 }
 
 async function askWithBackoff(question: string, maxRetries = 3, baseMs = 50) {
   const delays: number[] = [];
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      const res = await client.responses.create({ model: "gpt-4.1-mini", input: question });
+      const res = await client.responses.create({
+        model: "gpt-4.1-mini",
+        input: question,
+      });
       return { answer: res.output_text, delays };
     } catch (err: any) {
-      const retryable = err.status === 429 || (err.status >= 500 && err.status < 600);
+      const retryable =
+        err.status === 429 || (err.status >= 500 && err.status < 600);
       if (!retryable || attempt === maxRetries) throw err;
       const ms = getDelayMs(attempt, err, baseMs);
       delays.push(ms);
@@ -350,8 +367,14 @@ async function callModelWithRetry(req: any, maxRetries = 3) {
 async function runAgent(question: string, maxSteps = 5) {
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < maxSteps; step++) {
-    const response = await callModelWithRetry({ model: "gpt-4.1-mini", input, tools });
-    const calls = response.output.filter((item: any) => item.type === "function_call");
+    const response = await callModelWithRetry({
+      model: "gpt-4.1-mini",
+      input,
+      tools,
+    });
+    const calls = response.output.filter(
+      (item: any) => item.type === "function_call",
+    );
     if (calls.length === 0) return response.output_text;
     for (const call of calls) input.push(call, runTool(call));
   }
@@ -375,10 +398,11 @@ async function callModelWithRetry(req: any, maxRetries = 3) {
 @@      return await client.responses.create(req);
 @@    } catch (err: any) {
       // 2. 分清能重试（429 / 5xx）和不能重试的错误
-@@      const retryable = err && (err.status === 429 || (err.status >= 500 && err.status < 600));
+@@      const retryable =
+@@        err && (err.status === 429 || (err.status >= 500 && err.status < 600));
 @@      if (!retryable || attempt === maxRetries) throw err;
       // 3. 优先按 retryAfterMs 等待，否则指数退避（50 * 2^attempt）
-@@      const delay = err.retryAfterMs > 0 ? err.retryAfterMs : 50 * (2 ** attempt);
+@@      const delay = err.retryAfterMs > 0 ? err.retryAfterMs : 50 * 2 ** attempt;
 @@      await sleep(delay);
 @@    }
 @@  }
@@ -387,8 +411,14 @@ async function callModelWithRetry(req: any, maxRetries = 3) {
 async function runAgent(question: string, maxSteps = 5) {
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < maxSteps; step++) {
-    const response = await callModelWithRetry({ model: "gpt-4.1-mini", input, tools });
-    const calls = response.output.filter((item: any) => item.type === "function_call");
+    const response = await callModelWithRetry({
+      model: "gpt-4.1-mini",
+      input,
+      tools,
+    });
+    const calls = response.output.filter(
+      (item: any) => item.type === "function_call",
+    );
     if (calls.length === 0) return response.output_text;
     for (const call of calls) input.push(call, runTool(call));
   }
@@ -423,7 +453,7 @@ async function main() {
       }},
     ],
     mistakes: [
-      { name: '没有判断 retryable，401 也重试', replace: ['      const retryable = err && (err.status === 429 || (err.status >= 500 && err.status < 600));\n      if (!retryable || attempt === maxRetries) throw err;', '      if (attempt === maxRetries) throw err;'], fails: '401 无效密钥只发 1 次请求就抛出' },
+      { name: '没有判断 retryable，401 也重试', replace: ['      const retryable =\n        err && (err.status === 429 || (err.status >= 500 && err.status < 600));\n      if (!retryable || attempt === maxRetries) throw err;', '      if (attempt === maxRetries) throw err;'], fails: '401 无效密钥只发 1 次请求就抛出' },
     ],
   },
 };

@@ -28,7 +28,10 @@ const client = new OpenAI();
 
 async function runAgent(question: string) {
   // TODO：模型没有可用的工具，只能说查不到
-  const response = await client.responses.create({ model: "gpt-4.1-mini", input: question });
+  const response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input: question,
+  });
   return response.output;
 }
 
@@ -42,22 +45,28 @@ async function main() {
 const client = new OpenAI();
 
 // 工具说明：名字、用途、参数（JSON Schema）
-@@const tools = [{
-@@  type: "function",
-@@  name: "get_weather",
-@@  description: "查询某个城市现在的天气",
-@@  parameters: {
-@@    type: "object",
-@@    properties: {
-@@      city: { type: "string", description: "城市名，例如 杭州" },
+@@const tools = [
+@@  {
+@@    type: "function",
+@@    name: "get_weather",
+@@    description: "查询某个城市现在的天气",
+@@    parameters: {
+@@      type: "object",
+@@      properties: {
+@@        city: { type: "string", description: "城市名，例如 杭州" },
+@@      },
+@@      required: ["city"],
 @@    },
-@@    required: ["city"],
 @@  },
-@@}];
+@@];
 
 async function runAgent(question: string) {
   // 把工具说明一起发给模型
-@@  const response = await client.responses.create({ model: "gpt-4.1-mini", input: question, tools });
+@@  const response = await client.responses.create({
+@@    model: "gpt-4.1-mini",
+@@    input: question,
+@@    tools,
+@@  });
   return response.output;
 }
 
@@ -92,7 +101,7 @@ async function main() {
         ctx.expect(c && JSON.parse(c.arguments).city === '北京', '问北京时，模型没有请求查北京。');
       }},
     ],
-    mistakes: [{ name: '没传 tools', replace: ['client.responses.create({ model: "gpt-4.1-mini", input: question, tools })', 'client.responses.create({ model: "gpt-4.1-mini", input: question })'], fails: '请求里带了 get_weather 工具' }],
+    mistakes: [{ name: '没传 tools', replace: ['    tools,\n  });', '  });'], fails: '请求里带了 get_weather 工具' }],
   },
 
   'read-call': {
@@ -123,7 +132,11 @@ const client = new OpenAI();
 // 已提供：getWeather()，以及上一课写好的 tools
 
 async function runAgent(question: string) {
-  const response = await client.responses.create({ model: "gpt-4.1-mini", input: question, tools });
+  const response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input: question,
+    tools,
+  });
   // TODO：模型这次没有说话，只请求了工具
   return response.output_text;
 }
@@ -140,7 +153,11 @@ const client = new OpenAI();
 // 已提供：getWeather()，以及上一课写好的 tools
 
 async function runAgent(question: string) {
-  const response = await client.responses.create({ model: "gpt-4.1-mini", input: question, tools });
+  const response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input: question,
+    tools,
+  });
   // 找到模型发出的工具调用
 @@  const call = response.output.find((item) => item.type === "function_call");
   // arguments 是 JSON 字符串，解析后传给工具
@@ -196,22 +213,28 @@ async function main() {
 
 const client = new OpenAI();
 
-const tools = [{
-  type: "function",
-  name: "get_weather",
-  description: "查询某个城市现在的天气",
-  parameters: {
-    type: "object",
-    properties: {
-      city: { type: "string", description: "城市名，例如 杭州" },
+const tools = [
+  {
+    type: "function",
+    name: "get_weather",
+    description: "查询某个城市现在的天气",
+    parameters: {
+      type: "object",
+      properties: {
+        city: { type: "string", description: "城市名，例如 杭州" },
+      },
+      required: ["city"],
     },
-    required: ["city"],
   },
-}];
+];
 
 async function runAgent(question: string) {
   const input: any[] = [{ role: "user", content: question }];
-  const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  const response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
 
   const call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
@@ -231,22 +254,28 @@ async function main() {
 
 const client = new OpenAI();
 
-const tools = [{
-  type: "function",
-  name: "get_weather",
-  description: "查询某个城市现在的天气",
-  parameters: {
-    type: "object",
-    properties: {
-      city: { type: "string", description: "城市名，例如 杭州" },
+const tools = [
+  {
+    type: "function",
+    name: "get_weather",
+    description: "查询某个城市现在的天气",
+    parameters: {
+      type: "object",
+      properties: {
+        city: { type: "string", description: "城市名，例如 杭州" },
+      },
+      required: ["city"],
     },
-    required: ["city"],
   },
-}];
+];
 
 async function runAgent(question: string) {
   const input: any[] = [{ role: "user", content: question }];
-  const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  const response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
 
   const call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
@@ -262,7 +291,11 @@ async function runAgent(question: string) {
 @@    output: JSON.stringify(result),
 @@  });
   // 3. 带着新的 input 再问一次模型
-@@  const final = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+@@  const final = await client.responses.create({
+@@    model: "gpt-4.1-mini",
+@@    input,
+@@    tools,
+@@  });
 @@  return final.output_text;
 }
 
@@ -335,13 +368,25 @@ function callTool(call: any) {
 
 async function runAgent(question: string) {
   const input: any[] = [{ role: "user", content: question }];
-  const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  const response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
   const call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
 
   const result = callTool(call);
-  input.push(call, { type: "function_call_output", call_id: call.call_id, output: JSON.stringify(result) });
-  const final = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  input.push(call, {
+    type: "function_call_output",
+    call_id: call.call_id,
+    output: JSON.stringify(result),
+  });
+  const final = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
   return final.output_text;
 }
 
@@ -370,13 +415,25 @@ function callTool(call: any) {
 
 async function runAgent(question: string) {
   const input: any[] = [{ role: "user", content: question }];
-  const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  const response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
   const call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
 
   const result = callTool(call);
-  input.push(call, { type: "function_call_output", call_id: call.call_id, output: JSON.stringify(result) });
-  const final = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  input.push(call, {
+    type: "function_call_output",
+    call_id: call.call_id,
+    output: JSON.stringify(result),
+  });
+  const final = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
   return final.output_text;
 }
 
@@ -427,14 +484,22 @@ const client = new OpenAI();
 
 async function runAgent(question: string) {
   const input: any[] = [{ role: "user", content: question }];
-  const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  const response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
 
   // TODO：find 只拿到第一条工具调用
   const call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
   input.push(call, runTool(call));
 
-  const final = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  const final = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
   return final.output_text;
 }
 
@@ -450,7 +515,11 @@ const client = new OpenAI();
 
 async function runAgent(question: string) {
   const input: any[] = [{ role: "user", content: question }];
-  const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  const response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
 
   // 取出所有工具调用，一条都不能漏
 @@  const calls = response.output.filter((item) => item.type === "function_call");
@@ -460,7 +529,11 @@ async function runAgent(question: string) {
 @@    input.push(call, runTool(call));
 @@  }
 
-  const final = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  const final = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
   return final.output_text;
 }
 
@@ -516,25 +589,41 @@ function handleCall(call: any) {
   const args = JSON.parse(call.arguments);
   // TODO：模型给的参数不一定对，这里直接用会出错
   const result = getWeather(args);
-  return { type: "function_call_output", call_id: call.call_id, output: JSON.stringify(result) };
+  return {
+    type: "function_call_output",
+    call_id: call.call_id,
+    output: JSON.stringify(result),
+  };
 }
 
 async function runAgent(question: string) {
   const input: any[] = [{ role: "user", content: question }];
 
   // 第一轮
-  let response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  let response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
   let call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
   input.push(call, handleCall(call));
 
   // 第二轮：模型可能还要再调一次工具
-  response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
   call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
   input.push(call, handleCall(call));
 
-  response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
   return response.output_text;
 }
 
@@ -553,29 +642,49 @@ function handleCall(call: any) {
   // 先检查参数，不对就把错误作为工具结果交回模型
 @@  if (typeof args.city !== "string" || args.city === "") {
 @@    const error = { error: "参数错误：需要字符串参数 city" };
-  // 错误结果的格式和正常结果一样
-@@    return { type: "function_call_output", call_id: call.call_id, output: JSON.stringify(error) };
+    // 错误结果的格式和正常结果一样
+@@    return {
+@@      type: "function_call_output",
+@@      call_id: call.call_id,
+@@      output: JSON.stringify(error),
+@@    };
 @@  }
   const result = getWeather(args);
-  return { type: "function_call_output", call_id: call.call_id, output: JSON.stringify(result) };
+  return {
+    type: "function_call_output",
+    call_id: call.call_id,
+    output: JSON.stringify(result),
+  };
 }
 
 async function runAgent(question: string) {
   const input: any[] = [{ role: "user", content: question }];
 
   // 第一轮
-  let response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  let response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
   let call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
   input.push(call, handleCall(call));
 
   // 第二轮：模型可能还要再调一次工具
-  response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
   call = response.output.find((item) => item.type === "function_call");
   if (!call) return response.output_text;
   input.push(call, handleCall(call));
 
-  response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
   return response.output_text;
 }
 
@@ -603,6 +712,6 @@ async function main() {
         ctx.expect(typeof a === 'string' && a.includes('18°C'), `回答是：${a}`);
       }},
     ],
-    mistakes: [{ name: '错误时直接抛出', replace: ['    return { type: "function_call_output", call_id: call.call_id, output: JSON.stringify(error) };', '    throw new Error(error.error);'], fails: '参数错误时没有崩' }],
+    mistakes: [{ name: '错误时直接抛出', replace: ['    return {\n      type: "function_call_output",\n      call_id: call.call_id,\n      output: JSON.stringify(error),\n    };', '    throw new Error(error.error);'], fails: '参数错误时没有崩' }],
   },
 };

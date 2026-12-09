@@ -71,8 +71,8 @@ export const curriculum: ChapterOutline[] = [
   ]},
   { n: 'E', title: '选修（互不依赖）', goal: '流式输出、MCP 协议、常见 Agent 模式与框架', lessons: [
     ['E1', '流式输出与中途取消', 'streaming'],
-    ['E2', '手写 MCP：用 JSON-RPC 列出并调用工具', 'mcp-jsonrpc'],
-    ['E3', '用 MCP SDK 连接一个服务', 'mcp-sdk'],
+    ['E2', '给 miniAgent 接上 MCP 服务', 'mcp-sdk'],
+    ['E3', '自己写一个 MCP 服务', 'mcp-server'],
     ['E4', '先列计划再执行', 'plan-and-execute'],
     ['E5', '把子任务交给另一个 Agent', 'sub-agent'],
     ['E6', '检查点：中断后接着跑', 'checkpoints'],

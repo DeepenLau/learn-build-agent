@@ -29,12 +29,20 @@ async function runAgent(question: string) {
   const input: any[] = [{ role: "user", content: question }];
 
   // TODO：只处理了一轮工具调用
-  const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  const response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
   const calls = response.output.filter((item) => item.type === "function_call");
   for (const call of calls) {
     input.push(call, runTool(call));
   }
-  const final = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+  const final = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    tools,
+  });
   return final.output_text;
 }
 
@@ -54,8 +62,14 @@ async function runAgent(question: string) {
 
   // 一直循环，模型不再请求工具时就是最终回答
 @@  while (true) {
-@@    const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
-@@    const calls = response.output.filter((item) => item.type === "function_call");
+@@    const response = await client.responses.create({
+@@      model: "gpt-4.1-mini",
+@@      input,
+@@      tools,
+@@    });
+@@    const calls = response.output.filter(
+@@      (item) => item.type === "function_call",
+@@    );
     // 没有工具调用：返回文字
 @@    if (calls.length === 0) return response.output_text;
 @@    for (const call of calls) {
@@ -115,8 +129,14 @@ async function runAgent(question: string) {
 
   // TODO：只要模型还在请求工具，这个循环就不会停
   while (true) {
-    const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
-    const calls = response.output.filter((item) => item.type === "function_call");
+    const response = await client.responses.create({
+      model: "gpt-4.1-mini",
+      input,
+      tools,
+    });
+    const calls = response.output.filter(
+      (item) => item.type === "function_call",
+    );
     if (calls.length === 0) return response.output_text;
     for (const call of calls) {
       input.push(call, runTool(call));
@@ -140,8 +160,14 @@ const client = new OpenAI();
 
   // 每转一圈算一步，到了上限就退出循环
 @@  for (let step = 0; step < maxSteps; step++) {
-    const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
-    const calls = response.output.filter((item) => item.type === "function_call");
+    const response = await client.responses.create({
+      model: "gpt-4.1-mini",
+      input,
+      tools,
+    });
+    const calls = response.output.filter(
+      (item) => item.type === "function_call",
+    );
     if (calls.length === 0) return response.output_text;
     for (const call of calls) {
       input.push(call, runTool(call));
@@ -204,8 +230,14 @@ async function runAgent(question: string, maxSteps = 5) {
   // TODO：执行过程没有留下任何记录
 
   for (let step = 0; step < maxSteps; step++) {
-    const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
-    const calls = response.output.filter((item) => item.type === "function_call");
+    const response = await client.responses.create({
+      model: "gpt-4.1-mini",
+      input,
+      tools,
+    });
+    const calls = response.output.filter(
+      (item) => item.type === "function_call",
+    );
     if (calls.length === 0) return { answer: response.output_text };
 
     for (const call of calls) {
@@ -234,8 +266,14 @@ async function runAgent(question: string, maxSteps = 5) {
 @@  const steps: any[] = [];
 
   for (let step = 0; step < maxSteps; step++) {
-    const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
-    const calls = response.output.filter((item) => item.type === "function_call");
+    const response = await client.responses.create({
+      model: "gpt-4.1-mini",
+      input,
+      tools,
+    });
+    const calls = response.output.filter(
+      (item) => item.type === "function_call",
+    );
 @@    steps.push({ type: "model", calls: calls.length });
     // 回答时把 steps 一起返回
 @@    if (calls.length === 0) return { answer: response.output_text, steps };
@@ -305,8 +343,14 @@ async function runAgent(question: string, maxSteps = 5) {
   const input: any[] = [{ role: "user", content: question }];
 
   for (let step = 0; step < maxSteps; step++) {
-    const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
-    const calls = response.output.filter((item) => item.type === "function_call");
+    const response = await client.responses.create({
+      model: "gpt-4.1-mini",
+      input,
+      tools,
+    });
+    const calls = response.output.filter(
+      (item) => item.type === "function_call",
+    );
     if (calls.length === 0) return response.output_text;
 
     for (const call of calls) {
@@ -331,8 +375,14 @@ async function runAgent(question: string, maxSteps = 5) {
   const input: any[] = [{ role: "user", content: question }];
 
   for (let step = 0; step < maxSteps; step++) {
-    const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
-    const calls = response.output.filter((item) => item.type === "function_call");
+    const response = await client.responses.create({
+      model: "gpt-4.1-mini",
+      input,
+      tools,
+    });
+    const calls = response.output.filter(
+      (item) => item.type === "function_call",
+    );
     if (calls.length === 0) return response.output_text;
 
     for (const call of calls) {
@@ -342,7 +392,11 @@ async function runAgent(question: string, maxSteps = 5) {
 @@      } catch (err: any) {
 @@        const output = JSON.stringify({ error: err.message });
         // 把调用和这条错误结果放进 input
-@@        input.push(call, { type: "function_call_output", call_id: call.call_id, output });
+@@        input.push(call, {
+@@          type: "function_call_output",
+@@          call_id: call.call_id,
+@@          output,
+@@        });
 @@      }
     }
   }
@@ -374,7 +428,7 @@ async function main() {
         ctx.expect(typeof a === 'string' && a.includes('42'), `回答是：${a}`);
       }},
     ],
-    mistakes: [{ name: '出错时只放了调用', replace: ['        input.push(call, { type: "function_call_output", call_id: call.call_id, output });', '        input.push(call);'], fails: '工具出错时没有崩' }],
+    mistakes: [{ name: '出错时只放了调用', replace: ['        input.push(call, {\n          type: "function_call_output",\n          call_id: call.call_id,\n          output,\n        });', '        input.push(call);'], fails: '工具出错时没有崩' }],
   },
 
   timeout: {
@@ -405,8 +459,14 @@ async function runAgent(question: string, timeoutMs = 1000) {
 
   // TODO：请求没有时间限制，模型不回复就一直等
   for (let step = 0; step < 5; step++) {
-    const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
-    const calls = response.output.filter((item) => item.type === "function_call");
+    const response = await client.responses.create({
+      model: "gpt-4.1-mini",
+      input,
+      tools,
+    });
+    const calls = response.output.filter(
+      (item) => item.type === "function_call",
+    );
     if (calls.length === 0) return response.output_text;
     for (const call of calls) input.push(call, runTool(call));
   }
@@ -431,15 +491,21 @@ async function runAgent(question: string, timeoutMs = 1000) {
 
 @@  try {
     for (let step = 0; step < 5; step++) {
-@@      const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools }, { signal: controller.signal });
-      const calls = response.output.filter((item) => item.type === "function_call");
+@@      const response = await client.responses.create(
+@@        { model: "gpt-4.1-mini", input, tools },
+@@        { signal: controller.signal },
+@@      );
+      const calls = response.output.filter(
+        (item) => item.type === "function_call",
+      );
       if (calls.length === 0) return response.output_text;
       for (const call of calls) input.push(call, runTool(call));
     }
     return "已达到步数上限";
 @@  } catch (err: any) {
     // 是超时就返回说明，别的错误继续抛出
-@@    if (err.name === "AbortError") return "超时：模型 " + timeoutMs + " 毫秒内没有回复";
+@@    if (err.name === "AbortError")
+@@      return "超时：模型 " + timeoutMs + " 毫秒内没有回复";
 @@    throw err;
 @@  } finally {
 @@    clearTimeout(timer);
@@ -476,7 +542,7 @@ async function main() {
         ctx.expect(typeof a === 'string' && a.includes('18°C'), `回答是：${a}`);
       }},
     ],
-    mistakes: [{ name: '没传 signal', replace: ['client.responses.create({ model: "gpt-4.1-mini", input, tools }, { signal: controller.signal })', 'client.responses.create({ model: "gpt-4.1-mini", input, tools })'], fails: '请求时传了 signal' }],
+    mistakes: [{ name: '没传 signal', replace: ['      const response = await client.responses.create(\n        { model: "gpt-4.1-mini", input, tools },\n        { signal: controller.signal },\n      );', '      const response = await client.responses.create({\n        model: "gpt-4.1-mini",\n        input,\n        tools,\n      });'], fails: '请求时传了 signal' }],
   },
 
   'mini-agent': {
@@ -526,8 +592,14 @@ async function runAgent(question: string, maxSteps = 5) {
   // 2. 最多循环 maxSteps 次
 @@  for (let step = 0; step < maxSteps; step++) {
     // 3. 请求模型，记一条 model 步骤；没有工具调用就返回回答
-@@    const response = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
-@@    const calls = response.output.filter((item) => item.type === "function_call");
+@@    const response = await client.responses.create({
+@@      model: "gpt-4.1-mini",
+@@      input,
+@@      tools,
+@@    });
+@@    const calls = response.output.filter(
+@@      (item) => item.type === "function_call",
+@@    );
 @@    steps.push({ type: "model", calls: calls.length });
 @@    if (calls.length === 0) return { answer: response.output_text, steps };
     // 4. 执行每个工具调用，出错时交回 { error }，记一条 tool 步骤
@@ -536,7 +608,11 @@ async function runAgent(question: string, maxSteps = 5) {
 @@      try {
 @@        output = runTool(call);
 @@      } catch (err: any) {
-@@        output = { type: "function_call_output", call_id: call.call_id, output: JSON.stringify({ error: err.message }) };
+@@        output = {
+@@          type: "function_call_output",
+@@          call_id: call.call_id,
+@@          output: JSON.stringify({ error: err.message }),
+@@        };
 @@      }
 @@      input.push(call, output);
 @@      steps.push({ type: "tool", name: call.name, output: output.output });
@@ -574,6 +650,6 @@ async function main() {
         ctx.expect(ctx.calls() === 4 && r.answer.includes('步数上限'), `请求了 ${ctx.calls()} 次，返回"${r && r.answer}"。`);
       }},
     ],
-    mistakes: [{ name: '没有 try/catch', replace: ['      try {\n        output = runTool(call);\n      } catch (err: any) {\n        output = { type: "function_call_output", call_id: call.call_id, output: JSON.stringify({ error: err.message }) };\n      }', '      output = runTool(call);'], fails: '工具出错时不崩，错误交回模型' }],
+    mistakes: [{ name: '没有 try/catch', replace: ['      try {\n        output = runTool(call);\n      } catch (err: any) {\n        output = {\n          type: "function_call_output",\n          call_id: call.call_id,\n          output: JSON.stringify({ error: err.message }),\n        };\n      }', '      output = runTool(call);'], fails: '工具出错时不崩，错误交回模型' }],
   },
 };

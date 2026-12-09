@@ -39,14 +39,26 @@ async function askWithinBudget(input: any[], budget: number) {
   if (estimateTokens(input) > budget) {
     return "输入超过预算，请先裁剪对话。";
   }
-  const res = await client.responses.create({ model: "gpt-4.1-mini", input, max_input_tokens: budget });
+  const res = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    max_input_tokens: budget,
+  });
   return res.output_text;
 }
 
 async function main() {
   const longHistory = [
-    { role: "user", content: "介绍一下杭州，我想知道西湖和四季天气，越详细越好，最好把春夏秋冬都说一遍。" },
-    { role: "assistant", content: "杭州是浙江省的省会，西湖在城西，春秋两季最适合去，冬天湿冷，夏天闷热。" },
+    {
+      role: "user",
+      content:
+        "介绍一下杭州，我想知道西湖和四季天气，越详细越好，最好把春夏秋冬都说一遍。",
+    },
+    {
+      role: "assistant",
+      content:
+        "杭州是浙江省的省会，西湖在城西，春秋两季最适合去，冬天湿冷，夏天闷热。",
+    },
     { role: "user", content: "今天该穿什么出门？" },
   ];
   console.log("估算 token：", estimateTokens(longHistory));
@@ -73,14 +85,26 @@ async function askWithinBudget(input: any[], budget: number) {
   if (estimateTokens(input) > budget) {
     return "输入超过预算，请先裁剪对话。";
   }
-  const res = await client.responses.create({ model: "gpt-4.1-mini", input, max_input_tokens: budget });
+  const res = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    max_input_tokens: budget,
+  });
   return res.output_text;
 }
 
 async function main() {
   const longHistory = [
-    { role: "user", content: "介绍一下杭州，我想知道西湖和四季天气，越详细越好，最好把春夏秋冬都说一遍。" },
-    { role: "assistant", content: "杭州是浙江省的省会，西湖在城西，春秋两季最适合去，冬天湿冷，夏天闷热。" },
+    {
+      role: "user",
+      content:
+        "介绍一下杭州，我想知道西湖和四季天气，越详细越好，最好把春夏秋冬都说一遍。",
+    },
+    {
+      role: "assistant",
+      content:
+        "杭州是浙江省的省会，西湖在城西，春秋两季最适合去，冬天湿冷，夏天闷热。",
+    },
     { role: "user", content: "今天该穿什么出门？" },
   ];
   console.log("估算 token：", estimateTokens(longHistory));
@@ -149,15 +173,26 @@ function trimHistory(history: any[], keep: number) {
 }
 
 async function askWithWindow(history: any[], question: string, keep = 4) {
-  const input = trimHistory([...history, { role: "user", content: question }], keep);
-  const res = await client.responses.create({ model: "gpt-4.1-mini", input, max_input_tokens: 80 });
+  const input = trimHistory(
+    [...history, { role: "user", content: question }],
+    keep,
+  );
+  const res = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    max_input_tokens: 80,
+  });
   return res.output_text;
 }
 
 async function main() {
   const history = [
     { role: "user", content: "介绍一下杭州，我想了解西湖和天气。" },
-    { role: "assistant", content: "杭州是浙江省的省会，西湖在城西，春秋两季最适合去，冬天湿冷，夏天闷热。" },
+    {
+      role: "assistant",
+      content:
+        "杭州是浙江省的省会，西湖在城西，春秋两季最适合去，冬天湿冷，夏天闷热。",
+    },
     { role: "user", content: "记一下：我住在杭州。" },
     { role: "assistant", content: "好的，记住了，你住在杭州。" },
   ];
@@ -175,15 +210,26 @@ function trimHistory(history: any[], keep: number) {
 }
 
 async function askWithWindow(history: any[], question: string, keep = 4) {
-  const input = trimHistory([...history, { role: "user", content: question }], keep);
-  const res = await client.responses.create({ model: "gpt-4.1-mini", input, max_input_tokens: 80 });
+  const input = trimHistory(
+    [...history, { role: "user", content: question }],
+    keep,
+  );
+  const res = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input,
+    max_input_tokens: 80,
+  });
   return res.output_text;
 }
 
 async function main() {
   const history = [
     { role: "user", content: "介绍一下杭州，我想了解西湖和天气。" },
-    { role: "assistant", content: "杭州是浙江省的省会，西湖在城西，春秋两季最适合去，冬天湿冷，夏天闷热。" },
+    {
+      role: "assistant",
+      content:
+        "杭州是浙江省的省会，西湖在城西，春秋两季最适合去，冬天湿冷，夏天闷热。",
+    },
     { role: "user", content: "记一下：我住在杭州。" },
     { role: "assistant", content: "好的，记住了，你住在杭州。" },
   ];
@@ -252,7 +298,10 @@ function trimSafe(items: any[], keep: number) {
 }
 
 async function askSafe(history: any[], question: string, keep = 3) {
-  const input = trimSafe([...history, { role: "user", content: question }], keep);
+  const input = trimSafe(
+    [...history, { role: "user", content: question }],
+    keep,
+  );
   const res = await client.responses.create({ model: "gpt-4.1-mini", input });
   return res.output_text;
 }
@@ -260,8 +309,17 @@ async function askSafe(history: any[], question: string, keep = 3) {
 async function main() {
   const history = [
     { role: "user", content: "杭州现在多少度？" },
-    { type: "function_call", call_id: "call_1", name: "get_weather", arguments: '{"city":"杭州"}' },
-    { type: "function_call_output", call_id: "call_1", output: '{"city":"杭州","temp":18,"condition":"小雨"}' },
+    {
+      type: "function_call",
+      call_id: "call_1",
+      name: "get_weather",
+      arguments: '{"city":"杭州"}',
+    },
+    {
+      type: "function_call_output",
+      call_id: "call_1",
+      output: '{"city":"杭州","temp":18,"condition":"小雨"}',
+    },
     { role: "assistant", content: "杭州现在小雨，18°C。" },
   ];
   console.log(await askSafe(history, "你好", 3));
@@ -283,7 +341,10 @@ function trimSafe(items: any[], keep: number) {
 }
 
 async function askSafe(history: any[], question: string, keep = 3) {
-  const input = trimSafe([...history, { role: "user", content: question }], keep);
+  const input = trimSafe(
+    [...history, { role: "user", content: question }],
+    keep,
+  );
   const res = await client.responses.create({ model: "gpt-4.1-mini", input });
   return res.output_text;
 }
@@ -291,8 +352,17 @@ async function askSafe(history: any[], question: string, keep = 3) {
 async function main() {
   const history = [
     { role: "user", content: "杭州现在多少度？" },
-    { type: "function_call", call_id: "call_1", name: "get_weather", arguments: '{"city":"杭州"}' },
-    { type: "function_call_output", call_id: "call_1", output: '{"city":"杭州","temp":18,"condition":"小雨"}' },
+    {
+      type: "function_call",
+      call_id: "call_1",
+      name: "get_weather",
+      arguments: '{"city":"杭州"}',
+    },
+    {
+      type: "function_call_output",
+      call_id: "call_1",
+      output: '{"city":"杭州","temp":18,"condition":"小雨"}',
+    },
     { role: "assistant", content: "杭州现在小雨，18°C。" },
   ];
   console.log(await askSafe(history, "你好", 3));
@@ -376,7 +446,10 @@ async function main() {
     { role: "assistant", content: "去湖边走走，晒晒太阳。" },
   ];
   const compacted = await compactHistory(history, 2);
-  const res = await client.responses.create({ model: "gpt-4.1-mini", input: [...compacted, { role: "user", content: "我住在哪个城市？" }] });
+  const res = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input: [...compacted, { role: "user", content: "我住在哪个城市？" }],
+  });
   console.log("压缩后条数：", compacted.length);
   console.log("回答：", res.output_text);
 }
@@ -398,7 +471,10 @@ async function compactHistory(history: any[], keep = 2) {
 @@    input: old,
 @@  });
   // 把摘要放在最近消息前面返回
-@@  return [{ role: "assistant", content: "摘要：" + res.output_text }, ...recent];
+@@  return [
+@@    { role: "assistant", content: "摘要：" + res.output_text },
+@@    ...recent,
+@@  ];
 }
 
 async function main() {
@@ -409,7 +485,10 @@ async function main() {
     { role: "assistant", content: "去湖边走走，晒晒太阳。" },
   ];
   const compacted = await compactHistory(history, 2);
-  const res = await client.responses.create({ model: "gpt-4.1-mini", input: [...compacted, { role: "user", content: "我住在哪个城市？" }] });
+  const res = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input: [...compacted, { role: "user", content: "我住在哪个城市？" }],
+  });
   console.log("压缩后条数：", compacted.length);
   console.log("回答：", res.output_text);
 }
@@ -448,7 +527,7 @@ async function main() {
       }},
     ],
     mistakes: [
-      { name: '把整段历史都拿去做摘要，没留 recent', replace: ['  return [{ role: "assistant", content: "摘要：" + res.output_text }, ...recent];', '  return [{ role: "assistant", content: "摘要：" + res.output_text }];'], fails: '压缩后条数变成 1 + keep' },
+      { name: '把整段历史都拿去做摘要，没留 recent', replace: ['  return [\n    { role: "assistant", content: "摘要：" + res.output_text },\n    ...recent,\n  ];', '  return [{ role: "assistant", content: "摘要：" + res.output_text }];'], fails: '压缩后条数变成 1 + keep' },
     ],
   },
 
@@ -488,7 +567,11 @@ function trimSafe(items: any[], maxItems: number) {
 
 async function chat(history: any[], question: string, maxItems = 8) {
   // TODO：这里没有把 history 传给模型，第二轮追问接不上
-  const res = await client.responses.create({ model: "gpt-4.1-mini", input: question, tools });
+  const res = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input: question,
+    tools,
+  });
   return { answer: res.output_text, history };
 }
 
@@ -518,14 +601,26 @@ function trimSafe(items: any[], maxItems: number) {
 
 async function chat(history: any[], question: string, maxItems = 8) {
   // 2. 把新问题拼到历史后面并安全裁剪
-@@  const next = trimSafe([...history, { role: "user", content: question }], maxItems);
+@@  const next = trimSafe(
+@@    [...history, { role: "user", content: question }],
+@@    maxItems,
+@@  );
   // 3. 跑完工具循环（最多 5 步）
 @@  for (let step = 0; step < 5; step++) {
-@@    const response = await client.responses.create({ model: "gpt-4.1-mini", input: next, tools });
-@@    const calls = response.output.filter((item) => item.type === "function_call");
+@@    const response = await client.responses.create({
+@@      model: "gpt-4.1-mini",
+@@      input: next,
+@@      tools,
+@@    });
+@@    const calls = response.output.filter(
+@@      (item) => item.type === "function_call",
+@@    );
 @@    if (calls.length === 0) {
 @@      next.push({ role: "assistant", content: response.output_text });
-@@      return { answer: response.output_text, history: trimSafe(next, maxItems) };
+@@      return {
+@@        answer: response.output_text,
+@@        history: trimSafe(next, maxItems),
+@@      };
 @@    }
 @@    for (const call of calls) {
 @@      next.push(call, runTool(call));

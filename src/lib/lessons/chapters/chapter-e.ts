@@ -128,174 +128,321 @@ async function main() {
     ],
   },
 
-  'mcp-jsonrpc': {
-    num: 'E2', chapter: CHE, title: '手写 MCP：用 JSON-RPC 列出并调用工具',
-    goal: '直接发送 JSON-RPC 2.0 消息完成 MCP 握手、列出工具和调用工具。',
-    body: [
-      'MCP（Model Context Protocol）把工具做成独立服务，客户端和服务端通过 JSON-RPC 2.0 通信。每条请求都有 <code>jsonrpc: "2.0"</code>、<code>id</code>、<code>method</code> 和 <code>params</code>。',
-      '沙箱里提供了一个模拟 MCP 服务端 <code>mcpTransport(message)</code>。起点代码没按 JSON-RPC 2.0 格式发消息，服务端直接拒绝。',
-    ],
-    task: [
-      '发送 <code>initialize</code> 消息握手（带 <code>jsonrpc: "2.0"</code>、<code>id: 1</code>）。',
-      '发送 <code>tools/list</code> 拿回服务端暴露的工具列表。',
-      '发送 <code>tools/call</code> 调用 <code>get_weather</code>（参数 <code>{ city }</code>），解析 <code>result.content[0].text</code> 并返回 <code>{ toolNames, weather }</code>。',
-    ],
-    api: [['mcpTransport(message)', '沙箱内的模拟 MCP 服务端，接收标准 JSON-RPC 2.0 请求，支持 initialize、tools/list 和 tools/call。']],
-    hints: [
-      '<code>tools/call</code> 的 <code>params</code> 格式是 <code>{ name: "get_weather", arguments: { city } }</code>。',
-      'MCP 工具结果放在 <code>callRes.result.content[0].text</code> 里，是一个 JSON 字符串，用 <code>JSON.parse</code> 解析。',
-    ],
-    after: '看清这三条 JSON-RPC 消息，MCP 就不再神秘：无非是用统一格式发现工具（tools/list）和调用工具（tools/call）。下一节用 SDK 省去手拼消息的麻烦。',
-    tryNext: '试着用 tools/call 调用 get_air_quality 查北京空气质量。',
-    file: 'mcp-jsonrpc.ts', provides: ['mcpTransport'], exports: ['main', 'queryViaMcp'],
-    starter: `// 已提供：mcpTransport(message)（沙箱模拟的 MCP 服务端）
-
-async function queryViaMcp(city: string) {
-  // TODO：发送标准 JSON-RPC 2.0 的 initialize、tools/list、tools/call
-  const res = await mcpTransport({ method: "tools/list" });
-  return { toolNames: [], weather: res };
-}
-
-async function main() {
-  console.log(await queryViaMcp("杭州"));
-}
-`,
-    practice: `// 已提供：mcpTransport(message)（沙箱模拟的 MCP 服务端）
-
-async function queryViaMcp(city: string) {
-  // 1. 握手：initialize
-@@  await mcpTransport({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2024-11-05" } });
-  // 2. 列出服务端提供的全部工具：tools/list
-@@  const listRes = await mcpTransport({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });
-@@  const toolNames = listRes.result.tools.map((t: any) => t.name);
-  // 3. 调用指定工具：tools/call
-@@  const callRes = await mcpTransport({
-@@    jsonrpc: "2.0",
-@@    id: 3,
-@@    method: "tools/call",
-    // params 里放工具名 name 和参数 arguments
-@@    params: { name: "get_weather", arguments: { city } },
-@@  });
-@@  const weather = JSON.parse(callRes.result.content[0].text);
-  return { toolNames, weather };
-}
-
-async function main() {
-  console.log(await queryViaMcp("杭州"));
-}
-`,
-    checks: [
-      { label: '依次发送了合法的 initialize、tools/list、tools/call', test: async (ctx) => {
-        await ctx.exp.queryViaMcp('杭州');
-        const methods = ctx.trace().filter((s) => s.kind === 'tool' && String(s.name).startsWith('mcp:')).map((s) => s.name);
-        ctx.expect(methods.join(',') === 'mcp:initialize,mcp:tools/list,mcp:tools/call', `实际调用顺序：${methods.join(',')}`);
-      }},
-      { label: '列出了服务端工具并拿到杭州天气', test: async (ctx) => {
-        const r = await ctx.exp.queryViaMcp('杭州');
-        ctx.expect(r.toolNames.includes('get_weather') && r.weather && r.weather.temp === 18, `返回：${JSON.stringify(r)}`);
-      }},
-      { label: '换一个城市也能查对', test: async (ctx) => {
-        const r = await ctx.exp.queryViaMcp('北京');
-        ctx.expect(r.weather && r.weather.city === '北京' && r.weather.temp === 6, `查北京返回：${JSON.stringify(r)}`);
-      }},
-    ],
-    mistakes: [
-      { name: '漏写了 jsonrpc: "2.0"', replace: ['jsonrpc: "2.0", id: 2', 'id: 2'], fails: '依次发送了合法的 initialize、tools/list、tools/call' },
-    ],
-  },
-
   'mcp-sdk': {
-    num: 'E3', chapter: CHE, title: '用 MCP SDK 连接一个服务',
-    goal: '用 MCP 客户端 SDK 动态发现工具、转成模型工具说明，并在循环里通过 mcpClient.callTool 执行。',
+    num: 'E2', chapter: CHE, title: '给 miniAgent 接上 MCP 服务',
+    goal: '用官方 MCP SDK 连上一个工具服务，让第 2 章的最小 Agent 改用服务提供的工具。',
     body: [
-      '真实项目里不会手拼 JSON-RPC，而是用官方 <code>@modelcontextprotocol/sdk</code> 的 <code>Client</code> 和传输层（如 <code>StdioClientTransport</code>）。',
-      '<strong>模拟说明</strong>：浏览器沙箱里无法启动本地子进程和真实 npm 包，本课提供的 <code>McpClient</code> 与 <code>mockMcpTransport</code> 是与官方 SDK 方法签名一致的最小模拟客户端（<code>connect</code> / <code>listTools</code> / <code>callTool</code> / <code>close</code>），底层仍走模拟天气数据。',
+      'MCP 把工具放进一个单独运行的服务。Agent 连上服务，用 <code>listTools()</code> 拿工具列表，用 <code>callTool()</code> 执行工具。换一个服务，Agent 的代码不用改。',
+      '起点是 2.6 的 <code>runAgent</code>，用的还是写死的本地工具，<strong>先点「运行」看它回答</strong>。这一课只改工具从哪来、交给谁执行，循环不动。',
+      '<strong>模拟说明</strong><ul><li>沙箱里的 SDK 和 <code>weather-server.js</code> 都是模拟的，写法与官方 SDK v2（<code>@modelcontextprotocol/client</code>）一致。</li><li>在本地运行时装好这个包，把 <code>args</code> 换成你自己的服务脚本。</li></ul>',
+      '改完再运行，打开「轨迹」：<code>mcp:</code> 开头的几步就是 SDK 替你发出的 JSON-RPC 消息。',
     ],
     task: [
-      '创建 <code>new McpClient({ name: "agent-lab", version: "1.0.0" })</code>，调用 <code>await mcpClient.connect(mockMcpTransport)</code>。',
-      '调用 <code>await mcpClient.listTools()</code>，把每个 MCP 工具的 <code>inputSchema</code> 映射成 Responses API 要求的 <code>parameters</code>。',
-      '跑完 Agent 循环，用 <code>await mcpClient.callTool({ name, arguments })</code> 执行工具，并在 <code>finally</code> 里调用 <code>await mcpClient.close()</code>。',
+      '创建 <code>Client</code>，<code>connect</code> 到 <code>weather-server.js</code>，用完在 <code>finally</code> 里 <code>close()</code>。',
+      '用 <code>listTools()</code> 的结果替换写死的 <code>tools</code>，<code>inputSchema</code> 改名为 <code>parameters</code>。',
+      '用 <code>callTool()</code> 替换 <code>runTool()</code>，把 <code>content[0].text</code> 交回模型。',
     ],
     api: [
-      ['McpClient / mockMcpTransport', '接口对齐官方 MCP TypeScript SDK 的最小模拟客户端和传输层。'],
-      ['client.responses.create({ model, input, tools })', '收到转换后的工具列表后发起工具调用。'],
+      ['Client', 'connect(transport) 完成握手；listTools() 返回 { tools }；callTool({ name, arguments }) 返回 { content, isError }；close() 断开连接。'],
+      ['StdioClientTransport', '把服务脚本作为子进程启动。沙箱里只有 weather-server.js。'],
+      ['tools、runTool(call)', '第 2 章的本地工具，改完就用不到了。'],
     ],
     hints: [
-      'MCP 工具字段是 <code>inputSchema</code>，OpenAI Responses API 工具字段是 <code>{ type: "function", name, description, parameters: t.inputSchema }</code>。',
-      '<code>mcpClient.callTool</code> 返回 <code>{ content: [{ type: "text", text }] }</code>，取出 <code>res.content[0].text</code> 放进 <code>function_call_output.output</code>。',
+      '连接的写法：<code>new Client({ name: "agent-lab", version: "1.0.0" })</code>，transport 是 <code>new StdioClientTransport({ command: "node", args: ["weather-server.js"] })</code>。',
+      'Responses API 的工具写成 <code>{ type: "function", name, description, parameters: t.inputSchema }</code>。',
+      '<code>call.arguments</code> 是 JSON 字符串，先 <code>JSON.parse</code> 再传给 <code>callTool</code>。',
+      '工具执行失败时，<code>callTool</code> 返回 <code>isError: true</code>，错误说明也在 <code>content[0].text</code> 里，照样交回模型。原来的 try/catch 留着，兜住连接断开这类会抛出的错误。',
     ],
-    after: '有了 MCP，Agent 代码里不用再写死每个工具的 Schema 和实现：换一个 MCP 服务，重启连接就能自动发现新工具。',
-    tryNext: '把问题改成"北京空气怎么样？"，确认 Agent 自动发现了 MCP 服务里的第二个工具。',
-    file: 'mcp-sdk.ts', provides: ['McpClient', 'mockMcpTransport'], exports: ['main', 'runWithMcp'],
+    after: '工具的说明和实现都搬进了服务，Agent 这边只剩 listTools 和 callTool 两个调用。服务加了新工具，Agent 重新连接就能拿到；要换一组工具，把 args 指向另一个服务脚本。',
+    tryNext: '问"西安现在适合跑步吗？"，在轨迹里找到返回 isError: true 的那次 tools/call，再看模型怎么回答。',
+    file: 'mcp-agent.ts', provides: ['tools', 'runTool', 'Client', 'StdioClientTransport'], exports: ['main', 'runAgent'],
     starter: `import OpenAI from "openai";
+import { Client } from "@modelcontextprotocol/client";
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 
 const client = new OpenAI();
 
-// 已提供：McpClient（模拟官方 MCP SDK）、mockMcpTransport
+// 已提供：tools、runTool()（第 2 章的本地工具），模拟的 MCP 服务 weather-server.js
 
-async function runWithMcp(question: string) {
-  // TODO：连接 MCP 服务，把 listTools() 转换成模型可用的 tools，再用 callTool() 执行
-  const res = await client.responses.create({ model: "gpt-4.1-mini", input: question });
-  return res.output_text;
+async function runAgent(question: string, maxSteps = 5) {
+  // TODO：连上 weather-server.js，改用服务提供的工具
+  const input: any[] = [{ role: "user", content: question }];
+  const steps: any[] = [];
+  for (let step = 0; step < maxSteps; step++) {
+    const response = await client.responses.create({
+      model: "gpt-4.1-mini",
+      input,
+      tools,
+    });
+    const calls = response.output.filter(
+      (item) => item.type === "function_call",
+    );
+    steps.push({ type: "model", calls: calls.length });
+    if (calls.length === 0) return { answer: response.output_text, steps };
+    for (const call of calls) {
+      let output;
+      try {
+        output = runTool(call);
+      } catch (err: any) {
+        output = {
+          type: "function_call_output",
+          call_id: call.call_id,
+          output: JSON.stringify({ error: err.message }),
+        };
+      }
+      input.push(call, output);
+      steps.push({ type: "tool", name: call.name, output: output.output });
+    }
+  }
+  return { answer: "已达到步数上限（" + maxSteps + " 步）", steps };
 }
 
 async function main() {
-  console.log(await runWithMcp("杭州今天天气怎么样？"));
+  const { answer, steps } = await runAgent("杭州今天天气怎么样？");
+  console.log(answer);
+  console.log(steps.length + " 步");
 }
 `,
     practice: `import OpenAI from "openai";
+import { Client } from "@modelcontextprotocol/client";
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 
 const client = new OpenAI();
 
-// 已提供：McpClient（模拟官方 MCP SDK）、mockMcpTransport
+// 已提供：tools、runTool()（第 2 章的本地工具），模拟的 MCP 服务 weather-server.js
 
-async function runWithMcp(question: string) {
-@@  const mcpClient = new McpClient({ name: "agent-lab", version: "1.0.0" });
-@@  await mcpClient.connect(mockMcpTransport);
+async function runAgent(question: string, maxSteps = 5) {
+  // 1. 连上 MCP 服务：weather-server.js 作为子进程启动
+@@  const mcp = new Client({ name: "agent-lab", version: "1.0.0" });
+@@  await mcp.connect(
+@@    new StdioClientTransport({ command: "node", args: ["weather-server.js"] }),
+@@  );
 @@  try {
-    // 动态拉取工具列表，并把 inputSchema 映射为 Responses API 的 parameters
-@@    const { tools: mcpTools } = await mcpClient.listTools();
-@@    const tools = mcpTools.map((t: any) => ({ type: "function", name: t.name, description: t.description, parameters: t.inputSchema }));
+    // 2. 向服务要工具列表，inputSchema 换成 parameters
+@@    const { tools: mcpTools } = await mcp.listTools();
+@@    const tools = mcpTools.map((t: any) => ({
+@@      type: "function",
+@@      name: t.name,
+@@      description: t.description,
+@@      parameters: t.inputSchema,
+@@    }));
     const input: any[] = [{ role: "user", content: question }];
-    for (let step = 0; step < 5; step++) {
-      const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
-      const calls = res.output.filter((i: any) => i.type === "function_call");
-      if (calls.length === 0) return res.output_text;
+    const steps: any[] = [];
+    for (let step = 0; step < maxSteps; step++) {
+      const response = await client.responses.create({
+        model: "gpt-4.1-mini",
+        input,
+        tools,
+      });
+      const calls = response.output.filter(
+        (item) => item.type === "function_call",
+      );
+      steps.push({ type: "model", calls: calls.length });
+      if (calls.length === 0) return { answer: response.output_text, steps };
       for (const call of calls) {
-        // 通过 MCP 客户端执行工具并取回文本结果
-@@        const toolRes = await mcpClient.callTool({ name: call.name, arguments: JSON.parse(call.arguments || "{}") });
-@@        input.push(call, { type: "function_call_output", call_id: call.call_id, output: toolRes.content[0].text });
+        let output;
+        try {
+          // 3. 请服务执行工具，结果文本放进 function_call_output
+@@          const result = await mcp.callTool({
+@@            name: call.name,
+@@            arguments: JSON.parse(call.arguments),
+@@          });
+@@          output = {
+@@            type: "function_call_output",
+@@            call_id: call.call_id,
+@@            output: result.content[0].text,
+@@          };
+        } catch (err: any) {
+          output = {
+            type: "function_call_output",
+            call_id: call.call_id,
+            output: JSON.stringify({ error: err.message }),
+          };
+        }
+        input.push(call, output);
+        steps.push({ type: "tool", name: call.name, output: output.output });
       }
     }
-    return "已达到步数上限";
+    return { answer: "已达到步数上限（" + maxSteps + " 步）", steps };
+    // 4. 不管怎么结束，都断开连接
 @@  } finally {
-@@    await mcpClient.close();
+@@    await mcp.close();
 @@  }
 }
 
 async function main() {
-  console.log(await runWithMcp("杭州今天天气怎么样？"));
+  const { answer, steps } = await runAgent("杭州今天天气怎么样？");
+  console.log(answer);
+  console.log(steps.length + " 步");
 }
 `,
     checks: [
-      { label: '通过 MCP 动态发现工具并答出杭州天气', test: async (ctx) => {
-        const a = await ctx.exp.runWithMcp('杭州今天天气怎么样？');
-        const mcpCalls = ctx.trace().filter((s) => s.kind === 'tool' && String(s.name).startsWith('mcp:')).map((s) => s.name);
-        ctx.expect(mcpCalls.includes('mcp:tools/list') && mcpCalls.includes('mcp:tools/call'), `MCP 调用记录：${mcpCalls.join(',')}`);
-        ctx.expect(typeof a === 'string' && a.includes('18°C'), `回答：${a}`);
-      }},
-      { label: '不改代码也能调用 MCP 暴露的空气质量工具', test: async (ctx) => {
-        const a = await ctx.exp.runWithMcp('北京空气怎么样？');
-        ctx.expect(typeof a === 'string' && a.includes('128'), `问北京空气回答：${a}`);
-      }},
-      { label: '用完后关闭了 MCP 连接', test: async (ctx) => {
-        await ctx.exp.runWithMcp('杭州今天天气怎么样？');
+      { label: '从服务取工具并执行，答出杭州天气', test: async (ctx) => {
+        const r = await ctx.exp.runAgent('杭州今天天气怎么样？');
         const names = ctx.trace().filter((s) => s.kind === 'tool' && String(s.name).startsWith('mcp:')).map((s) => s.name);
-        ctx.expect(names[names.length - 1] === 'mcp:close', `MCP 调用记录：${names.join(',')}，最后应该调用 mcpClient.close()。`);
+        ctx.expect(names.includes('mcp:tools/list') && names.includes('mcp:tools/call'), `MCP 消息记录：${names.join(',') || '没有'}。工具列表要用 listTools() 取，工具要用 callTool() 执行。`);
+        ctx.expect(r && typeof r.answer === 'string' && r.answer.includes('18°C'), `返回的是 ${JSON.stringify(r)}。`);
+        const types = (r.steps || []).map((s: any) => s.type).join(',');
+        ctx.expect(types === 'model,tool,model', `steps 类型依次是 ${types}，应该和 2.6 一样是 model,tool,model。`);
+      }},
+      { label: '查空气质量也交给服务执行', test: async (ctx) => {
+        const r = await ctx.exp.runAgent('北京空气怎么样？');
+        const called = ctx.trace().filter((s) => s.name === 'mcp:tools/call').map((s) => s.args && s.args.params && s.args.params.name);
+        ctx.expect(called.includes('get_air_quality'), `通过 tools/call 执行的工具：${called.join(',') || '没有'}。`);
+        ctx.expect(r && typeof r.answer === 'string' && r.answer.includes('128'), `问北京空气，返回的是 ${JSON.stringify(r)}。`);
+      }},
+      { label: '用完后断开了连接', test: async (ctx) => {
+        await ctx.exp.runAgent('杭州今天天气怎么样？');
+        const names = ctx.trace().filter((s) => s.kind === 'tool' && String(s.name).startsWith('mcp:')).map((s) => s.name);
+        ctx.expect(names[names.length - 1] === 'mcp:close', `MCP 消息记录：${names.join(',') || '没有'}，最后应该调用 mcp.close()。`);
       }},
     ],
     mistakes: [
-      { name: '忘了把 inputSchema 改成 parameters', replace: ['parameters: t.inputSchema', 'inputSchema: t.inputSchema'], fails: '通过 MCP 动态发现工具并答出杭州天气' },
+      { name: '没把 inputSchema 换成 parameters', replace: ['parameters: t.inputSchema', 'inputSchema: t.inputSchema'], fails: '从服务取工具并执行，答出杭州天气' },
+      { name: 'arguments 没有 JSON.parse', replace: ['arguments: JSON.parse(call.arguments),', 'arguments: call.arguments,'], fails: '从服务取工具并执行，答出杭州天气' },
+    ],
+  },
+
+  'mcp-server': {
+    num: 'E3', chapter: CHE, title: '自己写一个 MCP 服务',
+    goal: '用官方 MCP SDK 写一个工具服务，让接上 MCP 的 Agent 用上你登记的工具。',
+    body: [
+      'MCP 服务登记好工具，等客户端来列出和调用。<code>registerTool</code> 登记一个工具要给三样：<ul><li>工具名，比如 <code>get_weather</code>。</li><li>配置：工具说明，加上用 Zod 写的参数 schema。SDK 根据 schema 生成客户端看到的 <code>inputSchema</code>，收到调用时先用它校验参数。</li><li>处理函数：参数校验通过后才执行，返回的内容交给客户端。</li></ul>',
+      '起点代码已经登记了 <code>get_weather</code>。<code>main</code> 让平台提供的 Agent（接上 MCP 的 miniAgent）连上这个服务问北京空气，<strong>先点「运行」</strong>：服务里还没有空气质量工具，Agent 只能说查不到。',
+      '<code>serveStdio(createServer)</code> 让这个文件成为 stdio 服务，从标准输入读请求，往标准输出写回复。所以服务里打日志要用 <code>console.error</code>，<code>console.log</code> 会混进 JSON-RPC 消息。',
+      '<strong>模拟说明</strong><ul><li>沙箱里的 SDK 是模拟的，写法与官方 SDK v2（<code>@modelcontextprotocol/server</code>）一致。</li><li><code>main</code> 只在沙箱里用。本地的服务文件不需要它，由 Agent 启动这个文件。</li></ul>',
+    ],
+    task: [
+      '照着 <code>get_weather</code> 登记 <code>get_air_quality</code>，处理函数调用 <code>getAirQuality({ city })</code>。',
+      '<code>getWeather</code> 查不到城市时返回 <code>{ error }</code>。这时让处理函数返回 <code>isError: true</code>，把 <code>error</code> 写进 <code>text</code>。',
+    ],
+    api: [
+      ['McpServer', 'new McpServer({ name, version }) 创建服务；registerTool(name, { description, inputSchema }, handler) 登记工具，handler 返回 { content: [{ type: "text", text }], isError? }。'],
+      ['serveStdio(createServer)', '通过 stdio 提供服务，每来一个连接调用一次 createServer。'],
+      ['z', 'Zod，第 4 章用过。'],
+      ['getWeather({ city })、getAirQuality({ city })', '查天气和空气质量的数据函数。'],
+      ['runAgent(question)', '接上 MCP 的 miniAgent，连 weather-server.js，返回 { answer, steps }。'],
+    ],
+    hints: [
+      '<code>.describe("城市名")</code> 会变成 <code>inputSchema</code> 里 city 的说明，模型靠它知道这个参数填什么。',
+      '查不到时返回 <code>{ content: [{ type: "text", text: data.error }], isError: true }</code>。',
+      '处理函数抛出的异常，SDK 会自动转成 <code>isError: true</code> 的结果。查不到数据不会抛异常，要自己返回。',
+    ],
+    after: '工具的说明、参数校验和实现都在服务里。任何 MCP 客户端连上都能用这两个工具，不管是你写的 Agent，还是支持 MCP 的编辑器和桌面应用。',
+    tryNext: '把 main 里的问题改成"西安现在适合跑步吗？"。getAirQuality 查西安会抛异常，在轨迹里看 SDK 把它转成了什么结果。',
+    file: 'weather-server.ts', provides: ['z', 'McpServer', 'serveStdio', 'getWeather', 'getAirQuality', 'runAgent'], exports: ['main', 'createServer'],
+    starter: `import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import { z } from "zod";
+
+// 已提供：getWeather()、getAirQuality()，runAgent()（接上 MCP 的 miniAgent）
+
+function createServer() {
+  const server = new McpServer({ name: "weather-server", version: "1.0.0" });
+
+  server.registerTool(
+    "get_weather",
+    {
+      description: "查询某个城市现在的天气",
+      inputSchema: z.object({ city: z.string().describe("城市名") }),
+    },
+    async ({ city }) => {
+      const data = getWeather({ city });
+      // TODO：查不到城市时返回 isError
+      return { content: [{ type: "text", text: JSON.stringify(data) }] };
+    },
+  );
+
+  // TODO：登记 get_air_quality
+
+  return server;
+}
+
+// Agent 启动这个文件后，serveStdio 通过标准输入输出收发 JSON-RPC 消息
+serveStdio(createServer);
+
+// 只在课程沙箱里用：让 Agent 连上这个服务提问
+async function main() {
+  const { answer } = await runAgent("北京空气怎么样？");
+  console.log(answer);
+}
+`,
+    practice: `import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import { z } from "zod";
+
+// 已提供：getWeather()、getAirQuality()，runAgent()（接上 MCP 的 miniAgent）
+
+function createServer() {
+  const server = new McpServer({ name: "weather-server", version: "1.0.0" });
+
+  server.registerTool(
+    "get_weather",
+    {
+      description: "查询某个城市现在的天气",
+      inputSchema: z.object({ city: z.string().describe("城市名") }),
+    },
+    async ({ city }) => {
+      const data = getWeather({ city });
+      // 查不到城市时返回 isError，原因写进 text
+@@      if (data.error) {
+@@        return { content: [{ type: "text", text: data.error }], isError: true };
+@@      }
+      return { content: [{ type: "text", text: JSON.stringify(data) }] };
+    },
+  );
+
+  // 照着 get_weather 登记 get_air_quality
+@@  server.registerTool(
+@@    "get_air_quality",
+@@    {
+@@      description: "查询某个城市现在的空气质量指数",
+@@      inputSchema: z.object({ city: z.string().describe("城市名") }),
+@@    },
+@@    async ({ city }) => {
+@@      const data = getAirQuality({ city });
+@@      return { content: [{ type: "text", text: JSON.stringify(data) }] };
+@@    },
+@@  );
+
+  return server;
+}
+
+// Agent 启动这个文件后，serveStdio 通过标准输入输出收发 JSON-RPC 消息
+serveStdio(createServer);
+
+// 只在课程沙箱里用：让 Agent 连上这个服务提问
+async function main() {
+  const { answer } = await runAgent("北京空气怎么样？");
+  console.log(answer);
+}
+`,
+    checks: [
+      { label: '服务列出了两个工具，参数都带说明', test: async (ctx) => {
+        const mcp = await ctx.mcpClient();
+        const { tools } = await mcp.listTools();
+        const names = tools.map((t: any) => t.name);
+        ctx.expect(names.includes('get_weather') && names.includes('get_air_quality'), `tools/list 返回的工具：${names.join(',') || '没有'}。`);
+        const air = tools.find((t: any) => t.name === 'get_air_quality');
+        const city = air.inputSchema && air.inputSchema.properties && air.inputSchema.properties.city;
+        ctx.expect(air.description && city && city.description, `get_air_quality 列出来是 ${JSON.stringify(air)}，description 和 city 的 .describe() 都要写。`);
+      }},
+      { label: 'Agent 通过你的服务答出北京空气质量', test: async (ctx) => {
+        await ctx.exp.main();
+        const called = ctx.trace().filter((s) => s.name === 'mcp:tools/call').map((s) => s.args && s.args.params && s.args.params.name);
+        const out = ctx.logs().map((l) => l.t).join('');
+        ctx.expect(called.includes('get_air_quality') && out.includes('128'), `Agent 调用的工具：${called.join(',') || '没有'}，输出：${out}`);
+      }},
+      { label: '查不到的城市返回 isError', test: async (ctx) => {
+        const mcp = await ctx.mcpClient();
+        const r = await mcp.callTool({ name: 'get_weather', arguments: { city: '苏州' } });
+        const text = r && r.content && r.content[0] && r.content[0].text;
+        ctx.expect(r && r.isError === true && String(text).includes('苏州'), `查苏州返回：${JSON.stringify(r)}。应该带 isError: true，text 里写明查不到苏州。`);
+      }},
+    ],
+    mistakes: [
+      { name: '查不到时没返回 isError', replace: ['return { content: [{ type: "text", text: data.error }], isError: true };', 'return { content: [{ type: "text", text: data.error }] };'], fails: '查不到的城市返回 isError' },
+      { name: '忘了 serveStdio', replace: ['serveStdio(createServer);', ''], fails: '服务列出了两个工具，参数都带说明' },
     ],
   },
 
@@ -331,7 +478,11 @@ const client = new OpenAI();
 async function runStep(task: string) {
   const input: any[] = [{ role: "user", content: task }];
   for (let i = 0; i < 3; i++) {
-    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+    const res = await client.responses.create({
+      model: "gpt-4.1-mini",
+      input,
+      tools,
+    });
     const calls = res.output.filter((o: any) => o.type === "function_call");
     if (calls.length === 0) return res.output_text;
     for (const c of calls) input.push(c, runTool(c));
@@ -358,7 +509,11 @@ const client = new OpenAI();
 async function runStep(task: string) {
   const input: any[] = [{ role: "user", content: task }];
   for (let i = 0; i < 3; i++) {
-    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+    const res = await client.responses.create({
+      model: "gpt-4.1-mini",
+      input,
+      tools,
+    });
     const calls = res.output.filter((o: any) => o.type === "function_call");
     if (calls.length === 0) return res.output_text;
     for (const c of calls) input.push(c, runTool(c));
@@ -372,14 +527,26 @@ async function planAndExecute(goal: string) {
 @@    model: "gpt-4.1-mini",
 @@    instructions: "把目标拆解成按顺序执行的简短计划步骤，输出 JSON。",
 @@    input: goal,
-@@    text: { format: { type: "json_schema", name: "plan", schema: { type: "object", properties: { steps: { type: "array" } }, required: ["steps"] } } },
+@@    text: {
+@@      format: {
+@@        type: "json_schema",
+@@        name: "plan",
+@@        schema: {
+@@          type: "object",
+@@          properties: { steps: { type: "array" } },
+@@          required: ["steps"],
+@@        },
+@@      },
+@@    },
 @@  });
 @@  const plan: string[] = JSON.parse(planRes.output_text).steps;
   // 2. 按计划逐步执行，把前序结果传给后续步骤
 @@  const results: string[] = [];
 @@  for (const step of plan) {
     // 拼上已有结果再执行当前步骤
-@@    const prompt = results.length ? step + "\\n已有结果：" + results.join("；") : step;
+@@    const prompt = results.length
+@@      ? step + "\\n已有结果：" + results.join("；")
+@@      : step;
 @@    results.push(await runStep(prompt));
 @@  }
   return { plan, results, summary: results[results.length - 1] || "" };
@@ -404,7 +571,7 @@ async function main() {
       }},
     ],
     mistakes: [
-      { name: '没有把前序结果传给汇总步骤', replace: ['const prompt = results.length ? step + "\\n已有结果：" + results.join("；") : step;', 'const prompt = step;'], fails: '按计划依次执行并汇总两地温度' },
+      { name: '没有把前序结果传给汇总步骤', replace: ['    const prompt = results.length\n      ? step + "\\n已有结果：" + results.join("；")\n      : step;', '    const prompt = step;'], fails: '按计划依次执行并汇总两地温度' },
     ],
   },
 
@@ -437,8 +604,26 @@ const client = new OpenAI();
 // 已提供：tools（天气）、todoTools（待办）、runTool()
 
 const delegateTools = [
-  { type: "function", name: "ask_weather_agent", description: "把天气查询任务交给天气子 Agent", parameters: { type: "object", properties: { task: { type: "string" } }, required: ["task"] } },
-  { type: "function", name: "ask_todo_agent", description: "把待办查询任务交给待办子 Agent", parameters: { type: "object", properties: { task: { type: "string" } }, required: ["task"] } },
+  {
+    type: "function",
+    name: "ask_weather_agent",
+    description: "把天气查询任务交给天气子 Agent",
+    parameters: {
+      type: "object",
+      properties: { task: { type: "string" } },
+      required: ["task"],
+    },
+  },
+  {
+    type: "function",
+    name: "ask_todo_agent",
+    description: "把待办查询任务交给待办子 Agent",
+    parameters: {
+      type: "object",
+      properties: { task: { type: "string" } },
+      required: ["task"],
+    },
+  },
 ];
 
 async function runSubAgent(subTools: any[], task: string) {
@@ -449,13 +634,24 @@ async function runSubAgent(subTools: any[], task: string) {
 async function runOrchestrator(question: string) {
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < 5; step++) {
-    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools: delegateTools });
+    const res = await client.responses.create({
+      model: "gpt-4.1-mini",
+      input,
+      tools: delegateTools,
+    });
     const calls = res.output.filter((i: any) => i.type === "function_call");
     if (calls.length === 0) return res.output_text;
     for (const call of calls) {
       const { task } = JSON.parse(call.arguments || "{}");
-      const summary = call.name === "ask_weather_agent" ? await runSubAgent(tools, task) : await runSubAgent(todoTools, task);
-      input.push(call, { type: "function_call_output", call_id: call.call_id, output: JSON.stringify({ summary }) });
+      const summary =
+        call.name === "ask_weather_agent"
+          ? await runSubAgent(tools, task)
+          : await runSubAgent(todoTools, task);
+      input.push(call, {
+        type: "function_call_output",
+        call_id: call.call_id,
+        output: JSON.stringify({ summary }),
+      });
     }
   }
   return "已达到步数上限";
@@ -472,15 +668,37 @@ const client = new OpenAI();
 // 已提供：tools（天气）、todoTools（待办）、runTool()
 
 const delegateTools = [
-  { type: "function", name: "ask_weather_agent", description: "把天气查询任务交给天气子 Agent", parameters: { type: "object", properties: { task: { type: "string" } }, required: ["task"] } },
-  { type: "function", name: "ask_todo_agent", description: "把待办查询任务交给待办子 Agent", parameters: { type: "object", properties: { task: { type: "string" } }, required: ["task"] } },
+  {
+    type: "function",
+    name: "ask_weather_agent",
+    description: "把天气查询任务交给天气子 Agent",
+    parameters: {
+      type: "object",
+      properties: { task: { type: "string" } },
+      required: ["task"],
+    },
+  },
+  {
+    type: "function",
+    name: "ask_todo_agent",
+    description: "把待办查询任务交给待办子 Agent",
+    parameters: {
+      type: "object",
+      properties: { task: { type: "string" } },
+      required: ["task"],
+    },
+  },
 ];
 
 async function runSubAgent(subTools: any[], task: string) {
   // 每个子 Agent 有自己独立的 input 和受限工具集
 @@  const input: any[] = [{ role: "user", content: task }];
 @@  for (let step = 0; step < 4; step++) {
-@@    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools: subTools });
+@@    const res = await client.responses.create({
+@@      model: "gpt-4.1-mini",
+@@      input,
+@@      tools: subTools,
+@@    });
 @@    const calls = res.output.filter((i: any) => i.type === "function_call");
     // 子任务完成时只返回文字总结
 @@    if (calls.length === 0) return res.output_text;
@@ -492,13 +710,24 @@ async function runSubAgent(subTools: any[], task: string) {
 async function runOrchestrator(question: string) {
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < 5; step++) {
-    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools: delegateTools });
+    const res = await client.responses.create({
+      model: "gpt-4.1-mini",
+      input,
+      tools: delegateTools,
+    });
     const calls = res.output.filter((i: any) => i.type === "function_call");
     if (calls.length === 0) return res.output_text;
     for (const call of calls) {
       const { task } = JSON.parse(call.arguments || "{}");
-      const summary = call.name === "ask_weather_agent" ? await runSubAgent(tools, task) : await runSubAgent(todoTools, task);
-      input.push(call, { type: "function_call_output", call_id: call.call_id, output: JSON.stringify({ summary }) });
+      const summary =
+        call.name === "ask_weather_agent"
+          ? await runSubAgent(tools, task)
+          : await runSubAgent(todoTools, task);
+      input.push(call, {
+        type: "function_call_output",
+        call_id: call.call_id,
+        output: JSON.stringify({ summary }),
+      });
     }
   }
   return "已达到步数上限";
@@ -558,22 +787,37 @@ const client = new OpenAI();
 
 // 已提供：tools、runTool()、checkpointStore
 
-async function runWithCheckpoint(taskId: string, question: string, pauseAfterStep?: number) {
+async function runWithCheckpoint(
+  taskId: string,
+  question: string,
+  pauseAfterStep?: number,
+) {
   // TODO：没有从 checkpointStore 恢复，也没有保存每一步进度
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < 5; step++) {
-    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+    const res = await client.responses.create({
+      model: "gpt-4.1-mini",
+      input,
+      tools,
+    });
     const calls = res.output.filter((i: any) => i.type === "function_call");
     if (calls.length === 0) return { status: "done", answer: res.output_text };
     for (const call of calls) input.push(call, runTool(call));
-    if (pauseAfterStep != null && step + 1 >= pauseAfterStep) return { status: "paused", answer: "" };
+    if (pauseAfterStep != null && step + 1 >= pauseAfterStep)
+      return { status: "paused", answer: "" };
   }
   return { status: "limit", answer: "" };
 }
 
 async function main() {
-  console.log("第一次（第 1 步后中断）：", await runWithCheckpoint("job-1", "杭州现在适合跑步吗？", 1));
-  console.log("恢复继续跑：", await runWithCheckpoint("job-1", "杭州现在适合跑步吗？"));
+  console.log(
+    "第一次（第 1 步后中断）：",
+    await runWithCheckpoint("job-1", "杭州现在适合跑步吗？", 1),
+  );
+  console.log(
+    "恢复继续跑：",
+    await runWithCheckpoint("job-1", "杭州现在适合跑步吗？"),
+  );
 }
 `,
     practice: `import OpenAI from "openai";
@@ -582,31 +826,53 @@ const client = new OpenAI();
 
 // 已提供：tools、runTool()、checkpointStore
 
-async function runWithCheckpoint(taskId: string, question: string, pauseAfterStep?: number) {
+async function runWithCheckpoint(
+  taskId: string,
+  question: string,
+  pauseAfterStep?: number,
+) {
   // 1. 先尝试从检查点恢复；已经完成就直接返回
 @@  const saved = checkpointStore.load(taskId);
-@@  if (saved && saved.status === "done") return { status: "done", answer: saved.answer };
-@@  const input: any[] = saved ? saved.input : [{ role: "user", content: question }];
+@@  if (saved && saved.status === "done")
+@@    return { status: "done", answer: saved.answer };
+@@  const input: any[] = saved
+@@    ? saved.input
+@@    : [{ role: "user", content: question }];
 
   for (let step = 0; step < 5; step++) {
-    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+    const res = await client.responses.create({
+      model: "gpt-4.1-mini",
+      input,
+      tools,
+    });
     const calls = res.output.filter((i: any) => i.type === "function_call");
     if (calls.length === 0) {
       // 2. 完成时存盘，避免重复运行
-@@      checkpointStore.save(taskId, { input, status: "done", answer: res.output_text });
+@@      checkpointStore.save(taskId, {
+@@        input,
+@@        status: "done",
+@@        answer: res.output_text,
+@@      });
       return { status: "done", answer: res.output_text };
     }
     for (const call of calls) input.push(call, runTool(call));
     // 3. 每轮工具执行完立刻保存检查点
 @@    checkpointStore.save(taskId, { input, status: "running" });
-    if (pauseAfterStep != null && step + 1 >= pauseAfterStep) return { status: "paused", answer: "" };
+    if (pauseAfterStep != null && step + 1 >= pauseAfterStep)
+      return { status: "paused", answer: "" };
   }
   return { status: "limit", answer: "" };
 }
 
 async function main() {
-  console.log("第一次（第 1 步后中断）：", await runWithCheckpoint("job-1", "杭州现在适合跑步吗？", 1));
-  console.log("恢复继续跑：", await runWithCheckpoint("job-1", "杭州现在适合跑步吗？"));
+  console.log(
+    "第一次（第 1 步后中断）：",
+    await runWithCheckpoint("job-1", "杭州现在适合跑步吗？", 1),
+  );
+  console.log(
+    "恢复继续跑：",
+    await runWithCheckpoint("job-1", "杭州现在适合跑步吗？"),
+  );
 }
 `,
     checks: [
@@ -667,7 +933,11 @@ async function chatSession(userId: string, question: string) {
   // TODO：没有读写 memoryStore，新会话记不住用户偏好
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < 4; step++) {
-    const res = await client.responses.create({ model: "gpt-4.1-mini", input, tools });
+    const res = await client.responses.create({
+      model: "gpt-4.1-mini",
+      input,
+      tools,
+    });
     const calls = res.output.filter((i: any) => i.type === "function_call");
     if (calls.length === 0) return res.output_text;
     for (const call of calls) input.push(call, runTool(call));
@@ -676,7 +946,10 @@ async function chatSession(userId: string, question: string) {
 }
 
 async function main() {
-  console.log("会话 1：", await chatSession("u1", "我住在成都，以后请简短回答。"));
+  console.log(
+    "会话 1：",
+    await chatSession("u1", "我住在成都，以后请简短回答。"),
+  );
   console.log("会话 2：", await chatSession("u1", "今天我这边多少度？"));
 }
 `,
@@ -689,7 +962,7 @@ const client = new OpenAI();
 async function chatSession(userId: string, question: string) {
   // 1. 读取该用户的长期偏好，并从当前话里更新偏好
 @@  const prefs = memoryStore.get(userId);
-@@  const cityMatch = question.match(/我住在([\u4e00-\u9fa5]{2,3})/);
+@@  const cityMatch = question.match(/我住在([\\u4e00-\\u9fa5]{2,3})/);
 @@  if (cityMatch) prefs.city = cityMatch[1];
 @@  if (question.includes("简短")) prefs.brief = true;
   // 把更新后的偏好保存回 memoryStore
@@ -703,7 +976,12 @@ async function chatSession(userId: string, question: string) {
 
   const input: any[] = [{ role: "user", content: question }];
   for (let step = 0; step < 4; step++) {
-    const res = await client.responses.create({ model: "gpt-4.1-mini", instructions, input, tools });
+    const res = await client.responses.create({
+      model: "gpt-4.1-mini",
+      instructions,
+      input,
+      tools,
+    });
     const calls = res.output.filter((i: any) => i.type === "function_call");
     if (calls.length === 0) return res.output_text;
     for (const call of calls) input.push(call, runTool(call));
@@ -712,7 +990,10 @@ async function chatSession(userId: string, question: string) {
 }
 
 async function main() {
-  console.log("会话 1：", await chatSession("u1", "我住在成都，以后请简短回答。"));
+  console.log(
+    "会话 1：",
+    await chatSession("u1", "我住在成都，以后请简短回答。"),
+  );
   console.log("会话 2：", await chatSession("u1", "今天我这边多少度？"));
 }
 `,
@@ -734,7 +1015,7 @@ async function main() {
       }},
     ],
     mistakes: [
-      { name: '忘了把 instructions 传给 model', replace: ['client.responses.create({ model: "gpt-4.1-mini", instructions, input, tools })', 'client.responses.create({ model: "gpt-4.1-mini", input, tools })'], fails: '新会话能记住上一会话说过的城市并查出温度' },
+      { name: '忘了把 instructions 传给 model', replace: ['      instructions,\n      input,', '      input,'], fails: '新会话能记住上一会话说过的城市并查出温度' },
     ],
   },
 
@@ -742,8 +1023,9 @@ async function main() {
     num: 'E8', chapter: CHE, title: '对照框架：LangGraph 与 Agents SDK 里的同一个循环',
     goal: '用极简等价的 StateGraph 和 SdkAgent 跑同一道天气题，看清框架外壳下还是第 2 章的同一个循环。',
     body: [
-      'LangGraph 把 Agent 写成状态图（节点 + 条件边），OpenAI Agents SDK 把 Agent 写成配置对象 + <code>run()</code>。表面写法差别很大，底层跑的都是第 2 章那个循环：请求模型 -> 有工具调用就执行并回到模型 -> 没有就结束。',
-      '<strong>模拟说明</strong>：本课提供的 <code>StateGraph</code> 和 <code>SdkAgent / runSdkAgent</code> 是 30 行极简等价实现，只保留最核心的图执行与循环封装；真实框架还包含持久化、流式、Handoff、可视化追踪等工程能力，但核心控制流完全一致。',
+      '两个框架的写法差别很大：<ul><li>LangGraph 把 Agent 写成状态图，由节点和条件边组成。</li><li>OpenAI Agents SDK 把 Agent 写成配置对象，交给 <code>run()</code> 运行。</li></ul>',
+      '底层跑的都是第 2 章那个循环：<ol><li>请求模型。</li><li>有工具调用就执行，把结果交回模型，回到第 1 步。</li><li>没有工具调用就结束。</li></ol>',
+      '<strong>模拟说明</strong><ul><li>本课提供的 <code>StateGraph</code> 和 <code>SdkAgent / runSdkAgent</code> 是 30 行左右的简化实现，只保留图的执行和循环。</li><li>真实框架还有持久化、流式、Handoff、可视化追踪等功能，控制流和这里一样。</li></ul>',
     ],
     task: [
       '给 <code>StateGraph</code> 补上 <code>model</code> 节点的条件边：有工具调用去 <code>"tools"</code>，没有就去 <code>END</code>。',
@@ -768,27 +1050,41 @@ const client = new OpenAI();
 // 已提供：tools、runTool()，以及极简等价的 StateGraph/START/END 与 SdkAgent/runSdkAgent
 
 function buildGraph() {
-  return new StateGraph()
-    .addNode("model", async (state: any) => {
-      const res = await client.responses.create({ model: "gpt-4.1-mini", input: state.input, tools });
-      const calls = res.output.filter((i: any) => i.type === "function_call");
-      return { calls, answer: res.output_text };
-    })
-    .addNode("tools", (state: any) => {
-      const next = [...state.input];
-      for (const call of state.calls) next.push(call, runTool(call));
-      return { input: next, calls: [] };
-    })
-    .addEdge(START, "model")
-    // TODO：缺少条件边和从 tools 回到 model 的边，图走一步就停了
-    .addEdge("model", END)
-    .compile();
+  return (
+    new StateGraph()
+      .addNode("model", async (state: any) => {
+        const res = await client.responses.create({
+          model: "gpt-4.1-mini",
+          input: state.input,
+          tools,
+        });
+        const calls = res.output.filter((i: any) => i.type === "function_call");
+        return { calls, answer: res.output_text };
+      })
+      .addNode("tools", (state: any) => {
+        const next = [...state.input];
+        for (const call of state.calls) next.push(call, runTool(call));
+        return { input: next, calls: [] };
+      })
+      .addEdge(START, "model")
+      // TODO：缺少条件边和从 tools 回到 model 的边，图走一步就停了
+      .addEdge("model", END)
+      .compile()
+  );
 }
 
 async function compareFrameworks(question: string) {
   const graph = buildGraph();
-  const state = await graph.invoke({ input: [{ role: "user", content: question }], calls: [], answer: "" });
-  const sdkAgent = new SdkAgent({ name: "weather", instructions: "查天气并回答", tools });
+  const state = await graph.invoke({
+    input: [{ role: "user", content: question }],
+    calls: [],
+    answer: "",
+  });
+  const sdkAgent = new SdkAgent({
+    name: "weather",
+    instructions: "查天气并回答",
+    tools,
+  });
   const sdkRes = await runSdkAgent(sdkAgent, question);
   return { graphAnswer: state.answer, sdkAnswer: sdkRes.finalOutput };
 }
@@ -804,29 +1100,45 @@ const client = new OpenAI();
 // 已提供：tools、runTool()，以及极简等价的 StateGraph/START/END 与 SdkAgent/runSdkAgent
 
 function buildGraph() {
-  return new StateGraph()
-    .addNode("model", async (state: any) => {
-      const res = await client.responses.create({ model: "gpt-4.1-mini", input: state.input, tools });
-      const calls = res.output.filter((i: any) => i.type === "function_call");
-      return { calls, answer: res.output_text };
-    })
-    .addNode("tools", (state: any) => {
-      const next = [...state.input];
-      for (const call of state.calls) next.push(call, runTool(call));
-      return { input: next, calls: [] };
-    })
-    .addEdge(START, "model")
-    // 条件边：有工具调用去 tools，否则结束
-@@    .addConditionalEdges("model", (state: any) => (state.calls.length > 0 ? "tools" : END))
-    // 工具跑完回到 model，形成和第 2 章相同的循环
-@@    .addEdge("tools", "model")
-    .compile();
+  return (
+    new StateGraph()
+      .addNode("model", async (state: any) => {
+        const res = await client.responses.create({
+          model: "gpt-4.1-mini",
+          input: state.input,
+          tools,
+        });
+        const calls = res.output.filter((i: any) => i.type === "function_call");
+        return { calls, answer: res.output_text };
+      })
+      .addNode("tools", (state: any) => {
+        const next = [...state.input];
+        for (const call of state.calls) next.push(call, runTool(call));
+        return { input: next, calls: [] };
+      })
+      .addEdge(START, "model")
+      // 条件边：有工具调用去 tools，否则结束
+@@      .addConditionalEdges("model", (state: any) =>
+@@        state.calls.length > 0 ? "tools" : END,
+@@      )
+      // 工具跑完回到 model，形成和第 2 章相同的循环
+@@      .addEdge("tools", "model")
+      .compile()
+  );
 }
 
 async function compareFrameworks(question: string) {
   const graph = buildGraph();
-  const state = await graph.invoke({ input: [{ role: "user", content: question }], calls: [], answer: "" });
-  const sdkAgent = new SdkAgent({ name: "weather", instructions: "查天气并回答", tools });
+  const state = await graph.invoke({
+    input: [{ role: "user", content: question }],
+    calls: [],
+    answer: "",
+  });
+  const sdkAgent = new SdkAgent({
+    name: "weather",
+    instructions: "查天气并回答",
+    tools,
+  });
   const sdkRes = await runSdkAgent(sdkAgent, question);
   return { graphAnswer: state.answer, sdkAnswer: sdkRes.finalOutput };
 }

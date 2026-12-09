@@ -14,9 +14,11 @@ export const PROVIDED_NAMES = [
   'sleep',
   'addTodoFlaky',
   'miniAgent',
-  'mcpTransport',
-  'McpClient',
-  'mockMcpTransport',
+  'Client',
+  'StdioClientTransport',
+  'McpServer',
+  'serveStdio',
+  'runAgent',
   'checkpointStore',
   'memoryStore',
   'StateGraph',
@@ -38,6 +40,11 @@ export interface CheckContext {
   exp: Record<string, any>;
   trace: () => TraceStep[];
   calls: () => number;
+  /** 这次检查里 console.log 等输出的内容，t 是文本。 */
+  logs: () => { k: string; t: string }[];
+  /** 用 MCP 客户端连上 weather-server.js（E3 连学员自己写的服务），返回已连接的 Client。 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  mcpClient: () => Promise<any>;
   /** 条件不成立时以 message 作为失败原因结束这条检查。 */
   expect: (condition: unknown, message: string) => void;
 }

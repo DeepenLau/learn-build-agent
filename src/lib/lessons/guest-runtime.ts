@@ -789,77 +789,209 @@ export const GUEST_RUNTIME = String.raw`
   }
   globalThis.__OpenAI = OpenAI;
 
-  // E2 / E3 模拟 MCP 服务端（JSON-RPC 2.0）
-  async function mcpTransport(message) {
+  // E2 / E3 模拟 MCP。消息都经过 StdioClientTransport.send 记进轨迹，学员能看到 SDK 替自己发了什么。
+  // E2 连的是内置的模拟服务；E3（provides 含 McpServer）连的是学员自己用 serveStdio 启动的服务。
+  var mcpOwnServer = false;
+  var stdioFactory = null;
+  var BUILTIN_MCP_TOOLS = [
+    { name: 'get_weather', description: '查询某个城市现在的天气', inputSchema: { type: 'object', properties: { city: { type: 'string', description: '城市名' } }, required: ['city'] } },
+    { name: 'get_air_quality', description: '查询某个城市现在的空气质量指数', inputSchema: { type: 'object', properties: { city: { type: 'string', description: '城市名' } }, required: ['city'] } }
+  ];
+  var builtinMcpServer = {
+    handle: async function (message) {
+      var id = message.id;
+      if (message.method === 'initialize') {
+        return { jsonrpc: '2.0', id: id, result: { protocolVersion: '2025-11-25', serverInfo: { name: 'weather-server', version: '1.0.0' }, capabilities: { tools: {} } } };
+      }
+      if (message.method === 'tools/list') return { jsonrpc: '2.0', id: id, result: { tools: clone(BUILTIN_MCP_TOOLS) } };
+      if (message.method === 'tools/call') {
+        var p = message.params || {};
+        var args = p.arguments;
+        if (p.name !== 'get_weather' && p.name !== 'get_air_quality') return { jsonrpc: '2.0', id: id, error: { code: -32602, message: 'Tool ' + p.name + ' not found' } };
+        // 和官方 SDK 一样：参数不符合 inputSchema 时不报协议错误，而是返回 isError 的结果
+        if (!args || typeof args !== 'object' || Array.isArray(args) || typeof args.city !== 'string' || args.city === '') {
+          return { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: '参数不符合 inputSchema：arguments 需要是 { city: string } 对象，收到的是 ' + JSON.stringify(args) }], isError: true } };
+        }
+        var data;
+        try { data = p.name === 'get_weather' ? getWeather(args) : getAirQuality(args); }
+        catch (e) { data = { error: e.message }; }
+        return { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: JSON.stringify(data) }], isError: !!(data && data.error) } };
+      }
+      return { jsonrpc: '2.0', id: id, error: { code: -32601, message: '未找到方法：' + message.method } };
+    }
+  };
+
+  // E3 模拟官方 MCP SDK v2 服务端：@modelcontextprotocol/server 的 McpServer 和 /stdio 的 serveStdio。
+  function McpServer(info) {
+    if (!info || typeof info.name !== 'string' || typeof info.version !== 'string') throw new Error('McpServer 需要 { name, version }，例如 new McpServer({ name: "weather-server", version: "1.0.0" })');
+    this._info = { name: info.name, version: info.version };
+    this._tools = {};
+    this._order = [];
+  }
+  McpServer.prototype.registerTool = function (name, config, handler) {
+    if (typeof name !== 'string' || name === '') throw new Error('registerTool 的第一个参数是工具名，例如 "get_air_quality"');
+    if (this._tools[name]) throw new Error('Tool ' + name + ' is already registered');
+    var cfg = config || {};
+    if (!cfg.inputSchema || typeof cfg.inputSchema.safeParse !== 'function') throw new Error('工具 ' + name + ' 的 inputSchema 要用 Zod 写，例如 z.object({ city: z.string() })');
+    if (typeof handler !== 'function') throw new Error('registerTool 的第三个参数是处理函数，例如 async ({ city }) => ({ content: [...] })');
+    this._tools[name] = { config: cfg, handler: handler };
+    this._order.push(name);
+    return { name: name };
+  };
+  function zodToJsonSchema(schema) {
+    var out = globalThis.__courseZod.toJSONSchema(schema);
+    delete out.$schema;
+    return out;
+  }
+  McpServer.prototype.handle = async function (message) {
+    var id = message.id;
+    var self = this;
+    if (message.method === 'initialize') {
+      var pv = message.params && message.params.protocolVersion || '2025-11-25';
+      return { jsonrpc: '2.0', id: id, result: { protocolVersion: pv, serverInfo: clone(this._info), capabilities: { tools: {} } } };
+    }
+    if (message.method === 'tools/list') {
+      var tools = this._order.map(function (n) {
+        var cfg = self._tools[n].config;
+        var t = { name: n, inputSchema: zodToJsonSchema(cfg.inputSchema) };
+        if (cfg.title) t.title = cfg.title;
+        if (cfg.description) t.description = cfg.description;
+        return t;
+      });
+      return { jsonrpc: '2.0', id: id, result: { tools: tools } };
+    }
+    if (message.method === 'tools/call') {
+      var p = message.params || {};
+      var tool = this._tools[p.name];
+      if (!tool) return { jsonrpc: '2.0', id: id, error: { code: -32602, message: 'Tool ' + p.name + ' not found' } };
+      var parsed = tool.config.inputSchema.safeParse(p.arguments == null ? {} : p.arguments);
+      if (!parsed.success) {
+        var why = parsed.error.issues.map(function (i) { return (i.path.length ? i.path.join('.') : '(root)') + ': ' + i.message; }).join('; ');
+        return { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: 'Input validation error: Invalid arguments for tool ' + p.name + ': ' + why }], isError: true } };
+      }
+      var r;
+      // 和官方 SDK 一样：处理函数抛出的异常转成 isError 的结果，模型能读到
+      try { r = await tool.handler(parsed.data, {}); }
+      catch (e) { r = { content: [{ type: 'text', text: String(e && e.message || e) }], isError: true }; }
+      if (!r || !Array.isArray(r.content)) {
+        return { jsonrpc: '2.0', id: id, error: { code: -32603, message: '工具 ' + p.name + ' 的处理函数要返回 { content: [{ type: "text", text }] }，收到的是 ' + JSON.stringify(r) } };
+      }
+      return { jsonrpc: '2.0', id: id, result: clone(r) };
+    }
+    return { jsonrpc: '2.0', id: id, error: { code: -32601, message: 'Method not found: ' + message.method } };
+  };
+  function serveStdio(factory) {
+    if (typeof factory !== 'function') throw new Error('serveStdio 需要一个创建服务的函数，例如 serveStdio(createServer)');
+    stdioFactory = factory;
+    return { close: async function () { stdioFactory = null; } };
+  }
+
+  // E2 模拟官方 MCP SDK v2 客户端：@modelcontextprotocol/client 的 Client 和 /stdio 的 StdioClientTransport。
+  // 浏览器里启动不了子进程，这里只认 weather-server.js，方法名和参数与官方一致。
+  function StdioClientTransport(params) {
+    if (!params || typeof params.command !== 'string' || params.command === '') throw new Error('StdioClientTransport 需要 { command, args }，例如 { command: "node", args: ["weather-server.js"] }');
+    var args = Array.isArray(params.args) ? params.args : [];
+    if (!args.some(function (a) { return /(^|\/)weather-server\.(js|ts)$/.test(String(a)); })) {
+      throw new Error('沙箱里只有服务 weather-server.js，收到的是 ' + JSON.stringify(params) + '。');
+    }
+    this.command = params.command;
+    this.args = args.slice();
+    this._server = null;
+  }
+  StdioClientTransport.prototype.start = async function () {
+    if (!mcpOwnServer) { this._server = builtinMcpServer; return; }
+    if (!stdioFactory) throw new Error('weather-server.js 启动后没有调用 serveStdio(createServer)，服务没有运行。');
+    var srv = stdioFactory();
+    if (!(srv instanceof McpServer)) throw new Error('serveStdio 的函数要返回 new McpServer(...) 创建的服务，收到的是 ' + JSON.stringify(srv) + '。');
+    this._server = srv;
+  };
+  StdioClientTransport.prototype.send = async function (message) {
+    if (!this._server) throw new Error('Not connected');
     var step = { kind: 'tool', n: ++seq, name: 'mcp:' + (message && message.method || 'unknown'), args: clone(message) };
     trace.push(step);
     await sleep(15);
-    if (!message || message.jsonrpc !== '2.0' || typeof message.method !== 'string') {
-      var bad = { jsonrpc: '2.0', id: message && message.id != null ? message.id : null, error: { code: -32600, message: '无效的 JSON-RPC 2.0 请求' } };
-      step.result = clone(bad);
-      return bad;
-    }
-    var id = message.id;
-    var res;
-    if (message.method === 'initialize') {
-      res = { jsonrpc: '2.0', id: id, result: { protocolVersion: '2024-11-05', serverInfo: { name: 'weather-mcp', version: '1.0.0' }, capabilities: { tools: {} } } };
-    } else if (message.method === 'tools/list') {
-      res = {
-        jsonrpc: '2.0',
-        id: id,
-        result: {
-          tools: [
-            { name: 'get_weather', description: '查询某个城市现在的天气', inputSchema: { type: 'object', properties: { city: { type: 'string', description: '城市名' } }, required: ['city'] } },
-            { name: 'get_air_quality', description: '查询某个城市现在的空气质量指数', inputSchema: { type: 'object', properties: { city: { type: 'string', description: '城市名' } }, required: ['city'] } }
-          ]
-        }
-      };
-    } else if (message.method === 'tools/call') {
-      var p = message.params || {};
-      var data;
-      try {
-        if (p.name === 'get_weather') data = getWeather(p.arguments || {});
-        else if (p.name === 'get_air_quality') data = getAirQuality(p.arguments || {});
-        else data = { error: '未知工具：' + p.name };
-      } catch (e) { data = { error: e.message }; }
-      res = { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: JSON.stringify(data) }] } };
-    } else {
-      res = { jsonrpc: '2.0', id: id, error: { code: -32601, message: '未找到方法：' + message.method } };
-    }
+    // 通知没有 id，服务端不回复
+    if (message.id == null) return null;
+    var res = await this._server.handle(message);
     step.result = clone(res);
     return res;
-  }
+  };
+  StdioClientTransport.prototype.close = async function () { this._server = null; };
 
-  // E3 最小模拟 MCP SDK 客户端（接口对齐官方 @modelcontextprotocol/sdk Client）
-  var mockMcpTransport = { kind: 'mock-stdio', send: mcpTransport };
-  function McpClient(info) {
-    this.info = info || { name: 'client', version: '1.0.0' };
+  function Client(info) {
+    if (!info || typeof info.name !== 'string' || typeof info.version !== 'string') throw new Error('Client 需要 { name, version }，例如 new Client({ name: "agent-lab", version: "1.0.0" })');
+    this._info = { name: info.name, version: info.version };
     this._transport = null;
-    this._connected = false;
-    this._closed = false;
     this._reqId = 0;
   }
-  McpClient.prototype.connect = async function (transport) {
-    if (!transport || typeof transport.send !== 'function') throw new Error('无效的 MCP transport');
+  Client.prototype._request = async function (method, params) {
+    if (!this._transport) throw new Error('Not connected：先调用 await client.connect(transport)');
+    var res = await this._transport.send({ jsonrpc: '2.0', id: ++this._reqId, method: method, params: params });
+    if (res.error) {
+      var err = new Error('MCP error ' + res.error.code + ': ' + res.error.message);
+      err.code = res.error.code;
+      throw err;
+    }
+    return res.result;
+  };
+  Client.prototype.connect = async function (transport) {
+    if (!(transport instanceof StdioClientTransport)) throw new Error('connect() 需要一个 transport，例如 new StdioClientTransport({ command: "node", args: ["weather-server.js"] })');
+    await transport.start();
     this._transport = transport;
-    await transport.send({ jsonrpc: '2.0', id: ++this._reqId, method: 'initialize', params: { protocolVersion: '2024-11-05', clientInfo: this.info } });
-    this._connected = true;
+    try {
+      await this._request('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: this._info });
+      await transport.send({ jsonrpc: '2.0', method: 'notifications/initialized' });
+    } catch (e) {
+      this._transport = null;
+      throw e;
+    }
   };
-  McpClient.prototype.listTools = async function () {
-    if (!this._connected) throw new Error('尚未调用 client.connect()');
-    var res = await this._transport.send({ jsonrpc: '2.0', id: ++this._reqId, method: 'tools/list', params: {} });
-    return res.result;
-  };
-  McpClient.prototype.callTool = async function (params) {
-    if (!this._connected) throw new Error('尚未调用 client.connect()');
-    var res = await this._transport.send({ jsonrpc: '2.0', id: ++this._reqId, method: 'tools/call', params: params });
-    return res.result;
-  };
-  McpClient.prototype.close = async function () {
+  Client.prototype.listTools = function () { return this._request('tools/list', {}); };
+  Client.prototype.callTool = function (params) { return this._request('tools/call', params); };
+  Client.prototype.close = async function () {
+    if (!this._transport) return;
     trace.push({ kind: 'tool', n: ++seq, name: 'mcp:close', args: null });
-    this._connected = false;
-    this._closed = true;
+    await this._transport.close();
+    this._transport = null;
   };
+  async function connectWeatherServer(name) {
+    var c = new Client({ name: name, version: '1.0.0' });
+    await c.connect(new StdioClientTransport({ command: 'node', args: ['weather-server.js'] }));
+    return c;
+  }
+
+  // E3 已提供的 runAgent：E2 那个接上 MCP 的 miniAgent，连 weather-server.js
+  async function mcpRunAgent(question, maxSteps) {
+    var limit = maxSteps || 5;
+    var mcp = await connectWeatherServer('agent-lab');
+    try {
+      var listed = await mcp.listTools();
+      var tools = listed.tools.map(function (t) { return { type: 'function', name: t.name, description: t.description, parameters: t.inputSchema }; });
+      var input = [{ role: 'user', content: question }];
+      var steps = [];
+      for (var s = 0; s < limit; s++) {
+        var response = await model({ model: MODEL, input: input, tools: tools });
+        var fcs = response.output.filter(function (item) { return item.type === 'function_call'; });
+        steps.push({ type: 'model', calls: fcs.length });
+        if (fcs.length === 0) return { answer: response.output_text, steps: steps };
+        for (var j = 0; j < fcs.length; j++) {
+          var call = fcs[j];
+          var output;
+          try {
+            var r = await mcp.callTool({ name: call.name, arguments: JSON.parse(call.arguments || '{}') });
+            output = { type: 'function_call_output', call_id: call.call_id, output: r.content[0].text };
+          } catch (err) {
+            output = { type: 'function_call_output', call_id: call.call_id, output: JSON.stringify({ error: err.message }) };
+          }
+          input.push(call, output);
+          steps.push({ type: 'tool', name: call.name, output: output.output });
+        }
+      }
+      return { answer: '已达到步数上限（' + limit + ' 步）', steps: steps };
+    } finally {
+      await mcp.close();
+    }
+  }
 
   // E6 检查点存储
   var checkpointStore = {
@@ -960,6 +1092,7 @@ export const GUEST_RUNTIME = String.raw`
     faultCounts = {}; flakySeen = {}; idemStore = {};
     checkpoints = {}; memories = {};
     var p = provides || [];
+    mcpOwnServer = p.indexOf('McpServer') >= 0; stdioFactory = null;
     activeCap = (p.indexOf('miniAgent') >= 0 || p.indexOf('StateGraph') >= 0) ? 40 : 12;
   };
   var IMPL = {
@@ -977,9 +1110,11 @@ export const GUEST_RUNTIME = String.raw`
     sleep: sleep,
     addTodoFlaky: addTodoFlaky,
     miniAgent: miniAgent,
-    mcpTransport: mcpTransport,
-    McpClient: McpClient,
-    mockMcpTransport: mockMcpTransport,
+    Client: Client,
+    StdioClientTransport: StdioClientTransport,
+    McpServer: McpServer,
+    serveStdio: serveStdio,
+    runAgent: mcpRunAgent,
     checkpointStore: checkpointStore,
     memoryStore: memoryStore,
     StateGraph: StateGraph,
@@ -992,7 +1127,7 @@ export const GUEST_RUNTIME = String.raw`
     'getWeather', 'getAirQuality', 'tools', 'runTool',
     'listTodos', 'addTodo', 'completeTodo', 'deleteTodo', 'todoTools', 'allTools',
     'z', 'sleep', 'addTodoFlaky', 'miniAgent',
-    'mcpTransport', 'McpClient', 'mockMcpTransport', 'checkpointStore', 'memoryStore',
+    'Client', 'StdioClientTransport', 'McpServer', 'serveStdio', 'runAgent', 'checkpointStore', 'memoryStore',
     'StateGraph', 'START', 'END', 'SdkAgent', 'runSdkAgent'
   ];
   var load = function (provides) {
@@ -1036,6 +1171,7 @@ export const GUEST_RUNTIME = String.raw`
           trace: function () { return trace; },
           logs: function () { return logs; },
           calls: function () { return calls; },
+          mcpClient: function () { return connectWeatherServer('lesson-check'); },
           expect: function (cond, msg) { if (!cond) throw CheckFail(msg); }
         });
       } catch (err) { ok = false; cerr = describe(err); if (!(err && err.checkFail)) cerr.runtime = true; }

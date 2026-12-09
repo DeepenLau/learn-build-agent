@@ -5,6 +5,9 @@ export class FormatError extends Error {
   }
 }
 
+/** 课时代码和「格式化」按钮共用的 Prettier 选项；scripts/format-lessons.mjs 里有一份相同的。 */
+export const PRETTIER_OPTIONS = { parser: 'typescript', printWidth: 80 } as const;
+
 /**
  * 用 Prettier 把代码排成多行。Prettier 体积不小，第一次点格式化时才加载。
  * 选项贴近课时代码原来的写法：双引号、分号、多行时保留尾逗号。
@@ -16,7 +19,7 @@ export async function formatCode(source: string): Promise<string> {
     import('prettier/plugins/estree'),
   ]);
   try {
-    return await format(source, { parser: 'typescript', plugins: [typescript, estree], printWidth: 80 });
+    return await format(source, { ...PRETTIER_OPTIONS, plugins: [typescript, estree] });
   } catch (e) {
     const loc = (e as { loc?: { start?: { line?: number } } }).loc;
     const first = (e as Error).message.split('\n')[0];

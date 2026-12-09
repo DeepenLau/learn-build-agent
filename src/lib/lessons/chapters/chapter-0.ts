@@ -11,7 +11,7 @@ export const chapter0: Record<string, LessonData> = {
     goal: '让 ask 返回模型回复的那句话。',
     body: [
       '开头两行代码是 OpenAI 官方 SDK 的写法：从 <code>openai</code> 包引入 <code>OpenAI</code>，再用 <code>new OpenAI()</code> 创建客户端。<code>client.responses.create()</code> 发出一次请求，传进一个请求对象，拿回一个响应对象。',
-      '在网页里，<code>openai</code> 包被换成了模拟模型，不用密钥，同一个问题每次的回答都一样。<code>model</code> 照常要写模型名，模拟模型不看它的值。把这段代码放进本地项目，装上 <code>openai</code> 包并设置 <code>OPENAI_API_KEY</code>，请求就会发给真实模型。想在网页里直接试，可以点页面顶部的「真实模型」。',
+      '在网页里，<code>openai</code> 包被换成了模拟模型：<ul><li>不用密钥，同一个问题每次的回答都一样。</li><li><code>model</code> 照常要写模型名，模拟模型不看它的值。</li><li>想在网页里直接试，可以点页面顶部的「真实模型」。</li><li>把这段代码放进本地项目，装上 <code>openai</code> 包并设置 <code>OPENAI_API_KEY</code>，请求就会发给真实模型。</li></ul>',
       '起点代码已经发出了请求，但把整个响应对象原样返回了。点「运行起点代码」，看看响应里有哪些字段。',
     ],
     task: ['把 <code>ask</code> 的返回值改成 <code>response.output_text</code>，也就是模型回复的文字。'],
@@ -176,7 +176,10 @@ const intro = "记一下：我住在杭州。";
 const question = "我住在哪个城市？";
 
 async function main() {
-  const first = await client.responses.create({ model: "gpt-4.1-mini", input: intro });
+  const first = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input: intro,
+  });
   console.log("模型：", first.output_text);
 
   // TODO：第二次请求只带了这一句话，模型看不到上面的对话
@@ -194,7 +197,10 @@ const intro = "记一下：我住在杭州。";
 const question = "我住在哪个城市？";
 
 async function main() {
-  const first = await client.responses.create({ model: "gpt-4.1-mini", input: intro });
+  const first = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input: intro,
+  });
   console.log("模型：", first.output_text);
 
   // 把之前的对话按顺序放进 input：user、assistant、user
@@ -260,7 +266,11 @@ const client = new OpenAI();
 // 模拟模型里一个字算一个 token。
 
 async function ask(question: string, maxTokens: number) {
-  const response = await client.responses.create({ model: "gpt-4.1-mini", input: question, max_output_tokens: maxTokens });
+  const response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input: question,
+    max_output_tokens: maxTokens,
+  });
   // TODO：没检查回答是不是完整
   return response.output_text;
 }
@@ -276,7 +286,11 @@ const client = new OpenAI();
 // 模拟模型里一个字算一个 token。
 
 async function ask(question: string, maxTokens: number) {
-  const response = await client.responses.create({ model: "gpt-4.1-mini", input: question, max_output_tokens: maxTokens });
+  const response = await client.responses.create({
+    model: "gpt-4.1-mini",
+    input: question,
+    max_output_tokens: maxTokens,
+  });
   // status 为 incomplete，说明输出到了上限被截断
 @@  if (response.status === "incomplete") {
 @@    return response.output_text + "（回答被截断）";
