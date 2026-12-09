@@ -125,7 +125,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
       exports: lesson.exports,
       provides: lesson.provides,
       timeMs: mode === 'run' ? (real ? REAL_RUN_MS : RUN_MS) : SUBMIT_MS,
-      real: real && realConfig ? { config: realConfig } : undefined,
+      real: real && realConfig ? { config: realConfig, cap: lesson.realCap } : undefined,
       checks: mode === 'submit' ? lesson.checks.map((c) => ({ label: c.label, src: c.test.toString() })) : undefined,
     }, onLog);
     stopRef.current = stop;

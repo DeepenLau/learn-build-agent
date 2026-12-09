@@ -555,6 +555,7 @@ async function main() {
     after: '到这里，你的 Agent 已经能多轮追问、调工具、控长度了。接下来第 4 章解决另一个问题：如何让程序可靠地读懂模型返回的数据。',
     tryNext: '连续问三轮："北京今天天气怎么样？" -> "那明天呢？" -> "杭州呢？"。',
     file: 'context-agent.ts', provides: ['tools', 'runTool'], exports: ['main', 'trimSafe', 'chat'],
+    realCap: 8,
     starter: `import OpenAI from "openai";
 
 const client = new OpenAI();

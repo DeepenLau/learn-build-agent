@@ -353,6 +353,7 @@ async function main() {
     after: '现在你的 Agent 能扛住短时限流和网络抖动，也不会在配置错误时白白重试。下一章处理另一个绕不开的问题：安全边界。',
     tryNext: '试着用"一直故障"调用 runAgent，看看一共发了多少次请求才抛出。',
     file: 'resilient-agent.ts', provides: ['tools', 'runTool', 'sleep'], exports: ['main', 'callModelWithRetry', 'runAgent'],
+    realCap: 8,
     starter: `import OpenAI from "openai";
 
 const client = new OpenAI();

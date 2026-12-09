@@ -92,6 +92,13 @@ function RoundDetail({ round }: { round: TraceRound }) {
       <Label>发出的 input{newCount > 0 && <span className="ml-2 text-primary">底色是比上一轮新增的 {newCount} 项</span>}</Label>
       {Array.isArray(input) ? <InputArray items={input} added={round.added} /> : <Json value={input} />}
       {round.removed > 0 && <Label>上一轮的 {round.removed} 项这次没有发出去（被裁剪了）</Label>}
+      {(step.restoredReasoning > 0 || step.regroupedCalls) && (
+        <Label>
+          {step.restoredReasoning > 0 && `其中 ${step.restoredReasoning} 项 reasoning 是平台补上的。`}
+          {step.regroupedCalls && '同一次回复的工具调用被平台排到了一起，结果放在后面。'}
+          这个模型在思考模式下调用工具后，要求把推理和那次回复的全部调用一起原样传回
+        </Label>
+      )}
       {Array.isArray(step.request?.tools) && <><Label>tools</Label>{step.request.tools.map((t: { name?: string }) => t?.name).join(', ')}</>}
       {round.attempts.slice(0, -1).map((a, i) => (
         <span key={i}><Label>第 {i + 1} 次请求失败，原样重发</Label><span className="text-destructive">{String(a.error)}</span></span>

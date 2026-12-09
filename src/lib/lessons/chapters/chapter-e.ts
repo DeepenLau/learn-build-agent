@@ -452,37 +452,50 @@ async function main() {
     body: [
       '一步步即兴发挥有时会走偏。对于步骤清晰的任务，可以先用一次结构化调用列出计划 <code>steps: string[]</code>，再逐条执行。',
       '起点代码跳过规划，直接把复杂目标丢给模型，没有形成分步计划和每步产出。',
+      '已提供的 <code>runStep</code> 用 E1 讲过的流式输出，运行时能看到每一步边生成边打印。打印计划的那行也已经写好，放在解析出 <code>plan</code> 之后。',
     ],
     task: [
-      '先请求一次模型（带"拆解步骤/计划"的 <code>instructions</code> 和 <code>json_schema</code>），解析出 <code>plan: string[]</code>。',
-      '依次执行每一步（调用已提供的 <code>runStep</code> 逻辑或带工具的循环），把每步输出收集进 <code>results</code>。',
+      '先请求一次模型（带"拆解步骤/计划"的 <code>instructions</code> 和 <code>json_schema</code>），解析出 <code>plan: string[]</code>。在 <code>instructions</code> 里限定最多 3 步，每步都要能直接用天气工具或前面的结果完成。',
+      '依次执行每一步（调用已提供的 <code>runStep</code> 逻辑或带工具的循环），把每步输出收集进 <code>results</code>。交给模型的提示里写上当前步骤、总目标和已有结果。',
       '返回 <code>{ plan, results, summary }</code>，其中 <code>summary</code> 是最后一步的结果。',
     ],
     api: [
-      ['client.responses.create({ model, instructions, input, text, tools })', '带计划 instructions + json_schema 时返回 { steps: string[] }。'],
+      ['client.responses.create({ model, instructions, input, text, tools })', '带计划 instructions + json_schema 时返回 { steps: string[] }。format 里加 <code>strict: true</code>，OpenAI 会严格按 schema 生成；开了 strict，数组要写 <code>items</code>，对象要写 <code>additionalProperties: false</code>。'],
       ['tools / runTool(call)', '执行具体步骤时调用天气工具。'],
     ],
     hints: [
-      '执行一步时，可以把之前步骤的 <code>results</code> 拼进提示，让最后一步"汇总对比"能看到前面查到的温度。',
+      '执行一步时，提示里只有步骤本身的话，模型不知道要查哪座城市。把总目标和之前步骤的 <code>results</code> 一起拼进去，最后一步"汇总对比"也就能看到前面查到的温度。当前步骤放在最前面，让模型先看到这一步要做什么。',
       '每步跑一个小型工具循环（最多 3 步），拿到文本结果后 push 进 <code>results</code>。',
+      '有些服务（比如 DeepSeek）不一定严格遵守 schema，返回的 JSON 可能多出内容。<code>JSON.parse</code> 报错时，先在轨迹里看规划那一轮模型原样返回了什么。',
     ],
-    after: '先规划再执行（Plan-and-Execute）让过程更可控，也方便在执行前把计划展示给人确认或修改。代价是多了规划的延迟，任务太简单时反而没必要。',
+    after: '先规划再执行（Plan-and-Execute）让过程更可控，也方便在执行前把计划展示给人确认或修改。代价是多了一次规划请求的延迟。计划每多一步，执行时还要多一到两次模型请求，所以规划时要限定步数。任务太简单时，就不用规划了。',
     tryNext: '把目标改成"对比上海和广州的天气"，观察生成的 plan 是否自动换成了上海和广州。',
     file: 'plan-and-execute.ts', provides: ['tools', 'runTool'], exports: ['main', 'planAndExecute'],
+    realCap: 12,
     starter: `import OpenAI from "openai";
 
 const client = new OpenAI();
 
 // 已提供：tools、runTool()
 
+// 执行一步：用 E1 讲过的流式输出，边生成边打印
 async function runStep(task: string) {
+  console.log("\\n▶ " + task.split("\\n")[0]);
   const input: any[] = [{ role: "user", content: task }];
   for (let i = 0; i < 3; i++) {
-    const res = await client.responses.create({
+    const stream = await client.responses.create({
       model: "gpt-4.1-mini",
       input,
       tools,
+      stream: true,
     });
+    let res: any;
+    for await (const event of stream) {
+      if (event.type === "response.output_text.delta") {
+        process.stdout.write(event.delta);
+      }
+      if (event.type === "response.completed") res = event.response;
+    }
     const calls = res.output.filter((o: any) => o.type === "function_call");
     if (calls.length === 0) return res.output_text;
     for (const c of calls) input.push(c, runTool(c));
@@ -497,7 +510,11 @@ async function planAndExecute(goal: string) {
 }
 
 async function main() {
-  console.log(await planAndExecute("对比杭州和北京的天气并给出总结"));
+  const goal = "对比杭州和北京的天气并给出总结";
+  const { plan, results } = await planAndExecute(goal);
+  console.log(
+    "\\n\\n计划 " + plan.length + " 步，执行了 " + results.length + " 步",
+  );
 }
 `,
     practice: `import OpenAI from "openai";
@@ -506,14 +523,24 @@ const client = new OpenAI();
 
 // 已提供：tools、runTool()
 
+// 执行一步：用 E1 讲过的流式输出，边生成边打印
 async function runStep(task: string) {
+  console.log("\\n▶ " + task.split("\\n")[0]);
   const input: any[] = [{ role: "user", content: task }];
   for (let i = 0; i < 3; i++) {
-    const res = await client.responses.create({
+    const stream = await client.responses.create({
       model: "gpt-4.1-mini",
       input,
       tools,
+      stream: true,
     });
+    let res: any;
+    for await (const event of stream) {
+      if (event.type === "response.output_text.delta") {
+        process.stdout.write(event.delta);
+      }
+      if (event.type === "response.completed") res = event.response;
+    }
     const calls = res.output.filter((o: any) => o.type === "function_call");
     if (calls.length === 0) return res.output_text;
     for (const c of calls) input.push(c, runTool(c));
@@ -525,35 +552,44 @@ async function planAndExecute(goal: string) {
   // 1. 先让模型产出结构化步骤计划
 @@  const planRes = await client.responses.create({
 @@    model: "gpt-4.1-mini",
-@@    instructions: "把目标拆解成按顺序执行的简短计划步骤，输出 JSON。",
+@@    instructions:
+@@      "把目标拆成按顺序执行的计划，最多 3 步，每一步都要能直接用天气工具或前面的结果完成。输出 JSON。",
 @@    input: goal,
 @@    text: {
 @@      format: {
 @@        type: "json_schema",
 @@        name: "plan",
+@@        strict: true,
 @@        schema: {
 @@          type: "object",
-@@          properties: { steps: { type: "array" } },
+@@          properties: {
+@@            steps: { type: "array", items: { type: "string" } },
+@@          },
 @@          required: ["steps"],
+@@          additionalProperties: false,
 @@        },
 @@      },
 @@    },
 @@  });
 @@  const plan: string[] = JSON.parse(planRes.output_text).steps;
+  console.log("计划：\\n" + plan.map((s, i) => i + 1 + ". " + s).join("\\n"));
   // 2. 按计划逐步执行，把前序结果传给后续步骤
 @@  const results: string[] = [];
 @@  for (const step of plan) {
-    // 拼上已有结果再执行当前步骤
-@@    const prompt = results.length
-@@      ? step + "\\n已有结果：" + results.join("；")
-@@      : step;
+    // 当前步骤放在最前面，再带上总目标和已有结果
+@@    const done = results.length ? "\\n已有结果：" + results.join("；") : "";
+@@    const prompt = "当前步骤：" + step + "\\n总目标：" + goal + done;
 @@    results.push(await runStep(prompt));
 @@  }
   return { plan, results, summary: results[results.length - 1] || "" };
 }
 
 async function main() {
-  console.log(await planAndExecute("对比杭州和北京的天气并给出总结"));
+  const goal = "对比杭州和北京的天气并给出总结";
+  const { plan, results } = await planAndExecute(goal);
+  console.log(
+    "\\n\\n计划 " + plan.length + " 步，执行了 " + results.length + " 步",
+  );
 }
 `,
     checks: [
@@ -569,9 +605,17 @@ async function main() {
         const r = await ctx.exp.planAndExecute('对比上海和广州的天气并给出总结');
         ctx.expect(r.plan.some((s: string) => s.includes('上海')) && r.summary.includes('16°C') && r.summary.includes('24°C'), `返回：${JSON.stringify(r)}`);
       }},
+      { label: '执行每一步时带上了总目标', test: async (ctx) => {
+        const goal = '对比杭州和北京的天气并给出总结';
+        await ctx.exp.planAndExecute(goal);
+        const asks = ctx.trace().filter((s) => s.kind === 'model' && Array.isArray(s.request.input)).map((s) => String(s.request.input[0]?.content ?? ''));
+        const missing = asks.find((a: string) => !a.includes(goal));
+        ctx.expect(asks.length > 0 && missing === undefined, asks.length ? `这一步的提示里没有总目标：${missing}` : '没有执行任何步骤。');
+      }},
     ],
     mistakes: [
-      { name: '没有把前序结果传给汇总步骤', replace: ['    const prompt = results.length\n      ? step + "\\n已有结果：" + results.join("；")\n      : step;', '    const prompt = step;'], fails: '按计划依次执行并汇总两地温度' },
+      { name: '没有把前序结果传给汇总步骤', replace: ['const done = results.length ? "\\n已有结果：" + results.join("；") : "";', 'const done = "";'], fails: '按计划依次执行并汇总两地温度' },
+      { name: '执行步骤时没带总目标', replace: [' + "\\n总目标：" + goal', ''], fails: '执行每一步时带上了总目标' },
     ],
   },
 
@@ -597,6 +641,7 @@ async function main() {
     after: '多 Agent 协作最常见的落地写法，是让主 Agent 把子 Agent 当成普通工具来调用：上下文隔离、权限隔离、接口也简单。',
     tryNext: '打印主 Agent 最后一次请求的 input，确认里面只有子 Agent 的总结，没有子 Agent 内部的天气/待办原始工具轨迹。',
     file: 'sub-agent.ts', provides: ['tools', 'todoTools', 'runTool'], exports: ['main', 'runSubAgent', 'runOrchestrator'],
+    realCap: 12,
     starter: `import OpenAI from "openai";
 
 const client = new OpenAI();
@@ -1043,6 +1088,7 @@ async function main() {
     after: '看懂了手写的 20 行循环，再看任何 Agent 框架都不再是黑盒：你可以清楚判断什么时候该直接手写循环，什么时候才值得引入框架。',
     tryNext: '把问题换成"杭州现在适合跑步吗？"，观察 StateGraph 的 model -> tools -> model 走了两圈。',
     file: 'framework-loop.ts', provides: ['tools', 'runTool', 'StateGraph', 'START', 'END', 'SdkAgent', 'runSdkAgent'], exports: ['main', 'compareFrameworks'],
+    realCap: 12,
     starter: `import OpenAI from "openai";
 
 const client = new OpenAI();

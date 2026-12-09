@@ -15,7 +15,7 @@ export const BASE_URL_PRESETS = [
   { label: 'DeepSeek', baseURL: 'https://api.deepseek.com', model: 'deepseek-flash' },
 ];
 
-/** 一次运行最多请求几次真实模型，防止循环写错时一直扣费。 */
+/** 一次运行默认最多请求几次真实模型，防止循环写错时一直扣费。步骤多的课在课时数据里用 realCap 放宽。 */
 export const REAL_CALL_CAP = 6;
 
 const MAX_BODY = 256 * 1024;

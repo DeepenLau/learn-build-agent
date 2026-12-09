@@ -83,7 +83,7 @@ export function RealModelButton() {
         <ul className="list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-muted-foreground">
           <li><b className="font-medium text-foreground">建议用单独的临时 Key</b>，设好额度上限，练完删除。</li>
           <li>服务要兼容 OpenAI 的 Responses 接口，并允许浏览器直接请求。请求从你的浏览器直接发出，不经过本站服务器。</li>
-          <li>代码里的 <code className={code}>model</code> 会自动换成这里的模型名，<code className={code}>baseURL</code> 和 <code className={code}>apiKey</code> 不用改。每次运行最多请求 {REAL_CALL_CAP} 次。</li>
+          <li>代码里的 <code className={code}>model</code> 会自动换成这里的模型名，<code className={code}>baseURL</code> 和 <code className={code}>apiKey</code> 不用改。每次运行一般最多请求 {REAL_CALL_CAP} 次，步骤多的课会多给一些。</li>
         </ul>
         <form id="real-model-settings" className="grid gap-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
           <div className="grid gap-1.5">

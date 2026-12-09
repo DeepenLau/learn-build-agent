@@ -5,6 +5,7 @@ import { compileLesson } from '../src/lib/lessons/compile';
 import { PRETTIER_OPTIONS } from '../src/lib/lessons/format';
 import { lessonOrder, lessons } from '../src/lib/lessons/curriculum';
 import { parsePractice, realign, referenceOf } from '../src/lib/lessons/practice';
+import { REAL_CALL_CAP } from '../src/lib/lessons/real-model';
 import { runLesson, type RunOutcome } from '../src/lib/lessons/runner';
 import type { Lesson } from '../src/lib/lessons/types';
 
@@ -47,6 +48,14 @@ for (const id of lessonOrder) {
       const results = await submit(lesson, referenceOf(lesson));
       const failed = firstFailure(results);
       assert.equal(failed, undefined, failed ? `${failed.label}：${failed.error?.message}` : '');
+    });
+
+    await t.test('真实运行的请求上限至少是参考实现在模拟模型下请求次数的两倍', async () => {
+      const out = await run(lesson, referenceOf(lesson));
+      assert.equal(out.mode, 'run');
+      const { calls } = out as Extract<RunOutcome, { mode: 'run' }>;
+      const cap = lesson.realCap ?? REAL_CALL_CAP;
+      assert.ok(calls * 2 <= cap, `参考实现请求了 ${calls} 次模型，真实运行上限是 ${cap}，在课时数据里把 realCap 至少设成 ${calls * 2}`);
     });
 
     await t.test('逐字符照着敲完，结果与参考实现一致，待写标记不偏移', () => {

@@ -118,6 +118,7 @@ async function main() {
     after: '步数上限是最便宜的一道保险。真实的 Agent 通常还会限制总时长、Token 总量和单个工具的调用次数，2.5 课处理超时。',
     tryNext: '用 maxSteps = 1 问一个普通问题，看看上限太小会怎样。',
     file: 'max-steps.ts', provides: ['tools', 'runTool'], exports: ['main', 'runAgent'],
+    realCap: 10,
     starter: `import OpenAI from "openai";
 
 const client = new OpenAI();

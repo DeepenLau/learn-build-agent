@@ -136,6 +136,67 @@ async function main() {
   });
 });
 
+const thinking = {
+  id: 'rs_1', type: 'reasoning', summary: [],
+  content: [{ type: 'reasoning_text', text: '要先查杭州的天气。' }],
+};
+const toolCall = { id: 'fc_1', type: 'function_call', call_id: 'call_1', name: 'get_weather', arguments: '{"city":"杭州"}' };
+const toolCall2 = { id: 'fc_2', type: 'function_call', call_id: 'call_2', name: 'get_air_quality', arguments: '{"city":"杭州"}' };
+const preamble = { id: 'msg_1', type: 'message', role: 'assistant', content: [{ type: 'output_text', text: '我查一下。' }] };
+const toolLoop = (pushAll: boolean) => `import OpenAI from "openai";
+const client = new OpenAI();
+async function main() {
+  const input: any[] = [{ role: "user", content: "杭州天气怎么样" }];
+  for (let i = 0; i < 3; i++) {
+    const res = await client.responses.create({ model: "gpt-4.1-mini", input });
+    const calls = res.output.filter((o: any) => o.type === "function_call");
+    if (calls.length === 0) return console.log(res.output_text);
+    ${pushAll ? 'input.push(...res.output);' : ''}
+    for (const c of calls) {
+      ${pushAll ? '' : 'input.push(c);'}
+      input.push({ type: "function_call_output", call_id: c.call_id, output: "晴 26°C" });
+    }
+  }
+}`;
+
+test('思考模式：只传回 function_call 时，平台把同一次回复里的 reasoning 补回 input', async () => {
+  for (const pushAll of [false, true]) {
+    let n = 0;
+    await withFakeFetch(() => Response.json(n++ === 0 ? { id: 'resp_1', status: 'completed', output: [thinking, toolCall] } : completed('杭州晴，26°C。')), async (seen) => {
+      const out = await realRun(toolLoop(pushAll), { baseURL: 'https://api.deepseek.com', apiKey: 'sk-ds-real', model: 'deepseek-v4-pro' });
+      assert.equal(out.error, null);
+      assert.deepEqual(out.logs.map((l) => l.t), ['杭州晴，26°C。']);
+      // reasoning 紧挨在它引出的 function_call 前面，自己传回过的不会重复
+      const input = (seen[1].body as { input: { type?: string }[] }).input;
+      assert.deepEqual(input.map((i) => i.type ?? 'message'), ['message', 'reasoning', 'function_call', 'function_call_output'], `pushAll=${pushAll}`);
+      assert.deepEqual(input[1], thinking);
+      // 轨迹里记下补回了几条
+      const steps = out.trace.filter((t) => t.kind === 'model');
+      assert.equal(steps[1].restoredReasoning, pushAll ? undefined : 1);
+    });
+  }
+});
+
+test('思考模式：一次回复里有两个工具调用、调用和结果交替放回时，同一次回复的调用排在一起', async () => {
+  for (const pushAll of [false, true]) {
+    let n = 0;
+    await withFakeFetch(() => Response.json(n++ === 0 ? { id: 'resp_1', status: 'completed', output: [thinking, preamble, toolCall, toolCall2] } : completed('杭州晴，空气良。')), async (seen) => {
+      const out = await realRun(toolLoop(pushAll), { baseURL: 'https://api.deepseek.com', apiKey: 'sk-ds-real', model: 'deepseek-v4-pro' });
+      assert.equal(out.error, null);
+      const input = (seen[1].body as { input: { type?: string; call_id?: string }[] }).input;
+      assert.deepEqual(
+        input.map((i) => `${i.type ?? 'message'}${i.call_id ? ':' + i.call_id : ''}`),
+        pushAll
+          ? ['message', 'reasoning', 'message', 'function_call:call_1', 'function_call:call_2', 'function_call_output:call_1', 'function_call_output:call_2']
+          : ['message', 'reasoning', 'function_call:call_1', 'function_call:call_2', 'function_call_output:call_1', 'function_call_output:call_2'],
+        `pushAll=${pushAll}`,
+      );
+      const step = out.trace.filter((t) => t.kind === 'model')[1];
+      assert.equal(step.regroupedCalls, pushAll ? undefined : true);
+    });
+  }
+});
+
 test('服务地址无效或没有 Key 时报错，不发请求', async () => {
   await withFakeFetch(() => Response.json(completed('ok')), async (seen) => {
     const source = `import OpenAI from "openai";
@@ -214,6 +275,19 @@ async function main() {
 }`);
     assert.match(out.error?.message ?? '', /最多请求 6 次/);
     assert.equal(seen.length, 6);
+  });
+});
+
+test('课时可以放宽真实运行的请求上限', async () => {
+  await withFakeFetch(() => Response.json(completed('again')), async (seen) => {
+    const out = await runLesson({ mode: 'run', js: compile(`import OpenAI from "openai";
+const client = new OpenAI();
+async function main() {
+  for (let i = 0; i < 20; i++) await client.responses.create({ model: "gpt-4.1-mini", input: "hi" });
+}`), exports: ['main'], provides: [], timeMs: 5000, real: { config: OPENAI, cap: 10 } });
+    assert.equal(out.mode, 'run');
+    assert.match((out as Extract<RunOutcome, { mode: 'run' }>).error?.message ?? '', /这一课真实运行最多请求 10 次/);
+    assert.equal(seen.length, 10);
   });
 });
 

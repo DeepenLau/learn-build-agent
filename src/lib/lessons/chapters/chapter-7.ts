@@ -24,6 +24,7 @@ export const chapter7: Record<string, LessonData> = {
     after: '有了固定评测集，你就不用靠记忆判断"这次改得好不好"。但只看最终文字还不够，下一课检查执行轨迹。',
     tryNext: '往 cases 里加一条期望 "99°C" 的用例，观察 details 和 passRate 的变化。',
     file: 'first-eval.ts', provides: ['miniAgent'], exports: ['main', 'runEval'],
+    realCap: 12,
     starter: `// 已提供：miniAgent(question) -> Promise<{ answer, steps }>
 
 async function runEval(
@@ -376,6 +377,7 @@ async function main() {
     after: '每次改提示词、换模型、改工具描述，都跑一遍这套回归对比。到这里你已经掌握了构建、保护和验证一个 Agent 的全套基本功，最后一课是结业挑战。',
     tryNext: '试着用"只用一句话简短回答，保留温度和建议。"作为 candidate，看看能不能安全上线。',
     file: 'prompt-regression.ts', provides: ['miniAgent'], exports: ['main', 'comparePrompts'],
+    realCap: 24,
     starter: `// 已提供：miniAgent(question, { instructions })
 
 async function comparePrompts(

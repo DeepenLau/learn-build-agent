@@ -724,13 +724,63 @@ export const GUEST_RUNTIME = String.raw`
     if (r.status) e.status = r.status;
     return e;
   }
+  // 思考模式的模型（如 DeepSeek）请求工具以后，下一轮要把同一次回复里的推理（reasoning）原样传回，否则报 400。
+  // 它还把一段连续的 function_call 当成一条助手消息：调用和结果交替放回时，第二个调用会变成一条没有推理的新消息。
+  // 课程按 OpenAI 的写法只传回 function_call，并且调用、结果交替放回。这里按 call_id 找回漏传的推理，
+  // 补在第一个调用前面，再把同一次回复的调用排到一起、结果放在后面。换了服务，课时代码也不用改
+  var reasoningByCall = {};
+  var reasoningKey = function (item) { return item.id ? 'id:' + item.id : JSON.stringify(item); };
+  function rememberReasoning(response) {
+    var output = response && Array.isArray(response.output) ? response.output : [];
+    var reasoning = output.filter(function (o) { return o && o.type === 'reasoning'; });
+    if (reasoning.length === 0) return;
+    output.forEach(function (o) { if (o && o.type === 'function_call' && o.call_id) reasoningByCall[o.call_id] = reasoning; });
+  }
+  function restoreReasoning(req) {
+    var none = { req: req, restored: 0, regrouped: false };
+    if (!req || !Array.isArray(req.input)) return none;
+    var items = req.input;
+    var present = {};
+    items.forEach(function (it) { if (it && it.type === 'reasoning') present[reasoningKey(it)] = true; });
+    var input = [];
+    var taken = {};
+    var restored = 0;
+    var regrouped = false;
+    var isToolItem = function (x) { return x && (x.type === 'function_call' || x.type === 'function_call_output'); };
+    for (var i = 0; i < items.length; i++) {
+      if (taken[i]) continue;
+      var it = items[i];
+      var group = it && it.type === 'function_call' && reasoningByCall[it.call_id];
+      if (!group) { input.push(it); continue; }
+      group.forEach(function (r) {
+        var key = reasoningKey(r);
+        if (!present[key]) { present[key] = true; input.push(r); restored++; }
+      });
+      input.push(it);
+      // 后面紧跟的工具调用和结果里，同一次回复的调用提到前面来
+      var passed = false;
+      for (var j = i + 1; j < items.length && isToolItem(items[j]); j++) {
+        var x = items[j];
+        if (x.type === 'function_call' && reasoningByCall[x.call_id] === group) {
+          input.push(x); taken[j] = true;
+          if (passed) regrouped = true;
+        } else passed = true;
+      }
+    }
+    if (!restored && !regrouped) return none;
+    return { req: Object.assign({}, req, { input: input }), restored: restored, regrouped: regrouped };
+  }
   function realStart(req, requestOptions) {
     calls++;
-    if (calls > activeCap) { trace.push({ kind: 'limit', n: ++seq }); throw MockError('平台中止：这次运行已经请求了 ' + activeCap + ' 次真实模型。为了不一直扣费，真实运行每次最多请求 ' + activeCap + ' 次。', true); }
+    if (calls > activeCap) { trace.push({ kind: 'limit', n: ++seq }); throw MockError('平台中止：这次运行已经请求了 ' + activeCap + ' 次真实模型。为了不一直扣费，这一课真实运行最多请求 ' + activeCap + ' 次。', true); }
     var signal = requestOptions && requestOptions.signal;
     // 课时代码里的模型名是按 OpenAI 写的，换成学习者保存的模型名，换了服务也不用改代码
     if (realModelName && req && typeof req === 'object') req = Object.assign({}, req, { model: realModelName });
+    var patched = restoreReasoning(req);
+    req = patched.req;
     var step = { kind: 'model', n: ++seq, request: clone(req), signal: !!signal, real: true, pending: true };
+    if (patched.restored) step.restoredReasoning = patched.restored;
+    if (patched.regrouped) step.regroupedCalls = true;
     trace.push(step);
     if (signal && signal.aborted) { delete step.pending; step.error = '请求被取消（AbortError）'; throw realError({ name: 'AbortError', message: '请求已取消' }); }
     var id = __hostModelStart(JSON.stringify(req === undefined ? null : req));
@@ -748,6 +798,7 @@ export const GUEST_RUNTIME = String.raw`
     var r = JSON.parse(await __hostModelResult(call.id));
     call.finish(r);
     call.step.response = clone(r.response);
+    rememberReasoning(r.response);
     return r.response;
   }
   function realStream(req, requestOptions) {
@@ -760,7 +811,7 @@ export const GUEST_RUNTIME = String.raw`
         if (!r.ok) { done = true; call.finish(r); }
         if (r.done) { done = true; call.finish(r); return { done: true, value: undefined }; }
         var event = r.event;
-        if (event && event.response && /^response\.(completed|incomplete|failed)$/.test(event.type)) call.step.response = clone(event.response);
+        if (event && event.response && /^response\.(completed|incomplete|failed)$/.test(event.type)) { call.step.response = clone(event.response); rememberReasoning(event.response); }
         return { done: false, value: event };
       },
       // for await 里 break 或抛错时，取消还没读完的请求
@@ -1090,7 +1141,7 @@ export const GUEST_RUNTIME = String.raw`
     calls = 0; trace = []; logs = []; seq = 0; toolSeq = 0;
     todos = clone(DEFAULT_TODOS); nextTodoId = 4;
     faultCounts = {}; flakySeen = {}; idemStore = {};
-    checkpoints = {}; memories = {};
+    checkpoints = {}; memories = {}; reasoningByCall = {};
     var p = provides || [];
     mcpOwnServer = p.indexOf('McpServer') >= 0; stdioFactory = null;
     activeCap = (p.indexOf('miniAgent') >= 0 || p.indexOf('StateGraph') >= 0) ? 40 : 12;
