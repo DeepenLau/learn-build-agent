@@ -19,8 +19,6 @@ export const PROVIDED_NAMES = [
   'McpServer',
   'serveStdio',
   'runAgent',
-  'checkpointStore',
-  'memoryStore',
   'StateGraph',
   'START',
   'END',

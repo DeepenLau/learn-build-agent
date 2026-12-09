@@ -808,7 +808,8 @@ async function main() {
     goal: '每完成一步工具调用就保存任务检查点；中断恢复后从断点接着跑，不重复调用已完成的工具。',
     body: [
       '跑了三步的任务如果中途断电、进程重启或等人工审批暂停，从头再跑既浪费钱又可能重复执行副作用。保存任务检查点（checkpoint）就能从断点接着跑。',
-      '本课用 <code>checkpointStore</code> 模拟持久化存储。起点代码每次都新建空 <code>input</code>，恢复后会把查天气再跑一遍。',
+      '文件开头已经写好一个简易的 <code>checkpointStore</code>：<code>save</code> 把检查点转成 JSON 字符串存进 <code>Map</code>，<code>load</code> 读出来再解析。存成字符串跟写进文件或数据库一样，读出来的是一份新副本，之后再往 <code>input</code> 里加内容，已经存下的检查点不会跟着变。',
+      '起点代码每次都新建空 <code>input</code>，恢复后会把查天气再跑一遍。',
     ],
     task: [
       '启动时先用 <code>checkpointStore.load(taskId)</code> 恢复 <code>input</code> 和已执行步数；没有就新建。',
@@ -816,7 +817,7 @@ async function main() {
       '支持 <code>pauseAfterStep</code> 参数模拟中断：如果已到达暂停点，返回 <code>{ status: "paused", answer: "" }</code>；拿到最终回答后保存 <code>status: "done"</code> 并返回。',
     ],
     api: [
-      ['checkpointStore', '包含 save(taskId, data)、load(taskId)、clear(taskId) 的检查点存储。'],
+      ['checkpointStore', '写在文件开头的检查点存储：save(taskId, data) 保存一份检查点，load(taskId) 读出来，没存过时返回 null。'],
       ['model / tools / runTool', '同主线课程。'],
     ],
     hints: [
@@ -825,12 +826,25 @@ async function main() {
     ],
     after: '真实环境里，检查点会写进数据库或由 Temporal、LangGraph Checkpointer 这类引擎托管。核心数据结构就是你刚才保存的 input 和 status。',
     tryNext: '任务完成后再用同一个 taskId 再调一次 runWithCheckpoint，确认模型请求次数为 0。',
-    file: 'checkpoints.ts', provides: ['tools', 'runTool', 'checkpointStore'], exports: ['main', 'runWithCheckpoint'],
+    file: 'checkpoints.ts', provides: ['tools', 'runTool'], exports: ['main', 'runWithCheckpoint'],
     starter: `import OpenAI from "openai";
 
 const client = new OpenAI();
 
-// 已提供：tools、runTool()、checkpointStore
+// 已提供：tools、runTool()
+
+// 简易检查点存储：检查点转成 JSON 字符串存进 Map，读的时候再解析出来。
+// 换成写文件或数据库，用法不变
+const storage = new Map<string, string>();
+const checkpointStore = {
+  save(taskId: string, data: any) {
+    storage.set(taskId, JSON.stringify(data));
+  },
+  load(taskId: string) {
+    const text = storage.get(taskId);
+    return text ? JSON.parse(text) : null;
+  },
+};
 
 async function runWithCheckpoint(
   taskId: string,
@@ -869,7 +883,20 @@ async function main() {
 
 const client = new OpenAI();
 
-// 已提供：tools、runTool()、checkpointStore
+// 已提供：tools、runTool()
+
+// 简易检查点存储：检查点转成 JSON 字符串存进 Map，读的时候再解析出来。
+// 换成写文件或数据库，用法不变
+const storage = new Map<string, string>();
+const checkpointStore = {
+  save(taskId: string, data: any) {
+    storage.set(taskId, JSON.stringify(data));
+  },
+  load(taskId: string) {
+    const text = storage.get(taskId);
+    return text ? JSON.parse(text) : null;
+  },
+};
 
 async function runWithCheckpoint(
   taskId: string,
@@ -950,6 +977,7 @@ async function main() {
     goal: '把用户提到的常驻城市和回答风格存进 memoryStore，新会话自动注入 instructions。',
     body: [
       '第 3 章的上下文只在同一次对话里有效；关掉窗口重开一个新会话，<code>input</code> 又清空了。跨会话记忆的做法是把长期偏好存进外部存储，每次开新会话时读出来拼进 <code>instructions</code>。',
+      '文件开头已经写好一个简易的 <code>memoryStore</code>：<code>set</code> 把用户的偏好转成 JSON 字符串存进 <code>Map</code>，<code>get</code> 读出来再解析，没存过时返回空对象 <code>{}</code>。<code>get</code> 拿到的是一份副本，改了 <code>prefs</code> 要再调用 <code>set</code> 写回去才算存下。',
       '起点代码没有读写 <code>memoryStore</code>，所以第二段新会话问"我这边今天多少度？"时，模型完全不知道你在哪。',
     ],
     task: [
@@ -958,7 +986,7 @@ async function main() {
       '把记住的偏好拼成 <code>instructions</code>（例如 <code>"用户常驻城市：" + prefs.city</code>，如果 <code>brief</code> 再加"只用一句话简短回答"）发给模型。',
     ],
     api: [
-      ['memoryStore', '提供 get(userId) 和 set(userId, prefs) 的跨会话记忆存储。'],
+      ['memoryStore', '写在文件开头的跨会话记忆存储：get(userId) 读出偏好，没存过时返回 {}；set(userId, prefs) 保存偏好。'],
       ['client.responses.create({ model, instructions, input, tools })', '问"我这边多少度？"时会从 instructions 里找用户常驻城市。'],
     ],
     hints: [
@@ -967,12 +995,25 @@ async function main() {
     ],
     after: '短期上下文靠 input，长期偏好靠外部记忆库。记得让用户能查看、修改和清空自己的记忆，避免存进过时或错误的信息。',
     tryNext: '换一个 userId（如 "u2"）问"我这边多少度？"，确认不同用户的记忆互相隔离。',
-    file: 'user-memory.ts', provides: ['tools', 'runTool', 'memoryStore'], exports: ['main', 'chatSession'],
+    file: 'user-memory.ts', provides: ['tools', 'runTool'], exports: ['main', 'chatSession'],
     starter: `import OpenAI from "openai";
 
 const client = new OpenAI();
 
-// 已提供：tools、runTool()、memoryStore
+// 已提供：tools、runTool()
+
+// 简易记忆存储：每个用户的偏好转成 JSON 字符串存进 Map，读的时候再解析出来。
+// 换成写文件或数据库，用法不变
+const storage = new Map<string, string>();
+const memoryStore = {
+  get(userId: string) {
+    const text = storage.get(userId);
+    return text ? JSON.parse(text) : {};
+  },
+  set(userId: string, prefs: any) {
+    storage.set(userId, JSON.stringify(prefs));
+  },
+};
 
 async function chatSession(userId: string, question: string) {
   // TODO：没有读写 memoryStore，新会话记不住用户偏好
@@ -1002,7 +1043,20 @@ async function main() {
 
 const client = new OpenAI();
 
-// 已提供：tools、runTool()、memoryStore
+// 已提供：tools、runTool()
+
+// 简易记忆存储：每个用户的偏好转成 JSON 字符串存进 Map，读的时候再解析出来。
+// 换成写文件或数据库，用法不变
+const storage = new Map<string, string>();
+const memoryStore = {
+  get(userId: string) {
+    const text = storage.get(userId);
+    return text ? JSON.parse(text) : {};
+  },
+  set(userId: string, prefs: any) {
+    storage.set(userId, JSON.stringify(prefs));
+  },
+};
 
 async function chatSession(userId: string, question: string) {
   // 1. 读取该用户的长期偏好，并从当前话里更新偏好
@@ -1061,6 +1115,7 @@ async function main() {
     ],
     mistakes: [
       { name: '忘了把 instructions 传给 model', replace: ['      instructions,\n      input,', '      input,'], fails: '新会话能记住上一会话说过的城市并查出温度' },
+      { name: '改了偏好但没写回 memoryStore', replace: ['  memoryStore.set(userId, prefs);\n', ''], fails: '新会话能记住上一会话说过的城市并查出温度' },
     ],
   },
 

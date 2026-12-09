@@ -55,7 +55,6 @@ export const GUEST_RUNTIME = String.raw`
   var calls = 0, trace = [], logs = [], seq = 0, toolSeq = 0;
   var todos = [], nextTodoId = 4;
   var faultCounts = {}, flakySeen = {}, idemStore = {};
-  var checkpoints = {}, memories = {};
   var clone = function (v) { return JSON.parse(JSON.stringify(v === undefined ? null : v)); };
 
   function MockError(message, limit, extra) {
@@ -678,7 +677,7 @@ export const GUEST_RUNTIME = String.raw`
     return { answer: '已达到步数上限', steps: steps };
   }
 
-  // ---------------- 选修课运行时（E1 / E2 / E3 / E6 / E7 / E8） ----------------
+  // ---------------- 选修课运行时（E1 / E2 / E3 / E8） ----------------
   // E1 流式输出模拟模型
   function modelStream(req, options) {
     var signal = options && options.signal;
@@ -1044,20 +1043,6 @@ export const GUEST_RUNTIME = String.raw`
     }
   }
 
-  // E6 检查点存储
-  var checkpointStore = {
-    save: function (taskId, data) { checkpoints[taskId] = clone(data); },
-    load: function (taskId) { return checkpoints[taskId] ? clone(checkpoints[taskId]) : null; },
-    clear: function (taskId) { delete checkpoints[taskId]; }
-  };
-
-  // E7 跨会话记忆存储
-  var memoryStore = {
-    get: function (userId) { return memories[userId] ? clone(memories[userId]) : {}; },
-    set: function (userId, data) { memories[userId] = clone(data); },
-    clear: function (userId) { delete memories[userId]; }
-  };
-
   // E8 极简 LangGraph StateGraph 与 OpenAI Agents SDK 等价接口
   var START = '__start__';
   var END = '__end__';
@@ -1141,7 +1126,7 @@ export const GUEST_RUNTIME = String.raw`
     calls = 0; trace = []; logs = []; seq = 0; toolSeq = 0;
     todos = clone(DEFAULT_TODOS); nextTodoId = 4;
     faultCounts = {}; flakySeen = {}; idemStore = {};
-    checkpoints = {}; memories = {}; reasoningByCall = {};
+    reasoningByCall = {};
     var p = provides || [];
     mcpOwnServer = p.indexOf('McpServer') >= 0; stdioFactory = null;
     activeCap = (p.indexOf('miniAgent') >= 0 || p.indexOf('StateGraph') >= 0) ? 40 : 12;
@@ -1166,8 +1151,6 @@ export const GUEST_RUNTIME = String.raw`
     McpServer: McpServer,
     serveStdio: serveStdio,
     runAgent: mcpRunAgent,
-    checkpointStore: checkpointStore,
-    memoryStore: memoryStore,
     StateGraph: StateGraph,
     START: START,
     END: END,
@@ -1178,7 +1161,7 @@ export const GUEST_RUNTIME = String.raw`
     'getWeather', 'getAirQuality', 'tools', 'runTool',
     'listTodos', 'addTodo', 'completeTodo', 'deleteTodo', 'todoTools', 'allTools',
     'z', 'sleep', 'addTodoFlaky', 'miniAgent',
-    'Client', 'StdioClientTransport', 'McpServer', 'serveStdio', 'runAgent', 'checkpointStore', 'memoryStore',
+    'Client', 'StdioClientTransport', 'McpServer', 'serveStdio', 'runAgent',
     'StateGraph', 'START', 'END', 'SdkAgent', 'runSdkAgent'
   ];
   var load = function (provides) {
