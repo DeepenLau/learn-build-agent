@@ -12,7 +12,7 @@ export const codingChapterE: Record<string, LessonData> = {
     body: [
       '前面几章的输出面板里只有模型流式打出来的回答。Agent 修测试要请求七八次模型，中间读了哪些文件、改了哪里、测试过没过，用户都看不到。课时页的「执行轨迹」能看到，但那是课程给你的调试面板，你写的 Agent 自己没有。',
       'pi 把循环和界面分开：循环每走一步就发出一个事件，终端界面订阅这些事件来画进度。同一个循环换成别的界面，或者被别的程序调用，都不用改。',
-      '这一课的循环和第 5 章的一样，多了一个可选参数 <code>onEvent</code>。<code>renderEvent</code> 已经写好，它把一个事件画成终端里的一行。运行一次看看：现在输出面板是空的，连最后的回答都没有。',
+      '这一课的循环就是 1.4 写的 agentLoop，多了一个可选参数 <code>onEvent</code>。<code>renderEvent</code> 已经写好，它把一个事件画成终端里的一行。运行一次看看：现在输出面板是空的，连最后的回答都没有。',
     ],
     task: [
       '写 <code>emit</code>：传了 onEvent 才调用。',
@@ -28,7 +28,7 @@ export const codingChapterE: Record<string, LessonData> = {
     hints: ['tool_start 要在 try 之前发，这样工具找不到、参数解析失败也能先显示出来。', '出错时在 catch 里把 <code>isError</code> 设成 true。'],
     after: '现在 Agent 每走一步，输出面板就多一行，和终端里的 coding agent 一样。循环只管发事件，画成什么样由 renderEvent 决定：换成网页、换成 JSON 日志，循环都不用动。pi 的事件还要再细一些，比如每一轮请求模型的开始和结束也各发一个，界面可以趁这时显示"思考中"。',
     tryNext: '改写 renderEvent，让 bash 的结果显示最后一行而不是第一行，看看哪种更有用。',
-    file: 'loop-events.ts', provides: ['streamResponse', 'readTool', 'editTool', 'bashTool'], exports: ['main', 'runAgent'],
+    file: 'loop-events.ts', provides: ['streamResponse', 'readTool', 'editTool', 'bashTool'], exports: ['main', 'agentLoop'],
     realCap: 16,
     starter: `// 已提供：streamResponse()（0.1 写过）、readTool、editTool、bashTool
 
@@ -54,7 +54,7 @@ function renderEvent(event: AgentEvent) {
   if (event.type === "text") process.stdout.write("\\n");
 }
 
-async function runAgent(options: {
+async function agentLoop(options: {
   input: any[];
   tools: any[];
   onEvent?: (event: AgentEvent) => void;
@@ -81,7 +81,8 @@ async function runAgent(options: {
       (item: any) => item.type === "function_call",
     );
     if (calls.length === 0) {
-      return response.output_text;
+      input.push(...response.output);
+      return { text: response.output_text, input };
     }
     for (const call of calls) {
       const args = JSON.parse(call.arguments);
@@ -100,11 +101,11 @@ async function runAgent(options: {
       });
     }
   }
-  return "已达到步数上限";
+  return { text: "已达到步数上限", input };
 }
 
 async function main() {
-  await runAgent({
+  await agentLoop({
     tools: [readTool, editTool, bashTool],
     input: [{ role: "user", content: "npm test 挂了，帮我修好" }],
     onEvent: renderEvent,
@@ -135,7 +136,7 @@ function renderEvent(event: AgentEvent) {
   if (event.type === "text") process.stdout.write("\\n");
 }
 
-async function runAgent(options: {
+async function agentLoop(options: {
   input: any[];
   tools: any[];
   onEvent?: (event: AgentEvent) => void;
@@ -166,7 +167,8 @@ async function runAgent(options: {
     );
     if (calls.length === 0) {
 @@      emit({ type: "text", text: response.output_text });
-      return response.output_text;
+      input.push(...response.output);
+      return { text: response.output_text, input };
     }
     for (const call of calls) {
       const args = JSON.parse(call.arguments);
@@ -190,11 +192,11 @@ async function runAgent(options: {
       });
     }
   }
-  return "已达到步数上限";
+  return { text: "已达到步数上限", input };
 }
 
 async function main() {
-  await runAgent({
+  await agentLoop({
     tools: [readTool, editTool, bashTool],
     input: [{ role: "user", content: "npm test 挂了，帮我修好" }],
     onEvent: renderEvent,
@@ -205,7 +207,7 @@ async function main() {
       { label: '工具前后各发一个事件', test: async (ctx) => {
         const events: any[] = [];
         const read = { name: 'read', description: '读文件', parameters: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] }, execute: () => '# shop\n一个小网店的工具函数库。\n运行测试：npm test' };
-        await ctx.exp.runAgent({ tools: [read], input: [{ role: 'user', content: '这个项目是做什么的？' }], onEvent: (e: any) => events.push(e) });
+        await ctx.exp.agentLoop({ tools: [read], input: [{ role: 'user', content: '这个项目是做什么的？' }], onEvent: (e: any) => events.push(e) });
         const types = events.map((e) => e.type);
         ctx.expect(types[0] === 'tool_start' && types[1] === 'tool_end', `事件依次是：${JSON.stringify(types)}，应该先 tool_start 再 tool_end。`);
         ctx.expect(events[0].name === 'read' && events[0].args && events[0].args.path === 'README.md', `tool_start 要带上工具名和参数，现在是：${JSON.stringify(events[0])}`);
@@ -214,18 +216,18 @@ async function main() {
       { label: '工具出错时 isError 为 true', test: async (ctx) => {
         const events: any[] = [];
         const read = { name: 'read', description: '读文件', parameters: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] }, execute: () => { throw new Error('读不到'); } };
-        await ctx.exp.runAgent({ tools: [read], input: [{ role: 'user', content: '这个项目是做什么的？' }], onEvent: (e: any) => events.push(e) });
+        await ctx.exp.agentLoop({ tools: [read], input: [{ role: 'user', content: '这个项目是做什么的？' }], onEvent: (e: any) => events.push(e) });
         const end = events.find((e) => e.type === 'tool_end');
         ctx.expect(!!end && end.isError === true && String(end.output).startsWith('Error:'), `工具抛错时，tool_end 应该是 isError: true，现在是：${JSON.stringify(end)}`);
       }},
       { label: '最后的回答也发一个事件', test: async (ctx) => {
         const events: any[] = [];
-        const text = await ctx.exp.runAgent({ tools: [], input: [{ role: 'user', content: '这个项目是做什么的？' }], onEvent: (e: any) => events.push(e) });
+        const text = (await ctx.exp.agentLoop({ tools: [], input: [{ role: 'user', content: '这个项目是做什么的？' }], onEvent: (e: any) => events.push(e) })).text;
         const last = events[events.length - 1];
         ctx.expect(!!last && last.type === 'text' && last.text === text, `最后一个事件应该是 { type: "text", text }，内容和返回值一样，现在是：${JSON.stringify(last)}`);
         const streamed = events.filter((e) => e.type === 'text_delta').map((e) => e.delta).join('');
         ctx.expect(events.filter((e) => e.type === 'text_delta').length > 1 && streamed === text, `回答要一段段用 text_delta 发出来，拼起来和返回值一样。现在拼出来是：${JSON.stringify(streamed)}`);
-        ctx.expect(typeof (await ctx.exp.runAgent({ tools: [], input: [{ role: 'user', content: '你好' }] })) === 'string', '没传 onEvent 时循环出错了。');
+        ctx.expect(typeof (await ctx.exp.agentLoop({ tools: [], input: [{ role: 'user', content: '你好' }] })).text === 'string', '没传 onEvent 时循环出错了。');
       }},
       { label: '界面一步步显示进度', test: async (ctx) => {
         await ctx.exp.main();
@@ -241,7 +243,7 @@ async function main() {
     num: 'E2', chapter: CHE, title: 'diff 给人看，不给模型',
     goal: 'edit 返回两份结果：给模型的一句话，给界面的 diff。',
     body: [
-      '让 Agent "formatPrice 和 formatDiscount 都保留两位小数，一次改好"。界面上只显示 "✓ 已在 src/price.js 替换 2 处。"，具体改成了什么，用户看不到。',
+      '让 Agent "src/price.js 里的 formatPrice 和 formatDiscount 都保留两位小数，一次改好"。界面上只显示 "✓ 已在 src/price.js 替换 2 处。"，具体改成了什么，用户看不到。',
       '把 diff 拼进返回文字，用户是能看到了，但模型也会收到：它刚刚亲手写的 oldText 和 newText 又读一遍，白白占上下文。pi 的 edit 只把 "Successfully replaced N block(s)" 交给模型，带行号的 diff 放在单独的 <code>details</code> 里，只给界面用。',
       '文件里的循环和 E1 的一样，会发出进度事件；<code>diffOf</code> 已经写好。',
     ],
@@ -259,7 +261,7 @@ async function main() {
     hints: ['<code>output = typeof result === "string" ? result : result.content;</code>', 'tool_end 事件写成 <code>{ type: "tool_end", name, output, isError, details }</code>。'],
     after: '工具的结果分成两份：content 进上下文，details 只到界面。凡是给人看的东西，比如 diff、命令的完整输出、图片预览，都可以这样放，模型的上下文保持精简。',
     tryNext: '让 bashTool 的结果也带上 details，把完整输出留给界面，模型只看最后 30 行。',
-    file: 'edit-details.ts', provides: ['streamResponse', 'fs', 'path', 'readTool', 'editTool'], exports: ['main', 'runAgent', 'editWithDiff'],
+    file: 'edit-details.ts', provides: ['streamResponse', 'fs', 'path', 'readTool', 'editTool'], exports: ['main', 'agentLoop', 'editWithDiff'],
     realCap: 12,
     starter: `import fs from "node:fs";
 import path from "node:path";
@@ -323,7 +325,7 @@ function renderEvent(event: AgentEvent) {
 }
 
 // 已写好：E1 的循环，会发出进度事件
-async function runAgent(options: {
+async function agentLoop(options: {
   input: any[];
   tools: any[];
   onEvent?: (event: AgentEvent) => void;
@@ -352,7 +354,8 @@ async function runAgent(options: {
     );
     if (calls.length === 0) {
       emit({ type: "text", text: response.output_text });
-      return response.output_text;
+      input.push(...response.output);
+      return { text: response.output_text, input };
     }
     for (const call of calls) {
       const args = JSON.parse(call.arguments);
@@ -376,16 +379,17 @@ async function runAgent(options: {
       });
     }
   }
-  return "已达到步数上限";
+  return { text: "已达到步数上限", input };
 }
 
 async function main() {
-  await runAgent({
+  await agentLoop({
     tools: [readTool, editWithDiff],
     input: [
       {
         role: "user",
-        content: "formatPrice 和 formatDiscount 都保留两位小数，一次改好",
+        content:
+          "src/price.js 里的 formatPrice 和 formatDiscount 都保留两位小数，一次改好",
       },
     ],
     onEvent: renderEvent,
@@ -455,7 +459,7 @@ function renderEvent(event: AgentEvent) {
 }
 
 // 已写好：E1 的循环，会发出进度事件
-async function runAgent(options: {
+async function agentLoop(options: {
   input: any[];
   tools: any[];
   onEvent?: (event: AgentEvent) => void;
@@ -484,7 +488,8 @@ async function runAgent(options: {
     );
     if (calls.length === 0) {
       emit({ type: "text", text: response.output_text });
-      return response.output_text;
+      input.push(...response.output);
+      return { text: response.output_text, input };
     }
     for (const call of calls) {
       const args = JSON.parse(call.arguments);
@@ -511,16 +516,17 @@ async function runAgent(options: {
       });
     }
   }
-  return "已达到步数上限";
+  return { text: "已达到步数上限", input };
 }
 
 async function main() {
-  await runAgent({
+  await agentLoop({
     tools: [readTool, editWithDiff],
     input: [
       {
         role: "user",
-        content: "formatPrice 和 formatDiscount 都保留两位小数，一次改好",
+        content:
+          "src/price.js 里的 formatPrice 和 formatDiscount 都保留两位小数，一次改好",
       },
     ],
     onEvent: renderEvent,

@@ -8,18 +8,24 @@ import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
-import { getModelList, getRealModelConfig, getRealModelPrefs, isKeyRemembered, rememberModelList, setRealModelConfig, subscribeRealModelConfig } from '@/lib/lessons/model-settings';
+import { getModelList, getRealModelConfig, getRealModelPrefs, getSavedRealModelConfig, isKeyRemembered, rememberModelList, setRealModelConfig, setRealModelEnabled, subscribeRealModelConfig } from '@/lib/lessons/model-settings';
 import { BASE_URL_PRESETS, DEFAULT_BASE_URL, REAL_CALL_CAP, resolveEndpoint, testConnection } from '@/lib/lessons/real-model';
 
 // 设置存在浏览器存储里，服务端渲染时一律当作没开启
 export const useRealModelConfig = () => useSyncExternalStore(subscribeRealModelConfig, getRealModelConfig, () => null);
+const useSavedRealModelConfig = () => useSyncExternalStore(subscribeRealModelConfig, getSavedRealModelConfig, () => null);
 
 const code = 'font-mono text-[12px]';
 
-/** 顶栏上的「真实模型」按钮：保存了服务地址、模型名和 Key 以后，每一课的「运行」都改为请求真实模型。 */
+/**
+ * 顶栏上的「真实模型」开关和设置按钮。开关打开时，每一课的「运行」都请求真实模型；关掉就回到模拟模型，保存的 Key 留着。
+ * 还没保存过设置就打开开关，先弹出设置对话框，保存后开关才算打开。
+ */
 export function RealModelButton() {
-  const config = useRealModelConfig();
+  const on = !!useRealModelConfig();
+  const config = useSavedRealModelConfig();
   const [open, setOpen] = useState(false);
   const [baseURL, setBaseURL] = useState('');
   const [apiKey, setApiKey] = useState('');
@@ -58,26 +64,35 @@ export function RealModelButton() {
     setOpen(false);
   };
 
+  const openDialog = (next: boolean) => {
+    if (next) {
+      // 删过 Key 时带出上次保存的服务地址和模型名，只要重新填 Key
+      const last = config ?? { ...getRealModelPrefs(), apiKey: '' };
+      setBaseURL(last.baseURL); setApiKey(last.apiKey); setModel(last.model); setRemember(!!config && isKeyRemembered()); setModels(getModelList(last.baseURL || DEFAULT_BASE_URL)); setError(''); setTested(null);
+    }
+    setOpen(next);
+  };
+  const toggle = (next: boolean) => {
+    if (next && !config) openDialog(true);
+    else setRealModelEnabled(next);
+  };
+
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (next) {
-          // 没开启时带出上次保存的服务地址和模型名，只要重新填 Key
-          const last = config ?? { ...getRealModelPrefs(), apiKey: '' };
-          setBaseURL(last.baseURL); setApiKey(last.apiKey); setModel(last.model); setRemember(!!config && isKeyRemembered()); setModels(getModelList(last.baseURL || DEFAULT_BASE_URL)); setError(''); setTested(null);
-        }
-        setOpen(next);
-      }}
-    >
-      <DialogTrigger render={<Button variant={config ? 'secondary' : 'ghost'} size="sm" />}>
-        <KeyRoundIcon /><span className="max-sm:sr-only">{config ? '真实模型：已开启' : '真实模型'}</span>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={openDialog}>
+      <div className={cn('flex h-7 items-center rounded-md border pl-2', on ? 'border-primary/40 bg-primary/5' : 'border-border')}>
+        <Label className="gap-1.5 text-[0.8rem] font-medium" title={on ? '「运行」请求真实模型，点一下改回模拟模型' : '「运行」用模拟模型，点一下改用真实模型'}>
+          <Switch size="sm" checked={on} onCheckedChange={toggle} />
+          <span className="max-sm:sr-only">真实模型</span>
+        </Label>
+        <DialogTrigger render={<Button variant="ghost" size="icon-xs" className="mx-0.5" aria-label="真实模型设置" title="真实模型设置" />}>
+          <KeyRoundIcon />
+        </DialogTrigger>
+      </div>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>用真实模型运行</DialogTitle>
           <DialogDescription>
-            保存后，每一课的「运行」都会请求这个模型，「提交」的检查仍用模拟模型。
+            保存后顶栏的开关会打开，每一课的「运行」都改为请求这个模型。关掉开关就回到模拟模型，Key 不会删。「提交」的检查一直用模拟模型。
           </DialogDescription>
         </DialogHeader>
         <ul className="list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-muted-foreground">
@@ -151,7 +166,7 @@ export function RealModelButton() {
           {tested && <TestResult result={tested} />}
         </form>
         <DialogFooter>
-          {config && <Button variant="ghost" className="sm:mr-auto" onClick={() => { setRealModelConfig(null); setOpen(false); }}>关闭真实模型</Button>}
+          {config && <Button variant="ghost" className="sm:mr-auto" onClick={() => { setRealModelConfig(null); setOpen(false); }}>删除 Key</Button>}
           <Button type="button" variant="outline" disabled={testing} onClick={test}>
             {testing ? <LoaderCircleIcon className="animate-spin" /> : <PlugZapIcon />}测试连接
           </Button>

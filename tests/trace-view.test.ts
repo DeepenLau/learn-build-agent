@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { groupTrace, type TraceRound } from '../src/lib/lessons/trace-view';
+import { groupTrace, roundCalls, type TraceRound } from '../src/lib/lessons/trace-view';
 import type { TraceStep } from '../src/lib/lessons/types';
 
 const user = (content: string) => ({ role: 'user', content });
@@ -50,4 +50,36 @@ test('插进来的子对话不打断主对话的编号', () => {
   ]);
   assert.deepEqual([sub.n, sub.fresh], [1, true]);
   assert.deepEqual([main2.n, main2.fresh], [2, false]);
+});
+
+const op = (n: number, name: string, extra: Record<string, unknown> = {}): TraceStep => ({ kind: 'tool', n, name, args: { path: 'src/price.js' }, ...extra });
+
+test('工具调用对上交回模型的结果和执行步骤，出错的标出来', () => {
+  const q = user('修一下价格');
+  const editCall = { type: 'function_call', call_id: 'e1', name: 'edit', arguments: '{"path":"src/price.js"}' };
+  const entries = groupTrace([
+    model(1, [q], [editCall]),
+    op(2, 'fs.readFileSync'), op(3, 'fs.writeFileSync'),
+    model(4, [q, editCall, { type: 'function_call_output', call_id: 'e1', output: 'Error: 找不到 oldText' }]),
+  ]);
+  const { calls, loose } = roundCalls(entries, 0);
+  assert.equal(calls.length, 1);
+  assert.deepEqual([calls[0].name, calls[0].status, calls[0].seenIn, calls[0].ops.length, loose.length], ['edit', 'error', 2, 2, 0]);
+  assert.deepEqual(calls[0].args, { path: 'src/price.js' });
+});
+
+test('几次调用的步骤：有 callId 按它归，分不清就放进 loose，没交回的标 missing', () => {
+  const q = user('看看两个文件');
+  const a = { type: 'function_call', call_id: 'a', name: 'read', arguments: '{}' };
+  const b = { type: 'function_call', call_id: 'b', name: 'read', arguments: '{}' };
+  const tagged = groupTrace([model(1, [q], [a, b]), op(2, 'fs.readFileSync', { callId: 'b' }), op(3, 'fs.readFileSync', { callId: 'a' }), op(4, 'fs.statSync', { callId: 'a' })]);
+  const g1 = roundCalls(tagged, 0);
+  assert.deepEqual(g1.calls.map((c) => [c.ops.length, c.status]), [[2, 'missing'], [1, 'missing']]);
+  const untagged = groupTrace([model(1, [q], [a, b]), op(2, 'fs.readFileSync'), op(3, 'fs.readFileSync'), op(4, 'fs.statSync')]);
+  const g2 = roundCalls(untagged, 0);
+  assert.deepEqual([g2.calls[0].ops.length, g2.calls[1].ops.length, g2.loose.length], [0, 0, 3]);
+  const ok = groupTrace([model(1, [q], [call('get_weather', 'c1')]), model(2, [q, call('get_weather', 'c1'), output('c1')])]);
+  assert.equal(roundCalls(ok, 0).calls[0].status, 'ok');
+  const jsonError = groupTrace([model(1, [q], [call('get_weather', 'c1')]), model(2, [q, call('get_weather', 'c1'), { type: 'function_call_output', call_id: 'c1', output: '{"error":"城市不存在"}' }])]);
+  assert.equal(roundCalls(jsonError, 0).calls[0].status, 'error');
 });

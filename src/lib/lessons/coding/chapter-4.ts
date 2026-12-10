@@ -10,7 +10,7 @@ export const codingChapter4: Record<string, LessonData> = {
     num: '4.1', chapter: CH4, title: '从工具定义生成系统提示词',
     goal: '从工具身上拼出系统提示词：有哪些工具、各自做什么、用的时候要注意什么。',
     body: [
-      '让 Agent "formatPrice 少了两位小数，修一下"。起点代码的系统提示词只有一句身份介绍，模拟模型没读文件就凭印象写 oldText，edit 报错，它才回头去读。',
+      '让 Agent "src/price.js 里的 formatPrice 少了两位小数，修一下"。起点代码的系统提示词只有一句身份介绍，模拟模型没读文件就凭印象写 oldText，edit 报错，它才回头去读。',
       'pi 的系统提示词由各个工具提供的内容拼成：每个工具带一句 <code>snippet</code> 说明它做什么，再带几条 <code>guidelines</code> 说明怎么用才对。加了工具，提示词跟着变。已提供的 read 和 edit 都带着这两样，比如 edit 的规则是 "改文件之前先用 read 看原文，oldText 要和原文一字不差"。',
     ],
     task: [
@@ -43,7 +43,12 @@ async function main() {
   await agentLoop({
     tools,
     instructions,
-    input: [{ role: "user", content: "formatPrice 少了两位小数，修一下" }],
+    input: [
+      {
+        role: "user",
+        content: "src/price.js 里的 formatPrice 少了两位小数，修一下",
+      },
+    ],
   });
 }
 `,
@@ -72,7 +77,12 @@ async function main() {
   await agentLoop({
     tools,
     instructions,
-    input: [{ role: "user", content: "formatPrice 少了两位小数，修一下" }],
+    input: [
+      {
+        role: "user",
+        content: "src/price.js 里的 formatPrice 少了两位小数，修一下",
+      },
+    ],
   });
 }
 `,
@@ -104,7 +114,8 @@ async function main() {
     goal: '从当前目录一路往上找 AGENTS.md，放进系统提示词。',
     body: [
       '项目里有些规矩，模型自己猜不出来：这个仓库改完要跑哪个命令、团队禁止做什么。很多 coding agent 约定把这些写进仓库里的 <code>AGENTS.md</code>。pi 启动时从当前目录一路往上找，每一层找到的都读进来，根目录的排在前面；某一层没有 AGENTS.md，就找 CLAUDE.md。',
-      '这个项目有两份：<code>/workspace/AGENTS.md</code> 是团队规则，<code>/workspace/shop/AGENTS.md</code> 写着 "改完代码以后运行 npm test"。起点代码一份都没读，Agent 修完 formatPrice 就收工了，没跑测试。',
+      '从这一课起，项目里有了两份：<code>/workspace/AGENTS.md</code> 是团队规则，<code>/workspace/shop/AGENTS.md</code> 写着 "改完代码以后运行 npm test"。起点代码一份都没读，Agent 修完 formatPrice 就收工了，没跑测试。',
+      '用真实模型「运行」时，模型可能先列一遍目录，自己读到 AGENTS.md 并跑了测试，起点代码和改好的代码就看不出差别。想看到这个对比，关掉顶栏的「真实模型」开关再运行。模型会不会自己去读要碰运气，读一次还要多花一两轮请求；放进系统提示词，每次对话一开始就有。',
     ],
     task: [
       '从 <code>cwd</code> 开始往上走，每层先找 AGENTS.md，没有再找 CLAUDE.md，找到就读进来。',
@@ -139,7 +150,12 @@ async function main() {
   await agentLoop({
     tools,
     instructions,
-    input: [{ role: "user", content: "formatPrice 少了两位小数，修一下" }],
+    input: [
+      {
+        role: "user",
+        content: "src/price.js 里的 formatPrice 少了两位小数，修一下",
+      },
+    ],
   });
 }
 `,
@@ -174,7 +190,12 @@ async function main() {
   await agentLoop({
     tools,
     instructions,
-    input: [{ role: "user", content: "formatPrice 少了两位小数，修一下" }],
+    input: [
+      {
+        role: "user",
+        content: "src/price.js 里的 formatPrice 少了两位小数，修一下",
+      },
+    ],
   });
 }
 `,

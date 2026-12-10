@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useDefaultLayout } from 'react-resizable-panels';
-import { AlignLeftIcon, ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, DownloadIcon, EyeIcon, KeyboardIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon, XIcon } from 'lucide-react';
+import { AlignLeftIcon, ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, DownloadIcon, EyeIcon, FilePlusIcon, KeyboardIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon, XIcon } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
@@ -17,11 +17,14 @@ import { formatCode, FormatError } from '@/lib/lessons/format';
 import { getRealModelConfig } from '@/lib/lessons/model-settings';
 import { LESSON_MODEL, swapModel } from '@/lib/lessons/model-name';
 import { parsePractice, progressOf, type PendingLine } from '@/lib/lessons/practice';
+import { providedPreviews } from '@/lib/lessons/provided';
+import { addedFiles, hiddenFiles } from '@/lib/lessons/coding/project-files';
 import { loadLesson, passedKey, practiceVersion, saveLesson, subscribeProgress, type SavedLesson } from '@/lib/lessons/progress';
 import type { CheckResult, LogLine } from '@/lib/lessons/runner';
 import type { CourseId, Lesson } from '@/lib/lessons/types';
 import { CodeEditor } from './code-editor';
 import { RealModelButton, useRealModelConfig } from './real-model-dialog';
+import { ProvidedBar } from './provided-bar';
 import { ResultPanel, type ResultTab, type RunView } from './result-panel';
 
 // 真实模型一次回答常常要好几秒，真实运行单独放宽时间
@@ -74,6 +77,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
   const [live, setLive] = useState<LogLine[] | null>(null);
   const [checks, setChecks] = useState<CheckResult[] | null>(null);
   const [tab, setTab] = useState<ResultTab>('output');
+  const [pinnedName, setPinnedName] = useState<string | null>(null);
   const [traceFrom, setTraceFrom] = useState<'run' | 'check'>('run');
   const [errorLine, setErrorLine] = useState<number | null>(null);
   const [showGhost, setShowGhost] = useState(true);
@@ -89,6 +93,12 @@ function Workspace({ lesson }: { lesson: Lesson }) {
   // 编辑器里的模型名跟着真实模型走：保存了 DeepSeek，代码里的 model 就显示成 DeepSeek 的模型名
   const codeModel = modelOf(realConfig);
   const starterCode = useMemo(() => swapModel(lesson.starter, LESSON_MODEL, codeModel), [lesson.starter, codeModel]);
+  // 已提供函数的预览也换成同一个模型名，和编辑器里的代码一致
+  const previews = useMemo(
+    () => providedPreviews(lesson).map((p) => (p.code ? { ...p, code: swapModel(p.code, LESSON_MODEL, codeModel) } : p)),
+    [lesson, codeModel],
+  );
+  const pinned = previews.find((p) => p.name === pinnedName) ?? null;
   // 在渲染时就换掉，不等 effect，编辑器不会先闪一下旧的模型名
   if ((saved.model ?? LESSON_MODEL) !== codeModel) setSaved(withModel(saved, codeModel));
 
@@ -136,6 +146,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
       course: lesson.course,
       timeMs: mode === 'run' ? (real ? REAL_RUN_MS : RUN_MS) : SUBMIT_MS,
       real: real && realConfig ? { config: realConfig, cap: lesson.realCap } : undefined,
+      hidden: hiddenFiles(lesson),
       checks: mode === 'submit' ? lesson.checks.map((c) => ({ label: c.label, src: c.test.toString() })) : undefined,
     }, onLog);
     stopRef.current = stop;
@@ -225,10 +236,11 @@ function Workspace({ lesson }: { lesson: Lesson }) {
           lessonPane={<LessonText lesson={lesson} saved={saved} guess={guess} onGuess={setGuess} onHint={() => setSaved((s) => ({ ...s, hints: Math.min(lesson.hints.length, s.hints + 1) }))} nextId={nextId} />}
         >
           <EditorSplit
-            output={<ResultPanel tab={tab} onTab={setTab} running={running} run={run} live={live} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} />}
+            output={<ResultPanel tab={tab} onTab={setTab} running={running} run={run} live={live} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} course={lesson.course} pinned={pinned} onUnpin={() => { setPinnedName(null); setTab((t) => (t === 'provided' ? 'output' : t)); }} />}
           >
             <div className="flex min-h-0 flex-1 flex-col">
               <FileBar lesson={lesson} progress={progress} formatted={!!saved.formatted} peek={peek} showGhost={showGhost} onToggleGhost={() => setShowGhost((v) => !v)} legendShown={legendShown} onToggleLegend={() => (legendShown ? closeLegend() : setLegend('open'))} />
+              <ProvidedBar course={lesson.course} previews={previews} onPin={(p) => { setPinnedName(p.name); setTab('provided'); }} />
               {legendShown && progress && <PracticeLegend progress={progress} onClose={closeLegend} />}
               <CodeEditor
                 value={peek ? starterCode : saved.code}
@@ -380,11 +392,19 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
   const p = lesson.predict;
   // 结业下载只属于《从零写一个 Agent》的 8.1
   const graduation = lesson.course === 'build-agent' && lesson.id === 'graduation';
+  // 项目随课程进度长出的新文件，只在它第一次出现的这一课提一句
+  const added = addedFiles(lesson);
   return (
     <article className="px-7 pt-6 pb-10 text-sm leading-relaxed">
       <div className="text-xs text-muted-foreground">{lesson.chapter} · {lesson.num}</div>
       <h1 className="mt-1 mb-3.5 text-2xl leading-snug font-medium tracking-tight">{lesson.title}</h1>
       <div className="mb-4 rounded-r-md border-l-[3px] border-primary bg-primary-soft px-3 py-2 text-primary-soft-foreground">{lesson.goal}</div>
+      {added.length > 0 && (
+        <p className="mb-3 flex items-start gap-1.5 text-[13px] text-muted-foreground">
+          <FilePlusIcon className="mt-0.5 size-3.5 flex-none" />
+          <span>从这一课起，项目里多了 {added.map((f, i) => <span key={f}>{i > 0 && '、'}<code className="rounded bg-muted px-1.5 py-px font-mono text-[0.9em] text-foreground">{f}</code></span>)}。</span>
+        </p>
+      )}
       {lesson.body.map((html, i) => {
         // 带列表的段落用 div：<p> 里不能放 <ul>/<ol>，浏览器会把段落拆开。
         const Block = /<(ul|ol)[\s>]/.test(html) ? 'div' : 'p';

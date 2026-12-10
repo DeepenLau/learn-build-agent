@@ -44,7 +44,19 @@ test('Key 只进 sessionStorage，服务地址、模型名和模型列表进 loc
     assert.equal(local.getItem('agent-lab:real-model'), null);
     assert.equal(JSON.parse(session.getItem('agent-lab:real-model')!).apiKey, 'sk-fake-3');
 
-    // 关闭真实模型：两处的 Key 都删掉，地址和模型名留着
+    // 顶栏开关：关掉时「运行」拿不到设置，Key 还在；再打开不用重填。保存设置会把开关打开
+    s.setRealModelEnabled(false);
+    assert.equal(s.getRealModelConfig(), null);
+    assert.equal(s.getSavedRealModelConfig()?.apiKey, 'sk-fake-3');
+    assert.equal(JSON.parse(session.getItem('agent-lab:real-model')!).apiKey, 'sk-fake-3');
+    assert.equal(JSON.parse(local.getItem('agent-lab:real-model-prefs')!).off, true);
+    s.setRealModelEnabled(true);
+    assert.equal(s.getRealModelConfig()?.apiKey, 'sk-fake-3');
+    s.setRealModelEnabled(false);
+    s.setRealModelConfig({ baseURL: 'https://api.openai.com/v1', apiKey: 'sk-fake-3', model: 'gpt-4.1-mini' });
+    assert.equal(s.getRealModelConfig()?.apiKey, 'sk-fake-3');
+
+    // 删除 Key：两处的 Key 都删掉，地址和模型名留着
     s.setRealModelConfig({ baseURL: 'https://api.openai.com/v1', apiKey: 'sk-fake-3', model: 'gpt-4.1-mini' }, { remember: true });
     s.setRealModelConfig(null);
     assert.equal(s.getRealModelConfig(), null);

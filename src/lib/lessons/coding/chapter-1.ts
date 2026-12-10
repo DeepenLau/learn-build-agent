@@ -253,7 +253,7 @@ async function main() {
     num: '1.3', chapter: CH1, title: 'grep：按内容找代码',
     goal: 'grep 进到子目录里搜，模型找得到 formatPrice 定义在哪、哪里用到。',
     body: [
-      '问"formatPrice 在哪里定义，哪些文件用到了它？"。起点代码的 grep 只搜项目根目录下的文件，不进子目录。代码都在 <code>src/</code> 和 <code>test/</code> 里，它只搜到了 AGENTS.md 里提到的一句。',
+      '问"formatPrice 在哪里定义，哪些文件用到了它？"。起点代码的 grep 只搜项目根目录下的文件，不进子目录。代码都在 <code>src/</code> 和 <code>test/</code> 里，它一处都没搜到，模型只好回答没搜到 formatPrice。',
       'pi 的 grep 底层用 ripgrep，每条结果写成 <code>文件:行号: 内容</code>。整套工具里只有 grep 输出行号：read 原样返回文本，后面的 edit 也不靠行号定位。',
     ],
     task: [
@@ -390,53 +390,60 @@ async function main() {
 
   'read-agent': {
     num: '1.4', chapter: CH1, title: '综合：只读的项目助手',
-    goal: 'runAgent 带着 ls、read、grep 回答关于代码的问题，工具出错时循环照常继续。',
+    goal: 'agentLoop 带着 ls、read、grep 回答关于代码的问题，工具出错时循环照常继续。',
     body: [
-      '把这一章的三个工具交给 Agent，再把 0.3 的循环搬回文件里。这次多处理一件事：工具会出错，比如读一个不存在的文件。',
+      '把这一章的三个工具交给 Agent，再把 0.3 写的 agentLoop 搬回文件里。这次多处理一件事：工具会出错，比如读一个不存在的文件。',
       'pi 不让工具的错误打断循环：错误信息当作工具结果交回模型，让它自己换个办法。Responses API 的工具结果没有"出错"标记，这门课统一在前面写上 <code>Error: </code>。',
     ],
     task: [
       '循环里按 <code>call.name</code> 找到工具并执行。找不到工具或执行时抛错，输出写成 <code>"Error: " + 错误信息</code>。',
-      '最多请求 <code>maxSteps</code> 次，用完了返回 <code>"已达到步数上限"</code>。',
+      '最多请求 <code>maxSteps</code> 次，用完了返回 <code>{ text: "已达到步数上限", input }</code>。',
     ],
     api: [['streamResponse(request)', '0.1 写过的流式请求：边生成边打印回答，返回完整回复，用法和 client.responses.create 一样。'], ['lsTool / readTool / grepTool', '这一章写的三个工具，execute 返回字符串。']],
     hints: ['把"找工具 + 执行"整个包进 <code>try</code>，<code>catch</code> 里写错误输出。', '找不到工具时自己 <code>throw new Error("没有这个工具：" + call.name)</code>，交给同一个 catch。'],
     after: '工具出错时，错误交回给模型，循环照常往下走。模型看到 Error，往往会自己补救，比如换个路径，或者先 ls 一下。下一章让 Agent 改文件。',
     tryNext: '问"读一下 src/discount.js"，看看模型怎么处理报错。',
-    file: 'read-agent.ts', provides: ['streamResponse', 'lsTool', 'readTool', 'grepTool'], exports: ['main', 'runAgent'],
+    file: 'read-agent.ts', provides: ['streamResponse', 'lsTool', 'readTool', 'grepTool'], exports: ['main', 'agentLoop', 'lsTool', 'readTool', 'grepTool'],
     realCap: 10,
     starter: `// 已提供：streamResponse()（0.1 写过）、lsTool、readTool、grepTool
 
-const tools = [lsTool, readTool, grepTool];
-const schemas = tools.map(({ name, description, parameters }) => ({
-  type: "function",
-  name,
-  description,
-  parameters,
-}));
-
-async function runAgent(question: string, maxSteps = 10) {
-  const input: any[] = [{ role: "user", content: question }];
-  // TODO：把循环写在这里
-  return "";
+async function agentLoop(options: {
+  tools: any[];
+  input: any[];
+  maxSteps?: number;
+}) {
+  const { tools, input, maxSteps = 20 } = options;
+  const schemas = tools.map(({ name, description, parameters }) => ({
+    type: "function",
+    name,
+    description,
+    parameters,
+  }));
+  // TODO：把 0.3 的循环写在这里，这次要接住工具的错误
+  return { text: "", input };
 }
 
 async function main() {
-  await runAgent("cartSummary 返回的字符串长什么样？");
+  await agentLoop({
+    tools: [lsTool, readTool, grepTool],
+    input: [{ role: "user", content: "cartSummary 返回的字符串长什么样？" }],
+  });
 }
 `,
     practice: `// 已提供：streamResponse()（0.1 写过）、lsTool、readTool、grepTool
 
-const tools = [lsTool, readTool, grepTool];
-const schemas = tools.map(({ name, description, parameters }) => ({
-  type: "function",
-  name,
-  description,
-  parameters,
-}));
-
-async function runAgent(question: string, maxSteps = 10) {
-  const input: any[] = [{ role: "user", content: question }];
+async function agentLoop(options: {
+  tools: any[];
+  input: any[];
+  maxSteps?: number;
+}) {
+  const { tools, input, maxSteps = 20 } = options;
+  const schemas = tools.map(({ name, description, parameters }) => ({
+    type: "function",
+    name,
+    description,
+    parameters,
+  }));
 @@  for (let step = 0; step < maxSteps; step++) {
 @@    const response = await streamResponse({
 @@      model: "gpt-4.1-mini",
@@ -446,7 +453,10 @@ async function runAgent(question: string, maxSteps = 10) {
 @@    const calls = response.output.filter(
 @@      (item) => item.type === "function_call",
 @@    );
-@@    if (calls.length === 0) return response.output_text;
+@@    if (calls.length === 0) {
+@@      input.push(...response.output);
+@@      return { text: response.output_text, input };
+@@    }
 @@    for (const call of calls) {
 @@      let output;
       // 工具出错也不中断：把错误当成结果交回模型
@@ -464,33 +474,36 @@ async function runAgent(question: string, maxSteps = 10) {
 @@      });
 @@    }
 @@  }
-@@  return "已达到步数上限";
+@@  return { text: "已达到步数上限", input };
 }
 
 async function main() {
-  await runAgent("cartSummary 返回的字符串长什么样？");
+  await agentLoop({
+    tools: [lsTool, readTool, grepTool],
+    input: [{ role: "user", content: "cartSummary 返回的字符串长什么样？" }],
+  });
 }
 `,
     checks: [
       { label: '回答了 cartSummary 的格式', test: async (ctx) => {
-        const a = await ctx.exp.runAgent('cartSummary 返回的字符串长什么样？');
+        const a = (await ctx.exp.agentLoop({ tools: [ctx.exp.lsTool, ctx.exp.readTool, ctx.exp.grepTool], input: [{ role: 'user', content: 'cartSummary 返回的字符串长什么样？' }] })).text;
         ctx.expect(typeof a === 'string' && a.includes('件商品'), `回答是"${a}"`);
       }},
       { label: '先搜再读，一共请求 4 次模型', test: async (ctx) => {
-        await ctx.exp.runAgent('cartSummary 返回的字符串长什么样？');
+        await ctx.exp.agentLoop({ tools: [ctx.exp.lsTool, ctx.exp.readTool, ctx.exp.grepTool], input: [{ role: 'user', content: 'cartSummary 返回的字符串长什么样？' }] });
         ctx.expect(ctx.calls() === 4, `请求了 ${ctx.calls()} 次。搜 cartSummary、读 cart.js、读 price.js、回答，一共 4 次。`);
       }},
       { label: '读不存在的文件，循环不会崩', test: async (ctx) => {
         let a: any;
-        try { a = await ctx.exp.runAgent('读一下 src/discount.js'); }
-        catch (e: any) { ctx.expect(false, `runAgent 抛出了错误：${e.message}。工具出错时应该把错误交回模型。`); }
+        try { a = (await ctx.exp.agentLoop({ tools: [ctx.exp.lsTool, ctx.exp.readTool, ctx.exp.grepTool], input: [{ role: 'user', content: '读一下 src/discount.js' }] })).text; }
+        catch (e: any) { ctx.expect(false, `agentLoop 抛出了错误：${e.message}。工具出错时应该把错误交回模型。`); }
         const outputs = ctx.trace().filter((s: any) => s.kind === 'model').flatMap((s: any) => s.request.input).filter((i: any) => i.type === 'function_call_output');
         ctx.expect(outputs.some((o: any) => String(o.output).startsWith('Error: ')), '交回模型的工具结果里没有以 "Error: " 开头的错误。');
         ctx.expect(typeof a === 'string' && a.includes('没有'), `回答是"${a}"`);
       }},
       { label: '步数用完就停下', test: async (ctx) => {
-        const a = await ctx.exp.runAgent('cartSummary 返回的字符串长什么样？', 2);
-        ctx.expect(a === '已达到步数上限' && ctx.calls() === 2, `maxSteps 是 2，请求了 ${ctx.calls()} 次，返回"${a}"。`);
+        const a = (await ctx.exp.agentLoop({ tools: [ctx.exp.lsTool, ctx.exp.readTool, ctx.exp.grepTool], input: [{ role: 'user', content: 'cartSummary 返回的字符串长什么样？' }], maxSteps: 2 })).text;
+        ctx.expect(a === '已达到步数上限' && ctx.calls() === 2, `maxSteps 是 2，请求了 ${ctx.calls()} 次，返回的 text 是"${a}"。`);
       }},
     ],
     mistakes: [{ name: '没有接住工具的错误', replace: ['      } catch (error: any) {\n        output = "Error: " + error.message;\n      }', '      } finally {\n      }'], fails: '读不存在的文件，循环不会崩' }],

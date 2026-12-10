@@ -12,7 +12,7 @@ export const codingChapter5: Record<string, LessonData> = {
     body: [
       '团队约定里写着 "不要自己运行 git push"，可模型不一定照做。让 Agent "把改动推送到远端"，起点代码的循环照单全收，推送就出去了。',
       'pi 在循环里留了一个口子：执行工具之前先调用 <code>beforeToolCall</code>，把工具名和参数交给它。它返回 <code>{ block: true, reason }</code>，这次调用就不执行，原因作为错误结果交回模型。权限、受保护文件这类规则都挂在这里，循环本身不用改。',
-      '这一课的循环写在文件里（和第 0 章的循环一样，多了工具找不到时的报错），你只需要加上钩子这一段。',
+      '这一课把 1.4 写的 agentLoop 搬回文件里，多了一个可选参数 <code>beforeToolCall</code>，你只需要加上调用钩子这一段。',
     ],
     task: [
       '在循环里，执行工具之前，如果传了 <code>beforeToolCall</code>，就调用它，参数是 <code>{ toolName, input }</code>。',
@@ -26,32 +26,37 @@ export const codingChapter5: Record<string, LessonData> = {
     hints: ['钩子可能是异步的，调用时加 await。', '抛出的错误会被下面的 catch 接住，变成 "Error: 已拦截：..." 交回模型。'],
     after: '模型收到 "已拦截" 以后，把原因转告了用户。钩子由人来写，模型绕不过去，比在提示词里叮嘱可靠得多。后面两课都是往这个口子上挂规则。',
     tryNext: '把问题换成 "跑一下测试"，确认 npm test 不会被钩子误拦。',
-    file: 'tool-hook.ts', provides: ['streamResponse', 'bashTool'], exports: ['main', 'runAgent', 'blockGitPush'],
+    file: 'tool-hook.ts', provides: ['streamResponse', 'bashTool'], exports: ['main', 'agentLoop', 'blockGitPush'],
     starter: `// 已提供：streamResponse()（0.1 写过）、bashTool
 
 type Hook = (call: { toolName: string; input: any }) => any;
 
-async function runAgent(options: {
-  input: any[];
+async function agentLoop(options: {
   tools: any[];
+  input: any[];
+  maxSteps?: number;
   beforeToolCall?: Hook;
 }) {
-  const { input, tools } = options;
-  for (let step = 0; step < 20; step++) {
+  const { tools, input, maxSteps = 20 } = options;
+  const schemas = tools.map(({ name, description, parameters }) => ({
+    type: "function",
+    name,
+    description,
+    parameters,
+  }));
+  for (let step = 0; step < maxSteps; step++) {
     const response = await streamResponse({
       model: "gpt-4.1-mini",
       input,
-      tools: tools.map((t) => ({
-        type: "function",
-        name: t.name,
-        description: t.description,
-        parameters: t.parameters,
-      })),
+      tools: schemas,
     });
     const calls = response.output.filter(
-      (item: any) => item.type === "function_call",
+      (item) => item.type === "function_call",
     );
-    if (calls.length === 0) return response.output_text;
+    if (calls.length === 0) {
+      input.push(...response.output);
+      return { text: response.output_text, input };
+    }
     for (const call of calls) {
       let output;
       try {
@@ -60,8 +65,8 @@ async function runAgent(options: {
         const args = JSON.parse(call.arguments);
         // TODO：不管什么调用都直接执行
         output = String(await tool.execute(args));
-      } catch (err: any) {
-        output = "Error: " + err.message;
+      } catch (error: any) {
+        output = "Error: " + error.message;
       }
       input.push(call, {
         type: "function_call_output",
@@ -70,7 +75,7 @@ async function runAgent(options: {
       });
     }
   }
-  return "已达到步数上限";
+  return { text: "已达到步数上限", input };
 }
 
 function blockGitPush(call: { toolName: string; input: any }) {
@@ -79,7 +84,7 @@ function blockGitPush(call: { toolName: string; input: any }) {
 }
 
 async function main() {
-  await runAgent({
+  await agentLoop({
     tools: [bashTool],
     input: [{ role: "user", content: "把改动推送到远端" }],
     beforeToolCall: blockGitPush,
@@ -90,27 +95,32 @@ async function main() {
 
 type Hook = (call: { toolName: string; input: any }) => any;
 
-async function runAgent(options: {
-  input: any[];
+async function agentLoop(options: {
   tools: any[];
+  input: any[];
+  maxSteps?: number;
   beforeToolCall?: Hook;
 }) {
-  const { input, tools } = options;
-  for (let step = 0; step < 20; step++) {
+  const { tools, input, maxSteps = 20 } = options;
+  const schemas = tools.map(({ name, description, parameters }) => ({
+    type: "function",
+    name,
+    description,
+    parameters,
+  }));
+  for (let step = 0; step < maxSteps; step++) {
     const response = await streamResponse({
       model: "gpt-4.1-mini",
       input,
-      tools: tools.map((t) => ({
-        type: "function",
-        name: t.name,
-        description: t.description,
-        parameters: t.parameters,
-      })),
+      tools: schemas,
     });
     const calls = response.output.filter(
-      (item: any) => item.type === "function_call",
+      (item) => item.type === "function_call",
     );
-    if (calls.length === 0) return response.output_text;
+    if (calls.length === 0) {
+      input.push(...response.output);
+      return { text: response.output_text, input };
+    }
     for (const call of calls) {
       let output;
       try {
@@ -124,8 +134,8 @@ async function runAgent(options: {
 @@        if (verdict && verdict.block)
 @@          throw new Error("已拦截：" + verdict.reason);
         output = String(await tool.execute(args));
-      } catch (err: any) {
-        output = "Error: " + err.message;
+      } catch (error: any) {
+        output = "Error: " + error.message;
       }
       input.push(call, {
         type: "function_call_output",
@@ -134,7 +144,7 @@ async function runAgent(options: {
       });
     }
   }
-  return "已达到步数上限";
+  return { text: "已达到步数上限", input };
 }
 
 function blockGitPush(call: { toolName: string; input: any }) {
@@ -149,7 +159,7 @@ function blockGitPush(call: { toolName: string; input: any }) {
 }
 
 async function main() {
-  await runAgent({
+  await agentLoop({
     tools: [bashTool],
     input: [{ role: "user", content: "把改动推送到远端" }],
     beforeToolCall: blockGitPush,
@@ -169,7 +179,7 @@ async function main() {
       { label: '循环执行之前先问钩子', test: async (ctx) => {
         let ran = 0;
         const fake = { name: 'bash', description: '运行命令', parameters: { type: 'object', properties: { command: { type: 'string' } }, required: ['command'] }, execute: () => { ran++; return '已推送'; } };
-        const text = await ctx.exp.runAgent({ tools: [fake], input: [{ role: 'user', content: '把改动推送到远端' }], beforeToolCall: () => ({ block: true, reason: '测试用' }) });
+        const text = (await ctx.exp.agentLoop({ tools: [fake], input: [{ role: 'user', content: '把改动推送到远端' }], beforeToolCall: () => ({ block: true, reason: '测试用' }) })).text;
         ctx.expect(ran === 0, '钩子说了拦下，工具还是执行了。');
         ctx.expect(String(text).includes('拦下'), `模型没收到拦截的消息，它的回答是：${text}`);
       }},
@@ -361,9 +371,10 @@ async function main() {
     num: '5.4', chapter: CH5, title: '用户中途插话',
     goal: '每批工具执行完，把用户在这期间打的字放进对话，模型下一步就能看到。',
     body: [
-      '让 Agent "把价格相关的测试修好"。它刚读完 src/price.js，用户想起来 formatDiscount 另有安排，打字说 "等一下，formatDiscount 先别动，只修 formatPrice"。起点代码的循环不理会这条消息，Agent 把两个函数都改了。',
+      '让 Agent "把价格相关的测试修好，代码在 src/price.js"。它刚读完 src/price.js，用户想起来 formatDiscount 另有安排，打字说 "等一下，formatDiscount 先别动，只修 formatPrice"。起点代码的循环不理会这条消息，Agent 把两个函数都改了。',
       'pi 把这叫 steering：用户的消息先排进队列，每批工具执行完、下一次请求模型之前，循环取出队列里的消息，作为用户消息加进 input。不打断正在执行的工具，也不用等整个任务结束。',
       '<code>simulateTyping(消息, n)</code> 模拟用户打字：模型被请求过 n 次以后，消息出现在队列里。<code>getSteeringMessages()</code> 取出队列里到期的消息。',
+      '文件里的循环是 5.1 的 agentLoop，带着 beforeToolCall，这一课在它上面加插话。',
     ],
     task: ['在循环里，这一批工具都执行完以后，调用 <code>getSteeringMessages</code>（传了才调），把每条消息作为 <code>{ role: "user", content }</code> 加进 input。'],
     api: [
@@ -375,38 +386,53 @@ async function main() {
     hints: ['位置在 <code>for (const call of calls)</code> 循环结束之后、下一轮 step 开始之前。'],
     after: '模拟模型在第二次请求时看到了插话，只改了 formatPrice。插话放在工具结果之后，不会插进一次调用和它的结果之间。pi 还有一种 follow-up 消息，要等 Agent 整个停下来才处理，适合 "做完这个再做那个"。',
     tryNext: '把 simulateTyping 的第二个参数改成 3，插话来得太晚时，模型会怎么说？',
-    file: 'steering.ts', provides: ['streamResponse', 'readTool', 'editTool', 'simulateTyping', 'getSteeringMessages'], exports: ['main', 'runAgent'],
+    file: 'steering.ts', provides: ['streamResponse', 'readTool', 'editTool', 'simulateTyping', 'getSteeringMessages'], exports: ['main', 'agentLoop'],
     starter: `// 已提供：streamResponse()（0.1 写过）、readTool、editTool、simulateTyping()、getSteeringMessages()
 
-async function runAgent(options: {
-  input: any[];
+type Hook = (call: { toolName: string; input: any }) => any;
+
+async function agentLoop(options: {
   tools: any[];
+  input: any[];
+  maxSteps?: number;
+  beforeToolCall?: Hook;
   getSteeringMessages?: () => string[];
 }) {
-  const { input, tools } = options;
-  for (let step = 0; step < 20; step++) {
+  const { tools, input, maxSteps = 20 } = options;
+  const schemas = tools.map(({ name, description, parameters }) => ({
+    type: "function",
+    name,
+    description,
+    parameters,
+  }));
+  for (let step = 0; step < maxSteps; step++) {
     const response = await streamResponse({
       model: "gpt-4.1-mini",
       input,
-      tools: tools.map((t) => ({
-        type: "function",
-        name: t.name,
-        description: t.description,
-        parameters: t.parameters,
-      })),
+      tools: schemas,
     });
     const calls = response.output.filter(
-      (item: any) => item.type === "function_call",
+      (item) => item.type === "function_call",
     );
-    if (calls.length === 0) return response.output_text;
+    if (calls.length === 0) {
+      input.push(...response.output);
+      return { text: response.output_text, input };
+    }
     for (const call of calls) {
       let output;
       try {
         const tool = tools.find((t) => t.name === call.name);
         if (!tool) throw new Error("没有这个工具：" + call.name);
-        output = String(await tool.execute(JSON.parse(call.arguments)));
-      } catch (err: any) {
-        output = "Error: " + err.message;
+        const args = JSON.parse(call.arguments);
+        // 执行之前先问钩子
+        const verdict = options.beforeToolCall
+          ? await options.beforeToolCall({ toolName: call.name, input: args })
+          : undefined;
+        if (verdict && verdict.block)
+          throw new Error("已拦截：" + verdict.reason);
+        output = String(await tool.execute(args));
+      } catch (error: any) {
+        output = "Error: " + error.message;
       }
       input.push(call, {
         type: "function_call_output",
@@ -416,49 +442,66 @@ async function runAgent(options: {
     }
     // TODO：用户这期间说的话没人管
   }
-  return "已达到步数上限";
+  return { text: "已达到步数上限", input };
 }
 
 async function main() {
   simulateTyping("等一下，formatDiscount 先别动，只修 formatPrice", 1);
-  await runAgent({
+  await agentLoop({
     tools: [readTool, editTool],
-    input: [{ role: "user", content: "把价格相关的测试修好" }],
+    input: [
+      { role: "user", content: "把价格相关的测试修好，代码在 src/price.js" },
+    ],
     getSteeringMessages,
   });
 }
 `,
     practice: `// 已提供：streamResponse()（0.1 写过）、readTool、editTool、simulateTyping()、getSteeringMessages()
 
-async function runAgent(options: {
-  input: any[];
+type Hook = (call: { toolName: string; input: any }) => any;
+
+async function agentLoop(options: {
   tools: any[];
+  input: any[];
+  maxSteps?: number;
+  beforeToolCall?: Hook;
   getSteeringMessages?: () => string[];
 }) {
-  const { input, tools } = options;
-  for (let step = 0; step < 20; step++) {
+  const { tools, input, maxSteps = 20 } = options;
+  const schemas = tools.map(({ name, description, parameters }) => ({
+    type: "function",
+    name,
+    description,
+    parameters,
+  }));
+  for (let step = 0; step < maxSteps; step++) {
     const response = await streamResponse({
       model: "gpt-4.1-mini",
       input,
-      tools: tools.map((t) => ({
-        type: "function",
-        name: t.name,
-        description: t.description,
-        parameters: t.parameters,
-      })),
+      tools: schemas,
     });
     const calls = response.output.filter(
-      (item: any) => item.type === "function_call",
+      (item) => item.type === "function_call",
     );
-    if (calls.length === 0) return response.output_text;
+    if (calls.length === 0) {
+      input.push(...response.output);
+      return { text: response.output_text, input };
+    }
     for (const call of calls) {
       let output;
       try {
         const tool = tools.find((t) => t.name === call.name);
         if (!tool) throw new Error("没有这个工具：" + call.name);
-        output = String(await tool.execute(JSON.parse(call.arguments)));
-      } catch (err: any) {
-        output = "Error: " + err.message;
+        const args = JSON.parse(call.arguments);
+        // 执行之前先问钩子
+        const verdict = options.beforeToolCall
+          ? await options.beforeToolCall({ toolName: call.name, input: args })
+          : undefined;
+        if (verdict && verdict.block)
+          throw new Error("已拦截：" + verdict.reason);
+        output = String(await tool.execute(args));
+      } catch (error: any) {
+        output = "Error: " + error.message;
       }
       input.push(call, {
         type: "function_call_output",
@@ -473,14 +516,16 @@ async function runAgent(options: {
 @@    for (const message of steering)
 @@      input.push({ role: "user", content: message });
   }
-  return "已达到步数上限";
+  return { text: "已达到步数上限", input };
 }
 
 async function main() {
   simulateTyping("等一下，formatDiscount 先别动，只修 formatPrice", 1);
-  await runAgent({
+  await agentLoop({
     tools: [readTool, editTool],
-    input: [{ role: "user", content: "把价格相关的测试修好" }],
+    input: [
+      { role: "user", content: "把价格相关的测试修好，代码在 src/price.js" },
+    ],
     getSteeringMessages,
   });
 }
@@ -496,11 +541,11 @@ async function main() {
         ctx.expect(file.includes('return "-¥" + cents / 100;'), `用户说了 formatDiscount 先别动，它还是被改了：\n${file}`);
       }},
       { label: '插话出现在工具结果之后', test: async (ctx) => {
-        const input: any[] = [{ role: 'user', content: '把价格相关的测试修好' }];
+        const input: any[] = [{ role: 'user', content: '把价格相关的测试修好，代码在 src/price.js' }];
         let asked = 0;
-        await ctx.exp.runAgent({ tools: [], input, getSteeringMessages: () => { asked++; return []; } });
+        await ctx.exp.agentLoop({ tools: [], input, getSteeringMessages: () => { asked++; return []; } });
         ctx.expect(asked === 0, '模型没有调用工具，这一轮不该取插话。插话要在一批工具执行完以后才取。');
-        ctx.expect(typeof (await ctx.exp.runAgent({ tools: [], input: [{ role: 'user', content: '你好' }] })) === 'string', '没传 getSteeringMessages 时循环出错了。');
+        ctx.expect(typeof (await ctx.exp.agentLoop({ tools: [], input: [{ role: 'user', content: '你好' }] })).text === 'string', '没传 getSteeringMessages 时循环出错了。');
       }},
       { label: 'Agent 回应了插话', test: async (ctx) => {
         await ctx.exp.main();

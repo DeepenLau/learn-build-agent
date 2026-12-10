@@ -10,7 +10,7 @@ export const codingChapter0: Record<string, LessonData> = {
     num: '0.1', chapter: CH0, title: '把文件内容交给模型',
     goal: 'ask() 能回答"这个项目是做什么的？"。',
     body: [
-      '这门课要写的 Agent 操作一个小项目：网店的工具函数库 shop，放在 <code>/workspace/shop</code>。文件都在内存里，<code>fs</code> 的用法和 Node.js 一样。程序的当前目录就是这个项目，所以读文件写相对路径就行，比如 <code>"README.md"</code>，不用带上前面的目录。',
+      '这门课要写的 Agent 操作一个小项目：网店的工具函数库 shop，放在 <code>/workspace/shop</code>。文件都在内存里，<code>fs</code> 的用法和 Node.js 一样。程序的当前目录就是这个项目，所以读文件写相对路径就行，比如 <code>"README.md"</code>，不用带上前面的目录。项目会随着课程多出一些文件，到了那一课，开头会提示。',
       '这门课请求模型都用流式输出。文件开头已经写好 <code>streamResponse</code>：它带上 <code>stream: true</code> 请求模型，回答一边生成一边打印出来，最后返回完整的回复，用法和 <code>client.responses.create</code> 一样。后面的课时不再写出这段代码，直接提供。',
       '起点代码直接问模型"这个项目是做什么的？"。模型只看得到请求里的内容，项目里的文件它一个字也没看到。',
     ],
@@ -238,34 +238,36 @@ async function main() {
 
   'agent-loop': {
     num: '0.3', chapter: CH0, title: '循环到模型说完为止',
-    goal: '模型要看几个文件都行，runAgent 一直跑到它给出回答。',
+    goal: '模型要看几个文件都行，agentLoop 一直跑到它给出回答。',
     body: [
       '问"test/price.test.js 里 formatPrice 的测试在检查什么？"，模型要先看测试文件，再顺着里面的 <code>require("../src/price")</code> 去看实现，才答得上来。起点代码只处理一次工具调用，第二次请求时模型还在要文件，回答是空的。',
-      '已提供的 <code>readTool</code> 和 <code>schemas</code> 都是上一课写的，这一课只改 <code>runAgent</code>。',
+      '循环写成 <code>agentLoop({ tools, input })</code>：工具和对话都从外面传进来，上一课的 <code>schemas</code> 挪到了循环里。它返回 <code>{ text, input }</code>，text 是最后的回答，input 是追加过的整段对话。后面的课时直接提供这个 agentLoop，用法一样。',
       '问题里直接给出测试文件的路径，是因为模型还不知道项目里有哪些文件。开着真实模型时，它有时会猜一个不存在的路径，readTool 读不到就抛错，程序直接停下。1.1 会加列目录的 ls 工具，1.4 再让循环接住工具的错误。',
     ],
     predict: { q: '先猜一猜，起点代码运行后会打印什么？', options: ['测试在检查什么', '（回答是空的）', '报错'], answer: 1, reveal: '回答是空的：第二次请求时模型还在要文件，output_text 是空字符串。' },
     task: [
-      '把一来一回改成循环：这一轮没有工具调用，就返回文字；有就逐个执行，结果放回 <code>input</code>。',
-      '最多请求 <code>maxSteps</code> 次，用完了返回 <code>"已达到步数上限"</code>。',
+      '把一来一回改成循环：这一轮没有工具调用，就把模型的回答也放进 <code>input</code>，返回 <code>{ text, input }</code>；有就逐个执行，结果放回 <code>input</code>。',
+      '最多请求 <code>maxSteps</code> 次，用完了返回 <code>{ text: "已达到步数上限", input }</code>。',
     ],
-    api: [['streamResponse(request)', '0.1 写过的流式请求：边生成边打印回答，返回完整回复，用法和 client.responses.create 一样。'], ['readTool', 'read 工具：{ name, description, parameters, execute(args) }，execute 返回文件内容。']],
-    hints: ['退出循环的条件只有一个：这一轮的 output 里没有 function_call。', '按 <code>call.name</code> 在 tools 里找到工具，再调用它的 <code>execute</code>。'],
+    api: [['streamResponse(request)', '0.1 写过的流式请求：边生成边打印回答，返回完整回复，用法和 client.responses.create 一样。'], ['readTool', '上一课写的 read 工具：{ name, description, parameters, execute(args) }，execute 返回文件内容。']],
+    hints: ['退出循环的条件只有一个：这一轮的 output 里没有 function_call。', '按 <code>call.name</code> 在 tools 里找到工具，再调用它的 <code>execute</code>。', '回答放进 input 用 <code>input.push(...response.output)</code>，接着聊的时候模型才记得自己说过什么。'],
     after: 'pi 的核心循环也是这个结构：模型决定下一步，程序执行，把结果交回去，直到模型给出回答。后面几章都在这个循环上加东西：更多工具、系统提示词、权限检查和会话记录。',
-    tryNext: '用 <code>runAgent(问题, 1)</code> 再跑一次，看看步数太少会怎样。',
-    file: 'agent-loop.ts', provides: ['streamResponse', 'readTool'], exports: ['main', 'runAgent'],
-    starter: `// 已提供：streamResponse()（0.1 写过）、readTool（name、description、parameters、execute）
+    tryNext: '在 main 里给 agentLoop 多传一个 <code>maxSteps: 1</code>，看看步数太少会怎样。',
+    file: 'agent-loop.ts', provides: ['streamResponse', 'readTool'], exports: ['main', 'agentLoop', 'readTool'],
+    starter: `// 已提供：streamResponse()（0.1 写过）、readTool（上一课写的）
 
-const tools = [readTool];
-const schemas = tools.map(({ name, description, parameters }) => ({
-  type: "function",
-  name,
-  description,
-  parameters,
-}));
-
-async function runAgent(question: string, maxSteps = 10) {
-  const input: any[] = [{ role: "user", content: question }];
+async function agentLoop(options: {
+  tools: any[];
+  input: any[];
+  maxSteps?: number;
+}) {
+  const { tools, input, maxSteps = 20 } = options;
+  const schemas = tools.map(({ name, description, parameters }) => ({
+    type: "function",
+    name,
+    description,
+    parameters,
+  }));
   // TODO：只处理了一次工具调用
   const response = await streamResponse({
     model: "gpt-4.1-mini",
@@ -286,28 +288,36 @@ async function runAgent(question: string, maxSteps = 10) {
     input,
     tools: schemas,
   });
-  return final.output_text;
+  return { text: final.output_text, input };
 }
 
 async function main() {
-  const answer = await runAgent(
-    "test/price.test.js 里 formatPrice 的测试在检查什么？",
-  );
-  if (!answer) console.log("（回答是空的）");
+  const result = await agentLoop({
+    tools: [readTool],
+    input: [
+      {
+        role: "user",
+        content: "test/price.test.js 里 formatPrice 的测试在检查什么？",
+      },
+    ],
+  });
+  if (!result.text) console.log("（回答是空的）");
 }
 `,
-    practice: `// 已提供：streamResponse()（0.1 写过）、readTool（name、description、parameters、execute）
+    practice: `// 已提供：streamResponse()（0.1 写过）、readTool（上一课写的）
 
-const tools = [readTool];
-const schemas = tools.map(({ name, description, parameters }) => ({
-  type: "function",
-  name,
-  description,
-  parameters,
-}));
-
-async function runAgent(question: string, maxSteps = 10) {
-  const input: any[] = [{ role: "user", content: question }];
+async function agentLoop(options: {
+  tools: any[];
+  input: any[];
+  maxSteps?: number;
+}) {
+  const { tools, input, maxSteps = 20 } = options;
+  const schemas = tools.map(({ name, description, parameters }) => ({
+    type: "function",
+    name,
+    description,
+    parameters,
+  }));
   // 一直循环，模型不再要工具时就是最终回答
 @@  for (let step = 0; step < maxSteps; step++) {
 @@    const response = await streamResponse({
@@ -318,7 +328,11 @@ async function runAgent(question: string, maxSteps = 10) {
 @@    const calls = response.output.filter(
 @@      (item) => item.type === "function_call",
 @@    );
-@@    if (calls.length === 0) return response.output_text;
+    // 回答也放进 input，再返回
+@@    if (calls.length === 0) {
+@@      input.push(...response.output);
+@@      return { text: response.output_text, input };
+@@    }
     // 按名字找到工具，执行，结果放回 input
 @@    for (const call of calls) {
 @@      const tool = tools.find((t) => t.name === call.name);
@@ -330,30 +344,48 @@ async function runAgent(question: string, maxSteps = 10) {
 @@      });
 @@    }
 @@  }
-@@  return "已达到步数上限";
+@@  return { text: "已达到步数上限", input };
 }
 
 async function main() {
-  const answer = await runAgent(
-    "test/price.test.js 里 formatPrice 的测试在检查什么？",
-  );
-  if (!answer) console.log("（回答是空的）");
+  const result = await agentLoop({
+    tools: [readTool],
+    input: [
+      {
+        role: "user",
+        content: "test/price.test.js 里 formatPrice 的测试在检查什么？",
+      },
+    ],
+  });
+  if (!result.text) console.log("（回答是空的）");
 }
 `,
     checks: [
       { label: '看完测试和实现才回答', test: async (ctx) => {
-        const a = await ctx.exp.runAgent('test/price.test.js 里 formatPrice 的测试在检查什么？');
-        ctx.expect(typeof a === 'string' && a.includes('¥12.50') && a.includes('两位小数'), `回答是"${a}"，应该说出测试期望的结果和现在的问题。`);
+        const r = await ctx.exp.agentLoop({ tools: [ctx.exp.readTool], input: [{ role: 'user', content: 'test/price.test.js 里 formatPrice 的测试在检查什么？' }] });
+        const a = r && r.text;
+        ctx.expect(typeof a === 'string' && a.includes('¥12.50') && a.includes('两位小数'), `返回的 text 是"${a}"，应该说出测试期望的结果和现在的问题。`);
       }},
       { label: '请求了 3 次模型', test: async (ctx) => {
-        await ctx.exp.runAgent('test/price.test.js 里 formatPrice 的测试在检查什么？');
+        await ctx.exp.agentLoop({ tools: [ctx.exp.readTool], input: [{ role: 'user', content: 'test/price.test.js 里 formatPrice 的测试在检查什么？' }] });
         ctx.expect(ctx.calls() === 3, `请求了 ${ctx.calls()} 次。读测试、读实现、回答，一共 3 次。`);
       }},
+      { label: '返回的 input 带着整段对话', test: async (ctx) => {
+        const input: any[] = [{ role: 'user', content: 'test/price.test.js 里 formatPrice 的测试在检查什么？' }];
+        const r = await ctx.exp.agentLoop({ tools: [ctx.exp.readTool], input });
+        const last = r && r.input && r.input[r.input.length - 1];
+        ctx.expect(!!r && r.input === input, '返回的 input 应该就是传进来的那个数组，在它上面追加。');
+        ctx.expect(input.filter((i: any) => i.type === 'function_call_output').length === 2, `input 里应该有两条工具结果，现在是：${JSON.stringify(input.map((i: any) => i.type || i.role))}`);
+        ctx.expect(!!last && last.type === 'message' && JSON.stringify(last).includes('¥12.50'), `最后的回答也要放进 input，现在最后一条是：${JSON.stringify(last)}`);
+      }},
       { label: '步数用完就停下', test: async (ctx) => {
-        const a = await ctx.exp.runAgent('test/price.test.js 里 formatPrice 的测试在检查什么？', 2);
-        ctx.expect(a === '已达到步数上限' && ctx.calls() === 2, `maxSteps 是 2，请求了 ${ctx.calls()} 次，返回"${a}"。`);
+        const r = await ctx.exp.agentLoop({ tools: [ctx.exp.readTool], input: [{ role: 'user', content: 'test/price.test.js 里 formatPrice 的测试在检查什么？' }], maxSteps: 2 });
+        ctx.expect(!!r && r.text === '已达到步数上限' && ctx.calls() === 2, `maxSteps 是 2，请求了 ${ctx.calls()} 次，返回的 text 是"${r && r.text}"。`);
       }},
     ],
-    mistakes: [{ name: '没有退出条件', replace: ['    if (calls.length === 0) return response.output_text;\n', ''], fails: '看完测试和实现才回答' }],
+    mistakes: [
+      { name: '没有退出条件', replace: ['    if (calls.length === 0) {\n      input.push(...response.output);\n      return { text: response.output_text, input };\n    }\n', ''], fails: '看完测试和实现才回答' },
+      { name: '回答没放进 input', replace: ['      input.push(...response.output);\n', ''], fails: '返回的 input 带着整段对话' },
+    ],
   },
 };

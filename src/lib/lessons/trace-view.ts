@@ -15,7 +15,7 @@ export interface TraceRound {
   added: boolean[];
   /** 上一轮有、这一轮没有的项数，通常是被裁剪掉了。 */
   removed: number;
-  /** 这一轮模型请求的、由平台工具执行的调用。 */
+  /** 执行这一轮请求的工具时记下的步骤：平台工具的执行、文件读写、命令等，按发生顺序。 */
   tools: TraceStep[];
 }
 
@@ -82,13 +82,82 @@ export function groupTrace(steps: TraceStep[]): TraceEntry[] {
       rounds.push({ round, keys });
       entries.push(round);
     } else if (step.kind === 'tool') {
-      // 只挂到紧挨着的、还有没执行完的工具请求的那一轮；程序自己直接调的工具单独成行
+      // 挂到紧挨着的、请求了工具的那一轮：执行工具时发生的文件读写、命令等都算这一轮的。
+      // 程序自己直接调的工具（前面没有请求工具的那一轮）单独成行
       const last = entries[entries.length - 1];
-      if (last && last.kind === 'round' && last.tools.length < requestedCalls(finalAttempt(last))) last.tools.push(step);
+      if (last && last.kind === 'round' && requestedCalls(finalAttempt(last)) > 0) last.tools.push(step);
       else entries.push({ kind: 'tool', step });
     } else {
       entries.push({ kind: 'limit', step });
     }
   }
   return entries;
+}
+
+/** 一轮里模型请求的一次工具调用，连同它执行时的步骤和交回模型的结果。 */
+export interface TraceCall {
+  callId: string;
+  name: string;
+  /** 解析后的参数；解析不了就是原始字符串。 */
+  args: unknown;
+  /** 执行这次调用时记下的步骤。几个调用分不清各自的步骤时为空，步骤放在 TraceCallGroup.loose 里。 */
+  ops: TraceStep[];
+  /** 交回模型的工具结果；没找到（运行停在这里、或者循环没把结果放回 input）时为 undefined。 */
+  output?: string;
+  /** 结果出现在第几轮的 input 里。 */
+  seenIn?: number;
+  status: 'ok' | 'error' | 'missing';
+}
+
+export interface TraceCallGroup {
+  calls: TraceCall[];
+  /** 分不清属于哪次调用的步骤。 */
+  loose: TraceStep[];
+}
+
+const isErrorOutput = (output: string) => {
+  if (/^\s*Error\b/.test(output)) return true;
+  try {
+    const value = JSON.parse(output);
+    return !!value && typeof value === 'object' && 'error' in value;
+  } catch { return false; }
+};
+
+/**
+ * 把一轮请求的工具调用和结果对上：结果按 call_id 到后面几轮的 input 里找。
+ * 执行步骤优先按记下的 callId 归到调用下面；只有一次调用时全归它；
+ * 步骤数和调用数一样时按顺序一一对应；否则放进 loose，不硬猜。
+ */
+export function roundCalls(entries: TraceEntry[], index: number): TraceCallGroup {
+  const round = entries[index];
+  if (!round || round.kind !== 'round') return { calls: [], loose: [] };
+  const output = (finalAttempt(round).response?.output ?? []) as { type?: string; call_id?: string; name?: string; arguments?: string }[];
+  const fns = output.filter((o) => o?.type === 'function_call');
+  const later = entries.slice(index + 1).filter((e): e is TraceRound => e.kind === 'round');
+  const calls: TraceCall[] = fns.map((fn) => {
+    let args: unknown = fn.arguments ?? '';
+    try { args = JSON.parse(fn.arguments || '{}'); } catch { /* 留原始字符串 */ }
+    const next = later.find((r) => r.items.some((it) => (it as { type?: string; call_id?: string })?.type === 'function_call_output' && (it as { call_id?: string }).call_id === fn.call_id));
+    const item = next?.items.find((it) => (it as { type?: string; call_id?: string })?.type === 'function_call_output' && (it as { call_id?: string }).call_id === fn.call_id) as { output?: unknown } | undefined;
+    const text = item == null ? undefined : typeof item.output === 'string' ? item.output : JSON.stringify(item.output);
+    return {
+      callId: fn.call_id ?? '', name: fn.name ?? '', args, ops: [], output: text, seenIn: next?.n,
+      status: text == null ? 'missing' : isErrorOutput(text) ? 'error' : 'ok',
+    };
+  });
+  const loose: TraceStep[] = [];
+  const tagged = round.tools.filter((t) => t.callId);
+  if (tagged.length) {
+    for (const t of round.tools) {
+      const c = calls.find((x) => x.callId === t.callId);
+      if (c) c.ops.push(t); else loose.push(t);
+    }
+  } else if (calls.length === 1) {
+    calls[0].ops.push(...round.tools);
+  } else if (calls.length > 1 && round.tools.length === calls.length) {
+    round.tools.forEach((t, i) => calls[i].ops.push(t));
+  } else {
+    loose.push(...round.tools);
+  }
+  return { calls, loose };
 }

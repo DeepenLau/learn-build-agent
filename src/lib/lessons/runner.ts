@@ -23,6 +23,8 @@ export interface RunRequest {
   /** 有值时，课时代码里的 client.responses.create 改为真实调用，请求这里填的服务。只用于选修课时的「运行」。 */
   /** cap 是这次运行最多请求几次真实模型，不填就是 REAL_CALL_CAP。 */
   real?: { config: RealModelConfig; cap?: number };
+  /** 这一课时项目里还没有的文件（绝对路径），运行和检查前拿掉，见 coding/project-files.ts。 */
+  hidden?: string[];
 }
 export type RunOutcome =
   | { mode: 'run'; timeout: boolean; error: RunError | null; logs: LogLine[]; trace: TraceStep[]; calls: number; ms: number }
@@ -137,7 +139,7 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
     }
     loaded.value.dispose();
 
-    const payload = JSON.stringify({ mode: request.mode, provides: request.provides, checks: request.checks ?? [], real: request.real ? { cap: request.real.cap ?? REAL_CALL_CAP, model: (request.real.config.model ?? '').trim() } : null });
+    const payload = JSON.stringify({ mode: request.mode, provides: request.provides, checks: request.checks ?? [], hidden: request.hidden ?? [], real: request.real ? { cap: request.real.cap ?? REAL_CALL_CAP, model: (request.real.config.model ?? '').trim() } : null });
     const call = vm.evalCode(`__lessonRun(${payload})`, 'host.js');
     if (call.error) { const err = vm.dump(call.error); call.error.dispose(); throw new Error(String(err?.message ?? err)); }
     const promise = call.value;

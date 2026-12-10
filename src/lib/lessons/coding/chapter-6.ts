@@ -50,7 +50,7 @@ async function main() {
   startSession();
   const question = {
     role: "user",
-    content: "formatPrice 少了两位小数，修一下",
+    content: "src/price.js 里的 formatPrice 少了两位小数，修一下",
   };
   appendMessage(question);
   await agentLoop({
@@ -91,7 +91,7 @@ async function main() {
   startSession();
   const question = {
     role: "user",
-    content: "formatPrice 少了两位小数，修一下",
+    content: "src/price.js 里的 formatPrice 少了两位小数，修一下",
   };
   appendMessage(question);
   await agentLoop({
@@ -204,7 +204,7 @@ async function main() {
       }},
       { label: '只要消息，不要文件头', test: async (ctx) => {
         const messages = ctx.exp.loadSession('/home/me/.mini-pi/sessions/last.jsonl');
-        ctx.expect(messages[0] && messages[0].role === 'user' && messages[0].content === 'formatPrice 少了两位小数，修一下', `第一条应该是用户的问题，现在是：${JSON.stringify(messages[0])}`);
+        ctx.expect(messages[0] && messages[0].role === 'user' && messages[0].content === 'src/price.js 里的 formatPrice 少了两位小数，修一下', `第一条应该是用户的问题，现在是：${JSON.stringify(messages[0])}`);
         ctx.expect(!messages.some((m: any) => m.type === 'session' || m.id), '返回的应该是 message 本身，不是整条记录。');
       }},
       { label: '空行也跳过', test: async (ctx) => {

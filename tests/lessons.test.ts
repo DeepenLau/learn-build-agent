@@ -6,6 +6,8 @@ import { PRETTIER_OPTIONS } from '../src/lib/lessons/format';
 import { courseData } from '../src/lib/lessons/catalog';
 import { lessonOrder, lessons } from '../src/lib/lessons/curriculum';
 import { parsePractice, realign, referenceOf } from '../src/lib/lessons/practice';
+import { providedPreviews } from '../src/lib/lessons/provided';
+import { addedFiles, filesSince, hiddenFiles } from '../src/lib/lessons/coding/project-files';
 import { REAL_CALL_CAP } from '../src/lib/lessons/real-model';
 import { runLesson, type RunOutcome } from '../src/lib/lessons/runner';
 import type { Lesson } from '../src/lib/lessons/types';
@@ -16,9 +18,9 @@ const compile = (source: string) => {
   return out.js;
 };
 const run = (lesson: Lesson, source: string) =>
-  runLesson({ mode: 'run', js: compile(source), exports: lesson.exports, provides: lesson.provides, course: lesson.course, timeMs: 3000 });
+  runLesson({ mode: 'run', js: compile(source), exports: lesson.exports, provides: lesson.provides, course: lesson.course, hidden: hiddenFiles(lesson), timeMs: 3000 });
 const submit = async (lesson: Lesson, source: string) => {
-  const out = await runLesson({ mode: 'submit', js: compile(source), exports: lesson.exports, provides: lesson.provides, course: lesson.course, timeMs: 10_000, checks: lesson.checks.map((c) => ({ label: c.label, src: c.test.toString() })) });
+  const out = await runLesson({ mode: 'submit', js: compile(source), exports: lesson.exports, provides: lesson.provides, course: lesson.course, hidden: hiddenFiles(lesson), timeMs: 10_000, checks: lesson.checks.map((c) => ({ label: c.label, src: c.test.toString() })) });
   assert.equal(out.mode, 'submit');
   return (out as Extract<RunOutcome, { mode: 'submit' }>).results;
 };
@@ -113,4 +115,39 @@ test('编译擦掉类型后，空行和长语句不影响报错行号', async ()
   const source = 'import OpenAI from "openai";\n\ntype Todo = { title: string };\n\nasync function main(): Promise<void> {\n  const todo: Todo | null = null;\n\n  if (!todo) throw new Error("没有待办");\n}\n';
   const out = await runLesson({ mode: 'run', js: compile(source), exports: ['main'], provides: [], timeMs: 1000 });
   assert.equal(out.mode === 'run' && out.error?.line, 8);
+});
+
+test('coding agent 课每一课已提供的函数都能预览：写过的截得出来源代码，模拟的有说明', () => {
+  const course = courseData['coding-agent'];
+  const skip = new Set(['fs', 'path']);
+  for (const id of course.order) {
+    const lesson = course.lessons[id];
+    const previews = providedPreviews(lesson);
+    for (const name of lesson.provides.filter((n) => !skip.has(n))) {
+      const preview = previews.find((p) => p.name === name);
+      assert.ok(preview, `${lesson.num} 已提供的 ${name} 不在 coding/provided.ts 里`);
+      assert.ok(preview.code || preview.desc, `${lesson.num} 的 ${name} 既没有来源代码，也没有说明`);
+      if (preview.from) {
+        assert.ok(course.order.indexOf(preview.from.id) < course.order.indexOf(id), `${lesson.num} 的 ${name} 来自后面的课 ${preview.from.num}`);
+        assert.match(preview.code!, /^(\/\/.*\n)*(async function|function|const) /);
+      }
+    }
+  }
+});
+
+test('shop 项目按课时进度加文件：之前的课里没有，从那一课起一直在', async () => {
+  const course = courseData['coding-agent'];
+  for (const since of new Set(Object.values(filesSince()))) assert.ok(course.order.includes(since), `${since} 不是这门课的课时`);
+  const probe = async (id: string) => {
+    const lesson = course.lessons[id];
+    const out = await runLesson({ mode: 'run', js: compile('async function main() { console.log(["AGENTS.md", ".env", "logs/build.log", "src/price.js"].filter((f) => fs.existsSync(f)).join(",")); }'), exports: ['main'], provides: ['fs'], course: 'coding-agent', hidden: hiddenFiles(lesson), timeMs: 3000 });
+    assert.equal(out.mode, 'run');
+    return (out as Extract<RunOutcome, { mode: 'run' }>).logs.map((l) => l.t).join('').trim();
+  };
+  assert.equal(await probe('show-file'), 'src/price.js');
+  assert.equal(await probe('grep-tool'), '.env,logs/build.log,src/price.js');
+  assert.equal(await probe('agents-md'), 'AGENTS.md,.env,logs/build.log,src/price.js');
+  assert.equal(await probe('session-resume'), 'AGENTS.md,.env,logs/build.log,src/price.js');
+  assert.deepEqual(addedFiles(course.lessons['agents-md']), ['/workspace/AGENTS.md', 'AGENTS.md']);
+  assert.deepEqual(addedFiles(course.lessons['show-file']), []);
 });

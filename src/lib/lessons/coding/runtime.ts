@@ -37,7 +37,7 @@ export const CODING_RUNTIME = String.raw`
   var PRICE_EDIT = { path: 'src/price.js', edits: [{ oldText: '  return "¥" + cents / 100;', newText: '  return "¥" + (cents / 100).toFixed(2);' }] };
   var LAST_SESSION = jsonl([
     { type: 'session', version: 1, cwd: CWD },
-    msg('m1', null, userMsg('formatPrice 少了两位小数，修一下')),
+    msg('m1', null, userMsg('src/price.js 里的 formatPrice 少了两位小数，修一下')),
     msg('m2', 'm1', fcall('call_s1', 'read', { path: 'src/price.js' })),
     msg('m3', 'm2', fout('call_s1', 'function formatPrice(cents) {\n  return "¥" + cents / 100;\n}\n')),
     msg('m4', 'm3', fcall('call_s2', 'edit', PRICE_EDIT)),
@@ -48,7 +48,7 @@ export const CODING_RUNTIME = String.raw`
     { type: 'session', version: 1, cwd: CWD },
     msg('m1', null, userMsg('看看 shop 项目')),
     msg('m2', 'm1', botMsg('好的，shop 是一个网店的工具函数库。要我做什么？')),
-    msg('m3', 'm2', userMsg('formatPrice 少了两位小数，修一下')),
+    msg('m3', 'm2', userMsg('src/price.js 里的 formatPrice 少了两位小数，修一下')),
     msg('m4', 'm3', fcall('call_t1', 'edit', PRICE_EDIT)),
     msg('m5', 'm4', fout('call_t1', '已在 src/price.js 替换 1 处。')),
     msg('m6', 'm5', botMsg('改好了。')),
@@ -97,9 +97,10 @@ export const CODING_RUNTIME = String.raw`
   var childrenOf = function (d) { return order.filter(function (p) { return p !== d && parentOf(p) === d && (p in files || dirs[p]); }); };
   var opStep = function (name, args) { return kit.toolStep(name, args); };
 
-  function resetFs() {
+  // hidden：这一课时项目里还没有的文件（课程按进度加文件，见 project-files.ts）
+  function resetFs(hidden) {
     files = {}; dirs = { '/': true }; order = [];
-    INITIAL.forEach(function (f) { addFile(f[0], f[1]); });
+    INITIAL.forEach(function (f) { if (!hidden || hidden.indexOf(f[0]) < 0) addFile(f[0], f[1]); });
     initialFiles = clone(files);
   }
 
@@ -479,7 +480,8 @@ export const CODING_RUNTIME = String.raw`
           var args = JSON.parse(call.arguments || '{}');
           var verdict = options.beforeToolCall ? await options.beforeToolCall({ toolName: call.name, input: args }) : undefined;
           if (verdict && verdict.block) throw new Error('已拦截：' + verdict.reason);
-          output = String(await tool.execute(args));
+          kit.setActiveCall(call.call_id);
+          try { output = String(await tool.execute(args)); } finally { kit.setActiveCall(null); }
         } catch (err) { output = 'Error: ' + err.message; }
         add(call); add({ type: 'function_call_output', call_id: call.call_id, output: output });
       }
@@ -960,7 +962,7 @@ export const CODING_RUNTIME = String.raw`
     },
     respond: respond,
     validate: validate,
-    reset: function () { resetFs(); history = []; confirmAnswer = false; confirmAsked = []; steering = []; },
+    reset: function (p, hidden) { resetFs(hidden); history = []; confirmAnswer = false; confirmAsked = []; steering = []; },
     cap: function () { return 30; },
     checkKit: checkKit
   });

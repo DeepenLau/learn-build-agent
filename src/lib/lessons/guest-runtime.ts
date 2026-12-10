@@ -722,6 +722,7 @@ export const GUEST_RUNTIME = String.raw`
 
   // ---------------- 真实调用（保存了真实模型以后的「运行」） ----------------
   // 请求由宿主发出：沙箱只交出请求体，服务地址和 Key 都用学习者在「真实模型」里填的，这里拿不到
+  var activeCall = null;
   var realMode = false;
   var realModelName = '';
   function realError(r) {
@@ -1151,7 +1152,7 @@ export const GUEST_RUNTIME = String.raw`
     var p = provides || [];
     mcpOwnServer = p.indexOf('McpServer') >= 0; stdioFactory = null;
     activeCap = (p.indexOf('miniAgent') >= 0 || p.indexOf('StateGraph') >= 0) ? 40 : 12;
-    if (courseExt) { courseExt.reset(p); if (courseExt.cap) activeCap = courseExt.cap(p); }
+    if (courseExt) { courseExt.reset(p, hiddenFiles); if (courseExt.cap) activeCap = courseExt.cap(p); }
   };
   var IMPL = {
     getWeather: getWeather,
@@ -1188,6 +1189,8 @@ export const GUEST_RUNTIME = String.raw`
   ];
   // 其他课程的运行时在本文件之后求值，通过 __extendLessonRuntime 注册自己的模拟模型规则和已提供函数
   var courseExt = null;
+  // 这一课时项目里还没有的文件，课程扩展重置文件系统时跳过
+  var hiddenFiles = [];
   globalThis.__extendLessonRuntime = function (ext) {
     courseExt = ext;
     NAMES = NAMES.concat(ext.names);
@@ -1196,7 +1199,9 @@ export const GUEST_RUNTIME = String.raw`
   globalThis.__lessonKit = {
     clone: clone, text: text, fc: fc, callTools: callTools, contentOf: contentOf, parse: parse, sleep: sleep, MockError: MockError,
     // 记一步工具调用进轨迹，返回这一步，调用方再填 result 或 error
-    toolStep: function (name, args) { var step = { kind: 'tool', n: ++seq, name: name, args: clone(args || {}) }; trace.push(step); return step; },
+    // callId：平台提供的循环在执行某次工具调用时设上，轨迹面板据此把文件读写等步骤归到那次调用下面
+    toolStep: function (name, args) { var step = { kind: 'tool', n: ++seq, name: name, args: clone(args || {}) }; if (activeCall) step.callId = activeCall; trace.push(step); return step; },
+    setActiveCall: function (id) { activeCall = id || null; },
     log: function (k, t) { emit({ k: k, t: t }); },
     // 这次运行已经请求了几次模型（模拟模型和真实模型都算）
     calls: function () { return calls; }
@@ -1214,6 +1219,7 @@ export const GUEST_RUNTIME = String.raw`
     var t0 = Date.now();
     var provides = payload.provides;
     state.mode = payload.mode;
+    hiddenFiles = payload.hidden || [];
     realMode = !!payload.real;
     if (payload.mode === 'run') {
       reset(provides);

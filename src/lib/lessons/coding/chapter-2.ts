@@ -120,14 +120,15 @@ async function main() {
     goal: 'oldText 不在文件里时，edit 明确报错，不假装改好了。',
     body: [
       '只改一两行时用 edit。pi 的 edit 只要两段文字：<code>oldText</code> 是文件里要换掉的原文，<code>newText</code> 是换成什么。',
-      '让 Agent "formatPrice 少了两位小数，修一下"。模拟模型没先读文件，凭印象写了 oldText，少了两个空格。起点代码用 <code>replace</code> 替换，找不到也照样写回、照样回答"替换 1 处"。模型信以为真，文件其实一个字没变。',
+      '让 Agent "src/price.js 里的 formatPrice 少了两位小数，修一下"。模拟模型没先读文件，凭印象写了 oldText，少了两个空格。起点代码用 <code>replace</code> 替换，找不到也照样写回、照样回答"替换 1 处"。模型信以为真，文件其实一个字没变。',
+      '用真实模型「运行」时，模型多半会先读文件，照着原文写 oldText，起点代码的这个问题就不会出现。想看到它，关掉顶栏的「真实模型」开关再运行。「提交」的检查一直用模拟模型，不受影响。',
     ],
     task: [
       '<code>oldText</code> 是空的，或者文件里找不到它，就抛出错误，说明 oldText 必须和原文一字不差。',
     ],
     api: [['content.includes(text)', '字符串里有没有这一段。'], ['readTool', 'read 工具。']],
     hints: ['用 <code>!args.oldText || !content.includes(args.oldText)</code> 判断。', '错误信息要能指导模型下一步：让它知道该先去读原文。'],
-    after: '收到报错后，模拟模型去读了文件，照着原文重新给了 oldText。起点代码失败了还报告成功，模型就没有理由回头检查。pi 在精确匹配失败后还会做一次宽松匹配（忽略行尾空白、统一引号），这门课只保留精确匹配。',
+    after: '收到报错后，模型去读了文件，照着原文重新给 oldText。起点代码失败了还报告成功，模型就没有理由回头检查。pi 在精确匹配失败后还会做一次宽松匹配（忽略行尾空白、统一引号），这门课只保留精确匹配。',
     tryNext: '看看轨迹：第一次 edit 返回了什么，模型接着做了什么。',
     file: 'edit.ts', provides: ['fs', 'path', 'readTool', 'agentLoop'], exports: ['main', 'editTool'],
     realCap: 8,
@@ -163,7 +164,12 @@ const editTool = {
 async function main() {
   await agentLoop({
     tools: [readTool, editTool],
-    input: [{ role: "user", content: "formatPrice 少了两位小数，修一下" }],
+    input: [
+      {
+        role: "user",
+        content: "src/price.js 里的 formatPrice 少了两位小数，修一下",
+      },
+    ],
   });
 }
 `,
@@ -207,7 +213,12 @@ const editTool = {
 async function main() {
   await agentLoop({
     tools: [readTool, editTool],
-    input: [{ role: "user", content: "formatPrice 少了两位小数，修一下" }],
+    input: [
+      {
+        role: "user",
+        content: "src/price.js 里的 formatPrice 少了两位小数，修一下",
+      },
+    ],
   });
 }
 `,
@@ -240,8 +251,9 @@ async function main() {
     num: '2.3', chapter: CH2, title: 'edit：原文出现多次就拒绝',
     goal: 'oldText 在文件里不止一处时，edit 拒绝修改，请模型多给点上下文。',
     body: [
-      '这次让 Agent "formatDiscount 少了两位小数，修一下"。模型读过文件，但 oldText 只给了短短一段 <code>cents / 100;</code>。src/price.js 里 formatPrice 和 formatDiscount 都有这一段，<code>replace</code> 只换第一处，结果改到了 formatPrice 头上。',
+      '这次让 Agent "src/price.js 里的 formatDiscount 少了两位小数，修一下"。模型读过文件，但 oldText 只给了短短一段 <code>cents / 100;</code>。src/price.js 里 formatPrice 和 formatDiscount 都有这一段，<code>replace</code> 只换第一处，结果改到了 formatPrice 头上。',
       'pi 要求每段 oldText 在文件里只出现一次，出现多次就报错，请模型多带几行上下文。',
+      '真实模型给的 oldText 不一定这么短，也就未必碰上这个问题。想看到它，关掉顶栏的「真实模型」开关再运行。「提交」的检查一直用模拟模型，不受影响。',
     ],
     task: [
       '数一数 oldText 在文件里出现了几次，可以用 <code>content.split(oldText).length - 1</code>。',
@@ -294,7 +306,12 @@ const editTool = {
 async function main() {
   await agentLoop({
     tools: [readTool, editTool],
-    input: [{ role: "user", content: "formatDiscount 少了两位小数，修一下" }],
+    input: [
+      {
+        role: "user",
+        content: "src/price.js 里的 formatDiscount 少了两位小数，修一下",
+      },
+    ],
   });
 }
 `,
@@ -351,7 +368,12 @@ const editTool = {
 async function main() {
   await agentLoop({
     tools: [readTool, editTool],
-    input: [{ role: "user", content: "formatDiscount 少了两位小数，修一下" }],
+    input: [
+      {
+        role: "user",
+        content: "src/price.js 里的 formatDiscount 少了两位小数，修一下",
+      },
+    ],
   });
 }
 `,
@@ -383,7 +405,8 @@ async function main() {
     goal: 'edit 一次接收好几处修改：全部检查通过才写回，有一处不对就一个字都不改。',
     body: [
       'pi 的 edit 参数是一个数组 <code>edits</code>：同一个文件要改几处，一次全交上来，每一处都在<b>原文件</b>里找。',
-      '让 Agent "formatPrice 和 formatDiscount 都保留两位小数，一次改好"。模拟模型交上来的第二处 oldText 写错了。起点代码一处一处改、一处一处写回：第一处已经写进文件，第二处才报错。模型重新读了文件，把两处一起再交一次，可第一处的原文已经不在了，又报错。文件停在改了一半的样子。',
+      '让 Agent "src/price.js 里的 formatPrice 和 formatDiscount 都保留两位小数，一次改好"。模拟模型交上来的第二处 oldText 写错了。起点代码一处一处改、一处一处写回：第一处已经写进文件，第二处才报错。模拟模型接着重新读文件，把两处一起再交一次，可第一处的原文已经不在了，又报错。文件停在改了一半的样子。',
+      '真实模型多半一次就把两处 oldText 都写对，看不到文件停在一半的情况。想看到它，关掉顶栏的「真实模型」开关再运行。「提交」的检查一直用模拟模型，不受影响。',
     ],
     task: [
       '先检查每一处：oldText 在原文件里正好出现一次，记下它的起止位置。有一处不行就抛错，文件不动。',
@@ -392,7 +415,7 @@ async function main() {
     api: [['content.indexOf(text)', '这一段在字符串里的起始位置。'], ['readTool', 'read 工具。']],
     hints: ['用 <code>args.edits.map</code> 算出每处的 <code>{ start, end, newText }</code>，检查不通过就在 map 里直接 throw。', '按 start 从大到小排序，<code>result.slice(0, start) + newText + result.slice(end)</code>。'],
     after: '要么全改、要么不改，模型收到报错时就能确定文件还是原样，改好参数重试一次即可。pi 还会检查几处有没有重叠、替换后内容有没有变化；第 3 章起已提供的 editTool 也检查了重叠。',
-    tryNext: '把 main 里的问题换成 "formatDiscount 少了两位小数，修一下"，看看模型这次怎么用 edits。',
+    tryNext: '把 main 里的问题换成 "src/price.js 里的 formatDiscount 少了两位小数，修一下"，看看模型这次怎么用 edits。',
     file: 'multi-edit.ts', provides: ['fs', 'path', 'readTool', 'agentLoop'], exports: ['main', 'editTool'],
     realCap: 12,
     starter: `import fs from "node:fs";
@@ -449,7 +472,8 @@ async function main() {
     input: [
       {
         role: "user",
-        content: "formatPrice 和 formatDiscount 都保留两位小数，一次改好",
+        content:
+          "src/price.js 里的 formatPrice 和 formatDiscount 都保留两位小数，一次改好",
       },
     ],
   });
@@ -517,7 +541,8 @@ async function main() {
     input: [
       {
         role: "user",
-        content: "formatPrice 和 formatDiscount 都保留两位小数，一次改好",
+        content:
+          "src/price.js 里的 formatPrice 和 formatDiscount 都保留两位小数，一次改好",
       },
     ],
   });
