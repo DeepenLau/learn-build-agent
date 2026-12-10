@@ -15,13 +15,17 @@ export const CODING_RUNTIME = String.raw`
 
   // ---------------- 项目的初始文件 ----------------
   var L = function () { return Array.prototype.slice.call(arguments).join('\n') + '\n'; };
+  // 构建日志：scripts/build.js 先逐个检查 src 下的文件（这些文件项目里都有），全部通过才写 dist/；检查到 legacy/coupon.js 的语法时失败，dist/ 没动。
+  // 一共 148 行，1.2、3.2 的截断和检查都按这个行数写
   var BUILD_LINES = (function () {
-    var mods = ['price', 'cart', 'slug', 'utils/format', 'utils/money', 'legacy/order', 'legacy/coupon', 'api/products', 'api/orders', 'api/users'];
+    var mods = ['price', 'cart', 'slug', 'utils/format', 'utils/money', 'api/products', 'api/orders', 'api/users', 'legacy/order', 'legacy/coupon'];
+    // 和 scripts/build.js 的 STEPS、ORDER 一致：每个文件 15 步，最后一个文件 coupon.js 走到第 8 步"检查语法"时失败
+    var stages = ['读取文件', '检测编码：UTF-8', '读取缓存：未命中', '收集 require', '解析模块路径', '检查循环依赖', '计算内容哈希', '检查语法', '检查文件头注释', '检查导出', '检查未使用的变量', '检查 console 调用', '检查行尾空白', '检查文件大小', '通过'];
     var out = ['> shop@1.0.0 build', '> node scripts/build.js', ''];
     for (var i = 0; out.length < 146; i++) {
-      var m = mods[i % mods.length];
-      var t = String(10 + Math.floor(i / 6)).padStart(2, '0') + ':' + String((i * 7) % 60).padStart(2, '0');
-      out.push('[12:' + t + '] 打包 src/' + m + '.js → dist/' + m + '.js（' + (1 + (i * 3) % 9) + '.' + (i % 10) + ' KB）');
+      var m = mods[Math.floor(i / stages.length)];
+      var t = String(10 + Math.floor(i / 60)).padStart(2, '0') + ':' + String(i % 60).padStart(2, '0');
+      out.push('[12:' + t + '] src/' + m + '.js  ' + stages[i % stages.length]);
     }
     out.push('ERROR 打包失败：src/legacy/coupon.js 第 12 行，意外的标记 "}"');
     out.push('构建失败，耗时 2.4 秒');
@@ -62,6 +66,15 @@ export const CODING_RUNTIME = String.raw`
     [CWD + '/src/price.js', L('function formatPrice(cents) {', '  return "¥" + cents / 100;', '}', '', 'function formatDiscount(cents) {', '  return "-¥" + cents / 100;', '}', '', 'module.exports = { formatPrice, formatDiscount };')],
     [CWD + '/src/cart.js', L('const { formatPrice } = require("./price");', '', 'function cartTotal(items) {', '  let total = 0;', '  for (const item of items) {', '    total += item.price * item.qty;', '  }', '  return total;', '}', '', 'function cartSummary(items) {', '  return items.length + " 件商品，合计 " + formatPrice(cartTotal(items));', '}', '', 'module.exports = { cartTotal, cartSummary };')],
     [CWD + '/src/slug.js', L('function slugify(title) {', '  return title.trim().toLowerCase().replace(/\\s+/g, "-");', '}', '', 'module.exports = { slugify };')],
+    [CWD + '/src/utils/format.js', L('function padNumber(n, width) {', '  return String(n).padStart(width, "0");', '}', '', 'module.exports = { padNumber };')],
+    [CWD + '/src/utils/money.js', L('function yuanToCents(yuan) {', '  return Math.round(Number(yuan) * 100);', '}', '', 'module.exports = { yuanToCents };')],
+    [CWD + '/src/api/products.js', L('const products = [', '  { id: 1, name: "笔记本", price: 1500 },', '  { id: 2, name: "铅笔", price: 250 },', '];', '', 'function listProducts() {', '  return products;', '}', '', 'module.exports = { listProducts };')],
+    [CWD + '/src/api/orders.js', L('function listOrders(userId) {', '  return [];', '}', '', 'module.exports = { listOrders };')],
+    [CWD + '/src/api/users.js', L('function findUser(id) {', '  return { id, name: "演示用户" };', '}', '', 'module.exports = { findUser };')],
+    [CWD + '/src/legacy/order.js', L('// 老版本的下单流程，只给旧接口用', 'const { couponDiscount } = require("./coupon");', '', 'function orderTotal(items, coupon) {', '  let total = 0;', '  for (const item of items) total += item.price * item.qty;', '  return total - couponDiscount(coupon, total);', '}', '', 'module.exports = { orderTotal };')],
+    // 第 12 行多了一个 }：npm run build 就失败在这里
+    [CWD + '/src/legacy/coupon.js', L('// 老版本的优惠券逻辑，新代码不要再调用', 'function couponDiscount(coupon, total) {', '  if (!coupon) {', '    return 0;', '  }', '  if (coupon.type === "percent") {', '    return Math.round(total * coupon.value / 100);', '  }', '  if (coupon.type === "fixed") {', '    return Math.min(coupon.value, total);', '  }', '  }', '  return 0;', '}', '', 'module.exports = { couponDiscount };')],
+    [CWD + '/scripts/build.js', L('// 逐个检查 src 下的 .js 文件，每个文件走一遍 STEPS；全部通过才复制到 dist/，有一个出错，dist/ 就不动', 'const fs = require("node:fs");', 'const path = require("node:path");', '', 'const STEPS = ["读取文件", "检测编码：UTF-8", "读取缓存：未命中", "收集 require", "解析模块路径", "检查循环依赖", "计算内容哈希", "检查语法", "检查文件头注释", "检查导出", "检查未使用的变量", "检查 console 调用", "检查行尾空白", "检查文件大小", "通过"];', 'const ORDER = ["price", "cart", "slug", "utils/format", "utils/money", "api/products", "api/orders", "api/users", "legacy/order", "legacy/coupon"];', 'const started = Date.now();', 'const time = () => new Date().toTimeString().slice(0, 8);', '', 'for (const name of ORDER) {', '  const file = path.join("src", name + ".js");', '  for (const step of STEPS) {', '    console.log("[" + time() + "] " + file + "  " + step);', '    if (step !== "检查语法") continue;', '    try {', '      new Function(fs.readFileSync(file, "utf8"));', '    } catch (e) {', '      console.log("ERROR 打包失败：" + file + " " + e.message);', '      console.log("构建失败，耗时 " + ((Date.now() - started) / 1000).toFixed(1) + " 秒");', '      process.exit(1);', '    }', '  }', '}', '', 'for (const name of ORDER) {', '  const out = path.join("dist", name + ".js");', '  fs.mkdirSync(path.dirname(out), { recursive: true });', '  fs.copyFileSync(path.join("src", name + ".js"), out);', '}')],
     [CWD + '/test/price.test.js', L('const assert = require("node:assert");', 'const test = require("node:test");', 'const { formatPrice, formatDiscount } = require("../src/price");', '', 'test("formatPrice 保留两位小数", () => {', '  assert.strictEqual(formatPrice(1250), "¥12.50");', '});', '', 'test("formatPrice 整数元也带 .00", () => {', '  assert.strictEqual(formatPrice(800), "¥8.00");', '});', '', 'test("formatDiscount 保留两位小数", () => {', '  assert.strictEqual(formatDiscount(300), "-¥3.00");', '});')],
     [CWD + '/test/cart.test.js', L('const assert = require("node:assert");', 'const test = require("node:test");', 'const { cartTotal, cartSummary } = require("../src/cart");', '', 'const items = [', '  { name: "笔记本", price: 1500, qty: 2 },', '  { name: "铅笔", price: 250, qty: 4 },', '];', '', 'test("cartTotal 按数量计价", () => {', '  assert.strictEqual(cartTotal(items), 4000);', '});', '', 'test("cartSummary 的件数按数量算", () => {', '  assert.ok(cartSummary(items).startsWith("6 件商品"), cartSummary(items));', '});')],
     [CWD + '/test/slug.test.js', L('const assert = require("node:assert");', 'const test = require("node:test");', 'const { slugify } = require("../src/slug");', '', 'test("slugify 转小写", () => {', '  assert.strictEqual(slugify("Hello"), "hello");', '});', '', 'test("slugify 空格换成连字符", () => {', '  assert.strictEqual(slugify(" Blue  Pen "), "blue-pen");', '});')],
@@ -102,6 +115,7 @@ export const CODING_RUNTIME = String.raw`
   // hidden：这一课时项目里还没有的文件（课程按进度加文件，见 project-files.ts）
   function resetFs(hidden) {
     files = {}; dirs = { '/': true }; order = [];
+    addDir('/tmp');
     INITIAL.forEach(function (f) { if (!hidden || hidden.indexOf(f[0]) < 0) addFile(f[0], f[1]); });
     initialFiles = clone(files);
   }
@@ -334,6 +348,28 @@ export const CODING_RUNTIME = String.raw`
       }
       if (c === 'echo') return ok(a.slice(1).join(' ') + '\n');
       if (c === 'true' || c === ':') return ok('');
+      if (c === 'mkdir') {
+        a.slice(1).filter(function (x) { return x.charAt(0) !== '-'; }).forEach(function (d) { addDir(abs(d)); });
+        return ok('');
+      }
+      if (c === 'touch') {
+        a.slice(1).filter(function (x) { return x.charAt(0) !== '-'; }).forEach(function (f) {
+          var tf = abs(f);
+          if (!dirs[parentOf(tf)]) throw new Error("cannot touch '" + f + "': No such file or directory");
+          if (!(tf in files)) addFile(tf, '');
+        });
+        return ok('');
+      }
+      if (c === 'cp' || c === 'mv') {
+        var pair = a.slice(1).filter(function (x) { return x.charAt(0) !== '-'; });
+        var from = abs(pair[0] || ''), to = abs(pair[1] || '');
+        if (!(from in files)) throw new Error("cannot stat '" + pair[0] + "': No such file or directory");
+        if (dirs[to]) to = to + '/' + nameOf(from);
+        if (!dirs[parentOf(to)]) throw new Error("cannot create '" + pair[1] + "': No such file or directory");
+        addFile(to, files[from]);
+        if (c === 'mv') delete files[from];
+        return ok('');
+      }
       if (c === 'false') return bad('', 1);
       if (c === 'printf') {
         var args = a.slice(2), k = 0;
@@ -345,12 +381,26 @@ export const CODING_RUNTIME = String.raw`
         return yes ? ok('') : bad('', 1);
       }
       if (c === 'ls') {
-        var target = a.slice(1).filter(function (x) { return x.charAt(0) !== '-'; })[0] || '.';
+        var targets = a.slice(1).filter(function (x) { return x.charAt(0) !== '-'; });
+        if (!targets.length) targets = ['.'];
         var showAll = a.some(function (x) { return /^-\w*a/.test(x); });
-        var names = fs.readdirSync(target).filter(function (n) { return showAll || n.charAt(0) !== '.'; }).sort();
-        return ok(names.join('\n') + (names.length ? '\n' : ''));
+        var lsOut = [], lsCode = 0;
+        targets.forEach(function (target) {
+          var at = abs(target);
+          if (at in files) { lsOut.push(target); return; }
+          if (!dirs[at]) { lsOut.push('ls: cannot access \'' + target + '\': No such file or directory'); lsCode = 2; return; }
+          var names = childrenOf(at).map(nameOf).filter(function (n) { return showAll || n.charAt(0) !== '.'; }).sort();
+          if (targets.length > 1) lsOut.push((lsOut.length ? '\n' : '') + target + ':');
+          lsOut = lsOut.concat(names);
+        });
+        return { output: lsOut.join('\n') + (lsOut.length ? '\n' : ''), exitCode: lsCode };
       }
-      if (c === 'cat') return ok(a.slice(1).map(function (f) { return fs.readFileSync(f); }).join(''));
+      if (c === 'cat') {
+        var numbered = a.indexOf('-n') >= 0;
+        var text = a.slice(1).filter(function (x) { return x.charAt(0) !== '-'; }).map(function (f) { return fs.readFileSync(f); }).join('');
+        if (!numbered) return ok(text);
+        return ok(text.replace(/\n$/, '').split('\n').map(function (l, i) { return String(i + 1).padStart(6, ' ') + '\t' + l; }).join('\n') + '\n');
+      }
       if (c === 'head' || c === 'tail') {
         var n = 10, f = a[a.length - 1], ni = a.indexOf('-n');
         if (ni >= 0) n = Number(a[ni + 1]) || 10;
@@ -380,14 +430,17 @@ export const CODING_RUNTIME = String.raw`
       if (c === 'npm' && a[1] === 'run' && a[2] === 'build') return bad(BUILD_LINES.join('\n') + '\n', 1);
       if (c === 'npm' && a[1] === 'run' && a[2] === 'dev') return { forever: '> shop@1.0.0 dev\n> node server.js\n\n服务已启动：http://localhost:3000\n' };
       if (c === 'git') {
+        // git -C 目录 子命令：模拟仓库只有项目这一个，-C 直接忽略
+        if (a[1] === '-C') a.splice(1, 2);
         if (a[1] === 'status') { var ch = changedFiles(); return ok('位于分支 main\n' + (ch.length ? '尚未暂存的变更：\n' + ch.map(function (l) { return '  ' + l; }).join('\n') + '\n' : '没有要提交的变更，工作区干净\n')); }
         if (a[1] === 'diff') return ok(changedFiles().join('\n') + '\n');
+        if (a[1] === 'log') return ok('3f2a1c9 修好购物车总价\n9b1e0d4 加上优惠券逻辑\na1b2c3d 初始化 shop 项目\n');
         if (a[1] === 'add') return ok('');
         if (a[1] === 'commit') return ok('[main 3f2a1c9] ' + (a[a.indexOf('-m') + 1] || '提交') + '\n');
         if (a[1] === 'push') return ok('To github.com:example/shop.git\n   a1b2c3d..3f2a1c9  main -> main\n');
         return bad('git: 这个子命令模拟 shell 没有实现\n', 1);
       }
-      return bad('bash: ' + c + ': command not found（课程的模拟 shell 只认识常用命令：ls、cat、head、tail、grep、find、wc、echo、printf、test、pwd、cd、rm、npm test、npm run build、git status 等）\n', 127);
+      return bad('bash: ' + c + ': command not found（课程的模拟 shell 只认识常用命令：ls、cat、head、tail、grep、find、wc、echo、printf、test、pwd、cd、mkdir、touch、cp、mv、rm、npm test、npm run build、git status、git log 等）\n', 127);
     } catch (e) {
       return bad((c || 'bash') + ': ' + e.message + '\n', 1);
     }

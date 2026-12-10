@@ -41,17 +41,43 @@ test('模拟 shell 支持重定向到文件、printf、test 和 $?', async () =>
     'ls test > out.txt; cat out.txt',
     'ls > /nope/out.txt',
     "printf 'A\\nB\\n'",
-    'test -d /tmp || echo 没有 tmp; [ -f package.json ] && echo 有 package.json',
+    'test -d /nope || echo 没有 nope; [ -f package.json ] && echo 有 package.json',
     'ls nope; echo "exit=$?"',
   ]);
   assert.equal(write.output, 'cart.test.js\nprice.test.js\nslug.test.js\n');
   assert.equal(missing.exitCode, 1);
   assert.equal(printf.output, 'A\nB\n');
-  assert.equal(testCmd.output, '没有 tmp\n有 package.json\n');
-  assert.ok(status.output.endsWith('exit=1\n'), status.output);
+  assert.equal(testCmd.output, '没有 nope\n有 package.json\n');
+  assert.ok(status.output.endsWith('exit=2\n'), status.output);
 });
 
 test('每次调用都从项目目录开始，上一条命令里的 cd 不带到下一条', async () => {
   const [, after] = await shell(['cd test', 'pwd']);
   assert.equal(after.output, '/workspace/shop\n');
+});
+
+test('构建日志里提到的文件项目里都有，coupon.js 第 12 行正是多出来的 }', async () => {
+  const [build, coupon, lsMany, catN] = await shell(['npm run build', 'cat src/legacy/coupon.js', 'ls src test', 'cat -n scripts/build.js']);
+  assert.equal(build.exitCode, 1);
+  for (const file of new Set(build.output.match(/src\/[\w/]+\.js/g))) {
+    const [r] = await shell([`cat ${file}`]);
+    assert.equal(r.exitCode, 0, `构建日志提到了 ${file}，项目里却没有`);
+  }
+  assert.ok(/检查语法\nERROR 打包失败：src\/legacy\/coupon\.js 第 12 行/.test(build.output), build.output.slice(-200));
+  assert.equal(coupon.output.split('\n')[11], '  }');
+  assert.ok(lsMany.output.startsWith('src:\n') && lsMany.output.includes('\ntest:\n'), lsMany.output);
+  assert.match(catN.output, /^ {5}1\t\/\/ 逐个检查/);
+});
+
+test('模拟 shell 有 /tmp，支持 mkdir、touch、cp、mv、git -C 和 git log', async () => {
+  const [tmp, copy, move, git] = await shell([
+    'printf x > /tmp/t.txt && cat /tmp/t.txt',
+    'mkdir -p backup && cp src/legacy/coupon.js backup/ && ls backup',
+    'touch a.txt && mv a.txt b.txt && ls b.txt a.txt',
+    'git -C . status --short; git log --oneline -3',
+  ]);
+  assert.equal(tmp.output, 'x');
+  assert.equal(copy.output, 'coupon.js\n');
+  assert.ok(move.output.startsWith('b.txt\n') && move.output.includes("cannot access 'a.txt'"), move.output);
+  assert.match(git.output, /位于分支 main[\s\S]*初始化 shop 项目/);
 });

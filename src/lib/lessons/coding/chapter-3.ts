@@ -24,7 +24,7 @@ export const codingChapter3: Record<string, LessonData> = {
     ],
     hints: ['先算出 <code>output</code>，成功和失败两条路都用它。', '退出码非 0 时用 throw：循环会接住错误，把它变成 "Error: ..." 交给模型，模型一看就知道命令失败了。'],
     after: '测试失败时，模型要看的是输出里的细节：哪条没过、期望什么、实际得到什么。pi 的 bash 在退出码非 0 时，也把输出连同 "Command exited with code N" 一起当作错误交回去。',
-    tryNext: '把问题换成 "运行 npm run build，看看为什么失败"，看看一百多行输出交给模型会怎样。下一课处理这个问题。',
+    tryNext: '把问题换成 "运行 npm run build，告诉我为什么失败，先别改代码"，看看一百多行输出交给模型会怎样。下一课处理这个问题。',
     file: 'bash.ts', provides: ['runCommand', 'agentLoop'], exports: ['main', 'bashTool'],
     starter: `// 已提供：runCommand()、agentLoop()
 
@@ -108,7 +108,8 @@ async function main() {
     num: '3.2', chapter: CH3, title: '输出太长，只留最后几行',
     goal: '命令输出太长时，只把最后 30 行交给模型，并注明一共多少行。',
     body: [
-      '让 Agent "运行 npm run build，看看为什么失败"。构建日志有一百多行，全部塞进对话，这次请求超过了模拟模型的上下文上限，直接 400。',
+      '让 Agent "运行 npm run build，告诉我为什么失败，先别改代码"。构建日志有一百多行，全部塞进对话，这次请求超过了模拟模型的上下文上限，直接 400。',
+      '用真实模型运行时，一百多行还装得下，起点代码不会被拒绝，只是每次都把整份日志发出去。想看到这次 400，关掉顶栏的「真实模型」开关再运行。',
       '读文件时我们保留开头（1.2 课），命令输出正好反过来：报错、测试汇总、退出原因，几乎都在最后。pi 的 bash 也只留结尾，完整输出另存成临时文件。',
     ],
     task: [
@@ -146,7 +147,12 @@ const bashTool = {
 async function main() {
   const result = await agentLoop({
     tools: [bashTool],
-    input: [{ role: "user", content: "运行 npm run build，看看为什么失败" }],
+    input: [
+      {
+        role: "user",
+        content: "运行 npm run build，告诉我为什么失败，先别改代码",
+      },
+    ],
   });
 }
 `,
@@ -188,7 +194,12 @@ const bashTool = {
 async function main() {
   const result = await agentLoop({
     tools: [bashTool],
-    input: [{ role: "user", content: "运行 npm run build，看看为什么失败" }],
+    input: [
+      {
+        role: "user",
+        content: "运行 npm run build，告诉我为什么失败，先别改代码",
+      },
+    ],
   });
 }
 `,
