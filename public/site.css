@@ -1,0 +1,232 @@
+/* Agent Lab 展示页（首页、课程介绍页）的页面样式。套件在 /assets（原样复制，不改动），这里只放：
+   发到的配色和字体（start.mjs 打印的 :root，原样保留）、深色模式、以及视觉内部的样式（.lab-* 和 app-frame 配方）。 */
+
+:root {
+  --p-bg: #ffffff; --p-surface: #f4f4f4; --p-ink: #111111; --p-muted: #6b6b6b;
+  --p-accent: #1a4be0; --p-accent-ink: #ffffff; --p-action: #1a4be0; --p-action-ink: #ffffff;
+  --p-inv-bg: #111111; --p-inv-surface: #1e1e1e; --p-inv-ink: #ffffff; --p-inv-muted: #9a9a9a;
+  --p-inv-accent: #ffffff; --p-inv-accent-ink: #111111; --p-inv-action: #ffffff; --p-inv-action-ink: #111111;
+  --font-display: "Figtree", system-ui, sans-serif;
+  --font-text: "Figtree", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.025em;
+  --display-tracking-xl: -0.035em;
+}
+
+/* 深色模式跟随系统：同一次发牌里的 blue-black-cornflower；反色带在深色页上取高一级的表面色，而不是翻成白底 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --p-bg: #0a0d14; --p-surface: #131824; --p-ink: #e9edf3; --p-muted: #8891a1;
+    --p-accent: #5ab9fc; --p-accent-ink: #0a0d14; --p-action: #5ab9fc; --p-action-ink: #0a0d14;
+    --p-inv-bg: #131824; --p-inv-surface: #1b2130; --p-inv-ink: #e9edf3; --p-inv-muted: #8891a1;
+    --p-inv-accent: #5ab9fc; --p-inv-accent-ink: #0a0d14; --p-inv-action: #5ab9fc; --p-inv-action-ink: #0a0d14;
+  }
+}
+
+/* ---------------------------------------------------------------- 首屏画框里的编辑器和检查卡 */
+.hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 320px; z-index: 2; }
+@media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-4); bottom: var(--s-4); width: 290px; } }
+
+.lab-win { background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); overflow: hidden; font: 400 13px/1.4 var(--font-text); color: var(--u-ink); }
+.lab-win__bar { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 var(--ly-cut-room, 48px) 0 16px; border-bottom: 1px solid var(--u-line); background: var(--u-fill); }
+.lab-win__file { font: 500 12px/1 var(--font-mono); }
+.lab-win__meta { font-size: 12px; color: var(--u-muted); white-space: nowrap; }
+.lab-win__foot { display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--u-line); }
+.lab-key { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--u-border); border-radius: var(--u-r3); font-size: 12px; font-weight: 500; }
+.lab-key kbd { font: 400 11px/1 var(--font-mono); opacity: .7; }
+.lab-key--on { background: var(--u-accent); border-color: var(--u-accent); color: var(--u-accent-ink); }
+
+/* 代码行：行号在 data-n 里；灰色占位行带浅底，敲完的行号变绿，敲错的字标红 */
+.lab-code { margin: 0; padding: 12px 0; font: 400 12.5px/20px var(--font-mono); color: var(--u-ink); white-space: pre; overflow: hidden; background: var(--u-fill); }
+/* 长行在窄面板里折行，折出的部分和代码对齐，不压到行号下面；首屏窗口被画框右缘切掉的那一截（--ly-cut-room）不放字 */
+.lab-ln { display: block; padding: 0 var(--ly-cut-room, 16px) 0 44px; text-indent: -44px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lab-ln::before { content: attr(data-n); display: inline-block; width: 44px; padding-right: 14px; text-indent: 0; text-align: right; color: var(--u-soft); }
+.lab-ln.is-done::before { color: #1f8a52; }
+.lab-ln.is-todo { background: var(--u-tint); }
+.lab-ln.is-todo::before { color: var(--u-accent-text); }
+.lab-ln.is-wrong::before { color: #c0362c; font-weight: 500; }
+.lab-ghost { color: color-mix(in oklab, var(--u-muted) 55%, var(--u-bg)); }
+.lab-wrong { color: #c0362c; text-decoration: underline wavy #c0362c; text-underline-offset: 4px; }
+.lab-caret { display: inline-block; width: 1px; height: 15px; margin: 0 -1px -3px 0; background: var(--u-ink); }
+:is(.lab-code, .lab-json, .lab-trace) .k { color: #1a4be0; }
+:is(.lab-code, .lab-json, .lab-trace) .f { color: #0b6b8a; }
+:is(.lab-code, .lab-json, .lab-trace) .s { color: #1f7a4d; }
+:is(.lab-code, .lab-json, .lab-trace) .n { color: #a5530a; }
+:is(.lab-code, .lab-json, .lab-trace) .c { color: var(--u-muted); font-style: italic; }
+/* highlightJson 输出课时页的类名：在这里换成同一组颜色 */
+:is(.lab-json, .lab-trace) .text-primary { color: #0b6b8a; }
+:is(.lab-json, .lab-trace) .text-role-agent { color: #1f7a4d; }
+:is(.lab-json, .lab-trace) .text-status-amber { color: #a5530a; }
+:is(.lab-json, .lab-trace) .text-role-builder { color: #1a4be0; }
+
+.lab-note { padding: 14px 16px 8px; background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); font: 400 13px/1.4 var(--font-text); color: var(--u-ink); }
+.lab-note__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; }
+.lab-note__head b { font-weight: 500; }
+.lab-note__line { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--u-line); color: var(--u-text-2); }
+.lab-note__line i, .lab-checks__row i { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #e7f4ec; color: #17673f; }
+.lab-note__line svg, .lab-checks__row svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------------------------------------------------------------- 课时页（app-frame 配方，sections-library.md） */
+.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+@media (max-width: 1023px) {
+  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app > .app__pane--list { max-height: 252px; }
+  .app > .app__pane--list::after { display: none; }
+  .app .ui-win__side { display: none; }
+  .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+}
+@media (max-width: 639px) {
+  .app.ui { grid-template-rows: minmax(0, 1fr); }
+  .app > .app__pane--list { display: none; }
+  .app > .app__pane + .app__pane { border-top: 0; }
+}
+.lab-num { font: 500 11px/1 var(--font-mono); }
+
+/* ---------------------------------------------------------------- 三步卡片里的界面 */
+#how .panel { --p-h: 280px; }
+@media (max-width: 639px) { #how .panel { --p-h: 180px; } }
+.lab-out, .lab-type, .lab-checks { font: 400 13px/1.45 var(--font-text); color: var(--u-ink); overflow: hidden; }
+.lab-out__head { display: flex; align-items: baseline; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--u-line); font-size: 12px; color: var(--u-muted); }
+.lab-out__head b { font-weight: 500; color: var(--u-ink); }
+.lab-out__cmd { margin: 0; padding: 10px 14px 0; font: 400 12px/19px var(--font-mono); color: var(--u-muted); }
+.lab-out__note { margin: 0; padding: 8px 14px 12px; border-top: 1px solid var(--u-line); font-size: 12px; color: #a5530a; }
+.lab-json { margin: 0; padding: 8px 14px 12px; font: 400 12px/19px var(--font-mono); white-space: pre-wrap; word-break: break-all; }
+.lab-type .lab-code { background: var(--u-bg); }
+.lab-type .lab-ln { padding-left: 36px; text-indent: -36px; }
+.lab-type .lab-ln::before { width: 36px; padding-right: 12px; }
+.lab-checks { padding: 4px 14px; }
+.lab-checks__row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid var(--u-line); }
+.lab-checks__row:first-child { border-top: 0; }
+.lab-checks__row.is-bad i { background: #fbe9e7; color: #b3261e; }
+.lab-checks__row.is-wait { color: var(--u-muted); }
+.lab-checks__row.is-wait i { background: var(--u-fill-2); }
+.lab-checks__why { margin: -2px 0 8px 28px; padding: 6px 8px; border-radius: var(--u-r3); background: #fbe9e7; color: #8c1d18; font: 400 11.5px/1.5 var(--font-mono); }
+
+/* ---------------------------------------------------------------- 执行轨迹 */
+.lab-trace { font: 400 13px/1.45 var(--font-text); color: var(--u-ink); overflow: hidden; }
+.lab-trace__tabs { display: flex; gap: 18px; padding: 0 16px; border-bottom: 1px solid var(--u-line); background: var(--u-fill); font-size: 12px; color: var(--u-muted); }
+.lab-trace__tabs span { padding: 10px 0; }
+.lab-trace__tabs .is-on { color: var(--u-ink); font-weight: 500; box-shadow: inset 0 -2px 0 var(--u-accent); }
+.lab-trace__step { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--u-line); }
+.lab-trace__step--tool { padding-left: 40px; }
+.lab-trace code { font: 400 12px/1 var(--font-mono); }
+.lab-tag { flex: none; min-width: 64px; padding: 3px 6px; border-radius: 4px; background: var(--u-tint); color: var(--u-accent-text); font-size: 11.5px; text-align: center; }
+.lab-tag--tool { min-width: 40px; background: #e7f4ec; color: #17673f; }
+.lab-plus { color: #1f7a4d; font-weight: 500; }
+.lab-trace__open { padding: 12px 16px 16px; background: var(--u-fill); }
+.lab-trace__label { margin: 4px 0 8px; font-size: 11.5px; color: var(--u-muted); }
+.lab-trace__label + .lab-trace__answer { margin-bottom: 0; }
+.lab-trace__item { display: flex; gap: 8px; margin-bottom: 4px; padding: 5px 8px; border-left: 2px solid transparent; border-radius: 4px; }
+.lab-trace__item.is-added { border-left-color: #1f7a4d; background: #e7f4ec; }
+.lab-trace__mark { flex: none; width: 10px; font: 400 11.5px/18px var(--font-mono); color: var(--u-soft); }
+.lab-trace__item.is-added .lab-trace__mark { color: #1f7a4d; }
+.lab-trace__item pre { margin: 0; min-width: 0; font: 400 11.5px/18px var(--font-mono); white-space: pre-wrap; word-break: break-all; }
+.lab-trace__answer { padding: 8px 10px; border-radius: 6px; background: var(--u-bg); box-shadow: inset 0 0 0 1px var(--u-border); }
+
+/* ---------------------------------------------------------------- 课程：结业包在本地跑检查，下面四个事实 */
+.lab-chapter { margin-top: var(--s-7); }
+.frame--hero.lab-chapter:has(> .stage) { aspect-ratio: auto; }
+.lab-facts { margin-top: var(--s-6); }
+.lab-facts__v { margin: 0 0 var(--s-1); font: var(--display-weight) var(--t-card)/1.3 var(--font-display); }
+.lab-facts p { margin-top: 0; }
+@media (max-width: 1023px) { .lab-facts > .span-3 { grid-column: span 6; } }
+
+/* 光照底（sand）上的片段一律是浅色界面：深色页上也一样，和首屏画框一致 */
+.frame--lit { --fx-bg: #ffffff; --fx-surface: #f4f4f4; --fx-ink: #111111; --fx-muted: #6b6b6b; --fx-accent: #1a4be0; --fx-accent-ink: #ffffff; }
+/* .stage 按页面的卡片色推面板底色，深色模式下会变深；亮画框里的面板固定用白底 */
+.frame--lit .stage { --frag: #ffffff; --card: #f4f4f4; --ink: #111111; --muted: #6b6b6b; --accent: #1a4be0; --accent-ink: #ffffff; }
+
+/* 执行轨迹的画框：比 frame--lit 默认的 2:1 高，装得下展开的第 2 轮 */
+#trace .frame--split { --ratio: 96%; }
+@media (max-width: 639px) { #trace .frame--split { --ratio: 110%; } }
+
+/* 三张步骤卡：1024 到 1279 两张一行、平板和手机一张一行，这一节在那些宽度上占两屏 */
+@media (max-width: 1279px) { #how { --h: 2; } }
+@media (max-width: 639px) { #how { --hm: 2; } }
+/* 平板竖放时轨迹画框矮一些，这一节留在一屏里 */
+@media (min-width: 640px) and (max-width: 1023px) { #trace .frame--split { --ratio: 64%; } }
+
+/* ---------------------------------------------------------------- 课程介绍页 */
+.lab-bundle { font: 400 13px/1.45 var(--font-text); color: var(--u-ink); overflow: hidden; }
+.lab-bundle__files { margin: 0; padding: 0; list-style: none; }
+.stage > .lab-bundle-at { width: 540px; max-width: calc(100% - 48px); }
+.stage > .lab-bundle-at > .lab-bundle { width: 100%; }
+.lab-bundle .lab-out__head { padding: 14px 18px; font-size: 13px; }
+.lab-bundle__files li { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 12px; padding: 13px 18px; border-bottom: 1px solid var(--u-line); }
+.lab-bundle__files code { font: 400 12.5px/1.6 var(--font-mono); }
+.lab-bundle__files span { color: var(--u-muted); }
+.lab-bundle__cmd { margin: 0; padding: 16px 18px 20px; background: var(--u-fill); font: 400 12.5px/22px var(--font-mono); white-space: pre-wrap; }
+.lab-bundle__cmd .c { color: var(--u-muted); }
+.lab-bundle__cmd .s { color: #1f7a4d; }
+.hero--split .frame--lit { --ratio: 0px; }
+
+/* 课程目录窗口：章节表和选修表放在沙色亮画框里的窗口中，字号按界面尺寸（13～14px），颜色取窗口的 --u-* */
+.lab-syllabus-frame { --ratio: 0px; margin-top: var(--head-gap); padding: var(--s-6); }
+.lab-syllabus-frame > .lab-syllabus { width: 100%; overflow: hidden; }
+.grid > div > .lab-syllabus-frame { margin-top: 0; }
+.lab-chapters, .lab-electives { margin: 0; padding: 0; list-style: none; }
+.lab-chapter-row { display: grid; grid-template-columns: 40px minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-2) var(--s-5); padding: 14px 20px; border-top: 1px solid var(--u-line); }
+.lab-chapter-row:first-child { border-top: 0; }
+.lab-chapter-row__n { font: 500 18px/24px var(--font-display); color: var(--u-accent-text); }
+.lab-chapter-row__head h3 { margin: 0; font-size: 14px; font-weight: 500; line-height: 24px; }
+.lab-chapter-row__head p, .lab-electives p { margin: 0; font-size: 13px; line-height: 20px; color: var(--u-muted); }
+.lab-chapter-row__lessons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-5); margin: 0; padding: 0; list-style: none; }
+.lab-chapter-row__lessons li, .lab-electives li { display: flex; gap: var(--s-3); min-width: 0; font-size: 13px; line-height: 24px; }
+.lab-electives li { padding: 10px 20px; border-top: 1px solid var(--u-line); font-size: 14px; }
+.lab-electives li:first-child { border-top: 0; }
+.lab-chapter-row__num { flex: none; width: 28px; font: 400 12px/24px var(--font-mono); color: var(--u-muted); }
+.lab-syllabus a { color: var(--u-ink); text-decoration: none; }
+.lab-syllabus a:hover { color: var(--u-accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.lab-syllabus .muted { color: var(--u-muted); }
+@media (max-width: 1023px) {
+  .lab-chapter-row { grid-template-columns: 32px minmax(0, 1fr); }
+  .lab-chapter-row__lessons { grid-column: 2; }
+}
+/* 手机：画框收窄留白，课时一行一个，每个链接 44px 高；两段章节表各占两屏 */
+@media (max-width: 639px) {
+  .lab-syllabus-frame { padding: var(--s-3); }
+  .lab-chapter-row { padding: 12px 14px; }
+  .lab-electives li { padding: 4px 14px; }
+  .lab-chapter-row__lessons { grid-template-columns: minmax(0, 1fr); }
+  .lab-syllabus a { display: inline-flex; align-items: center; min-height: 44px; }
+  .lab-chapter-row__lessons .lab-chapter-row__num, .lab-electives .lab-chapter-row__num { line-height: 44px; }
+  #chapters, #chapters-more { --hm: 2; }
+}
+
+/* 常见问题旁的「真实模型」对话框示意 */
+.lab-faq-visual { --ratio: 80%; margin-top: var(--s-6); }
+.stage > .lab-dialog-at { width: 400px; max-width: calc(100% - 48px); }
+.stage > .lab-dialog-at > .lab-dialog { width: 100%; }
+.lab-dialog { padding: 18px 18px 16px; font: 400 13px/1.4 var(--font-text); color: var(--u-ink); }
+.lab-dialog__title { margin-bottom: 14px; font-size: 15px; font-weight: 500; }
+.lab-dialog__field { display: grid; gap: 6px; margin-bottom: 12px; }
+.lab-dialog__label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; }
+.lab-dialog__label > span:first-child { margin-right: auto; }
+.lab-dialog__chip { padding: 2px 8px; border: 1px solid var(--u-border); border-radius: var(--u-r3); font-weight: 400; color: var(--u-muted); }
+.lab-dialog__chip.is-on { border-color: var(--u-accent); color: var(--u-accent-text); }
+.lab-dialog__input { height: 32px; padding: 0 10px; border: 1px solid var(--u-line-2); border-radius: var(--u-r3); font: 400 12.5px/30px var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lab-dialog__input--key { letter-spacing: 1px; color: var(--u-muted); }
+.lab-dialog__foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+/* 手机上首屏画框矮，编辑器只留到敲到一半的那一行附近，后面的行不再被画框底边切开 */
+@media (max-width: 639px) { .hero__art .lab-ln:is(:nth-child(-n+2), :nth-child(n+9)) { display: none; } }
+/* 工作区的整份文件和终端在手机上折行，不再被面板右缘切掉 */
+@media (max-width: 639px) {
+  .app .ui-code__ln { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ui-term__ln { height: auto; min-height: 20px; white-space: pre-wrap; }
+  .ui-term__ln > * { flex: 0 1 auto; overflow: visible; }
+}
+/* 首屏沙色画框里的暂停按钮：焦点环取 --ink，深色模式下的浅色字在沙色上看不清，改用画框自己的深色字 */
+.hero__art { --ink: var(--ground-ink); }
+/* 手机上常见问题只留问答，一屏放得下；对话框示意从 640 起出现 */
+@media (max-width: 639px) { .lab-faq-visual { display: none; } }
+/* 文件窗格底部的渐隐不盖住提示条；手机上代码折行后窗格在提示条之前就截断了，提示条不显示 */
+.app .ui-code__hint { position: relative; z-index: 1; background: var(--u-bg); }
+@media (max-width: 639px) { .app .ui-code__hint { display: none; } }

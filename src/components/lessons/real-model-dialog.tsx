@@ -71,7 +71,7 @@ export function RealModelButton() {
       }}
     >
       <DialogTrigger render={<Button variant={config ? 'secondary' : 'ghost'} size="sm" />}>
-        <KeyRoundIcon />{config ? '真实模型：已开启' : '真实模型'}
+        <KeyRoundIcon /><span className="max-sm:sr-only">{config ? '真实模型：已开启' : '真实模型'}</span>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>

@@ -15,8 +15,26 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Keep third-party skill scripts outside application linting.
     ".agents/skills/oil-ui/**",
+    ".agents/skills/design-taste-frontend/**",
+    ".agents/skills/impeccable/**",
+    // 展示页的设计套件，从 design-taste-frontend 原样复制，不改动
+    "public/assets/**",
+    ".taste-skill/**",
+    "shots/**",
     ".scratch/**/vendor/**",
+    // 各个编码代理自带的技能脚本，不属于应用代码
+    ".agent/**",
+    ".claude/**",
+    ".codex/**",
+    ".devin/**",
+    ".pi/**",
   ]),
+  {
+    // 展示页（首页、课程介绍页）的套件脚本只在整页加载时初始化一次，链接一律用 <a> 整页跳转；
+    // 用 <Link> 在两个展示页之间客户端跳转，导航、入场动效和大字时刻都不会重新挂上。
+    files: ["src/app/(site)/**", "src/components/site/**"],
+    rules: { "@next/next/no-html-link-for-pages": "off" },
+  },
 ]);
 
 export default eslintConfig;

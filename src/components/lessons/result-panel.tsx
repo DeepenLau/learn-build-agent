@@ -142,7 +142,7 @@ function ToolLine({ step, direct }: { step: TraceStep; direct?: boolean }) {
   return (
     <StepCollapsible
       status={step.error ? 'error' : undefined}
-      icon={<WrenchIcon className="text-status-amber" />}
+      icon={<WrenchIcon className="text-role-agent" />}
       title={<><Kind>{direct ? '程序调用' : '工具'}</Kind>{step.name}({JSON.stringify(step.args)}) → {step.error ? `抛出异常：${step.error}` : JSON.stringify(step.result)}</>}
     >
       <JsonPre>

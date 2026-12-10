@@ -18,19 +18,37 @@ export function LessonDone({ id }: { id: string }) {
 }
 
 const useAnyPassed = () => useSyncExternalStore(subscribe, () => lessonOrder.some((id) => loadLesson(id)?.passed), () => false);
+const usePassedCount = () => useSyncExternalStore(subscribe, () => lessonOrder.filter((id) => loadLesson(id)?.passed).length, () => 0);
 
-/** children 排在主按钮后面，比如首页的“查看课程目录”。 */
+/** 目录页左栏的进度：通过了几节，加一条细进度条。 */
+export function PassedCount({ className }: { className?: string }) {
+  const done = usePassedCount();
+  const total = lessonOrder.length;
+  return (
+    <div className={cn('max-w-xs', className)}>
+      <div className="flex items-baseline justify-between text-[13px] text-muted-foreground">
+        <span>已通过</span>
+        <span><b className="font-medium text-foreground tabular-nums">{done}</b> / {total} 节</span>
+      </div>
+      <div className="mt-2 h-1 overflow-hidden rounded-full bg-border" role="progressbar" aria-label="课程进度" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
+        <div className="h-full bg-role-agent transition-[width]" style={{ width: `${(done / total) * 100}%` }} />
+      </div>
+    </div>
+  );
+}
+
+/** children 排在主按钮后面。 */
 export function ContinueLink({ className = 'mt-5', children }: { className?: string; children?: ReactNode }) {
   const next = useNextLesson() || lessonOrder[0];
   const started = useAnyPassed();
   const graduated = usePassed('graduation');
   return (
     <div className={cn('flex flex-wrap items-center gap-2.5', className)}>
-      <Button render={<Link href={`/learn/${next}`} />} nativeButton={false}>
-        {started ? `继续学习：${lessons[next].num} ${lessons[next].title}` : '从第一课开始'}
+      <Button size="lg" className="h-10 px-4 text-sm" render={<Link href={`/learn/${next}`} />} nativeButton={false}>
+        {started ? `继续学习：${lessons[next].num} ${lessons[next].title}` : '开始学习'}
       </Button>
       {graduated && (
-        <Button variant="outline" onClick={() => downloadMiniAgentZip()}>
+        <Button variant="outline" size="lg" className="h-10 px-4 text-sm" onClick={() => downloadMiniAgentZip()}>
           <DownloadIcon />下载我的最小 Agent
         </Button>
       )}

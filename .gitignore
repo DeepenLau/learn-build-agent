@@ -43,3 +43,7 @@ next-env.d.ts
 # Locally bundled sandbox resources
 /public/runtime/
 /src/lib/lessons/generated/
+
+# design-taste-frontend 的发牌记录、检查截图
+.taste-skill/
+shots/
