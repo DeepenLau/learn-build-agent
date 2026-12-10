@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   experimental: {
     agentUpgrade: "security",
+    // 首页和课时页是两套根布局，没有匹配的路由时用 app/global-not-found.tsx
+    globalNotFound: true,
   },
   async redirects() {
     return [

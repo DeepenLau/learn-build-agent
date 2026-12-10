@@ -7,8 +7,8 @@ const CLASS = {
   com: 'text-muted-foreground italic',
   str: 'text-role-agent',
   num: 'text-status-amber',
-  kw: 'text-role-builder',
-  fn: 'text-primary',
+  kw: 'text-primary',
+  fn: 'text-code-fn',
 } as const;
 
 export const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);

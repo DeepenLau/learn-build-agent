@@ -3,11 +3,12 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useDefaultLayout } from 'react-resizable-panels';
-import { AlignLeftIcon, ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, DownloadIcon, EyeIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon } from 'lucide-react';
+import { AlignLeftIcon, ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, DownloadIcon, EyeIcon, KeyboardIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon, XIcon } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { BrandHome } from '@/components/brand-mark';
 import { cn } from '@/lib/utils';
 import { startRun, warmUpRunner } from '@/lib/lessons/client';
 import { getLesson, lessonOrder, lessons } from '@/lib/lessons/curriculum';
@@ -79,6 +80,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
   const [flash, setFlash] = useState(() => !saved.formatted && progressOf(saved.code, saved.pending ?? []).done === 0);
   const [guess, setGuess] = useState<number | null>(null);
   const [peek, setPeek] = useState(false);
+  const [legend, setLegend] = useState<LegendState>(() => (layoutStorage.getItem(LEGEND_KEY) ? 'closed' : 'auto'));
   const stopRef = useRef<(() => void) | null>(null);
   const realConfig = useRealModelConfig();
   // 保存了真实模型以后，每一课的「运行」都走真实模型；「提交」的检查要稳定可重复，始终用模拟模型
@@ -99,6 +101,12 @@ function Workspace({ lesson }: { lesson: Lesson }) {
 
   const progress = saved.phase === 'write' && saved.pending && !saved.formatted ? progressOf(saved.code, saved.pending) : null;
   // 灰色占位按行对齐，格式化会重排行，所以要等灰色行都写完
+  // 第一次练习时自动展开图例；写完第一行就算看过，以后的课默认收起，需要时点文件栏的键盘按钮
+  const legendShown = !!progress && (legend === 'open' || (legend === 'auto' && progress.done === 0));
+  useEffect(() => {
+    if (legend === 'auto' && progress && progress.done > 0) layoutStorage.setItem(LEGEND_KEY, '1');
+  }, [legend, progress]);
+  const closeLegend = () => { setLegend('closed'); layoutStorage.setItem(LEGEND_KEY, '1'); };
   const canFormat = !peek && !running && (saved.formatted || (progress != null && progress.done === progress.total));
   const index = lessonOrder.indexOf(lesson.id);
   const prevId = lessonOrder[index - 1], nextId = lessonOrder[index + 1];
@@ -218,8 +226,8 @@ function Workspace({ lesson }: { lesson: Lesson }) {
             output={<ResultPanel tab={tab} onTab={setTab} running={running} run={run} live={live} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} />}
           >
             <div className="flex min-h-0 flex-1 flex-col">
-              <FileBar lesson={lesson} progress={progress} formatted={!!saved.formatted} peek={peek} showGhost={showGhost} onToggleGhost={() => setShowGhost((v) => !v)} />
-              <StepBar progress={progress} onRunStarter={() => execute('run', true)} />
+              <FileBar lesson={lesson} progress={progress} formatted={!!saved.formatted} peek={peek} showGhost={showGhost} onToggleGhost={() => setShowGhost((v) => !v)} legendShown={legendShown} onToggleLegend={() => (legendShown ? closeLegend() : setLegend('open'))} />
+              {legendShown && progress && <PracticeLegend progress={progress} onClose={closeLegend} />}
               <CodeEditor
                 value={peek ? starterCode : saved.code}
                 pending={peek ? null : saved.pending}
@@ -231,28 +239,29 @@ function Workspace({ lesson }: { lesson: Lesson }) {
                 onShortcut={execute}
               />
             </div>
-            <div className="flex flex-none items-center gap-2 border-t px-3 py-2">
+            <div className="flex flex-none items-center gap-1 border-t px-2 py-2 sm:gap-2 sm:px-3">
               {running
                 ? <Button variant="outline" onClick={() => stopRef.current?.()}><SquareIcon />停止</Button>
                 : <>
-                    <Button variant="outline" onClick={() => execute('run')}><PlayIcon />运行<kbd className="ml-1 font-mono text-[11px] opacity-70">⌘↵</kbd></Button>
-                    <Button onClick={() => execute('submit')}><SendIcon />提交<kbd className="ml-1 font-mono text-[11px] opacity-70">⌘⇧↵</kbd></Button>
+                    <Button variant="outline" onClick={() => execute('run')}><PlayIcon />运行<kbd className="ml-1 font-mono text-[11px] opacity-70 max-sm:hidden">⌘↵</kbd></Button>
+                    <Button onClick={() => execute('submit')}><SendIcon />提交<kbd className="ml-1 font-mono text-[11px] opacity-70 max-sm:hidden">⌘⇧↵</kbd></Button>
                   </>}
-              <span className="min-w-0 flex-1 truncate text-[12.5px] text-muted-foreground">{status}</span>
+              <span className="min-w-0 flex-1 truncate text-[12.5px] text-muted-foreground max-sm:sr-only">{status}</span>
+              <span className="flex-1 sm:hidden" />
               <Tooltip>
-                <TooltipTrigger render={<Button variant="ghost" onClick={() => execute('run', true)} />}><PlayIcon />运行起点代码</TooltipTrigger>
+                <TooltipTrigger render={<Button variant="ghost" className="max-sm:px-2" onClick={() => execute('run', true)} />}><PlayIcon /><span className="max-sm:sr-only">运行起点代码</span></TooltipTrigger>
                 <TooltipContent>运行改之前的起点代码，看看问题在哪；编辑器里的内容不变</TooltipContent>
               </Tooltip>
               <Tooltip>
-                <TooltipTrigger render={<Button variant="ghost" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)} />}><EyeIcon />看起点</TooltipTrigger>
+                <TooltipTrigger render={<Button variant="ghost" className="max-sm:px-2" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)} />}><EyeIcon /><span className="max-sm:sr-only">看起点</span></TooltipTrigger>
                 <TooltipContent>按住查看起点代码，松开回到你的代码</TooltipContent>
               </Tooltip>
               <Tooltip>
-                <TooltipTrigger render={<Button variant="ghost" className="aria-disabled:opacity-50" disabled={!canFormat} focusableWhenDisabled onClick={format} />}><AlignLeftIcon />格式化</TooltipTrigger>
+                <TooltipTrigger render={<Button variant="ghost" className="aria-disabled:opacity-50 max-sm:px-2" disabled={!canFormat} focusableWhenDisabled onClick={format} />}><AlignLeftIcon /><span className="max-sm:sr-only">格式化</span></TooltipTrigger>
                 <TooltipContent>{canFormat ? '把长的行拆成多行，方便阅读。格式化以后不再显示灰色提示' : '写完所有灰色行后才能格式化'}</TooltipContent>
               </Tooltip>
               <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
-                <AlertDialogTrigger render={<Button variant="ghost" />}><RotateCcwIcon />重置</AlertDialogTrigger>
+                <AlertDialogTrigger render={<Button variant="ghost" className="max-sm:px-2" />}><RotateCcwIcon /><span className="max-sm:sr-only">重置</span></AlertDialogTrigger>
                 <AlertDialogContent size="sm">
                   <AlertDialogHeader>
                     <AlertDialogTitle>清空你写的代码？</AlertDialogTitle>
@@ -318,7 +327,8 @@ function EditorSplit({ children, output }: { children: ReactNode; output: ReactN
   const { defaultLayout, onLayoutChanged } = useDefaultLayout({ id: 'agent-lab:editor-split', storage: layoutStorage });
   if (!desktop) {
     return (
-      <div className="grid h-full min-h-[70dvh] grid-rows-[minmax(0,1fr)_minmax(180px,36%)]">
+      // 列宽限定为容器宽度：长代码行在编辑器里横向滚动，不把整页撑宽
+      <div className="grid h-full min-h-[70dvh] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_minmax(180px,36%)]">
         <div className="flex min-h-0 flex-col">{children}</div>
         <div className="flex min-h-0 flex-col border-t">{output}</div>
       </div>
@@ -339,8 +349,8 @@ function EditorSplit({ children, output }: { children: ReactNode; output: ReactN
 
 function Header({ lesson, passed, prevId, nextId }: { lesson: Lesson; passed: Set<string>; prevId?: string; nextId?: string }) {
   return (
-    <header className="flex h-13 flex-none items-center gap-3 border-b px-4">
-      <Link href="/learn" className="font-semibold tracking-tight whitespace-nowrap">Agent Lab</Link>
+    <header className="flex h-13 flex-none items-center gap-1.5 border-b px-3 sm:gap-3 sm:px-4">
+      <BrandHome />
       <span className="hidden min-w-0 flex-1 truncate text-sm text-muted-foreground md:block">{lesson.chapter} / <span className="font-medium text-foreground">{lesson.num} {lesson.title}</span></span>
       <span className="flex-1 md:hidden" />
       <span className="hidden items-center gap-0.5 xl:flex" aria-label="课时进度">
@@ -355,9 +365,9 @@ function Header({ lesson, passed, prevId, nextId }: { lesson: Lesson; passed: Se
         ))}
       </span>
       <RealModelButton />
-      <Button variant="ghost" size="sm" disabled={!prevId} render={prevId ? <Link href={`/learn/${prevId}`} /> : undefined} nativeButton={!prevId}><ArrowLeftIcon />上一课</Button>
-      <Button variant={passed.has(lesson.id) ? 'default' : 'outline'} size="sm" disabled={!nextId} render={nextId ? <Link href={`/learn/${nextId}`} /> : undefined} nativeButton={!nextId}>下一课<ArrowRightIcon /></Button>
-      <Button variant="ghost" size="sm" render={<Link href="/learn" />} nativeButton={false}><BookOpenIcon />目录</Button>
+      <Button variant="ghost" size="sm" disabled={!prevId} render={prevId ? <Link href={`/learn/${prevId}`} /> : undefined} nativeButton={!prevId}><ArrowLeftIcon /><span className="max-sm:sr-only">上一课</span></Button>
+      <Button variant={passed.has(lesson.id) ? 'default' : 'outline'} size="sm" disabled={!nextId} render={nextId ? <Link href={`/learn/${nextId}`} /> : undefined} nativeButton={!nextId}><span className="max-sm:sr-only">下一课</span><ArrowRightIcon /></Button>
+      <Button variant="ghost" size="sm" render={<Link href="/learn" />} nativeButton={false}><BookOpenIcon /><span className="max-sm:sr-only">目录</span></Button>
     </header>
   );
 }
@@ -367,7 +377,7 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
   return (
     <article className="px-7 pt-6 pb-10 text-sm leading-relaxed">
       <div className="text-xs text-muted-foreground">{lesson.chapter} · {lesson.num}</div>
-      <h1 className="mt-1 mb-3.5 text-[22px] leading-snug font-semibold tracking-tight">{lesson.title}</h1>
+      <h1 className="mt-1 mb-3.5 text-2xl leading-snug font-medium tracking-tight">{lesson.title}</h1>
       <div className="mb-4 rounded-r-md border-l-[3px] border-primary bg-primary-soft px-3 py-2 text-primary-soft-foreground">{lesson.goal}</div>
       {lesson.body.map((html, i) => {
         // 带列表的段落用 div：<p> 里不能放 <ul>/<ol>，浏览器会把段落拆开。
@@ -379,7 +389,7 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
           <div className="mb-2 font-medium">{p.q}</div>
           <div className="flex flex-wrap gap-1.5">
             {p.options.map((option, i) => (
-              <button key={option} type="button" onClick={() => onGuess(i)} className={cn('rounded-full border px-3 py-0.5', guess === i ? 'border-primary bg-primary-soft text-primary-soft-foreground' : 'hover:bg-muted')}>{option}</button>
+              <button key={option} type="button" onClick={() => onGuess(i)} className={cn('rounded-sm border px-3 py-1', guess === i ? 'border-primary bg-primary-soft text-primary-soft-foreground' : 'hover:bg-muted')}>{option}</button>
             ))}
           </div>
           {guess != null && (
@@ -412,7 +422,7 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
       </div>
       {saved.passed && (
         <div id="done-card" className="mt-5 rounded-lg border border-role-agent bg-role-agent-soft px-4 py-3.5">
-          <div className="mb-1.5 font-semibold text-role-agent">通过了</div>
+          <div className="mb-1.5 font-medium text-role-agent">通过了</div>
           <div>{lesson.after}</div>
           <div className="mt-2 text-[13px] text-muted-foreground">再试试：{lesson.tryNext}</div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -431,8 +441,9 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
   );
 }
 
-function FileBar({ lesson, progress, formatted, peek, showGhost, onToggleGhost }: {
+function FileBar({ lesson, progress, formatted, peek, showGhost, onToggleGhost, legendShown, onToggleLegend }: {
   lesson: Lesson; progress: ReturnType<typeof progressOf> | null; formatted: boolean; peek: boolean; showGhost: boolean; onToggleGhost: () => void;
+  legendShown: boolean; onToggleLegend: () => void;
 }) {
   let right: React.ReactNode = null;
   if (peek) right = '这是起点代码，松开鼠标回到你的代码';
@@ -442,28 +453,45 @@ function FileBar({ lesson, progress, formatted, peek, showGhost, onToggleGhost }
     right = (
       <>
         {full ? <span className="font-medium text-role-agent">写完了，点「提交」检查</span> : <span>{progress.allFree ? '按注释自己写' : '照着灰色代码敲'} · <b className="font-medium text-foreground">{progress.done}/{progress.total}</b> 行</span>}
-        <span className="h-1 w-20 overflow-hidden rounded-full bg-border"><span className={cn('block h-full transition-[width]', full ? 'bg-role-agent' : 'bg-primary')} style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} /></span>
+        <span className="h-1 w-20 overflow-hidden rounded-full bg-border max-sm:hidden"><span className={cn('block h-full transition-[width]', full ? 'bg-role-agent' : 'bg-primary')} style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} /></span>
         {!progress.allFree && <Button variant="ghost" size="xs" onClick={onToggleGhost}>{showGhost ? '隐藏灰色提示' : '显示灰色提示'}</Button>}
+        <Tooltip>
+          <TooltipTrigger render={<Button variant="ghost" size="icon-xs" aria-label="怎么写" aria-pressed={legendShown} className="aria-pressed:bg-muted aria-pressed:text-foreground" onClick={onToggleLegend} />}><KeyboardIcon /></TooltipTrigger>
+          <TooltipContent>{legendShown ? '收起操作说明' : '怎么写：灰字、Tab、回车'}</TooltipContent>
+        </Tooltip>
       </>
     );
   }
   return (
     <div className="flex min-h-9 flex-none items-center gap-3 border-b px-3 py-1.5 text-xs text-muted-foreground">
-      <span className="font-mono">{lesson.file}</span>
+      <span className="truncate font-mono">{lesson.file}</span>
       <span className="ml-auto flex items-center gap-2.5">{right}</span>
     </div>
   );
 }
 
-function StepBar({ progress, onRunStarter }: { progress: ReturnType<typeof progressOf> | null; onRunStarter: () => void }) {
-  if (!progress || progress.done > 0) return null;
-  const how = progress.allFree
-    ? '这一课没有灰色提示，带底色的空行按上方注释自己写。'
-    : `灰色的代码就是这一课要写的，照着敲：敲对的字恢复颜色，敲错的标红，在灰色行里按 Tab 补全这一行，光标会跳到下一处要写的行，连着按可以一行行补下去；按回车跳到下一行。${progress.someFree ? '带底色的空行没有提示，按上方注释自己写。' : ''}`;
+type LegendState = 'auto' | 'open' | 'closed';
+const LEGEND_KEY = 'agent-lab:practice-legend-seen';
+
+const Key = ({ children }: { children: ReactNode }) => (
+  <kbd className="rounded-sm border bg-background px-1.5 font-mono text-[11px] leading-4 text-foreground">{children}</kbd>
+);
+
+/** 练习区的操作图例：用和编辑器里一样的样式示范，代替每课重复的一段说明。手机上没有 Tab 键，只留颜色说明。 */
+function PracticeLegend({ progress, onClose }: { progress: ReturnType<typeof progressOf>; onClose: () => void }) {
+  const free = <span className="flex items-center gap-1.5"><span className="h-3.5 w-6 rounded-sm bg-primary-soft" />没有灰字的行，按上方注释自己写</span>;
   return (
-    <div className="flex flex-none items-center gap-2.5 border-b bg-primary-soft px-3 py-2 text-[13px] text-primary-soft-foreground">
-      <span>{how}想先看看改之前有什么问题，可以运行起点代码。</span>
-      <Button size="xs" variant="outline" className="ml-auto" onClick={onRunStarter}><PlayIcon />运行起点代码</Button>
+    <div className="flex flex-none items-start gap-3 border-b bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1.5">
+        {progress.allFree ? free : <>
+          <span className="flex items-center gap-1.5"><code className="font-mono text-foreground">fet<span className="text-muted-foreground/55">ch(url)</span></code>照着灰字敲，敲对恢复颜色</span>
+          <span className="flex items-center gap-1.5"><code className="font-mono text-destructive underline decoration-destructive decoration-wavy underline-offset-4">fecth</code>敲错标红</span>
+          <span className="flex items-center gap-1.5 max-sm:hidden"><Key>Tab</Key>补全这一行，再按补下一行</span>
+          <span className="flex items-center gap-1.5 max-sm:hidden"><Key>↵</Key>跳到下一处要写的行</span>
+          {progress.someFree && free}
+        </>}
+      </div>
+      <Button variant="ghost" size="icon-xs" aria-label="收起操作说明" className="-my-0.5" onClick={onClose}><XIcon /></Button>
     </div>
   );
 }
