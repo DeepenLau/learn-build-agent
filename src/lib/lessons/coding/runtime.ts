@@ -88,7 +88,9 @@ export const CODING_RUNTIME = String.raw`
     }
     return '/' + parts.join('/');
   };
-  var abs = function (p) { p = String(p); if (p === '~' || p.indexOf('~/') === 0) p = '/home/me' + p.slice(1); return norm(p.charAt(0) === '/' ? p : CWD + '/' + p); };
+  // shellDir：模拟 shell 里 cd 过去的目录，只在一条命令执行期间有效，每次调用 bash 都从项目目录开始
+  var shellDir = null;
+  var abs = function (p) { p = String(p); if (p === '~' || p.indexOf('~/') === 0) p = '/home/me' + p.slice(1); return norm(p.charAt(0) === '/' ? p : (shellDir || CWD) + '/' + p); };
   var parentOf = function (p) { var i = p.lastIndexOf('/'); return i <= 0 ? '/' : p.slice(0, i); };
   var nameOf = function (p) { return p.slice(p.lastIndexOf('/') + 1); };
   var addDir = function (d) { if (d !== '/' && !dirs[d]) { addDir(parentOf(d)); dirs[d] = true; order.push(d); } };
@@ -228,14 +230,120 @@ export const CODING_RUNTIME = String.raw`
     Object.keys(initialFiles).forEach(function (p) { if (!(p in files)) out.push('删除：     ' + p.replace(CWD + '/', '')); });
     return out.filter(function (l) { return l.indexOf('/workspace/') < 0 || l.indexOf(CWD) >= 0; });
   }
-  // 返回 { output, exitCode }，或者一个永远不结束的标记（npm run dev）
+  // 把一行命令按没在引号里的 && / || / ; / | / 换行拆开：[命令, 连接符, 命令, …]
+  function splitOps(cmd) {
+    var parts = [], cur = '', q = null;
+    for (var i = 0; i < cmd.length; i++) {
+      var ch = cmd.charAt(i), two = cmd.substr(i, 2);
+      if (q) { cur += ch; if (ch === q) q = null; continue; }
+      if (ch === '"' || ch === "'") { q = ch; cur += ch; continue; }
+      if (two === '&&' || two === '||') { parts.push(cur, two); cur = ''; i++; continue; }
+      if (ch === ';' || ch === '|' || ch === '\n') { parts.push(cur, ch === '|' ? '|' : ';'); cur = ''; continue; }
+      cur += ch;
+    }
+    parts.push(cur);
+    return parts;
+  }
+  // 去掉 2>&1、>/dev/null 这类重定向，展开常见的环境变量
+  function prepareSegment(seg, lastCode) {
+    var env = { PWD: shellDir || CWD, HOME: '/home/me', PATH: '/usr/local/bin:/usr/bin:/bin', USER: 'me', SHELL: '/bin/bash' };
+    return seg.replace(/\s*\d?>&\d/g, '').replace(/\s*\d?>>?\s*\/dev\/null/g, '').replace(/\s*2>>?\s*\S+/g, '')
+      .replace(/\$\?/g, String(lastCode)).replace(/\$0\b/g, 'bash')
+      .replace(/\$\{?([A-Z_]+)\}?/g, function (m, name) { return env[name] != null ? env[name] : ''; }).trim();
+  }
+  // 末尾的 > 文件 / >> 文件：把输出写进文件，不再显示
+  function takeRedirect(seg) {
+    var m = seg.match(/\s*1?(>>?)\s*("[^"]*"|'[^']*'|[^\s"'>]+)\s*$/);
+    if (!m) return { seg: seg, file: null };
+    return { seg: seg.slice(0, m.index).trim(), file: m[2].replace(/^["']|["']$/g, ''), append: m[1] === '>>' };
+  }
+  function writeRedirect(r, red) {
+    var target = abs(red.file);
+    if (dirs[target]) return { output: 'bash: ' + red.file + ': Is a directory\n', exitCode: 1 };
+    if (!dirs[parentOf(target)]) return { output: 'bash: ' + red.file + ': No such file or directory\n', exitCode: 1 };
+    addFile(target, (red.append && files[target] ? files[target] : '') + r.output);
+    return { output: '', exitCode: r.exitCode };
+  }
+  // 管道后面的命令：处理前一条命令的输出
+  function execPiped(seg, input) {
+    var a = splitArgs(seg), c = a[0] || '';
+    var lines = input.replace(/\n$/, '').split('\n');
+    var n = 10, ni = a.indexOf('-n');
+    if (ni >= 0) n = Number(a[ni + 1]) || 10;
+    else if (a[1] && /^-\d+$/.test(a[1])) n = Number(a[1].slice(1));
+    var text = function (ls) { return ls.length && input ? ls.join('\n') + '\n' : ''; };
+    if (c === 'head') return { output: text(lines.slice(0, n)), exitCode: 0 };
+    if (c === 'tail') return { output: text(lines.slice(-n)), exitCode: 0 };
+    if (c === 'cat') return { output: input, exitCode: 0 };
+    if (c === 'wc') return { output: (input ? lines.length : 0) + '\n', exitCode: 0 };
+    if (c === 'grep') {
+      var flags = a.slice(1).filter(function (x) { return x.charAt(0) === '-'; }).join('');
+      var pat = a.slice(1).filter(function (x) { return x.charAt(0) !== '-'; })[0] || '';
+      var hit = function (l) { return flags.indexOf('i') >= 0 ? l.toLowerCase().indexOf(pat.toLowerCase()) >= 0 : l.indexOf(pat) >= 0; };
+      var kept = lines.filter(function (l) { return flags.indexOf('v') >= 0 ? !hit(l) : hit(l); });
+      return { output: text(kept), exitCode: kept.length ? 0 : 1 };
+    }
+    return execOne(seg);
+  }
+  // 返回 { output, exitCode }，或者一个永远不结束的标记（npm run dev）。
+  // 支持 && / || / ; 连起来的几条命令、简单的管道（head、tail、grep、wc）和 cd；每次调用都从项目目录开始
   function execSync(cmd) {
+    shellDir = null;
+    try {
+      var parts = splitOps(cmd), out = '', code = 0, stdin = null, run = true;
+      for (var i = 0; i < parts.length; i += 2) {
+        var red = takeRedirect(prepareSegment(parts[i], code)), seg = red.seg, op = parts[i + 1], r = null;
+        if (run) r = !seg ? { output: '', exitCode: 0 } : stdin != null ? execPiped(seg, stdin) : execOne(seg);
+        if (r && red.file && r.forever == null && r.sleep == null) r = writeRedirect(r, red);
+        if (r && (r.forever != null || r.sleep != null)) return r;
+        if (op === '|') { stdin = r ? r.output : ''; continue; }
+        stdin = null;
+        if (r) { out += r.output; code = r.exitCode; }
+        run = op === '&&' ? code === 0 : op === '||' ? code !== 0 : true;
+      }
+      return { output: out, exitCode: code };
+    } finally { shellDir = null; }
+  }
+  function execOne(cmd) {
     var a = splitArgs(cmd), c = a[0] || '';
     var ok = function (o) { return { output: o, exitCode: 0 }; };
     var bad = function (o, code) { return { output: o, exitCode: code == null ? 1 : code }; };
     try {
-      if (c === 'pwd') return ok(CWD + '\n');
+      if (c === 'pwd') return ok((shellDir || CWD) + '\n');
+      if (c === 'cd') {
+        var to = abs(a[1] || '~');
+        if (!dirs[to]) return bad('bash: cd: ' + (a[1] || '~') + ': No such file or directory\n', 1);
+        shellDir = to;
+        return ok('');
+      }
+      if (c === 'which') return ok(a.slice(1).filter(function (x) { return /^(node|npm|git|ls|cat|grep)$/.test(x); }).map(function (x) { return '/usr/local/bin/' + x; }).join('\n') + '\n');
+      if ((c === 'node' || c === 'npm') && (a[1] === '--version' || a[1] === '-v')) return ok(c === 'node' ? 'v22.11.0\n' : '10.9.0\n');
+      if (c === 'find') {
+        var where2 = abs(a[1] && a[1].charAt(0) !== '-' ? a[1] : '.'), ni2 = a.indexOf('-name'), ti = a.indexOf('-type');
+        var glob = ni2 >= 0 ? new RegExp('^' + String(a[ni2 + 1] || '*').replace(/[.+^$(){}|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$') : null;
+        var type = ti >= 0 ? a[ti + 1] : '';
+        var found = order.filter(function (x) {
+          if (x !== where2 && x.indexOf(where2 + '/') !== 0) return false;
+          if (!(x in files) && !dirs[x]) return false;
+          if (type === 'f' && !(x in files)) return false;
+          if (type === 'd' && !dirs[x]) return false;
+          return !glob || glob.test(nameOf(x));
+        }).sort();
+        var base = a[1] && a[1].charAt(0) !== '-' ? a[1].replace(/\/$/, '') : '.';
+        return ok(found.map(function (x) { return x === where2 ? base : base + x.slice(where2.length); }).join('\n') + (found.length ? '\n' : ''));
+      }
       if (c === 'echo') return ok(a.slice(1).join(' ') + '\n');
+      if (c === 'true' || c === ':') return ok('');
+      if (c === 'false') return bad('', 1);
+      if (c === 'printf') {
+        var args = a.slice(2), k = 0;
+        return ok(String(a[1] || '').replace(/%[sd]/g, function () { return args[k++] || ''; }).replace(/\\n/g, '\n').replace(/\\t/g, '\t'));
+      }
+      if (c === 'test' || c === '[') {
+        var t = a.slice(1).filter(function (x) { return x !== ']'; }), tp = t[1] ? abs(t[1]) : '';
+        var yes = t[0] === '-d' ? !!dirs[tp] : t[0] === '-f' ? tp in files : t[0] === '-e' ? (tp in files || !!dirs[tp]) : t[0] === '-n' ? !!t[1] : t[0] === '-z' ? !t[1] : t.length === 1 ? !!t[0] : false;
+        return yes ? ok('') : bad('', 1);
+      }
       if (c === 'ls') {
         var target = a.slice(1).filter(function (x) { return x.charAt(0) !== '-'; })[0] || '.';
         var showAll = a.some(function (x) { return /^-\w*a/.test(x); });
@@ -279,7 +387,7 @@ export const CODING_RUNTIME = String.raw`
         if (a[1] === 'push') return ok('To github.com:example/shop.git\n   a1b2c3d..3f2a1c9  main -> main\n');
         return bad('git: 这个子命令模拟 shell 没有实现\n', 1);
       }
-      return bad('bash: ' + c + ': command not found\n', 127);
+      return bad('bash: ' + c + ': command not found（课程的模拟 shell 只认识常用命令：ls、cat、head、tail、grep、find、wc、echo、printf、test、pwd、cd、rm、npm test、npm run build、git status 等）\n', 127);
     } catch (e) {
       return bad((c || 'bash') + ': ' + e.message + '\n', 1);
     }

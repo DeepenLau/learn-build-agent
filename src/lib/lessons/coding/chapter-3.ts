@@ -12,6 +12,7 @@ export const codingChapter3: Record<string, LessonData> = {
     body: [
       '有了 bash，Agent 就能自己跑测试、看 git 状态，不用再等人把结果贴给它。课程里的 <code>runCommand</code> 在模拟的项目目录里执行命令，返回 <code>{ output, exitCode }</code>。',
       '让 Agent "跑一下测试，告诉我哪些没通过"。起点代码只告诉模型退出码，模型知道测试失败了，却不知道是哪几条。',
+      '用真实模型运行起点代码时，模型看不到输出，常会换着命令一遍遍重试，直到用完这一课的请求次数，被平台中止。改好以后，模型跑一次 npm test 就能看到哪几条没过。',
     ],
     task: [
       '命令成功时，返回输出。输出是空的，返回 <code>(没有输出)</code>，免得模型以为工具没执行。',
