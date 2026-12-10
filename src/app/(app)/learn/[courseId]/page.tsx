@@ -1,30 +1,56 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { BrandHome } from '@/components/brand-mark';
 import { ContinueLink, LessonDone, PassedCount } from '@/components/lessons/catalog-status';
-import { curriculum, lessons } from '@/lib/lessons/curriculum';
+import { courses, getCourse } from '@/lib/courses';
+import { courseData, isCourseId, lessonHref } from '@/lib/lessons/catalog';
+import type { CourseId } from '@/lib/lessons/types';
 
-export const metadata = { title: '课程目录 · Agent Lab' };
+export function generateStaticParams() {
+  return courses.map((course) => ({ courseId: course.id }));
+}
 
-export default function CatalogPage() {
+export async function generateMetadata({ params }: PageProps<'/learn/[courseId]'>) {
+  const { courseId } = await params;
+  return { title: isCourseId(courseId) ? `${getCourse(courseId).title} · 课程目录 · Agent Lab` : '课程未找到 · Agent Lab' };
+}
+
+// 读取 params 放在 Suspense 里，和课时页一样
+export default function CatalogPage({ params }: PageProps<'/learn/[courseId]'>) {
+  return (
+    <Suspense fallback={<div className="min-h-dvh" />}>
+      <Catalog params={params} />
+    </Suspense>
+  );
+}
+
+async function Catalog({ params }: Pick<PageProps<'/learn/[courseId]'>, 'params'>) {
+  const { courseId } = await params;
+  if (!isCourseId(courseId)) notFound();
+  return <CourseCatalog courseId={courseId} />;
+}
+
+function CourseCatalog({ courseId }: { courseId: CourseId }) {
+  const course = getCourse(courseId);
+  const { chapters, lessons } = courseData[courseId];
   return (
     <div className="min-h-dvh text-sm">
       <header className="border-b">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <BrandHome />
-          <a href="/courses/build-agent" className="text-muted-foreground transition-colors hover:text-foreground">课程大纲</a>
+          <a href={course.href} className="text-muted-foreground transition-colors hover:text-foreground">课程大纲</a>
         </div>
       </header>
       <main className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-10 pb-24 sm:px-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 lg:pt-16">
         <div className="lg:sticky lg:top-16 lg:self-start">
-          <h1 className="text-3xl leading-tight font-medium tracking-tight sm:text-4xl">从零写一个 Agent</h1>
-          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted-foreground">
-            每课是一段能直接运行的小代码。先运行，看看它哪里不对；再照着灰色提示敲几行，提交后马上知道对不对。模型是课程提供的模拟模型，不需要 API Key。
-          </p>
-          <PassedCount className="mt-6" />
-          <ContinueLink className="mt-5" />
+          <h1 className="text-3xl leading-tight font-medium tracking-tight sm:text-4xl">{course.title}</h1>
+          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted-foreground">{course.catalogIntro}</p>
+          <PassedCount course={courseId} className="mt-6" />
+          <ContinueLink course={courseId} className="mt-5" />
         </div>
         <div>
-          {curriculum.map((chapter) => {
+          {chapters.map((chapter) => {
             const open = chapter.lessons.some(([, , id]) => id && lessons[id]);
             const elective = chapter.n === 'E';
             return (
@@ -39,7 +65,7 @@ export default function CatalogPage() {
                       return (
                         <li key={num}>
                           {id && lessons[id]
-                            ? <Link href={`/learn/${id}`} className="-mx-2 flex items-center gap-3 rounded-sm px-2 py-2 transition-colors hover:bg-muted">{row}<LessonDone id={id} /></Link>
+                            ? <Link href={lessonHref(courseId, id)} className="-mx-2 flex items-center gap-3 rounded-sm px-2 py-2 transition-colors hover:bg-muted">{row}<LessonDone course={courseId} id={id} /></Link>
                             : <div className="flex items-center gap-3 py-2 text-muted-foreground">{row}</div>}
                         </li>
                       );

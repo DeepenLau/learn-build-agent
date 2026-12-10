@@ -20,9 +20,9 @@ export default function GlobalNotFound() {
         <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col items-start justify-center px-6 py-16">
           <BrandHome />
           <h1 className="mt-10 text-3xl font-medium tracking-tight">没有找到这一页</h1>
-          <p className="mt-3 text-[15px] text-muted-foreground">链接可能已经失效。回到首页，或者打开课程目录继续学习。</p>
+          <p className="mt-3 text-[15px] text-muted-foreground">链接可能已经失效。回到首页，或者在课程列表里挑一门课继续学习。</p>
           <div className="mt-6 flex gap-2">
-            <Link href="/learn" className="inline-flex h-10 items-center rounded-sm bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">打开课程目录</Link>
+            <Link href="/#courses" className="inline-flex h-10 items-center rounded-sm bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">查看全部课程</Link>
             <Link href="/" className="inline-flex h-10 items-center rounded-sm border px-4 text-sm font-medium transition-colors hover:bg-muted">回到首页</Link>
           </div>
         </main>

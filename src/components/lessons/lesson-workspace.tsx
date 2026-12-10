@@ -11,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { BrandHome } from '@/components/brand-mark';
 import { cn } from '@/lib/utils';
 import { startRun, warmUpRunner } from '@/lib/lessons/client';
-import { getLesson, lessonOrder, lessons } from '@/lib/lessons/curriculum';
+import { catalogHref, courseData, getLesson, lessonHref } from '@/lib/lessons/catalog';
 import { downloadMiniAgentZip } from '@/lib/lessons/export/bundle';
 import { formatCode, FormatError } from '@/lib/lessons/format';
 import { getRealModelConfig } from '@/lib/lessons/model-settings';
@@ -19,7 +19,7 @@ import { LESSON_MODEL, swapModel } from '@/lib/lessons/model-name';
 import { parsePractice, progressOf, type PendingLine } from '@/lib/lessons/practice';
 import { loadLesson, passedKey, practiceVersion, saveLesson, subscribeProgress, type SavedLesson } from '@/lib/lessons/progress';
 import type { CheckResult, LogLine } from '@/lib/lessons/runner';
-import type { Lesson } from '@/lib/lessons/types';
+import type { CourseId, Lesson } from '@/lib/lessons/types';
 import { CodeEditor } from './code-editor';
 import { RealModelButton, useRealModelConfig } from './real-model-dialog';
 import { ResultPanel, type ResultTab, type RunView } from './result-panel';
@@ -47,7 +47,7 @@ const modelOf = (config: { model?: string } | null) => config?.model?.trim() || 
 const freshState = (lesson: Lesson): SavedLesson => writeState(lesson, { phase: 'write', code: '', pending: null, ran: false, submitted: false, passed: false, hints: 0 });
 // 旧版本保存的"观察阶段"进度，以及课时代码更新前的草稿，都换成当前的练习代码；是否通过等记录保留
 const restore = (lesson: Lesson): SavedLesson => {
-  const saved = loadLesson(lesson.id);
+  const saved = loadLesson(lesson.course, lesson.id);
   if (!saved) return freshState(lesson);
   const current = saved.phase === 'write' && saved.pending && saved.version === practiceVersion(lesson.practice);
   return current ? saved : writeState(lesson, saved);
@@ -55,9 +55,9 @@ const restore = (lesson: Lesson): SavedLesson => {
 
 const subscribeNoop = () => () => {};
 /** 进度存在 localStorage 里，服务端渲染时拿不到，所以工作区只在浏览器里渲染。 */
-export function LessonWorkspace({ lessonId }: { lessonId: string }) {
+export function LessonWorkspace({ courseId, lessonId }: { courseId: CourseId; lessonId: string }) {
   const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
-  const lesson = getLesson(lessonId);
+  const lesson = getLesson(courseId, lessonId);
   if (!lesson) return null;
   if (!isClient) return <div className="flex h-dvh items-center justify-center text-sm text-muted-foreground">正在打开课时…</div>;
   return <Workspace lesson={lesson} />;
@@ -65,7 +65,8 @@ export function LessonWorkspace({ lessonId }: { lessonId: string }) {
 
 function Workspace({ lesson }: { lesson: Lesson }) {
   const [saved, setSaved] = useState<SavedLesson>(() => withModel(restore(lesson), modelOf(getRealModelConfig())));
-  const passedIds = useSyncExternalStore(subscribeProgress, () => passedKey(lessonOrder), () => '');
+  const lessonOrder = courseData[lesson.course].order;
+  const passedIds = useSyncExternalStore(subscribeProgress, () => passedKey(lesson.course, lessonOrder), () => '');
   const passed = useMemo(() => new Set(passedIds.split(' ')), [passedIds]);
   const [running, setRunning] = useState<'run' | 'submit' | null>(null);
   const [run, setRun] = useState<RunView | null>(null);
@@ -92,7 +93,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
   if ((saved.model ?? LESSON_MODEL) !== codeModel) setSaved(withModel(saved, codeModel));
 
   useEffect(() => { warmUpRunner(); }, []);
-  useEffect(() => { saveLesson(lesson.id, saved); }, [lesson.id, saved]);
+  useEffect(() => { saveLesson(lesson.course, lesson.id, saved); }, [lesson.course, lesson.id, saved]);
   useEffect(() => {
     if (!flash) return;
     const t = setTimeout(() => setFlash(false), 1500);
@@ -132,6 +133,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
       source: fromStarter ? starterCode : saved.code,
       exports: lesson.exports,
       provides: lesson.provides,
+      course: lesson.course,
       timeMs: mode === 'run' ? (real ? REAL_RUN_MS : RUN_MS) : SUBMIT_MS,
       real: real && realConfig ? { config: realConfig, cap: lesson.realCap } : undefined,
       checks: mode === 'submit' ? lesson.checks.map((c) => ({ label: c.label, src: c.test.toString() })) : undefined,
@@ -348,32 +350,36 @@ function EditorSplit({ children, output }: { children: ReactNode; output: ReactN
 }
 
 function Header({ lesson, passed, prevId, nextId }: { lesson: Lesson; passed: Set<string>; prevId?: string; nextId?: string }) {
+  const { order, lessons } = courseData[lesson.course];
+  const href = (id: string) => lessonHref(lesson.course, id);
   return (
     <header className="flex h-13 flex-none items-center gap-1.5 border-b px-3 sm:gap-3 sm:px-4">
       <BrandHome />
       <span className="hidden min-w-0 flex-1 truncate text-sm text-muted-foreground md:block">{lesson.chapter} / <span className="font-medium text-foreground">{lesson.num} {lesson.title}</span></span>
       <span className="flex-1 md:hidden" />
       <span className="hidden items-center gap-0.5 xl:flex" aria-label="课时进度">
-        {lessonOrder.map((id, i) => (
+        {order.map((id, i) => (
           <Tooltip key={id}>
             <TooltipTrigger
-              render={<Link href={`/learn/${id}`} aria-label={`${lessons[id].num} ${lessons[id].title}`} aria-current={id === lesson.id ? 'page' : undefined} />}
-              className={cn('size-1.5 rounded-full bg-border', passed.has(id) && 'bg-role-agent', id === lesson.id && 'mx-1 size-2 bg-primary outline-1 outline-offset-2 outline-primary', i > 0 && lessons[id].chapter !== lessons[lessonOrder[i - 1]].chapter && 'ml-1')}
+              render={<Link href={href(id)} aria-label={`${lessons[id].num} ${lessons[id].title}`} aria-current={id === lesson.id ? 'page' : undefined} />}
+              className={cn('size-1.5 rounded-full bg-border', passed.has(id) && 'bg-role-agent', id === lesson.id && 'mx-1 size-2 bg-primary outline-1 outline-offset-2 outline-primary', i > 0 && lessons[id].chapter !== lessons[order[i - 1]].chapter && 'ml-1')}
             />
             <TooltipContent side="bottom">{lessons[id].num} {lessons[id].title}</TooltipContent>
           </Tooltip>
         ))}
       </span>
       <RealModelButton />
-      <Button variant="ghost" size="sm" disabled={!prevId} render={prevId ? <Link href={`/learn/${prevId}`} /> : undefined} nativeButton={!prevId}><ArrowLeftIcon /><span className="max-sm:sr-only">上一课</span></Button>
-      <Button variant={passed.has(lesson.id) ? 'default' : 'outline'} size="sm" disabled={!nextId} render={nextId ? <Link href={`/learn/${nextId}`} /> : undefined} nativeButton={!nextId}><span className="max-sm:sr-only">下一课</span><ArrowRightIcon /></Button>
-      <Button variant="ghost" size="sm" render={<Link href="/learn" />} nativeButton={false}><BookOpenIcon /><span className="max-sm:sr-only">目录</span></Button>
+      <Button variant="ghost" size="sm" disabled={!prevId} render={prevId ? <Link href={href(prevId)} /> : undefined} nativeButton={!prevId}><ArrowLeftIcon /><span className="max-sm:sr-only">上一课</span></Button>
+      <Button variant={passed.has(lesson.id) ? 'default' : 'outline'} size="sm" disabled={!nextId} render={nextId ? <Link href={href(nextId)} /> : undefined} nativeButton={!nextId}><span className="max-sm:sr-only">下一课</span><ArrowRightIcon /></Button>
+      <Button variant="ghost" size="sm" render={<Link href={catalogHref(lesson.course)} />} nativeButton={false}><BookOpenIcon /><span className="max-sm:sr-only">目录</span></Button>
     </header>
   );
 }
 
 function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson: Lesson; saved: SavedLesson; guess: number | null; onGuess: (i: number) => void; onHint: () => void; nextId?: string }) {
   const p = lesson.predict;
+  // 结业下载只属于《从零写一个 Agent》的 8.1
+  const graduation = lesson.course === 'build-agent' && lesson.id === 'graduation';
   return (
     <article className="px-7 pt-6 pb-10 text-sm leading-relaxed">
       <div className="text-xs text-muted-foreground">{lesson.chapter} · {lesson.num}</div>
@@ -426,11 +432,11 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
           <div>{lesson.after}</div>
           <div className="mt-2 text-[13px] text-muted-foreground">再试试：{lesson.tryNext}</div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            {lesson.id === 'graduation' && (
+            {graduation && (
               <Button onClick={() => downloadMiniAgentZip()}><DownloadIcon />下载我的最小 Agent</Button>
             )}
             {nextId && (
-              <Button variant={lesson.id === 'graduation' ? 'outline' : 'default'} render={<Link href={`/learn/${nextId}`} />} nativeButton={false}>
+              <Button variant={graduation ? 'outline' : 'default'} render={<Link href={lessonHref(lesson.course, nextId)} />} nativeButton={false}>
                 下一课<ArrowRightIcon />
               </Button>
             )}

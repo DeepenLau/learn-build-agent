@@ -3,6 +3,7 @@ import test from 'node:test';
 import { format } from 'prettier';
 import { compileLesson } from '../src/lib/lessons/compile';
 import { PRETTIER_OPTIONS } from '../src/lib/lessons/format';
+import { courseData } from '../src/lib/lessons/catalog';
 import { lessonOrder, lessons } from '../src/lib/lessons/curriculum';
 import { parsePractice, realign, referenceOf } from '../src/lib/lessons/practice';
 import { REAL_CALL_CAP } from '../src/lib/lessons/real-model';
@@ -15,9 +16,9 @@ const compile = (source: string) => {
   return out.js;
 };
 const run = (lesson: Lesson, source: string) =>
-  runLesson({ mode: 'run', js: compile(source), exports: lesson.exports, provides: lesson.provides, timeMs: 3000 });
+  runLesson({ mode: 'run', js: compile(source), exports: lesson.exports, provides: lesson.provides, course: lesson.course, timeMs: 3000 });
 const submit = async (lesson: Lesson, source: string) => {
-  const out = await runLesson({ mode: 'submit', js: compile(source), exports: lesson.exports, provides: lesson.provides, timeMs: 10_000, checks: lesson.checks.map((c) => ({ label: c.label, src: c.test.toString() })) });
+  const out = await runLesson({ mode: 'submit', js: compile(source), exports: lesson.exports, provides: lesson.provides, course: lesson.course, timeMs: 10_000, checks: lesson.checks.map((c) => ({ label: c.label, src: c.test.toString() })) });
   assert.equal(out.mode, 'submit');
   return (out as Extract<RunOutcome, { mode: 'submit' }>).results;
 };
@@ -29,9 +30,13 @@ test('课程顺序覆盖第 0～8 章与选修 E1～E8 共 47 课', () => {
   assert.equal(lessonOrder.at(-1), 'framework-loop');
 });
 
-for (const id of lessonOrder) {
-  const lesson = lessons[id];
-  test(`${lesson.num} ${lesson.title}`, async (t) => {
+// COURSE=coding-agent pnpm test 只跑一门课
+const allLessons = Object.values(courseData)
+  .filter((course) => !process.env.COURSE || course.id === process.env.COURSE)
+  .flatMap((course) => course.order.map((id) => course.lessons[id]));
+
+for (const lesson of allLessons) {
+  test(`${lesson.course} ${lesson.num} ${lesson.title}`, async (t) => {
     await t.test('起点代码和参考实现已经格式化（不对就运行 pnpm format:lessons）', async () => {
       assert.equal(await format(lesson.starter, PRETTIER_OPTIONS), lesson.starter);
       assert.equal(await format(referenceOf(lesson), PRETTIER_OPTIONS), referenceOf(lesson));

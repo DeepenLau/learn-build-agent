@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { Arrow, MAIN_ACTION, SiteClosing, SiteNav } from '@/components/site/chrome';
 import { StartLink } from '@/components/site/start-link';
-import { ChecksPanel, ChecksTerminal, HeroArt, LessonFilePane, LessonListPane, RealModelPanel, StarterOutput, TracePanel, TypingPanel } from '@/components/site/visuals';
+import { ChecksPanel, ChecksTerminal, CodingSessionPanel, HeroArt, LessonFilePane, LessonListPane, RealModelPanel, StarterOutput, TracePanel, TypingPanel } from '@/components/site/visuals';
 import { courses, courseStats } from '@/lib/courses';
 
-const course = courses[0];
+const [course, coding] = courses;
 const { required, requiredCount, electiveCount } = courseStats(course);
+const codingStats = courseStats(coding);
 
 export const metadata: Metadata = {
   title: 'Agent Lab：给 TypeScript 开发者的 Agent 开发课',
@@ -72,7 +73,7 @@ export default function Home() {
               <h2 id="workspace-h" className="span-5">课文、编辑器和检查在同一页</h2>
               <div className="span-6 start-7 stack-4">
                 <p className="t-lead muted">左边是课文和要做的事，右边是编辑器。这一课要写的几行以灰色显示，运行看输出，提交看检查。</p>
-                <a className="link" href="/learn/tool-result">打开 1.3 课</a>
+                <a className="link" href="/learn/build-agent/tool-result">打开 1.3 课</a>
               </div>
             </div>
             <div className="ui app fill" role="img" aria-label="课程目录的课时列表，旁边打开着 1.3 课的代码文件，这一课要写的三处依次高亮" data-ui-pause-host="">
@@ -124,7 +125,7 @@ export default function Home() {
                 <h2 id="trace-h">执行轨迹按轮记录</h2>
                 <p className="t-lead">模型和工具之间没有直接连接，是你的程序在中间传话。轨迹按顺序记下每次模型请求和工具调用。</p>
                 <p className="t-lead">第 2 轮比第 1 轮多出两项，标着 +，就是你在 1.3 课亲手 push 进去的。</p>
-                <a className="link" href="/learn/tool-result">打开 1.3 课</a>
+                <a className="link" href="/learn/build-agent/tool-result">打开 1.3 课</a>
               </div>
               <div className="frame frame--split frame--lit span-6 start-7" data-visual="">
                 <div className="stage stage--fade-br">
@@ -177,7 +178,29 @@ export default function Home() {
               <div className="span-3"><p className="lab-facts__v">{required.length} 章 {requiredCount} 节</p><p className="muted">必修，按顺序学</p></div>
               <div className="span-3"><p className="lab-facts__v">{electiveCount} 节选修</p><p className="muted">互不依赖，流式输出和 MCP 在这里</p></div>
               <div className="span-3"><p className="lab-facts__v">约 150 行</p><p className="muted">结业时你写成的最小 Agent，可以下载</p></div>
-              <div className="span-3"><p className="lab-facts__v">下一门课</p><p className="muted">正在准备，上线后排在这里</p></div>
+              <div className="span-3"><p className="lab-facts__v">5～10 分钟</p><p className="muted">每节课的长度，学到哪里都记着</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section className="section" id="coding-course" aria-labelledby="coding-course-h">
+          <div className="wrap">
+            <div className="grid grid--top">
+              <h2 id="coding-course-h" className="span-5">《{coding.title}》</h2>
+              <div className="span-6 start-7 stack-4">
+                <p className="t-lead muted">{coding.summary}</p>
+                <a className="link" href={coding.href}>查看课程大纲</a>
+              </div>
+            </div>
+            <div className="frame frame--hero lab-chapter fill">
+              <div className="stage">
+                <div className="at-rise fit" style={{ ['--fit-max' as string]: '440px', ['--ay' as string]: '40px' }}><CodingSessionPanel /></div>
+              </div>
+            </div>
+            <div className="grid lab-facts">
+              <div className="span-4"><p className="lab-facts__v">{codingStats.required.length} 章 {codingStats.requiredCount} 节</p><p className="muted">按顺序学，最后组装成 mini pi；另有 {codingStats.electiveCount} 节选修讲怎么接上界面</p></div>
+              <div className="span-4"><p className="lab-facts__v">4 个工具</p><p className="muted">read、write、edit、bash，和 pi 默认给的一样</p></div>
+              <div className="span-4"><p className="lab-facts__v">7 条测试</p><p className="muted">练习项目里的测试在浏览器里真的会跑</p></div>
             </div>
           </div>
         </section>

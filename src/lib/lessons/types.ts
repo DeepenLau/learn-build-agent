@@ -24,6 +24,24 @@ export const PROVIDED_NAMES = [
   'END',
   'SdkAgent',
   'runSdkAgent',
+  // 《从 0 写一个 coding agent》：顺序与 coding/runtime.ts 里 __extendLessonRuntime 的 names 一致
+  'fs',
+  'path',
+  'runCommand',
+  'confirm',
+  'simulateTyping',
+  'getSteeringMessages',
+  'readTool',
+  'lsTool',
+  'grepTool',
+  'writeTool',
+  'editTool',
+  'bashTool',
+  'agentLoop',
+  'streamResponse',
+  'loadLongSession',
+  'buildSystemPrompt',
+  'loadContextFiles',
 ] as const;
 
 export type ProvidedName = (typeof PROVIDED_NAMES)[number];
@@ -45,6 +63,9 @@ export interface CheckContext {
   mcpClient: () => Promise<any>;
   /** 条件不成立时以 message 作为失败原因结束这条检查。 */
   expect: (condition: unknown, message: string) => void;
+  /** 课程自己的检查工具，例如 coding agent 课里读写虚拟项目文件的函数；《从零写一个 Agent》里是 null。 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  course: any;
 }
 
 export interface Check {
@@ -85,7 +106,10 @@ export interface LessonData {
   realCap?: number;
 }
 
-export interface Lesson extends LessonData { id: string }
+/** 站点上的课程。课时 id 只在一门课里唯一，路由和学习进度都按课程分开。 */
+export type CourseId = 'build-agent' | 'coding-agent';
+
+export interface Lesson extends LessonData { id: string; course: CourseId }
 
 export interface ChapterOutline {
   n: number | string;

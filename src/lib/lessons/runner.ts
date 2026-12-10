@@ -2,7 +2,8 @@ import { getQuickJS, newQuickJSWASMModule, newVariant, RELEASE_SYNC, type QuickJ
 import { zodSource } from './generated/zod-source';
 import { GUEST_RUNTIME } from './guest-runtime';
 import { createModelBridge, REAL_CALL_CAP, type ModelBridge, type RealModelConfig } from './real-model';
-import { PROVIDED_NAMES, type ProvidedName, type TraceStep } from './types';
+import { CODING_RUNTIME } from './coding/runtime';
+import { PROVIDED_NAMES, type CourseId, type ProvidedName, type TraceStep } from './types';
 
 export interface RunError { message: string; line?: number; mock?: boolean; limit?: boolean; runtime?: boolean }
 /** 一条输出。w 为 true 表示来自 process.stdout.write，末尾不换行。 */
@@ -15,6 +16,8 @@ export interface RunRequest {
   js: string;
   exports: string[];
   provides: ProvidedName[];
+  /** 课时所属的课程，决定沙箱里加载哪一套模拟模型规则和已提供函数。不填就是《从零写一个 Agent》。 */
+  course?: CourseId;
   checks?: { label: string; src: string }[];
   timeMs: number;
   /** 有值时，课时代码里的 client.responses.create 改为真实调用，请求这里填的服务。只用于选修课时的「运行」。 */
@@ -121,6 +124,7 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
       evalJson(zodSource, 'zod.js');
     }
     evalJson(GUEST_RUNTIME, 'runtime.js');
+    if (request.course === 'coding-agent') evalJson(CODING_RUNTIME, 'coding-runtime.js');
 
     // 学员代码里的语法和声明错误在这里暴露
     const loaded = vm.evalCode(factorySource(request.js, request.exports), 'lesson.js');

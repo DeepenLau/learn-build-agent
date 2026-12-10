@@ -1,4 +1,5 @@
 import type { PendingLine } from './practice';
+import type { CourseId } from './types';
 
 /** 每课保存在浏览器里的进度：代码草稿、所处阶段、待写标记、是否通过。 */
 export interface SavedLesson {
@@ -25,10 +26,12 @@ export function practiceVersion(practice: string): string {
 }
 
 const PREFIX = 'agent-lab:lesson:';
+/** 存储键。第一门课沿用拆分课程之前的键，已有的进度不丢；其他课程的键带上课程 id。 */
+const keyOf = (course: CourseId, id: string) => PREFIX + (course === 'build-agent' ? id : `${course}/${id}`);
 
-export function loadLesson(id: string): SavedLesson | null {
+export function loadLesson(course: CourseId, id: string): SavedLesson | null {
   try {
-    const raw = localStorage.getItem(PREFIX + id);
+    const raw = localStorage.getItem(keyOf(course, id));
     return raw ? (JSON.parse(raw) as SavedLesson) : null;
   } catch {
     return null;
@@ -46,17 +49,17 @@ export function subscribeProgress(onChange: () => void) {
   return () => { listeners.delete(onChange); window.removeEventListener('storage', onChange); };
 }
 
-export function saveLesson(id: string, saved: SavedLesson) {
-  try { localStorage.setItem(PREFIX + id, JSON.stringify(saved)); } catch { /* 存储不可用时只保留在内存里 */ }
+export function saveLesson(course: CourseId, id: string, saved: SavedLesson) {
+  try { localStorage.setItem(keyOf(course, id), JSON.stringify(saved)); } catch { /* 存储不可用时只保留在内存里 */ }
   notify();
 }
 
-export function clearLesson(id: string) {
-  try { localStorage.removeItem(PREFIX + id); } catch { /* 同上 */ }
+export function clearLesson(course: CourseId, id: string) {
+  try { localStorage.removeItem(keyOf(course, id)); } catch { /* 同上 */ }
   notify();
 }
 
 /** 已通过的课时 id，用空格连接；返回字符串，useSyncExternalStore 的快照才能稳定比较。 */
-export function passedKey(ids: string[]): string {
-  return ids.filter((id) => loadLesson(id)?.passed).join(' ');
+export function passedKey(course: CourseId, ids: string[]): string {
+  return ids.filter((id) => loadLesson(course, id)?.passed).join(' ');
 }

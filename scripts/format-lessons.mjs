@@ -7,7 +7,8 @@ import { format } from 'prettier';
 
 // 和 src/lib/lessons/format.ts 里的 PRETTIER_OPTIONS 保持一致
 const PRETTIER_OPTIONS = { parser: 'typescript', printWidth: 80 };
-const DIR = 'src/lib/lessons/chapters';
+// 两门课的课时文件：第一门在 chapters/，coding agent 课在 coding/chapter-*.ts
+const DIRS = ['src/lib/lessons/chapters', 'src/lib/lessons/coding'];
 const BLOCK = /^( {4}(starter|practice): `)([^`]*)(`,)$/gm;
 const MARK = /^@[@?]/;
 
@@ -69,8 +70,8 @@ async function formatPractice(source, where) {
 
 const check = process.argv.includes('--check');
 const problems = [], changed = [];
-for (const file of readdirSync(DIR).filter((f) => f.endsWith('.ts')).sort()) {
-  const path = join(DIR, file);
+for (const path of DIRS.flatMap((dir) => readdirSync(dir).filter((f) => f.startsWith('chapter-') && f.endsWith('.ts')).sort().map((f) => join(dir, f)))) {
+  const file = path;
   const source = readFileSync(path, 'utf8');
   const parts = [];
   let last = 0;

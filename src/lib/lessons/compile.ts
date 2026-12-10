@@ -15,6 +15,9 @@ const MCP_IMPORTS: [RegExp, string][] = [
   [/^import\s+\{\s*StdioClientTransport\s*\}\s+from\s+["']@modelcontextprotocol\/client\/stdio["'];?[ \t]*$/m, 'StdioClientTransport'],
   [/^import\s+\{\s*McpServer\s*\}\s+from\s+["']@modelcontextprotocol\/server["'];?[ \t]*$/m, 'McpServer'],
   [/^import\s+\{\s*serveStdio\s*\}\s+from\s+["']@modelcontextprotocol\/server\/stdio["'];?[ \t]*$/m, 'serveStdio'],
+  // coding agent 课：Node 的 fs 和 path，沙箱里换成操作内存中小项目的实现
+  [/^import\s+(?:\*\s+as\s+)?fs\s+from\s+["'](?:node:)?fs["'];?[ \t]*$/m, 'fs'],
+  [/^import\s+(?:\*\s+as\s+)?path\s+from\s+["'](?:node:)?path["'];?[ \t]*$/m, 'path'],
 ];
 const guard = (name: string) => `typeof ${name} === "undefined" && (() => { throw new Error("这一课没有提供 ${name}，删掉 import ${name} 这一行。"); })();`;
 
@@ -28,7 +31,7 @@ export function compileLesson(source: string): CompileResult {
   const other = /^[ \t]*import\s/m.exec(prepared);
   if (other) {
     const line = prepared.slice(0, other.index).split('\n').length;
-    return { ok: false, message: '这里只能 import OpenAI、Zod 和 MCP SDK（Client、StdioClientTransport、McpServer、serveStdio），其他函数和工具平台已经提供，不用 import。', line };
+    return { ok: false, message: '这里只能 import OpenAI、Zod、MCP SDK（Client、StdioClientTransport、McpServer、serveStdio），以及 coding agent 课里的 node:fs 和 node:path。其他函数和工具平台已经提供，不用 import。', line };
   }
   const out = ts.transpileModule(prepared, {
     fileName: 'lesson.ts',

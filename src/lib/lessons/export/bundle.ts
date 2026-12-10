@@ -2,6 +2,8 @@ import { lessons } from '../curriculum';
 import { referenceOf } from '../practice';
 import { LESSON_MODEL, swapModel } from '../model-name';
 import { loadLesson, practiceVersion, type SavedLesson } from '../progress';
+
+const loadBuildAgentLesson = (id: string) => loadLesson('build-agent', id);
 import { createZip, type ZipEntry } from './zip';
 
 const CAPSTONE_SECTIONS = [
@@ -528,7 +530,7 @@ DeepSeek 的旧模型名 \`deepseek-chat\` 已经停用，模型名填 \`deepsee
 `;
 }
 
-export function buildGraduationFiles(getSaved: (id: string) => SavedLesson | null = loadLesson): ZipEntry[] {
+export function buildGraduationFiles(getSaved: (id: string) => SavedLesson | null = loadBuildAgentLesson): ZipEntry[] {
   return [
     { name: 'mini-agent.ts', content: buildMiniAgentSource(getSaved) },
     { name: 'runtime.ts', content: buildRuntimeSource() },
@@ -537,12 +539,12 @@ export function buildGraduationFiles(getSaved: (id: string) => SavedLesson | nul
   ];
 }
 
-export function buildMiniAgentZip(getSaved: (id: string) => SavedLesson | null = loadLesson): Uint8Array {
+export function buildMiniAgentZip(getSaved: (id: string) => SavedLesson | null = loadBuildAgentLesson): Uint8Array {
   return createZip(buildGraduationFiles(getSaved));
 }
 
 export function downloadMiniAgentZip() {
-  const bytes = buildMiniAgentZip(loadLesson);
+  const bytes = buildMiniAgentZip(loadBuildAgentLesson);
   const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/zip' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

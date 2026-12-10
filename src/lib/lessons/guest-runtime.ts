@@ -257,6 +257,7 @@ export const GUEST_RUNTIME = String.raw`
   }
 
   function respond(items, req) {
+    if (courseExt) return courseExt.respond(items, req);
     var lastUserIdx = items.map(function (i) { return !!(i && i.role === 'user'); }).lastIndexOf(true);
     var users = items.filter(function (i) { return i && i.role === 'user'; }).map(contentOf);
     var q = users[users.length - 1] || '';
@@ -607,9 +608,13 @@ export const GUEST_RUNTIME = String.raw`
     var answered = new Set(items.filter(function (x) { return x && x.type === 'function_call_output'; }).map(function (x) { return x.call_id; }));
     var missing = Array.from(ids).find(function (id) { return !answered.has(id); });
     if (missing) { step.error = '400 请求无效：工具调用 ' + missing + ' 没有对应的 function_call_output。'; throw MockError(step.error, false, { status: 400 }); }
+    if (courseExt && courseExt.validate) {
+      var invalid = courseExt.validate(items, req);
+      if (invalid) { step.error = invalid; throw MockError(invalid, false, { status: 400 }); }
+    }
 
-    // 5.1 / 5.2 / 5.4 确定性故障注入
-    var lastUser = items.filter(function (x) { return x && x.role === 'user'; }).map(contentOf).pop() || '';
+    // 5.1 / 5.2 / 5.4 确定性故障注入（只属于《从零写一个 Agent》）
+    var lastUser = courseExt ? '' : items.filter(function (x) { return x && x.role === 'user'; }).map(contentOf).pop() || '';
     if (/无效密钥/.test(lastUser)) {
       step.error = '401 身份验证失败：API Key 无效';
       throw MockError(step.error, false, { status: 401 });
@@ -1146,6 +1151,7 @@ export const GUEST_RUNTIME = String.raw`
     var p = provides || [];
     mcpOwnServer = p.indexOf('McpServer') >= 0; stdioFactory = null;
     activeCap = (p.indexOf('miniAgent') >= 0 || p.indexOf('StateGraph') >= 0) ? 40 : 12;
+    if (courseExt) { courseExt.reset(p); if (courseExt.cap) activeCap = courseExt.cap(p); }
   };
   var IMPL = {
     getWeather: getWeather,
@@ -1180,6 +1186,21 @@ export const GUEST_RUNTIME = String.raw`
     'Client', 'StdioClientTransport', 'McpServer', 'serveStdio', 'runAgent',
     'StateGraph', 'START', 'END', 'SdkAgent', 'runSdkAgent'
   ];
+  // 其他课程的运行时在本文件之后求值，通过 __extendLessonRuntime 注册自己的模拟模型规则和已提供函数
+  var courseExt = null;
+  globalThis.__extendLessonRuntime = function (ext) {
+    courseExt = ext;
+    NAMES = NAMES.concat(ext.names);
+    Object.keys(ext.impl).forEach(function (k) { IMPL[k] = ext.impl[k]; });
+  };
+  globalThis.__lessonKit = {
+    clone: clone, text: text, fc: fc, callTools: callTools, contentOf: contentOf, parse: parse, sleep: sleep, MockError: MockError,
+    // 记一步工具调用进轨迹，返回这一步，调用方再填 result 或 error
+    toolStep: function (name, args) { var step = { kind: 'tool', n: ++seq, name: name, args: clone(args || {}) }; trace.push(step); return step; },
+    log: function (k, t) { emit({ k: k, t: t }); },
+    // 这次运行已经请求了几次模型（模拟模型和真实模型都算）
+    calls: function () { return calls; }
+  };
   var load = function (provides) {
     return globalThis.__factory.apply(null, NAMES.map(function (n) { return provides.indexOf(n) >= 0 ? IMPL[n] : undefined; }));
   };
@@ -1222,7 +1243,8 @@ export const GUEST_RUNTIME = String.raw`
           logs: function () { return logs; },
           calls: function () { return calls; },
           mcpClient: function () { return connectWeatherServer('lesson-check'); },
-          expect: function (cond, msg) { if (!cond) throw CheckFail(msg); }
+          expect: function (cond, msg) { if (!cond) throw CheckFail(msg); },
+          course: courseExt ? courseExt.checkKit : null
         });
       } catch (err) { ok = false; cerr = describe(err); if (!(err && err.checkFail)) cerr.runtime = true; }
       results.push({ label: c.label, ok: ok, error: cerr, trace: clone(trace), calls: calls });

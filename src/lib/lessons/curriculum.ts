@@ -1,4 +1,5 @@
-import type { ChapterOutline, Lesson } from './types';
+import type { ChapterOutline } from './types';
+import { defineCourse } from './course-data';
 import { chapter0 } from './chapters/chapter-0';
 import { chapter1 } from './chapters/chapter-1';
 import { chapter2 } from './chapters/chapter-2';
@@ -94,9 +95,7 @@ const data = {
   ...chapterE,
 };
 
-export const lessons: Record<string, Lesson> = Object.fromEntries(Object.entries(data).map(([id, lesson]) => [id, { ...lesson, id }]));
-
-/** 已上线课时的学习顺序。 */
-export const lessonOrder: string[] = curriculum.flatMap((chapter) => chapter.lessons.flatMap(([, , id]) => (id && lessons[id] ? [id] : [])));
-
-export const getLesson = (id: string): Lesson | undefined => lessons[id];
+/** 《从零写一个 Agent》。 */
+export const buildAgent = defineCourse('build-agent', curriculum, data);
+export const lessons = buildAgent.lessons;
+export const lessonOrder = buildAgent.order;

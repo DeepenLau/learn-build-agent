@@ -274,3 +274,38 @@ export function RealModelPanel() {
     </div>
   );
 }
+
+/** coding agent 课程介绍页的首屏：mini pi 修好 shop 项目测试的一次运行，步骤和结业课 7.1 的模拟运行一致。 */
+const SESSION = [
+  ['bash', 'npm test', '4 条没过'],
+  ['read', 'src/price.js', ''],
+  ['edit', 'src/price.js', '替换 2 处'],
+  ['read', 'src/cart.js', ''],
+  ['edit', 'src/cart.js', '替换 1 处'],
+  ['bash', 'npm test', '7 条通过'],
+];
+
+export function CodingSessionPanel() {
+  return (
+    <div className="ui ui-panel ui-term">
+      <div className="ui-term__head">
+        <span className="ui-dots" aria-hidden="true"><i /><i /><i /></span>
+        <span className="ui-term__title">shop</span>
+        <span className="ui-meta">mini pi</span>
+        <span className="ui-spacer" />
+      </div>
+      <div className="ui-term__screen">
+        <div className="ui-term__track">
+          <div className="ui-term__ln ui-term__cmd"><span className="ui-term__cwd">~/<span className="ui-term__up">workspace/</span>shop</span><span className="ui-term__sig">$</span><span className="ui-term__typed">mini-pi &quot;npm test 挂了，帮我修好&quot;</span></div>
+          {SESSION.map(([tool, target, note], i) => (
+            <div key={i} className="ui-term__ln">
+              <span className="ui-term__key">{tool}</span><span className="ui-term__path">{target}</span>{note ? <span className="ui-term__n">{note}</span> : null}
+            </div>
+          ))}
+          <div className="ui-term__ln ui-term__gap" aria-hidden="true" />
+          <div className="ui-term__ln ui-term__done"><span className="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5" /></svg></span><b>改了 2 个文件，npm test 全部通过。</b></div>
+        </div>
+      </div>
+    </div>
+  );
+}
