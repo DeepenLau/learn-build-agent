@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayoutEffect, useRef } from 'react';
 import { CheckIcon, XIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { CheckResult, LogLine, RunError } from '@/lib/lessons/runner';
@@ -22,6 +23,8 @@ interface ResultPanelProps {
   run: RunView | null;
   /** 「运行」进行中已经收到的输出，边跑边显示。 */
   live: LogLine[] | null;
+  /** 「运行」进行中最新的一份轨迹，边跑边显示。 */
+  liveTrace: TraceStep[] | null;
   checks: CheckResult[] | null;
   traceFrom: 'run' | 'check';
   onTraceFrom: (from: 'run' | 'check') => void;
@@ -44,11 +47,25 @@ const Count = ({ children, tone }: { children: React.ReactNode; tone?: 'good' | 
   <span className={cn('ml-1 rounded-full bg-muted px-1.5 text-[11px]', tone === 'good' && 'bg-role-agent-soft text-role-agent', tone === 'bad' && 'bg-destructive/10 text-destructive')}>{children}</span>
 );
 
-export function ResultPanel({ tab, onTab, running, run, live, checks, traceFrom, onTraceFrom, course, pinned, onUnpin }: ResultPanelProps) {
+export function ResultPanel({ tab, onTab, running, run, live, liveTrace, checks, traceFrom, onTraceFrom, course, pinned, onUnpin }: ResultPanelProps) {
   const firstFail = checks?.find((c) => !c.ok && !c.skipped) ?? null;
   const passed = checks ? checks.filter((c) => c.ok).length : 0;
-  const runTrace = run && run.status !== 'failure' ? run.trace : [];
+  const following = running === 'run' && traceFrom === 'run';
+  const runTrace = running === 'run' ? liveTrace ?? [] : run && run.status !== 'failure' ? run.trace : [];
   const traceSteps = traceFrom === 'check' && checks ? (firstFail ?? checks[0])?.trace ?? [] : runTrace;
+
+  // 运行中内容不断变长：滚动条停在底部时跟着往下走，学员往上翻了就不打扰
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const stick = useRef(true);
+  useLayoutEffect(() => { if (running === 'run') stick.current = true; }, [running]);
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (el && running === 'run' && stick.current) el.scrollTop = el.scrollHeight;
+  }, [running, live, liveTrace, tab]);
+  const onScroll = () => {
+    const el = scrollRef.current;
+    if (el && running === 'run') stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+  };
 
   return (
     <section className="flex min-h-0 flex-1 flex-col bg-background">
@@ -65,11 +82,11 @@ export function ResultPanel({ tab, onTab, running, run, live, checks, traceFrom,
       </div>
       {tab === 'provided' && pinned
         ? <div className="min-h-0 flex-1 overflow-auto"><ProvidedView course={course} preview={pinned} /></div>
-        : <div className="min-h-0 flex-1 overflow-auto px-3.5 py-3 text-sm">
+        : <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-auto px-3.5 py-3 text-sm">
         {tab === 'output' && <OutputView run={run} running={running} live={live} onTrace={() => { onTraceFrom('run'); onTab('trace'); }} />}
         {tab === 'trace' && (
           traceSteps.length === 0
-            ? <p className="text-[13px] text-muted-foreground">运行后，这里按轮次列出每一次模型请求，它请求的工具调用挂在下面。点开一轮，能看到这次发给模型的 input 比上一轮多了什么。</p>
+            ? <p className="text-[13px] text-muted-foreground">{following ? '运行中。第一次请求模型以后，这里会边跑边列出每一步。' : '运行后，这里按轮次列出每一次模型请求，它请求的工具调用挂在下面。点开一轮，能看到这次发给模型的 input 比上一轮多了什么。'}</p>
             : <>
                 {checks && (
                   <p className="mb-2 text-[13px] text-muted-foreground">
@@ -78,7 +95,7 @@ export function ResultPanel({ tab, onTab, running, run, live, checks, traceFrom,
                       : <button type="button" className="text-primary hover:underline" onClick={() => onTraceFrom('check')}>看检查时的轨迹</button>}
                   </p>
                 )}
-                <TraceFlow steps={traceSteps} />
+                <TraceFlow steps={traceSteps} live={following} />
               </>
         )}
         {tab === 'checks' && (

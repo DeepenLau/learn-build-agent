@@ -21,7 +21,7 @@ import { providedPreviews } from '@/lib/lessons/provided';
 import { addedFiles, hiddenFiles } from '@/lib/lessons/coding/project-files';
 import { loadLesson, passedKey, practiceVersion, saveLesson, subscribeProgress, type SavedLesson } from '@/lib/lessons/progress';
 import type { CheckResult, LogLine } from '@/lib/lessons/runner';
-import type { CourseId, Lesson } from '@/lib/lessons/types';
+import type { CourseId, Lesson, TraceStep } from '@/lib/lessons/types';
 import { CodeEditor } from './code-editor';
 import { RealModelButton, useRealModelConfig } from './real-model-dialog';
 import { ProvidedBar } from './provided-bar';
@@ -75,6 +75,8 @@ function Workspace({ lesson }: { lesson: Lesson }) {
   const [run, setRun] = useState<RunView | null>(null);
   // 「运行」进行中收到的输出，攒到下一帧再刷新，流式输出几百块也不会每块重渲染一次
   const [live, setLive] = useState<LogLine[] | null>(null);
+  /** 「运行」进行中最新的一份轨迹，结束后换成结果里的完整轨迹。 */
+  const [liveTrace, setLiveTrace] = useState<TraceStep[] | null>(null);
   const [checks, setChecks] = useState<CheckResult[] | null>(null);
   const [tab, setTab] = useState<ResultTab>('output');
   const [pinnedName, setPinnedName] = useState<string | null>(null);
@@ -132,11 +134,15 @@ function Workspace({ lesson }: { lesson: Lesson }) {
     setTab(mode === 'run' ? 'output' : 'checks');
     setTraceFrom(mode === 'run' ? 'run' : 'check');
     // 重新运行先清掉上一次的输出，这一次的输出边跑边显示
-    const buffer: { lines: LogLine[]; frame: number } = { lines: [], frame: 0 };
-    if (mode === 'run') { setRun(null); setLive(null); }
+    const buffer: { lines: LogLine[]; frame: number; trace: TraceStep[] | null; traceFrame: number } = { lines: [], frame: 0, trace: null, traceFrame: 0 };
+    if (mode === 'run') { setRun(null); setLive(null); setLiveTrace(null); }
     const onLog = mode === 'run' ? (line: LogLine) => {
       buffer.lines.push(line);
       buffer.frame ||= requestAnimationFrame(() => { buffer.frame = 0; setLive(buffer.lines.slice()); });
+    } : undefined;
+    const onTrace = mode === 'run' ? (trace: TraceStep[]) => {
+      buffer.trace = trace;
+      buffer.traceFrame ||= requestAnimationFrame(() => { buffer.traceFrame = 0; setLiveTrace(buffer.trace); });
     } : undefined;
     const { result, stop } = startRun({
       mode,
@@ -148,12 +154,14 @@ function Workspace({ lesson }: { lesson: Lesson }) {
       real: real && realConfig ? { config: realConfig, cap: lesson.realCap } : undefined,
       hidden: hiddenFiles(lesson),
       checks: mode === 'submit' ? lesson.checks.map((c) => ({ label: c.label, src: c.test.toString() })) : undefined,
-    }, onLog);
+    }, onLog, onTrace);
     stopRef.current = stop;
     const reply = await result;
     stopRef.current = null;
     cancelAnimationFrame(buffer.frame);
+    cancelAnimationFrame(buffer.traceFrame);
     setLive(null);
+    setLiveTrace(null);
     setRunning(null);
 
     if (mode === 'run') {
@@ -236,7 +244,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
           lessonPane={<LessonText lesson={lesson} saved={saved} guess={guess} onGuess={setGuess} onHint={() => setSaved((s) => ({ ...s, hints: Math.min(lesson.hints.length, s.hints + 1) }))} nextId={nextId} />}
         >
           <EditorSplit
-            output={<ResultPanel tab={tab} onTab={setTab} running={running} run={run} live={live} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} course={lesson.course} pinned={pinned} onUnpin={() => { setPinnedName(null); setTab((t) => (t === 'provided' ? 'output' : t)); }} />}
+            output={<ResultPanel tab={tab} onTab={setTab} running={running} run={run} live={live} liveTrace={liveTrace} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} course={lesson.course} pinned={pinned} onUnpin={() => { setPinnedName(null); setTab((t) => (t === 'provided' ? 'output' : t)); }} />}
           >
             <div className="flex min-h-0 flex-1 flex-col">
               <FileBar lesson={lesson} progress={progress} formatted={!!saved.formatted} peek={peek} showGhost={showGhost} onToggleGhost={() => setShowGhost((v) => !v)} legendShown={legendShown} onToggleLegend={() => (legendShown ? closeLegend() : setLegend('open'))} />

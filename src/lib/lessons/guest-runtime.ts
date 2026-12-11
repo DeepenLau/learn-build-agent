@@ -1211,6 +1211,8 @@ export const GUEST_RUNTIME = String.raw`
   };
   var state = { mode: null, results: [], current: null };
 
+  // 「运行」进行中，宿主定时取一份轨迹，界面边跑边显示
+  globalThis.__lessonTrace = function () { return JSON.stringify(trace); };
   globalThis.__lessonSnapshot = function () {
     return JSON.stringify({ logs: logs, trace: trace, calls: Math.min(calls, activeCap), results: state.results, current: state.current });
   };

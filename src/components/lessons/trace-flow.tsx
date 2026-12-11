@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import { ArrowDownLeftIcon, ArrowUpRightIcon, BotIcon, OctagonXIcon, UserRoundIcon, WrenchIcon } from 'lucide-react';
+import { ArrowDownLeftIcon, ArrowUpRightIcon, BotIcon, LoaderCircleIcon, OctagonXIcon, UserRoundIcon, WrenchIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from '@/components/ui/trace';
 import { finalAttempt, groupTrace, roundCalls, type TraceCall, type TraceCallGroup, type TraceRound } from '@/lib/lessons/trace-view';
@@ -42,7 +42,8 @@ function opLabel(op: TraceStep) {
   return head;
 }
 
-export function TraceFlow({ steps }: { steps: TraceStep[] }) {
+/** live：运行还没结束，还没交回模型的结果显示成"等待"，末尾标出运行中。 */
+export function TraceFlow({ steps, live = false }: { steps: TraceStep[]; live?: boolean }) {
   const entries = useMemo(() => groupTrace(steps), [steps]);
   const groups = useMemo(() => entries.map((e, i) => (e.kind === 'round' ? roundCalls(entries, i) : null)), [entries]);
   const listRef = useRef<HTMLDivElement>(null);
@@ -66,10 +67,11 @@ export function TraceFlow({ steps }: { steps: TraceStep[] }) {
                   <div className="text-[13px] break-words whitespace-pre-wrap">{firstLine(show((u as { content?: unknown }).content), 400)}</div>
                 </Node>
               ))}
-              <RoundNode index={i} round={entry} group={groups[i]!} />
+              <RoundNode index={i} round={entry} group={groups[i]!} live={live} />
             </div>
           );
         })}
+        {live && <div className="flex items-center gap-1.5 text-[12.5px] text-muted-foreground"><LoaderCircleIcon className="size-3.5 animate-spin" />运行中…</div>}
       </div>
     </div>
   );
@@ -120,7 +122,7 @@ const Tag = ({ children }: { children: React.ReactNode }) => (
   <span className="rounded-sm border border-primary/40 px-1.5 text-[11px] leading-4 text-primary">{children}</span>
 );
 
-function RoundNode({ index, round, group }: { index: number; round: TraceRound; group: TraceCallGroup }) {
+function RoundNode({ index, round, group, live }: { index: number; round: TraceRound; group: TraceCallGroup; live: boolean }) {
   const [raw, setRaw] = useState(false);
   const step = finalAttempt(round);
   const output: OutputItem[] = step.response?.output ?? [];
@@ -149,7 +151,7 @@ function RoundNode({ index, round, group }: { index: number; round: TraceRound; 
       {!answered && text && <p className="mt-1 text-[13px] break-words whitespace-pre-wrap">{text}</p>}
       {group.calls.length > 0 && (
         <div className="mt-1.5 flex min-w-0 flex-col gap-2">
-          {group.calls.map((c) => <CallCard key={c.callId} call={c} />)}
+          {group.calls.map((c) => <CallCard key={c.callId} call={c} live={live} />)}
         </div>
       )}
       {group.loose.length > 0 && (
@@ -163,7 +165,7 @@ function RoundNode({ index, round, group }: { index: number; round: TraceRound; 
   );
 }
 
-function CallCard({ call }: { call: TraceCall }) {
+function CallCard({ call, live }: { call: TraceCall; live: boolean }) {
   const [args, setArgs] = useState(false);
   const [full, setFull] = useState(false);
   const { target, rest } = describeArgs(call.args);
@@ -185,7 +187,7 @@ function CallCard({ call }: { call: TraceCall }) {
         <dt className="pt-px text-xs text-muted-foreground">结果</dt>
         <dd className="min-w-0">
           {call.output == null
-            ? <span className="text-muted-foreground">没有交回模型：运行停在了这里，或者循环没把结果放进 input。</span>
+            ? <span className="text-muted-foreground">{!live ? '没有交回模型：运行停在了这里，或者循环没把结果放进 input。' : call.ops.some((op) => op.name === 'runCommand' && op.result === undefined && !op.error) ? '命令还在运行…' : '等下一次请求模型时交回…'}</span>
             : <>
                 <pre className={cn('m-0 font-mono text-[12.5px] leading-relaxed break-words whitespace-pre-wrap', call.status === 'error' && 'text-destructive')}>{shown}</pre>
                 {long && <button type="button" className="text-xs text-primary hover:underline" onClick={() => setFull((v) => !v)}>{full ? '收起' : `展开全部（${lines.length} 行）`}</button>}

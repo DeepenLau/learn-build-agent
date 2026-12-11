@@ -1,4 +1,5 @@
 import type { LogLine, RunOutcome, RunRequest } from './runner';
+import type { TraceStep } from './types';
 
 export type RunReply =
   | { kind: 'outcome'; outcome: RunOutcome }
@@ -10,6 +11,7 @@ let worker: Worker | null = null;
 let nextId = 1;
 const pending = new Map<number, (reply: RunReply) => void>();
 const logListeners = new Map<number, (line: LogLine) => void>();
+const traceListeners = new Map<number, (trace: TraceStep[]) => void>();
 
 function getWorker() {
   if (worker) return worker;
@@ -18,7 +20,9 @@ function getWorker() {
     const data = event.data;
     // 运行中途的输出，不结束这次运行
     if (data.log) { logListeners.get(data.id)?.(data.log); return; }
+    if (data.trace) { traceListeners.get(data.id)?.(data.trace); return; }
     logListeners.delete(data.id);
+    traceListeners.delete(data.id);
     const resolve = pending.get(data.id);
     if (!resolve) return;
     pending.delete(data.id);
@@ -37,6 +41,7 @@ function resetWorker(reply: RunReply) {
   for (const resolve of pending.values()) resolve(reply);
   pending.clear();
   logListeners.clear();
+  traceListeners.clear();
 }
 
 /** 提前创建执行器并加载 QuickJS。 */
@@ -46,10 +51,11 @@ export function warmUpRunner() {
   getWorker().postMessage({ id, type: 'warm' });
 }
 
-/** 在 Worker 里编译并运行课时代码。stop() 会直接结束 Worker。onLog 在「运行」中途每输出一条就调用一次。 */
-export function startRun(request: Omit<RunRequest, 'js'> & { source: string }, onLog?: (line: LogLine) => void): { result: Promise<RunReply>; stop: () => void } {
+/** 在 Worker 里编译并运行课时代码。stop() 会直接结束 Worker。onLog 在「运行」中途每输出一条就调用一次，onTrace 在轨迹有变化时交来整份轨迹。 */
+export function startRun(request: Omit<RunRequest, 'js'> & { source: string }, onLog?: (line: LogLine) => void, onTrace?: (trace: TraceStep[]) => void): { result: Promise<RunReply>; stop: () => void } {
   const id = nextId++;
   if (onLog) logListeners.set(id, onLog);
+  if (onTrace) traceListeners.set(id, onTrace);
   const result = new Promise<RunReply>((resolve) => {
     // 沙箱自己有时间上限；这里再留一道保险，防止执行器本身卡住
     const guard = setTimeout(() => resetWorker({ kind: 'failure', message: '执行器没有响应，已重启' }), request.timeMs + 5000);
