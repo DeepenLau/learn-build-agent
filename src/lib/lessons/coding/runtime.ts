@@ -1039,8 +1039,24 @@ export const CODING_RUNTIME = String.raw`
 
   function testFails(out) { return out.split('\n').filter(function (l) { return /^\s*✖/.test(l); }); }
 
+  // 没有 bash 但能读能改（3.4 起点代码）：像真实模型那样猜测试文件名、读代码推断，改完没法确认
+  function taskFixAllBlind(a, turn) {
+    if (!done(turn, 'read', 'package.json').length) return call('read', { path: 'package.json' });
+    var tests = ['test/index.test.js', 'test/cart.test.js', 'test/price.test.js'];
+    if (!done(turn, 'read', tests[0]).length) return callTools.apply(null, tests.map(function (t) { return fc('read', { path: t }); }));
+    var srcs = ['src/cart.js', 'src/price.js'];
+    if (!done(turn, 'read', srcs[0]).length) return callTools.apply(null, srcs.map(function (s) { return fc('read', { path: s }); }));
+    var bad = srcs.concat(tests.slice(1)).filter(function (f) { return !okRead(turn, f); });
+    if (bad.length) return say('读 ' + bad.join('、') + ' 出错了，没有 bash 也没法列目录，我找不到要修的代码。');
+    var fixes = [['src/price.js', [PRICE_FIX, DISCOUNT_FIX]], ['src/cart.js', [CART_FIX]]];
+    if (!done(turn, 'edit').length) return callTools.apply(null, fixes.map(function (f) { return fc('edit', editArgs(a, f[0], f[1])); }));
+    var failed = done(turn, 'edit').filter(function (o) { return o.error; });
+    if (failed.length) return say('改 ' + relPath(failed[0].args.path) + ' 时出错了：' + failed[0].output.replace(/^Error:\s*/, ''));
+    return say('我没有 bash，跑不了 npm test，只能猜测试文件名：test/index.test.js 不存在，找到了 test/cart.test.js 和 test/price.test.js。照着这两个测试改了 src/price.js 的两位小数和 src/cart.js 的件数，但没法运行测试确认改对了，也不知道有没有漏掉别的测试文件。');
+  }
+
   function taskFixAll(a, turn) {
-    if (!a.has('bash')) return needTool('bash', '运行测试');
+    if (!a.has('bash')) return a.has('read') && a.has('edit') ? taskFixAllBlind(a, turn) : needTool('bash', '运行测试');
     var runs = done(turn, 'bash');
     if (!runs.length) return call('bash', { command: 'npm test' });
     var firstFails = testFails(runs[0].output);

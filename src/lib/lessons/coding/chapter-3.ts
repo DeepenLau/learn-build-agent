@@ -388,7 +388,7 @@ async function main() {
     goal: 'Agent 自己跑测试、找到问题、改好代码，再跑一遍确认全部通过。',
     body: [
       '把这一章写的 bash（输出、截断、超时）放进同一个文件，和已提供的 read、edit 一起交给 Agent。',
-      '任务是"npm test 挂了，帮我修好"。起点代码没有 bash：Agent 跑不了测试，连哪里坏了都不知道。',
+      '任务是"npm test 挂了，帮我修好"。起点代码没有 bash，Agent 跑不了测试，只能猜测试文件叫什么、读代码推断哪里错了，改完也没法确认测试有没有通过。',
     ],
     task: [
       '写好 <code>bashTool</code> 的 execute：支持 timeout，输出太长只留最后 <code>MAX_LINES</code> 行，退出码非 0 时报错。',
