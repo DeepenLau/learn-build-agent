@@ -1,5 +1,6 @@
 import { courseData } from '../catalog';
 import type { Lesson } from '../types';
+import { displayPath } from './project';
 
 /**
  * 《从 0 写一个 coding agent》的 shop 项目随课程进度长出新文件：路径 → 从哪一课起出现。
@@ -28,13 +29,14 @@ export function hiddenFiles(lesson: Lesson): string[] {
   return Object.entries(FILES_SINCE).filter(([, since]) => position(lesson, since) > here).map(([file]) => file);
 }
 
-/** 这一课新加进项目的文件，写成相对 /workspace/shop 的路径（项目外的保留完整路径）。 */
-export function addedFiles(lesson: Lesson): string[] {
+/** 这一课新加进项目的文件（绝对路径）。 */
+export function addedPaths(lesson: Lesson): string[] {
   if (lesson.course !== 'coding-agent') return [];
-  return Object.entries(FILES_SINCE)
-    .filter(([, since]) => since === lesson.id)
-    .map(([file]) => file.startsWith('/workspace/shop/') ? file.slice('/workspace/shop/'.length) : file);
+  return Object.entries(FILES_SINCE).filter(([, since]) => since === lesson.id).map(([file]) => file);
 }
+
+/** 同 addedPaths，写成相对 /workspace/shop 的路径（项目外的保留完整路径）。 */
+export const addedFiles = (lesson: Lesson): string[] => addedPaths(lesson).map(displayPath);
 
 /** 测试用：表里每一课都要真实存在。 */
 export const filesSince = (): Readonly<Record<string, string>> => FILES_SINCE;

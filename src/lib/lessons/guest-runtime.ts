@@ -1211,10 +1211,12 @@ export const GUEST_RUNTIME = String.raw`
   };
   var state = { mode: null, results: [], current: null };
 
+  // 有项目文件的课程（coding agent）交回这次运行改了哪些文件，其他课程没有
+  var fileChanges = function () { return courseExt && courseExt.changes ? courseExt.changes() : null; };
   // 「运行」进行中，宿主定时取一份轨迹，界面边跑边显示
   globalThis.__lessonTrace = function () { return JSON.stringify(trace); };
   globalThis.__lessonSnapshot = function () {
-    return JSON.stringify({ logs: logs, trace: trace, calls: Math.min(calls, activeCap), results: state.results, current: state.current });
+    return JSON.stringify({ logs: logs, trace: trace, calls: Math.min(calls, activeCap), results: state.results, current: state.current, files: fileChanges() });
   };
 
   globalThis.__lessonRun = async function (payload) {
@@ -1232,7 +1234,7 @@ export const GUEST_RUNTIME = String.raw`
         if (!exp.main) throw new Error('没有找到 main 函数。');
         await exp.main();
       } catch (err) { error = describe(err); }
-      return JSON.stringify({ error: error, logs: logs, trace: trace, calls: Math.min(calls, activeCap), ms: Date.now() - t0 });
+      return JSON.stringify({ error: error, logs: logs, trace: trace, calls: Math.min(calls, activeCap), ms: Date.now() - t0, files: fileChanges() });
     }
     var results = state.results = [];
     for (var i = 0; i < payload.checks.length; i++) {

@@ -7,6 +7,7 @@ import { TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, Tra
 import { finalAttempt, groupTrace, roundCalls, type TraceCall, type TraceCallGroup, type TraceRound } from '@/lib/lessons/trace-view';
 import type { TraceStep } from '@/lib/lessons/types';
 import { highlightJson } from './highlight';
+import { useProjectLink } from './project-panel';
 
 // 轨迹面板：按时间往下排用户消息、每一轮模型请求和它调用的工具。
 // 每次工具调用连着它执行时的文件读写、命令，和交回模型的结果；原始 JSON 收在「原始请求」里
@@ -169,6 +170,9 @@ function CallCard({ call, live }: { call: TraceCall; live: boolean }) {
   const [args, setArgs] = useState(false);
   const [full, setFull] = useState(false);
   const { target, rest } = describeArgs(call.args);
+  // 参数里的路径是项目里的文件，就能点开到「项目」页签看
+  const link = useProjectLink();
+  const file = target ? link?.resolve(target) ?? null : null;
   const lines = call.output?.split('\n') ?? [];
   const long = lines.length > 4 || (call.output?.length ?? 0) > 400;
   const shown = full || !long ? call.output : lines.slice(0, 4).join('\n').slice(0, 400).trimEnd() + ' …';
@@ -177,7 +181,9 @@ function CallCard({ call, live }: { call: TraceCall; live: boolean }) {
       <div className="flex flex-wrap items-baseline gap-x-2 bg-muted/60 px-2.5 py-1.5">
         <WrenchIcon className="size-3 self-center text-role-agent" />
         <span className="font-mono text-[12.5px] font-medium">{call.name}</span>
-        {target && <span className="min-w-0 font-mono text-[12.5px] break-all">{target}</span>}
+        {target && (file
+          ? <button type="button" title="在「项目」里打开这个文件" className="min-w-0 text-left font-mono text-[12.5px] break-all text-primary hover:underline" onClick={() => link!.open(file)}>{target}</button>
+          : <span className="min-w-0 font-mono text-[12.5px] break-all">{target}</span>)}
         {rest && <span className="min-w-0 text-xs text-muted-foreground">{rest}</span>}
         <button type="button" className="ml-auto text-xs text-primary hover:underline" aria-expanded={args} onClick={() => setArgs((v) => !v)}>{args ? '收起参数' : '参数'}</button>
       </div>

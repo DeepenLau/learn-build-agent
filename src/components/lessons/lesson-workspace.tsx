@@ -18,13 +18,16 @@ import { getRealModelConfig } from '@/lib/lessons/model-settings';
 import { LESSON_MODEL, swapModel } from '@/lib/lessons/model-name';
 import { parsePractice, progressOf, type PendingLine } from '@/lib/lessons/practice';
 import { providedPreviews } from '@/lib/lessons/provided';
-import { addedFiles, hiddenFiles } from '@/lib/lessons/coding/project-files';
+import { addedPaths, hiddenFiles } from '@/lib/lessons/coding/project-files';
+import { displayPath } from '@/lib/lessons/coding/project';
+import { afterRunFiles, resolveProjectPath, startFiles } from '@/lib/lessons/coding/project-view';
 import { loadLesson, passedKey, practiceVersion, saveLesson, subscribeProgress, type SavedLesson } from '@/lib/lessons/progress';
-import type { CheckResult, LogLine } from '@/lib/lessons/runner';
+import type { CheckResult, FileChanges, LogLine } from '@/lib/lessons/runner';
 import type { CourseId, Lesson, TraceStep } from '@/lib/lessons/types';
 import { CodeEditor } from './code-editor';
 import { RealModelButton, useRealModelConfig } from './real-model-dialog';
 import { ProvidedBar } from './provided-bar';
+import { ProjectLinkContext, ProjectPanel, useProjectLink, type ProjectSide } from './project-panel';
 import { ResultPanel, type ResultTab, type RunView } from './result-panel';
 
 // 真实模型一次回答常常要好几秒，真实运行单独放宽时间
@@ -81,6 +84,10 @@ function Workspace({ lesson }: { lesson: Lesson }) {
   const [tab, setTab] = useState<ResultTab>('output');
   const [pinnedName, setPinnedName] = useState<string | null>(null);
   const [traceFrom, setTraceFrom] = useState<'run' | 'check'>('run');
+  // 「项目」页签：上一次运行改了哪些文件、看起点还是运行后、选中的文件
+  const [fileChanges, setFileChanges] = useState<FileChanges | null>(null);
+  const [projectSide, setProjectSide] = useState<ProjectSide>('after');
+  const [projectFile, setProjectFile] = useState<string | null>(null);
   const [errorLine, setErrorLine] = useState<number | null>(null);
   const [showGhost, setShowGhost] = useState(true);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -101,6 +108,22 @@ function Workspace({ lesson }: { lesson: Lesson }) {
     [lesson, codeModel],
   );
   const pinned = previews.find((p) => p.name === pinnedName) ?? null;
+  const hasProject = lesson.course === 'coding-agent';
+  const projectStart = useMemo(() => (hasProject ? startFiles(lesson) : []), [hasProject, lesson]);
+  const projectAfter = useMemo(() => (fileChanges ? afterRunFiles(projectStart, fileChanges) : null), [projectStart, fileChanges]);
+  const projectLink = useMemo(() => {
+    if (!hasProject) return null;
+    const exists = (path: string, files: { path: string }[] | null) => !!files?.some((f) => f.path === path);
+    return {
+      resolve: (target: string) => { const path = resolveProjectPath(target); return exists(path, projectStart) || exists(path, projectAfter) ? path : null; },
+      open: (path: string) => {
+        setProjectFile(path);
+        setTab('project');
+        // 起点没有、运行后才有的文件，直接切到运行后
+        if (!exists(path, projectStart)) setProjectSide('after');
+      },
+    };
+  }, [hasProject, projectStart, projectAfter]);
   // 在渲染时就换掉，不等 effect，编辑器不会先闪一下旧的模型名
   if ((saved.model ?? LESSON_MODEL) !== codeModel) setSaved(withModel(saved, codeModel));
 
@@ -174,6 +197,8 @@ function Workspace({ lesson }: { lesson: Lesson }) {
         ? { status: 'timeout', logs: reply.outcome.logs, trace: reply.outcome.trace, calls: reply.outcome.calls, ms: reply.outcome.ms }
         : { status: reply.outcome.error ? 'error' : 'ok', error: reply.outcome.error, logs: reply.outcome.logs, trace: reply.outcome.trace, calls: reply.outcome.calls, ms: reply.outcome.ms };
       setRun(view.status === 'failure' ? view : { ...view, fromStarter, real });
+      setFileChanges(reply.kind === 'outcome' && reply.outcome.mode === 'run' ? reply.outcome.files ?? null : null);
+      setProjectSide('after');
       if (!fromStarter && view.status === 'error' && view.error?.line) setErrorLine(view.error.line);
       if (fromStarter) setSaved((s) => ({ ...s, ran: true }));
       return;
@@ -238,13 +263,16 @@ function Workspace({ lesson }: { lesson: Lesson }) {
 
   return (
     <TooltipProvider delay={300}>
+      <ProjectLinkContext value={projectLink}>
       <div className="flex h-dvh flex-col bg-background text-foreground">
         <Header lesson={lesson} passed={passed} prevId={prevId} nextId={nextId} />
         <SplitLayout
           lessonPane={<LessonText lesson={lesson} saved={saved} guess={guess} onGuess={setGuess} onHint={() => setSaved((s) => ({ ...s, hints: Math.min(lesson.hints.length, s.hints + 1) }))} nextId={nextId} />}
         >
           <EditorSplit
-            output={<ResultPanel tab={tab} onTab={setTab} running={running} run={run} live={live} liveTrace={liveTrace} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} course={lesson.course} pinned={pinned} onUnpin={() => { setPinnedName(null); setTab((t) => (t === 'provided' ? 'output' : t)); }} />}
+            output={<ResultPanel tab={tab} onTab={setTab} running={running} run={run} live={live} liveTrace={liveTrace} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} course={lesson.course} pinned={pinned} onUnpin={() => { setPinnedName(null); setTab((t) => (t === 'provided' ? 'output' : t)); }}
+              project={hasProject && <ProjectPanel start={projectStart} after={projectAfter} side={projectSide} onSide={setProjectSide} selected={projectFile} onSelect={setProjectFile} />}
+              projectChanges={projectAfter?.filter((f) => f.status).length} />}
           >
             <div className="flex min-h-0 flex-1 flex-col">
               <FileBar lesson={lesson} progress={progress} formatted={!!saved.formatted} peek={peek} showGhost={showGhost} onToggleGhost={() => setShowGhost((v) => !v)} legendShown={legendShown} onToggleLegend={() => (legendShown ? closeLegend() : setLegend('open'))} />
@@ -299,6 +327,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
           </EditorSplit>
         </SplitLayout>
       </div>
+      </ProjectLinkContext>
     </TooltipProvider>
   );
 }
@@ -401,7 +430,8 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
   // 结业下载只属于《从零写一个 Agent》的 8.1
   const graduation = lesson.course === 'build-agent' && lesson.id === 'graduation';
   // 项目随课程进度长出的新文件，只在它第一次出现的这一课提一句
-  const added = addedFiles(lesson);
+  const added = addedPaths(lesson);
+  const projectLink = useProjectLink();
   return (
     <article className="px-7 pt-6 pb-10 text-sm leading-relaxed">
       <div className="text-xs text-muted-foreground">{lesson.chapter} · {lesson.num}</div>
@@ -410,7 +440,14 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
       {added.length > 0 && (
         <p className="mb-3 flex items-start gap-1.5 text-[13px] text-muted-foreground">
           <FilePlusIcon className="mt-0.5 size-3.5 flex-none" />
-          <span>从这一课起，项目里多了 {added.map((f, i) => <span key={f}>{i > 0 && '、'}<code className="rounded bg-muted px-1.5 py-px font-mono text-[0.9em] text-foreground">{f}</code></span>)}。</span>
+          <span>从这一课起，项目里多了 {added.map((f, i) => (
+            <span key={f}>
+              {i > 0 && '、'}
+              {projectLink
+                ? <button type="button" title="在「项目」里打开这个文件" onClick={() => projectLink.open(f)} className="rounded bg-muted px-1.5 py-px font-mono text-[0.9em] text-primary hover:underline">{displayPath(f)}</button>
+                : <code className="rounded bg-muted px-1.5 py-px font-mono text-[0.9em] text-foreground">{displayPath(f)}</code>}
+            </span>
+          ))}。</span>
         </p>
       )}
       {lesson.body.map((html, i) => {

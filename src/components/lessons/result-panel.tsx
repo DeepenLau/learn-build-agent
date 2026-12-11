@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { CheckIcon, XIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { CheckResult, LogLine, RunError } from '@/lib/lessons/runner';
@@ -14,7 +14,7 @@ export type RunView =
   | { status: 'timeout'; logs: LogLine[]; trace: TraceStep[]; calls: number; ms: number; fromStarter?: boolean; real?: boolean }
   | { status: 'failure'; message: string; title?: string };
 
-export type ResultTab = 'output' | 'trace' | 'checks' | 'provided';
+export type ResultTab = 'output' | 'trace' | 'checks' | 'project' | 'provided';
 
 interface ResultPanelProps {
   tab: ResultTab;
@@ -32,6 +32,10 @@ interface ResultPanelProps {
   /** 从「已提供」卡片固定下来的函数，有它才显示这个页签。 */
   pinned: ProvidedPreview | null;
   onUnpin: () => void;
+  /** 「项目」页签的内容，有项目文件的课程（coding agent）才有。 */
+  project?: ReactNode;
+  /** 上一次运行改了几个文件，显示在「项目」页签上。 */
+  projectChanges?: number;
 }
 
 
@@ -47,7 +51,7 @@ const Count = ({ children, tone }: { children: React.ReactNode; tone?: 'good' | 
   <span className={cn('ml-1 rounded-full bg-muted px-1.5 text-[11px]', tone === 'good' && 'bg-role-agent-soft text-role-agent', tone === 'bad' && 'bg-destructive/10 text-destructive')}>{children}</span>
 );
 
-export function ResultPanel({ tab, onTab, running, run, live, liveTrace, checks, traceFrom, onTraceFrom, course, pinned, onUnpin }: ResultPanelProps) {
+export function ResultPanel({ tab, onTab, running, run, live, liveTrace, checks, traceFrom, onTraceFrom, course, pinned, onUnpin, project, projectChanges }: ResultPanelProps) {
   const firstFail = checks?.find((c) => !c.ok && !c.skipped) ?? null;
   const passed = checks ? checks.filter((c) => c.ok).length : 0;
   const following = running === 'run' && traceFrom === 'run';
@@ -73,6 +77,7 @@ export function ResultPanel({ tab, onTab, running, run, live, liveTrace, checks,
         <TabButton active={tab === 'output'} onClick={() => onTab('output')}>输出</TabButton>
         <TabButton active={tab === 'trace'} onClick={() => onTab('trace')}>轨迹{runTrace.length > 0 && <Count>{runTrace.length}</Count>}</TabButton>
         <TabButton active={tab === 'checks'} onClick={() => onTab('checks')}>检查{checks && <Count tone={passed === checks.length ? 'good' : 'bad'}>{passed}/{checks.length}</Count>}</TabButton>
+        {project && <TabButton active={tab === 'project'} onClick={() => onTab('project')}>项目{!!projectChanges && <Count>改 {projectChanges}</Count>}</TabButton>}
         {pinned && (
           <span className="flex min-w-0 items-center">
             <TabButton active={tab === 'provided'} onClick={() => onTab('provided')}>已提供 · <span className="font-mono text-[13px]">{pinned.name}</span></TabButton>
@@ -80,7 +85,9 @@ export function ResultPanel({ tab, onTab, running, run, live, liveTrace, checks,
           </span>
         )}
       </div>
-      {tab === 'provided' && pinned
+      {tab === 'project' && project
+        ? project
+        : tab === 'provided' && pinned
         ? <div className="min-h-0 flex-1 overflow-auto"><ProvidedView course={course} preview={pinned} /></div>
         : <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-auto px-3.5 py-3 text-sm">
         {tab === 'output' && <OutputView run={run} running={running} live={live} onTrace={() => { onTraceFrom('run'); onTab('trace'); }} />}

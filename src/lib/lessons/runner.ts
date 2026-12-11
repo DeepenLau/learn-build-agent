@@ -8,6 +8,8 @@ import { PROVIDED_NAMES, type CourseId, type ProvidedName, type TraceStep } from
 export interface RunError { message: string; line?: number; mock?: boolean; limit?: boolean; runtime?: boolean }
 /** 一条输出。w 为 true 表示来自 process.stdout.write，末尾不换行。 */
 export interface LogLine { k: 'log' | 'warn' | 'error'; t: string; w?: boolean }
+/** 一次「运行」结束时项目文件和起点相比的变化：changed 是新建或改过的文件（绝对路径 → 新内容），removed 是删掉的。 */
+export interface FileChanges { changed: Record<string, string>; removed: string[] }
 export interface CheckResult { label: string; ok: boolean; skipped?: boolean; error?: RunError | null; trace: TraceStep[]; calls: number }
 
 export interface RunRequest {
@@ -27,7 +29,7 @@ export interface RunRequest {
   hidden?: string[];
 }
 export type RunOutcome =
-  | { mode: 'run'; timeout: boolean; error: RunError | null; logs: LogLine[]; trace: TraceStep[]; calls: number; ms: number }
+  | { mode: 'run'; timeout: boolean; error: RunError | null; logs: LogLine[]; trace: TraceStep[]; calls: number; ms: number; files?: FileChanges | null }
   | { mode: 'submit'; timeout: boolean; results: CheckResult[]; ms: number };
 
 const MEMORY_LIMIT = 32 * 1024 * 1024;
@@ -187,7 +189,7 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
     snapshotting = true;
     const snap = JSON.parse(evalJson('__lessonSnapshot()', 'host.js'));
     const ms = Date.now() - started;
-    if (request.mode === 'run') return { mode: 'run', timeout: true, error: null, logs: snap.logs, trace: snap.trace, calls: snap.calls, ms };
+    if (request.mode === 'run') return { mode: 'run', timeout: true, error: null, logs: snap.logs, trace: snap.trace, calls: snap.calls, ms, files: snap.files };
     const done: CheckResult[] = snap.results;
     const results = (request.checks ?? []).map((c, i): CheckResult => {
       if (i < done.length) return done[i];

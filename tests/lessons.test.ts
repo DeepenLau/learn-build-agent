@@ -9,6 +9,7 @@ import { parsePractice, realign, referenceOf } from '../src/lib/lessons/practice
 import { providedPreviews } from '../src/lib/lessons/provided';
 import { codingProvided } from '../src/lib/lessons/coding/provided';
 import { addedFiles, filesSince, hiddenFiles } from '../src/lib/lessons/coding/project-files';
+import { afterRunFiles, buildTree, diffFileLines, resolveProjectPath, startFiles, type TreeNode } from '../src/lib/lessons/coding/project-view';
 import { REAL_CALL_CAP } from '../src/lib/lessons/real-model';
 import { runLesson, type RunOutcome } from '../src/lib/lessons/runner';
 import type { Lesson, ProvidedName } from '../src/lib/lessons/types';
@@ -170,4 +171,34 @@ test('shop 项目按课时进度加文件：之前的课里没有，从那一课
   assert.equal(await probe('session-resume'), 'AGENTS.md,.env,logs/build.log,src/price.js');
   assert.deepEqual(addedFiles(course.lessons['agents-md']), ['/workspace/AGENTS.md', 'AGENTS.md']);
   assert.deepEqual(addedFiles(course.lessons['show-file']), []);
+});
+
+test('「项目」页签：起点的文件跟着课时走，运行交回改动，叠出运行后的项目', async () => {
+  const course = courseData['coding-agent'];
+  const names = (nodes: TreeNode[]) => nodes.map((n) => n.name);
+  const first = startFiles(course.lessons['show-file']);
+  assert.ok(!first.some((f) => f.path.endsWith('/.env')), '2.x 之前还没有 .env');
+  assert.deepEqual(names(buildTree(first)), ['/workspace/shop'], '只有一个子目录时合成一行，顶层那一行不能丢');
+  const agents = startFiles(course.lessons['agents-md']);
+  assert.deepEqual(agents.filter((f) => f.isNew).map((f) => f.path), ['/workspace/AGENTS.md', '/workspace/shop/AGENTS.md']);
+  assert.deepEqual(names(buildTree(startFiles(course.lessons['session-resume']))), ['/home/me', '/workspace']);
+  assert.deepEqual(names(buildTree(agents)[0].children!).slice(0, 2), ['shop', 'AGENTS.md'], '目录排在文件前面');
+
+  assert.equal(resolveProjectPath('src/price.js'), '/workspace/shop/src/price.js');
+  assert.equal(resolveProjectPath('./src/../README.md'), '/workspace/shop/README.md');
+  assert.equal(resolveProjectPath('~/notes.txt'), '/home/me/notes.txt');
+
+  const js = compile('async function main() { fs.writeFileSync("src/price.js", fs.readFileSync("src/price.js", "utf8").replace("cents / 100", "(cents / 100).toFixed(2)")); fs.writeFileSync("NOTES.md", "hi\\n"); fs.rmSync("README.md"); }');
+  const out = await runLesson({ mode: 'run', js, exports: ['main'], provides: ['fs'], course: 'coding-agent', hidden: hiddenFiles(course.lessons['agents-md']), timeMs: 3000 });
+  assert.equal(out.mode, 'run');
+  if (out.mode !== 'run') return;
+  assert.equal(out.error, null);
+  assert.ok(out.files);
+  assert.deepEqual(Object.keys(out.files.changed).sort(), ['/workspace/shop/NOTES.md', '/workspace/shop/src/price.js']);
+  assert.deepEqual(out.files.removed, ['/workspace/shop/README.md']);
+  const after = afterRunFiles(agents, out.files);
+  const status = (path: string) => after.find((f) => f.path === '/workspace/shop/' + path)?.status;
+  assert.deepEqual([status('src/price.js'), status('NOTES.md'), status('README.md'), status('src/cart.js')], ['modified', 'added', 'removed', undefined]);
+  const price = after.find((f) => f.path.endsWith('/src/price.js'))!;
+  assert.deepEqual(diffFileLines(price.before!, price.content).filter((d) => d.kind !== 'same'), [{ kind: 'del', oldNo: 2 }, { kind: 'add', newNo: 2 }]);
 });
