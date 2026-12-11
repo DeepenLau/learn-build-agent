@@ -7,10 +7,11 @@ import { courseData } from '../src/lib/lessons/catalog';
 import { lessonOrder, lessons } from '../src/lib/lessons/curriculum';
 import { parsePractice, realign, referenceOf } from '../src/lib/lessons/practice';
 import { providedPreviews } from '../src/lib/lessons/provided';
+import { codingProvided } from '../src/lib/lessons/coding/provided';
 import { addedFiles, filesSince, hiddenFiles } from '../src/lib/lessons/coding/project-files';
 import { REAL_CALL_CAP } from '../src/lib/lessons/real-model';
 import { runLesson, type RunOutcome } from '../src/lib/lessons/runner';
-import type { Lesson } from '../src/lib/lessons/types';
+import type { Lesson, ProvidedName } from '../src/lib/lessons/types';
 
 const compile = (source: string) => {
   const out = compileLesson(source);
@@ -133,6 +134,25 @@ test('coding agent 课每一课已提供的函数都能预览：写过的截得�
       }
     }
   }
+});
+
+test('已提供工具卡片里列的 snippet、guidelines 和运行时的工具一致，4.1 之前不提', async () => {
+  const course = courseData['coding-agent'];
+  const withFields = Object.entries(codingProvided).flatMap(([name, source]) => (source.kind === 'code' && source.fields ? [{ name, values: source.fields.values }] : []));
+  assert.ok(withFields.length >= 6, '读、改、跑命令这些工具都该列出 snippet 和 guidelines');
+  const js = `async function main() { console.log(JSON.stringify({ ${withFields.map((f) => `${f.name}: { snippet: ${f.name}.snippet, guidelines: ${f.name}.guidelines }`).join(', ')} })); }`;
+  const out = await runLesson({ mode: 'run', js, exports: ['main'], provides: withFields.map((f) => f.name as ProvidedName), course: 'coding-agent', timeMs: 3000 });
+  assert.equal(out.mode, 'run');
+  if (out.mode !== 'run') return;
+  assert.equal(out.error, null);
+  const actual = JSON.parse(out.logs.map((l) => l.t).join(''));
+  for (const f of withFields) assert.deepEqual(f.values, actual[f.name], `${f.name} 卡片里的字段和运行时的不一致`);
+
+  const before = providedPreviews(course.lessons['green-agent']).find((p) => p.name === 'readTool');
+  const from = providedPreviews(course.lessons['system-prompt']).find((p) => p.name === 'readTool');
+  assert.doesNotMatch(before?.code ?? '', /snippet/);
+  assert.match(from?.code ?? '', /\n  \/\/ 4\.1 起：.*\n  snippet: "读取文件内容",\n  guidelines: \["看文件内容用 read，不要用 cat 或 sed"\],\n  parameters: \{/);
+  assert.match(from?.note ?? '', /snippet 和 guidelines/);
 });
 
 test('shop 项目按课时进度加文件：之前的课里没有，从那一课起一直在', async () => {

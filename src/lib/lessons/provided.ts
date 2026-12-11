@@ -14,6 +14,8 @@ export type ProvidedSource =
       note?: string;
       /** 已提供的版本比学员写的多出来的可选参数，from 是第一次用到它的课时，到了那一课才在卡片里提。 */
       extras?: { option: string; from: string; desc: string }[];
+      /** 已提供的版本比学员写的多出来的字段，from 是第一次用到它们的课时，到了那一课才在卡片里列出字段和取值。 */
+      fields?: { from: string; desc: string; values: Record<string, string | string[]> };
     }
   | { kind: 'sim'; desc: string };
 
@@ -26,6 +28,25 @@ export interface ProvidedPreview {
   note?: string;
   /** 这一课「可以直接用的函数」里对它的说明。 */
   desc?: string;
+}
+
+/** 把多出来的字段写成对象字面量里缩进两格的几行，上面带一行注释；数组超过一项就一项一行。 */
+function fieldLines(values: Record<string, string | string[]>, comment: string): string[] {
+  const body = Object.entries(values).flatMap(([key, value]) => {
+    if (!Array.isArray(value)) return [`${key}: ${JSON.stringify(value)},`];
+    if (value.length <= 1) return [`${key}: [${value.map((v) => JSON.stringify(v)).join(', ')}],`];
+    return [`${key}: [`, ...value.map((v) => `  ${JSON.stringify(v)},`), '],'];
+  });
+  return [`// ${comment}`, ...body].map((line) => '  ' + line);
+}
+
+/** 把字段插进工具对象：放在 parameters 前面，和运行时工具的字段顺序一致；找不到 parameters 就放在收尾的 }; 前面。 */
+function insertFields(code: string, lines: string[]): string {
+  const all = code.split('\n');
+  let at = all.findIndex((line) => /^  parameters:/.test(line));
+  if (at < 0) at = all.findIndex((line) => /^};?\s*$/.test(line));
+  if (at < 0) return code;
+  return [...all.slice(0, at), ...lines, ...all.slice(at)].join('\n');
 }
 
 const SOURCES: Partial<Record<CourseId, Record<string, ProvidedSource>>> = {
@@ -76,8 +97,13 @@ export function providedPreviews(lesson: Lesson): ProvidedPreview[] {
     const extraNote = extras.length
       ? '已提供的版本还多几个可选参数，没传就跳过：' + extras.map((x) => `${x.option}（${course.lessons[x.from]?.num ?? ''}，${x.desc}）`).join('；') + '。'
       : undefined;
-    const note = [source.note, extraNote].filter(Boolean).join(' ') || undefined;
+    const fields = source.fields && course.order.indexOf(source.fields.from) <= at ? source.fields : undefined;
+    const fieldsNote = fields && from && code
+      ? `已提供的版本比 ${from.num} 写的多了 ${Object.keys(fields.values).join(' 和 ')}，代码里用注释标出来了。`
+      : undefined;
+    const note = [source.note, extraNote, fieldsNote].filter(Boolean).join(' ') || undefined;
     if (!from || !code) return [{ name, desc, note }];
-    return [{ name, code, from: { id: from.id, num: from.num, title: from.title }, note, desc }];
+    const shown = fields ? insertFields(code, fieldLines(fields.values, `${course.lessons[fields.from]?.num ?? ''} 起：${fields.desc}`)) : code;
+    return [{ name, code: shown, from: { id: from.id, num: from.num, title: from.title }, note, desc }];
   });
 }
