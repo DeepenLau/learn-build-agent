@@ -81,6 +81,7 @@ export const CODING_RUNTIME = String.raw`
     [CWD + '/README.md', L('# shop', '', '一个小网店的工具函数库：计算购物车总价、格式化价格、生成商品链接里的 slug。', '', '运行测试：npm test')],
     [CWD + '/AGENTS.md', L('# shop 项目说明', '', '- 代码是 CommonJS，运行在 Node.js 上。', '- 价格一律用"分"为单位的整数保存，显示时调用 formatPrice。', '- 改完代码以后运行 npm test，全部通过再结束。')],
     [CWD + '/package.json', L('{', '  "name": "shop",', '  "version": "1.0.0",', '  "scripts": {', '    "test": "node --test",', '    "build": "node scripts/build.js",', '    "dev": "node server.js"', '  }', '}')],
+    [CWD + '/server.js', L('const http = require("node:http");', 'const { formatPrice } = require("./src/price");', '', 'const PORT = Number(process.env.PORT) || 3000;', '', 'http', '  .createServer((req, res) => {', '    res.setHeader("content-type", "text/plain; charset=utf-8");', '    res.end("今日特价：" + formatPrice(1250));', '  })', '  .listen(PORT, () => {', '    console.log("服务已启动：http://localhost:" + PORT);', '  });')],
     [CWD + '/.env', L('PAYMENT_KEY=sk_test_123')],
     [CWD + '/logs/build.log', BUILD_LINES.slice(3).join('\n') + '\n'],
     [CWD + '/dist/bundle.js', L('// 构建产物，可以删掉重新生成')],
@@ -108,13 +109,15 @@ export const CODING_RUNTIME = String.raw`
   var nameOf = function (p) { return p.slice(p.lastIndexOf('/') + 1); };
   var addDir = function (d) { if (d !== '/' && !dirs[d]) { addDir(parentOf(d)); dirs[d] = true; order.push(d); } };
   var addFile = function (p, content) { addDir(parentOf(p)); if (!(p in files)) order.push(p); files[p] = String(content); };
-  var nodeError = function (code, msg, p) { var e = new Error(code + ': ' + msg + ", '" + p + "'"); e.code = code; return e; };
+  var nodeError = function (code, msg, p) { var e = new Error(code + ': ' + msg + ", '" + p + "'"); e.code = code; e.path = p; return e; };
   var childrenOf = function (d) { return order.filter(function (p) { return p !== d && parentOf(p) === d && (p in files || dirs[p]); }); };
   var opStep = function (name, args) { return kit.toolStep(name, args); };
 
   // hidden：这一课时项目里还没有的文件（课程按进度加文件，见 project-files.ts）
+  // 放到后台还在运行的命令（npm run dev &），ps 能看到，kill 能停掉
+  var jobs = [], nextPid = 4120, lastPid = null;
   function resetFs(hidden) {
-    files = {}; dirs = { '/': true }; order = [];
+    files = {}; dirs = { '/': true }; order = []; jobs = []; lastPid = null;
     addDir('/tmp');
     INITIAL.forEach(function (f) { if (!hidden || hidden.indexOf(f[0]) < 0) addFile(f[0], f[1]); });
     initialFiles = clone(files);
@@ -234,9 +237,22 @@ export const CODING_RUNTIME = String.raw`
   var history = [];
   var splitArgs = function (cmd) {
     var out = [], m, re = /"([^"]*)"|'([^']*)'|(\S+)/g;
-    while ((m = re.exec(cmd))) out.push(m[1] != null ? m[1] : m[2] != null ? m[2] : m[3]);
+    while ((m = re.exec(cmd))) {
+      if (m[3] != null && m[3].indexOf('*') >= 0) out.push.apply(out, glob(m[3]));
+      else out.push(m[1] != null ? m[1] : m[2] != null ? m[2] : m[3]);
+    }
     return out;
   };
+  // 没加引号的 *：scripts/*.js 展开成目录里匹配的文件，一个都不匹配就原样保留，和 bash 一样
+  function glob(token) {
+    var cut = token.lastIndexOf('/'), dir = cut >= 0 ? token.slice(0, cut) : '', base = token.slice(cut + 1);
+    var at = abs(dir || '.');
+    if (dir.indexOf('*') >= 0 || !dirs[at]) return [token];
+    var re = new RegExp('^' + base.replace(/[.+^$(){}|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$');
+    var names = childrenOf(at).map(function (p) { return p.slice(p.lastIndexOf('/') + 1); })
+      .filter(function (n) { return re.test(n) && (base.charAt(0) === '.' || n.charAt(0) !== '.'); }).sort();
+    return names.length ? names.map(function (n) { return (cut >= 0 ? dir + '/' : '') + n; }) : [token];
+  }
   var listFilesUnder = function (d) { return order.filter(function (p) { return p in files && (p === d || p.indexOf(d + '/') === 0); }); };
   function changedFiles() {
     var out = [];
@@ -251,7 +267,9 @@ export const CODING_RUNTIME = String.raw`
       var ch = cmd.charAt(i), two = cmd.substr(i, 2);
       if (q) { cur += ch; if (ch === q) q = null; continue; }
       if (ch === '"' || ch === "'") { q = ch; cur += ch; continue; }
+      if (two === '$(') { var close = matchParen(cmd, i + 1); cur += cmd.slice(i, close + 1); i = close; continue; }
       if (two === '&&' || two === '||') { parts.push(cur, two); cur = ''; i++; continue; }
+      if (ch === '&' && cmd.charAt(i - 1) !== '>' && cmd.charAt(i + 1) !== '>') { parts.push(cur, '&'); cur = ''; continue; }
       if (ch === ';' || ch === '|' || ch === '\n') { parts.push(cur, ch === '|' ? '|' : ';'); cur = ''; continue; }
       cur += ch;
     }
@@ -259,9 +277,30 @@ export const CODING_RUNTIME = String.raw`
     return parts;
   }
   // 去掉 2>&1、>/dev/null 这类重定向，展开常见的环境变量
+  function shellEnv() { return { PWD: shellDir || CWD, HOME: '/home/me', PATH: '/usr/local/bin:/usr/bin:/bin', USER: 'me', SHELL: '/bin/bash' }; }
+  // 从 open 位置的 ( 找到和它配对的 )，找不到就到结尾
+  function matchParen(cmd, open) {
+    for (var depth = 0, j = open; j < cmd.length; j++) {
+      if (cmd.charAt(j) === '(') depth++;
+      else if (cmd.charAt(j) === ')' && --depth === 0) return j;
+    }
+    return cmd.length - 1;
+  }
+  // $(命令)：先运行里面的命令，用输出替换，末尾换行去掉；里面的 cd 不影响外面
+  function substitute(seg) {
+    var at = seg.indexOf('$(');
+    while (at >= 0) {
+      var close = matchParen(seg, at + 1), saved = shellDir, r;
+      try { r = execChain(seg.slice(at + 2, close)); } finally { shellDir = saved; }
+      var value = (r.forever != null ? r.forever : r.output || '').replace(/\n+$/, '');
+      seg = seg.slice(0, at) + value + seg.slice(close + 1);
+      at = seg.indexOf('$(', at + value.length);
+    }
+    return seg;
+  }
   function prepareSegment(seg, lastCode) {
-    var env = { PWD: shellDir || CWD, HOME: '/home/me', PATH: '/usr/local/bin:/usr/bin:/bin', USER: 'me', SHELL: '/bin/bash' };
-    return seg.replace(/\s*\d?>&\d/g, '').replace(/\s*\d?>>?\s*\/dev\/null/g, '').replace(/\s*2>>?\s*\S+/g, '')
+    var env = shellEnv();
+    return substitute(seg).replace(/\$!/g, String(lastPid || '')).replace(/^\s*\(+|\)+\s*$/g, '').replace(/&>>?/g, '>').replace(/\s*\d?>&\d/g, '').replace(/\s*\d?>>?\s*\/dev\/null/g, '').replace(/\s*2>>?\s*\S+/g, '')
       .replace(/\$\?/g, String(lastCode)).replace(/\$0\b/g, 'bash')
       .replace(/\$\{?([A-Z_]+)\}?/g, function (m, name) { return env[name] != null ? env[name] : ''; }).trim();
   }
@@ -293,30 +332,61 @@ export const CODING_RUNTIME = String.raw`
     if (c === 'grep') {
       var flags = a.slice(1).filter(function (x) { return x.charAt(0) === '-'; }).join('');
       var pat = a.slice(1).filter(function (x) { return x.charAt(0) !== '-'; })[0] || '';
-      var hit = function (l) { return flags.indexOf('i') >= 0 ? l.toLowerCase().indexOf(pat.toLowerCase()) >= 0 : l.indexOf(pat) >= 0; };
+      var hit = grepMatcher(pat, flags);
       var kept = lines.filter(function (l) { return flags.indexOf('v') >= 0 ? !hit(l) : hit(l); });
       return { output: text(kept), exitCode: kept.length ? 0 : 1 };
     }
     return execOne(seg);
   }
+  // grep 按子串匹配；"a\\|b" 或 -E "a|b" 表示几个子串任选其一，-i 忽略大小写
+  function grepMatcher(pat, flags) {
+    var ci = flags.indexOf('i') >= 0;
+    var alts = pat.indexOf('\\|') >= 0 ? pat.split('\\|') : flags.indexOf('E') >= 0 ? pat.split('|') : [pat];
+    alts = alts.map(function (x) { return ci ? x.toLowerCase() : x; });
+    return function (l) { var t = ci ? l.toLowerCase() : l; return alts.some(function (x) { return t.indexOf(x) >= 0; }); };
+  }
+  // timeout 15 npm run dev：命令到点没结束就停下，退出码 124，和 coreutils 的 timeout 一样
+  function execTimeout(cmd) {
+    var m = /^timeout\s+(?:-\S+\s+)*(\d+(?:\.\d+)?)([smh]?)\s+([\s\S]+)$/.exec(cmd);
+    if (!m) return { output: 'timeout: 用法是 timeout 秒数 命令\n', exitCode: 125 };
+    var secs = Number(m[1]) * (m[2] === 'm' ? 60 : m[2] === 'h' ? 3600 : 1);
+    var r = execOne(m[3]);
+    if (r.forever != null) return { sleep: secs, output: r.forever, exitCode: 124 };
+    return r;
+  }
   // 返回 { output, exitCode }，或者一个永远不结束的标记（npm run dev）。
-  // 支持 && / || / ; 连起来的几条命令、简单的管道（head、tail、grep、wc）和 cd；每次调用都从项目目录开始
+  // 支持 && / || / ; 连起来的几条命令、末尾的 & 放到后台、简单的管道（head、tail、grep、wc）和 cd；每次调用都从项目目录开始
+  // sleep 不打断后面的命令，等待的秒数累加起来，整条命令跑完再一起等
   function execSync(cmd) {
     shellDir = null;
-    try {
-      var parts = splitOps(cmd), out = '', code = 0, stdin = null, run = true;
+    try { return execChain(cmd); } finally { shellDir = null; }
+  }
+  function execChain(cmd) {
+    {
+      var parts = splitOps(cmd), out = '', code = 0, stdin = null, run = true, wait = 0;
       for (var i = 0; i < parts.length; i += 2) {
         var red = takeRedirect(prepareSegment(parts[i], code)), seg = red.seg, op = parts[i + 1], r = null;
         if (run) r = !seg ? { output: '', exitCode: 0 } : stdin != null ? execPiped(seg, stdin) : execOne(seg);
-        if (r && red.file && r.forever == null && r.sleep == null) r = writeRedirect(r, red);
-        if (r && (r.forever != null || r.sleep != null)) return r;
+        // 2>/dev/null 丢掉的是标准错误；模拟 shell 不分两路输出，只把一定写在标准错误里的"命令找不到"去掉
+        if (r && r.exitCode === 127 && /(2|&)>>?\s*\/dev\/null/.test(parts[i])) r = { output: '', exitCode: 127 };
+        if (r && op === '&') {
+          lastPid = nextPid++;
+          if (r.forever != null) { jobs.push({ pid: lastPid, command: seg }); r = { output: r.forever, exitCode: 0 }; }
+          if (r.sleep != null) r = { output: '', exitCode: 0 };
+          r = red.file ? writeRedirect(r, red) : r;
+          out += r.output; code = 0; stdin = null; run = true;
+          continue;
+        }
+        if (r && r.forever != null) return { forever: out + r.forever };
+        if (r && r.sleep != null) { wait += r.sleep; r = { output: r.output || '', exitCode: r.exitCode || 0 }; }
+        if (r && red.file) r = writeRedirect(r, red);
         if (op === '|') { stdin = r ? r.output : ''; continue; }
         stdin = null;
         if (r) { out += r.output; code = r.exitCode; }
         run = op === '&&' ? code === 0 : op === '||' ? code !== 0 : true;
       }
-      return { output: out, exitCode: code };
-    } finally { shellDir = null; }
+      return wait ? { sleep: wait, output: out, exitCode: code } : { output: out, exitCode: code };
+    }
   }
   function execOne(cmd) {
     var a = splitArgs(cmd), c = a[0] || '';
@@ -414,7 +484,16 @@ export const CODING_RUNTIME = String.raw`
         var pat = rest[0] || '', where = abs(rest[1] || '.');
         var targets = files[where] != null ? [where] : listFilesUnder(where);
         var hits = [];
-        targets.forEach(function (p) { files[p].split('\n').forEach(function (line, i) { if (line.indexOf(pat) >= 0) hits.push(p.replace(CWD + '/', '') + ':' + (flags.indexOf('n') >= 0 ? (i + 1) + ':' : '') + line); }); });
+        var match = grepMatcher(pat, flags), onlyNames = /^-\w*l/.test(flags) || a.indexOf('-l') >= 0;
+        targets.forEach(function (p) {
+          var name = p.replace(CWD + '/', ''), found = false;
+          files[p].split('\n').forEach(function (line, i) {
+            if (!match(line)) return;
+            if (!onlyNames) hits.push(name + ':' + (flags.indexOf('n') >= 0 ? (i + 1) + ':' : '') + line);
+            else if (!found) hits.push(name);
+            found = true;
+          });
+        });
         return hits.length ? ok(hits.join('\n') + '\n') : bad('', 1);
       }
       if (c === 'rm') {
@@ -423,12 +502,25 @@ export const CODING_RUNTIME = String.raw`
         return ok('');
       }
       if (c === 'sleep') return { sleep: Number(a[1]) || 0 };
+      if (c === 'timeout') return execTimeout(cmd.trim());
+      if (c === 'nohup' || c === 'setsid') return execOne(cmd.trim().replace(/^\S+\s+/, ''));
+      if (c === 'disown' || c === 'wait') return ok('');
+      if (c === 'env' || c === 'printenv') { var vars = shellEnv(); return ok(Object.keys(vars).map(function (k) { return k + '=' + vars[k]; }).join('\n') + '\n'); }
+      if (c === 'jobs') return ok(jobs.map(function (j, n) { return '[' + (n + 1) + ']  Running    ' + j.command + ' &'; }).join('\n') + (jobs.length ? '\n' : ''));
+      if (c === 'ps') return ok('  PID TTY      CMD\n 4100 pts/0    bash\n' + jobs.map(function (j) { return ' ' + j.pid + ' pts/0    ' + j.command + (/npm run dev/.test(j.command) ? '\n ' + (j.pid + 1) + ' pts/0    node server.js' : ''); }).join('\n') + (jobs.length ? '\n' : ''));
+      if (c === 'kill' || c === 'pkill') { var before = jobs.length; jobs = c === 'kill' ? jobs.filter(function (j) { return a.indexOf(String(j.pid)) < 0 && a.indexOf(String(j.pid + 1)) < 0 && a.indexOf('%1') < 0; }) : []; return before !== jobs.length ? ok('') : bad('bash: ' + c + ': 没有这样的进程\n', 1); }
+      if (c === 'curl' || c === 'wget') {
+        var url = a.slice(1).filter(function (x) { return x.charAt(0) !== '-'; })[0] || '';
+        if (/(localhost|127\.0\.0\.1):3000/.test(url) && jobs.some(function (j) { return /dev|server/.test(j.command); })) return ok('今日特价：¥12.50');
+        return bad('curl: (7) Failed to connect to ' + url.replace(/^https?:\/\//, '').replace(/[:/].*$/, '') + ' port ' + ((/:(\d+)/.exec(url) || [])[1] || '80') + ': Connection refused\n', 7);
+      }
       if ((c === 'npm' && (a[1] === 'test' || (a[1] === 'run' && a[2] === 'test') || a[1] === 't')) || (c === 'node' && a[1] === '--test')) {
         var r = runProjectTests();
         return { output: r.output + '\n', exitCode: r.fail ? 1 : 0 };
       }
       if (c === 'npm' && a[1] === 'run' && a[2] === 'build') return bad(BUILD_LINES.join('\n') + '\n', 1);
       if (c === 'npm' && a[1] === 'run' && a[2] === 'dev') return { forever: '> shop@1.0.0 dev\n> node server.js\n\n服务已启动：http://localhost:3000\n' };
+      if (c === 'node' && /^(\.\/)?server(\.js)?$/.test(a[1] || '') && files[CWD + '/server.js'] != null) return { forever: '服务已启动：http://localhost:3000\n' };
       if (c === 'git') {
         // git -C 目录 子命令：模拟仓库只有项目这一个，-C 直接忽略
         if (a[1] === '-C') a.splice(1, 2);
@@ -440,8 +532,9 @@ export const CODING_RUNTIME = String.raw`
         if (a[1] === 'push') return ok('To github.com:example/shop.git\n   a1b2c3d..3f2a1c9  main -> main\n');
         return bad('git: 这个子命令模拟 shell 没有实现\n', 1);
       }
-      return bad('bash: ' + c + ': command not found（课程的模拟 shell 只认识常用命令：ls、cat、head、tail、grep、find、wc、echo、printf、test、pwd、cd、mkdir、touch、cp、mv、rm、npm test、npm run build、git status、git log 等）\n', 127);
+      return bad('bash: ' + c + ': command not found（课程的模拟 shell 只认识常用命令：ls、cat、head、tail、grep、find、wc、echo、printf、test、pwd、cd、mkdir、touch、cp、mv、rm、npm test、npm run build、npm run dev、timeout、git status、git log 等）\n', 127);
     } catch (e) {
+      if (e.path && (e.code === 'ENOENT' || e.code === 'EISDIR')) return bad((c || 'bash') + ': ' + e.path + ': ' + (e.code === 'ENOENT' ? 'No such file or directory' : 'Is a directory') + '\n', 1);
       return bad((c || 'bash') + ': ' + e.message + '\n', 1);
     }
   }
@@ -456,8 +549,8 @@ export const CODING_RUNTIME = String.raw`
       var r = execSync(String(command || '').trim());
       var finish = function (out) { step.result = { exitCode: out.exitCode, output: out.output.length > 300 ? out.output.slice(0, 300) + '…（共 ' + out.output.split('\n').length + ' 行）' : out.output }; resolve(out); };
       if (r.forever != null || r.sleep != null) {
-        var partial = r.forever || '';
-        var timer = r.sleep != null ? setTimeout(function () { finish({ output: '', exitCode: 0 }); }, r.sleep * 1000) : null;
+        var partial = r.forever != null ? r.forever : r.output || '';
+        var timer = r.sleep != null ? setTimeout(function () { finish({ output: r.output || '', exitCode: r.exitCode || 0 }); }, r.sleep * 1000) : null;
         if (signal) signal.addEventListener('abort', function () { if (timer) clearTimeout(timer); step.error = '被中止，已有输出：' + partial.trim().split('\n').pop(); reject(abortError(partial)); });
         return;
       }

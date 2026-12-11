@@ -236,6 +236,7 @@ async function main() {
     body: [
       '让 Agent "启动 dev server，看看它监听哪个端口"。dev server 启动后会一直运行，<code>runCommand</code> 永远不返回，Agent 卡在这一步，直到整次运行超时。',
       'pi 的 bash 没有默认超时，只给模型一个可选的 <code>timeout</code> 参数（秒），由模型判断哪些命令可能停不下来。到点后中止命令，把已有的输出交回去。',
+      '用真实模型运行时，模型可能自己想办法不让命令卡住，比如套一层 <code>timeout 15 npm run dev</code>，或者把 dev server 放到后台再去读它的日志，这样起点代码也能拿到端口。它也可能不传 timeout 参数，这时改好的代码照样会卡住，传不传本来就由模型决定。想稳定看到卡住和到点停下的对比，关掉顶栏的「真实模型」开关再运行。',
     ],
     task: [
       '在参数里加上 <code>timeout</code>（number，可以不填）。',

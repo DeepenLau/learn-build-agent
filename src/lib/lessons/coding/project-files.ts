@@ -11,6 +11,7 @@ const FILES_SINCE: Record<string, string> = {
   '/workspace/shop/logs/build.log': 'read-range',
   '/workspace/shop/.env': 'grep-tool',
   '/workspace/shop/dist/bundle.js': 'bash-tool',
+  '/workspace/shop/server.js': 'bash-timeout',
   '/workspace/AGENTS.md': 'agents-md',
   '/workspace/shop/AGENTS.md': 'agents-md',
   '/home/me/notes.txt': 'session-resume',

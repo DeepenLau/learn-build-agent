@@ -81,3 +81,66 @@ test('模拟 shell 有 /tmp，支持 mkdir、touch、cp、mv、git -C 和 git lo
   assert.ok(move.output.startsWith('b.txt\n') && move.output.includes("cannot access 'a.txt'"), move.output);
   assert.match(git.output, /位于分支 main[\s\S]*初始化 shop 项目/);
 });
+
+test('timeout 命令到点停下 dev server，grep 支持 \\| 和 -E 的任选其一以及 -l', async () => {
+  const [stopped, direct, quick, alt, ext, names] = await shell([
+    'timeout 0.2 npm run dev 2>&1 | head -30',
+    'timeout 0.2s node server.js',
+    'timeout 5 echo 很快',
+    'grep -rl "listen\\|createServer" --include=*.js .',
+    'grep -E "slugify|cartTotal" src/slug.js',
+    'grep -rl formatPrice src',
+  ]);
+  // 管道的退出码跟最后一条命令（head）走，和 bash 一样
+  assert.equal(stopped.exitCode, 0);
+  assert.match(stopped.output, /localhost:3000/);
+  assert.equal(direct.exitCode, 124);
+  assert.match(direct.output, /localhost:3000/);
+  assert.deepEqual(quick, { output: '很快\n', exitCode: 0 });
+  assert.equal(alt.output, 'server.js\n');
+  assert.match(ext.output, /slugify/);
+  assert.ok(names.output.split('\n').includes('src/price.js') && !names.output.includes(':'), names.output);
+});
+
+test('dev server 可以放到后台：& 和 (… &) 不阻塞，sleep 不吞掉后面的命令，ps、curl、kill 能用', async () => {
+  const [bg, check, ps, curl, kill, after, missing] = await shell([
+    '(npm run dev > logs/dev.log 2>&1 &) ; sleep 0.1; cat logs/dev.log',
+    'nohup node server.js &> /tmp/s.log & echo started',
+    'ps aux | grep "server.js" | grep -v grep',
+    'curl -s http://localhost:3000',
+    'pkill -f server.js',
+    'curl -s http://localhost:3000',
+    'cat logs/nope.log',
+  ]);
+  assert.match(bg.output, /服务已启动：http:\/\/localhost:3000/);
+  assert.equal(bg.exitCode, 0);
+  assert.equal(check.output, 'started\n');
+  assert.match(ps.output, /node server\.js/);
+  assert.equal(curl.output, '今日特价：¥12.50');
+  assert.equal(kill.exitCode, 0);
+  assert.equal(after.exitCode, 7);
+  assert.equal(missing.output, 'cat: logs/nope.log: No such file or directory\n');
+});
+
+test('$(…) 命令替换、$!、没加引号的 * 和 env', async () => {
+  const [sub, bgPid, globCat, globNone, env, quoted] = await shell([
+    'cd "$(pwd)" && echo "在 $(pwd)，测试有 $(ls test | wc -l) 个"',
+    'cd "$(pwd)" && (nohup npm run dev > /tmp/dev.log 2>&1 & echo $! > /tmp/dev.pid); sleep 0.1; cat /tmp/dev.log; echo "=== pid: $(cat /tmp/dev.pid) ==="',
+    'cat scripts/*.js | head -1',
+    'ls src/*.md',
+    "env | grep -i '^PORT=' || echo 没有 PORT",
+    'find . -name "*.test.js" | wc -l',
+  ]);
+  assert.equal(sub.output, '在 /workspace/shop，测试有 3 个\n');
+  assert.match(bgPid.output, /服务已启动：http:\/\/localhost:3000[\s\S]*=== pid: \d+ ===/);
+  assert.equal(globCat.exitCode, 0);
+  assert.ok(!globCat.output.includes('No such file'), globCat.output);
+  assert.match(globNone.output, /src\/\*\.md/);
+  assert.equal(env.output, '没有 PORT\n');
+  assert.equal(quoted.output, '3\n');
+});
+
+test('2>/dev/null 让找不到的命令不再输出报错，|| 照常接到下一条', async () => {
+  const [quiet] = await shell(['(ss -ltnp 2>/dev/null || netstat -ltnp 2>/dev/null) | grep -E ":3000|node" ; echo "--- curl ---"']);
+  assert.equal(quiet.output, '--- curl ---\n');
+});
