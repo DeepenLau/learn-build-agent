@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { Arrow, MAIN_ACTION, SiteClosing, SiteNav } from '@/components/site/chrome';
 import { StartLink } from '@/components/site/start-link';
-import { ChecksPanel, ChecksTerminal, CodingSessionPanel, HeroArt, LessonFilePane, LessonListPane, RealModelPanel, StarterOutput, TracePanel, TypingPanel } from '@/components/site/visuals';
+import { ChecksCard, LessonWindow, OutputCard, TraceCard, TypingCard } from '@/components/site/lesson-page';
+import { ChecksTerminal, CodingSessionPanel, RealModelPanel } from '@/components/site/visuals';
 import { courses, courseStats } from '@/lib/courses';
 
 const [course, coding] = courses;
@@ -44,27 +45,27 @@ export default function Home() {
   return (
     <>
       {/* type: software
-          deal: hero collage, nav nav-centre, close close-type, footer footer-statement, rhythm dark-band, buttons arrow,
-                mark arc, ground sand, palette white-link-blue, type figtree, radius sharp
-          effect: gradient-mesh in the hero frame; moment: letters-assemble in #statement */}
+          deal: hero centred (2026-12-12, was collage), nav nav-centre, close close-type, footer footer-statement, rhythm dark-band, buttons arrow,
+                mark arc, ground sky (sand clashed with the blue-black page), palette white-link-blue, type figtree, radius sharp
+          effect: none (gradient-mesh drew pure-black patches next to the dark lesson window; the frame is a CSS sky gradient); moment: letters-assemble in #statement */}
       <SiteNav />
 
       <main id="top">
-        <section className="hero hero--collage" data-enter aria-labelledby="hero-h">
-          <div className="wrap">
-            <div className="hero-text grid hero__grid">
-              <div className="hero__text span-5">
-                <h1 id="hero-h">给 TypeScript 开发者的 Agent 开发课</h1>
-                <p className="hero__lead">每节课是一段在浏览器里就能运行的小代码。先运行看问题，再照着灰色占位代码敲几行，提交后看检查结果，也能展开模型收到的每一条 input。</p>
-                <div className="btn-row">
-                  <StartLink className="btn btn--primary">{MAIN_ACTION}<Arrow /></StartLink>
-                  <a className="btn btn--secondary" href={course.href}>查看课程大纲</a>
-                </div>
-                <p className="hero__proof">{requiredCount} 节必修课，每节 5～10 分钟。不用注册，也不需要 API Key。</p>
+        <section className="hero hero--centred" data-enter aria-labelledby="hero-h">
+          <div className="wrap"><div className="hero-text">
+            <div className="hero__c">
+              <a className="pill" href={coding.href}><span>新课：{coding.title}</span><span className="muted">{codingStats.requiredCount} 节必修</span></a>
+              <h1 id="hero-h">给 TypeScript 开发者的 Agent 开发课</h1>
+              <p className="hero__lead">{requiredCount} 节必修课，每节是一段在浏览器里就能跑的小代码。照着灰色代码敲几行，提交后马上看检查结果，不需要 API Key。</p>
+              <div className="btn-row">
+                <StartLink className="btn btn--primary">{MAIN_ACTION}<Arrow /></StartLink>
+                <a className="btn btn--secondary" href={course.href}>查看课程大纲</a>
               </div>
-              <HeroArt />
             </div>
-          </div>
+            <div className="hero__window" role="img" aria-label="1.3 课的课时页：左边是课文，右边的编辑器里，灰色占位代码一行行被敲成这一课要写的代码">
+              <LessonWindow state="typing" className="ly-piece" />
+            </div>
+          </div></div>
         </section>
 
         <section className="section" id="workspace" aria-labelledby="workspace-h">
@@ -76,9 +77,8 @@ export default function Home() {
                 <a className="link" href="/learn/build-agent/tool-result">打开 1.3 课</a>
               </div>
             </div>
-            <div className="ui app fill" role="img" aria-label="课程目录的课时列表，旁边打开着 1.3 课的代码文件，这一课要写的三处依次高亮" data-ui-pause-host="">
-              <div className="app__pane app__pane--list"><LessonListPane /></div>
-              <div className="app__pane app__pane--open" data-ui-loop=""><LessonFilePane /></div>
+            <div className="fill lab-workspace" data-visual="" role="img" aria-label="提交后的 1.3 课：课文下面出现「通过了」，检查页签里 4 项全部通过">
+              <LessonWindow state="passed" />
             </div>
           </div>
         </section>
@@ -93,19 +93,19 @@ export default function Home() {
                 <span className="step-num">1</span>
                 <h3>运行起点代码</h3>
                 <p>起点代码能跑，结果不对。1.3 课里，用户最后拿到的是一串 JSON。</p>
-                <div className="panel"><div className="stage stage--fade-b"><div className="at-rise fit" style={{ ['--fit-max' as string]: '340px', ['--ay' as string]: '40px' }}><StarterOutput /></div></div></div>
+                <div className="panel"><div className="stage stage--fade-b"><div className="at-rise fit" style={{ ['--fit-max' as string]: '340px', ['--ay' as string]: '40px' }}><OutputCard /></div></div></div>
               </article>
               <article className="card card--row card--open span-4 m-nolift">
                 <span className="step-num">2</span>
                 <h3>照着灰色代码敲</h3>
                 <p>敲对的字恢复颜色，敲错的标红。按 Tab 补全一行，也可以隐藏提示自己写。</p>
-                <div className="panel"><div className="stage stage--fade-b"><div className="at-rise fit" style={{ ['--fit-max' as string]: '340px', ['--ay' as string]: '40px' }}><TypingPanel /></div></div></div>
+                <div className="panel"><div className="stage stage--fade-b"><div className="at-rise fit" style={{ ['--fit-max' as string]: '340px', ['--ay' as string]: '40px' }}><TypingCard /></div></div></div>
               </article>
               <article className="card card--row card--open span-4 m-nolift">
                 <span className="step-num">3</span>
                 <h3>提交，按行为检查</h3>
                 <p>平台换几种问法调用你的函数。写法和参考实现不同也能通过。</p>
-                <div className="panel"><div className="stage stage--fade-b"><div className="at-rise fit" style={{ ['--fit-max' as string]: '340px', ['--ay' as string]: '40px' }}><ChecksPanel /></div></div></div>
+                <div className="panel"><div className="stage stage--fade-b"><div className="at-rise fit" style={{ ['--fit-max' as string]: '340px', ['--ay' as string]: '40px' }}><ChecksCard /></div></div></div>
               </article>
             </div>
           </div>
@@ -124,12 +124,12 @@ export default function Home() {
               <div className="span-5 stack-5">
                 <h2 id="trace-h">执行轨迹按轮记录</h2>
                 <p className="t-lead">模型和工具之间没有直接连接，是你的程序在中间传话。轨迹按顺序记下每次模型请求和工具调用。</p>
-                <p className="t-lead">第 2 轮比第 1 轮多出两项，标着 +，就是你在 1.3 课亲手 push 进去的。</p>
+                <p className="t-lead">第 2 轮的原始请求里带底色的两项，就是你在 1.3 课亲手 push 进 input 的。</p>
                 <a className="link" href="/learn/build-agent/tool-result">打开 1.3 课</a>
               </div>
               <div className="frame frame--split frame--lit span-6 start-7" data-visual="">
                 <div className="stage stage--fade-br">
-                  <div className="at-corner to-edge" style={{ ['--ax' as string]: '56px', ['--ay' as string]: '56px', ['--w' as string]: '520px' }}><TracePanel /></div>
+                  <div className="at-corner to-edge" style={{ ['--ax' as string]: '56px', ['--ay' as string]: '56px', ['--w' as string]: '520px' }}><TraceCard /></div>
                 </div>
               </div>
             </div>
@@ -186,21 +186,21 @@ export default function Home() {
         <section className="section" id="coding-course" aria-labelledby="coding-course-h">
           <div className="wrap">
             <div className="grid grid--top">
-              <h2 id="coding-course-h" className="span-5">《{coding.title}》</h2>
-              <div className="span-6 start-7 stack-4">
+              <div className="span-5 stack-5">
+                <h2 id="coding-course-h">《{coding.title}》</h2>
                 <p className="t-lead muted">{coding.summary}</p>
+                <dl className="lab-facts-list">
+                  <div><dt>{codingStats.required.length} 章 {codingStats.requiredCount} 节</dt><dd>按顺序学，最后组装成 mini pi；另有 {codingStats.electiveCount} 节选修讲怎么接上界面</dd></div>
+                  <div><dt>4 个工具</dt><dd>read、write、edit、bash，和 pi 默认给的一样</dd></div>
+                  <div><dt>7 条测试</dt><dd>练习项目里的测试在浏览器里真的会跑</dd></div>
+                </dl>
                 <a className="link" href={coding.href}>查看课程大纲</a>
               </div>
-            </div>
-            <div className="frame frame--hero lab-chapter fill">
-              <div className="stage">
-                <div className="at-rise fit" style={{ ['--fit-max' as string]: '440px', ['--ay' as string]: '40px' }}><CodingSessionPanel /></div>
+              <div className="frame frame--split frame--lit span-6 start-7" data-visual="">
+                <div className="stage stage--fade-br">
+                  <div className="at-corner to-edge" style={{ ['--ax' as string]: '56px', ['--ay' as string]: '56px', ['--w' as string]: '520px' }}><CodingSessionPanel /></div>
+                </div>
               </div>
-            </div>
-            <div className="grid lab-facts">
-              <div className="span-4"><p className="lab-facts__v">{codingStats.required.length} 章 {codingStats.requiredCount} 节</p><p className="muted">按顺序学，最后组装成 mini pi；另有 {codingStats.electiveCount} 节选修讲怎么接上界面</p></div>
-              <div className="span-4"><p className="lab-facts__v">4 个工具</p><p className="muted">read、write、edit、bash，和 pi 默认给的一样</p></div>
-              <div className="span-4"><p className="lab-facts__v">7 条测试</p><p className="muted">练习项目里的测试在浏览器里真的会跑</p></div>
             </div>
           </div>
         </section>

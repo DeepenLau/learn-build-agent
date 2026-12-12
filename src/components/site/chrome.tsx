@@ -41,20 +41,15 @@ export function SiteNav({ base = '', course = 'build-agent' }: { base?: string; 
             <a className="nav__link" href={`${base}#courses`}>课程 <Chevron /></a>
             <div className="nav__menu">
               <div className="wrap grid">
-                <div className="menu-col span-4">
+                <div className="menu-col span-5">
                   <p className="t-label">从零写一个 Agent</p>
                   <a href="/courses/build-agent">课程大纲<span>9 章必修和 8 节选修的全部课时</span></a>
                   <a href="/learn/build-agent">课程目录<span>按章节列出课时和你的通过记录</span></a>
                 </div>
-                <div className="menu-col span-4">
+                <div className="menu-col span-5 start-7">
                   <p className="t-label">从 0 写一个 coding agent</p>
-                  <a href="/courses/coding-agent">课程大纲<span>8 章 28 节必修和 3 节选修，照着 pi 写一个能改代码的 Agent</span></a>
+                  <a href="/courses/coding-agent">课程大纲<span>8 章 28 节必修和 3 节选修的全部课时</span></a>
                   <a href="/learn/coding-agent">课程目录<span>按章节列出课时和你的通过记录</span></a>
-                </div>
-                <div className="menu-col span-4">
-                  <p className="t-label">先试一节</p>
-                  <a href="/learn/build-agent/first-call">0.1 调用一次模型<span>只有一行要写，打开就能运行</span></a>
-                  <a href="/learn/build-agent/tool-result">1.3 把工具结果交回模型<span>首页例子用的就是这一课</span></a>
                 </div>
               </div>
             </div>

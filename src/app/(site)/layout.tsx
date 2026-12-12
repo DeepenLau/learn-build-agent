@@ -5,9 +5,9 @@ import Script from 'next/script';
 // 首页和课程介绍页的根布局：页面用 design-taste-frontend 套件（public/assets，原样复制，不改动）的类名和脚本，
 // 不加载 Tailwind。课程目录和课时页在 (app) 里，用另一套根布局，两边之间跳转是整页加载。
 //
-// 发牌结果（.taste-skill/ 里有记录）：类型 software；首屏 collage；配色 white-link-blue，深色模式用同一套的
+// 发牌结果（.taste-skill/ 里有记录）：类型 software；首屏 centred（原来是 collage）；配色 white-link-blue，深色模式用同一套的
 // blue-black-cornflower；字体 Figtree + DM Mono；直角；按钮 arrow；标志 arc；导航 nav-centre；收尾 close-type；
-// 页脚 footer-statement；节奏 dark-band；光照底 sand；效果 gradient-mesh（首屏画框）；时刻 letters-assemble。
+// 页脚 footer-statement；节奏 dark-band；光照底 sky（原来的 sand 是暖沙色，和蓝黑配色不搭，改成同色系的天空色）；效果：不用（gradient-mesh 在首屏画框里会画出纯黑的斑块，贴着深色课时页窗口很难看，画框改用 CSS 的天空色渐变）；时刻 letters-assemble。
 
 export const metadata: Metadata = {
   icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' } },
@@ -30,7 +30,7 @@ const BOOT = "document.documentElement.classList.add('m-enter','mo-js');setTimeo
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="zh-CN" data-type="software" data-radius="sharp" data-ground="sand" data-buttons="arrow" data-motion="" suppressHydrationWarning>
+    <html lang="zh-CN" data-type="software" data-radius="sharp" data-ground="sky" data-buttons="arrow" data-motion="" suppressHydrationWarning>
       <head>
         <meta name="site-kind" content="software" />
         <meta name="page-type" content="software" />

@@ -24,10 +24,6 @@
   }
 }
 
-/* ---------------------------------------------------------------- 首屏画框里的编辑器和检查卡 */
-.hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 320px; z-index: 2; }
-@media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-4); bottom: var(--s-4); width: 290px; } }
-
 .lab-win { background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); overflow: hidden; font: 400 13px/1.4 var(--font-text); color: var(--u-ink); }
 .lab-win__bar { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 var(--ly-cut-room, 48px) 0 16px; border-bottom: 1px solid var(--u-line); background: var(--u-fill); }
 .lab-win__file { font: 500 12px/1 var(--font-mono); }
@@ -36,99 +32,12 @@
 .lab-key { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--u-border); border-radius: var(--u-r3); font-size: 12px; font-weight: 500; }
 .lab-key kbd { font: 400 11px/1 var(--font-mono); opacity: .7; }
 .lab-key--on { background: var(--u-accent); border-color: var(--u-accent); color: var(--u-accent-ink); }
-
-/* 代码行：行号在 data-n 里；灰色占位行带浅底，敲完的行号变绿，敲错的字标红 */
-.lab-code { margin: 0; padding: 12px 0; font: 400 12.5px/20px var(--font-mono); color: var(--u-ink); white-space: pre; overflow: hidden; background: var(--u-fill); }
-/* 长行在窄面板里折行，折出的部分和代码对齐，不压到行号下面；首屏窗口被画框右缘切掉的那一截（--ly-cut-room）不放字 */
-.lab-ln { display: block; padding: 0 var(--ly-cut-room, 16px) 0 44px; text-indent: -44px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.lab-ln::before { content: attr(data-n); display: inline-block; width: 44px; padding-right: 14px; text-indent: 0; text-align: right; color: var(--u-soft); }
-.lab-ln.is-done::before { color: #1f8a52; }
-.lab-ln.is-todo { background: var(--u-tint); }
-.lab-ln.is-todo::before { color: var(--u-accent-text); }
-.lab-ln.is-wrong::before { color: #c0362c; font-weight: 500; }
-.lab-ghost { color: color-mix(in oklab, var(--u-muted) 55%, var(--u-bg)); }
-.lab-wrong { color: #c0362c; text-decoration: underline wavy #c0362c; text-underline-offset: 4px; }
-.lab-caret { display: inline-block; width: 1px; height: 15px; margin: 0 -1px -3px 0; background: var(--u-ink); }
-:is(.lab-code, .lab-json, .lab-trace) .k { color: #1a4be0; }
-:is(.lab-code, .lab-json, .lab-trace) .f { color: #0b6b8a; }
-:is(.lab-code, .lab-json, .lab-trace) .s { color: #1f7a4d; }
-:is(.lab-code, .lab-json, .lab-trace) .n { color: #a5530a; }
-:is(.lab-code, .lab-json, .lab-trace) .c { color: var(--u-muted); font-style: italic; }
-/* highlightJson 输出课时页的类名：在这里换成同一组颜色 */
-:is(.lab-json, .lab-trace) .text-primary { color: #0b6b8a; }
-:is(.lab-json, .lab-trace) .text-role-agent { color: #1f7a4d; }
-:is(.lab-json, .lab-trace) .text-status-amber { color: #a5530a; }
-:is(.lab-json, .lab-trace) .text-role-builder { color: #1a4be0; }
-
-.lab-note { padding: 14px 16px 8px; background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); font: 400 13px/1.4 var(--font-text); color: var(--u-ink); }
-.lab-note__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; }
-.lab-note__head b { font-weight: 500; }
-.lab-note__line { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--u-line); color: var(--u-text-2); }
-.lab-note__line i, .lab-checks__row i { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #e7f4ec; color: #17673f; }
-.lab-note__line svg, .lab-checks__row svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-/* ---------------------------------------------------------------- 课时页（app-frame 配方，sections-library.md） */
-.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
-.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
-.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
-.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
-.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
-@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
-@media (max-width: 1023px) {
-  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .app > .app__pane--list { max-height: 252px; }
-  .app > .app__pane--list::after { display: none; }
-  .app .ui-win__side { display: none; }
-  .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
-  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
-}
-@media (max-width: 639px) {
-  .app.ui { grid-template-rows: minmax(0, 1fr); }
-  .app > .app__pane--list { display: none; }
-  .app > .app__pane + .app__pane { border-top: 0; }
-}
-.lab-num { font: 500 11px/1 var(--font-mono); }
-
-/* ---------------------------------------------------------------- 三步卡片里的界面 */
-#how .panel { --p-h: 280px; }
-@media (max-width: 639px) { #how .panel { --p-h: 180px; } }
-.lab-out, .lab-type, .lab-checks { font: 400 13px/1.45 var(--font-text); color: var(--u-ink); overflow: hidden; }
 .lab-out__head { display: flex; align-items: baseline; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--u-line); font-size: 12px; color: var(--u-muted); }
 .lab-out__head b { font-weight: 500; color: var(--u-ink); }
-.lab-out__cmd { margin: 0; padding: 10px 14px 0; font: 400 12px/19px var(--font-mono); color: var(--u-muted); }
-.lab-out__note { margin: 0; padding: 8px 14px 12px; border-top: 1px solid var(--u-line); font-size: 12px; color: #a5530a; }
-.lab-json { margin: 0; padding: 8px 14px 12px; font: 400 12px/19px var(--font-mono); white-space: pre-wrap; word-break: break-all; }
-.lab-type .lab-code { background: var(--u-bg); }
-.lab-type .lab-ln { padding-left: 36px; text-indent: -36px; }
-.lab-type .lab-ln::before { width: 36px; padding-right: 12px; }
-.lab-checks { padding: 4px 14px; }
-.lab-checks__row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid var(--u-line); }
-.lab-checks__row:first-child { border-top: 0; }
-.lab-checks__row.is-bad i { background: #fbe9e7; color: #b3261e; }
-.lab-checks__row.is-wait { color: var(--u-muted); }
-.lab-checks__row.is-wait i { background: var(--u-fill-2); }
-.lab-checks__why { margin: -2px 0 8px 28px; padding: 6px 8px; border-radius: var(--u-r3); background: #fbe9e7; color: #8c1d18; font: 400 11.5px/1.5 var(--font-mono); }
 
-/* ---------------------------------------------------------------- 执行轨迹 */
-.lab-trace { font: 400 13px/1.45 var(--font-text); color: var(--u-ink); overflow: hidden; }
-.lab-trace__tabs { display: flex; gap: 18px; padding: 0 16px; border-bottom: 1px solid var(--u-line); background: var(--u-fill); font-size: 12px; color: var(--u-muted); }
-.lab-trace__tabs span { padding: 10px 0; }
-.lab-trace__tabs .is-on { color: var(--u-ink); font-weight: 500; box-shadow: inset 0 -2px 0 var(--u-accent); }
-.lab-trace__step { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--u-line); }
-.lab-trace__step--tool { padding-left: 40px; }
-.lab-trace code { font: 400 12px/1 var(--font-mono); }
-.lab-tag { flex: none; min-width: 64px; padding: 3px 6px; border-radius: 4px; background: var(--u-tint); color: var(--u-accent-text); font-size: 11.5px; text-align: center; }
-.lab-tag--tool { min-width: 40px; background: #e7f4ec; color: #17673f; }
-.lab-plus { color: #1f7a4d; font-weight: 500; }
-.lab-trace__open { padding: 12px 16px 16px; background: var(--u-fill); }
-.lab-trace__label { margin: 4px 0 8px; font-size: 11.5px; color: var(--u-muted); }
-.lab-trace__label + .lab-trace__answer { margin-bottom: 0; }
-.lab-trace__item { display: flex; gap: 8px; margin-bottom: 4px; padding: 5px 8px; border-left: 2px solid transparent; border-radius: 4px; }
-.lab-trace__item.is-added { border-left-color: #1f7a4d; background: #e7f4ec; }
-.lab-trace__mark { flex: none; width: 10px; font: 400 11.5px/18px var(--font-mono); color: var(--u-soft); }
-.lab-trace__item.is-added .lab-trace__mark { color: #1f7a4d; }
-.lab-trace__item pre { margin: 0; min-width: 0; font: 400 11.5px/18px var(--font-mono); white-space: pre-wrap; word-break: break-all; }
-.lab-trace__answer { padding: 8px 10px; border-radius: 6px; background: var(--u-bg); box-shadow: inset 0 0 0 1px var(--u-border); }
+/* ---------------------------------------------------------------- 三步卡片里的界面 */
+#how .panel { --p-h: 320px; }
+@media (max-width: 639px) { #how .panel { --p-h: 300px; } }
 
 /* ---------------------------------------------------------------- 课程：结业包在本地跑检查，下面四个事实 */
 .lab-chapter { margin-top: var(--s-7); }
@@ -137,14 +46,22 @@
 .lab-facts__v { margin: 0 0 var(--s-1); font: var(--display-weight) var(--t-card)/1.3 var(--font-display); }
 .lab-facts p { margin-top: 0; }
 @media (max-width: 1023px) { .lab-facts > .span-3 { grid-column: span 6; } }
+/* coding agent 课程：三个事实竖着排在左栏，右边是 mini pi 修测试的终端（和轨迹那一节同一种左右分栏） */
+.lab-facts-list { display: grid; gap: var(--s-4); margin-bottom: 0; }
+.lab-facts-list > div { display: grid; gap: var(--s-1); }
+.lab-facts-list dt { font: var(--display-weight) var(--t-card)/1.3 var(--font-display); }
+.lab-facts-list dd { margin: 0; color: var(--muted); }
+#coding-course .frame--split { --ratio: 96%; }
+@media (max-width: 639px) { #coding-course .frame--split { --ratio: 90%; } }
+@media (min-width: 640px) and (max-width: 1023px) { #coding-course .frame--split { --ratio: 64%; } }
 
-/* 光照底（sand）上的片段一律是浅色界面：深色页上也一样，和首屏画框一致 */
+/* 光照底（sky）上的套件片段（终端、目录窗口）一律是浅色界面；课时页的界面（.lx）自己跟着系统深浅色走 */
 .frame--lit { --fx-bg: #ffffff; --fx-surface: #f4f4f4; --fx-ink: #111111; --fx-muted: #6b6b6b; --fx-accent: #1a4be0; --fx-accent-ink: #ffffff; }
 /* .stage 按页面的卡片色推面板底色，深色模式下会变深；亮画框里的面板固定用白底 */
 .frame--lit .stage { --frag: #ffffff; --card: #f4f4f4; --ink: #111111; --muted: #6b6b6b; --accent: #1a4be0; --accent-ink: #ffffff; }
 
 /* 执行轨迹的画框：比 frame--lit 默认的 2:1 高，装得下展开的第 2 轮 */
-#trace .frame--split { --ratio: 96%; }
+#trace .frame--split { --ratio: 108%; }
 @media (max-width: 639px) { #trace .frame--split { --ratio: 110%; } }
 
 /* 三张步骤卡：1024 到 1279 两张一行、平板和手机一张一行，这一节在那些宽度上占两屏 */
@@ -215,18 +132,194 @@
 .lab-dialog__input--key { letter-spacing: 1px; color: var(--u-muted); }
 .lab-dialog__foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
-/* 手机上首屏画框矮，编辑器只留到敲到一半的那一行附近，后面的行不再被画框底边切开 */
-@media (max-width: 639px) { .hero__art .lab-ln:is(:nth-child(-n+2), :nth-child(n+9)) { display: none; } }
-/* 工作区的整份文件和终端在手机上折行，不再被面板右缘切掉 */
+/* 终端在手机上折行，不再被面板右缘切掉 */
 @media (max-width: 639px) {
-  .app .ui-code__ln { white-space: pre-wrap; overflow-wrap: anywhere; }
   .ui-term__ln { height: auto; min-height: 20px; white-space: pre-wrap; }
   .ui-term__ln > * { flex: 0 1 auto; overflow: visible; }
 }
-/* 首屏沙色画框里的暂停按钮：焦点环取 --ink，深色模式下的浅色字在沙色上看不清，改用画框自己的深色字 */
-.hero__art { --ink: var(--ground-ink); }
 /* 手机上常见问题只留问答，一屏放得下；对话框示意从 640 起出现 */
 @media (max-width: 639px) { .lab-faq-visual { display: none; } }
-/* 文件窗格底部的渐隐不盖住提示条；手机上代码折行后窗格在提示条之前就截断了，提示条不显示 */
-.app .ui-code__hint { position: relative; z-index: 1; background: var(--u-bg); }
-@media (max-width: 639px) { .app .ui-code__hint { display: none; } }
+
+
+/* ================================================================ 课时页（.lx）
+   首页上的课时页、输出、检查和轨迹（src/components/site/lesson-page.tsx）照着真实课时页画：颜色取 src/app/globals.css
+   里课时页自己的变量，同一组值，跟着系统深浅色走；尺寸照课时页的 Tailwind 类（顶栏 52px、课文 14px、代码 13/20px）。 */
+.lx {
+  --lx-bg: #ffffff; --lx-ink: #111111; --lx-muted: #6b6b6b; --lx-border: #e3e3e3; --lx-input: #d6d6d6; --lx-fill: #f4f4f4;
+  --lx-code: #f7f7f7; --lx-fn: #0b6b8a; --lx-primary: #1a4be0; --lx-primary-ink: #ffffff; --lx-psoft: #e8eefc; --lx-psoft-ink: #1238ad;
+  --lx-agent: #1f7a4d; --lx-agent-soft: #e5f2ea; --lx-amber: #8a5a00; --lx-bad: #c0352b;
+  --fx-bg: var(--lx-bg); --fx-surface: var(--lx-fill); --fx-ink: var(--lx-ink); --fx-muted: var(--lx-muted); --fx-accent: var(--lx-primary); --fx-accent-ink: var(--lx-primary-ink);
+  background: var(--lx-bg); color: var(--lx-ink); font: 400 14px/1.6 var(--font-text); text-align: left; letter-spacing: 0;
+}
+@media (prefers-color-scheme: dark) {
+  .lx {
+    --lx-bg: #10141d; --lx-ink: #e9edf3; --lx-muted: #8891a1; --lx-border: #242b3a; --lx-input: #2d3546; --lx-fill: #1b2130;
+    --lx-code: #0d1118; --lx-fn: #6cc9dc; --lx-primary: #5ab9fc; --lx-primary-ink: #0a0d14; --lx-psoft: #12263a; --lx-psoft-ink: #9dd5ff;
+    --lx-agent: #5fd3a0; --lx-agent-soft: #10281e; --lx-amber: #f2c46b; --lx-bad: #ff7b6e;
+  }
+}
+.lx svg { flex: none; }
+.lx code { padding: 1px 6px; border-radius: 4px; background: var(--lx-fill); font: 400 .9em var(--font-mono); }
+/* 课时页代码着色输出的 Tailwind 类名 */
+.lx .text-primary { color: var(--lx-primary); }
+.lx .text-role-agent { color: var(--lx-agent); }
+.lx .text-status-amber { color: var(--lx-amber); }
+.lx .text-code-fn { color: var(--lx-fn); }
+.lx .text-muted-foreground { color: var(--lx-muted); }
+.lx .italic { font-style: italic; }
+.lx .text-muted-foreground\/55 { color: color-mix(in oklab, var(--lx-muted) 55%, transparent); }
+.lx .text-destructive { color: var(--lx-bad); text-decoration: underline wavy var(--lx-bad); text-underline-offset: 4px; }
+
+.lx-btn { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: 4px; background: var(--lx-primary); color: var(--lx-primary-ink); font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.lx-btn--outline { border-color: var(--lx-input); background: var(--lx-bg); color: var(--lx-ink); }
+.lx-btn--ghost { background: transparent; color: var(--lx-ink); }
+.lx-btn--sm { height: 28px; font-size: 13px; }
+.lx-btn--xs { height: 24px; padding: 0 8px; font-size: 12px; }
+.lx-btn kbd { margin-left: 4px; font: 400 11px/1 var(--font-mono); opacity: .7; }
+
+/* 整页窗口 */
+.lx-win { container: lxwin / inline-size; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--lx-border); border-radius: 8px; box-shadow: 0 30px 60px -24px rgb(8 12 20 / .45); }
+.lx-win--typing { height: 660px; }
+.lab-workspace { margin-top: var(--s-7); }
+.lx-win--passed { height: 100%; }
+@media (max-width: 639px) { #workspace .lab-workspace { flex: none; } .lx-win--passed { height: auto; } .lx-win--passed .lx-code { flex: none; } }
+.lx-top { display: flex; flex: none; align-items: center; gap: 12px; height: 52px; padding: 0 16px; border-bottom: 1px solid var(--lx-border); }
+.lx-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; letter-spacing: -.01em; white-space: nowrap; }
+.lx-brand svg { width: 18px; height: 18px; fill: var(--lx-primary); }
+.lx-crumb { flex: 1; min-width: 0; overflow: hidden; color: var(--lx-muted); white-space: nowrap; text-overflow: ellipsis; }
+.lx-crumb b { color: var(--lx-ink); font-weight: 500; }
+.lx-dots { display: flex; align-items: center; gap: 2px; }
+.lx-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--lx-border); }
+.lx-dots i.is-gap { margin-left: 4px; }
+.lx-dots i.is-done { background: var(--lx-agent); }
+.lx-dots i.is-on { width: 8px; height: 8px; margin: 0 4px; background: var(--lx-primary); outline: 1px solid var(--lx-primary); outline-offset: 2px; }
+.lx-switch { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 1px solid var(--lx-border); border-radius: 6px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.lx-switch i { position: relative; width: 24px; height: 14px; border-radius: 99px; background: var(--lx-input); }
+.lx-switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--lx-bg); }
+.lx-body { display: grid; flex: 1; grid-template-columns: minmax(0, 33fr) minmax(0, 67fr); min-height: 0; }
+
+.lx-lesson { overflow: hidden; padding: 24px 28px; border-right: 1px solid var(--lx-border); }
+.lx-lesson .lx-p { margin: 0 0 12px; }
+.lx-lesson__chapter { font-size: 12px; color: var(--lx-muted); }
+.lx-lesson__title { margin: 4px 0 14px; font-size: 24px; font-weight: 500; line-height: 1.375; letter-spacing: -.025em; }
+.lx-goal { margin-bottom: 16px; padding: 8px 12px; border-left: 3px solid var(--lx-primary); border-radius: 0 6px 6px 0; background: var(--lx-psoft); color: var(--lx-psoft-ink); }
+.lx-lesson__h { margin: 20px 0 8px; font-size: 13px; font-weight: 500; color: var(--lx-muted); }
+.lx-lesson ol { margin: 0 0 12px; padding-left: 20px; list-style: decimal; }
+.lx-lesson li + li { margin-top: 6px; }
+.lx-details { margin: 16px 0; padding: 8px 12px; border: 1px solid var(--lx-border); border-radius: 8px; color: var(--lx-muted); }
+.lx-details::before { content: "▸ "; }
+.lx-hint { padding: 4px 10px; font-size: 13px; color: var(--lx-muted); }
+.lx-done { margin-top: 20px; padding: 14px 16px; border: 1px solid var(--lx-agent); border-radius: 8px; background: var(--lx-agent-soft); }
+.lx-done__title { margin-bottom: 6px; font-weight: 500; color: var(--lx-agent); }
+.lx-done__next { margin: 8px 0 12px; font-size: 13px; color: var(--lx-muted); }
+
+.lx-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+/* 文件栏写在代码后面、用 order 排到上面：右边「敲到第几行」是 CSS 计数器数出来的，要在代码之后才数得全 */
+.lx-editor { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; counter-reset: typed; }
+.lx-file { display: flex; flex: none; order: -1; align-items: center; gap: 12px; min-height: 36px; padding: 6px 12px; border-bottom: 1px solid var(--lx-border); font-size: 12px; color: var(--lx-muted); white-space: nowrap; }
+.lx-file__name { font-family: var(--font-mono); }
+.lx-file__right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.lx-file__right svg { width: 14px; height: 14px; }
+.lx-prog { display: var(--lx-prog, inline); }
+.lx-prog::before { content: "照着灰色代码敲 · " counter(typed) "/" attr(data-total) " 行"; }
+.lx-prog-done { display: var(--lx-prog-done, none); font-weight: 500; color: var(--lx-agent); }
+.lx-bar { width: 80px; height: 4px; overflow: hidden; border-radius: 99px; background: var(--lx-border); }
+.lx-bar > i { display: block; width: 0; height: 100%; background: var(--lx-bar, var(--lx-primary)); transition: width .3s var(--ease, ease); }
+.lx-win--passed .lx-file { --lx-prog-done: inline; --lx-bar: var(--lx-agent); }
+.lx-win--passed .lx-bar > i { width: 100%; }
+
+/* 代码：左边 54px 是行号槽，底色比代码区深一点；待写的行浅蓝底，行号蓝色，敲完变绿 */
+.lx-code { flex: 1; min-height: 0; margin: 0; padding: 12px 0; overflow: hidden; overflow-wrap: anywhere; background: linear-gradient(to right, var(--lx-code) 54px, color-mix(in oklab, var(--lx-code) 60%, var(--lx-bg)) 54px); color: var(--lx-ink); font: 400 13px/20px var(--font-mono); white-space: pre-wrap; }
+.lx-ln { position: relative; display: grid; min-height: 20px; padding: 0 16px 0 58px; }
+.lx-ln > span { grid-area: 1 / 1; }
+.lx-ln::before { content: attr(data-n); position: absolute; top: 0; left: 6px; width: 28px; color: color-mix(in oklab, var(--lx-muted) 60%, transparent); text-align: right; }
+.lx-ln.is-todo { background: linear-gradient(to right, transparent 54px, var(--lx-psoft) 54px); }
+.lx-ln.is-todo::before { color: var(--lx-primary); }
+.lx-ln.is-done::before { color: var(--lx-agent); }
+.lx-ln.is-wrong::before { color: var(--lx-bad); font-weight: 600; }
+.lx-ln > .lx-typed { counter-increment: typed; transition: opacity .2s var(--ease, ease); }
+.lx-win .lx-ln > .lx-typed.is-off { counter-increment: none; opacity: 0; transform: none; }
+.lx-ln.is-todo:has(> .lx-typed:not(.is-off)) { background: none; }
+.lx-ln.is-todo:has(> .lx-typed:not(.is-off))::before { color: var(--lx-agent); }
+.lx-ln:has(> .lx-typed:not(.is-off)) > .lx-ghost { opacity: 0; }
+/* 光标停在下一行要敲的地方 */
+.lx-code > .lx-ln:nth-child(1 of :has(> .lx-typed.is-off)) .lx-ghost > span:last-child::before { content: ""; display: inline-block; width: 1px; height: 15px; margin-right: -1px; vertical-align: -3px; background: var(--lx-ink); }
+
+.lx-tools { display: flex; flex: none; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--lx-border); }
+.lx-tools__status { flex: 1; min-width: 0; overflow: hidden; font-size: 12.5px; color: var(--lx-muted); white-space: nowrap; text-overflow: ellipsis; }
+.lx-tabs { display: flex; flex: none; gap: 4px; padding: 0 8px; border-bottom: 1px solid var(--lx-border); font-size: 13px; color: var(--lx-muted); }
+.lx-main .lx-tabs { border-top: 1px solid var(--lx-border); }
+.lx-tabs > span { display: inline-flex; align-items: center; gap: 6px; padding: 8px; }
+.lx-tabs > .is-on { color: var(--lx-ink); box-shadow: inset 0 -2px 0 var(--lx-primary); }
+.lx-tabs em { padding: 0 5px; border-radius: 4px; background: var(--lx-agent-soft); color: var(--lx-agent); font: 400 11px/18px var(--font-mono); }
+.lx-empty { flex: 1; padding: 12px; font-size: 13px; color: var(--lx-muted); }
+
+.lx-checks { padding: 12px; }
+.lx-checks__all { margin-bottom: 6px; padding: 8px 12px; border-radius: 4px; background: var(--lx-agent-soft); color: var(--lx-agent); font-weight: 500; }
+.lx-checks__all.is-bad { background: color-mix(in oklab, var(--lx-bad) 12%, var(--lx-bg)); color: var(--lx-bad); }
+.lx-checks__row { display: flex; align-items: center; gap: 10px; padding: 6px 4px; border-bottom: 1px solid var(--lx-border); }
+.lx-checks__row:last-child { border-bottom: 0; }
+.lx-checks__row > svg { color: var(--lx-agent); }
+.lx-checks__row.is-wait { color: var(--lx-muted); }
+.lx-x, .lx-o { flex: none; position: relative; width: 14px; height: 14px; }
+.lx-x::before, .lx-x::after { content: ""; position: absolute; top: 6px; left: 1px; width: 12px; height: 2px; border-radius: 1px; background: var(--lx-bad); transform: rotate(45deg); }
+.lx-x::after { transform: rotate(-45deg); }
+.lx-o { border: 1.5px solid var(--lx-input); border-radius: 50%; }
+.lx-checks__why { margin: 2px 0 6px 28px; padding: 6px 8px; border-radius: 4px; background: color-mix(in oklab, var(--lx-bad) 10%, var(--lx-bg)); color: var(--lx-bad); font: 400 12px/1.5 var(--font-mono); }
+
+/* 卡片：结果区和编辑器的一块 */
+.lx-card { overflow: hidden; border: 1px solid var(--lx-border); border-radius: 6px; font-size: 13px; }
+.lx-card .lx-checks { font-size: 13px; }
+.lx-out { padding: 10px 14px 14px; }
+.lx-out__label { margin-bottom: 6px; font-size: 12px; color: var(--lx-muted); }
+.lx-json { margin: 0; font: 400 12.5px/1.6 var(--font-mono); white-space: pre-wrap; }
+
+/* 轨迹 */
+.lx-trace__sum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px 6px; font-size: 12px; color: var(--lx-muted); }
+.lx-chip { padding: 1px 8px; border: 1px solid var(--lx-border); border-radius: 99px; color: var(--lx-ink); }
+.lx-chip--ok { border-color: color-mix(in oklab, var(--lx-agent) 60%, transparent); color: var(--lx-agent); }
+.lx-flow { padding: 6px 14px 14px; }
+.lx-node { position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; padding-bottom: 14px; }
+.lx-node::before { content: ""; position: absolute; top: 24px; bottom: 2px; left: 9.5px; width: 1px; background: var(--lx-border); }
+.lx-node:last-child::before { display: none; }
+.lx-node b { font-weight: 500; }
+.lx-node p { margin: 0; }
+.lx-node__dot { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--lx-input); border-radius: 50%; background: var(--lx-bg); color: var(--lx-muted); }
+.lx-node__dot.is-model { border-color: var(--lx-primary); color: var(--lx-primary); }
+.lx-node__dot.is-ok { border-color: var(--lx-agent); color: var(--lx-agent); }
+.lx-meta, .lx-link { margin-left: 8px; font-size: 12px; color: var(--lx-muted); }
+.lx-link { color: var(--lx-primary); }
+.lx-tool { margin-top: 8px; border: 1px solid var(--lx-border); border-radius: 6px; font-size: 12px; }
+.lx-tool__head { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--lx-border); }
+.lx-tool__head code { padding: 0; background: none; font-weight: 500; }
+.lx-tool__row { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 8px; padding: 6px 10px 0; color: var(--lx-muted); }
+.lx-tool__row code { padding: 0; background: none; color: var(--lx-ink); font-size: 11.5px; word-break: break-all; }
+.lx-tool__back { padding: 2px 10px 8px 50px; font-size: 11.5px; color: var(--lx-muted); }
+.lx-raw { margin-top: 8px; overflow: hidden; border: 1px solid var(--lx-border); border-left: 2px solid color-mix(in oklab, var(--lx-primary) 60%, transparent); border-radius: 6px; }
+.lx-raw__head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--lx-border); background: color-mix(in oklab, var(--lx-fill) 40%, var(--lx-bg)); font-size: 12px; font-weight: 500; }
+.lx-raw__head code { padding: 0 4px; font-size: 11px; font-weight: 400; }
+.lx-raw__in { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; background: var(--lx-psoft); color: var(--lx-primary); }
+.lx-raw__meta { display: flex; align-items: center; gap: 6px; margin-left: auto; font-size: 11px; font-weight: 400; color: var(--lx-muted); }
+.lx-raw__meta i { width: 10px; height: 10px; margin-left: 6px; border-radius: 2px; background: var(--lx-psoft); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--lx-primary) 40%, transparent); }
+.lx-raw pre { margin: 0; padding: 8px 10px; background: color-mix(in oklab, var(--lx-code) 60%, var(--lx-bg)); font: 400 11.5px/1.6 var(--font-mono); white-space: pre-wrap; word-break: break-all; }
+.lx-raw pre > span { display: block; }
+.lx-raw pre > .is-new { margin: 0 -10px; padding: 0 10px; background: var(--lx-psoft); }
+.lx-answer { margin-top: 8px; padding: 8px 12px; border: 1px solid color-mix(in oklab, var(--lx-agent) 50%, transparent); border-radius: 6px; background: var(--lx-agent-soft); }
+
+/* 窗口变窄时照课时页的响应式收起：先收进度点，再收次要按钮，最后只留编辑器 */
+@container lxwin (max-width: 1200px) { .lx-dots { display: none; } }
+@container lxwin (max-width: 900px) { .lx-wide, .lx-tools__status, .lx-file__right > .lx-btn, .lx-file__right > svg { display: none; } }
+@container lxwin (max-width: 700px) {
+  .lx-body { grid-template-columns: minmax(0, 1fr); }
+  .lx-lesson, .lx-crumb, .lx-switch, .lx-top > .lx-btn--ghost { display: none; }
+  .lx-top > .lx-btn--outline { margin-left: auto; }
+  .lx-tools > .lx-btn--ghost { display: none; }
+}
+@container lxwin (max-width: 480px) { .lx-bar, .lx-tools kbd { display: none; } }
+
+/* 首屏：课时页窗口从天空色亮画框里升起来，比套件默认的 880 宽，装得下课文和编辑器两栏 */
+.hero--centred .hero__window > .lx-win { width: min(1160px, calc(100% - 2 * var(--s-6))); }
+/* 画框：天空色光照底，顶上亮一点、往下略深，和页面的蓝黑配色同一个色相 */
+.hero--centred .hero__window { background: radial-gradient(70% 90% at 50% 0%, var(--ground-surface), transparent 70%), linear-gradient(var(--ground-bg), color-mix(in oklab, var(--ground-bg) 82%, var(--ground-accent))); }
+.hero--centred h1 { max-width: 12em; text-wrap: balance; word-break: keep-all; }
+.hero--centred .hero__lead { max-width: 34em; text-wrap: balance; }
