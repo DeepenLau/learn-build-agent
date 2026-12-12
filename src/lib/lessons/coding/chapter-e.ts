@@ -570,20 +570,24 @@ async function main() {
       '同一个 Agent 有两种跑法：在终端里交互，用户随时能点确认；或者一次性运行，比如放进 CI 里跑脚本，旁边没有人。pi 的交互模式和 print 模式（<code>pi -p</code>）就是这样。',
       '5.2 的权限钩子默认总有人能回答确认框。起点代码在 print 模式下也弹了确认（看输出面板里的 [确认] 那一行）。这里的模拟用户会点 "拒绝"；换成真实环境，程序就停在那儿等一个不存在的人。',
       'pi 的 permission-gate 示例先看有没有界面：有界面弹窗确认，没有界面直接拦下。',
+      '这一课里，你的代码在 interactive 模式下调用 <code>confirm</code>，页面会真的弹出确认框，运行停在那里等你点。起点代码和「提交」时的检查还是由模拟用户回答。',
     ],
     task: [
       '<code>main</code> 里按 <code>MODE</code> 决定界面：interactive 时是 <code>{ confirm }</code>，print 时是 <code>null</code>。',
-      '<code>makeGate</code> 里，危险命令碰上 <code>ui</code> 是 null，直接返回 <code>{ block: true, reason }</code>，原因里写明 "没有界面" 和命令本身。',
+      '<code>makeGate</code> 里，危险命令碰上 <code>ui</code> 是 null，直接返回 <code>{ block: true, reason }</code>，原因里写明 "没有界面" 和命令本身，再叮嘱模型不要换别的命令绕过。',
     ],
     api: [
-      ['await confirm(question)', '已提供的确认框，模拟用户默认拒绝。'],
+      ['await confirm(question)', '已提供的确认框。「运行」你的代码时由你来点；起点代码和检查里，模拟用户默认拒绝。'],
       ['agentLoop({ ..., beforeToolCall })', '已提供，执行工具前调用钩子。'],
       ['bashTool', '已提供。'],
     ],
     hints: ['<code>const ui = MODE === "interactive" ? { confirm } : null;</code>', '没有界面的判断放在 confirm 之前。'],
-    after: '界面能提供的东西（确认框、插话、进度显示）都可能不存在，钩子和循环要先问一句 "有没有"。没有界面时宁可拦下，也不能默认放行或者一直等。想在 CI 里放行某几条危险命令，就另外列一份白名单。',
-    tryNext: '把 MODE 改成 "interactive" 再运行，对比输出面板里多出的那一行。',
+    after: '界面能提供的东西（确认框、插话、进度显示）都可能不存在，钩子和循环要先问一句 "有没有"。没有界面时宁可拦下，也不能默认放行或者一直等。想在 CI 里放行某几条危险命令，就另外列一份白名单。reason 会原样交给模型。只说 "拦下了" 的话，真实模型常常换个写法再试：rm -r 被拦，就改成 rm dist/bundle.js，这条不带 -r，DANGEROUS 里的正则认不出来。所以 reason 里要叮嘱它别绕过；正则黑名单本身也拦不全。',
+    tryNext: '把 const MODE 那一行的 "print" 改成 "interactive"（makeGate(ui) 不用动）再运行：页面会弹出确认框，运行停在那里等你。点同意，dist 真的会被删掉，「项目」页签里看得到；再运行一次点拒绝，看看模型怎么回应。',
     file: 'headless-confirm.ts', provides: ['bashTool', 'confirm', 'agentLoop'], exports: ['main', 'makeGate'],
+    // 真实模型删目录前会先用 bash 查好几轮（看 dist 里有什么、是不是构建产物），被拦下后还要一轮来回答
+    realCap: 12,
+    askUser: true,
     starter: `// 已提供：bashTool、confirm()、agentLoop()
 
 const DANGEROUS = [/\\brm\\s+-\\w*r/, /\\bsudo\\b/, /\\bchmod\\s+777\\b/];
@@ -630,7 +634,10 @@ function makeGate(ui: UI | null) {
 @@    if (!ui)
 @@      return {
 @@        block: true,
-@@        reason: "当前没有界面，没法请用户确认：" + command,
+@@        reason:
+@@          "当前没有界面，没法请用户确认：" +
+@@          command +
+@@          "。不要换别的命令绕过，把这条命令交给用户自己运行",
 @@      };
     const ok = await ui.confirm("要运行危险命令：" + command + "，确定吗？");
     if (!ok) return { block: true, reason: "用户没有同意运行：" + command };

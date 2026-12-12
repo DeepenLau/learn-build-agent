@@ -47,6 +47,39 @@ function diff(base: string[], keys: string[]) {
   return { added, kept: added.filter((a) => !a).length };
 }
 
+const textOf = (item: { content?: unknown }) =>
+  typeof item.content === 'string' ? item.content : Array.isArray(item.content) ? item.content.map((c: { text?: string }) => c?.text ?? '').join('') : '';
+
+/**
+ * 粗略估算一次请求有多少 token：消息文字、工具参数、工具结果和 instructions 的字符数除以 4。
+ * 和模拟模型判断上下文上限的算法一样，所以和 400 报错里的数字对得上。
+ */
+export function estimateTokens(request: { input?: unknown; instructions?: unknown } | undefined): number {
+  const chars = inputItems(request?.input).reduce((sum: number, raw) => {
+    if (typeof raw === 'string') return sum + raw.length;
+    const item = (raw ?? {}) as { content?: unknown; output?: unknown; arguments?: unknown };
+    return sum + textOf(item).length + (typeof item.output === 'string' ? item.output.length : 0) + (typeof item.arguments === 'string' ? item.arguments.length : 0);
+  }, 0) + (typeof request?.instructions === 'string' ? request.instructions.length : 0);
+  return Math.ceil(chars / 4);
+}
+
+/** 一轮 input 里的一项，轨迹面板只用到这几个字段。 */
+export type InputItem = { role?: string; type?: string; content?: unknown; name?: string; arguments?: string; output?: unknown; summary?: { text?: string }[] };
+const isUserMessage = (it: InputItem) => it?.role === 'user';
+
+/**
+ * 一轮 input 里要单独画出来的部分。新开的一轮：末尾连着的用户消息是这次说的话，前面的是带进来的之前的对话
+ * （读回的会话、压缩后的上下文），系统消息不算。接着上一轮的：只画新增的用户消息（插话）。
+ */
+export function splitInput(round: TraceRound): { history: InputItem[]; users: InputItem[] } {
+  const items = round.items as InputItem[];
+  if (!round.fresh) return { history: [], users: items.filter((it, k) => round.added[k] && isUserMessage(it)) };
+  let tail = items.length;
+  while (tail > 0 && isUserMessage(items[tail - 1])) tail--;
+  const history = items.slice(0, tail).filter((it) => it?.role !== 'system' && it?.role !== 'developer');
+  return { history, users: items.slice(tail) };
+}
+
 /** 把平铺的轨迹整理成按轮次分组的视图。 */
 export function groupTrace(steps: TraceStep[]): TraceEntry[] {
   const entries: TraceEntry[] = [];
@@ -82,9 +115,17 @@ export function groupTrace(steps: TraceStep[]): TraceEntry[] {
       rounds.push({ round, keys });
       entries.push(round);
     } else if (step.kind === 'tool') {
-      // 挂到紧挨着的、请求了工具的那一轮：执行工具时发生的文件读写、命令等都算这一轮的。
+      // outside：平台的循环记下的、不在任何一次工具调用里的步骤（比如 onMessage 写会话文件），单独成行
+      if (step.outside) { entries.push({ kind: 'tool', step }); continue; }
+      // 挂到最近的、请求了工具的那一轮（跳过中间单独成行的 outside 步骤）：执行工具时发生的文件读写、命令等都算这一轮的。
       // 程序自己直接调的工具（前面没有请求工具的那一轮）单独成行
-      const last = entries[entries.length - 1];
+      let j = entries.length - 1;
+      while (j >= 0) {
+        const e = entries[j];
+        if (e.kind !== 'tool' || !e.step.outside) break;
+        j--;
+      }
+      const last = entries[j];
       if (last && last.kind === 'round' && requestedCalls(finalAttempt(last)) > 0) last.tools.push(step);
       else entries.push({ kind: 'tool', step });
     } else {

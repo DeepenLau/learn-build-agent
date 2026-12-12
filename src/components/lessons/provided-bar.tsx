@@ -46,7 +46,7 @@ export function ProvidedView({ course, preview, codeClassName }: { course: Cours
           <span className="text-xs text-muted-foreground">
             {preview.from
               ? <>出自 <Link href={lessonHref(course, preview.from.id)} className="text-primary hover:underline">{preview.from.num} {preview.from.title}</Link></>
-              : '课程模拟的，不用自己写'}
+              : preview.code ? '课程模拟的，不用自己写，下面是简化版实现' : '课程模拟的，不用自己写'}
           </span>
         </div>
         {preview.desc && <p className="mt-1 text-muted-foreground">{preview.desc}</p>}

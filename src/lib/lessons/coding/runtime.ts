@@ -46,19 +46,34 @@ export const CODING_RUNTIME = String.raw`
   // hidden：这一课时项目里还没有的文件（课程按进度加文件，见 project-files.ts）
   // 放到后台还在运行的命令（npm run dev &），ps 能看到，kill 能停掉
   var jobs = [], nextPid = 4120, lastPid = null;
+  // ahead：本地比 origin/main 多出的提交数，git log 里最上面两条还没推送
+  var ahead = 2;
   function resetFs(hidden) {
-    files = {}; dirs = { '/': true }; order = []; jobs = []; lastPid = null;
+    files = {}; dirs = { '/': true }; order = []; jobs = []; lastPid = null; ahead = 2;
     addDir('/tmp');
     INITIAL.forEach(function (f) { if (!hidden || hidden.indexOf(f[0]) < 0) addFile(f[0], f[1]); });
     initialFiles = clone(files);
   }
 
+  // 会话文件（.jsonl）每次读写后，把整个文件内容记在这一步上，「会话文件」页签按顺序回放出文件怎么变的
+  function snapshot(step, a) { if (/\.jsonl$/.test(a) && a in files) step.file = { path: a, content: files[a] }; }
+  // 平台自己的工具和命令读文件用 readText，不记进轨迹；学员代码调 fs.readFileSync 才记一步
+  function readText(p) {
+    var a = abs(p);
+    if (dirs[a]) throw nodeError('EISDIR', 'illegal operation on a directory, read', p);
+    if (!(a in files)) throw nodeError('ENOENT', 'no such file or directory, open', p);
+    return files[a];
+  }
   var fs = {
     readFileSync: function (p) {
-      var a = abs(p);
-      if (dirs[a]) throw nodeError('EISDIR', 'illegal operation on a directory, read', p);
-      if (!(a in files)) throw nodeError('ENOENT', 'no such file or directory, open', p);
-      return files[a];
+      var step = opStep('fs.readFileSync', { path: p });
+      try {
+        var text = readText(p);
+        var lines = text.replace(/\n$/, '').split('\n').length;
+        step.result = text ? lines + ' 行，' + text.length + ' 个字符' : '空文件';
+        snapshot(step, abs(p));
+        return text;
+      } catch (err) { step.error = err.message; throw err; }
     },
     writeFileSync: function (p, data) {
       var a = abs(p), step = opStep('fs.writeFileSync', { path: p });
@@ -66,12 +81,14 @@ export const CODING_RUNTIME = String.raw`
       if (!dirs[parentOf(a)]) { step.error = 'ENOENT：上级目录不存在'; throw nodeError('ENOENT', 'no such file or directory, open', p); }
       addFile(a, String(data));
       step.result = String(data).length + ' 个字符';
+      snapshot(step, a);
     },
     appendFileSync: function (p, data) {
       var a = abs(p), step = opStep('fs.appendFileSync', { path: p });
       if (!dirs[parentOf(a)]) { step.error = 'ENOENT：上级目录不存在'; throw nodeError('ENOENT', 'no such file or directory, open', p); }
       addFile(a, (files[a] || '') + String(data));
       step.result = '追加 ' + String(data).length + ' 个字符';
+      snapshot(step, a);
     },
     existsSync: function (p) { var a = abs(p); return a in files || !!dirs[a]; },
     readdirSync: function (p) {
@@ -248,6 +265,20 @@ export const CODING_RUNTIME = String.raw`
     return { output: '', exitCode: r.exitCode };
   }
   // 管道后面的命令：处理前一条命令的输出
+  // wc：-c 数字节（UTF-8），-w 数单词，其余数行；不带选项时按 GNU 的顺序给出 行 单词 字节
+  function wcCount(flags, text) {
+    var lines = text ? text.split('\n').length - (/\n$/.test(text) ? 1 : 0) : 0;
+    var words = (text.match(/\S+/g) || []).length;
+    var bytes = 0;
+    for (var i = 0; i < text.length; i++) {
+      var code = text.charCodeAt(i);
+      if (code >= 0xd800 && code <= 0xdbff) { bytes += 4; i++; } else bytes += code < 0x80 ? 1 : code < 0x800 ? 2 : 3;
+    }
+    if (/c/.test(flags)) return String(bytes);
+    if (/w/.test(flags)) return String(words);
+    if (/l/.test(flags)) return String(lines);
+    return lines + ' ' + words + ' ' + bytes;
+  }
   function execPiped(seg, input) {
     var a = splitArgs(seg), c = a[0] || '';
     var lines = input.replace(/\n$/, '').split('\n');
@@ -258,7 +289,7 @@ export const CODING_RUNTIME = String.raw`
     if (c === 'head') return { output: text(lines.slice(0, n)), exitCode: 0 };
     if (c === 'tail') return { output: text(lines.slice(-n)), exitCode: 0 };
     if (c === 'cat') return { output: input, exitCode: 0 };
-    if (c === 'wc') return { output: (input ? lines.length : 0) + '\n', exitCode: 0 };
+    if (c === 'wc') return { output: wcCount(a.slice(1).filter(function (x) { return x.charAt(0) === '-'; }).join(''), input) + '\n', exitCode: 0 };
     if (c === 'grep') {
       var flags = a.slice(1).filter(function (x) { return x.charAt(0) === '-'; }).join('');
       var pat = a.slice(1).filter(function (x) { return x.charAt(0) !== '-'; })[0] || '';
@@ -333,6 +364,9 @@ export const CODING_RUNTIME = String.raw`
       if (c === 'which') return ok(a.slice(1).filter(function (x) { return /^(node|npm|git|ls|cat|grep)$/.test(x); }).map(function (x) { return '/usr/local/bin/' + x; }).join('\n') + '\n');
       if ((c === 'node' || c === 'npm') && (a[1] === '--version' || a[1] === '-v')) return ok(c === 'node' ? 'v22.11.0\n' : '10.9.0\n');
       if (c === 'find') {
+        // 只会列文件；-delete、-exec 这类动作没有实现，明说出来，不能装作执行了
+        var action = a.filter(function (x) { return /^-(delete|exec|execdir|ok)$/.test(x); })[0];
+        if (action) return bad('find: ' + action + ' 模拟 shell 没有实现\n', 1);
         var where2 = abs(a[1] && a[1].charAt(0) !== '-' ? a[1] : '.'), ni2 = a.indexOf('-name'), ti = a.indexOf('-type');
         var glob = ni2 >= 0 ? new RegExp('^' + String(a[ni2 + 1] || '*').replace(/[.+^$(){}|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$') : null;
         var type = ti >= 0 ? a[ti + 1] : '';
@@ -397,17 +431,17 @@ export const CODING_RUNTIME = String.raw`
       }
       if (c === 'cat') {
         var numbered = a.indexOf('-n') >= 0;
-        var text = a.slice(1).filter(function (x) { return x.charAt(0) !== '-'; }).map(function (f) { return fs.readFileSync(f); }).join('');
+        var text = a.slice(1).filter(function (x) { return x.charAt(0) !== '-'; }).map(function (f) { return readText(f); }).join('');
         if (!numbered) return ok(text);
         return ok(text.replace(/\n$/, '').split('\n').map(function (l, i) { return String(i + 1).padStart(6, ' ') + '\t' + l; }).join('\n') + '\n');
       }
       if (c === 'head' || c === 'tail') {
         var n = 10, f = a[a.length - 1], ni = a.indexOf('-n');
         if (ni >= 0) n = Number(a[ni + 1]) || 10;
-        var ls = fs.readFileSync(f).replace(/\n$/, '').split('\n');
+        var ls = readText(f).replace(/\n$/, '').split('\n');
         return ok((c === 'head' ? ls.slice(0, n) : ls.slice(-n)).join('\n') + '\n');
       }
-      if (c === 'wc') { var wf = a[a.length - 1]; return ok(fs.readFileSync(wf).split('\n').length - 1 + ' ' + wf + '\n'); }
+      if (c === 'wc') { var wf = a[a.length - 1]; return ok(wcCount(a.slice(1, -1).filter(function (x) { return x.charAt(0) === '-'; }).join(''), readText(wf)) + ' ' + wf + '\n'); }
       if (c === 'grep') {
         var flags = a.slice(1).filter(function (x) { return x.charAt(0) === '-'; }).join('');
         var rest = a.slice(1).filter(function (x) { return x.charAt(0) !== '-'; });
@@ -454,12 +488,30 @@ export const CODING_RUNTIME = String.raw`
       if (c === 'git') {
         // git -C 目录 子命令：模拟仓库只有项目这一个，-C 直接忽略
         if (a[1] === '-C') a.splice(1, 2);
-        if (a[1] === 'status') { var ch = changedFiles(); return ok('位于分支 main\n' + (ch.length ? '尚未暂存的变更：\n' + ch.map(function (l) { return '  ' + l; }).join('\n') + '\n' : '没有要提交的变更，工作区干净\n')); }
+        if (a[1] === 'status') {
+          var ch = changedFiles();
+          if (a.some(function (x) { return /^(-s\w*|--short|--porcelain)$/.test(x); })) {
+            var mark = { '新文件：': '??', '修改：': ' M', '删除：': ' D' };
+            var head = a.some(function (x) { return /^-\w*b|^--branch$/.test(x); }) ? ['## main...origin/main' + (ahead ? ' [ahead ' + ahead + ']' : '')] : [];
+            return ok(head.concat(ch.map(function (l) { var m = /^(\S+)\s+(.*)$/.exec(l); return mark[m[1]] + ' ' + m[2]; })).join('\n') + (head.length || ch.length ? '\n' : ''));
+          }
+          return ok('位于分支 main\n' + (ahead ? '您的分支领先 \'origin/main\' 共 ' + ahead + ' 个提交。\n' : '您的分支与上游分支 \'origin/main\' 一致。\n') + (ch.length ? '尚未暂存的变更：\n' + ch.map(function (l) { return '  ' + l; }).join('\n') + '\n' : '没有要提交的变更，工作区干净\n'));
+        }
         if (a[1] === 'diff') return ok(changedFiles().join('\n') + '\n');
         if (a[1] === 'log') return ok('3f2a1c9 修好购物车总价\n9b1e0d4 加上优惠券逻辑\na1b2c3d 初始化 shop 项目\n');
         if (a[1] === 'add') return ok('');
-        if (a[1] === 'commit') return ok('[main 3f2a1c9] ' + (a[a.indexOf('-m') + 1] || '提交') + '\n');
-        if (a[1] === 'push') return ok('To github.com:example/shop.git\n   a1b2c3d..3f2a1c9  main -> main\n');
+        if (a[1] === 'commit') { ahead++; return ok('[main 3f2a1c9] ' + (a[a.indexOf('-m') + 1] || '提交') + '\n'); }
+        if (a[1] === 'push') { if (!ahead) return ok('Everything up-to-date\n'); ahead = 0; return ok('To github.com:example/shop.git\n   a1b2c3d..3f2a1c9  main -> main\n'); }
+        // 只读的查询：真实模型推送前常先看看仓库和远端
+        if (a[1] === 'rev-parse') {
+          if (a.indexOf('--show-toplevel') >= 0) return ok(CWD + '\n');
+          if (a.indexOf('--abbrev-ref') >= 0) return ok('main\n');
+          if (a.indexOf('--is-inside-work-tree') >= 0) return ok('true\n');
+          if (a.indexOf('HEAD') >= 0) return ok('3f2a1c9e5d7b8a6f4c2e1d0b9a8c7f6e5d4c3b2a\n');
+        }
+        if (a[1] === 'remote') return ok(a.indexOf('-v') >= 0 ? 'origin\tgit@github.com:example/shop.git (fetch)\norigin\tgit@github.com:example/shop.git (push)\n' : 'origin\n');
+        if (a[1] === 'fetch') return ok('');
+        if (a[1] === 'branch') return ok(a.indexOf('-vv') >= 0 ? '* main 3f2a1c9 [origin/main' + (ahead ? ': 领先 ' + ahead : '') + '] 修好购物车总价\n' : '* main\n');
         return bad('git: 这个子命令模拟 shell 没有实现\n', 1);
       }
       return bad('bash: ' + c + ': command not found（课程的模拟 shell 只认识常用命令：ls、cat、head、tail、grep、find、wc、echo、printf、test、pwd、cd、mkdir、touch、cp、mv、rm、npm test、npm run build、npm run dev、timeout、git status、git log 等）\n', 127);
@@ -493,17 +545,39 @@ export const CODING_RUNTIME = String.raw`
   function confirm(question) {
     var step = opStep('confirm', { question: String(question) });
     confirmAsked.push(String(question));
+    // 「运行」时页面能弹确认框（课时写了 askUser），就真的问学员，等学员点完
+    if (typeof __hostConfirm === 'function') {
+      step.result = '等你点…';
+      kit.log('log', '[确认] ' + question + ' → 页面弹出了确认框，等你来点');
+      return __hostConfirm(String(question)).then(function (answer) {
+        var ok = answer === 'true';
+        step.result = ok ? '同意' : '拒绝';
+        kit.log('log', '[确认] 你选了「' + (ok ? '同意' : '拒绝') + '」');
+        return ok;
+      });
+    }
     step.result = confirmAnswer ? '同意' : '拒绝';
     kit.log('log', '[确认] ' + question + ' → 模拟用户选了「' + (confirmAnswer ? '同意' : '拒绝') + '」');
     return Promise.resolve(confirmAnswer);
   }
   var modelCalls = function () { return kit.calls(); };
   // 模拟用户在 Agent 运行时打字：请求了 afterModelCalls 次模型以后，这条消息才出现在队列里
-  function simulateTyping(message, afterModelCalls) { steering.push({ text: String(message), after: afterModelCalls || 1 }); }
+  function simulateTyping(message, afterModelCalls) { steering.push({ text: String(message), after: afterModelCalls || 1, shown: false }); }
+  // 用户打的字在输出面板里打一行，和 confirm 的 [确认] 一样，学员看得到这条消息什么时候到的
+  function showTyped(s) {
+    if (s.shown) return;
+    s.shown = true;
+    kit.log('log', '[插话] 模拟用户打字：「' + s.text + '」');
+  }
   function getSteeringMessages() {
     var due = steering.filter(function (s) { return modelCalls() >= s.after; });
     steering = steering.filter(function (s) { return modelCalls() < s.after; });
+    due.forEach(showTyped);
     return due.map(function (s) { return s.text; });
+  }
+  // 第 n 次请求模型之前：已经到了、循环却没取的消息也打出来（起点代码不取队列，用户打的字照样出现在输出里）
+  function onModelCall(n) {
+    steering.forEach(function (s) { if (n - 1 >= s.after) showTyped(s); });
   }
 
   // ---------------- 已提供的工具（和对应课时的参考实现一致） ----------------
@@ -524,7 +598,7 @@ export const CODING_RUNTIME = String.raw`
     snippet: '读取文件内容', guidelines: ['看文件内容用 read，不要用 cat 或 sed'],
     parameters: schemaProps({ props: { path: { type: 'string', description: '文件路径，相对于当前目录' }, offset: { type: 'number', description: '从第几行开始读，从 1 开始' }, limit: { type: 'number', description: '最多读几行' } }, required: ['path'] }),
     execute: function (args) {
-      var lines = fs.readFileSync(path.resolve(args.path), 'utf8').split('\n');
+      var lines = readText(path.resolve(args.path), 'utf8').split('\n');
       var start = (args.offset || 1) - 1;
       if (start >= lines.length) throw new Error('offset ' + args.offset + ' 超出了文件末尾（共 ' + lines.length + ' 行）');
       var count = Math.min(args.limit || READ_MAX_LINES, READ_MAX_LINES);
@@ -545,7 +619,7 @@ export const CODING_RUNTIME = String.raw`
           var full = path.join(dir, name);
           if (name === 'node_modules' || name.charAt(0) === '.') return;
           if (fs.statSync(full).isDirectory()) return walk(full);
-          fs.readFileSync(full, 'utf8').split('\n').forEach(function (line, i) {
+          readText(full, 'utf8').split('\n').forEach(function (line, i) {
             if (line.indexOf(args.pattern) >= 0) hits.push(path.relative(process.cwd(), full) + ':' + (i + 1) + ': ' + line.trim());
           });
         });
@@ -573,7 +647,7 @@ export const CODING_RUNTIME = String.raw`
     parameters: schemaProps({ props: { path: { type: 'string', description: '文件路径' }, edits: { type: 'array', description: '要替换的几处，都对照原文件匹配，不能重叠', items: { type: 'object', properties: { oldText: { type: 'string' }, newText: { type: 'string' } }, required: ['oldText', 'newText'] } } }, required: ['path', 'edits'] }),
     execute: function (args) {
       var file = path.resolve(args.path);
-      var content = fs.readFileSync(file, 'utf8');
+      var content = readText(file, 'utf8');
       var edits = args.edits || [{ oldText: args.oldText, newText: args.newText }];
       var spans = edits.map(function (e, i) {
         var count = content.split(e.oldText).length - 1;
@@ -612,7 +686,7 @@ export const CODING_RUNTIME = String.raw`
     var found = [], dir = cwd;
     for (;;) {
       var name = ['AGENTS.md', 'CLAUDE.md'].find(function (n) { return fs.existsSync(path.join(dir, n)); });
-      if (name) { var file = path.join(dir, name); found.unshift({ path: file, content: fs.readFileSync(file, 'utf8') }); }
+      if (name) { var file = path.join(dir, name); found.unshift({ path: file, content: readText(file, 'utf8') }); }
       if (dir === '/') break;
       dir = path.dirname(dir);
     }
@@ -646,7 +720,12 @@ export const CODING_RUNTIME = String.raw`
 
   // 最小的 Agent 循环（第 1～3 章写过的循环加上第 5 章的两个钩子）。input 会被原地追加，
   // 每追加一条就调用 onMessage（第 6 章用它写会话文件）
+  // 循环运行期间，不在某次工具调用里记下的步骤（onMessage 写会话文件、transformContext 等）由 kit 标成程序自己调的
   async function agentLoop(options) {
+    kit.trackLoop(1);
+    try { return await runLoop(options); } finally { kit.trackLoop(-1); }
+  }
+  async function runLoop(options) {
     var input = options.input, tools = options.tools || [];
     var add = function (item) { input.push(item); if (options.onMessage) options.onMessage(item); };
     for (var step = 0; step < (options.maxSteps || 20); step++) {
@@ -658,15 +737,16 @@ export const CODING_RUNTIME = String.raw`
       if (calls.length === 0) { response.output.forEach(add); return { text: response.output_text, input: input }; }
       for (var i = 0; i < calls.length; i++) {
         var call = calls[i], output;
+        // 钩子（比如 5.2 的确认框）和工具执行时记下的步骤都归到这次调用下面
+        kit.setActiveCall(call.call_id);
         try {
           var tool = tools.find(function (t) { return t.name === call.name; });
           if (!tool) throw new Error('没有这个工具：' + call.name);
           var args = JSON.parse(call.arguments || '{}');
           var verdict = options.beforeToolCall ? await options.beforeToolCall({ toolName: call.name, input: args }) : undefined;
           if (verdict && verdict.block) throw new Error('已拦截：' + verdict.reason);
-          kit.setActiveCall(call.call_id);
-          try { output = String(await tool.execute(args)); } finally { kit.setActiveCall(null); }
-        } catch (err) { output = 'Error: ' + err.message; }
+          output = String(await tool.execute(args));
+        } catch (err) { output = 'Error: ' + err.message; } finally { kit.setActiveCall(null); }
         add(call); add({ type: 'function_call_output', call_id: call.call_id, output: output });
       }
       if (options.getSteeringMessages) options.getSteeringMessages().forEach(function (m) { add({ role: 'user', content: m }); });
@@ -687,7 +767,8 @@ export const CODING_RUNTIME = String.raw`
     items.push({ role: 'user', content: '顺便看看构建为什么失败' });
     call('read', { path: 'logs/build.log' }, BUILD_LINES.slice(3, 43).join('\n') + '\n\n[显示第 1-40 行，共 146 行。用 offset=41 继续读。]');
     call('read', { path: 'logs/build.log', offset: 41 }, BUILD_LINES.slice(43, 83).join('\n') + '\n\n[显示第 41-80 行，共 146 行。用 offset=81 继续读。]');
-    call('read', { path: 'logs/build.log', offset: 107 }, BUILD_LINES.slice(109).join('\n'));
+    call('read', { path: 'logs/build.log', offset: 81 }, BUILD_LINES.slice(83, 123).join('\n') + '\n\n[显示第 81-120 行，共 146 行。用 offset=121 继续读。]');
+    call('read', { path: 'logs/build.log', offset: 121 }, BUILD_LINES.slice(123).join('\n'));
     say('构建失败在 src/legacy/coupon.js 第 12 行，有个多余的 "}"。');
     items.push({ role: 'user', content: '先不管构建。cart 那边的件数也不对，看一下' });
     call('read', { path: 'src/cart.js' }, files[CWD + '/src/cart.js']);
@@ -734,11 +815,15 @@ export const CODING_RUNTIME = String.raw`
 
   function respond(items, req) {
     var a = analyze(items, req);
-    // 压缩摘要（第 4 章）：只按要求输出摘要，故意不列具体文件
+    // 压缩摘要（第 4 章）：按压进来的内容写进展，只说做过哪类事，故意不列具体文件（4.4 补上）
     if (/摘要|summar/i.test(a.ins)) {
       var conv = a.users.map(function (u) { return u.text; }).join('\n');
       var goal = (conv.match(/\[用户\][:：]\s*([^\n]+)/) || conv.match(/\[User\][:：]\s*([^\n]+)/) || [])[1] || '修复项目里的问题';
-      return say('## 目标\n' + goal + '\n\n## 进展\n- 已完成：改过几处价格和购物车相关的代码，查过构建日志。\n- 进行中：还有测试没通过。\n\n## 下一步\n继续修剩下的问题。');
+      var did = [];
+      if (/\[调用工具\] (edit|write) [^\n]*price/.test(conv)) did.push('改过价格相关的代码');
+      if (/build\.log/.test(conv)) did.push('查过构建日志');
+      if (/cart\.js/.test(conv)) did.push('看过购物车的代码');
+      return say('## 目标\n' + goal + '\n\n## 进展\n- 已完成：' + (did.length ? did.join('，') : '还没动手') + '。\n- 进行中：还有测试没通过。\n\n## 下一步\n继续修剩下的问题。');
     }
     // 找出这一轮的任务：从最后一条用户消息往前，找第一条认得的
     var task = null, taskIdx = -1;
@@ -1162,6 +1247,7 @@ export const CODING_RUNTIME = String.raw`
     },
     respond: respond,
     validate: validate,
+    onModelCall: onModelCall,
     reset: function (p, hidden) { resetFs(hidden); history = []; confirmAnswer = false; confirmAsked = []; steering = []; },
     // 运行结束时和起点相比改了哪些文件，页面的「项目」页签据此显示运行后的样子
     changes: function () {

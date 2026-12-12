@@ -27,8 +27,9 @@ export const codingChapter7: Record<string, LessonData> = {
       ['agentLoop({ tools, instructions, input, beforeToolCall })', '带钩子的循环，input 会被原地追加。'],
     ],
     hints: ['guard 可以照抄 5.2 和 5.3 的两段，先判断受保护文件，再判断危险命令。', '两次 agentLoop 用的是同一个 <code>input</code>，第二次能看到第一次的全部对话。'],
-    after: 'Agent 先跑测试，读、改、再跑一遍确认全绿；推送时，钩子问了用户，用户没同意，命令就没执行。整个 mini pi 不到一百行，剩下的都是前面几章写过的部件。想继续往下，可以读 pi 的源码，看看真实的流式输出、模型切换和扩展系统是怎么做的。',
+    after: 'Agent 先跑测试，读、改、再跑一遍确认全绿。说到推送，真实模型一般读到 AGENTS.md 里的 "不要自己运行 git push" 就不推了，把命令交给你，钩子用不上；模拟模型会去推，这时钩子弹出确认，模拟用户没同意，命令就没执行。规矩写进提示词，模型可能照做也可能不照做；钩子不管模型怎么想都会拦。整个 mini pi 不到一百行，剩下的都是前面几章写过的部件。想继续往下，可以读 pi 的源码，看看真实的流式输出、模型切换和扩展系统是怎么做的。',
     tryNext: '把团队约定里的 "不要自己运行 git push" 删掉，再想想 guard 还拦不拦得住。',
+    modelTip: { prefer: 'real', why: '看看组装好的 mini pi 碰上真实模型，能不能把整个项目修好。' },
     file: 'mini-pi.ts', provides: ['readTool', 'writeTool', 'editTool', 'bashTool', 'buildSystemPrompt', 'loadContextFiles', 'confirm', 'agentLoop'], exports: ['main', 'guard', 'systemPrompt'],
     realCap: 20,
     starter: `// 已提供：readTool、writeTool、editTool、bashTool、buildSystemPrompt()、loadContextFiles()、confirm()、agentLoop()

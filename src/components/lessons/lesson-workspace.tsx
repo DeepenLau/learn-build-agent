@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useDefaultLayout } from 'react-resizable-panels';
-import { AlignLeftIcon, ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, DownloadIcon, EyeIcon, FilePlusIcon, KeyboardIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon, XIcon } from 'lucide-react';
+import { AlignLeftIcon, ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, BotIcon, DownloadIcon, EyeIcon, FilePlusIcon, KeyboardIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon, XIcon } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
@@ -20,6 +20,7 @@ import { parsePractice, progressOf, type PendingLine } from '@/lib/lessons/pract
 import { providedPreviews } from '@/lib/lessons/provided';
 import { addedPaths, hiddenFiles } from '@/lib/lessons/coding/project-files';
 import { displayPath } from '@/lib/lessons/coding/project';
+import { sessionSnapshots } from '@/lib/lessons/session-view';
 import { afterRunFiles, resolveProjectPath, startFiles } from '@/lib/lessons/coding/project-view';
 import { loadLesson, passedKey, practiceVersion, saveLesson, subscribeProgress, type SavedLesson } from '@/lib/lessons/progress';
 import type { CheckResult, FileChanges, LogLine } from '@/lib/lessons/runner';
@@ -28,6 +29,7 @@ import { CodeEditor } from './code-editor';
 import { RealModelButton, useRealModelConfig } from './real-model-dialog';
 import { ProvidedBar } from './provided-bar';
 import { ProjectLinkContext, ProjectPanel, useProjectLink, type ProjectSide } from './project-panel';
+import { SessionPanel } from './session-panel';
 import { ResultPanel, type ResultTab, type RunView } from './result-panel';
 
 // 真实模型一次回答常常要好几秒，真实运行单独放宽时间
@@ -111,6 +113,17 @@ function Workspace({ lesson }: { lesson: Lesson }) {
   const hasProject = lesson.course === 'coding-agent';
   const projectStart = useMemo(() => (hasProject ? startFiles(lesson) : []), [hasProject, lesson]);
   const projectAfter = useMemo(() => (fileChanges ? afterRunFiles(projectStart, fileChanges) : null), [projectStart, fileChanges]);
+  // 「会话文件」页签：运行前的文件（有的话）加上这次运行里每次读写后的样子，运行中跟着实时轨迹刷新
+  const sessionInitial = useMemo(() => (lesson.sessionFile ? projectStart.find((f) => f.path === lesson.sessionFile)?.content : undefined), [lesson.sessionFile, projectStart]);
+  const sessionTrace = running === 'run' ? liveTrace : run && run.status !== 'failure' ? run.trace : null;
+  const sessionSnaps = useMemo(
+    () => (lesson.sessionFile ? sessionSnapshots(sessionTrace ?? [], lesson.sessionFile, sessionInitial) : []),
+    [lesson.sessionFile, sessionTrace, sessionInitial],
+  );
+  const sessionLines = sessionSnaps.length ? sessionSnaps[sessionSnaps.length - 1].content.split('\n').filter((l) => l.trim()).length : 0;
+  const [runCount, setRunCount] = useState(0);
+  // 运行中的代码调了 confirm()，页面弹出确认框等学员点（课时写了 askUser 才会有）
+  const [ask, setAsk] = useState<{ question: string; answer: (ok: boolean) => void } | null>(null);
   const projectLink = useMemo(() => {
     if (!hasProject) return null;
     const exists = (path: string, files: { path: string }[] | null) => !!files?.some((f) => f.path === path);
@@ -147,14 +160,19 @@ function Workspace({ lesson }: { lesson: Lesson }) {
   const index = lessonOrder.indexOf(lesson.id);
   const prevId = lessonOrder[index - 1], nextId = lessonOrder[index + 1];
 
-  /** starter 为 true 时运行起点代码（改之前的版本），编辑器里的内容不受影响。 */
-  const execute = useCallback(async (mode: 'run' | 'submit', starter = false) => {
+  /**
+   * starter 为 true 时运行起点代码（改之前的版本），编辑器里的内容不受影响。
+   * 起点代码要演示的问题真实模型常常会绕过去，所以默认用模拟模型；starterReal 为 true 时才请求真实模型。
+   */
+  const execute = useCallback(async (mode: 'run' | 'submit', starter = false, starterReal = false) => {
     if (running) return;
     const fromStarter = mode === 'run' && (starter || peek);
-    const real = mode === 'run' && realOn;
+    const real = mode === 'run' && realOn && (!fromStarter || starterReal);
     setRunning(mode);
     setErrorLine(null);
-    setTab(mode === 'run' ? 'output' : 'checks');
+    // 正看着会话文件时接着看，文件边写边刷新；其他页签照旧切到输出
+    setTab((t) => (mode === 'run' ? (t === 'session' && lesson.sessionFile ? 'session' : 'output') : 'checks'));
+    if (mode === 'run') setRunCount((n) => n + 1);
     setTraceFrom(mode === 'run' ? 'run' : 'check');
     // 重新运行先清掉上一次的输出，这一次的输出边跑边显示
     const buffer: { lines: LogLine[]; frame: number; trace: TraceStep[] | null; traceFrame: number } = { lines: [], frame: 0, trace: null, traceFrame: 0 };
@@ -167,6 +185,10 @@ function Workspace({ lesson }: { lesson: Lesson }) {
       buffer.trace = trace;
       buffer.traceFrame ||= requestAnimationFrame(() => { buffer.traceFrame = 0; setLiveTrace(buffer.trace); });
     } : undefined;
+    const askUser = mode === 'run' && !fromStarter && !!lesson.askUser;
+    const onConfirm = askUser ? (question: string) => new Promise<boolean>((resolve) => {
+      setAsk({ question, answer: (ok) => { setAsk(null); resolve(ok); } });
+    }) : undefined;
     const { result, stop } = startRun({
       mode,
       source: fromStarter ? starterCode : saved.code,
@@ -177,10 +199,12 @@ function Workspace({ lesson }: { lesson: Lesson }) {
       real: real && realConfig ? { config: realConfig, cap: lesson.realCap } : undefined,
       hidden: hiddenFiles(lesson),
       checks: mode === 'submit' ? lesson.checks.map((c) => ({ label: c.label, src: c.test.toString() })) : undefined,
-    }, onLog, onTrace);
+      askUser,
+    }, onLog, onTrace, onConfirm);
     stopRef.current = stop;
     const reply = await result;
     stopRef.current = null;
+    setAsk(null);
     cancelAnimationFrame(buffer.frame);
     cancelAnimationFrame(buffer.traceFrame);
     setLive(null);
@@ -258,7 +282,10 @@ function Workspace({ lesson }: { lesson: Lesson }) {
   };
 
   const status = running ? (running === 'run' ? (realOn ? '正在请求真实模型…' : '运行中…') : '检查中…')
-    : realOn ? '「运行」会请求真实模型，「提交」仍用模拟模型'
+    // 设置和这一课的建议不一致时先提醒，建议写在课文顶部
+    : lesson.modelTip?.prefer === 'mock' && realOn ? '这一课建议关掉真实模型，用模拟模型运行'
+    : lesson.modelTip?.prefer === 'real' && !realOn ? '这一课建议打开真实模型再运行'
+    : realOn ? '「运行」会请求真实模型，起点代码和「提交」用模拟模型'
     : progress && progress.done < progress.total ? '运行不计次数，可以先跑跑看' : '';
 
   return (
@@ -272,7 +299,10 @@ function Workspace({ lesson }: { lesson: Lesson }) {
           <EditorSplit
             output={<ResultPanel tab={tab} onTab={setTab} running={running} run={run} live={live} liveTrace={liveTrace} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} course={lesson.course} pinned={pinned} onUnpin={() => { setPinnedName(null); setTab((t) => (t === 'provided' ? 'output' : t)); }}
               project={hasProject && <ProjectPanel start={projectStart} after={projectAfter} side={projectSide} onSide={setProjectSide} selected={projectFile} onSelect={setProjectFile} />}
-              projectChanges={projectAfter?.filter((f) => f.status).length} />}
+              projectChanges={projectAfter?.filter((f) => f.status).length}
+              onStarterReal={realOn ? () => void execute('run', true, true) : undefined}
+              session={lesson.sessionFile && <SessionPanel key={runCount} file={lesson.sessionFile} snapshots={sessionSnaps} running={running === 'run'} />}
+              sessionLines={sessionLines} />}
           >
             <div className="flex min-h-0 flex-1 flex-col">
               <FileBar lesson={lesson} progress={progress} formatted={!!saved.formatted} peek={peek} showGhost={showGhost} onToggleGhost={() => setShowGhost((v) => !v)} legendShown={legendShown} onToggleLegend={() => (legendShown ? closeLegend() : setLegend('open'))} />
@@ -300,7 +330,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
               <span className="flex-1 sm:hidden" />
               <Tooltip>
                 <TooltipTrigger render={<Button variant="ghost" className="max-sm:px-2" onClick={() => execute('run', true)} />}><PlayIcon /><span className="max-sm:sr-only">运行起点代码</span></TooltipTrigger>
-                <TooltipContent>运行改之前的起点代码，看看问题在哪；编辑器里的内容不变</TooltipContent>
+                <TooltipContent>用模拟模型运行改之前的起点代码，看看问题在哪；编辑器里的内容不变</TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger render={<Button variant="ghost" className="max-sm:px-2" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)} />}><EyeIcon /><span className="max-sm:sr-only">看起点</span></TooltipTrigger>
@@ -310,6 +340,7 @@ function Workspace({ lesson }: { lesson: Lesson }) {
                 <TooltipTrigger render={<Button variant="ghost" className="aria-disabled:opacity-50 max-sm:px-2" disabled={!canFormat} focusableWhenDisabled onClick={format} />}><AlignLeftIcon /><span className="max-sm:sr-only">格式化</span></TooltipTrigger>
                 <TooltipContent>{canFormat ? '把长的行拆成多行，方便阅读。格式化以后不再显示灰色提示' : '写完所有灰色行后才能格式化'}</TooltipContent>
               </Tooltip>
+              <AskDialog ask={ask} />
               <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
                 <AlertDialogTrigger render={<Button variant="ghost" className="max-sm:px-2" />}><RotateCcwIcon /><span className="max-sm:sr-only">重置</span></AlertDialogTrigger>
                 <AlertDialogContent size="sm">
@@ -437,6 +468,12 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
       <div className="text-xs text-muted-foreground">{lesson.chapter} · {lesson.num}</div>
       <h1 className="mt-1 mb-3.5 text-2xl leading-snug font-medium tracking-tight">{lesson.title}</h1>
       <div className="mb-4 rounded-r-md border-l-[3px] border-primary bg-primary-soft px-3 py-2 text-primary-soft-foreground">{lesson.goal}</div>
+      {lesson.modelTip && (
+        <p className="mb-3 flex items-start gap-1.5 text-[13px] text-muted-foreground">
+          <BotIcon className="mt-0.5 size-3.5 flex-none" />
+          <span>建议用{lesson.modelTip.prefer === 'mock' ? '模拟模型' : '真实模型'}运行你的代码：{lesson.modelTip.why}</span>
+        </p>
+      )}
       {added.length > 0 && (
         <p className="mb-3 flex items-start gap-1.5 text-[13px] text-muted-foreground">
           <FilePlusIcon className="mt-0.5 size-3.5 flex-none" />
@@ -564,5 +601,24 @@ function PracticeLegend({ progress, onClose }: { progress: ReturnType<typeof pro
       </div>
       <Button variant="ghost" size="icon-xs" aria-label="收起操作说明" className="-my-0.5" onClick={onClose}><XIcon /></Button>
     </div>
+  );
+}
+
+/** 运行中的 Agent 调了 confirm()：像终端里的 Agent 那样问一句，学员点同意或拒绝；按 Esc 或点外面算拒绝。 */
+function AskDialog({ ask }: { ask: { question: string; answer: (ok: boolean) => void } | null }) {
+  return (
+    <AlertDialog open={!!ask} onOpenChange={(open) => { if (!open) ask?.answer(false); }}>
+      <AlertDialogContent size="sm">
+        <AlertDialogHeader>
+          <AlertDialogTitle>Agent 请你确认</AlertDialogTitle>
+          <AlertDialogDescription className="break-all">{ask?.question}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <p className="text-xs text-muted-foreground">运行停在这里，等你点完才继续。这是你代码里 confirm() 弹出的确认框。</p>
+        <AlertDialogFooter>
+          <AlertDialogCancel onClick={() => ask?.answer(false)}>拒绝</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" onClick={() => ask?.answer(true)}>同意</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

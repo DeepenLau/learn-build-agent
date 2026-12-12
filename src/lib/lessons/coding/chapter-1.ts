@@ -119,7 +119,7 @@ async function main() {
     goal: '读大文件时一次只返回一段，并告诉模型下一段从哪里读。',
     body: [
       '问"logs/build.log 里最后报了什么错？"。这份日志一百多行，起点代码的 read 把整个文件塞进上下文，请求超过了模拟模型的上下文上限（1500 token），直接被拒绝。',
-      '真实模型的上下文大得多，一百多行装得下，起点代码不会被拒绝。可真实项目里的日志和源文件动辄几千上万行，迟早会超出上限。想看到这次 400，关掉顶栏的「真实模型」开关再运行。',
+      '真实模型的上下文大得多，一百多行装得下，不会被拒绝。可真实项目里的日志和源文件动辄几千上万行，迟早会超出上限。起点代码一直用模拟模型运行，所以总能看到这次 400。',
       'pi 的 read 一次最多返回 2000 行，多出来的截掉，末尾附一句提示，告诉模型下次从哪一行接着读。这里把上限调成 40 行；参数 <code>offset</code> 是从第几行开始（从 1 算），<code>limit</code> 是最多读几行。',
     ],
     task: [
@@ -404,6 +404,7 @@ async function main() {
     hints: ['把"找工具 + 执行"整个包进 <code>try</code>，<code>catch</code> 里写错误输出。', '找不到工具时自己 <code>throw new Error("没有这个工具：" + call.name)</code>，交给同一个 catch。'],
     after: '工具出错时，错误交回给模型，循环照常往下走。模型看到 Error，往往会自己补救，比如换个路径，或者先 ls 一下。下一章让 Agent 改文件。',
     tryNext: '问"读一下 src/discount.js"，看看模型怎么处理报错。',
+    modelTip: { prefer: 'real', why: '综合课，看看自己写的只读助手碰上真实模型，能不能把问题答对。' },
     file: 'read-agent.ts', provides: ['streamResponse', 'lsTool', 'readTool', 'grepTool'], exports: ['main', 'agentLoop', 'lsTool', 'readTool', 'grepTool'],
     realCap: 10,
     starter: `// 已提供：streamResponse()（0.1 写过）、lsTool、readTool、grepTool

@@ -1,10 +1,10 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import { ArrowDownLeftIcon, ArrowUpRightIcon, BotIcon, LoaderCircleIcon, OctagonXIcon, UserRoundIcon, WrenchIcon } from 'lucide-react';
+import { ArrowDownLeftIcon, ArrowUpRightIcon, BotIcon, HistoryIcon, LoaderCircleIcon, OctagonXIcon, UserRoundIcon, WrenchIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from '@/components/ui/trace';
-import { finalAttempt, groupTrace, roundCalls, type TraceCall, type TraceCallGroup, type TraceRound } from '@/lib/lessons/trace-view';
+import { estimateTokens, finalAttempt, groupTrace, roundCalls, splitInput, type InputItem, type TraceCall, type TraceCallGroup, type TraceRound } from '@/lib/lessons/trace-view';
 import type { TraceStep } from '@/lib/lessons/types';
 import { highlightJson } from './highlight';
 import { useProjectLink } from './project-panel';
@@ -58,23 +58,76 @@ export function TraceFlow({ steps, live = false }: { steps: TraceStep[]; live?: 
             ? <Node key={i} index={i} marker={<OctagonXIcon className="size-3 text-destructive" />} tone="bad"><span className="text-[13px] font-medium text-destructive">中止</span><span className="ml-2 text-[13px] text-destructive">平台在这里停下了这次运行</span></Node>
             : <Node key={i} index={i} marker={<WrenchIcon className="size-3" />}><ToolLine step={entry.step} direct /></Node>;
           const before = entries.slice(0, i).some((e) => e.kind === 'round');
-          const users = entry.items.filter((it, k) => (entry.fresh || entry.added[k]) && (it as { role?: string })?.role === 'user');
+          // instructions 和上一次请求不一样时，在标题旁写出第一行，分得清是哪段代码发的请求（比如压缩时写摘要的那次）
+          const prev = entries.slice(0, i).reverse().find((e): e is TraceRound => e.kind === 'round');
+          // 上一轮模型已经回答完（没再要工具），这条用户消息是新的一轮对话；上一轮还在调工具，才是运行中途的插话
+          const prevIndex = prev ? entries.lastIndexOf(prev, i - 1) : -1;
+          const afterAnswer = !!prev && !finalAttempt(prev).error && (groups[prevIndex]?.calls.length ?? 0) === 0;
+          const ins = finalAttempt(entry).request?.instructions;
+          const prevIns = prev ? finalAttempt(prev).request?.instructions : undefined;
+          const insLine = typeof ins === 'string' && ins !== prevIns && (prev || entries.slice(i + 1).some((e) => e.kind === 'round')) ? firstLine(ins, 48) : undefined;
+          const { history, users } = splitInput(entry);
           return (
             <div key={i} className="flex min-w-0 flex-col gap-3.5">
-              {entry.fresh && before && <div className="-ml-7 border-t pt-2 text-[11px] text-muted-foreground">另一段对话（input 和前面没有重叠）</div>}
+              {entry.fresh && before && <div className="-ml-7 border-t pt-2 text-[11px] text-muted-foreground">下面这次请求的 input 是重新拼的，和上一次没有重叠</div>}
+              {history.length > 0 && <HistoryNode items={history} />}
               {users.map((u, k) => (
                 <Node key={k} marker={<UserRoundIcon className="size-3" />}>
-                  <div className="text-[13px] font-medium">{entry.fresh ? '用户' : '用户插话'}</div>
+                  <div className="text-[13px] font-medium">{entry.fresh || afterAnswer ? '用户' : '用户插话'}</div>
                   <div className="text-[13px] break-words whitespace-pre-wrap">{firstLine(show((u as { content?: unknown }).content), 400)}</div>
                 </Node>
               ))}
-              <RoundNode index={i} round={entry} group={groups[i]!} live={live} />
+              <RoundNode index={i} round={entry} group={groups[i]!} live={live} instructions={insLine} />
             </div>
           );
         })}
         {live && <div className="flex items-center gap-1.5 text-[12.5px] text-muted-foreground"><LoaderCircleIcon className="size-3.5 animate-spin" />运行中…</div>}
       </div>
     </div>
+  );
+}
+
+const textOf = (content: unknown) =>
+  typeof content === 'string' ? content : Array.isArray(content) ? content.map((c: { text?: string }) => c?.text ?? '').join('') : show(content ?? '');
+
+function historyLine(it: InputItem): [string, string] {
+  if (it?.type === 'function_call') {
+    let args: unknown = it.arguments ?? '';
+    try { args = JSON.parse(it.arguments || '{}'); } catch { /* 留原始字符串 */ }
+    const { target, rest } = describeArgs(args);
+    return ['调用', [it.name, target || rest].filter(Boolean).join(' ')];
+  }
+  if (it?.type === 'function_call_output') return ['结果', firstLine(show(it.output ?? ''), 60)];
+  if (it?.type === 'reasoning') return ['推理', firstLine((it.summary ?? []).map((c) => c?.text ?? '').join('') || '（加密的推理内容）', 60)];
+  if (it?.role === 'user') return ['用户', firstLine(textOf(it.content), 60)];
+  if (it?.role === 'assistant') return ['助手', firstLine(textOf(it.content), 60)];
+  return [it?.type ?? it?.role ?? '其他', firstLine(show(it), 60)];
+}
+
+/** 新开的一轮 input 开头带着的之前的对话，一项一行；超过 8 项先收起。 */
+function HistoryNode({ items }: { items: InputItem[] }) {
+  const [open, setOpen] = useState(items.length <= 8);
+  return (
+    <Node marker={<HistoryIcon className="size-3" />}>
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <span className="text-[13px] font-medium">之前的对话</span>
+        <span className="text-xs text-muted-foreground">input 开头带着 {items.length} 项，模型这一轮都能看到</span>
+        {items.length > 8 && <button type="button" className="text-xs text-primary hover:underline" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? '收起' : '展开'}</button>}
+      </div>
+      {open && (
+        <ul className="m-0 mt-1 flex list-none flex-col gap-0.5 border-l-2 border-border/70 p-0 pl-2.5">
+          {items.map((it, k) => {
+            const [label, text] = historyLine(it);
+            return (
+              <li key={k} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-2 text-[12.5px]">
+                <span className="text-xs leading-[18px] text-muted-foreground">{label}</span>
+                <span className="break-words whitespace-pre-wrap">{text}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Node>
   );
 }
 
@@ -123,7 +176,7 @@ const Tag = ({ children }: { children: React.ReactNode }) => (
   <span className="rounded-sm border border-primary/40 px-1.5 text-[11px] leading-4 text-primary">{children}</span>
 );
 
-function RoundNode({ index, round, group, live }: { index: number; round: TraceRound; group: TraceCallGroup; live: boolean }) {
+function RoundNode({ index, round, group, live, instructions }: { index: number; round: TraceRound; group: TraceCallGroup; live: boolean; instructions?: string }) {
   const [raw, setRaw] = useState(false);
   const step = finalAttempt(round);
   const output: OutputItem[] = step.response?.output ?? [];
@@ -131,7 +184,7 @@ function RoundNode({ index, round, group, live }: { index: number; round: TraceR
   const text: string = step.response?.output_text ?? '';
   const answered = !step.error && !step.pending && group.calls.length === 0;
   const added = round.added.filter(Boolean).length;
-  const meta = [`input ${round.items.length} 项`, added > 0 && `新增 ${added}`, round.removed > 0 && `裁掉 ${round.removed}`, round.attempts.length > 1 && `重试 ${round.attempts.length - 1} 次`].filter(Boolean).join(' · ');
+  const meta = [`input ${round.items.length} 项`, `约 ${estimateTokens(step.request)} token`, added > 0 && `新增 ${added}`, round.removed > 0 && `裁掉 ${round.removed}`, round.attempts.length > 1 && `重试 ${round.attempts.length - 1} 次`].filter(Boolean).join(' · ');
   return (
     <Node index={index} marker={<BotIcon className="size-3" />} tone={step.error ? 'bad' : answered ? 'done' : 'model'}>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -140,6 +193,7 @@ function RoundNode({ index, round, group, live }: { index: number; round: TraceR
         <span className="text-xs text-muted-foreground">{meta}</span>
         <button type="button" className="text-xs text-primary hover:underline" aria-expanded={raw} onClick={() => setRaw((v) => !v)}>{raw ? '收起原始请求' : '原始请求'}</button>
       </div>
+      {instructions && <div className="mt-0.5 text-xs text-muted-foreground">instructions：<span className="text-foreground/80">{instructions}</span></div>}
       {reasoning && <p className="mt-1 line-clamp-2 text-[12.5px] text-muted-foreground italic" title={reasoning}>{reasoning}</p>}
       {step.error && <p className="mt-1 text-[13px] text-destructive">请求被拒绝：{String(step.error)}</p>}
       {step.pending && <p className="mt-1 text-[13px] text-muted-foreground">等待回复…</p>}

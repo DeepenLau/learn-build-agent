@@ -14,7 +14,7 @@ export type RunView =
   | { status: 'timeout'; logs: LogLine[]; trace: TraceStep[]; calls: number; ms: number; fromStarter?: boolean; real?: boolean }
   | { status: 'failure'; message: string; title?: string };
 
-export type ResultTab = 'output' | 'trace' | 'checks' | 'project' | 'provided';
+export type ResultTab = 'output' | 'trace' | 'checks' | 'session' | 'project' | 'provided';
 
 interface ResultPanelProps {
   tab: ResultTab;
@@ -36,6 +36,12 @@ interface ResultPanelProps {
   project?: ReactNode;
   /** 上一次运行改了几个文件，显示在「项目」页签上。 */
   projectChanges?: number;
+  /** 保存了真实模型时才有：用真实模型再跑一次起点代码。 */
+  onStarterReal?: () => void;
+  /** 「会话文件」页签的内容，课时写了 sessionFile 才有。 */
+  session?: ReactNode;
+  /** 会话文件现在有几行，显示在页签上。 */
+  sessionLines?: number;
 }
 
 
@@ -51,7 +57,7 @@ const Count = ({ children, tone }: { children: React.ReactNode; tone?: 'good' | 
   <span className={cn('ml-1 rounded-full bg-muted px-1.5 text-[11px]', tone === 'good' && 'bg-role-agent-soft text-role-agent', tone === 'bad' && 'bg-destructive/10 text-destructive')}>{children}</span>
 );
 
-export function ResultPanel({ tab, onTab, running, run, live, liveTrace, checks, traceFrom, onTraceFrom, course, pinned, onUnpin, project, projectChanges }: ResultPanelProps) {
+export function ResultPanel({ tab, onTab, running, run, live, liveTrace, checks, traceFrom, onTraceFrom, course, pinned, onUnpin, project, projectChanges, onStarterReal, session, sessionLines }: ResultPanelProps) {
   const firstFail = checks?.find((c) => !c.ok && !c.skipped) ?? null;
   const passed = checks ? checks.filter((c) => c.ok).length : 0;
   const following = running === 'run' && traceFrom === 'run';
@@ -77,6 +83,7 @@ export function ResultPanel({ tab, onTab, running, run, live, liveTrace, checks,
         <TabButton active={tab === 'output'} onClick={() => onTab('output')}>输出</TabButton>
         <TabButton active={tab === 'trace'} onClick={() => onTab('trace')}>轨迹{runTrace.length > 0 && <Count>{runTrace.length}</Count>}</TabButton>
         <TabButton active={tab === 'checks'} onClick={() => onTab('checks')}>检查{checks && <Count tone={passed === checks.length ? 'good' : 'bad'}>{passed}/{checks.length}</Count>}</TabButton>
+        {session && <TabButton active={tab === 'session'} onClick={() => onTab('session')}>会话文件{!!sessionLines && <Count>{sessionLines} 行</Count>}</TabButton>}
         {project && <TabButton active={tab === 'project'} onClick={() => onTab('project')}>项目{!!projectChanges && <Count>改 {projectChanges}</Count>}</TabButton>}
         {pinned && (
           <span className="flex min-w-0 items-center">
@@ -85,12 +92,14 @@ export function ResultPanel({ tab, onTab, running, run, live, liveTrace, checks,
           </span>
         )}
       </div>
-      {tab === 'project' && project
+      {tab === 'session' && session
+        ? session
+        : tab === 'project' && project
         ? project
         : tab === 'provided' && pinned
         ? <div className="min-h-0 flex-1 overflow-auto"><ProvidedView course={course} preview={pinned} /></div>
         : <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-auto px-3.5 py-3 text-sm">
-        {tab === 'output' && <OutputView run={run} running={running} live={live} onTrace={() => { onTraceFrom('run'); onTab('trace'); }} />}
+        {tab === 'output' && <OutputView run={run} running={running} live={live} onTrace={() => { onTraceFrom('run'); onTab('trace'); }} onStarterReal={onStarterReal} />}
         {tab === 'trace' && (
           traceSteps.length === 0
             ? <p className="text-[13px] text-muted-foreground">{following ? '运行中。第一次请求模型以后，这里会边跑边列出每一步。' : '运行后，这里按轮次列出每一次模型请求，它请求的工具调用挂在下面。点开一轮，能看到这次发给模型的 input 比上一轮多了什么。'}</p>
@@ -141,7 +150,7 @@ function LogText({ logs }: { logs: LogLine[] }) {
   );
 }
 
-function OutputView({ run, running, live, onTrace }: { run: RunView | null; running: 'run' | 'submit' | null; live: LogLine[] | null; onTrace: () => void }) {
+function OutputView({ run, running, live, onTrace, onStarterReal }: { run: RunView | null; running: 'run' | 'submit' | null; live: LogLine[] | null; onTrace: () => void; onStarterReal?: () => void }) {
   if (!run && running === 'run' && live?.length) {
     return (
       <>
@@ -155,7 +164,12 @@ function OutputView({ run, running, live, onTrace }: { run: RunView | null; runn
   const logs = run.logs.length
     ? <LogText logs={run.logs} />
     : <p className="text-[13px] text-muted-foreground">（没有输出）</p>;
-  const meta = <span className="text-muted-foreground">{run.fromStarter && '起点代码 · '}{run.real ? '真实模型请求' : '模型请求'} {run.calls} 次 · {(run.ms / 1000).toFixed(2)} 秒</span>;
+  const meta = (
+    <span className="text-muted-foreground">
+      {run.fromStarter && '起点代码 · '}{run.real ? '真实模型请求' : run.fromStarter && onStarterReal ? '模拟模型请求' : '模型请求'} {run.calls} 次 · {(run.ms / 1000).toFixed(2)} 秒
+      {run.fromStarter && !run.real && onStarterReal && <> · <button type="button" title="起点代码默认用模拟模型，稳定看到这一课要解决的问题；真实模型常常会自己绕过去" className="text-primary hover:underline" onClick={onStarterReal}>用真实模型再跑一次</button></>}
+    </span>
+  );
   if (run.status === 'timeout') {
     return (
       <>

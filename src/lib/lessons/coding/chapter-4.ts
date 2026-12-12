@@ -115,7 +115,7 @@ async function main() {
     body: [
       '项目里有些规矩，模型自己猜不出来：这个仓库改完要跑哪个命令、团队禁止做什么。很多 coding agent 约定把这些写进仓库里的 <code>AGENTS.md</code>。pi 启动时从当前目录一路往上找，每一层找到的都读进来，根目录的排在前面；某一层没有 AGENTS.md，就找 CLAUDE.md。',
       '从这一课起，项目里有了两份：<code>/workspace/AGENTS.md</code> 是团队规则，<code>/workspace/shop/AGENTS.md</code> 写着 "改完代码以后运行 npm test"。起点代码一份都没读，Agent 修完 formatPrice 就收工了，没跑测试。',
-      '用真实模型「运行」时，模型常常不用提醒也会跑测试：看到测试文件就自己跑一遍，有时还会先列目录，读到 AGENTS.md。这样起点代码和改好的代码就不太看得出差别，想看到这个对比，关掉顶栏的「真实模型」开关再运行。不过模型自己跑的不一定是 <code>npm test</code>，测试没全过也可能就收工了；它会不会自己去读 AGENTS.md 要碰运气，读一次还要多花一两轮请求。放进系统提示词，这些规矩每次对话一开始就在。',
+      '真实模型常常不用提醒也会跑测试，可跑的不一定是 <code>npm test</code>，测试没全过也可能就收工了。它会不会自己去读 AGENTS.md 要碰运气，读一次还要多花一两轮请求；放进系统提示词，这些规矩每次对话一开始就在。',
     ],
     task: [
       '从 <code>cwd</code> 开始往上走，每层先找 AGENTS.md，没有再找 CLAUDE.md，找到就读进来。',
@@ -129,6 +129,7 @@ async function main() {
     hints: ['<code>["AGENTS.md", "CLAUDE.md"].find((n) =&gt; fs.existsSync(path.join(dir, n)))</code> 找到这一层该读哪个。', '循环里先处理当前层，再判断 <code>dir === "/"</code>，最后 <code>dir = path.dirname(dir)</code>。'],
     after: '模拟模型在系统提示词里看到 "npm test"，改完就去跑了。AGENTS.md 是普通的 Markdown 文件，团队成员打开也能读。根目录的排在前面，离当前目录近的排在后面；两份规则冲突时，离得近的那份通常管得更具体。',
     tryNext: '在 /workspace/shop/src 下新建一份 AGENTS.md，再把 cwd 换成那个目录，看看能找到几份。',
+    modelTip: { prefer: 'real', why: '能看到真实模型照着 AGENTS.md 跑 npm test，测试没全过通常会接着修。' },
     file: 'agents-md.ts', provides: ['fs', 'path', 'readTool', 'editTool', 'bashTool', 'buildSystemPrompt', 'agentLoop'], exports: ['main', 'loadContextFiles'],
     realCap: 8,
     starter: `import fs from "node:fs";
@@ -227,8 +228,10 @@ async function main() {
     num: '4.3', chapter: CH4, title: '上下文快满了：压缩早期对话',
     goal: '对话快超过上下文上限时，把旧消息总结成一段摘要，只留最近几条原文。',
     body: [
-      '<code>loadLongSession()</code> 是一段已经聊了很久的会话：修过价格，翻过一大段构建日志，又看了购物车。在后面接一句 "我们一开始要解决什么问题？"，这次请求有两千多 token，超过了模拟模型 1500 token 的上限，直接返回 400。',
+      '<code>loadLongSession()</code> 是一段已经聊了很久的会话：修过价格，翻过一大段构建日志，又看了购物车。在后面接一句 "我们一开始要解决什么问题？"，这次请求有一千七百多 token，超过了模拟模型 1500 token 的上限，直接返回 400。',
+      '用真实模型运行时，一千七百多 token 远没到上限，不会被拒绝，模型直接从原文里找到了最初的目标。可会话一直聊下去，迟早会超出上限。起点代码一直用模拟模型运行，所以总能看到这次 400。',
       'pi 估算的 token 数一旦超过 "上限减去留给回答的余量"，就开始压缩：从最新的消息往回数，留下一定量的原文，更早的交给模型写成结构化摘要（目标、进展、下一步）。token 数用字符数除以 4 粗略估算，判断要不要压缩已经够用。',
+      '压缩要放在循环里做：每跑一轮，input 就多出工具调用和结果，只在调用 agentLoop 之前压一次，管不到后面几次请求。agentLoop 是已提供的，所以它多了一个参数 <code>transformContext</code>：每次请求模型之前，先把 input 交给它，再接着用它返回的数组。pi 的循环里也有这个参数，名字一样。打开「已提供」里的 agentLoop，能看到它加在哪一行。',
       '这一课的数字：超过 <code>THRESHOLD</code>（1200）就压缩，留下最近大约 <code>KEEP_RECENT</code>（300）token 的原文。切点只选在用户消息上，这样不会把一次工具调用和它的结果拆开。<code>serialize</code> 和 <code>summarize</code> 已经写好：前者把消息转成纯文本，工具结果只留前 200 个字；后者请模型写摘要。',
     ],
     task: [
@@ -242,7 +245,7 @@ async function main() {
       ['agentLoop({ ..., transformContext })', '每次请求模型之前，先用 transformContext 处理一遍 input。'],
     ],
     hints: ['循环写成 <code>for (let i = input.length - 1; i &gt; 0; i--)</code>，先累加，超了就 break，没超再看是不是用户消息。', '<code>cut</code> 初值设成 <code>input.length</code>，表示一条都不留。'],
-    after: '压缩之后，模型从摘要里读到了最初的目标。代价是细节丢了：摘要只说 "改过几处价格和购物车相关的代码"，具体是哪几个文件没写，下一课补上这一块。pi 的切点更灵活，也能切在助手消息上，只是绝不切在工具结果上。',
+    after: '压缩之后，模型从摘要里读到了最初的目标。代价是细节丢了：摘要只说 "改过价格相关的代码"，具体是哪个文件没写，下一课补上这一块。pi 的切点更灵活，也能切在助手消息上，只是绝不切在工具结果上。',
     tryNext: '把 KEEP_RECENT 调到 50，看看保留了哪几条。',
     file: 'compaction.ts', provides: ['agentLoop', 'loadLongSession'], exports: ['main', 'compact'],
     starter: `import OpenAI from "openai";
@@ -407,7 +410,7 @@ async function main() {
     num: '4.4', chapter: CH4, title: '摘要里记下读过和改过的文件',
     goal: '摘要后面附上读过和改过的文件清单，压缩后 Agent 仍然知道自己动过哪些文件。',
     body: [
-      '接着上一课的会话，这次问 "我们改过哪些文件？"。改 src/price.js 那次 edit 已经被压进摘要，而摘要只写了 "改过几处价格和购物车相关的代码"。模型答不上来。',
+      '接着上一课的会话，这次问 "我们改过哪些文件？"。改 src/price.js 那次 edit 已经被压进摘要，而摘要只写了 "改过价格相关的代码"。模型答不上来。',
       '模型写的摘要靠不住，文件清单却能从工具调用里准确算出来。pi 压缩时会扫一遍被压掉的工具调用，把读过的和改过的文件分别写进 <code>&lt;read-files&gt;</code> 和 <code>&lt;modified-files&gt;</code>，接在摘要后面。',
     ],
     task: [

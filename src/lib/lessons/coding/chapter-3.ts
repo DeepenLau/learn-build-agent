@@ -109,7 +109,7 @@ async function main() {
     goal: '命令输出太长时，只把最后 30 行交给模型，并注明一共多少行。',
     body: [
       '让 Agent "运行 npm run build，告诉我为什么失败，先别改代码"。构建日志有一百多行，全部塞进对话，这次请求超过了模拟模型的上下文上限，直接 400。',
-      '用真实模型运行时，一百多行还装得下，起点代码不会被拒绝，只是每次都把整份日志发出去。想看到这次 400，关掉顶栏的「真实模型」开关再运行。',
+      '用真实模型运行时，一百多行还装得下，不会被拒绝，只是每次都把整份日志发出去。起点代码一直用模拟模型运行，所以总能看到这次 400。',
       '读文件时我们保留开头（1.2 课），命令输出正好反过来：报错、测试汇总、退出原因，几乎都在最后。pi 的 bash 也只留结尾，完整输出另存成临时文件。',
     ],
     task: [
@@ -236,7 +236,6 @@ async function main() {
     body: [
       '让 Agent "启动 dev server，看看它监听哪个端口"。dev server 启动后会一直运行，<code>runCommand</code> 永远不返回，Agent 卡在这一步，直到整次运行超时。',
       'pi 的 bash 没有默认超时，只给模型一个可选的 <code>timeout</code> 参数（秒），由模型判断哪些命令可能停不下来。到点后中止命令，把已有的输出交回去。',
-      '用真实模型运行时，模型可能自己想办法不让命令卡住，比如套一层 <code>timeout 15 npm run dev</code>，或者把 dev server 放到后台再去读它的日志，这样起点代码也能拿到端口。它也可能不传 timeout 参数，这时改好的代码照样会卡住，传不传本来就由模型决定。想稳定看到卡住和到点停下的对比，关掉顶栏的「真实模型」开关再运行。',
     ],
     task: [
       '在参数里加上 <code>timeout</code>（number，可以不填）。',
@@ -251,6 +250,7 @@ async function main() {
     hints: ['<code>const timer = args.timeout ? setTimeout(() => controller.abort(), args.timeout * 1000) : undefined;</code>', '把 runCommand 包进 try / catch / finally，finally 里 clearTimeout。'],
     after: '超时以后，模型还能看到已有的输出（"服务已启动：http://localhost:3000"），足够回答问题。哪些命令会一直跑，模型比工具清楚，所以由它来传 timeout；工具只负责到点停下。',
     tryNext: '给 npm test 传一个很小的 timeout，比如 0.001，看看会怎样。',
+    modelTip: { prefer: 'mock', why: '传不传 timeout 由模型决定。真实模型不传的话，改好的代码照样会卡住，看不到到点停下。' },
     file: 'timeout.ts', provides: ['runCommand', 'agentLoop'], exports: ['main', 'bashTool'],
     starter: `// 已提供：runCommand()、agentLoop()
 
@@ -398,6 +398,7 @@ async function main() {
     hints: ['可以照抄 3.3 的 execute。'],
     after: '先跑测试找到哪里坏了，改完再跑一遍确认，coding agent 修 bug 基本都按这个顺序。这次是问题里提到了 npm test，模型才知道要跑它；下一章把怎么跑测试写进项目说明 AGENTS.md。',
     tryNext: '数一数轨迹里模型请求了几次，每次 input 比上一次多了哪几项。',
+    modelTip: { prefer: 'real', why: '综合课，看看自己写的 Agent 碰上真实模型，能不能一直修到测试全绿。' },
     file: 'green-agent.ts', provides: ['runCommand', 'readTool', 'editTool', 'agentLoop'], exports: ['main', 'bashTool'],
     realCap: 16,
     starter: `// 已提供：runCommand()、readTool、editTool、agentLoop()

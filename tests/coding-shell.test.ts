@@ -79,7 +79,26 @@ test('模拟 shell 有 /tmp，支持 mkdir、touch、cp、mv、git -C 和 git lo
   assert.equal(tmp.output, 'x');
   assert.equal(copy.output, 'coupon.js\n');
   assert.ok(move.output.startsWith('b.txt\n') && move.output.includes("cannot access 'a.txt'"), move.output);
-  assert.match(git.output, /位于分支 main[\s\S]*初始化 shop 项目/);
+  assert.match(git.output, /^\?\? [\s\S]*\n3f2a1c9 修好购物车总价\n[\s\S]*初始化 shop 项目/);
+});
+
+test('模拟 shell 认识推送前常用的 git 查询，推送后状态跟上远端', async () => {
+  const [top, short, remote, fetch, push, again, after] = await shell([
+    'cd "$(git rev-parse --show-toplevel)" && pwd',
+    'echo x >> README.md; git status -sb',
+    'git remote -v',
+    'git fetch origin',
+    'git push',
+    'git push',
+    'git status',
+  ]);
+  assert.equal(top.output, '/workspace/shop\n');
+  assert.equal(short.output, '## main...origin/main [ahead 2]\n M README.md\n');
+  assert.match(remote.output, /^origin\tgit@github\.com:example\/shop\.git \(fetch\)\n/);
+  assert.deepEqual([fetch.output, fetch.exitCode], ['', 0]);
+  assert.match(push.output, /main -> main/);
+  assert.equal(again.output, 'Everything up-to-date\n');
+  assert.match(after.output, /与上游分支 'origin\/main' 一致/);
 });
 
 test('timeout 命令到点停下 dev server，grep 支持 \\| 和 -E 的任选其一以及 -l', async () => {
@@ -143,4 +162,22 @@ test('$(…) 命令替换、$!、没加引号的 * 和 env', async () => {
 test('2>/dev/null 让找不到的命令不再输出报错，|| 照常接到下一条', async () => {
   const [quiet] = await shell(['(ss -ltnp 2>/dev/null || netstat -ltnp 2>/dev/null) | grep -E ":3000|node" ; echo "--- curl ---"']);
   assert.equal(quiet.output, '--- curl ---\n');
+});
+
+test('wc 按选项计数：-c 字节、-l 行、-w 单词；find 的 -delete 不装作执行了', async () => {
+  const [bytes, lines, words, plain, piped, del] = await shell([
+    'wc -c package.json',
+    'wc -l package.json',
+    'wc -w README.md',
+    'wc AGENTS.md',
+    'cat package.json | wc -c',
+    'find dist -delete',
+  ]);
+  assert.equal(bytes.output, '156 package.json\n');
+  assert.equal(lines.output, '9 package.json\n');
+  assert.match(words.output, /^\d+ README\.md\n$/);
+  assert.match(plain.output, /^5 \d+ 212 AGENTS\.md\n$/);
+  assert.equal(piped.output, '156\n');
+  assert.equal(del.exitCode, 1);
+  assert.match(del.output, /-delete 模拟 shell 没有实现/);
 });

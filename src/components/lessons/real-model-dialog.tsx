@@ -20,7 +20,7 @@ const useSavedRealModelConfig = () => useSyncExternalStore(subscribeRealModelCon
 const code = 'font-mono text-[12px]';
 
 /**
- * 顶栏上的「真实模型」开关和设置按钮。开关打开时，每一课的「运行」都请求真实模型；关掉就回到模拟模型，保存的 Key 留着。
+ * 顶栏上的「真实模型」开关和设置按钮。开关打开时，每一课的「运行」都请求真实模型（起点代码除外）；关掉就回到模拟模型，保存的 Key 留着。
  * 还没保存过设置就打开开关，先弹出设置对话框，保存后开关才算打开。
  */
 export function RealModelButton() {
@@ -92,7 +92,7 @@ export function RealModelButton() {
         <DialogHeader>
           <DialogTitle>用真实模型运行</DialogTitle>
           <DialogDescription>
-            保存后顶栏的开关会打开，每一课的「运行」都改为请求这个模型。关掉开关就回到模拟模型，Key 不会删。「提交」的检查一直用模拟模型。
+            保存后顶栏的开关会打开，每一课的「运行」都改为请求这个模型。关掉开关就回到模拟模型，Key 不会删。「提交」的检查和「运行起点代码」一直用模拟模型：起点代码要演示的问题，真实模型常常会自己绕过去。想看真实模型怎么处理，可以在运行结果里再跑一次。
           </DialogDescription>
         </DialogHeader>
         <ul className="list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-muted-foreground">

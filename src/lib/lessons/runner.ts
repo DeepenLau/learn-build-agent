@@ -27,6 +27,8 @@ export interface RunRequest {
   real?: { config: RealModelConfig; cap?: number };
   /** 这一课时项目里还没有的文件（绝对路径），运行和检查前拿掉，见 coding/project-files.ts。 */
   hidden?: string[];
+  /** 「运行」时 confirm() 交给页面弹出真的确认框，由学员来点；不填就是模拟用户自动回答。 */
+  askUser?: boolean;
 }
 export type RunOutcome =
   | { mode: 'run'; timeout: boolean; error: RunError | null; logs: LogLine[]; trace: TraceStep[]; calls: number; ms: number; files?: FileChanges | null }
@@ -48,10 +50,13 @@ function factorySource(js: string, exportsList: string[]) {
 
 /** 在一个全新的 QuickJS 环境里运行一次课时代码或一组检查。 */
 /** onLog：「运行」时每输出一条就回调一次，界面可以边跑边显示。onTrace：「运行」时轨迹有变化就回调，最多每 TRACE_EVERY_MS 一次。 */
-export async function runLesson(request: RunRequest, hooks: { onLog?: (line: LogLine) => void; onTrace?: (trace: TraceStep[]) => void } = {}): Promise<RunOutcome> {
+/** onConfirm：askUser 时，沙箱里的 confirm(question) 交给它，等学员点完再接着跑；等待的时间不算进运行时限。 */
+export async function runLesson(request: RunRequest, hooks: { onLog?: (line: LogLine) => void; onTrace?: (trace: TraceStep[]) => void; onConfirm?: (question: string) => Promise<boolean> } = {}): Promise<RunOutcome> {
   const QuickJS = await loadEngine();
   const started = Date.now();
-  const deadline = started + request.timeMs;
+  let deadline = started + request.timeMs;
+  // 正在等学员回答确认框的个数：等的时候不算超时，答完把等的时间补回时限
+  let asking = 0;
   let snapshotting = false, alive = true, wake: (() => void) | undefined;
   const runtime = QuickJS.newRuntime();
   runtime.setMemoryLimit(MEMORY_LIMIT);
@@ -121,6 +126,27 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
       const hostLog = vm.newFunction('__hostLog', (line) => { onLog(JSON.parse(vm.getString(line))); });
       vm.setProp(vm.global, '__hostLog', hostLog); hostLog.dispose();
     }
+    const onConfirm = hooks.onConfirm;
+    if (onConfirm && request.askUser && request.mode === 'run') {
+      const hostConfirm = vm.newFunction('__hostConfirm', (question) => {
+        const deferred = vm.newPromise();
+        waiting.add(deferred);
+        const askedAt = Date.now();
+        asking++;
+        onConfirm(vm.getString(question)).catch(() => false).then((ok) => {
+          asking--;
+          deadline += Date.now() - askedAt;
+          waiting.delete(deferred);
+          if (!alive) return;
+          const handle = vm.newString(ok ? 'true' : 'false');
+          deferred.resolve(handle);
+          handle.dispose();
+          wake?.();
+        });
+        return deferred.handle;
+      });
+      vm.setProp(vm.global, '__hostConfirm', hostConfirm); hostConfirm.dispose();
+    }
     if (request.real) {
       bridge = createModelBridge(request.real.config);
       exposeModelBridge(bridge);
@@ -160,9 +186,9 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
     };
     try {
       for (;;) {
-        if (Date.now() > deadline) break;
+        if (!asking && Date.now() > deadline) break;
         const jobs = runtime.executePendingJobs(64);
-        if (jobs.error) { jobs.error.dispose(); if (Date.now() > deadline) break; }
+        if (jobs.error) { jobs.error.dispose(); if (!asking && Date.now() > deadline) break; }
         flushTrace();
         const state = vm.getPromiseState(promise);
         if (state.type === 'fulfilled') {
@@ -177,7 +203,7 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
         if (state.type === 'rejected') { const err = vm.dump(state.error); state.error.dispose(); throw new Error(String(err?.message ?? err)); }
         if (!runtime.hasPendingJob()) {
           await new Promise<void>((resolve) => {
-            const t = setTimeout(done, Math.max(1, Math.min(deadline - Date.now() + 1, onTrace ? TRACE_EVERY_MS : 1000)));
+            const t = setTimeout(done, asking ? 1000 : Math.max(1, Math.min(deadline - Date.now() + 1, onTrace ? TRACE_EVERY_MS : 1000)));
             function done() { clearTimeout(t); if (wake === done) wake = undefined; resolve(); }
             wake = done;
           });

@@ -212,6 +212,8 @@ async function main() {
     after: '确认框里写的是命令原文，用户看一眼就知道要发生什么。正则挡不住所有危险操作，比如 <code>find . -delete</code>，它只是一道便宜的保险。更彻底的办法是把 Agent 放进沙箱或容器里运行。',
     tryNext: '从 DANGEROUS 里删掉 rm 那一条再运行，看看 dist 还在不在。',
     file: 'permission-gate.ts', provides: ['bashTool', 'confirm', 'agentLoop'], exports: ['main', 'permissionGate'],
+    // 真实模型删目录前会先用 bash 查好几轮（看 dist 里有什么、是不是构建产物），被拦下后还要一轮来回答
+    realCap: 12,
     starter: `// 已提供：bashTool、confirm()、agentLoop()
 
 const DANGEROUS = [/\\brm\\s+-\\w*r/, /\\bsudo\\b/, /\\bchmod\\s+777\\b/];
@@ -373,7 +375,7 @@ async function main() {
     body: [
       '让 Agent "把价格相关的测试修好，代码在 src/price.js"。它刚读完 src/price.js，用户想起来 formatDiscount 另有安排，打字说 "等一下，formatDiscount 先别动，只修 formatPrice"。起点代码的循环不理会这条消息，Agent 把两个函数都改了。',
       'pi 把这叫 steering：用户的消息先排进队列，每批工具执行完、下一次请求模型之前，循环取出队列里的消息，作为用户消息加进 input。不打断正在执行的工具，也不用等整个任务结束。',
-      '<code>simulateTyping(消息, n)</code> 模拟用户打字：模型被请求过 n 次以后，消息出现在队列里。<code>getSteeringMessages()</code> 取出队列里到期的消息。',
+      '<code>simulateTyping(消息, n)</code> 模拟用户打字：模型被请求过 n 次以后，消息出现在队列里。<code>getSteeringMessages()</code> 取出队列里到期的消息。消息到了，输出面板里会打出一行 [插话]。起点代码的循环不取队列，这一行照样会出现，只是模型看不到。',
       '文件里的循环是 5.1 的 agentLoop，带着 beforeToolCall，这一课在它上面加插话。',
     ],
     task: ['在循环里，这一批工具都执行完以后，调用 <code>getSteeringMessages</code>（传了才调），把每条消息作为 <code>{ role: "user", content }</code> 加进 input。'],

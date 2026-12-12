@@ -12,6 +12,7 @@ export const codingChapter6: Record<string, LessonData> = {
     body: [
       '关掉程序，对话就没了。pi 把每次会话存成一个 JSONL 文件：第一行是文件头，之后每条消息一行。每条记录有自己的 <code>id</code>，<code>parentId</code> 指向上一条。',
       '已提供的 <code>agentLoop</code> 每往对话里加一条消息，就调用一次 <code>onMessage</code>。起点代码在这里用 <code>writeFileSync</code> 写文件，每次都把整个文件覆盖掉。运行一次看看：文件里只剩最后一条回答。',
+      '「会话文件」页签跟着程序的每次读写刷新：左边是文件的每一行，右边是按这份文件渲染出的对话。上面一排是文件的每个版本，点一个能回看那一刻的样子。',
     ],
     task: ['<code>appendMessage</code> 给消息编一个 id（m1、m2……），包成 <code>{ type: "message", id, parentId, message }</code>，用 <code>appendFileSync</code> 追加一行。', '记住这一条的 id，下一条的 parentId 就是它。第一条的 parentId 是 <code>null</code>。'],
     api: [
@@ -22,6 +23,7 @@ export const codingChapter6: Record<string, LessonData> = {
     hints: ['每行末尾加 <code>"\\n"</code>。', '<code>count</code> 和 <code>lastId</code> 已经声明好了。'],
     after: '只追加、不改写，有两个好处：写到一半断电，最多坏掉最后一行；文件再长，每次也只写一行。parentId 现在看着多余，因为每条都指向前一条。到 6.3 课，它会让一个文件装下好几条分支。',
     tryNext: '再运行一次，看看文件头和每行的 id。',
+    sessionFile: '/home/me/.mini-pi/sessions/new.jsonl',
     file: 'session-jsonl.ts', provides: ['fs', 'path', 'readTool', 'editTool', 'agentLoop'], exports: ['main', 'startSession', 'appendMessage'],
     realCap: 8,
     starter: `import fs from "node:fs";
@@ -141,8 +143,9 @@ async function main() {
     task: ['按行拆开，跳过空行；每行 <code>JSON.parse</code> 放进 try / catch，解析失败就跳过。', '只要 <code>type</code> 是 <code>"message"</code> 的记录，返回它们的 <code>message</code>。'],
     api: [['fs.readFileSync(file, "utf8")', '读文件。'], ['agentLoop({ tools, input })', '已提供。']],
     hints: ['<code>for (const line of text.split("\\n"))</code>，先 <code>if (!line.trim()) continue;</code>。'],
-    after: '文件只追加，坏掉的只有最后半行，前面 6 条消息都完好。读回来的消息里，工具调用和它的结果成对出现，可以原样交给模型。',
+    after: '文件只追加，坏掉的只有最后半行，前面 6 条消息都完好。打开轨迹，第 1 轮上面的「之前的对话」就是读回来的这 6 条。读回来的消息里，工具调用和它的结果成对出现，可以原样交给模型。',
     tryNext: '把 last.jsonl 中间某一行改坏，看看对话还接不接得上。',
+    sessionFile: '/home/me/.mini-pi/sessions/last.jsonl',
     file: 'session-resume.ts', provides: ['fs', 'agentLoop'], exports: ['main', 'loadSession'],
     starter: `import fs from "node:fs";
 
@@ -235,7 +238,8 @@ async function main() {
     ],
     hints: ['<code>let entry = byId.get(leafId); while (entry) { ...; entry = byId.get(entry.parentId); }</code>'],
     after: '当前分支的叶子是文件里最后一条记录。另一条分支还在文件里，换个叶子就能回去。pi 的 /tree 命令就在这棵树上切换分支，切走时还可以给离开的那条分支生成一段摘要，带到新分支里。',
-    tryNext: '把 leafId 换成 m6，问同一个问题。',
+    tryNext: '把 leafId 换成 m6，问同一个问题。也可以先在「会话文件」页签里点 m6，看看从那里走回开头，渲染出来的是哪段对话。',
+    sessionFile: '/home/me/.mini-pi/sessions/tree.jsonl',
     file: 'session-tree.ts', provides: ['fs', 'agentLoop'], exports: ['main', 'branchMessages'],
     starter: `import fs from "node:fs";
 

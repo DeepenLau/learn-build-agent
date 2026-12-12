@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { groupTrace, roundCalls, type TraceRound } from '../src/lib/lessons/trace-view';
+import { groupTrace, roundCalls, splitInput, type TraceRound } from '../src/lib/lessons/trace-view';
 import type { TraceStep } from '../src/lib/lessons/types';
 
 const user = (content: string) => ({ role: 'user', content });
@@ -82,4 +82,31 @@ test('几次调用的步骤：有 callId 按它归，分不清就放进 loose，
   assert.equal(roundCalls(ok, 0).calls[0].status, 'ok');
   const jsonError = groupTrace([model(1, [q], [call('get_weather', 'c1')]), model(2, [q, call('get_weather', 'c1'), { type: 'function_call_output', call_id: 'c1', output: '{"error":"城市不存在"}' }])]);
   assert.equal(roundCalls(jsonError, 0).calls[0].status, 'error');
+});
+
+test('平台循环记下的、不在工具调用里的步骤（outside）单独成行，后面同一轮的调用步骤照样挂回这一轮', () => {
+  const q = user('杭州天气');
+  const outside = (n: number): TraceStep => ({ ...tool(n, 'fs.appendFileSync'), outside: true });
+  const tagged = (n: number, id: string): TraceStep => ({ ...tool(n, 'getWeather'), callId: id });
+  const entries = groupTrace([
+    model(1, [q], [call('get_weather', 'c1'), call('get_weather', 'c2')]),
+    tagged(2, 'c1'), outside(3), outside(4),
+    tagged(5, 'c2'), outside(6), outside(7),
+    model(8, [q, call('get_weather', 'c1'), output('c1'), call('get_weather', 'c2'), output('c2')]),
+  ]);
+  assert.deepEqual(entries.map((e) => e.kind), ['round', 'tool', 'tool', 'tool', 'tool', 'round']);
+  const group = roundCalls(entries, 0);
+  assert.deepEqual(group.calls.map((c) => c.ops.map((o) => o.n)), [[2], [5]]);
+  assert.equal(group.loose.length, 0);
+});
+
+test('新开的一轮：末尾连着的用户消息单独画，前面带进来的对话（系统消息除外）算之前的对话', () => {
+  const q = user('我们刚才改了什么？');
+  const old = [user('修一下 formatPrice'), call('read', 'c1'), output('c1'), { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: '改好了' }] }];
+  const [r1] = rounds([model(1, [{ role: 'system', content: '你是助手' }, ...old, q])]);
+  const { history, users } = splitInput(r1);
+  assert.deepEqual(history, old);
+  assert.deepEqual(users, [q]);
+  const [plain] = rounds([model(1, [user('你好'), user('在吗')])]);
+  assert.deepEqual(splitInput(plain), { history: [], users: [user('你好'), user('在吗')] });
 });

@@ -577,6 +577,7 @@ export const GUEST_RUNTIME = String.raw`
   function prepareModel(req, signal) {
     calls++;
     if (calls > activeCap) { trace.push({ kind: 'limit', n: ++seq }); throw MockError('平台中止：这次运行已经请求了 ' + activeCap + ' 次模型。循环是不是停不下来？', true); }
+    if (courseExt && courseExt.onModelCall) courseExt.onModelCall(calls);
     if (!req || typeof req !== 'object' || req.input == null) throw MockError('400 请求无效：缺少 input。', false, { status: 400 });
     var items = typeof req.input === 'string' ? [{ role: 'user', content: req.input }] : Array.isArray(req.input) ? req.input : null;
     if (!items) throw MockError('400 请求无效：input 只能是字符串或数组。', false, { status: 400 });
@@ -723,6 +724,8 @@ export const GUEST_RUNTIME = String.raw`
   // ---------------- 真实调用（保存了真实模型以后的「运行」） ----------------
   // 请求由宿主发出：沙箱只交出请求体，服务地址和 Key 都用学习者在「真实模型」里填的，这里拿不到
   var activeCall = null;
+  // 平台提供的循环正在运行的层数：大于 0 时，不在工具调用里的步骤是循环或程序自己调的，轨迹面板不往工具调用下面挂
+  var loopDepth = 0;
   var realMode = false;
   var realModelName = '';
   function realError(r) {
@@ -780,6 +783,7 @@ export const GUEST_RUNTIME = String.raw`
   function realStart(req, requestOptions) {
     calls++;
     if (calls > activeCap) { trace.push({ kind: 'limit', n: ++seq }); throw MockError('平台中止：这次运行已经请求了 ' + activeCap + ' 次真实模型。为了不一直扣费，这一课真实运行最多请求 ' + activeCap + ' 次。', true); }
+    if (courseExt && courseExt.onModelCall) courseExt.onModelCall(calls);
     var signal = requestOptions && requestOptions.signal;
     // 课时代码里的模型名是按 OpenAI 写的，换成学习者保存的模型名，换了服务也不用改代码
     if (realModelName && req && typeof req === 'object') req = Object.assign({}, req, { model: realModelName });
@@ -1145,7 +1149,7 @@ export const GUEST_RUNTIME = String.raw`
     return out;
   }
   var reset = function (provides) {
-    calls = 0; trace = []; logs = []; seq = 0; toolSeq = 0;
+    calls = 0; trace = []; logs = []; seq = 0; toolSeq = 0; activeCall = null; loopDepth = 0;
     todos = clone(DEFAULT_TODOS); nextTodoId = 4;
     faultCounts = {}; flakySeen = {}; idemStore = {};
     reasoningByCall = {};
@@ -1200,8 +1204,15 @@ export const GUEST_RUNTIME = String.raw`
     clone: clone, text: text, fc: fc, callTools: callTools, contentOf: contentOf, parse: parse, sleep: sleep, MockError: MockError,
     // 记一步工具调用进轨迹，返回这一步，调用方再填 result 或 error
     // callId：平台提供的循环在执行某次工具调用时设上，轨迹面板据此把文件读写等步骤归到那次调用下面
-    toolStep: function (name, args) { var step = { kind: 'tool', n: ++seq, name: name, args: clone(args || {}) }; if (activeCall) step.callId = activeCall; trace.push(step); return step; },
+    toolStep: function (name, args) {
+      var step = { kind: 'tool', n: ++seq, name: name, args: clone(args || {}) };
+      if (activeCall) step.callId = activeCall;
+      else if (loopDepth > 0) step.outside = true;
+      trace.push(step);
+      return step;
+    },
     setActiveCall: function (id) { activeCall = id || null; },
+    trackLoop: function (d) { loopDepth = Math.max(0, loopDepth + d); },
     log: function (k, t) { emit({ k: k, t: t }); },
     // 这次运行已经请求了几次模型（模拟模型和真实模型都算）
     calls: function () { return calls; }
