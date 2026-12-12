@@ -1,0 +1,361 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { format } from 'prettier';
+import { compileLesson } from '../src/lib/lessons/compile';
+import { PRETTIER_OPTIONS } from '../src/lib/lessons/format';
+import { courseData } from '../src/lib/lessons/catalog';
+import { lessonOrder, lessons } from '../src/lib/lessons/curriculum';
+import { parsePractice, realign, referenceOf } from '../src/lib/lessons/practice';
+import { providedPreviews } from '../src/lib/lessons/provided';
+import { codingProvided } from '../src/lib/lessons/coding/provided';
+import { addedFiles, filesSince, hiddenFiles } from '../src/lib/lessons/coding/project-files';
+import { afterRunFiles, buildTree, diffFileLines, resolveProjectPath, startFiles, type TreeNode } from '../src/lib/lessons/coding/project-view';
+import { REAL_CALL_CAP } from '../src/lib/lessons/real-model';
+import { runLesson, type RunOutcome } from '../src/lib/lessons/runner';
+import { estimateTokens, groupTrace, roundCalls, splitInput, type TraceRound } from '../src/lib/lessons/trace-view';
+import type { Lesson, ProvidedName } from '../src/lib/lessons/types';
+
+const compile = (source: string) => {
+  const out = compileLesson(source);
+  if (!out.ok) throw new Error(out.message);
+  return out.js;
+};
+const run = (lesson: Lesson, source: string) =>
+  runLesson({ mode: 'run', js: compile(source), exports: lesson.exports, provides: lesson.provides, course: lesson.course, hidden: hiddenFiles(lesson), timeMs: 3000 });
+const submit = async (lesson: Lesson, source: string) => {
+  const out = await runLesson({ mode: 'submit', js: compile(source), exports: lesson.exports, provides: lesson.provides, course: lesson.course, hidden: hiddenFiles(lesson), timeMs: 10_000, checks: lesson.checks.map((c) => ({ label: c.label, src: c.test.toString() })) });
+  assert.equal(out.mode, 'submit');
+  return (out as Extract<RunOutcome, { mode: 'submit' }>).results;
+};
+const firstFailure = (results: Awaited<ReturnType<typeof submit>>) => results.find((r) => !r.ok && !r.skipped);
+
+test('课程顺序覆盖第 0～8 章与选修 E1～E8 共 47 课', () => {
+  assert.equal(lessonOrder.length, 47);
+  assert.equal(lessonOrder[0], 'first-call');
+  assert.equal(lessonOrder.at(-1), 'framework-loop');
+});
+
+// COURSE=coding-agent pnpm test 只跑一门课
+const allLessons = Object.values(courseData)
+  .filter((course) => !process.env.COURSE || course.id === process.env.COURSE)
+  .flatMap((course) => course.order.map((id) => course.lessons[id]));
+
+for (const lesson of allLessons) {
+  test(`${lesson.course} ${lesson.num} ${lesson.title}`, async (t) => {
+    await t.test('起点代码和参考实现已经格式化（不对就运行 pnpm format:lessons）', async () => {
+      assert.equal(await format(lesson.starter, PRETTIER_OPTIONS), lesson.starter);
+      assert.equal(await format(referenceOf(lesson), PRETTIER_OPTIONS), referenceOf(lesson));
+    });
+
+    await t.test('起点代码能运行，但过不了检查', async () => {
+      const out = await run(lesson, lesson.starter);
+      assert.equal(out.mode, 'run');
+      const results = await submit(lesson, lesson.starter);
+      assert.ok(results.some((r) => !r.ok), '起点代码不应通过全部检查');
+    });
+
+    await t.test('参考实现通过全部检查', async () => {
+      const results = await submit(lesson, referenceOf(lesson));
+      const failed = firstFailure(results);
+      assert.equal(failed, undefined, failed ? `${failed.label}：${failed.error?.message}` : '');
+    });
+
+    await t.test('真实运行的请求上限至少是参考实现在模拟模型下请求次数的两倍', async () => {
+      const out = await run(lesson, referenceOf(lesson));
+      assert.equal(out.mode, 'run');
+      const { calls } = out as Extract<RunOutcome, { mode: 'run' }>;
+      const cap = lesson.realCap ?? REAL_CALL_CAP;
+      assert.ok(calls * 2 <= cap, `参考实现请求了 ${calls} 次模型，真实运行上限是 ${cap}，在课时数据里把 realCap 至少设成 ${calls * 2}`);
+    });
+
+    await t.test('逐字符照着敲完，结果与参考实现一致，待写标记不偏移', () => {
+      const { text, pending } = parsePractice(lesson.practice);
+      let lines = text.split('\n'), marks = pending.slice();
+      marks.forEach((mark, i) => {
+        if (!mark) return;
+        while (lines[i] !== mark.text) {
+          const next = lines.slice();
+          next[i] = mark.free ? mark.text : mark.text.slice(0, lines[i].length + 1);
+          marks = realign(lines, next, marks);
+          lines = next;
+        }
+      });
+      assert.equal(lines.join('\n'), referenceOf(lesson));
+      assert.deepEqual(marks.map((m) => m?.text ?? null), pending.map((m) => m?.text ?? null));
+    });
+
+    for (const mistake of lesson.mistakes ?? []) {
+      await t.test(`常见错误「${mistake.name}」停在「${mistake.fails}」`, async () => {
+        const reference = referenceOf(lesson);
+        assert.ok(reference.includes(mistake.replace[0]), '替换的片段在参考实现里找不到');
+        const failed = firstFailure(await submit(lesson, reference.replace(mistake.replace[0], mistake.replace[1])));
+        assert.equal(failed?.label, mistake.fails);
+      });
+    }
+  });
+}
+
+test('运行超时会保留已有的轨迹', async () => {
+  const lesson = lessons.timeout;
+  const out = await runLesson({ mode: 'run', js: compile(lesson.starter), exports: lesson.exports, provides: lesson.provides, timeMs: 800 });
+  assert.equal(out.mode, 'run');
+  if (out.mode !== 'run') return;
+  assert.equal(out.timeout, true);
+  assert.equal(out.trace.filter((s) => s.kind === 'model').length, 1);
+});
+
+test('同步死循环会被打断', async () => {
+  const out = await runLesson({ mode: 'run', js: 'async function main() { while (true) {} }', exports: ['main'], provides: [], timeMs: 500 });
+  assert.equal(out.mode === 'run' && out.timeout, true);
+});
+
+test('报错带上学员代码的行号', async () => {
+  const out = await runLesson({ mode: 'run', js: 'async function main() {\n  const x = null;\n  x.y;\n}', exports: ['main'], provides: [], timeMs: 1000 });
+  assert.equal(out.mode === 'run' && out.error?.line, 3);
+});
+
+test('编译擦掉类型后，空行和长语句不影响报错行号', async () => {
+  const source = 'import OpenAI from "openai";\n\ntype Todo = { title: string };\n\nasync function main(): Promise<void> {\n  const todo: Todo | null = null;\n\n  if (!todo) throw new Error("没有待办");\n}\n';
+  const out = await runLesson({ mode: 'run', js: compile(source), exports: ['main'], provides: [], timeMs: 1000 });
+  assert.equal(out.mode === 'run' && out.error?.line, 8);
+});
+
+test('coding agent 课每一课已提供的函数都能预览：写过的截得出来源代码，模拟的有说明', () => {
+  const course = courseData['coding-agent'];
+  const skip = new Set(['fs', 'path']);
+  for (const id of course.order) {
+    const lesson = course.lessons[id];
+    const previews = providedPreviews(lesson);
+    for (const name of lesson.provides.filter((n) => !skip.has(n))) {
+      const preview = previews.find((p) => p.name === name);
+      assert.ok(preview, `${lesson.num} 已提供的 ${name} 不在 coding/provided.ts 里`);
+      assert.ok(preview.code || preview.desc, `${lesson.num} 的 ${name} 既没有来源代码，也没有说明`);
+      if (preview.from) {
+        assert.ok(course.order.indexOf(preview.from.id) < course.order.indexOf(id), `${lesson.num} 的 ${name} 来自后面的课 ${preview.from.num}`);
+        assert.match(preview.code!, /^(\/\/.*\n)*(async function|function|const) /);
+      }
+    }
+  }
+});
+
+test('已提供工具卡片里列的 snippet、guidelines 和运行时的工具一致，4.1 之前不提', async () => {
+  const course = courseData['coding-agent'];
+  const withFields = Object.entries(codingProvided).flatMap(([name, source]) => (source.kind === 'code' && source.fields ? [{ name, values: source.fields.values }] : []));
+  assert.ok(withFields.length >= 6, '读、改、跑命令这些工具都该列出 snippet 和 guidelines');
+  const js = `async function main() { console.log(JSON.stringify({ ${withFields.map((f) => `${f.name}: { snippet: ${f.name}.snippet, guidelines: ${f.name}.guidelines }`).join(', ')} })); }`;
+  const out = await runLesson({ mode: 'run', js, exports: ['main'], provides: withFields.map((f) => f.name as ProvidedName), course: 'coding-agent', timeMs: 3000 });
+  assert.equal(out.mode, 'run');
+  if (out.mode !== 'run') return;
+  assert.equal(out.error, null);
+  const actual = JSON.parse(out.logs.map((l) => l.t).join(''));
+  for (const f of withFields) assert.deepEqual(f.values, actual[f.name], `${f.name} 卡片里的字段和运行时的不一致`);
+
+  const before = providedPreviews(course.lessons['green-agent']).find((p) => p.name === 'readTool');
+  const from = providedPreviews(course.lessons['system-prompt']).find((p) => p.name === 'readTool');
+  assert.doesNotMatch(before?.code ?? '', /snippet/);
+  assert.match(from?.code ?? '', /\n  \/\/ 4\.1 起：.*\n  snippet: "读取文件内容",\n  guidelines: \["看文件内容用 read，不要用 cat 或 sed"\],\n  parameters: \{/);
+  assert.match(from?.note ?? '', /snippet 和 guidelines/);
+});
+
+test('4.3 的模拟摘要只写压进去的内容，轨迹里估算的 token 数和 400 报错对得上', async () => {
+  const lesson = courseData['coding-agent'].lessons['compaction'];
+  const summaryOf = async (keep: number) => {
+    const js = compile(referenceOf(lesson).replace('const KEEP_RECENT = 300', `const KEEP_RECENT = ${keep}`));
+    const out = await runLesson({ mode: 'run', js, exports: lesson.exports, provides: lesson.provides, course: 'coding-agent', hidden: hiddenFiles(lesson), timeMs: 5000 });
+    assert.equal(out.mode, 'run');
+    return (out as Extract<RunOutcome, { mode: 'run' }>).trace.find((s) => s.kind === 'model')?.response?.output_text ?? '';
+  };
+  const kept = await summaryOf(300);
+  assert.match(kept, /已完成：改过价格相关的代码，查过构建日志。/);
+  assert.doesNotMatch(kept, /购物车|src\//, '购物车那段留在原文里，摘要不该提；具体文件留给 4.4');
+  assert.match(await summaryOf(50), /看过购物车的代码/);
+
+  const starter = await runLesson({ mode: 'run', js: compile(lesson.starter), exports: lesson.exports, provides: lesson.provides, course: 'coding-agent', hidden: hiddenFiles(lesson), timeMs: 5000 });
+  assert.equal(starter.mode, 'run');
+  if (starter.mode !== 'run') return;
+  const step = starter.trace.find((s) => s.kind === 'model');
+  assert.ok(starter.error?.message.includes(`大约 ${estimateTokens(step?.request)} token`), `轨迹估算的 token 数和报错不一致：${starter.error?.message}`);
+});
+
+test('建议用哪种模型写在 modelTip 里，正文不再让学员去关真实模型开关', () => {
+  const course = courseData['coding-agent'];
+  const tips = course.order.map((id) => course.lessons[id]).filter((l) => l.modelTip);
+  assert.deepEqual(tips.filter((l) => l.modelTip!.prefer === 'mock').map((l) => l.num), ['2.2', '2.3', '2.4', '3.3']);
+  assert.deepEqual(tips.filter((l) => l.modelTip!.prefer === 'real').map((l) => l.num), ['1.4', '2.5', '3.4', '4.2', '7.1']);
+  for (const l of tips) assert.match(l.modelTip!.why, /^[^<]{10,80}。$/, `${l.num} 的 modelTip.why 写一句话`);
+  for (const id of course.order) {
+    const l = course.lessons[id];
+    assert.doesNotMatch([...l.body, l.after ?? ''].join(''), /关掉顶栏/, `${l.num} 的正文还在让学员关真实模型开关`);
+  }
+});
+
+test('4.3 起点代码用模拟模型运行会超过上下文上限，token 数和正文写的一致', async () => {
+  const lesson = courseData['coding-agent'].lessons['compaction'];
+  const out = await runLesson({ mode: 'run', js: compile(lesson.starter), exports: lesson.exports, provides: lesson.provides, course: 'coding-agent', hidden: hiddenFiles(lesson), timeMs: 5000 });
+  assert.equal(out.mode, 'run');
+  if (out.mode !== 'run') return;
+  const tokens = Number(out.error?.message.match(/大约 (\d+) token，超过了上下文上限/)?.[1]);
+  assert.ok(tokens >= 1700 && tokens < 1800, `起点代码应该被 400 拒绝，大约一千七百多 token，实际：${out.error?.message ?? '没有报错'}`);
+  assert.match(lesson.body.join(''), /这次请求有一千七百多 token/);
+});
+
+test('已提供函数多出来的可选参数直接写进卡片代码，标出从哪一课起，代码能编译', () => {
+  const course = courseData['coding-agent'];
+  const card = (id: string, name: string) => providedPreviews(course.lessons[id]).find((p) => p.name === name);
+  for (const id of course.order) {
+    for (const p of providedPreviews(course.lessons[id])) {
+      assert.doesNotMatch(p.note ?? '', /还多几个/, `${course.lessons[id].num} 的 ${p.name}：可选参数没能写进卡片代码`);
+      if (p.code) compile(p.code);
+    }
+  }
+  assert.doesNotMatch(card('agents-md', 'agentLoop')?.code ?? '', /transformContext/);
+  const loop = card('compaction', 'agentLoop')?.code ?? '';
+  assert.match(loop, /  transformContext\?: .*; \/\/ 4\.3 起\n/);
+  assert.match(loop, /\/\/ 4\.3 起：.*\n    if \(options\.transformContext\) input = await options\.transformContext\(input\);\n    const response = await streamResponse\(\{/);
+  assert.match(loop, /instructions: options\.instructions,/);
+  assert.doesNotMatch(loop, /onMessage/);
+  assert.match(card('compaction', 'agentLoop')?.note ?? '', /代码里用注释标出来了/);
+  const later = card('session-jsonl', 'agentLoop')?.code ?? '';
+  assert.match(later, /onMessage\?\.\(item\)/);
+  assert.doesNotMatch(later.replace(/const add = [\s\S]*?\n  \};/, ''), /input\.push\(/, '往 input 加消息都要经过 add');
+});
+
+test('shop 项目按课时进度加文件：之前的课里没有，从那一课起一直在', async () => {
+  const course = courseData['coding-agent'];
+  for (const since of new Set(Object.values(filesSince()))) assert.ok(course.order.includes(since), `${since} 不是这门课的课时`);
+  const probe = async (id: string) => {
+    const lesson = course.lessons[id];
+    const out = await runLesson({ mode: 'run', js: compile('async function main() { console.log(["AGENTS.md", ".env", "logs/build.log", "src/price.js"].filter((f) => fs.existsSync(f)).join(",")); }'), exports: ['main'], provides: ['fs'], course: 'coding-agent', hidden: hiddenFiles(lesson), timeMs: 3000 });
+    assert.equal(out.mode, 'run');
+    return (out as Extract<RunOutcome, { mode: 'run' }>).logs.map((l) => l.t).join('').trim();
+  };
+  assert.equal(await probe('show-file'), 'src/price.js');
+  assert.equal(await probe('grep-tool'), '.env,logs/build.log,src/price.js');
+  assert.equal(await probe('agents-md'), 'AGENTS.md,.env,logs/build.log,src/price.js');
+  assert.equal(await probe('session-resume'), 'AGENTS.md,.env,logs/build.log,src/price.js');
+  assert.deepEqual(addedFiles(course.lessons['agents-md']), ['/workspace/AGENTS.md', 'AGENTS.md']);
+  assert.deepEqual(addedFiles(course.lessons['show-file']), []);
+});
+
+test('「项目」页签：起点的文件跟着课时走，运行交回改动，叠出运行后的项目', async () => {
+  const course = courseData['coding-agent'];
+  const names = (nodes: TreeNode[]) => nodes.map((n) => n.name);
+  const first = startFiles(course.lessons['show-file']);
+  assert.ok(!first.some((f) => f.path.endsWith('/.env')), '2.x 之前还没有 .env');
+  assert.deepEqual(names(buildTree(first)), ['/workspace/shop'], '只有一个子目录时合成一行，顶层那一行不能丢');
+  const agents = startFiles(course.lessons['agents-md']);
+  assert.deepEqual(agents.filter((f) => f.isNew).map((f) => f.path), ['/workspace/AGENTS.md', '/workspace/shop/AGENTS.md']);
+  assert.deepEqual(names(buildTree(startFiles(course.lessons['session-resume']))), ['/home/me', '/workspace']);
+  assert.deepEqual(names(buildTree(agents)[0].children!).slice(0, 2), ['shop', 'AGENTS.md'], '目录排在文件前面');
+
+  assert.equal(resolveProjectPath('src/price.js'), '/workspace/shop/src/price.js');
+  assert.equal(resolveProjectPath('./src/../README.md'), '/workspace/shop/README.md');
+  assert.equal(resolveProjectPath('~/notes.txt'), '/home/me/notes.txt');
+
+  const js = compile('async function main() { fs.writeFileSync("src/price.js", fs.readFileSync("src/price.js", "utf8").replace("cents / 100", "(cents / 100).toFixed(2)")); fs.writeFileSync("NOTES.md", "hi\\n"); fs.rmSync("README.md"); }');
+  const out = await runLesson({ mode: 'run', js, exports: ['main'], provides: ['fs'], course: 'coding-agent', hidden: hiddenFiles(course.lessons['agents-md']), timeMs: 3000 });
+  assert.equal(out.mode, 'run');
+  if (out.mode !== 'run') return;
+  assert.equal(out.error, null);
+  assert.ok(out.files);
+  assert.deepEqual(Object.keys(out.files.changed).sort(), ['/workspace/shop/NOTES.md', '/workspace/shop/src/price.js']);
+  assert.deepEqual(out.files.removed, ['/workspace/shop/README.md']);
+  const after = afterRunFiles(agents, out.files);
+  const status = (path: string) => after.find((f) => f.path === '/workspace/shop/' + path)?.status;
+  assert.deepEqual([status('src/price.js'), status('NOTES.md'), status('README.md'), status('src/cart.js')], ['modified', 'added', 'removed', undefined]);
+  const price = after.find((f) => f.path.endsWith('/src/price.js'))!;
+  assert.deepEqual(diffFileLines(price.before!, price.content).filter((d) => d.kind !== 'same'), [{ kind: 'del', oldNo: 2 }, { kind: 'add', newNo: 2 }]);
+});
+
+test('5.4 用户打的字出现在输出面板里：起点代码不取队列也打，参考实现取走时打一次', async () => {
+  const lesson = courseData['coding-agent'].lessons['steering'];
+  const typed = '[插话] 模拟用户打字：「等一下，formatDiscount 先别动，只修 formatPrice」';
+  for (const [name, source, answer] of [['起点代码', lesson.starter, '都改好了'], ['参考实现', referenceOf(lesson), '只改了 formatPrice']] as const) {
+    const out = await runLesson({ mode: 'run', js: compile(source), exports: lesson.exports, provides: lesson.provides, course: 'coding-agent', hidden: hiddenFiles(lesson), timeMs: 5000 });
+    assert.equal(out.mode, 'run');
+    if (out.mode !== 'run') return;
+    const lines = out.logs.map((l) => l.t);
+    assert.equal(lines.filter((t) => t === typed).length, 1, `${name}的输出里应该有一行插话：\n${lines.join('\n')}`);
+    const said = lines.join('');
+    assert.ok(said.indexOf(typed) < said.indexOf(answer), `${name}的插话应该打在 Agent 回答之前：\n${said}`);
+  }
+});
+
+test('5.4 课程模拟的 getSteeringMessages 和 simulateTyping 卡片里有简化版实现，能编译', () => {
+  const lesson = courseData['coding-agent'].lessons['steering'];
+  for (const name of ['getSteeringMessages', 'simulateTyping']) {
+    const card = providedPreviews(lesson).find((p) => p.name === name);
+    assert.ok(card?.code, `${name} 卡片里没有简化版实现`);
+    assert.equal(card.from, undefined, `${name} 是课程模拟的，不该标出自哪一课`);
+    assert.match(card.code, /function getSteeringMessages\(\): string\[\]/);
+    compile(card.code);
+  }
+});
+
+test('6.1 轨迹：onMessage 写会话文件单独成行，不挂在工具调用下面', async () => {
+  const lesson = courseData['coding-agent'].lessons['session-jsonl'];
+  const out = await runLesson({ mode: 'run', js: compile(referenceOf(lesson)), exports: lesson.exports, provides: lesson.provides, course: 'coding-agent', hidden: hiddenFiles(lesson), timeMs: 5000 });
+  assert.equal(out.mode, 'run');
+  if (out.mode !== 'run') return;
+  const entries = groupTrace(out.trace);
+  entries.forEach((e, i) => {
+    if (e.kind !== 'round') return;
+    const group = roundCalls(entries, i);
+    assert.equal(group.loose.length, 0, `第 ${e.n} 轮有分不清归属的步骤`);
+    for (const c of group.calls) assert.ok(c.ops.every((o) => o.name !== 'fs.appendFileSync'), `${c.name} 下面挂了写会话文件的步骤`);
+  });
+  assert.ok(entries.some((e) => e.kind === 'tool' && e.step.outside && e.step.name === 'fs.appendFileSync'), '写会话文件应该单独成行');
+});
+
+test('6.2 轨迹：读会话文件记成一步程序调用，第 1 轮带着读回的 6 条之前的对话', async () => {
+  const lesson = courseData['coding-agent'].lessons['session-resume'];
+  const out = await runLesson({ mode: 'run', js: compile(referenceOf(lesson)), exports: lesson.exports, provides: lesson.provides, course: 'coding-agent', hidden: hiddenFiles(lesson), timeMs: 5000 });
+  assert.equal(out.mode, 'run');
+  if (out.mode !== 'run') return;
+  const entries = groupTrace(out.trace);
+  assert.equal(entries[0].kind, 'tool');
+  const read = entries[0].kind === 'tool' ? entries[0].step : null;
+  assert.equal(read?.name, 'fs.readFileSync');
+  assert.match(String(read?.result), /^8 行，\d+ 个字符$/);
+  const round = entries.find((e): e is TraceRound => e.kind === 'round')!;
+  const { history, users } = splitInput(round);
+  assert.equal(history.length, 6);
+  assert.deepEqual(users.map((u) => u.content), ['我们刚才改了什么？']);
+});
+
+test('已提供的 agentLoop 卡片标出这一课没用到的可选参数，用到的不标', () => {
+  const course = courseData['coding-agent'];
+  const card = (id: string) => providedPreviews(course.lessons[id]).find((p) => p.name === 'agentLoop')!;
+  const mini = card('mini-pi');
+  assert.match(mini.code!, /  onMessage\?: .*; \/\/ 6\.1 起，本课没用到\n/);
+  assert.match(mini.code!, /  getSteeringMessages\?: .*; \/\/ 本课没用到\n/);
+  assert.match(mini.code!, /  instructions\?: string; \/\/ 4\.1 起\n/);
+  assert.match(mini.code!, /  beforeToolCall\?: Hook;\n/);
+  assert.match(mini.code!, /\/\/ 6\.1 起（本课没用到）：/);
+  assert.doesNotMatch(mini.code!, /maxSteps.*本课没用到/, '有默认值的 maxSteps 每课都在起作用，不标');
+  assert.match(mini.note!, /这一课只传了 beforeToolCall、instructions；getSteeringMessages、transformContext、onMessage 没传/);
+  assert.match(card('session-jsonl').code!, /  onMessage\?: .*; \/\/ 6\.1 起\n/);
+});
+
+test('E3 askUser：interactive 模式下 confirm 交给页面回答，等待时间不算进运行时限', async () => {
+  const lesson = courseData['coding-agent'].lessons['headless-confirm'];
+  assert.equal(lesson.askUser, true);
+  const js = compile(referenceOf(lesson).replace('const MODE: "interactive" | "print" = "print";', 'const MODE: "interactive" | "print" = "interactive";'));
+  for (const ok of [true, false]) {
+    const asked: string[] = [];
+    const out = await runLesson(
+      { mode: 'run', js, exports: lesson.exports, provides: lesson.provides, course: 'coding-agent', hidden: hiddenFiles(lesson), timeMs: 1000, askUser: true },
+      { onConfirm: (question) => { asked.push(question); return new Promise((resolve) => setTimeout(() => resolve(ok), 1500)); } },
+    );
+    assert.equal(out.mode, 'run');
+    if (out.mode !== 'run') return;
+    assert.equal(out.timeout, false, '等学员点确认框的 1.5 秒不该算超时');
+    assert.deepEqual(asked, ['要运行危险命令：rm -rf dist，确定吗？']);
+    const said = out.logs.map((l) => l.t + (l.w ? '' : '\n')).join('');
+    assert.match(said, ok ? /你选了「同意」[\s\S]*dist 目录已经删掉了/ : /你选了「拒绝」[\s\S]*你没有同意/);
+    assert.equal(out.files?.removed.includes('/workspace/shop/dist/bundle.js'), ok);
+  }
+  const mock = await runLesson({ mode: 'run', js, exports: lesson.exports, provides: lesson.provides, course: 'coding-agent', hidden: hiddenFiles(lesson), timeMs: 3000 });
+  assert.equal(mock.mode, 'run');
+  if (mock.mode === 'run') assert.match(mock.logs.map((l) => l.t).join('\n'), /模拟用户选了「拒绝」/, '没传 askUser 时还是模拟用户回答');
+});

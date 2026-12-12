@@ -1,0 +1,846 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T17:06:16+00:00",
+  "title": "Design System: Agent Lab",
+  "extensions": {
+    "colorMeta": {
+      "link-blue": {
+        "role": "primary",
+        "displayName": "链接蓝 Link Blue",
+        "canonical": "#1a4be0",
+        "tonalRamp": [
+          "oklch(0.15 0.098 264.6)",
+          "oklch(0.26 0.127 264.6)",
+          "oklch(0.38 0.156 264.6)",
+          "oklch(0.49 0.185 264.6)",
+          "oklch(0.61 0.185 264.6)",
+          "oklch(0.72 0.156 264.6)",
+          "oklch(0.84 0.127 264.6)",
+          "oklch(0.95 0.098 264.6)"
+        ]
+      },
+      "link-blue-soft": {
+        "role": "primary",
+        "displayName": "链接蓝浅底",
+        "canonical": "#e8eefc",
+        "tonalRamp": [
+          "oklch(0.15 0.010 267.3)",
+          "oklch(0.26 0.013 267.3)",
+          "oklch(0.38 0.016 267.3)",
+          "oklch(0.49 0.018 267.3)",
+          "oklch(0.61 0.018 267.3)",
+          "oklch(0.72 0.016 267.3)",
+          "oklch(0.84 0.013 267.3)",
+          "oklch(0.95 0.010 267.3)"
+        ]
+      },
+      "link-blue-soft-ink": {
+        "role": "primary",
+        "displayName": "链接蓝浅底文字",
+        "canonical": "#1238ad",
+        "tonalRamp": [
+          "oklch(0.15 0.093 264.6)",
+          "oklch(0.26 0.121 264.6)",
+          "oklch(0.38 0.149 264.6)",
+          "oklch(0.49 0.176 264.6)",
+          "oklch(0.61 0.176 264.6)",
+          "oklch(0.72 0.149 264.6)",
+          "oklch(0.84 0.121 264.6)",
+          "oklch(0.95 0.093 264.6)"
+        ]
+      },
+      "agent-green": {
+        "role": "secondary",
+        "displayName": "Agent 绿",
+        "canonical": "#1f7a4d",
+        "tonalRamp": [
+          "oklch(0.15 0.054 156.8)",
+          "oklch(0.26 0.070 156.8)",
+          "oklch(0.38 0.086 156.8)",
+          "oklch(0.49 0.102 156.8)",
+          "oklch(0.61 0.102 156.8)",
+          "oklch(0.72 0.086 156.8)",
+          "oklch(0.84 0.070 156.8)",
+          "oklch(0.95 0.054 156.8)"
+        ]
+      },
+      "agent-green-soft": {
+        "role": "secondary",
+        "displayName": "Agent 绿浅底",
+        "canonical": "#e5f2ea",
+        "tonalRamp": [
+          "oklch(0.15 0.009 159.1)",
+          "oklch(0.26 0.011 159.1)",
+          "oklch(0.38 0.014 159.1)",
+          "oklch(0.49 0.016 159.1)",
+          "oklch(0.61 0.016 159.1)",
+          "oklch(0.72 0.014 159.1)",
+          "oklch(0.84 0.011 159.1)",
+          "oklch(0.95 0.009 159.1)"
+        ]
+      },
+      "reminder-amber": {
+        "role": "tertiary",
+        "displayName": "提醒琥珀",
+        "canonical": "#8a5a00",
+        "tonalRamp": [
+          "oklch(0.15 0.053 73.3)",
+          "oklch(0.26 0.069 73.3)",
+          "oklch(0.38 0.084 73.3)",
+          "oklch(0.49 0.100 73.3)",
+          "oklch(0.61 0.100 73.3)",
+          "oklch(0.72 0.084 73.3)",
+          "oklch(0.84 0.069 73.3)",
+          "oklch(0.95 0.053 73.3)"
+        ]
+      },
+      "reminder-amber-soft": {
+        "role": "tertiary",
+        "displayName": "提醒琥珀浅底",
+        "canonical": "#fbf2dd",
+        "tonalRamp": [
+          "oklch(0.15 0.014 87.5)",
+          "oklch(0.26 0.019 87.5)",
+          "oklch(0.38 0.023 87.5)",
+          "oklch(0.49 0.027 87.5)",
+          "oklch(0.61 0.027 87.5)",
+          "oklch(0.72 0.023 87.5)",
+          "oklch(0.84 0.019 87.5)",
+          "oklch(0.95 0.014 87.5)"
+        ]
+      },
+      "error-red": {
+        "role": "error",
+        "displayName": "错误红",
+        "canonical": "#c0352b",
+        "tonalRamp": [
+          "oklch(0.15 0.087 28.6)",
+          "oklch(0.26 0.113 28.6)",
+          "oklch(0.38 0.139 28.6)",
+          "oklch(0.49 0.165 28.6)",
+          "oklch(0.61 0.165 28.6)",
+          "oklch(0.72 0.139 28.6)",
+          "oklch(0.84 0.113 28.6)",
+          "oklch(0.95 0.087 28.6)"
+        ]
+      },
+      "code-fn-teal": {
+        "role": "tertiary",
+        "displayName": "函数青",
+        "canonical": "#0b6b8a",
+        "tonalRamp": [
+          "oklch(0.15 0.045 227.3)",
+          "oklch(0.26 0.059 227.3)",
+          "oklch(0.38 0.072 227.3)",
+          "oklch(0.49 0.086 227.3)",
+          "oklch(0.61 0.086 227.3)",
+          "oklch(0.72 0.072 227.3)",
+          "oklch(0.84 0.059 227.3)",
+          "oklch(0.95 0.045 227.3)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "纸白",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0.0)",
+          "oklch(0.26 0.000 0.0)",
+          "oklch(0.38 0.000 0.0)",
+          "oklch(0.49 0.000 0.0)",
+          "oklch(0.61 0.000 0.0)",
+          "oklch(0.72 0.000 0.0)",
+          "oklch(0.84 0.000 0.0)",
+          "oklch(0.95 0.000 0.0)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "画布灰",
+        "canonical": "#f4f4f4",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0.0)",
+          "oklch(0.26 0.000 0.0)",
+          "oklch(0.38 0.000 0.0)",
+          "oklch(0.49 0.000 0.0)",
+          "oklch(0.61 0.000 0.0)",
+          "oklch(0.72 0.000 0.0)",
+          "oklch(0.84 0.000 0.0)",
+          "oklch(0.95 0.000 0.0)"
+        ]
+      },
+      "hover-fill": {
+        "role": "neutral",
+        "displayName": "悬停灰",
+        "canonical": "#f0f0f0",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0.0)",
+          "oklch(0.26 0.000 0.0)",
+          "oklch(0.38 0.000 0.0)",
+          "oklch(0.49 0.000 0.0)",
+          "oklch(0.61 0.000 0.0)",
+          "oklch(0.72 0.000 0.0)",
+          "oklch(0.84 0.000 0.0)",
+          "oklch(0.95 0.000 0.0)"
+        ]
+      },
+      "code-surface": {
+        "role": "neutral",
+        "displayName": "代码底",
+        "canonical": "#f7f7f7",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0.0)",
+          "oklch(0.26 0.000 0.0)",
+          "oklch(0.38 0.000 0.0)",
+          "oklch(0.49 0.000 0.0)",
+          "oklch(0.61 0.000 0.0)",
+          "oklch(0.72 0.000 0.0)",
+          "oklch(0.84 0.000 0.0)",
+          "oklch(0.95 0.000 0.0)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "细线",
+        "canonical": "#e3e3e3",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0.0)",
+          "oklch(0.26 0.000 0.0)",
+          "oklch(0.38 0.000 0.0)",
+          "oklch(0.49 0.000 0.0)",
+          "oklch(0.61 0.000 0.0)",
+          "oklch(0.72 0.000 0.0)",
+          "oklch(0.84 0.000 0.0)",
+          "oklch(0.95 0.000 0.0)"
+        ]
+      },
+      "input-line": {
+        "role": "neutral",
+        "displayName": "输入框线",
+        "canonical": "#d6d6d6",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0.0)",
+          "oklch(0.26 0.000 0.0)",
+          "oklch(0.38 0.000 0.0)",
+          "oklch(0.49 0.000 0.0)",
+          "oklch(0.61 0.000 0.0)",
+          "oklch(0.72 0.000 0.0)",
+          "oklch(0.84 0.000 0.0)",
+          "oklch(0.95 0.000 0.0)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "墨色",
+        "canonical": "#111111",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0.0)",
+          "oklch(0.26 0.000 0.0)",
+          "oklch(0.38 0.000 0.0)",
+          "oklch(0.49 0.000 0.0)",
+          "oklch(0.61 0.000 0.0)",
+          "oklch(0.72 0.000 0.0)",
+          "oklch(0.84 0.000 0.0)",
+          "oklch(0.95 0.000 0.0)"
+        ]
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "次级墨色",
+        "canonical": "#6b6b6b",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0.0)",
+          "oklch(0.26 0.000 0.0)",
+          "oklch(0.38 0.000 0.0)",
+          "oklch(0.49 0.000 0.0)",
+          "oklch(0.61 0.000 0.0)",
+          "oklch(0.72 0.000 0.0)",
+          "oklch(0.84 0.000 0.0)",
+          "oklch(0.95 0.000 0.0)"
+        ]
+      },
+      "inverse-surface": {
+        "role": "neutral",
+        "displayName": "反色带表面",
+        "canonical": "#1e1e1e",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0.0)",
+          "oklch(0.26 0.000 0.0)",
+          "oklch(0.38 0.000 0.0)",
+          "oklch(0.49 0.000 0.0)",
+          "oklch(0.61 0.000 0.0)",
+          "oklch(0.72 0.000 0.0)",
+          "oklch(0.84 0.000 0.0)",
+          "oklch(0.95 0.000 0.0)"
+        ]
+      },
+      "inverse-muted": {
+        "role": "neutral",
+        "displayName": "反色带次级字",
+        "canonical": "#9a9a9a",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0.0)",
+          "oklch(0.26 0.000 0.0)",
+          "oklch(0.38 0.000 0.0)",
+          "oklch(0.49 0.000 0.0)",
+          "oklch(0.61 0.000 0.0)",
+          "oklch(0.72 0.000 0.0)",
+          "oklch(0.84 0.000 0.0)",
+          "oklch(0.95 0.000 0.0)"
+        ]
+      },
+      "sand-ground": {
+        "role": "neutral",
+        "displayName": "沙色光照底",
+        "canonical": "#d9ccb7",
+        "tonalRamp": [
+          "oklch(0.15 0.016 79.9)",
+          "oklch(0.26 0.020 79.9)",
+          "oklch(0.38 0.025 79.9)",
+          "oklch(0.49 0.030 79.9)",
+          "oklch(0.61 0.030 79.9)",
+          "oklch(0.72 0.025 79.9)",
+          "oklch(0.84 0.020 79.9)",
+          "oklch(0.95 0.016 79.9)"
+        ]
+      },
+      "sand-surface": {
+        "role": "neutral",
+        "displayName": "沙色表面",
+        "canonical": "#e9e0d2",
+        "tonalRamp": [
+          "oklch(0.15 0.010 79.1)",
+          "oklch(0.26 0.013 79.1)",
+          "oklch(0.38 0.017 79.1)",
+          "oklch(0.49 0.020 79.1)",
+          "oklch(0.61 0.020 79.1)",
+          "oklch(0.72 0.017 79.1)",
+          "oklch(0.84 0.013 79.1)",
+          "oklch(0.95 0.010 79.1)"
+        ]
+      },
+      "sand-ink": {
+        "role": "neutral",
+        "displayName": "沙色墨",
+        "canonical": "#2a2622",
+        "tonalRamp": [
+          "oklch(0.15 0.005 67.4)",
+          "oklch(0.26 0.006 67.4)",
+          "oklch(0.38 0.007 67.4)",
+          "oklch(0.49 0.009 67.4)",
+          "oklch(0.61 0.009 67.4)",
+          "oklch(0.72 0.007 67.4)",
+          "oklch(0.84 0.006 67.4)",
+          "oklch(0.95 0.005 67.4)"
+        ]
+      },
+      "cornflower": {
+        "role": "primary",
+        "displayName": "矢车菊蓝（深色主色）",
+        "canonical": "#5ab9fc",
+        "tonalRamp": [
+          "oklch(0.15 0.065 242.1)",
+          "oklch(0.26 0.084 242.1)",
+          "oklch(0.38 0.103 242.1)",
+          "oklch(0.49 0.122 242.1)",
+          "oklch(0.61 0.122 242.1)",
+          "oklch(0.72 0.103 242.1)",
+          "oklch(0.84 0.084 242.1)",
+          "oklch(0.95 0.065 242.1)"
+        ]
+      },
+      "cornflower-soft": {
+        "role": "primary",
+        "displayName": "矢车菊浅底（深色）",
+        "canonical": "#12263a",
+        "tonalRamp": [
+          "oklch(0.15 0.023 250.0)",
+          "oklch(0.26 0.029 250.0)",
+          "oklch(0.38 0.036 250.0)",
+          "oklch(0.49 0.043 250.0)",
+          "oklch(0.61 0.043 250.0)",
+          "oklch(0.72 0.036 250.0)",
+          "oklch(0.84 0.029 250.0)",
+          "oklch(0.95 0.023 250.0)"
+        ]
+      },
+      "cornflower-soft-ink": {
+        "role": "primary",
+        "displayName": "矢车菊浅底文字（深色）",
+        "canonical": "#9dd5ff",
+        "tonalRamp": [
+          "oklch(0.15 0.040 241.3)",
+          "oklch(0.26 0.052 241.3)",
+          "oklch(0.38 0.064 241.3)",
+          "oklch(0.49 0.076 241.3)",
+          "oklch(0.61 0.076 241.3)",
+          "oklch(0.72 0.064 241.3)",
+          "oklch(0.84 0.052 241.3)",
+          "oklch(0.95 0.040 241.3)"
+        ]
+      },
+      "agent-green-dark": {
+        "role": "secondary",
+        "displayName": "Agent 绿（深色）",
+        "canonical": "#5fd3a0",
+        "tonalRamp": [
+          "oklch(0.15 0.064 162.2)",
+          "oklch(0.26 0.082 162.2)",
+          "oklch(0.38 0.101 162.2)",
+          "oklch(0.49 0.120 162.2)",
+          "oklch(0.61 0.120 162.2)",
+          "oklch(0.72 0.101 162.2)",
+          "oklch(0.84 0.082 162.2)",
+          "oklch(0.95 0.064 162.2)"
+        ]
+      },
+      "agent-green-soft-dark": {
+        "role": "secondary",
+        "displayName": "Agent 绿浅底（深色）",
+        "canonical": "#10281e",
+        "tonalRamp": [
+          "oklch(0.15 0.018 164.6)",
+          "oklch(0.26 0.023 164.6)",
+          "oklch(0.38 0.028 164.6)",
+          "oklch(0.49 0.033 164.6)",
+          "oklch(0.61 0.033 164.6)",
+          "oklch(0.72 0.028 164.6)",
+          "oklch(0.84 0.023 164.6)",
+          "oklch(0.95 0.018 164.6)"
+        ]
+      },
+      "reminder-amber-dark": {
+        "role": "tertiary",
+        "displayName": "提醒琥珀（深色）",
+        "canonical": "#f2c46b",
+        "tonalRamp": [
+          "oklch(0.15 0.059 82.4)",
+          "oklch(0.26 0.076 82.4)",
+          "oklch(0.38 0.093 82.4)",
+          "oklch(0.49 0.111 82.4)",
+          "oklch(0.61 0.111 82.4)",
+          "oklch(0.72 0.093 82.4)",
+          "oklch(0.84 0.076 82.4)",
+          "oklch(0.95 0.059 82.4)"
+        ]
+      },
+      "reminder-amber-soft-dark": {
+        "role": "tertiary",
+        "displayName": "提醒琥珀浅底（深色）",
+        "canonical": "#2a2211",
+        "tonalRamp": [
+          "oklch(0.15 0.015 85.1)",
+          "oklch(0.26 0.020 85.1)",
+          "oklch(0.38 0.024 85.1)",
+          "oklch(0.49 0.029 85.1)",
+          "oklch(0.61 0.029 85.1)",
+          "oklch(0.72 0.024 85.1)",
+          "oklch(0.84 0.020 85.1)",
+          "oklch(0.95 0.015 85.1)"
+        ]
+      },
+      "error-red-dark": {
+        "role": "error",
+        "displayName": "错误红（深色）",
+        "canonical": "#ff7b6e",
+        "tonalRamp": [
+          "oklch(0.15 0.080 27.5)",
+          "oklch(0.26 0.104 27.5)",
+          "oklch(0.38 0.128 27.5)",
+          "oklch(0.49 0.151 27.5)",
+          "oklch(0.61 0.151 27.5)",
+          "oklch(0.72 0.128 27.5)",
+          "oklch(0.84 0.104 27.5)",
+          "oklch(0.95 0.080 27.5)"
+        ]
+      },
+      "code-fn-dark": {
+        "role": "tertiary",
+        "displayName": "函数青（深色）",
+        "canonical": "#6cc9dc",
+        "tonalRamp": [
+          "oklch(0.15 0.045 212.5)",
+          "oklch(0.26 0.059 212.5)",
+          "oklch(0.38 0.072 212.5)",
+          "oklch(0.49 0.086 212.5)",
+          "oklch(0.61 0.086 212.5)",
+          "oklch(0.72 0.072 212.5)",
+          "oklch(0.84 0.059 212.5)",
+          "oklch(0.95 0.045 212.5)"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "夜色底",
+        "canonical": "#0a0d14",
+        "tonalRamp": [
+          "oklch(0.15 0.008 266.6)",
+          "oklch(0.26 0.010 266.6)",
+          "oklch(0.38 0.012 266.6)",
+          "oklch(0.49 0.015 266.6)",
+          "oklch(0.61 0.015 266.6)",
+          "oklch(0.72 0.012 266.6)",
+          "oklch(0.84 0.010 266.6)",
+          "oklch(0.95 0.008 266.6)"
+        ]
+      },
+      "night-panel": {
+        "role": "neutral",
+        "displayName": "夜色面板",
+        "canonical": "#10141d",
+        "tonalRamp": [
+          "oklch(0.15 0.010 266.0)",
+          "oklch(0.26 0.012 266.0)",
+          "oklch(0.38 0.015 266.0)",
+          "oklch(0.49 0.018 266.0)",
+          "oklch(0.61 0.018 266.0)",
+          "oklch(0.72 0.015 266.0)",
+          "oklch(0.84 0.012 266.0)",
+          "oklch(0.95 0.010 266.0)"
+        ]
+      },
+      "night-card": {
+        "role": "neutral",
+        "displayName": "夜色卡片",
+        "canonical": "#131824",
+        "tonalRamp": [
+          "oklch(0.15 0.012 266.8)",
+          "oklch(0.26 0.016 266.8)",
+          "oklch(0.38 0.020 266.8)",
+          "oklch(0.49 0.023 266.8)",
+          "oklch(0.61 0.023 266.8)",
+          "oklch(0.72 0.020 266.8)",
+          "oklch(0.84 0.016 266.8)",
+          "oklch(0.95 0.012 266.8)"
+        ]
+      },
+      "night-popover": {
+        "role": "neutral",
+        "displayName": "夜色弹层",
+        "canonical": "#161b27",
+        "tonalRamp": [
+          "oklch(0.15 0.012 266.9)",
+          "oklch(0.26 0.016 266.9)",
+          "oklch(0.38 0.019 266.9)",
+          "oklch(0.49 0.023 266.9)",
+          "oklch(0.61 0.023 266.9)",
+          "oklch(0.72 0.019 266.9)",
+          "oklch(0.84 0.016 266.9)",
+          "oklch(0.95 0.012 266.9)"
+        ]
+      },
+      "night-code": {
+        "role": "neutral",
+        "displayName": "夜色代码底",
+        "canonical": "#0d1118",
+        "tonalRamp": [
+          "oklch(0.15 0.008 261.5)",
+          "oklch(0.26 0.010 261.5)",
+          "oklch(0.38 0.012 261.5)",
+          "oklch(0.49 0.015 261.5)",
+          "oklch(0.61 0.015 261.5)",
+          "oklch(0.72 0.012 261.5)",
+          "oklch(0.84 0.010 261.5)",
+          "oklch(0.95 0.008 261.5)"
+        ]
+      },
+      "night-raised": {
+        "role": "neutral",
+        "displayName": "夜色浮面",
+        "canonical": "#1b2130",
+        "tonalRamp": [
+          "oklch(0.15 0.015 267.4)",
+          "oklch(0.26 0.019 267.4)",
+          "oklch(0.38 0.023 267.4)",
+          "oklch(0.49 0.028 267.4)",
+          "oklch(0.61 0.028 267.4)",
+          "oklch(0.72 0.023 267.4)",
+          "oklch(0.84 0.019 267.4)",
+          "oklch(0.95 0.015 267.4)"
+        ]
+      },
+      "night-hairline": {
+        "role": "neutral",
+        "displayName": "夜色细线",
+        "canonical": "#242b3a",
+        "tonalRamp": [
+          "oklch(0.15 0.014 265.2)",
+          "oklch(0.26 0.019 265.2)",
+          "oklch(0.38 0.023 265.2)",
+          "oklch(0.49 0.027 265.2)",
+          "oklch(0.61 0.027 265.2)",
+          "oklch(0.72 0.023 265.2)",
+          "oklch(0.84 0.019 265.2)",
+          "oklch(0.95 0.014 265.2)"
+        ]
+      },
+      "night-input": {
+        "role": "neutral",
+        "displayName": "夜色输入框线",
+        "canonical": "#2d3546",
+        "tonalRamp": [
+          "oklch(0.15 0.016 265.0)",
+          "oklch(0.26 0.020 265.0)",
+          "oklch(0.38 0.025 265.0)",
+          "oklch(0.49 0.030 265.0)",
+          "oklch(0.61 0.030 265.0)",
+          "oklch(0.72 0.025 265.0)",
+          "oklch(0.84 0.020 265.0)",
+          "oklch(0.95 0.016 265.0)"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "夜色墨",
+        "canonical": "#e9edf3",
+        "tonalRamp": [
+          "oklch(0.15 0.004 258.3)",
+          "oklch(0.26 0.006 258.3)",
+          "oklch(0.38 0.007 258.3)",
+          "oklch(0.49 0.008 258.3)",
+          "oklch(0.61 0.008 258.3)",
+          "oklch(0.72 0.007 258.3)",
+          "oklch(0.84 0.006 258.3)",
+          "oklch(0.95 0.004 258.3)"
+        ]
+      },
+      "night-muted": {
+        "role": "neutral",
+        "displayName": "夜色次级墨",
+        "canonical": "#8891a1",
+        "tonalRamp": [
+          "oklch(0.15 0.013 262.1)",
+          "oklch(0.26 0.017 262.1)",
+          "oklch(0.38 0.020 262.1)",
+          "oklch(0.49 0.024 262.1)",
+          "oklch(0.61 0.024 262.1)",
+          "oklch(0.72 0.020 262.1)",
+          "oklch(0.84 0.017 262.1)",
+          "oklch(0.95 0.013 262.1)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "展示页首屏标题，每页一处。"
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "展示页区块标题。"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "展示页 h3（≥1024px 为 28px）；应用侧课时标题 24px。"
+      },
+      "card-title": {
+        "displayName": "Card Title",
+        "purpose": "卡片、事实数值、章节序号（≥1024px 为 20px）。"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "展示页正文。"
+      },
+      "app-body": {
+        "displayName": "App Body",
+        "purpose": "应用侧正文和按钮文字（Tailwind text-sm）。"
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "应用侧说明与元信息。"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "展示页导航菜单的分组名（.t-label）。"
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "应用侧编辑器；展示页片段里为 12.5px/20px。"
+      },
+      "mono-label": {
+        "displayName": "Mono Label",
+        "purpose": "快捷键（70% 透明度）、计数、课号。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "fragment-lift",
+        "value": "inset 0 1px 0 var(--u-hi), 0 1px 1px color-mix(in oklab, var(--u-sh) 40%, transparent), 0 2px 4px -1px color-mix(in oklab, var(--u-sh) 45%, transparent), 0 12px 24px -8px color-mix(in oklab, var(--u-sh) 80%, transparent), 0 32px 64px -24px var(--u-sh)",
+        "purpose": "展示页画框里的界面片段（套件 --u-shadow，--u-sh 按片段底色计算）。"
+      },
+      {
+        "name": "fragment-lift-sm",
+        "value": "inset 0 1px 0 var(--u-hi), 0 1px 2px color-mix(in oklab, var(--u-sh) 55%, transparent), 0 6px 16px -6px color-mix(in oklab, var(--u-sh) 80%, transparent)",
+        "purpose": "较小的界面片段（套件 --u-shadow-sm）。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "展示页唯一的界面缓出（套件 --ease）。"
+      },
+      {
+        "name": "dur",
+        "value": "180ms",
+        "purpose": "展示页状态过渡时长（套件 --dur）。"
+      },
+      {
+        "name": "hero-enter",
+        "value": "700ms",
+        "purpose": "首屏入场的保护窗口（m-enter / m-enter-done）。"
+      },
+      {
+        "name": "moment",
+        "value": "letters-assemble",
+        "purpose": "#statement 一节的大字时刻。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button (showcase)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "展示页主按钮：链接蓝底，44px 高，4px 圆角，文字后跟一支画出来的箭头。",
+      "html": "<a class=\"ds-btn\" href=\"#\">开始学习<svg class=\"ds-arrow\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M1 6h8\"/><path d=\"M4.5 2.5 8 6l-3.5 3.5\"/></svg></a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 24px; border-radius: 4px; background: #1a4be0; color: #ffffff; font: 500 16px/1 Figtree, system-ui, sans-serif; text-decoration: none; transition: background-color 180ms cubic-bezier(.2,.8,.2,1); } .ds-btn:hover { background: color-mix(in oklab, #1a4be0 86%, #111111); } .ds-btn:hover .ds-arrow { transform: translateX(3px); } .ds-btn:active { transform: translateY(1px) scale(.985); } .ds-btn:focus-visible { outline: 2px solid #1a4be0; outline-offset: 2px; } .ds-arrow { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 180ms cubic-bezier(.2,.8,.2,1); }"
+    },
+    {
+      "name": "Secondary Link (showcase)",
+      "kind": "button",
+      "refersTo": "button-secondary-link",
+      "description": "arrow 发牌下的次要按钮：与按钮同高的下划线文字链接。",
+      "html": "<a class=\"ds-btn-link\" href=\"#\">查看课程大纲</a>",
+      "css": ".ds-btn-link { display: inline-flex; align-items: center; height: 44px; padding: 0 8px; color: #111111; font: 500 16px/1 Figtree, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in oklab, #111111 20%, transparent); transition: text-decoration-color 180ms cubic-bezier(.2,.8,.2,1); } .ds-btn-link:hover { text-decoration-color: currentColor; } .ds-btn-link:focus-visible { outline: 2px solid #1a4be0; outline-offset: 2px; }"
+    },
+    {
+      "name": "App Primary Button",
+      "kind": "button",
+      "refersTo": "app-button-primary",
+      "description": "应用侧主按钮（提交）：32px 高，4px 圆角，带 Mono 快捷键。",
+      "html": "<button class=\"ds-app-btn\">提交<kbd>⌘⇧↵</kbd></button>",
+      "css": ".ds-app-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: 4px; background: var(--primary); color: var(--primary-foreground); font: 500 14px/1 Figtree, system-ui, sans-serif; transition: all 150ms; cursor: pointer; } .ds-app-btn:hover { background: color-mix(in oklch, var(--primary) 80%, transparent); } .ds-app-btn:active { transform: translateY(1px); } .ds-app-btn:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent); } .ds-app-btn kbd { font: 400 11px/1 \"DM Mono\", ui-monospace, monospace; opacity: .7; }"
+    },
+    {
+      "name": "App Outline Button",
+      "kind": "button",
+      "refersTo": "app-button-outline",
+      "description": "应用侧次要操作（运行）：纸白底加细线。",
+      "html": "<button class=\"ds-app-btn-outline\">运行<kbd>⌘↵</kbd></button>",
+      "css": ".ds-app-btn-outline { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--background); color: var(--foreground); font: 500 14px/1 Figtree, system-ui, sans-serif; cursor: pointer; transition: all 150ms; } .ds-app-btn-outline:hover { background: var(--muted); } .ds-app-btn-outline:active { transform: translateY(1px); } .ds-app-btn-outline:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent); } .ds-app-btn-outline kbd { font: 400 11px/1 \"DM Mono\", ui-monospace, monospace; opacity: .7; }"
+    },
+    {
+      "name": "App Text Field",
+      "kind": "input",
+      "refersTo": "app-input",
+      "description": "应用侧输入框：32px 高，4px 圆角，输入框线。",
+      "html": "<input class=\"ds-input\" placeholder=\"https://api.deepseek.com\" />",
+      "css": ".ds-input { height: 32px; width: 280px; padding: 4px 10px; border: 1px solid var(--input); border-radius: 4px; background: transparent; color: var(--foreground); font: 400 14px/1.43 Figtree, system-ui, sans-serif; transition: border-color 150ms, box-shadow 150ms; } .ds-input:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent); }"
+    },
+    {
+      "name": "Site Navigation",
+      "kind": "nav",
+      "description": "nav-centre 顶栏：arc 标志加站名，居中的锚点链接，右侧主按钮。",
+      "html": "<header class=\"ds-nav\"><a class=\"ds-nav__logo\" href=\"#\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z\"/></svg>Agent Lab</a><nav class=\"ds-nav__links\"><a href=\"#\">课程</a><a href=\"#\">课时页</a><a href=\"#\">学法</a><a href=\"#\">轨迹</a></nav><a class=\"ds-nav__cta\" href=\"#\">开始学习</a></header>",
+      "css": ".ds-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 72px; padding: 0 24px; background: #ffffff; color: #111111; border-bottom: 1px solid color-mix(in oklab, #111111 11%, transparent); } .ds-nav__logo { display: inline-flex; align-items: center; gap: 8px; font: 500 22px/1 Figtree, system-ui, sans-serif; letter-spacing: -0.02em; color: inherit; text-decoration: none; } .ds-nav__logo svg { width: 22px; height: 22px; fill: #1a4be0; } .ds-nav__links { display: flex; gap: 24px; font: 400 16px/1 Figtree, system-ui, sans-serif; } .ds-nav__links a { color: inherit; text-decoration: none; transition: color 180ms; } .ds-nav__links a:hover { color: #1a4be0; } .ds-nav__cta { justify-self: end; display: inline-flex; align-items: center; height: 44px; padding: 0 24px; border-radius: 4px; background: #1a4be0; color: #fff; font: 500 16px/1 Figtree, system-ui, sans-serif; text-decoration: none; } .ds-nav__cta:hover { background: color-mix(in oklab, #1a4be0 86%, #111111); }"
+    },
+    {
+      "name": "Lit Frame with UI Fragment",
+      "kind": "card",
+      "refersTo": "lit-frame",
+      "description": "沙色光照画框里放一块浅色界面片段，只有片段带阴影。",
+      "html": "<div class=\"ds-frame\"><div class=\"ds-frag\"><div class=\"ds-frag__bar\">提交 · 4 项检查</div><div class=\"ds-frag__row\"><i><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"m4 8.4 2.6 2.6 5.4-5.8\"/></svg></i>调用了 get_weather</div><div class=\"ds-frag__row\"><i><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"m4 8.4 2.6 2.6 5.4-5.8\"/></svg></i>把结果交回模型</div></div></div>",
+      "css": ".ds-frame { display: grid; place-items: center; padding: 48px; background: #d9ccb7; border: 1px solid color-mix(in oklab, #2a2622 12%, transparent); border-radius: 8px; } .ds-frag { width: 300px; background: #ffffff; color: #111111; border: 1px solid color-mix(in oklab, #111111 12%, transparent); border-radius: 6px; font: 400 13px/1.4 Figtree, system-ui, sans-serif; box-shadow: 0 1px 1px rgb(0 0 0 / .048), 0 2px 4px -1px rgb(0 0 0 / .054), 0 12px 24px -8px rgb(0 0 0 / .096), 0 32px 64px -24px rgb(0 0 0 / .12); overflow: hidden; } .ds-frag__bar { padding: 10px 16px; background: color-mix(in oklab, #111111 3.5%, #ffffff); border-bottom: 1px solid color-mix(in oklab, #111111 9%, transparent); font-weight: 500; } .ds-frag__row { display: flex; align-items: center; gap: 10px; padding: 7px 16px; border-top: 1px solid color-mix(in oklab, #111111 9%, transparent); } .ds-frag__row i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #e7f4ec; color: #17673f; } .ds-frag__row svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }"
+    },
+    {
+      "name": "Ghost-Line Editor",
+      "kind": "custom",
+      "refersTo": "pending-line",
+      "description": "签名组件：占位行铺链接蓝浅底，敲完行号变绿，敲错标红加波浪线。",
+      "html": "<pre class=\"ds-ed\"><span class=\"ds-ln\" data-n=\"3\"><b class=\"k\">const</b> call = output[<i class=\"n\">0</i>];</span><span class=\"ds-ln is-done\" data-n=\"4\"><b class=\"k\">const</b> args = JSON.<i class=\"f\">parse</i>(call.arguments);</span><span class=\"ds-ln is-todo\" data-n=\"5\"><b class=\"k\">const</b> result = getWea<u>t</u><span class=\"g\">her(args.city);</span></span></pre>",
+      "css": ".ds-ed { margin: 0; padding: 12px 0; background: color-mix(in oklch, var(--code-surface) 60%, var(--background)); color: var(--foreground); font: 400 13px/20px \"DM Mono\", ui-monospace, monospace; } .ds-ln { display: block; padding-right: 16px; } .ds-ln::before { content: attr(data-n); display: inline-block; width: 36px; padding-right: 12px; text-align: right; color: color-mix(in oklch, var(--muted-foreground) 60%, transparent); } .ds-ln.is-todo { background: var(--primary-soft); } .ds-ln.is-todo::before { color: var(--primary); } .ds-ln.is-done::before { color: var(--role-agent); } .ds-ed b, .ds-ed i { font-weight: 400; font-style: normal; } .ds-ed .k { color: var(--primary); } .ds-ed .f { color: var(--code-fn); } .ds-ed .n { color: var(--status-amber); } .ds-ed u { color: var(--destructive); text-decoration: underline wavy var(--destructive); text-underline-offset: 4px; } .ds-ed .g { color: color-mix(in oklch, var(--muted-foreground) 55%, transparent); }"
+    },
+    {
+      "name": "Goal Callout",
+      "kind": "custom",
+      "refersTo": "goal-callout",
+      "description": "课时目标提示条：左边 3px 链接蓝竖线，只有右侧圆角。",
+      "html": "<div class=\"ds-goal\">把工具结果作为 function_call_output 交回模型。</div>",
+      "css": ".ds-goal { padding: 8px 12px; border-left: 3px solid var(--primary); border-radius: 0 3.5px 3.5px 0; background: var(--primary-soft); color: var(--primary-soft-foreground); font: 400 14px/1.43 Figtree, system-ui, sans-serif; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "实验记录本（The Lab Notebook）",
+    "overview": "Agent Lab 仍然是一本摊开的实验记录本：每次运行留下记录，每一步都能翻回去复查。系统分两层，共用一套配色。展示页（`/` 和 `/courses/build-agent`）是记录本的封面和展台：白纸、墨黑大字、一种链接蓝，真实的课时界面被放在沙色的光照画框里展出，像摆在实验台上的样本。应用页（`/learn` 目录和 `/learn/<id>` 课时页）是记录本的内页：紧凑、平整，代码、执行轨迹和检查结果是正文，界面只画格线。\n\n展示页基于 design-taste-frontend 套件（`public/assets/`，原样复制，不改动），发牌结果记录在 `.taste-skill/`：software 类型，collage 首屏，white-link-blue 配色（深色为 blue-black-cornflower），Figtree 搭 DM Mono，直角，arrow 按钮，arc 标志，nav-centre 顶栏，footer-statement 页脚，close-type 收尾，dark-band 节奏，sand 光照底。页面样式在 `public/site.css`。应用页用 Tailwind v4 加基于 Base UI 的 shadcn，语义变量在 `src/app/globals.css`。\n\n两层都默认跟随系统深浅色。深色时纸面变成蓝黑，链接蓝换成矢车菊蓝；光照画框里的界面片段始终保持浅色。",
+    "keyCharacteristics": [
+      "一套中性色加一种链接蓝；绿、琥珀、红只表示角色和状态",
+      "Figtree 写说明，DM Mono 写代码、课号、文件名、快捷键和计数；标题字重 500",
+      "直角体系：应用侧基准圆角 4px，展示页按钮 4px、画框 8px",
+      "展示页一屏一节，深色反色带（#trace）打断白纸节奏",
+      "真实课时界面放在沙色光照画框里，只有这些界面片段带阴影",
+      "灰色占位代码行是两层共有的签名元素"
+    ],
+    "rules": [
+      {
+        "name": "The One Ink Rule",
+        "body": "链接蓝只标记能操作或正在写的地方：主按钮、当前选中项、占位行。一屏里它占的面积很小。",
+        "section": "colors"
+      },
+      {
+        "name": "The Role Color Rule",
+        "body": "蓝是编写者，绿是 Agent 与通过，琥珀是提醒，红是错误。代码高亮里关键字用蓝、字符串用绿、数字用琥珀、函数名用 `--code-fn`，两层保持同一含义，不拿来做装饰。",
+        "section": "colors"
+      },
+      {
+        "name": "The Lit Fragment Rule",
+        "body": "沙色画框里的界面片段固定用浅色（`.frame--lit` 把片段颜色钉在 #ffffff / #f4f4f4 / #111111 / #1a4be0），深色页上也一样。",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "Figtree 说话，DM Mono 记录。代码、课号、文件名、快捷键、数字计数用 Mono；说明、按钮和标题用 Figtree。",
+        "section": "typography"
+      },
+      {
+        "name": "The Medium Weight Rule",
+        "body": "字重只用 400 和 500，层级靠字号和颜色拉开。唯一的 600 是编辑器里出错的行号。",
+        "section": "typography"
+      },
+      {
+        "name": "The Exhibit Rule",
+        "body": "只有展示页画框里的界面片段可以浮起；页面、画框和应用侧的所有面板都靠底色和细线分层。",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do 应用侧所有颜色走 `src/app/globals.css` 的语义变量（`bg-primary`、`text-role-agent`、`text-code-fn`、`border-border` 等）；展示页走 `site.css` 的 `--p-*` 和套件的地面变量。",
+      "Do 新增展示页样式写进 `public/site.css` 的 `.lab-*`，复用套件类名。",
+      "Do 代码、课号、文件名、快捷键和计数用 DM Mono，其余用 Figtree，标题 500。",
+      "Do 展示页的产品画面直接取自真实课时的代码、轨迹和检查（例如 1.3 课），放进沙色光照画框。",
+      "Do 交互保持利落：180ms 过渡，按下下移 1px，焦点显示链接蓝描边或焦点环。"
+    ],
+    "donts": [
+      "Don't 修改 `public/assets/` 里的套件文件。",
+      "Don't 给应用侧的卡片、列表或面板加阴影；阴影只属于展示页画框里的界面片段。",
+      "Don't 把 Agent 绿、提醒琥珀、错误红当装饰色，或让它们表示与角色、状态无关的分类。",
+      "Don't 在区块标题上方加小号眉标或分类标签。",
+      "Don't 加经验值、徽章、连胜、排行榜这类游戏化元素；进度只用通过标记、进度圆点和进度条表示。",
+      "Don't 用 emoji 当图标或装饰；图标用 Lucide 或套件的线性图标。"
+    ]
+  }
+}

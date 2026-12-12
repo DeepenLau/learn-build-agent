@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "public/site.css"
+        ],
+        "createdAt": "2026-12-12T14:19:13.145Z",
+        "reason": "agent decided: .lx-goal copies the real lesson page's goal box (lesson-workspace.tsx: border-l-[3px] border-primary bg-primary-soft); the homepage mock must match the real UI"
+      }
+    ]
+  }
+}

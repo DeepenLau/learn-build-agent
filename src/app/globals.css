@@ -1,0 +1,243 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-bg-canvas: var(--bg-canvas);
+  --color-code-surface: var(--code-surface);
+  --color-code-fn: var(--code-fn);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-role-builder: var(--role-builder);
+  --color-role-builder-soft: var(--role-builder-soft);
+  --color-role-agent: var(--role-agent);
+  --color-role-agent-soft: var(--role-agent-soft);
+  --color-status-amber: var(--status-amber);
+  --color-status-amber-soft: var(--status-amber-soft);
+  --font-sans: var(--font-figtree);
+  --font-mono: var(--font-dm-mono);
+  --font-heading: var(--font-figtree);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.625);
+  --radius-md: calc(var(--radius) * 0.875);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.25);
+  --radius-2xl: calc(var(--radius) * 1.5);
+  --radius-3xl: calc(var(--radius) * 2);
+  --radius-4xl: calc(var(--radius) * 2.5);
+}
+
+:root {
+  /* 配色与展示页同一次发牌：white-link-blue（浅色）和 blue-black-cornflower（深色），见 public/site.css */
+  --bg-canvas: #f4f4f4;
+  --background: #ffffff;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  --code-surface: #f7f7f7;
+  --code-fn: #0b6b8a;
+  --primary: #1a4be0;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e8eefc;
+  --primary-soft-foreground: #1238ad;
+  --role-builder: #1a4be0;
+  --role-builder-soft: #e8eefc;
+  --role-agent: #1f7a4d;
+  --role-agent-soft: #e5f2ea;
+  --status-amber: #8a5a00;
+  --status-amber-soft: #fbf2dd;
+  --secondary: #f4f4f4;
+  --secondary-foreground: #111111;
+  --muted: #f4f4f4;
+  --muted-foreground: #6b6b6b;
+  --accent: #f0f0f0;
+  --accent-foreground: #111111;
+  --destructive: #c0352b;
+  --border: #e3e3e3;
+  --input: #d6d6d6;
+  --ring: #1a4be0;
+  --chart-1: #1a4be0;
+  --chart-2: #1f7a4d;
+  --chart-3: #8a5a00;
+  --chart-4: #c0352b;
+  --chart-5: #6b6b6b;
+  --sidebar: #f4f4f4;
+  --sidebar-foreground: #111111;
+  --sidebar-primary: #1a4be0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ebebeb;
+  --sidebar-accent-foreground: #111111;
+  --sidebar-border: #e3e3e3;
+  --sidebar-ring: #1a4be0;
+  --radius: 0.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-canvas: #0a0d14;
+    --background: #10141d;
+    --foreground: #e9edf3;
+    --card: #131824;
+    --card-foreground: #e9edf3;
+    --popover: #161b27;
+    --popover-foreground: #e9edf3;
+    --code-surface: #0d1118;
+    --code-fn: #6cc9dc;
+    --primary: #5ab9fc;
+    --primary-foreground: #0a0d14;
+    --primary-soft: #12263a;
+    --primary-soft-foreground: #9dd5ff;
+    --role-builder: #5ab9fc;
+    --role-builder-soft: #12263a;
+    --role-agent: #5fd3a0;
+    --role-agent-soft: #10281e;
+    --status-amber: #f2c46b;
+    --status-amber-soft: #2a2211;
+    --secondary: #1b2130;
+    --secondary-foreground: #e9edf3;
+    --muted: #1b2130;
+    --muted-foreground: #8891a1;
+    --accent: #1b2130;
+    --accent-foreground: #e9edf3;
+    --destructive: #ff7b6e;
+    --border: #242b3a;
+    --input: #2d3546;
+    --ring: #5ab9fc;
+    --chart-1: #5ab9fc;
+    --chart-2: #5fd3a0;
+    --chart-3: #f2c46b;
+    --chart-4: #ff7b6e;
+    --chart-5: #8891a1;
+    --sidebar: #0a0d14;
+    --sidebar-foreground: #e9edf3;
+    --sidebar-primary: #5ab9fc;
+    --sidebar-primary-foreground: #0a0d14;
+    --sidebar-accent: #1b2130;
+    --sidebar-accent-foreground: #e9edf3;
+    --sidebar-border: #242b3a;
+    --sidebar-ring: #5ab9fc;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg-canvas: #0a0d14;
+  --background: #10141d;
+  --foreground: #e9edf3;
+  --card: #131824;
+  --card-foreground: #e9edf3;
+  --popover: #161b27;
+  --popover-foreground: #e9edf3;
+  --code-surface: #0d1118;
+  --code-fn: #6cc9dc;
+  --primary: #5ab9fc;
+  --primary-foreground: #0a0d14;
+  --primary-soft: #12263a;
+  --primary-soft-foreground: #9dd5ff;
+  --role-builder: #5ab9fc;
+  --role-builder-soft: #12263a;
+  --role-agent: #5fd3a0;
+  --role-agent-soft: #10281e;
+  --status-amber: #f2c46b;
+  --status-amber-soft: #2a2211;
+  --secondary: #1b2130;
+  --secondary-foreground: #e9edf3;
+  --muted: #1b2130;
+  --muted-foreground: #8891a1;
+  --accent: #1b2130;
+  --accent-foreground: #e9edf3;
+  --destructive: #ff7b6e;
+  --border: #242b3a;
+  --input: #2d3546;
+  --ring: #5ab9fc;
+  --chart-1: #5ab9fc;
+  --chart-2: #5fd3a0;
+  --chart-3: #f2c46b;
+  --chart-4: #ff7b6e;
+  --chart-5: #8891a1;
+  --sidebar: #0a0d14;
+  --sidebar-foreground: #e9edf3;
+  --sidebar-primary: #5ab9fc;
+  --sidebar-primary-foreground: #0a0d14;
+  --sidebar-accent: #1b2130;
+  --sidebar-accent-foreground: #e9edf3;
+  --sidebar-border: #242b3a;
+  --sidebar-ring: #5ab9fc;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  /* Tailwind v4 不再给按钮默认手形光标：可点击的元素统一显示手形，禁用时不显示 */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
+  /* 细滚动条：轨道透明，滑块是淡一些的 muted-foreground，悬停在可滚动区域上时加深；颜色跟着主题变量走 */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 30%, transparent) transparent;
+  }
+  *:hover {
+    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 55%, transparent) transparent;
+  }
+  /* 不支持 scrollbar-color 的 Safari 用 WebKit 伪元素画同样的样式 */
+  @supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      border: 3px solid transparent;
+      border-radius: 9999px;
+      background-clip: content-box;
+      background-color: color-mix(in oklch, var(--muted-foreground) 30%, transparent);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: color-mix(in oklch, var(--muted-foreground) 55%, transparent);
+    }
+  }
+}
