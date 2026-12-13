@@ -78,7 +78,7 @@ function insertExtras(
   code: string,
   extras: { option: string; type?: string; patches: CodePatch[]; num: string }[],
   unused: Set<string>,
-  fmt?: { sinceFormat: string; unusedTag: string; comments?: Record<string, string> | null },
+  fmt?: { sinceFormat: string; unusedTag: string; comments?: Record<string, string> | null; strings?: CodeStringMaps | null },
 ): string | undefined {
   let lines = code.split('\n');
   const sinceText = (num: string) => (fmt ? formatMessage(fmt.sinceFormat, { num }) : `${num} 起`);
@@ -101,7 +101,8 @@ function insertExtras(
         const since = unused.has(extra.option) ? `${baseSince} (${unusedLabel})` : baseSince;
         const commentText = patch.comment ? (fmt?.comments?.[patch.comment] ?? patch.comment) : undefined;
         const sep = fmt ? ': ' : '：';
-        const added = [...(commentText ? [`// ${fmt ? since : unused.has(extra.option) ? `${extra.num} 起（${UNUSED}）` : `${extra.num} 起`}${sep}${commentText}`] : []), ...patch.lines].map((l) => indent + l);
+        const patchLines = fmt?.strings ? patch.lines.map((l) => translateCodeStrings(l, fmt.strings)) : patch.lines;
+        const added = [...(commentText ? [`// ${fmt ? since : unused.has(extra.option) ? `${extra.num} 起（${UNUSED}）` : `${extra.num} 起`}${sep}${commentText}`] : []), ...patchLines].map((l) => indent + l);
         return patch.put === 'before' ? [...added, line] : patch.put === 'after' ? [line, ...added] : added;
       });
       if (!hit) return undefined;
@@ -188,7 +189,7 @@ export function providedPreviews(
   const localizeCode = (src: string) => translateCodeStrings(translateCodeComments(src, codeComments), codeStrings);
   const unusedTag = msg?.unusedTag ?? UNUSED;
   const sinceFormat = ov?.sinceFormat ?? '{num} 起';
-  const extrasFmt = ov || codeComments ? { sinceFormat, unusedTag, comments: codeComments } : undefined;
+  const extrasFmt = ov || codeComments || codeStrings ? { sinceFormat, unusedTag, comments: codeComments, strings: codeStrings } : undefined;
   return lesson.provides.flatMap((name): ProvidedPreview[] => {
     const source = sources[name];
     if (!source) return [];

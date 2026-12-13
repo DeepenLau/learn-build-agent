@@ -377,6 +377,39 @@ export const harnessProvided: Record<string, ProvidedSource> = {
           },
         ],
       },
+      {
+        option: 'signal',
+        from: 'parallel-abort',
+        desc: '取消信号，触发时中止流式模型请求并透传给工具与子循环',
+        type: 'signal?: AbortSignal;',
+        patches: [
+          {
+            line: /^\s*const schemas = tools\.map/,
+            put: 'before',
+            comment: '每轮开始前检查取消信号，已取消就立即停止',
+            lines: [
+              'if (options.signal?.aborted) throw Object.assign(new Error("请求已取消"), { name: "AbortError" });',
+            ],
+          },
+          {
+            line: /^    \}\);$/,
+            put: 'replace',
+            comment: '把 signal 传给流式模型请求，取消时立即中断',
+            lines: ['}, { signal: options.signal });'],
+          },
+          {
+            line: /^\s*output = String\(await tool\.execute\(args\)\);$/,
+            put: 'replace',
+            comment: '把 signal 透传给工具，工具再传给子循环',
+            lines: ['output = String(await tool.execute(args, options.signal));'],
+          },
+          {
+            line: /^\s*\} catch \(error: any\) \{$/,
+            put: 'after',
+            lines: ['  if (options.signal?.aborted) throw error;'],
+          },
+        ],
+      },
     ],
   },
   createHarness: {

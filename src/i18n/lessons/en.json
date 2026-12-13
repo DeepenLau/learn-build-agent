@@ -2540,7 +2540,8 @@
         "agentLoop.maxStops": "Maximum consecutive forced continuations from onStop (default 3)",
         "createHarness.afterToolCall": "Chains extension afterToolCall handlers in registration order to patch output and isError",
         "createHarness.onStop": "Runs all extension onStop handlers and joins every blocking reason",
-        "agentLoop.role": "Tags this loop with a sub-agent role label displayed in the nested trace"
+        "agentLoop.role": "Tags this loop with a sub-agent role label displayed in the nested trace",
+        "agentLoop.signal": "Cancellation signal that aborts streaming model calls and passes down to tools and child loops"
       },
       "sim": {
         "readTool": "Reads file contents in the billing project.",
@@ -2959,6 +2960,13 @@
     "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.3 课）": "Platform base tool (see Build a Coding Agent from Scratch, Lesson 1.3)",
     "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.4 课）": "Platform base tool (see Build a Coding Agent from Scratch, Lesson 1.4)",
     "递归扫描目录并返回匹配行，最多返回 20 条": "Walk the directory recursively and return up to 20 matching lines",
-    "子 Agent 角色名会随轨迹步骤一起记录，嵌套轨迹里据此显示角色标签": "Recorded on child trace steps so the nested trace shows the role badge"
+    "子 Agent 角色名会随轨迹步骤一起记录，嵌套轨迹里据此显示角色标签": "Recorded on child trace steps so the nested trace shows the role badge",
+    "TODO：没有接收父级 signal，父 Agent 取消后子循环还会继续跑完": "TODO: ignores parent signal, so child loops keep running after parent aborts",
+    "TODO：逐个顺序等待，既没有并行，也没有把父级 signal 传下去": "TODO: runs sequentially and never forwards the parent signal",
+    "为每个子 Agent 建独立的 AbortController，把父级取消传播下去": "Create a per-child AbortController and propagate parent cancellation",
+    "并行启动所有子 Agent，把父级 signal 传给每一个子任务": "Start all child agents in parallel and forward the parent signal to each",
+    "每轮开始前检查取消信号，已取消就立即停止": "Check the abort signal before each round and stop immediately if aborted",
+    "把 signal 传给流式模型请求，取消时立即中断": "Pass signal to the streaming request so abort cancels it immediately",
+    "把 signal 透传给工具，工具再传给子循环": "Forward signal to tools so they can cancel child loops"
   }
 }

@@ -807,13 +807,25 @@ export const SHARED_CODING_RUNTIME = String.raw`
         name: 'bash', description: T('bashDesc', null, '在项目目录里运行一条 shell 命令，返回输出。命令可能一直不结束时，传 timeout（秒）'),
         snippet: T('bashSnippet', null, '运行 shell 命令'), guidelines: [T('bashGuide', null, '可能一直不结束的命令（比如 dev server）要传 timeout')],
         parameters: schemaProps({ props: { command: { type: 'string', description: T('bashCmdDesc', null, '要运行的命令') }, timeout: { type: 'number', description: T('bashTimeoutDesc', null, '超时秒数，可以不填') } }, required: ['command'] }),
-        execute: async function (args) {
+        execute: async function (args, signal) {
+          var sig = signal && typeof signal.aborted === 'boolean' ? signal : (signal && signal.signal);
           var controller = new AbortController();
+          var onAbort = function () { controller.abort(); };
+          if (sig) {
+            if (sig.aborted) controller.abort();
+            else sig.addEventListener('abort', onAbort);
+          }
           var timer = args.timeout ? setTimeout(function () { controller.abort(); }, args.timeout * 1000) : null;
           var result;
           try { result = await runCommandWithFs(fsys, args.command, { signal: controller.signal }); }
-          catch (e) { throw new Error((e.output || '') + '\n' + T('bashTimedOut', { timeout: args.timeout }, '命令超时（' + args.timeout + ' 秒）')); }
-          finally { if (timer) clearTimeout(timer); }
+          catch (e) {
+            if (sig && sig.aborted) throw e;
+            throw new Error((e.output || '') + '\n' + T('bashTimedOut', { timeout: args.timeout }, '命令超时（' + args.timeout + ' 秒）'));
+          }
+          finally {
+            if (timer) clearTimeout(timer);
+            if (sig) sig.removeEventListener('abort', onAbort);
+          }
           var lines = result.output.replace(/\n$/, '').split('\n');
           var output = result.output.trim() === '' ? T('bashNoOutput', null, '(没有输出)') : lines.length > BASH_MAX_LINES
             ? lines.slice(-BASH_MAX_LINES).join('\n') + '\n\n' + T('bashTail', { start: lines.length - BASH_MAX_LINES + 1, end: lines.length, total: lines.length }, '[显示第 ' + (lines.length - BASH_MAX_LINES + 1) + '-' + lines.length + ' 行，共 ' + lines.length + ' 行]')

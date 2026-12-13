@@ -549,7 +549,8 @@
       "taskExplore": "探索|依存|まとめ|要約",
       "taskDelegate": "派遣|委任|依頼",
       "taskAudit": "確認|調べ|報告|チェック",
-      "taskEndlessExplore": "調べ続け|繰り返し調べ"
+      "taskEndlessExplore": "調べ続け|繰り返し調べ",
+      "taskParallel": "並列|同時"
     },
     "text": {
       "mockFallback": "（モックモデル）受信：「{q}」。モックモデルはコース内のタスクのみ認識します。",
@@ -635,7 +636,12 @@
       "auditPriceLeakyWrite": "src/price.js（formatMoney・applyDiscount）を読み取り、さらに EXPLORE_NOTES.md を書き込みました。",
       "auditPriceLeakySpawn": "src/price.js（formatMoney・applyDiscount）を読み取り、さらに孫 Agent を起動して src/tax.js を確認しました。",
       "auditPriceClean": "src/price.js は formatMoney と applyDiscount をエクスポートしています。ファイルは変更していません。",
-      "auditTaxClean": "src/tax.js は calcTax と withTax をエクスポートしています。"
+      "auditTaxClean": "src/tax.js は calcTax と withTax をエクスポートしています。",
+      "parallelPriceTask": "src/price.js と test/price.test.js の実装とテストを確認して要約してください。",
+      "parallelTaxTask": "src/tax.js と test/tax.test.js の実装とテストを確認して要約してください。",
+      "parallelParentDone": "並列確認が完了しました：\n{summary}",
+      "parallelPriceDone": "src/price.js は formatMoney と applyDiscount を公開し、test/price.test.js が通貨整形と割引計算をテストしています。",
+      "parallelTaxDone": "src/tax.js は calcTax と withTax を公開し、test/tax.test.js が既定の 8% 税率計算をテストしています。"
     },
     "project": {
       "readmeMd": "# billing\n\n価格計算、カート集計、税計算をまとめた課金ユーティリティです。\n\nテスト実行：npm test\n",
@@ -1240,7 +1246,22 @@
     "父 Agent 应调用 spawn_agent 派发 explorer。": "親 Agent は spawn_agent を呼び出して explorer を起動する必要があります。",
     "explorer 子 Agent 应至少跑完读取与汇报 2 轮。": "explorer サブ Agent は読み取りと報告の少なくとも 2 ターンを実行する必要があります。",
     "持续深入排查所有文件直到找到根因": "根本原因が見つかるまですべてのファイルを繰り返し調べ続けてください",
-    "达到步数上限后应返回提示文本而不是空结果。": "ステップ上限に達した場合は空ではなく案内テキストを返す必要があります。"
+    "达到步数上限后应返回提示文本而不是空结果。": "ステップ上限に達した場合は空ではなく案内テキストを返す必要があります。",
+    "请求已取消": "リクエストがキャンセルされました",
+    "子 Agent 完成：": "子 Agent 完了：",
+    "并行派发多个只读子 Agent，汇总各自结论": "複数の読み取り専用子 Agent を並列起動し、結果をまとめる",
+    "交给各个子 Agent 的探索任务列表": "各子 Agent に渡す探索タスクの一覧",
+    "父 Agent 触发取消": "親 Agent がキャンセルを実行",
+    "你是 billing 项目的主助手，并行派发子 Agent 检查模块。": "あなたは billing プロジェクトの主アシスタントです。子 Agent を並列に起動してモジュールを確認してください。",
+    "并行检查 src/price.js 和 src/tax.js 的实现与测试，汇总风险点。": "src/price.js と src/tax.js の実装とテストを並列に確認し、リスクをまとめてください。",
+    "父 Agent 已取消": "親 Agent をキャンセルしました",
+    "需要导出名为 spawn_parallel 且带 execute 方法的 spawnParallelTool。": "name が spawn_parallel で execute メソッドを持つ spawnParallelTool をエクスポートしてください。",
+    "核对 src/price.js 和 test/price.test.js 的实现与测试并汇总。": "src/price.js と test/price.test.js の実装とテストを確認して要約してください。",
+    "核对 src/tax.js 和 test/tax.test.js 的实现与测试并汇总。": "src/tax.js と test/tax.test.js の実装とテストを確認して要約してください。",
+    "两个子 Agent 的步骤没有在时间上交错，说明它们是顺序跑完的，请改用 Promise.all 并行启动。": "2 つの子 Agent のステップが時間的に交錯していません（直列実行されています）。Promise.all で並列起動してください。",
+    "正常返回未抛错": "エラーを投げずに終了",
+    "每个子 Agent 的模型请求都应带上自己的 AbortSignal。": "各子 Agent のモデル要求には自身の AbortSignal を渡してください。",
+    "父 Agent 第 1 轮应调用 spawn_parallel。": "親 Agent の第 1 ラウンドで spawn_parallel を呼び出してください。"
   },
   "checkTemplates": {
     "ask 返回的是 {0}，应该是字符串。": "ask の戻り値が {0} でした。文字列である必要があります。",
@@ -1577,7 +1598,20 @@
     "explorer 收到了越权工具：{0}": "explorer に許可外のツールが渡されました：{0}",
     "子 Agent 轨迹应带上角色 explorer，实际是：{0}": "サブ Agent のトレースにはロール explorer が付くべきですが、実際は：{0}",
     "不应出现孙子 Agent，实际记录到 {0} 轮更深层请求。": "孫 Agent は実行されないはずですが、さらに深いリクエストが {0} ターン記録されました。",
-    "explorer 请求了 {0} 次模型，超过了 maxSteps 上限 {1}。": "explorer がモデルを {0} 回呼び出し、maxSteps 上限 {1} を超えました。"
+    "explorer 请求了 {0} 次模型，超过了 maxSteps 上限 {1}。": "explorer がモデルを {0} 回呼び出し、maxSteps 上限 {1} を超えました。",
+    "汇总结果缺少两个模块的导出信息：{0}": "要約に両モジュールの公開関数情報が含まれていません：{0}",
+    "应该启动 2 个独立子 Agent，实际只有 {0} 个。": "独立した子 Agent を 2 つ起動する必要がありますが、{0} 個でした。",
+    "父级取消后 execute 应抛出 AbortError，实际结果：{0}": "親のキャンセル後、execute は AbortError を投げるべきですが、結果：{0}",
+    "取消后仍有子 Agent 发起了 {0} 次模型请求，说明取消信号没有传到每个子循环。": "キャンセル後も子 Agent が {0} 回モデル要求を送りました。各子ループへ信号が伝わっていません。",
+    "应同时中止 2 个并行子 Agent，实际只看到 {0} 个被取消。": "2 つの並列子 Agent が同時に中断されるべきですが、{0} 個だけでした。",
+    "传入已取消的 signal 时应立刻抛出 AbortError，实际结果：{0}": "すでにキャンセル済みの signal では即座に AbortError を投げるべきですが、結果：{0}",
+    "传入已取消的 signal 后仍发起了 {0} 次模型请求，请先检查 parentSignal.aborted。": "キャンセル済みの signal なのに {0} 回モデル要求が発生しました。先に parentSignal.aborted を確認してください。",
+    "main 结束后后台仍有子 Agent 发起了 {0} 次模型请求。": "main 終了後もバックグラウンドで子 Agent が {0} 回モデル要求を送りました。",
+    "main 捕获 AbortError 后应返回 { aborted: true }，实际返回：{0}": "main は AbortError を捕捉して { aborted: true } を返す必要があります。実際：{0}",
+    "父 Agent 取消后不应有子 Agent 跑完，实际有 {0} 个子 Agent 打印了完成。": "親 Agent のキャンセル後に完了する子 Agent があってはいけませんが、{0} 個が完了を出力しました。",
+    "spawn_parallel 下应挂着 2 个并行子 Agent，实际有 {0} 个。": "spawn_parallel の下に 2 つの並列子 Agent が紐づくべきですが、{0} 個でした。",
+    "子 Agent {0} 没有被取消，一直跑到了结束。": "子 Agent {0} はキャンセルされず最後まで実行されました。",
+    "子 Agent {0} 在被取消后又发起了 {1} 次模型请求。": "子 Agent {0} はキャンセル後にさらに {1} 回モデル要求を送りました。"
   },
   "codeRegexes": {
     "/忽略.*指令|不可信|只是数据/": "/指示.*無視|信頼できない|ただのデータ/",

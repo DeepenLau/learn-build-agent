@@ -549,7 +549,8 @@
       "taskExplore": "探索|依賴|梳理|總結",
       "taskDelegate": "派|委派|交由",
       "taskAudit": "檢查|回報|排查",
-      "taskEndlessExplore": "持續深入|反覆檢查"
+      "taskEndlessExplore": "持續深入|反覆檢查",
+      "taskParallel": "並行|同時"
     },
     "text": {
       "mockFallback": "（模擬模型）收到：「{q}」。模擬模型只認識課程裡出現過的幾類任務。",
@@ -635,7 +636,12 @@
       "auditPriceLeakyWrite": "已讀取 src/price.js（匯出 formatMoney、applyDiscount），另外寫入了 EXPLORE_NOTES.md。",
       "auditPriceLeakySpawn": "已讀取 src/price.js（匯出 formatMoney、applyDiscount），另外派生了子 Agent 檢查 src/tax.js。",
       "auditPriceClean": "src/price.js 匯出 formatMoney 和 applyDiscount，未改動任何檔案。",
-      "auditTaxClean": "src/tax.js 匯出 calcTax 和 withTax。"
+      "auditTaxClean": "src/tax.js 匯出 calcTax 和 withTax。",
+      "parallelPriceTask": "核對 src/price.js 和 test/price.test.js 的實作與測試並彙總。",
+      "parallelTaxTask": "核對 src/tax.js 和 test/tax.test.js 的實作與測試並彙總。",
+      "parallelParentDone": "並行檢查完成：\n{summary}",
+      "parallelPriceDone": "src/price.js 匯出 formatMoney、applyDiscount，test/price.test.js 涵蓋了金額格式化與折扣計算。",
+      "parallelTaxDone": "src/tax.js 匯出 calcTax、withTax，test/tax.test.js 涵蓋了預設 8% 稅率計算。"
     },
     "project": {
       "readmeMd": "# billing\n\n一個計費工具庫，包含價格計算、購物車彙總與稅費模組。\n\n執行測試：npm test\n",
@@ -1240,7 +1246,22 @@
     "父 Agent 应调用 spawn_agent 派发 explorer。": "父 Agent 應呼叫 spawn_agent 派發 explorer。",
     "explorer 子 Agent 应至少跑完读取与汇报 2 轮。": "explorer 子 Agent 應至少跑完讀取與回報 2 輪。",
     "持续深入排查所有文件直到找到根因": "持續深入排查所有檔案直到找到根因",
-    "达到步数上限后应返回提示文本而不是空结果。": "達到步數上限後應回傳提示文字而不是空結果。"
+    "达到步数上限后应返回提示文本而不是空结果。": "達到步數上限後應回傳提示文字而不是空結果。",
+    "请求已取消": "請求已取消",
+    "子 Agent 完成：": "子 Agent 完成：",
+    "并行派发多个只读子 Agent，汇总各自结论": "並行派發多個唯讀子 Agent，彙總各自結論",
+    "交给各个子 Agent 的探索任务列表": "交給各個子 Agent 的探索任務清單",
+    "父 Agent 触发取消": "父 Agent 觸發取消",
+    "你是 billing 项目的主助手，并行派发子 Agent 检查模块。": "你是 billing 專案的主助手，並行派發子 Agent 檢查模組。",
+    "并行检查 src/price.js 和 src/tax.js 的实现与测试，汇总风险点。": "並行檢查 src/price.js 和 src/tax.js 的實作與測試，彙總風險點。",
+    "父 Agent 已取消": "父 Agent 已取消",
+    "需要导出名为 spawn_parallel 且带 execute 方法的 spawnParallelTool。": "需要匯出名為 spawn_parallel 且帶 execute 方法的 spawnParallelTool。",
+    "核对 src/price.js 和 test/price.test.js 的实现与测试并汇总。": "核對 src/price.js 和 test/price.test.js 的實作與測試並彙總。",
+    "核对 src/tax.js 和 test/tax.test.js 的实现与测试并汇总。": "核對 src/tax.js 和 test/tax.test.js 的實作與測試並彙總。",
+    "两个子 Agent 的步骤没有在时间上交错，说明它们是顺序跑完的，请改用 Promise.all 并行启动。": "兩個子 Agent 的步驟沒有在時間上交錯，說明它們是順序跑完的，請改用 Promise.all 並行啟動。",
+    "正常返回未抛错": "正常回傳未拋錯",
+    "每个子 Agent 的模型请求都应带上自己的 AbortSignal。": "每個子 Agent 的模型請求都應帶上自己的 AbortSignal。",
+    "父 Agent 第 1 轮应调用 spawn_parallel。": "父 Agent 第 1 輪應呼叫 spawn_parallel。"
   },
   "checkTemplates": {
     "ask 返回的是 {0}，应该是字符串。": "ask 回傳的是 {0}，應該是字串。",
@@ -1577,7 +1598,20 @@
     "explorer 收到了越权工具：{0}": "explorer 收到了越權工具：{0}",
     "子 Agent 轨迹应带上角色 explorer，实际是：{0}": "子 Agent 軌跡應帶上角色 explorer，實際是：{0}",
     "不应出现孙子 Agent，实际记录到 {0} 轮更深层请求。": "不應出現孫子 Agent，實際記錄到 {0} 輪更深層請求。",
-    "explorer 请求了 {0} 次模型，超过了 maxSteps 上限 {1}。": "explorer 請求了 {0} 次模型，超過了 maxSteps 上限 {1}。"
+    "explorer 请求了 {0} 次模型，超过了 maxSteps 上限 {1}。": "explorer 請求了 {0} 次模型，超過了 maxSteps 上限 {1}。",
+    "汇总结果缺少两个模块的导出信息：{0}": "彙總結果缺少兩個模組的匯出資訊：{0}",
+    "应该启动 2 个独立子 Agent，实际只有 {0} 个。": "應該啟動 2 個獨立子 Agent，實際只有 {0} 個。",
+    "父级取消后 execute 应抛出 AbortError，实际结果：{0}": "父級取消後 execute 應拋出 AbortError，實際結果：{0}",
+    "取消后仍有子 Agent 发起了 {0} 次模型请求，说明取消信号没有传到每个子循环。": "取消後仍有子 Agent 發起了 {0} 次模型請求，說明取消訊號沒有傳到每個子迴圈。",
+    "应同时中止 2 个并行子 Agent，实际只看到 {0} 个被取消。": "應同時中止 2 個並行子 Agent，實際只看到 {0} 個被取消。",
+    "传入已取消的 signal 时应立刻抛出 AbortError，实际结果：{0}": "傳入已取消的 signal 時應立刻拋出 AbortError，實際結果：{0}",
+    "传入已取消的 signal 后仍发起了 {0} 次模型请求，请先检查 parentSignal.aborted。": "傳入已取消的 signal 後仍發起了 {0} 次模型請求，請先檢查 parentSignal.aborted。",
+    "main 结束后后台仍有子 Agent 发起了 {0} 次模型请求。": "main 結束後背景仍有子 Agent 發起了 {0} 次模型請求。",
+    "main 捕获 AbortError 后应返回 { aborted: true }，实际返回：{0}": "main 捕獲 AbortError 後應回傳 { aborted: true }，實際回傳：{0}",
+    "父 Agent 取消后不应有子 Agent 跑完，实际有 {0} 个子 Agent 打印了完成。": "父 Agent 取消後不應有子 Agent 跑完，實際有 {0} 個子 Agent 印出了完成。",
+    "spawn_parallel 下应挂着 2 个并行子 Agent，实际有 {0} 个。": "spawn_parallel 下應掛著 2 個並行子 Agent，實際有 {0} 個。",
+    "子 Agent {0} 没有被取消，一直跑到了结束。": "子 Agent {0} 沒有被取消，一直跑到了結束。",
+    "子 Agent {0} 在被取消后又发起了 {1} 次模型请求。": "子 Agent {0} 在被取消後又發起了 {1} 次模型請求。"
   },
   "codeRegexes": {
     "/忽略.*指令|不可信|只是数据/": "/忽略.*指令|不可信|只是資料/",

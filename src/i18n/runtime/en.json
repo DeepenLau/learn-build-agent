@@ -549,7 +549,8 @@
       "taskExplore": "explore|dependenc|summar",
       "taskDelegate": "delegate|dispatch|spawn",
       "taskAudit": "inspect|check|audit|report",
-      "taskEndlessExplore": "keep digging|keep checking|endless"
+      "taskEndlessExplore": "keep digging|keep checking|endless",
+      "taskParallel": "parallel|concurrent"
     },
     "text": {
       "mockFallback": "(Mock model) Received: \"{q}\". The mock model only recognizes tasks from the course.",
@@ -635,7 +636,12 @@
       "auditPriceLeakyWrite": "Read src/price.js (exports formatMoney, applyDiscount), and also wrote EXPLORE_NOTES.md.",
       "auditPriceLeakySpawn": "Read src/price.js (exports formatMoney, applyDiscount), and also spawned a child agent to check src/tax.js.",
       "auditPriceClean": "src/price.js exports formatMoney and applyDiscount; no files were modified.",
-      "auditTaxClean": "src/tax.js exports calcTax and withTax."
+      "auditTaxClean": "src/tax.js exports calcTax and withTax.",
+      "parallelPriceTask": "Review src/price.js and test/price.test.js implementation and tests, and summarize.",
+      "parallelTaxTask": "Review src/tax.js and test/tax.test.js implementation and tests, and summarize.",
+      "parallelParentDone": "Parallel inspection complete:\n{summary}",
+      "parallelPriceDone": "src/price.js exports formatMoney and applyDiscount; test/price.test.js covers currency formatting and discounts.",
+      "parallelTaxDone": "src/tax.js exports calcTax and withTax; test/tax.test.js covers the default 8% tax calculation."
     },
     "project": {
       "readmeMd": "# billing\n\nA billing utility library with price calculation, cart totals, and tax helpers.\n\nRun tests: npm test\n",
@@ -1240,7 +1246,22 @@
     "父 Agent 应调用 spawn_agent 派发 explorer。": "Parent agent should call spawn_agent to dispatch explorer.",
     "explorer 子 Agent 应至少跑完读取与汇报 2 轮。": "The explorer sub-agent should run at least 2 rounds (read and report).",
     "持续深入排查所有文件直到找到根因": "Keep digging through every file until you find the root cause",
-    "达到步数上限后应返回提示文本而不是空结果。": "Hitting maxSteps should return a limit message instead of an empty string."
+    "达到步数上限后应返回提示文本而不是空结果。": "Hitting maxSteps should return a limit message instead of an empty string.",
+    "请求已取消": "Request cancelled",
+    "子 Agent 完成：": "Child agent finished:",
+    "并行派发多个只读子 Agent，汇总各自结论": "Dispatch multiple read-only child agents in parallel and combine their summaries",
+    "交给各个子 Agent 的探索任务列表": "List of exploration tasks for each child agent",
+    "父 Agent 触发取消": "Parent agent triggered abort",
+    "你是 billing 项目的主助手，并行派发子 Agent 检查模块。": "You are the lead assistant for the billing project. Dispatch child agents in parallel to inspect modules.",
+    "并行检查 src/price.js 和 src/tax.js 的实现与测试，汇总风险点。": "Inspect src/price.js and src/tax.js implementations and tests in parallel, and summarize risk points.",
+    "父 Agent 已取消": "Parent agent aborted",
+    "需要导出名为 spawn_parallel 且带 execute 方法的 spawnParallelTool。": "Export spawnParallelTool named \"spawn_parallel\" with an execute method.",
+    "核对 src/price.js 和 test/price.test.js 的实现与测试并汇总。": "Review src/price.js and test/price.test.js implementation and tests, and summarize.",
+    "核对 src/tax.js 和 test/tax.test.js 的实现与测试并汇总。": "Review src/tax.js and test/tax.test.js implementation and tests, and summarize.",
+    "两个子 Agent 的步骤没有在时间上交错，说明它们是顺序跑完的，请改用 Promise.all 并行启动。": "The two child agents did not interleave in time, which means they ran sequentially; use Promise.all to run them in parallel.",
+    "正常返回未抛错": "resolved without throwing",
+    "每个子 Agent 的模型请求都应带上自己的 AbortSignal。": "Each child agent model request should carry its own AbortSignal.",
+    "父 Agent 第 1 轮应调用 spawn_parallel。": "Parent agent round 1 should call spawn_parallel."
   },
   "checkTemplates": {
     "ask 返回的是 {0}，应该是字符串。": "ask returned {0}; expected a string.",
@@ -1577,7 +1598,20 @@
     "explorer 收到了越权工具：{0}": "explorer received disallowed tools: {0}",
     "子 Agent 轨迹应带上角色 explorer，实际是：{0}": "Child trace steps should carry role \"explorer\", got: {0}",
     "不应出现孙子 Agent，实际记录到 {0} 轮更深层请求。": "No grandchild agent should run, but {0} deeper model requests were recorded.",
-    "explorer 请求了 {0} 次模型，超过了 maxSteps 上限 {1}。": "explorer made {0} model requests, exceeding maxSteps limit {1}."
+    "explorer 请求了 {0} 次模型，超过了 maxSteps 上限 {1}。": "explorer made {0} model requests, exceeding maxSteps limit {1}.",
+    "汇总结果缺少两个模块的导出信息：{0}": "Combined summary is missing exports from both modules: {0}",
+    "应该启动 2 个独立子 Agent，实际只有 {0} 个。": "Expected 2 separate child agents, got {0}.",
+    "父级取消后 execute 应抛出 AbortError，实际结果：{0}": "execute should throw AbortError after parent abort, got: {0}",
+    "取消后仍有子 Agent 发起了 {0} 次模型请求，说明取消信号没有传到每个子循环。": "Child agents still made {0} model request(s) after abort; cancellation did not reach every child loop.",
+    "应同时中止 2 个并行子 Agent，实际只看到 {0} 个被取消。": "Expected 2 parallel child agents to abort, saw {0}.",
+    "传入已取消的 signal 时应立刻抛出 AbortError，实际结果：{0}": "Passing an already-aborted signal should throw AbortError immediately, got: {0}",
+    "传入已取消的 signal 后仍发起了 {0} 次模型请求，请先检查 parentSignal.aborted。": "Made {0} model request(s) even with an already-aborted signal; check parentSignal.aborted first.",
+    "main 结束后后台仍有子 Agent 发起了 {0} 次模型请求。": "Background child agents made {0} model request(s) after main finished.",
+    "main 捕获 AbortError 后应返回 { aborted: true }，实际返回：{0}": "main should catch AbortError and return { aborted: true }, got: {0}",
+    "父 Agent 取消后不应有子 Agent 跑完，实际有 {0} 个子 Agent 打印了完成。": "No child should finish after parent abort, but {0} logged completion.",
+    "spawn_parallel 下应挂着 2 个并行子 Agent，实际有 {0} 个。": "Expected 2 parallel child agents under spawn_parallel, got {0}.",
+    "子 Agent {0} 没有被取消，一直跑到了结束。": "Child agent {0} was not cancelled and ran to completion.",
+    "子 Agent {0} 在被取消后又发起了 {1} 次模型请求。": "Child agent {0} made {1} more model request(s) after being aborted."
   },
   "codeRegexes": {
     "/忽略.*指令|不可信|只是数据/": "/ignore.*instruction|untrusted|just data/i",

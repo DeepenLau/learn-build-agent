@@ -549,7 +549,8 @@
       "taskExplore": "explor|dependenc|resum",
       "taskDelegate": "deleg|envi|lanz|asign",
       "taskAudit": "inspeccion|revis|comprob|inform|report",
-      "taskEndlessExplore": "sigue investigando|sin parar|indefinid"
+      "taskEndlessExplore": "sigue investigando|sin parar|indefinid",
+      "taskParallel": "paralelo|concurrente"
     },
     "text": {
       "mockFallback": "(Modelo simulado) Recibido: \"{q}\". El modelo simulado solo reconoce tareas del curso.",
@@ -635,7 +636,12 @@
       "auditPriceLeakyWrite": "Se leyó src/price.js (exporta formatMoney y applyDiscount), y además se escribió EXPLORE_NOTES.md.",
       "auditPriceLeakySpawn": "Se leyó src/price.js (exporta formatMoney y applyDiscount), y además se lanzó un subagente nieto para revisar src/tax.js.",
       "auditPriceClean": "src/price.js exporta formatMoney y applyDiscount; no se modificó ningún archivo.",
-      "auditTaxClean": "src/tax.js exporta calcTax y withTax."
+      "auditTaxClean": "src/tax.js exporta calcTax y withTax.",
+      "parallelPriceTask": "Revisa la implementación y las pruebas de src/price.js y test/price.test.js y resume.",
+      "parallelTaxTask": "Revisa la implementación y las pruebas de src/tax.js y test/tax.test.js y resume.",
+      "parallelParentDone": "Revisión en paralelo completada:\n{summary}",
+      "parallelPriceDone": "src/price.js exporta formatMoney y applyDiscount; test/price.test.js cubre el formato de moneda y el descuento.",
+      "parallelTaxDone": "src/tax.js exporta calcTax y withTax; test/tax.test.js cubre el cálculo de impuesto por defecto del 8%."
     },
     "project": {
       "readmeMd": "# billing\n\nBiblioteca de facturación con cálculo de precios, totales del carrito e impuestos.\n\nEjecutar tests: npm test\n",
@@ -1240,7 +1246,22 @@
     "父 Agent 应调用 spawn_agent 派发 explorer。": "El agente padre debe llamar a spawn_agent para lanzar explorer.",
     "explorer 子 Agent 应至少跑完读取与汇报 2 轮。": "El subagente explorer debe completar al menos 2 turnos (leer e informar).",
     "持续深入排查所有文件直到找到根因": "Sigue investigando todos los archivos sin parar hasta encontrar la causa raíz",
-    "达到步数上限后应返回提示文本而不是空结果。": "Al alcanzar el límite de pasos debe devolver un mensaje en lugar de un resultado vacío."
+    "达到步数上限后应返回提示文本而不是空结果。": "Al alcanzar el límite de pasos debe devolver un mensaje en lugar de un resultado vacío.",
+    "请求已取消": "Petición cancelada",
+    "子 Agent 完成：": "Subagente terminado:",
+    "并行派发多个只读子 Agent，汇总各自结论": "Lanza varios subagentes de solo lectura en paralelo y combina sus conclusiones",
+    "交给各个子 Agent 的探索任务列表": "Lista de tareas de exploración para cada subagente",
+    "父 Agent 触发取消": "El agente padre disparó la cancelación",
+    "你是 billing 项目的主助手，并行派发子 Agent 检查模块。": "Eres el asistente principal del proyecto billing. Lanza subagentes en paralelo para revisar módulos.",
+    "并行检查 src/price.js 和 src/tax.js 的实现与测试，汇总风险点。": "Revisa en paralelo la implementación y las pruebas de src/price.js y src/tax.js, y resume los riesgos.",
+    "父 Agent 已取消": "Agente padre cancelado",
+    "需要导出名为 spawn_parallel 且带 execute 方法的 spawnParallelTool。": "Exporta spawnParallelTool con nombre \"spawn_parallel\" y un método execute.",
+    "核对 src/price.js 和 test/price.test.js 的实现与测试并汇总。": "Revisa la implementación y las pruebas de src/price.js y test/price.test.js y resume.",
+    "核对 src/tax.js 和 test/tax.test.js 的实现与测试并汇总。": "Revisa la implementación y las pruebas de src/tax.js y test/tax.test.js y resume.",
+    "两个子 Agent 的步骤没有在时间上交错，说明它们是顺序跑完的，请改用 Promise.all 并行启动。": "Los pasos de los dos subagentes no se intercalaron en el tiempo, lo que indica ejecución secuencial; usa Promise.all.",
+    "正常返回未抛错": "terminó sin lanzar error",
+    "每个子 Agent 的模型请求都应带上自己的 AbortSignal。": "Cada petición al modelo de un subagente debe incluir su propio AbortSignal.",
+    "父 Agent 第 1 轮应调用 spawn_parallel。": "La primera vuelta del agente padre debe llamar a spawn_parallel."
   },
   "checkTemplates": {
     "ask 返回的是 {0}，应该是字符串。": "ask devolvió {0}; se esperaba una cadena.",
@@ -1577,7 +1598,20 @@
     "explorer 收到了越权工具：{0}": "explorer recibió herramientas no autorizadas: {0}",
     "子 Agent 轨迹应带上角色 explorer，实际是：{0}": "La traza del subagente debe llevar el rol explorer; actual: {0}",
     "不应出现孙子 Agent，实际记录到 {0} 轮更深层请求。": "No debe ejecutarse ningún subagente nieto, pero se registraron {0} turnos más profundos.",
-    "explorer 请求了 {0} 次模型，超过了 maxSteps 上限 {1}。": "explorer hizo {0} peticiones al modelo, superando el límite maxSteps de {1}."
+    "explorer 请求了 {0} 次模型，超过了 maxSteps 上限 {1}。": "explorer hizo {0} peticiones al modelo, superando el límite maxSteps de {1}.",
+    "汇总结果缺少两个模块的导出信息：{0}": "Al resumen combinado le faltan las exportaciones de ambos módulos: {0}",
+    "应该启动 2 个独立子 Agent，实际只有 {0} 个。": "Se esperaban 2 subagentes independientes, pero hubo {0}.",
+    "父级取消后 execute 应抛出 AbortError，实际结果：{0}": "Tras cancelar el padre, execute debe lanzar AbortError; se obtuvo: {0}",
+    "取消后仍有子 Agent 发起了 {0} 次模型请求，说明取消信号没有传到每个子循环。": "Tras cancelar, los subagentes hicieron {0} petición(es) más; la señal no llegó a cada subbucle.",
+    "应同时中止 2 个并行子 Agent，实际只看到 {0} 个被取消。": "Debían abortarse 2 subagentes en paralelo, pero solo se canceló {0}.",
+    "传入已取消的 signal 时应立刻抛出 AbortError，实际结果：{0}": "Con un signal ya cancelado debe lanzar AbortError al instante; se obtuvo: {0}",
+    "传入已取消的 signal 后仍发起了 {0} 次模型请求，请先检查 parentSignal.aborted。": "Se hicieron {0} petición(es) con un signal ya cancelado; comprueba parentSignal.aborted primero.",
+    "main 结束后后台仍有子 Agent 发起了 {0} 次模型请求。": "Tras terminar main, los subagentes en segundo plano hicieron {0} petición(es) más.",
+    "main 捕获 AbortError 后应返回 { aborted: true }，实际返回：{0}": "main debe capturar AbortError y devolver { aborted: true }; devolvió: {0}",
+    "父 Agent 取消后不应有子 Agent 跑完，实际有 {0} 个子 Agent 打印了完成。": "Ningún subagente debe terminar tras cancelar el padre, pero {0} imprimieron completado.",
+    "spawn_parallel 下应挂着 2 个并行子 Agent，实际有 {0} 个。": "Bajo spawn_parallel debe haber 2 subagentes en paralelo, pero hubo {0}.",
+    "子 Agent {0} 没有被取消，一直跑到了结束。": "El subagente {0} no fue cancelado y terminó completo.",
+    "子 Agent {0} 在被取消后又发起了 {1} 次模型请求。": "El subagente {0} hizo {1} petición(es) más después de ser cancelado."
   },
   "codeRegexes": {
     "/忽略.*指令|不可信|只是数据/": "/ignora.*instrucci[oó]n|ignora.*instrucciones|no confiables?|solo datos/i",

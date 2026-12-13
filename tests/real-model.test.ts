@@ -333,3 +333,105 @@ test('编辑器里的模型名跟着真实模型换，环境变量的默认值�
   assert.equal(swapped, 'await client.responses.create({ model: "deepseek-flash", input });\nconst m = env.OPENAI_MODEL || "gpt-4.1-mini";');
   assert.equal(swapModel(swapped, 'deepseek-flash', LESSON_MODEL), code);
 });
+
+test('agent-harness 的 agentLoop 透传 signal 到真实模型请求，abort 时立即中止 fetch 且不再发请求', async () => {
+  let fetchAborted = false;
+  await withFakeFetch(
+    (_seen, signal) =>
+      new Promise<Response>((_, reject) => {
+        signal?.addEventListener('abort', () => {
+          fetchAborted = true;
+          reject(new DOMException('aborted', 'AbortError'));
+        });
+      }),
+    async (seen) => {
+      const source = `async function main() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 40);
+  try {
+    await agentLoop({
+      tools: [],
+      input: [{ role: "user", content: "检查 src/price.js" }],
+      signal: controller.signal,
+    });
+    console.log("completed");
+  } catch (err: any) {
+    console.log("caught:" + err.name);
+  } finally {
+    clearTimeout(timer);
+  }
+}`;
+      const out = await runLesson({
+        mode: 'run',
+        js: compile(source),
+        exports: ['main'],
+        provides: ['agentLoop'],
+        course: 'agent-harness',
+        timeMs: 3000,
+        real: { config: OPENAI },
+      });
+      assert.equal(out.mode, 'run');
+      if (out.mode !== 'run') return;
+      assert.equal(out.timeout, false, 'signal 未透传到真实模型请求导致超时');
+      assert.equal(out.error, null);
+      assert.equal(fetchAborted, true, 'fetch 的 signal 应该被中止');
+      assert.equal(seen.length, 1);
+      assert.deepEqual(out.logs.map((l) => l.t), ['caught:AbortError']);
+      assert.equal(out.trace[0]?.signal, true);
+      assert.equal(out.trace[0]?.error, '请求被取消（AbortError）');
+    },
+  );
+});
+
+test('agent-harness 的 agentLoop 在真实模型流式等待中 abort 时立即中止并返回 AbortError', async () => {
+  let streamCancelled = false;
+  await withFakeFetch(
+    () =>
+      new Response(
+        new ReadableStream<Uint8Array>({
+          start(ctrl) {
+            const first = `event: response.output_text.delta\ndata: ${JSON.stringify({ type: 'response.output_text.delta', delta: '开始' })}\n\n`;
+            ctrl.enqueue(new TextEncoder().encode(first));
+          },
+          cancel() {
+            streamCancelled = true;
+          },
+        }),
+      ),
+    async (seen) => {
+      const source = `async function main() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 50);
+  try {
+    await agentLoop({
+      tools: [],
+      input: [{ role: "user", content: "检查 src/price.js" }],
+      signal: controller.signal,
+    });
+    console.log("completed");
+  } catch (err: any) {
+    console.log("caught:" + err.name);
+  } finally {
+    clearTimeout(timer);
+  }
+}`;
+      const out = await runLesson({
+        mode: 'run',
+        js: compile(source),
+        exports: ['main'],
+        provides: ['agentLoop'],
+        course: 'agent-harness',
+        timeMs: 3000,
+        real: { config: OPENAI },
+      });
+      assert.equal(out.mode, 'run');
+      if (out.mode !== 'run') return;
+      assert.equal(out.timeout, false, '流式等待中 abort 应该立即中断而不是超时');
+      assert.equal(out.error, null);
+      assert.equal(streamCancelled, true, 'SSE 流应该被取消');
+      assert.equal(seen.length, 1);
+      assert.deepEqual(out.logs.map((l) => l.t), ['开始', 'caught:AbortError']);
+      assert.equal(out.trace[0]?.error, '请求被取消（AbortError）');
+    },
+  );
+});
