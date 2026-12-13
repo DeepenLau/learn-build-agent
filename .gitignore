@@ -61,6 +61,11 @@ shots/
 .codex/
 .devin/
 .pi/
-.impeccable/config.local.json
-.impeccable/hook.cache.json
-.impeccable/hook.pending.json
+.impeccable/
+skills-lock.json
+
+# 本地保留的调研资料与课程设计过程稿
+/docs/research/
+/docs/course-design.md
+/docs/course-outline.md
+/docs/course-redesign.md

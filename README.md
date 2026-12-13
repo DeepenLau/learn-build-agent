@@ -254,7 +254,7 @@ pnpm exec tsx --test tests/i18n.test.ts
 │   ├── prepare-runtime.mjs           # 打包 Worker、QuickJS WASM 与沙箱 Zod
 │   └── format-lessons.mjs            # 批量格式化课时代码
 ├── tests/                            # 课时、沙箱、轨迹、会话、真实模型、导出与 i18n 测试
-└── docs/                             # 课程设计文档、调研资料与架构决策记录（ADR）
+└── docs/                             # 截图、agent 工作流说明与架构决策记录（ADR）
 ```
 
 ---
@@ -279,7 +279,6 @@ pnpm exec tsx --test tests/i18n.test.ts
 ## 文档与决策记录
 
 - **产品与设计**：[PRODUCT.md](PRODUCT.md) · [DESIGN.md](DESIGN.md) · [GLOSSARY.md](GLOSSARY.md)
-- **课程设计**：[docs/course-redesign.md](docs/course-redesign.md) · [docs/course-design.md](docs/course-design.md) · [docs/course-outline.md](docs/course-outline.md)
 - **架构决策记录（ADR）**：
   - [ADR 0001：本地课程练习](docs/adr/0001-local-course-practice.md)
   - [ADR 0002：浏览器内课程练习](docs/adr/0002-browser-course-practice.md)

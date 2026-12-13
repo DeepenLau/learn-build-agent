@@ -57,7 +57,7 @@ Agent Lab 是一个中文 Agent 开发课程网站，帮开发者用最低的成
 
 - 两门课的真实课程内容：`src/lib/lessons/chapters/`（第一门课）和 `src/lib/lessons/coding/`（coding agent 课）。其中的起点代码、练习代码、检查信息和模拟模型输出都可以作为页面展示素材（首页用的是 1.3 课）。
 - 结业下载包的内容与说明：`src/lib/lessons/export/bundle.ts`。
-- 课程设计和决策记录：`docs/course-redesign.md`、`docs/adr/`，调研资料在 `docs/research/`。
+- 决策记录：`docs/adr/`。
 - 目前没有：用户数量、学员评价、学习数据、合作方、媒体报道和定价。任何页面都不得编造这些内容。
 
 ## Product Principles
