@@ -1,6 +1,7 @@
 import type { ChapterOutline } from '../types';
 import { defineCourse } from '../course-data';
 import { harnessChapter0 } from './chapter-0';
+import { harnessChapter1 } from './chapter-1';
 import { harnessChapter3 } from './chapter-3';
 import { harnessChapter5 } from './chapter-5';
 import { harnessChapterE } from './chapter-e';
@@ -21,10 +22,10 @@ export const harnessCurriculum: ChapterOutline[] = [
     title: '反馈、停机与回退',
     goal: '改完自动跑模块测试、停机前跑全量测试、失败时回退快照并拦住重复调用',
     lessons: [
-      ['1.1', '改完自动跑对应模块测试'],
-      ['1.2', '停机门禁：全量测试通过才算做完'],
-      ['1.3', '写前快照与失败回退'],
-      ['1.4', '重复调用熔断'],
+      ['1.1', '改完自动跑对应模块测试', 'module-tests'],
+      ['1.2', '停机门禁：全量测试通过才算做完', 'stop-gate'],
+      ['1.3', '写前快照与失败回退', 'snapshot-rollback'],
+      ['1.4', '重复调用熔断', 'doom-loop'],
     ],
   },
   {
@@ -100,6 +101,7 @@ export const harnessCurriculum: ChapterOutline[] = [
 /** 《从零写一个 Agent Harness》。 */
 export const agentHarness = defineCourse('agent-harness', harnessCurriculum, {
   ...harnessChapter0,
+  ...harnessChapter1,
   ...harnessChapter3,
   ...harnessChapter5,
   ...harnessChapterE,

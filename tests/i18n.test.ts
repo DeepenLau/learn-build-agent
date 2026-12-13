@@ -323,9 +323,9 @@ test('全部 5 种目标语言完整翻译了所有 78 节课时及已提供预�
     }
   }
 
-  // In en, provided-preview cards on agent-harness 0.2 and 5.2 must have zero Chinese comments or literals
+  // In en, provided-preview cards on agent-harness 0.2, 1.2, and 5.2 must have zero Chinese comments or literals
   const enMessages = await getMessages('en');
-  for (const id of ['tail-reminder', 'agent-types'] as const) {
+  for (const id of ['tail-reminder', 'stop-gate', 'agent-types'] as const) {
     const enTr = await getLocalizedLessonTranslation('en', 'agent-harness', id);
     const enLesson = await getLocalizedLesson('en', 'agent-harness', id);
     assert.ok(enLesson);
@@ -336,9 +336,9 @@ test('全部 5 种目标语言完整翻译了所有 78 节课时及已提供预�
       codeComments: enTr.codeComments,
       codeStrings: enTr.codeStrings,
     });
-    if (id === 'tail-reminder') {
+    if (id !== 'agent-types') {
       const harnessCard = enPreviews.find((p) => p.name === 'createHarness');
-      assert.ok(harnessCard?.code, 'en 0.2 missing createHarness preview');
+      assert.ok(harnessCard?.code, `en ${id} missing createHarness preview`);
     }
     for (const card of enPreviews) {
       if (card.code) {
@@ -457,6 +457,7 @@ test('全部 5 种目标语言的运行时词典完整、正则合法，且在�
       ['coding-agent', 'read-tool'],
       ['agent-harness', 'hook-pipeline'],
       ['agent-harness', 'tail-reminder'],
+      ['agent-harness', 'stop-gate'],
       ['agent-harness', 'load-skill'],
       ['agent-harness', 'agent-types'],
       ['agent-harness', 'tool-search'],

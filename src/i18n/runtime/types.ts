@@ -72,6 +72,7 @@ export interface BillingProjectLocale {
   testApplyDiscount: string;
   testCartSubtotal: string;
   testCartTotal: string;
+  testCartLabel: string;
   testCalcTax: string;
   testWithTax: string;
   skillTaxRulesMd: string;

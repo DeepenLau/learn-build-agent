@@ -23,6 +23,7 @@ const DEFAULT_BILLING_LOCALE: BillingProjectLocale = {
   testApplyDiscount: 'applyDiscount 按比例折扣计算分值',
   testCartSubtotal: 'cartSubtotal 按数量累计商品小计',
   testCartTotal: 'cartTotal 应用整单折扣',
+  testCartLabel: 'cartLabel 格式化商品数与折后金额',
   testCalcTax: 'calcTax 按默认税率计算税额',
   testWithTax: 'withTax 返回含税总额',
   skillTaxRulesMd: L(
@@ -189,7 +190,7 @@ export function buildBillingProjectFiles(p: BillingProjectLocale = DEFAULT_BILLI
       L(
         'const assert = require("node:assert");',
         'const test = require("node:test");',
-        'const { cartSubtotal, cartTotal } = require("../src/cart");',
+        'const { cartSubtotal, cartTotal, cartLabel } = require("../src/cart");',
         '',
         'const items = [',
         '  { sku: "plan-pro", price: 1500, qty: 2 },',
@@ -202,6 +203,10 @@ export function buildBillingProjectFiles(p: BillingProjectLocale = DEFAULT_BILLI
         '',
         `test(${JSON.stringify(p.testCartTotal)}, () => {`,
         '  assert.strictEqual(cartTotal(items, 0.1), 3600);',
+        '});',
+        '',
+        `test(${JSON.stringify(p.testCartLabel)}, () => {`,
+        `  assert.strictEqual(cartLabel(items, 0.1), "4" + ${cartSuffix} + "$36.00");`,
         '});',
       ),
     ],
