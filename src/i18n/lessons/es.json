@@ -2541,7 +2541,8 @@
         "createHarness.afterToolCall": "Encadena los afterToolCall de las extensiones en orden para ajustar output e isError",
         "createHarness.onStop": "Ejecuta todos los onStop de las extensiones y combina los motivos de bloqueo",
         "agentLoop.role": "Etiqueta este bucle con el rol del subagente para mostrarlo en la traza anidada",
-        "agentLoop.signal": "Señal de cancelación que detiene las peticiones en streaming y se propaga a herramientas y subbucles"
+        "agentLoop.signal": "Señal de cancelación que detiene las peticiones en streaming y se propaga a herramientas y subbucles",
+        "agentLoop.compact": "Reemplaza el input persistente por un arreglo compactado cuando los tokens estimados superan el umbral"
       },
       "sim": {
         "readTool": "Lee el contenido de un archivo en el proyecto billing.",
@@ -2992,6 +2993,25 @@
     "TODO：2. 轮次之间删掉工具，改动 tools 列表": "TODO: 2. Quita una herramienta entre turnos y modifica la lista tools",
     "TODO：3. 直接 push 进持久 input，把旧提醒留在对话历史里": "TODO: 3. Inserta recordatorios en el input persistente y los deja acumulados en el historial",
     "把每轮变化的时间戳放进新数组末尾，不修改持久 input": "Coloca la marca de tiempo cambiante al final de un nuevo arreglo sin mutar el input persistente",
-    "保持 instructions 和 tools 列表全程不变，再接入 transformContext": "Mantén fijos instructions y la lista tools en todos los turnos y conecta transformContext"
+    "保持 instructions 和 tools 列表全程不变，再接入 transformContext": "Mantén fijos instructions y la lista tools en todos los turnos y conecta transformContext",
+    "已提供：readTool、agentLoop()、createHarness()": "Provisto: readTool, agentLoop(), createHarness()",
+    "已写好：模拟未做截断的外部对账日志工具": "Ya escrito: herramienta externa simulada de logs de conciliación sin truncado",
+    "TODO：超大工具输出原样返回，一次调用就把上下文撑爆": "TODO: devuelve la salida enorme tal cual y desborda el contexto en una sola llamada",
+    "任意工具输出超过 MAX_CHARS 时落盘到 /tmp，只返回结尾片段和路径": "Si cualquier herramienta supera MAX_CHARS, vuelca todo a /tmp y devuelve solo el final y la ruta",
+    "已写好：粗略估算当前请求视图的 token 数": "Ya escrito: estimador aproximado de tokens para la vista de petición actual",
+    "已写好：按水位线把更早的工具输出替换成占位文本，不修改原 input": "Ya escrito: reemplaza salidas anteriores a la marca de agua sin mutar input",
+    "TODO：每轮都立刻裁掉最新 KEEP_RECENT 条之外的旧输出，导致每轮前缀都中断": "TODO: recorta cada turno lo anterior a KEEP_RECENT y rompe el prefijo en cada turno",
+    "先按已有水位线生成视图；只有视图超过阈值时才批量推进水位线": "Genera la vista con la marca actual; solo avanza en lote cuando la vista supera el umbral",
+    "已提供：readTool、editTool、bashTool、agentLoop()、createHarness()": "Provisto: readTool, editTool, bashTool, agentLoop(), createHarness()",
+    "已写好：把旧消息转成纯文本并请模型写摘要": "Ya escrito: serializa mensajes antiguos a texto plano y pide un resumen al modelo",
+    "已写好：构造一段已完成第 1 步、包含大段对账日志的长对话": "Ya escrito: construye un historial largo con el paso 1 completado y un gran fragmento de log",
+    "TODO：没有整理当前模式、已加载技能和任务清单": "TODO: no formatea el modo actual, las skills cargadas ni la lista de tareas",
+    "TODO：压缩后只留文字摘要，丢掉了模式、清单和已加载技能": "TODO: solo deja el resumen en texto tras compactar y pierde modo, lista y skills cargadas",
+    "已写好：压缩后供模型更新清单或（失忆时）重复加载技能的工具": "Ya escrito: herramientas para actualizar la lista o recargar skills si se olvidan tras compactar",
+    "把当前模式、已加载技能和带状态的任务清单整理成 <working-state>": "Formatea modo actual, skills cargadas y lista con estados dentro de <working-state>",
+    "把摘要与工作状态拼成第一条消息，接上切点之后的最近原文": "Une el resumen y el estado de trabajo en el primer mensaje, seguido por los mensajes recientes tras cut",
+    "通过 compact 选项替换持久 input（不覆盖在 transformContext 里）": "Reemplaza el input persistente mediante la opción compact y no en transformContext",
+    "input 改用 let，compact 返回新数组时会替换持久 input": "Usa let para input para que compact reemplace el input persistente al devolver un arreglo",
+    "先检查是否需要压缩，返回数组时替换持久 input，再交给 transformContext": "Revisa compact primero, reemplaza el input persistente si devuelve un arreglo y luego ejecuta transformContext"
   }
 }

@@ -2541,7 +2541,8 @@
         "createHarness.afterToolCall": "依註冊順序鏈式改寫工具的 output 與 isError",
         "createHarness.onStop": "彙總所有擴充的停機門禁，合併所有攔截原因",
         "agentLoop.role": "給這一次迴圈打上子 Agent 角色標籤，顯示在巢狀軌跡裡",
-        "agentLoop.signal": "取消訊號，觸發時中止串流模型請求並透傳給工具與子迴圈"
+        "agentLoop.signal": "取消訊號，觸發時中止串流模型請求並透傳給工具與子迴圈",
+        "agentLoop.compact": "估算 token 超過閾值時回傳壓縮後的陣列，替換持久 input"
       },
       "sim": {
         "readTool": "讀取 billing 專案裡的檔案內容。",
@@ -2992,6 +2993,25 @@
     "TODO：2. 轮次之间删掉工具，改动 tools 列表": "TODO：2. 輪次之間刪掉工具，改動 tools 清單",
     "TODO：3. 直接 push 进持久 input，把旧提醒留在对话历史里": "TODO：3. 直接 push 進持久 input，把舊提醒留在對話歷史裡",
     "把每轮变化的时间戳放进新数组末尾，不修改持久 input": "把每輪變化的時間戳放進新陣列末尾，不修改持久 input",
-    "保持 instructions 和 tools 列表全程不变，再接入 transformContext": "保持 instructions 和 tools 清單全程不變，再接入 transformContext"
+    "保持 instructions 和 tools 列表全程不变，再接入 transformContext": "保持 instructions 和 tools 清單全程不變，再接入 transformContext",
+    "已提供：readTool、agentLoop()、createHarness()": "已提供：readTool、agentLoop()、createHarness()",
+    "已写好：模拟未做截断的外部对账日志工具": "已寫好：模擬未做截斷的外部對帳日誌工具",
+    "TODO：超大工具输出原样返回，一次调用就把上下文撑爆": "TODO：超大工具輸出原樣回傳，一次呼叫就把上下文撐爆",
+    "任意工具输出超过 MAX_CHARS 时落盘到 /tmp，只返回结尾片段和路径": "任意工具輸出超過 MAX_CHARS 時落盤到 /tmp，只回傳結尾片段和路徑",
+    "已写好：粗略估算当前请求视图的 token 数": "已寫好：粗略估算目前請求檢視的 token 數",
+    "已写好：按水位线把更早的工具输出替换成占位文本，不修改原 input": "已寫好：按水位線把更早的工具輸出替換成佔位文字，不修改原 input",
+    "TODO：每轮都立刻裁掉最新 KEEP_RECENT 条之外的旧输出，导致每轮前缀都中断": "TODO：每輪都立刻裁掉最新 KEEP_RECENT 條之外的舊輸出，導致每輪前綴都中斷",
+    "先按已有水位线生成视图；只有视图超过阈值时才批量推进水位线": "先按已有水位線產生檢視；只有檢視超過閾值時才批次推進水位線",
+    "已提供：readTool、editTool、bashTool、agentLoop()、createHarness()": "已提供：readTool、editTool、bashTool、agentLoop()、createHarness()",
+    "已写好：把旧消息转成纯文本并请模型写摘要": "已寫好：把舊訊息轉成純文字並請模型寫摘要",
+    "已写好：构造一段已完成第 1 步、包含大段对账日志的长对话": "已寫好：建構一段已完成第 1 步、包含大段對帳日誌的長對話",
+    "TODO：没有整理当前模式、已加载技能和任务清单": "TODO：沒有整理目前模式、已載入技能和任務清單",
+    "TODO：压缩后只留文字摘要，丢掉了模式、清单和已加载技能": "TODO：壓縮後只留文字摘要，丟掉了模式、清單和已載入技能",
+    "已写好：压缩后供模型更新清单或（失忆时）重复加载技能的工具": "已寫好：壓縮後供模型更新清單或（失憶時）重複載入技能的工具",
+    "把当前模式、已加载技能和带状态的任务清单整理成 <working-state>": "把目前模式、已載入技能和帶狀態的任務清單整理成 <working-state>",
+    "把摘要与工作状态拼成第一条消息，接上切点之后的最近原文": "把摘要與工作狀態拼成第一條訊息，接上切點之後的最近原文",
+    "通过 compact 选项替换持久 input（不覆盖在 transformContext 里）": "透過 compact 選項替換持久 input（不覆蓋在 transformContext 裡）",
+    "input 改用 let，compact 返回新数组时会替换持久 input": "input 改用 let，compact 回傳新陣列時會替換持久 input",
+    "先检查是否需要压缩，返回数组时替换持久 input，再交给 transformContext": "先檢查是否需要壓縮，回傳陣列時替換持久 input，再交給 transformContext"
   }
 }

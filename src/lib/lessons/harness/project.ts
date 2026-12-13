@@ -91,12 +91,37 @@ const DEFAULT_BILLING_LOCALE: BillingProjectLocale = {
     '- 页脚默认写明付款期限 `Net 30` 和财务邮箱 `billing@example.com`。',
     '- 修改模板后抽样核对含折扣与免税订单的输出，确认金额小数位保留两位。',
   ),
+  billingLogStart: '开始日终对账',
+  billingLogConfig: '对账配置已加载',
+  billingLogDupNote: '检测到重复扣款记录',
+  billingLogOk: '对账一致',
+  billingLogWarn: '本批次存在异常需要排查',
+  billingLogError: '对账失败：检测到 1 笔重复扣款，发票号与交易号见日志开头 BATCH-202612-07 标记行',
 };
 
 export function buildBillingProjectFiles(p: BillingProjectLocale = DEFAULT_BILLING_LOCALE): {
   projectFiles: readonly (readonly [path: string, content: string])[];
 } {
   const cartSuffix = JSON.stringify(p.cartItemsUnit + p.cartTotalLabel);
+
+  const billingLogLines: string[] = [
+    `[BATCH-202612-07] ${p.billingLogStart} | gateway=stripe-us | currency=USD`,
+    `[BATCH-202612-07] ${p.billingLogConfig} | mode=daily-reconcile | retries=2`,
+    `[BATCH-202612-07] FLAG invoice=INV-202612-0088 dup_tx=tx_9941 amount=4500 ${p.billingLogDupNote}`,
+  ];
+  for (let i = 0; i < 195; i++) {
+    const num = String(101 + i).padStart(4, '0');
+    const mm = String(Math.floor(i / 60)).padStart(2, '0');
+    const ss = String(i % 60).padStart(2, '0');
+    const cents = 1200 + (i % 9) * 350;
+    billingLogLines.push(
+      `[00:${mm}:${ss}] INFO batch=BATCH-202612-07 invoice=INV-202612-${num} cents=${cents} ${p.billingLogOk}`,
+    );
+  }
+  billingLogLines.push(
+    `[00:03:15] WARN batch=BATCH-202612-07 processed=196 failed=1 ${p.billingLogWarn}`,
+    `[00:03:16] ERROR batch=BATCH-202612-07 ${p.billingLogError}`,
+  );
 
   const projectFiles: readonly (readonly [path: string, content: string])[] = [
     [
@@ -239,6 +264,7 @@ export function buildBillingProjectFiles(p: BillingProjectLocale = DEFAULT_BILLI
       BILLING_CWD + '/.agents/skills/invoice-format/SKILL.md',
       p.skillInvoiceFormatMd.endsWith('\n') ? p.skillInvoiceFormatMd : p.skillInvoiceFormatMd + '\n',
     ],
+    [BILLING_CWD + '/logs/billing.log', billingLogLines.join('\n') + '\n'],
   ];
 
   return { projectFiles };

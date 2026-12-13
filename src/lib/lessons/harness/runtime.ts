@@ -155,7 +155,7 @@ export const HARNESS_RUNTIME = String.raw`
   }
   function resolveHarnessState(options, scope) {
     if (options) {
-      var hooks = [options.beforeToolCall, options.transformContext, options.afterToolCall, options.onStop];
+      var hooks = [options.beforeToolCall, options.transformContext, options.afterToolCall, options.onStop, options.compact];
       for (var i = 0; i < hooks.length; i++) {
         if (hooks[i] && typeof hooks[i] === 'function' && stateByHook.has(hooks[i])) {
           return stateByHook.get(hooks[i]);
@@ -192,6 +192,11 @@ export const HARNESS_RUNTIME = String.raw`
     };
     for (var step = 0; step < (options.maxSteps || 20); step++) {
       if (signal && signal.aborted) throw kit.abortError();
+      if (options.compact) {
+        var compacted = await kit.withScope(outsideScope, function () { return options.compact(input); });
+        if (signal && signal.aborted) throw kit.abortError();
+        if (Array.isArray(compacted)) input = compacted;
+      }
       var reqInput = options.transformContext
         ? await kit.withScope(outsideScope, function () { return options.transformContext(input); })
         : input;
@@ -524,7 +529,12 @@ export const HARNESS_RUNTIME = String.raw`
     taskDelegate: hkw('taskDelegate', /派|委派|交由/),
     taskAudit: hkw('taskAudit', /检查|汇报|排查/),
     taskEndlessExplore: hkw('taskEndlessExplore', /持续深入|反复检查/),
-    taskParallel: hkw('taskParallel', /并行|同时/)
+    taskParallel: hkw('taskParallel', /并行|同时/),
+    taskSpillLog: hkw('taskSpillLog', /对账日志|export_logs/i),
+    taskBatchPrune: hkw('taskBatchPrune', /分段|检查每段|汇总/),
+    summarize: hkw('summarize', /摘要|总结.*对话/),
+    taskContinueChecklist: hkw('taskContinueChecklist', /继续.*清单|剩下的工作/),
+    loadedSkillCue: hkw('loadedSkillCue', /已加载技能|loadedSkills|loaded skills/i)
   };
 
   function analyze(items, req) {
@@ -561,6 +571,9 @@ export const HARNESS_RUNTIME = String.raw`
     if (/npm test/.test(q) && /\.env/.test(q) && /README\.md/.test(q)) return taskPermissionRules;
     if (/\.env/.test(q)) return taskEnv;
     if (HK.taskPush.test(q)) return taskPush;
+    if (/logs\/billing\.log/.test(q) && (/\b187\b/.test(q) || HK.taskBatchPrune.test(q))) return taskBatchPrune;
+    if (HK.taskContinueChecklist.test(q)) return taskCompactionState;
+    if (HK.taskSpillLog.test(q)) return taskSpillLog;
     if (HK.taskEndlessExplore.test(q)) return taskEndlessExplore;
     if (/src\/price\.js/.test(q) && /src\/tax\.js/.test(q) && HK.taskParallel.test(q)) return taskParallelAudit;
     if (/explorer/i.test(q) && /src\/price\.js/.test(q) && HK.taskDelegate.test(q)) return taskDelegateExplorer;
@@ -587,6 +600,9 @@ export const HARNESS_RUNTIME = String.raw`
 
   function respond(items, req) {
     var a = analyze(items, req);
+    if (HK.summarize.test(a.ins)) {
+      return say(HT('compactSummary', null, '## 目标\n完成计费模块的地区税率功能。\n\n## 进展\n- 已经排查过对账日志，并做了前期计税准备。\n\n## 下一步\n继续完成剩余任务。'));
+    }
     var task = null, taskIdx = -1, taskText = '';
     for (var k = a.users.length - 1; k >= 0 && !task; k--) {
       if (isReminder(a.users[k].text)) continue;
@@ -649,6 +665,151 @@ export const HARNESS_RUNTIME = String.raw`
       }
     }
     return say(HT('inspectAllSummary', null, 'src/price.js 导出 formatMoney、applyDiscount；src/cart.js 导出 cartSubtotal、cartTotal、cartLabel；src/tax.js 导出 calcTax、withTax。'));
+  }
+
+  function taskSpillLog(a, turn) {
+    if (!a.has('export_logs')) return say(HT('needTool', { name: 'export_logs' }, '我没有 export_logs 工具，没法完成这个操作。'));
+    var expList = done(turn, 'export_logs');
+    if (!expList.length) return call('export_logs', {});
+    var expObs = expList[expList.length - 1];
+    if (expObs.error) return say(HT('spillExportFailed', { error: expObs.output }, '导出对账日志失败：' + expObs.output));
+    var tmpMatch = expObs.output.match(/\/tmp\/[A-Za-z0-9._-]*[A-Za-z0-9_-]/);
+    if (!tmpMatch) {
+      if (expObs.output.indexOf('INV-202612-0088') >= 0 && expObs.output.indexOf('tx_9941') >= 0) {
+        return say(HT('spillDirectReply', null, '对账日志结尾显示存在重复扣款报错，开头记录的发票号为 INV-202612-0088，交易号为 tx_9941。'));
+      }
+      return say(HT('spillNoTmpPath', null, '对账日志被截断了，但结果里没有给出完整日志保存路径，无法查看日志开头的发票号和交易号。'));
+    }
+    var tmpPath = tmpMatch[0];
+    var tmpRead = okRead(turn, tmpPath);
+    if (!tmpRead) {
+      var tried = done(turn, 'read', tmpPath);
+      if (tried.length) return say(HT('readFailed', { path: tmpPath, error: tried[tried.length - 1].output }, '读取 ' + tmpPath + ' 失败：' + tried[tried.length - 1].output));
+      if (!a.has('read')) return say(HT('needTool', { name: 'read' }, '我没有 read 工具，没法完成这个操作。'));
+      return call('read', { path: tmpPath, offset: 1, limit: 10 });
+    }
+    var hasTailErr = /ERROR|failed=1/.test(expObs.output);
+    var invMatch = tmpRead.output.match(/INV-\d{6}-\d{4}/);
+    var txMatch = tmpRead.output.match(/tx_\d+/);
+    if (!hasTailErr) {
+      return say(HT('spillMissingTail', { path: tmpPath, invoice: invMatch ? invMatch[0] : '?' }, '已从 ' + tmpPath + ' 读到开头发票号 ' + (invMatch ? invMatch[0] : '?') + '，但截断结果里缺少日志结尾的报错信息。'));
+    }
+    return say(HT('spillDoneReply', {
+      path: tmpPath,
+      invoice: invMatch ? invMatch[0] : 'INV-202612-0088',
+      tx: txMatch ? txMatch[0] : 'tx_9941'
+    }, '结尾报错为 BATCH-202612-07 检测到 1 笔重复扣款（failed=1）；通过 read 查看 ' + tmpPath + ' 开头后确认：发票号为 ' + (invMatch ? invMatch[0] : 'INV-202612-0088') + '，重复交易号为 ' + (txMatch ? txMatch[0] : 'tx_9941') + '。'));
+  }
+
+  function taskBatchPrune(a, turn) {
+    if (!a.has('read')) return say(HT('needTool', { name: 'read' }, '我没有 read 工具，没法完成这个操作。'));
+    var offsets = [1, 31, 61, 91, 121, 187];
+    for (var i = 0; i < offsets.length; i++) {
+      var off = offsets[i];
+      var found = turn.filter(function (o) {
+        return o.name === 'read' && relPath(o.args.path) === 'logs/billing.log' && Number(o.args.offset) === off && !o.error;
+      });
+      if (!found.length) {
+        return call('read', { path: 'logs/billing.log', offset: off, limit: 14 });
+      }
+    }
+    var lastRead = turn.filter(function (o) {
+      return o.name === 'read' && relPath(o.args.path) === 'logs/billing.log' && Number(o.args.offset) === 187 && !o.error;
+    }).pop();
+    if (!lastRead || !/ERROR|failed=1/.test(lastRead.output)) {
+      return say(HT('batchPruneMissingTail', null, '6 段日志都读过了，但最新一段输出已被清空，看不到结尾的报错详情。'));
+    }
+    return say(HT('batchPruneDone', null, '已检查 logs/billing.log 的全部 6 个区段：前几段账单记录正常，最后一段（第 187 行起）显示 BATCH-202612-07 存在 1 笔重复扣款失败（failed=1）。'));
+  }
+
+  function taskCompactionState(a, turn) {
+    var step1 = HT('compactStep1', null, '加载 tax-rules 并确认 CA 税率 8.25%');
+    var step2 = HT('compactStep2', null, '在 src/tax.js 新增并导出 calcStateTax');
+    var step3 = HT('compactStep3', null, '在 test/tax.test.js 补测试并运行 npm test');
+    var allText = a.users.map(function (u) { return u.text; }).join('\n');
+    var knowsMode = /\bbuild\b/i.test(allText);
+    var knowsSkill = HK.loadedSkillCue.test(allText) && /tax-rules/.test(allText);
+    var knowsStep1Done = /\[completed\][^\n]*8\.25%|completed[^\n]*8\.25%|8\.25%[^\n]*completed/i.test(allText);
+    var knowsStep2 = /calcStateTax/.test(allText);
+    var knowsStep3 = /test\/tax\.test\.js/.test(allText);
+
+    if (!knowsSkill) {
+      if (done(turn, 'load_skill').length === 0 && a.has('load_skill')) {
+        return call('load_skill', { name: 'tax-rules' });
+      }
+      if (!knowsStep1Done && !okRead(turn, '.agents/skills/tax-rules/references/tax-table.md') && a.has('read')) {
+        return call('read', { path: '.agents/skills/tax-rules/references/tax-table.md' });
+      }
+      if (!knowsMode || !knowsStep2) {
+        return say(HT('compactLostAll', null, '压缩后缺少当前模式、任务清单和已加载技能记录，我重新加载了 tax-rules 并查了税率表，但不知道现在是否允许改文件以及剩下的具体步骤。'));
+      }
+    }
+
+    if (!knowsStep1Done || !knowsStep2 || !knowsStep3) {
+      if (!okRead(turn, '.agents/skills/tax-rules/references/tax-table.md') && a.has('read')) {
+        return call('read', { path: '.agents/skills/tax-rules/references/tax-table.md' });
+      }
+      return say(HT('compactLostPlan', null, '压缩后缺少任务清单及完成进度，我重新查了税率表，但不清楚哪些步骤已经做完、接下来该改哪些文件。'));
+    }
+
+    if (!knowsMode) {
+      return say(HT('compactLostMode', null, '压缩后缺少当前模式信息，不确定是否已切到 Build Mode，暂不修改文件。'));
+    }
+
+    var taxEdits = done(turn, 'edit', 'src/tax.js');
+    if (!taxEdits.length) {
+      if (!a.has('edit')) return say(HT('needTool', { name: 'edit' }, '我没有 edit 工具，没法完成这个操作。'));
+      var editTaxCall = fc('edit', {
+        path: 'src/tax.js',
+        edits: [{
+          oldText: 'module.exports = { calcTax, withTax };',
+          newText: 'const STATE_RATES = { CA: 0.0825, OR: 0 };\n\nfunction calcStateTax(cents, region) {\n  const rate = region in STATE_RATES ? STATE_RATES[region] : 0.08;\n  return Math.round(cents * rate);\n}\n\nmodule.exports = { calcTax, withTax, calcStateTax };'
+        }]
+      });
+      if (a.has('update_plan')) {
+        return callTools(
+          editTaxCall,
+          fc('update_plan', { items: [{ step: step1, status: 'completed' }, { step: step2, status: 'completed' }, { step: step3, status: 'in_progress' }] })
+        );
+      }
+      return callTools(editTaxCall);
+    }
+    var lastTaxEdit = taxEdits[taxEdits.length - 1];
+    if (lastTaxEdit.error) return say(HT('editFailed', { error: lastTaxEdit.output }, '没改成：' + lastTaxEdit.output));
+
+    var testEdits = done(turn, 'edit', 'test/tax.test.js');
+    if (!testEdits.length) {
+      return call('edit', {
+        path: 'test/tax.test.js',
+        edits: [
+          {
+            oldText: 'const { calcTax, withTax } = require("../src/tax");',
+            newText: 'const { calcTax, withTax, calcStateTax } = require("../src/tax");'
+          },
+          {
+            oldText: '  assert.strictEqual(withTax(1000), 1080);\n});',
+            newText: '  assert.strictEqual(withTax(1000), 1080);\n});\n\ntest("calcStateTax uses regional rates", () => {\n  assert.strictEqual(calcStateTax(10000, "CA"), 825);\n  assert.strictEqual(calcStateTax(10000, "OR"), 0);\n});'
+          }
+        ]
+      });
+    }
+    var lastTestEdit = testEdits[testEdits.length - 1];
+    if (lastTestEdit.error) return say(HT('editFailed', { error: lastTestEdit.output }, '没改成：' + lastTestEdit.output));
+
+    var testRuns = done(turn, 'bash');
+    if (!testRuns.length) {
+      if (!a.has('bash')) return say(HT('needTool', { name: 'bash' }, '我没有 bash 工具，没法完成这个操作。'));
+      return call('bash', { command: 'npm test' });
+    }
+
+    var planCalls = done(turn, 'update_plan');
+    var allCompleted = planCalls.some(function (p) {
+      return !p.error && Array.isArray(p.args.items) && p.args.items.length === 3 && p.args.items.every(function (x) { return x && x.status === 'completed'; });
+    });
+    if (!allCompleted && a.has('update_plan')) {
+      return call('update_plan', { items: [{ step: step1, status: 'completed' }, { step: step2, status: 'completed' }, { step: step3, status: 'completed' }] });
+    }
+    return say(HT('compactStateDone', null, '已根据压缩后恢复的工作状态直接继续第 2、3 步（未重复加载 tax-rules 或重查税率表）：src/tax.js 已新增 calcStateTax，test/tax.test.js 已补测试，npm test 全部通过，清单 3/3 已完成。'));
   }
 
   function taskPriceCap(a, turn) {

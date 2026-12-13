@@ -2541,7 +2541,8 @@
         "createHarness.afterToolCall": "등록 순서대로 확장의 afterToolCall을 연쇄 실행해 output과 isError를 수정합니다",
         "createHarness.onStop": "모든 확장의 onStop을 실행하고 차단 사유를 하나로 합칩니다",
         "agentLoop.role": "이 루프에 하위 Agent 역할 태그를 붙여 중첩 추적에 표시합니다",
-        "agentLoop.signal": "취소 신호로, 발동 시 스트리밍 모델 요청을 중단하고 도구와 하위 루프로 전달합니다"
+        "agentLoop.signal": "취소 신호로, 발동 시 스트리밍 모델 요청을 중단하고 도구와 하위 루프로 전달합니다",
+        "agentLoop.compact": "예상 토큰이 임계값을 넘으면 압축된 배열로 영구 input을 교체합니다"
       },
       "sim": {
         "readTool": "billing 프로젝트의 파일 내용을 읽습니다.",
@@ -2992,6 +2993,25 @@
     "TODO：2. 轮次之间删掉工具，改动 tools 列表": "TODO: 2. 라운드 사이에 도구를 제거해 tools 목록을 변경함",
     "TODO：3. 直接 push 进持久 input，把旧提醒留在对话历史里": "TODO: 3. 영구 input에 직접 push해 만료된 리마인더를 대화 기록에 남김",
     "把每轮变化的时间戳放进新数组末尾，不修改持久 input": "매 라운드 바뀌는 타임스탬프를 새 배열 끝에 붙이고 영구 input은 수정하지 않음",
-    "保持 instructions 和 tools 列表全程不变，再接入 transformContext": "instructions와 tools 목록을 고정한 채 transformContext를 연결"
+    "保持 instructions 和 tools 列表全程不变，再接入 transformContext": "instructions와 tools 목록을 고정한 채 transformContext를 연결",
+    "已提供：readTool、agentLoop()、createHarness()": "제공됨: readTool, agentLoop(), createHarness()",
+    "已写好：模拟未做截断的外部对账日志工具": "미리 작성됨: 자체 잘림이 없는 외부 대사 로그 도구 시뮬레이션",
+    "TODO：超大工具输出原样返回，一次调用就把上下文撑爆": "TODO: 초대형 도구 출력을 그대로 반환해 한 번의 호출로 컨텍스트가 넘칩니다",
+    "任意工具输出超过 MAX_CHARS 时落盘到 /tmp，只返回结尾片段和路径": "어느 도구든 출력이 MAX_CHARS를 넘으면 /tmp에 저장하고 끝부분과 경로만 반환",
+    "已写好：粗略估算当前请求视图的 token 数": "미리 작성됨: 현재 요청 뷰의 토큰 수 대략 추정",
+    "已写好：按水位线把更早的工具输出替换成占位文本，不修改原 input": "미리 작성됨: 원본 input을 수정하지 않고 워터마크 이전 도구 출력을 자리표시자로 교체",
+    "TODO：每轮都立刻裁掉最新 KEEP_RECENT 条之外的旧输出，导致每轮前缀都中断": "TODO: 매 턴 최신 KEEP_RECENT개 외 이전 출력을 즉시 잘라내 매 턴 프리픽스가 끊깁니다",
+    "先按已有水位线生成视图；只有视图超过阈值时才批量推进水位线": "기존 워터마크로 뷰를 만들고, 뷰가 임계값을 넘을 때만 일괄로 워터마크를 전진",
+    "已提供：readTool、editTool、bashTool、agentLoop()、createHarness()": "제공됨: readTool, editTool, bashTool, agentLoop(), createHarness()",
+    "已写好：把旧消息转成纯文本并请模型写摘要": "미리 작성됨: 이전 메시지를 텍스트로 직렬화해 모델에게 요약 요청",
+    "已写好：构造一段已完成第 1 步、包含大段对账日志的长对话": "미리 작성됨: 1단계가 완료되고 긴 대사 로그가 포함된 대화 이력 생성",
+    "TODO：没有整理当前模式、已加载技能和任务清单": "TODO: 현재 모드, 불러온 스킬, 작업 목록을 정리하지 않음",
+    "TODO：压缩后只留文字摘要，丢掉了模式、清单和已加载技能": "TODO: 압축 후 요약 텍스트만 남겨 모드, 목록, 불러온 스킬을 잃어버림",
+    "已写好：压缩后供模型更新清单或（失忆时）重复加载技能的工具": "미리 작성됨: 압축 후 목록 갱신 또는 (잊었을 때) 스킬 재로드를 위한 도구",
+    "把当前模式、已加载技能和带状态的任务清单整理成 <working-state>": "현재 모드, 불러온 스킬, 상태가 포함된 작업 목록을 <working-state>로 정리",
+    "把摘要与工作状态拼成第一条消息，接上切点之后的最近原文": "요약과 작업 상태를 첫 메시지로 합치고 cut 이후 최근 원문을 이어 붙임",
+    "通过 compact 选项替换持久 input（不覆盖在 transformContext 里）": "transformContext가 아닌 compact 옵션으로 영구 input 교체",
+    "input 改用 let，compact 返回新数组时会替换持久 input": "compact가 새 배열을 반환하면 영구 input을 교체할 수 있도록 let 사용",
+    "先检查是否需要压缩，返回数组时替换持久 input，再交给 transformContext": "먼저 압축을 확인해 배열이 반환되면 영구 input을 교체한 뒤 transformContext 실행"
   }
 }
