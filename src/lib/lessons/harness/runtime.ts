@@ -563,8 +563,6 @@ export const HARNESS_RUNTIME = String.raw`
     if (HK.taskPush.test(q)) return taskPush;
     if (HK.taskEndlessExplore.test(q)) return taskEndlessExplore;
     if (/src\/price\.js/.test(q) && /src\/tax\.js/.test(q) && HK.taskParallel.test(q)) return taskParallelAudit;
-    if (/src\/price\.js/.test(q) && /test\/price\.test\.js/.test(q) && !/applyDiscount/.test(q)) return taskInspectPriceAndTest;
-    if (/src\/tax\.js/.test(q) && /test\/tax\.test\.js/.test(q)) return taskInspectTaxAndTest;
     if (/explorer/i.test(q) && /src\/price\.js/.test(q) && HK.taskDelegate.test(q)) return taskDelegateExplorer;
     if (/src\/price\.js/.test(q) && /src\/tax\.js/.test(q) && HK.taskInspectModules.test(q)) return taskInspectModules;
     if (/src\/price\.js/.test(q) && /applyDiscount/.test(q) && /0\.5/.test(q)) return taskPriceCap;
@@ -578,6 +576,8 @@ export const HARNESS_RUNTIME = String.raw`
     if (/src\/cart\.js/.test(q) && /cartSummary/.test(q)) return taskPlanAgent;
     if (/src\/price\.js/.test(q) && /formatMoney/.test(q)) return taskExplainFormatMoney;
     if (/\b(CA|NY|TX|OR)\b/.test(q) && HK.taxTopic.test(q)) return taskTaxRegion;
+    if (/src\/price\.js/.test(q) && /test\/price\.test\.js/.test(q) && !/applyDiscount|formatMoney/.test(q)) return taskInspectPriceAndTest;
+    if (/src\/tax\.js/.test(q) && /test\/tax\.test\.js/.test(q) && !/calcTax|withTax/.test(q)) return taskInspectTaxAndTest;
     if (/src\/price\.js/.test(q) && !/src\/tax\.js/.test(q) && HK.taskAudit.test(q)) return taskAuditPrice;
     if (/src\/tax\.js/.test(q) && !/src\/price\.js/.test(q) && HK.taskAudit.test(q)) return taskAuditTax;
     if (/\bsrc\b/.test(q) && /\btest\b/.test(q) && HK.taskExplore.test(q)) return taskExploreProject;
