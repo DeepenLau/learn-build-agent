@@ -15,11 +15,11 @@ import { lessonHref } from '@/lib/lessons/catalog';
 const EVENT_NAMES = ['transformContext', 'beforeToolCall', 'afterToolCall', 'onStop', 'spawn_agent'] as const;
 const PROVIDED_REFS: readonly { code: string; lessonId: string; refNum: string }[] = [
   { code: 'agentLoop', lessonId: 'agent-loop', refNum: 'coding-agent 0.3' },
-  { code: 'ls / read / grep / write / edit / bash', lessonId: 'read-tool', refNum: 'coding-agent 1.1–3.3' },
-  { code: 'transformContext', lessonId: 'compaction', refNum: 'coding-agent 4.3' },
+  { code: 'ls / read / grep / write / edit / bash', lessonId: 'ls-tool', refNum: 'coding-agent 1.1–3.3' },
+  { code: 'transformContext', lessonId: 'compaction', refNum: 'coding-agent 4.3 / 4.4' },
   { code: 'beforeToolCall', lessonId: 'tool-hook', refNum: 'coding-agent 5.1 / 5.3' },
 ];
-const PROJECT_KEYS = ['src/', 'test/', 'package.json', '.env'] as const;
+const PROJECT_KEYS = ['src/', 'test/', '.agents/skills/', 'logs/billing.log', 'AGENTS.md', '.env'] as const;
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/courses/agent-harness'>): Promise<Metadata> {
   const { locale } = await params;

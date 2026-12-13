@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white" alt="React 19" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5" />
   <img src="https://img.shields.io/badge/Sandbox-QuickJS_WASM-1f7a4d" alt="QuickJS WASM" />
-  <img src="https://img.shields.io/badge/Courses-2_%E3%82%B3%E3%83%BC%E3%82%B9_%2F_78_%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B3-1a4be0" alt="2 コース / 78 レッスン" />
+  <img src="https://img.shields.io/badge/Courses-3_%E3%82%B3%E3%83%BC%E3%82%B9_%2F_105_%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B3-1a4be0" alt="3 コース / 105 レッスン" />
   <img src="https://img.shields.io/badge/i18n-6_Languages-5a4be0" alt="6 Languages" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1f7a4d" alt="MIT License" /></a>
 </p>
@@ -59,15 +59,16 @@
 
 ## コース一覧
 
-現在 **2 つの独立したコース・全 78 レッスン**を収録しています（各回 5〜10 分、ブラウザ内の QuickJS サンドボックスでそのまま実行可能）：
+現在 **3 つの独立したコース・全 105 レッスン**を収録しています（各回 5〜10 分、ブラウザ内の QuickJS サンドボックスでそのまま実行可能）：
 
 | コース | コース ID | 必修 | 選択 | 主な成果物と演習環境 |
 | --- | --- | --- | --- | --- |
 | **ゼロから作る Agent** | `build-agent` | 9 章 · 39 本 | 8 本（E1–E8） | 単発呼び出しからツール、ループ、コンテキスト、構造化出力、リトライ、安全境界、評価までを実装。修了課題 8.1 に合格すると `my-mini-agent.zip`（約 150 行）をダウンロードし、ローカルの Bun / Node.js 24 で実行可能 |
 | **ゼロから作る coding agent** | `coding-agent` | 8 章 · 28 本 | 3 本（E1–E3） | オープンソース `pi`（MIT）を参考に、メモリ上の仮想プロジェクト `shop` で実際に `npm test` を走らせながら `read`/`write`/`edit`/`bash`、システムプロンプト、`AGENTS.md`、圧縮、安全フック、JSONL セッションツリーを実装し、最終的に `mini pi` を組み上げる |
+| **ゼロから作る Agent Harness** | `agent-harness` | 8 章 · 23 本 | 4 本（E1–E4） | 基礎的な coding agent の外側に 5 つのイベント点で制御層を構築。メモリ上の複数モジュールプロジェクト `billing` で拡張パイプライン、停止前テストゲート、Plan Mode、Skills、プレフィックス安定化、並列サブ Agent、Overlay Worktree による三方マージと独立レビューを実装し、最終的に `mini-harness` を組み上げる |
 
 <details>
-<summary>2 コースの全章カリキュラムを展開する</summary>
+<summary>3 コースの全章カリキュラムを展開する</summary>
 
 ### 1. 『ゼロから作る Agent』（`build-agent`）
 
@@ -98,6 +99,20 @@
 | 7 | 修了課題 | 要件とチェックのみをもとに `mini pi` を組み上げ、`shop` プロジェクト全体を修復する | 1 |
 | E | 選択（E1–E3） | ループ進捗イベント、人間向けの diff 表示、ヘッドレス環境での確認ポリシー | 3 |
 
+### 3. 『ゼロから作る Agent Harness』（`agent-harness`）
+
+| 章 | テーマ | 目標 | レッスン数 |
+| :-: | --- | --- | :-: |
+| 0 | Harness の骨格 | 複数のフックをパイプラインに束ね、動的状態を毎回のリクエスト末尾に添える | 2 |
+| 1 | フィードバック、停止ゲート、ロールバック | 編集後にモジュールテストを自動実行し、停止前に全テストを検証、失敗時はスナップショットへ戻して重複呼び出しを止める | 4 |
+| 2 | モードとタスクリスト | ツール一覧を変えずに読み取り専用の Plan Mode を実現し、承認後に実行へ切り替え、リストで複数手順を追う | 4 |
+| 3 | Skills | システムプロンプトにはスキル索引だけを置き、該当タスクで本文と参照ファイルをオンデマンド読込する | 2 |
+| 4 | コンテキスト予算とプレフィックス安定化 | 連続リクエストの共通プレフィックスバイト数を計測し、巨大出力の `/tmp` 退避、古い結果のバッチ削減、圧縮後の状態復元を実装する | 4 |
+| 5 | Sub-Agent | 独立したコンテキストで探索を委譲し、ロール別に権限とネスト深度を制限、キャンセル信号を伝播する | 3 |
+| 6 | 隔離、マージ、レビュー | 並列サブ Agent に隔離ワークスペースを割り当て、ファイル単位の三方マージと独立レビューループを加える | 3 |
+| 7 | 修了課題 | 要件とチェックのみをもとに `mini-harness` を組み上げ、独自のポリシーを 1 つ追加する | 1 |
+| E | 選択（E1–E4） | 権限ルール表、Tool Search、素のループと Harness の比較評価、サブ Agent 横断の予算集計 | 4 |
+
 </details>
 
 ---
@@ -115,11 +130,11 @@
 ## 主な特徴
 
 - **ブラウザ内 QuickJS WASM サンドボックス**：Web Worker 内で `ts-blank-space` により TypeScript の型を除去し、`quickjs-emscripten` サンドボックス上で実行します。無限ループの中断、タイムアウト保護、ストリーミング出力、リアルタイム実行トレース、対話的な `confirm()` ダイアログに対応しています。
-- **エンドツーエンドの観測パネル**：学習ワークスペースに「出力」「トレース」「チェック」「セッションファイル（JSONL ツリー）」「プロジェクト（ディレクトリツリーと行単位 Diff）」「提供コード（提供関数のソース）」の 6 パネルを備えています。
+- **エンドツーエンドの観測パネル**：学習ワークスペースに「出力」「トレース（サブ Agent の入れ子表示と共通プレフィックスバイト数に対応）」「チェック」「Harness（レッスン条件付きで `harness.state` とプレフィックス統計を表示）」「セッションファイル（JSONL ツリー）」「プロジェクト（ディレクトリツリーと行単位 Diff）」「提供コード（提供関数のソース）」の 7 パネルを備えています。
 - **OpenAI Responses API に準拠**：レッスン内で `client.responses.create(...)`、`input`、`function_call`、`function_call_output` をそのまま書くため、公式 SDK へ移行する際もコードをそのまま再利用できます。実モデル利用時はブラウザから対象エンドポイントへ直接通信し、本サイトのサーバーを経由しません（[ADR 0003](docs/adr/0003-transient-model-credentials.md) 参照）。
 - **ローカルで動く修了エクスポートパッケージ**：`build-agent` の修了課題 8.1 に合格すると、`my-mini-agent.zip`（`mini-agent.ts`、`runtime.ts`、`checks.ts`、`README.md` を同梱）をワンクリックでダウンロードでき、ローカルの `bun` や `node`（Node.js 24+）でそのまま実行できます。
 - **登録不要・完全ローカル保存**：学習進捗、コードの下書き、ペイン幅、ヒントの開閉状態はすべてブラウザの `localStorage` に保存され、サーバーには送信されません。
-- **ネイティブ多言語対応**：[`next-intl`](https://next-intl.dev)（MIT）と Next.js 16 の `proxy.ts` を採用し、6 言語でサイト UI、全 78 レッスン、サンドボックスのモックランタイムを提供しています。言語の自動ネゴシエーション、手動切り替えの永続化、`hreflang` メタデータに対応しています。
+- **ネイティブ多言語対応**：[`next-intl`](https://next-intl.dev)（MIT）と Next.js 16 の `proxy.ts` を採用し、6 言語でサイト UI、全 105 レッスン、サンドボックスのモックランタイムを提供しています。言語の自動ネゴシエーション、手動切り替えの永続化、`hreflang` メタデータに対応しています。
 
 ---
 
@@ -163,7 +178,7 @@ pnpm dev
 | ルート | 説明 |
 | --- | --- |
 | `/[locale]` | トップページ（学習方法、動作プレビュー、全コースへの入口） |
-| `/[locale]/courses/[courseId]` | コース紹介ページと全カリキュラム（`build-agent` / `coding-agent`） |
+| `/[locale]/courses/[courseId]` | コース紹介ページと全カリキュラム（`build-agent` / `coding-agent` / `agent-harness`） |
 | `/[locale]/learn/[courseId]` | カリキュラム一覧（章ごとのレッスンとローカルの合格進捗） |
 | `/[locale]/learn/[courseId]/[lessonId]` | 学習ワークスペース（本文、エディタ、実行／提出、観測パネル） |
 
@@ -178,7 +193,7 @@ pnpm dev
 | `pnpm dev` | サンドボックスランタイムを準備し、`4000` 番ポートで開発サーバーを起動 |
 | `pnpm build` | サンドボックスランタイムを準備し、本番ビルドを実行（6 言語の静的プリレンダリングを含む） |
 | `pnpm start` | 本番サーバーを起動 |
-| `pnpm test` | 全テストを実行（全 78 レッスンのサンドボックス検証、モック shell、トレース、セッション、実モデル連携、エクスポートパッケージ、6 言語 i18n チェック） |
+| `pnpm test` | 全テストを実行（全 105 レッスンのサンドボックス検証、モック shell、トレース、セッション、実モデル連携、エクスポートパッケージ、6 言語 i18n チェック） |
 | `pnpm lint` | ESLint によるコードチェックを実行 |
 | `pnpm typecheck` | Next.js のルート型を生成し、厳格な TypeScript 型チェックを実行 |
 | `pnpm format:lessons` | 全レッスンのスターターコードと参考実装を Prettier で整形 |
@@ -187,8 +202,9 @@ pnpm dev
 必要に応じて個別テストを実行できます：
 
 ```sh
-# coding-agent コースの全レッスンのみを検証
+# coding-agent または agent-harness コースの全レッスンのみを検証
 COURSE=coding-agent pnpm exec tsx --test tests/lessons.test.ts
+COURSE=agent-harness pnpm exec tsx --test tests/lessons.test.ts
 
 # 6 言語の辞書・レッスン翻訳構造・ルートネゴシエーションのみを検証
 pnpm exec tsx --test tests/i18n.test.ts
@@ -223,7 +239,7 @@ pnpm exec tsx --test tests/i18n.test.ts
 │   ├── components/
 │   │   ├── ui/                       # Base UI / shadcn 基本コンポーネント
 │   │   ├── site/                     # サイトナビゲーション、プレビューカード、言語スイッチャー
-│   │   └── lessons/                  # ワークスペース、エディタ、トレース／プロジェクト／セッションパネル、実モデル設定
+│   │   └── lessons/                  # ワークスペース、エディタ、トレース／Harness／プロジェクト／セッションパネル、実モデル設定
 │   ├── i18n/
 │   │   ├── config.ts                 # 6 言語のメタデータ
 │   │   ├── routing.ts                # next-intl ルーティング設定、ネゴシエーション、hreflang 生成
@@ -236,7 +252,9 @@ pnpm exec tsx --test tests/i18n.test.ts
 │       └── lessons/
 │           ├── catalog.ts            # レッスンデータの統合エントリーポイント
 │           ├── chapters/             # 『ゼロから作る Agent』第 0–8 章＆選択 E1–E8
-│           ├── coding/               # 『ゼロから作る coding agent』全章＆仮想プロジェクトランタイム
+│           ├── coding/               # 『ゼロから作る coding agent』全章＆shop 仮想プロジェクトランタイム
+│           ├── harness/              # 『ゼロから作る Agent Harness』全章、billing 仮想プロジェクト、Harness ランタイム
+│           ├── shared-coding-runtime.ts # coding-agent と agent-harness で共有する仮想 FS・モック shell・テストランナー
 │           ├── export/               # 修了 ZIP 生成（mini-agent.ts / runtime.ts / checks.ts）
 │           ├── guest-runtime.ts      # 共通サンドボックスランタイム＆決定論的モックモデル
 │           ├── real-model.ts         # ブラウザ直結の実モデルブリッジ＆SSE パーサー
@@ -253,7 +271,7 @@ pnpm exec tsx --test tests/i18n.test.ts
 ## コントリビュートとコース追加
 
 - **レッスンの修正・追加**：
-  1. レッスン本体は [`src/lib/lessons/chapters/`](src/lib/lessons/chapters)（`build-agent`）と [`src/lib/lessons/coding/`](src/lib/lessons/coding)（`coding-agent`）に配置し、[`src/lib/lessons/catalog.ts`](src/lib/lessons/catalog.ts) と [`src/lib/courses.ts`](src/lib/courses.ts) に登録します。
+  1. レッスン本体は [`src/lib/lessons/chapters/`](src/lib/lessons/chapters)（`build-agent`）、[`src/lib/lessons/coding/`](src/lib/lessons/coding)（`coding-agent`）、[`src/lib/lessons/harness/`](src/lib/lessons/harness)（`agent-harness`）に配置し、[`src/lib/lessons/catalog.ts`](src/lib/lessons/catalog.ts) と [`src/lib/courses.ts`](src/lib/courses.ts) に登録します。
   2. スターターコードや演習コードを編集したら、`pnpm format:lessons` を実行して書式を揃えます。
   3. あわせて `src/i18n/lessons/<locale>.json`（UI 文言の場合は `src/i18n/messages/<locale>.json`）を更新します。
 - **提出前の検証**：`pnpm test`、`pnpm lint`、`pnpm typecheck`、`pnpm build` がすべて通ることを確認してください。
@@ -277,3 +295,4 @@ pnpm exec tsx --test tests/i18n.test.ts
   - [ADR 0006：モデル判断とプログラムによる検証](docs/adr/0006-model-decisions-and-program-validation.md)
   - [ADR 0007：永続化タスクチェックポイント](docs/adr/0007-durable-task-checkpoints.md)
   - [ADR 0010：単一ファイル写経型レッスン](docs/adr/0010-single-file-type-along-lessons.md)
+  - [ADR 0011：Harness の transformContext は永続 input を上書きしない](docs/adr/0011-harness-transform-context-non-mutating.md)

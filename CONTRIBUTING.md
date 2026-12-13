@@ -21,7 +21,8 @@ Open [http://localhost:4000](http://localhost:4000) to preview the site locally.
 - **Terminology**: Follow [`GLOSSARY.md`](GLOSSARY.md) for consistent course terminology.
 - **Course content**:
   - Course 1 (`build-agent`) lessons live in `src/lib/lessons/chapters/`.
-  - Course 2 (`coding-agent`) lessons and virtual project runtime live in `src/lib/lessons/coding/`.
+  - Course 2 (`coding-agent`) lessons and `shop` virtual project runtime live in `src/lib/lessons/coding/`.
+  - Course 3 (`agent-harness`) lessons, `billing` virtual project, and harness runtime live in `src/lib/lessons/harness/`.
   - After editing starter or practice code, run `pnpm format:lessons` so Prettier formatting matches test assertions.
 - **Translations (6 languages)**:
   - UI dictionaries live in `src/i18n/messages/<locale>.json`.

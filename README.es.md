@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white" alt="React 19" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5" />
   <img src="https://img.shields.io/badge/Sandbox-QuickJS_WASM-1f7a4d" alt="QuickJS WASM" />
-  <img src="https://img.shields.io/badge/Courses-2_cursos_%2F_78_lecciones-1a4be0" alt="2 cursos / 78 lecciones" />
+  <img src="https://img.shields.io/badge/Courses-3_cursos_%2F_105_lecciones-1a4be0" alt="3 cursos / 105 lecciones" />
   <img src="https://img.shields.io/badge/i18n-6_Languages-5a4be0" alt="6 Languages" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1f7a4d" alt="MIT License" /></a>
 </p>
@@ -59,15 +59,16 @@
 
 ## Resumen de cursos
 
-El sitio incluye actualmente **2 cursos independientes con un total de 78 lecciones** (5–10 minutos cada una, ejecutadas directamente en el sandbox QuickJS del navegador):
+El sitio incluye actualmente **3 cursos independientes con un total de 105 lecciones** (5–10 minutos cada una, ejecutadas directamente en el sandbox QuickJS del navegador):
 
 | Curso | ID del curso | Obligatorias | Optativas | Resultado principal y entorno de práctica |
 | --- | --- | --- | --- | --- |
 | **Construye un agente desde cero** | `build-agent` | 9 cap. · 39 lecciones | 8 lecciones (E1–E8) | Desde una única llamada al modelo hasta herramientas, bucles, contexto, salida estructurada, reintentos, límites de seguridad y evaluación; al aprobar la lección final 8.1 puedes descargar `my-mini-agent.zip` (~150 líneas) y ejecutarlo en local con Bun / Node.js 24 |
 | **Construye un coding agent desde cero** | `coding-agent` | 8 cap. · 28 lecciones | 3 lecciones (E1–E3) | Inspirado en el proyecto open source `pi` (MIT), ejecuta `npm test` de verdad en el proyecto virtual en memoria `shop`, implementa `read`/`write`/`edit`/`bash`, system prompt, `AGENTS.md`, compactación, hooks de seguridad y árbol de sesiones JSONL hasta ensamblar `mini pi` |
+| **Construye un Agent Harness desde cero** | `agent-harness` | 8 cap. · 23 lecciones | 4 lecciones (E1–E4) | Construye la capa de control alrededor de un coding agent con 5 puntos de evento sobre el proyecto multimódulo en memoria `billing`: pipeline de extensiones, compuertas de tests al parar, Plan Mode, Skills, prefijos estables, subagentes en paralelo y fusión a tres vías con Overlay Worktree y revisión hasta ensamblar `mini-harness` |
 
 <details>
-<summary>Desplegar el temario completo por capítulos de ambos cursos</summary>
+<summary>Desplegar el temario completo por capítulos de los tres cursos</summary>
 
 ### 1. Construye un agente desde cero (`build-agent`)
 
@@ -98,6 +99,20 @@ El sitio incluye actualmente **2 cursos independientes con un total de 78 leccio
 | 7 | Proyecto final | Solo requisitos y comprobaciones: ensamblar `mini pi` para arreglar todo el proyecto `shop` | 1 |
 | E | Optativas (E1–E3) | Eventos de progreso del bucle, diffs solo para humanos y política de confirmación en modo sin interfaz | 3 |
 
+### 3. Construye un Agent Harness desde cero (`agent-harness`)
+
+| Cap. | Tema | Objetivo | Lecciones |
+| :-: | --- | --- | :-: |
+| 0 | Esqueleto del Harness | Encadenar varios hooks en un pipeline y añadir el estado dinámico al final de cada petición | 2 |
+| 1 | Feedback, parada y rollback | Ejecutar tests por módulo tras editar, exigir toda la suite antes de parar, revertir con instantáneas y cortar bucles repetidos | 4 |
+| 2 | Modos y listas de tareas | Implementar Plan Mode de solo lectura sin cambiar las herramientas, pedir aprobación antes de editar y seguir planes de varios pasos | 4 |
+| 3 | Skills | Dejar solo el índice de frontmatter en el system prompt y cargar cuerpo y referencias bajo demanda | 2 |
+| 4 | Presupuesto de contexto y prefijo estable | Medir los bytes de prefijo compartido entre turnos, volcar salidas grandes a `/tmp`, podar por lotes y restaurar el estado tras compactar | 4 |
+| 5 | Subagentes | Delegar exploración en contextos independientes, limitar herramientas y profundidad por rol y propagar la cancelación | 3 |
+| 6 | Aislamiento, fusión y revisión | Dar overlays copy-on-write a subagentes en paralelo, aplicar fusión a tres vías por archivo y añadir un bucle de revisión independiente | 3 |
+| 7 | Proyecto final | Solo requisitos y comprobaciones: ensamblar `mini-harness` y añadir una política propia | 1 |
+| E | Optativas (E1–E4) | Tabla de permisos, Tool Search, evaluación de bucle base frente a harness y presupuesto compartido entre subagentes | 4 |
+
 </details>
 
 ---
@@ -115,11 +130,11 @@ El sitio incluye actualmente **2 cursos independientes con un total de 78 leccio
 ## Características principales
 
 - **Sandbox QuickJS WASM en el navegador**: elimina los tipos de TypeScript con `ts-blank-space` en un Web Worker y ejecuta el código en un sandbox `quickjs-emscripten`, con interrupción de bucles infinitos, protección por timeout, streaming, traza en tiempo real y diálogos interactivos de `confirm()`.
-- **Paneles de observabilidad de extremo a extremo**: el espacio de trabajo integra seis paneles: «Salida», «Traza», «Comprobaciones», «Archivo de sesión (árbol JSONL)», «Proyecto (árbol de directorios y diff línea a línea)» y «Proporcionado (código fuente de las funciones auxiliares)».
+- **Paneles de observabilidad de extremo a extremo**: el espacio de trabajo integra siete paneles: «Salida», «Traza (con ejecuciones anidadas de subagentes y bytes de prefijo compartido)», «Comprobaciones», «Harness (`harness.state` y estadísticas de prefijo según la lección)», «Archivo de sesión (árbol JSONL)», «Proyecto (árbol de directorios y diff línea a línea)» y «Proporcionado (código fuente de las funciones auxiliares)».
 - **Alineado con la OpenAI Responses API**: en las lecciones escribes directamente `client.responses.create(...)`, `input`, `function_call` y `function_call_output`, de modo que el código se puede llevar al SDK oficial sin reescribirlo. Al configurar un modelo real, las peticiones salen directamente del navegador hacia el servicio destino sin pasar por nuestro servidor (véase [ADR 0003](docs/adr/0003-transient-model-credentials.md)).
 - **Paquete final descargable y ejecutable en local**: al superar la lección final 8.1 de `build-agent`, puedes descargar `my-mini-agent.zip` (con `mini-agent.ts`, `runtime.ts`, `checks.ts` y `README.md`) en un clic y ejecutarlo localmente con `bun` o `node` (Node.js 24+).
 - **Almacenamiento 100 % local y sin registro**: tu progreso, borradores de código, ancho de paneles y estado de pistas se guardan en el `localStorage` del navegador y nunca se suben a ningún servidor.
-- **Soporte multilingüe nativo**: basado en [`next-intl`](https://next-intl.dev) (MIT) y `proxy.ts` de Next.js 16, cubre la interfaz del sitio, las 78 lecciones y el runtime simulado del sandbox en 6 idiomas, con negociación automática de idioma, persistencia de selección manual y metadatos `hreflang`.
+- **Soporte multilingüe nativo**: basado en [`next-intl`](https://next-intl.dev) (MIT) y `proxy.ts` de Next.js 16, cubre la interfaz del sitio, las 105 lecciones y el runtime simulado del sandbox en 6 idiomas, con negociación automática de idioma, persistencia de selección manual y metadatos `hreflang`.
 
 ---
 
@@ -163,7 +178,7 @@ Una vez iniciado, abre [http://localhost:4000](http://localhost:4000) (redirige 
 | Ruta | Descripción |
 | --- | --- |
 | `/[locale]` | Página de inicio (método de aprendizaje, vistas previas interactivas y acceso a todos los cursos) |
-| `/[locale]/courses/[courseId]` | Página de presentación y temario completo del curso (`build-agent` / `coding-agent`) |
+| `/[locale]/courses/[courseId]` | Página de presentación y temario completo del curso (`build-agent` / `coding-agent` / `agent-harness`) |
 | `/[locale]/learn/[courseId]` | Catálogo del curso (lista de capítulos y progreso local de lecciones aprobadas) |
 | `/[locale]/learn/[courseId]/[lessonId]` | Espacio de trabajo de la lección (enunciado, editor, Ejecutar/Enviar y paneles de inspección) |
 
@@ -178,7 +193,7 @@ Las rutas antiguas (como `/learn/<lessonId>`, `/lessons` o `/curriculum`) conser
 | `pnpm dev` | Prepara el runtime del sandbox e inicia el servidor de desarrollo en el puerto `4000` |
 | `pnpm build` | Prepara el runtime del sandbox y genera el build de producción (incluido el prerrenderizado estático de 6 idiomas) |
 | `pnpm start` | Inicia el servidor de producción |
-| `pnpm test` | Ejecuta la batería completa de pruebas (sandbox de las 78 lecciones, shell simulada, trazas, sesiones, puente de modelo real, paquete exportado y validación i18n de 6 idiomas) |
+| `pnpm test` | Ejecuta la batería completa de pruebas (sandbox de las 105 lecciones, shell simulada, trazas, sesiones, puente de modelo real, paquete exportado y validación i18n de 6 idiomas) |
 | `pnpm lint` | Ejecuta el análisis estático con ESLint |
 | `pnpm typecheck` | Genera los tipos de rutas de Next.js y ejecuta comprobación estricta de TypeScript |
 | `pnpm format:lessons` | Formatea con Prettier el código inicial y las soluciones de referencia de todas las lecciones |
@@ -187,8 +202,9 @@ Las rutas antiguas (como `/learn/<lessonId>`, `/lessons` o `/curriculum`) conser
 Ejecutar pruebas específicas bajo demanda:
 
 ```sh
-# Verificar solo todas las lecciones del curso coding-agent
+# Verificar solo todas las lecciones del curso coding-agent o agent-harness
 COURSE=coding-agent pnpm exec tsx --test tests/lessons.test.ts
+COURSE=agent-harness pnpm exec tsx --test tests/lessons.test.ts
 
 # Verificar solo los diccionarios, estructura de traducciones y negociación de rutas de los 6 idiomas
 pnpm exec tsx --test tests/i18n.test.ts
@@ -223,7 +239,7 @@ pnpm exec tsx --test tests/i18n.test.ts
 │   ├── components/
 │   │   ├── ui/                       # Componentes base de Base UI / shadcn
 │   │   ├── site/                     # Navegación del sitio, tarjetas de vista previa y selector de idioma
-│   │   └── lessons/                  # Espacio de trabajo, editor, paneles de traza/proyecto/sesión y ajuste de modelo real
+│   │   └── lessons/                  # Espacio de trabajo, editor, paneles de traza/Harness/proyecto/sesión y ajuste de modelo real
 │   ├── i18n/
 │   │   ├── config.ts                 # Metadatos de los 6 idiomas
 │   │   ├── routing.ts                # Configuración de rutas de next-intl, negociación y generación de hreflang
@@ -236,7 +252,9 @@ pnpm exec tsx --test tests/i18n.test.ts
 │       └── lessons/
 │           ├── catalog.ts            # Punto de entrada principal de los datos de lecciones
 │           ├── chapters/             # Capítulos 0–8 y optativas E1–E8 de «Construye un agente desde cero»
-│           ├── coding/               # Capítulos completos y runtime del proyecto virtual de «Construye un coding agent desde cero»
+│           ├── coding/               # Capítulos completos y runtime del proyecto virtual shop de «Construye un coding agent desde cero»
+│           ├── harness/              # Capítulos completos, proyecto virtual billing y runtime de «Construye un Agent Harness desde cero»
+│           ├── shared-coding-runtime.ts # FS virtual, shell simulada y ejecutor de tests compartidos entre coding-agent y agent-harness
 │           ├── export/               # Generador del paquete ZIP final (mini-agent.ts / runtime.ts / checks.ts)
 │           ├── guest-runtime.ts      # Runtime compartido del sandbox y modelo simulado determinista
 │           ├── real-model.ts         # Puente directo desde navegador a modelos reales y parser SSE
@@ -253,7 +271,7 @@ pnpm exec tsx --test tests/i18n.test.ts
 ## Contribuir y añadir cursos
 
 - **Modificar o añadir lecciones**:
-  1. El contenido de los cursos se encuentra en [`src/lib/lessons/chapters/`](src/lib/lessons/chapters) (`build-agent`) y [`src/lib/lessons/coding/`](src/lib/lessons/coding) (`coding-agent`), registrado en [`src/lib/lessons/catalog.ts`](src/lib/lessons/catalog.ts) y [`src/lib/courses.ts`](src/lib/courses.ts).
+  1. El contenido de los cursos se encuentra en [`src/lib/lessons/chapters/`](src/lib/lessons/chapters) (`build-agent`), [`src/lib/lessons/coding/`](src/lib/lessons/coding) (`coding-agent`) y [`src/lib/lessons/harness/`](src/lib/lessons/harness) (`agent-harness`), registrado en [`src/lib/lessons/catalog.ts`](src/lib/lessons/catalog.ts) y [`src/lib/courses.ts`](src/lib/courses.ts).
   2. Tras modificar el código inicial o los ejercicios, ejecuta `pnpm format:lessons` para mantener un formato uniforme.
   3. Actualiza en sincronía `src/i18n/lessons/<locale>.json` (o `src/i18n/messages/<locale>.json` para textos de la interfaz).
 - **Verificación antes de enviar**: asegúrate de que `pnpm test`, `pnpm lint`, `pnpm typecheck` y `pnpm build` pasen sin errores.
@@ -277,3 +295,4 @@ Este proyecto se distribuye bajo la licencia [MIT License](LICENSE). Los avisos 
   - [ADR 0006: Decisiones del modelo y validación en código](docs/adr/0006-model-decisions-and-program-validation.md)
   - [ADR 0007: Puntos de control duraderos de tareas](docs/adr/0007-durable-task-checkpoints.md)
   - [ADR 0010: Lecciones interactivas de un solo archivo](docs/adr/0010-single-file-type-along-lessons.md)
+  - [ADR 0011: `transformContext` del Harness no sobrescribe el `input` persistente](docs/adr/0011-harness-transform-context-non-mutating.md)

@@ -9,7 +9,7 @@
     "courseOgTitle": "{title} · Agent Lab",
     "buildAgentOgDesc": "{chapters} 章 {required} 节必修课和 {electives} 节选修课，每节 5～10 分钟，在浏览器里运行。",
     "codingAgentOgDesc": "{chapters} 章 {required} 节必修和 {electives} 节选修，照着开源的 pi 写一个能改代码、跑测试的 Agent，在浏览器里运行。",
-    "agentHarnessOgDesc": "{chapters} 章 {required} 节必修和 {electives} 节选修，在基础 coding agent 外面搭一层运行底座，在浏览器里运行。",
+    "agentHarnessOgDesc": "{chapters} 章 {required} 节必修和 {electives} 节选修，给基础 coding agent 加上测试门禁、Plan Mode、Skills、前缀稳定和并行子 Agent，在浏览器里运行。",
     "catalogTitle": "{title} · 课程目录 · Agent Lab",
     "courseNotFoundTitle": "课程未找到 · Agent Lab",
     "lessonTitle": "{num} {title} · Agent Lab",
@@ -127,19 +127,19 @@
       "codingFact3Val": "7 条测试",
       "codingFact3Desc": "练习项目里的测试在浏览器里真的会跑",
       "harnessFact1Val": "{chapters} 章 {required} 节",
-      "harnessFact1Desc": "按顺序搭建完整 Harness，另有 {electives} 节互不依赖的选修",
+      "harnessFact1Desc": "按顺序学，最后组装成 mini-harness；另有 {electives} 节互不依赖的选修",
       "harnessFact2Val": "5 个事件点",
-      "harnessFact2Desc": "控制模型看到什么、能做什么、何时结束以及何时派给子 Agent",
-      "harnessFact3Val": "billing 多模块项目",
-      "harnessFact3Desc": "内存里的多模块项目，测试和文件隔离都会在浏览器里真实运行",
+      "harnessFact2Desc": "决定模型看到什么、能做什么、什么时候算做完，以及把哪些活交给子 Agent",
+      "harnessFact3Val": "billing 项目",
+      "harnessFact3Desc": "内存里的多模块 JS 项目，测试和隔离工作区都在浏览器里真的会跑",
       "harnessPanelTitle": "createHarness({ extensions })",
-      "harnessPanelMeta": "5 个固定事件点",
+      "harnessPanelMeta": "5 个事件点",
       "harnessEvents": [
-        "每次请求前构造发给模型的 input 视图",
+        "每次请求前构造发给模型的 input，不改持久对话",
         "工具执行前按顺序拦截或放行",
-        "工具返回后附加测试反馈或裁剪输出",
-        "模型准备停下时检查测试，未过则续跑",
-        "用独立上下文与隔离工作区派发子 Agent"
+        "工具返回后自动跑测试或裁剪大输出",
+        "模型准备停下时跑全量测试，没过就继续修",
+        "在独立上下文和隔离工作区里派发子 Agent"
       ],
       "closingTitle": "第一课只有一行要写",
       "closingLine": "0.1 课调用一次模型，读出回复文字。打开就能运行。"
@@ -196,32 +196,34 @@
         "definition": "Harness 是模型循环外面的程序：它在固定事件点上决定模型看到什么、能做什么、什么时候算做完，以及把哪些工作交给别的 Agent。",
         "heroVisualAria": "Agent Harness 的五个事件点：transformContext、beforeToolCall、afterToolCall、onStop 和 spawn_agent",
         "providedHeading": "本课可以独立开始",
-        "providedLead": "基础工具（ls、read、grep、write、edit、bash）和基础 agentLoop 都由平台直接提供。如果还没学过《从零写一个 coding agent》，遇到需要回看的地方，直接点右侧对应的课时就行。",
-        "providedListTitle": "已提供能力与对应课时",
+        "providedLead": "基础工具（ls、read、grep、write、edit、bash）和 agentLoop 都由平台提供。没学过《从零写一个 coding agent》也能从这里开始，想看哪部分的实现，直接点对应的课时就行。",
+        "providedListTitle": "已提供函数与对应课时",
         "providedListMeta": "按需回看",
         "providedLinks": [
-          "模型与工具之间的基础循环（本课改写为 transformContext 不覆盖持久 input）",
-          "基础文件读写、搜索和 shell 工具的完整实现",
-          "transformContext 在压缩上下文里的原始用法",
-          "单条 beforeToolCall 钩子与受保护路径规则"
+          "模型与工具之间的基础循环；本课的 transformContext 只影响本次请求，不覆盖持久对话",
+          "读文件、改文件、搜索和跑命令这六个基础工具的实现",
+          "上下文压缩以及在摘要里保留文件记录的写法",
+          "单条 beforeToolCall 钩子和受保护路径规则"
         ],
-        "ch1Heading": "骨架、反馈与模式。",
-        "ch1Sub": "第 0 到 3 章搭好扩展管线、测试门禁、Plan Mode、任务清单与 Skills 按需加载。",
+        "ch1Heading": "先管住单个 Agent。",
+        "ch1Sub": "第 0 到 3 章搭好扩展管线、测试门禁、Plan Mode、任务清单和按需加载的 Skills。",
         "ch2Heading": "第 4 到 7 章。",
-        "ch2Sub": "保持前缀稳定、管理上下文预算、派发并行子 Agent 与隔离合并，最后组装 mini-harness。",
+        "ch2Sub": "保持提示词前缀稳定、管理上下文预算、派并行子 Agent 在隔离工作区修改再合并审查，最后组装 mini-harness。",
         "electivesHeading": "{count} 节选修。",
-        "electivesSub": "学完必修再看，彼此独立：权限规则表、Tool Search、裸循环对比评测与跨子 Agent 预算汇总。",
+        "electivesSub": "学完必修再看，彼此不依赖：权限规则表、Tool Search、裸循环与 Harness 对比评测、跨子 Agent 预算汇总。",
         "projectHeading": "练习项目：billing",
-        "projectLead": "全课共用浏览器内存里的多模块 JavaScript 项目 billing。随着课时推进，项目会逐步长出新模块、测试与技能文件，每次运行前都会复原。",
+        "projectLead": "全课共用内存里的多模块 JavaScript 项目 billing。随着课时推进，项目会陆续多出新模块、Skills、日志和 AGENTS.md，测试和隔离工作区都在浏览器里真的会跑；每次运行前项目都会复原。",
         "projectResetMeta": "每次运行前复原",
         "projectFiles": [
-          "price.js、cart.js、tax.js 等多个相互依赖的计费模块",
-          "与模块一一对应的测试文件，npm test 会在沙箱里真实执行",
-          "项目脚本定义，支持全量与按模块运行测试",
-          "模拟密钥文件，第 0 章的保护规则会拦截对它的修改"
+          "price.js、cart.js、tax.js、types.js 四个计费模块，后两个按课时陆续加入",
+          "与模块一一对应的 4 份测试文件，npm test 支持全量或按模块在浏览器里真实执行",
+          "第 3 章起加入 tax-rules 和 invoice-format 两份技能，附带按需读取的参考税率表",
+          "第 4.2 课起加入的 200 行日终对账日志，用来演示大输出落盘到 /tmp",
+          "第 7 章结业课才出现，避免前面的停机门禁课被项目说明提前绕过",
+          "一把假的计费密钥，第 0 章的保护规则会拦住对它的修改"
         ],
         "closingTitle": "第一课把两条钩子串成管线",
-        "closingLine": "0.1 课先看单回调被覆盖后 .env 怎么被改写，再写出按顺序短路的 createHarness。"
+        "closingLine": "0.1 课先看单回调被覆盖后 .env 怎么被改掉，再写出按顺序短路的 createHarness。打开就能运行。"
       }
     },
     "visuals": {

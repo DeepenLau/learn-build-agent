@@ -12,8 +12,8 @@
     },
     "agent-harness": {
       "title": "從零寫一個 Agent Harness",
-      "summary": "在基礎 coding agent 外面搭一層執行底座：停機前跑測試、先出方案再動手、按需載入 Skills、保持提示詞前綴穩定、派子 Agent 分工，再在隔離工作區裡並行修改並合併審查。",
-      "catalogIntro": "每堂課都是一段能直接執行的小程式碼，基礎工具與迴圈由平台直接提供。Agent 操作記憶體裡的多模組專案 billing，npm test 會真的執行；預設使用模擬模型，不需要 API Key。"
+      "summary": "替基礎 coding agent 加上外層控制：停機前跑測試、先出方案再動手、按需載入 Skills、保持提示詞前綴穩定、派子 Agent 在隔離工作區裡並行修改並合併審查，最後組裝成一個 mini-harness。",
+      "catalogIntro": "每堂課都是一段能直接執行的小程式碼，基礎工具與迴圈由平台提供。Agent 操作的是放在記憶體裡的多模組專案 billing，npm test 會真的執行。模型預設是課程提供的模擬模型，不需要 API Key。"
     }
   },
   "chapters": {
