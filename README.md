@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white" alt="React 19" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5" />
   <img src="https://img.shields.io/badge/Sandbox-QuickJS_WASM-1f7a4d" alt="QuickJS WASM" />
-  <img src="https://img.shields.io/badge/Courses-2_%E9%97%A8_%2F_78_%E8%AF%BE-1a4be0" alt="2 Courses / 78 Lessons" />
+  <img src="https://img.shields.io/badge/Courses-3_%E9%97%A8_%2F_105_%E8%AF%BE-1a4be0" alt="3 Courses / 105 Lessons" />
   <img src="https://img.shields.io/badge/i18n-6_Languages-5a4be0" alt="6 Languages" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1f7a4d" alt="MIT License" /></a>
 </p>
@@ -59,15 +59,16 @@
 
 ## 课程总览
 
-站点目前包含 **2 门独立课程、共 78 节课时**（每节 5～10 分钟，在浏览器 QuickJS 沙箱中直接运行）：
+站点目前包含 **3 门独立课程、共 105 节课时**（每节 5～10 分钟，在浏览器 QuickJS 沙箱中直接运行）：
 
 | 课程 | 课程 ID | 必修 | 选修 | 核心产出与练习环境 |
 | --- | --- | --- | --- | --- |
 | **从零写一个 Agent** | `build-agent` | 9 章 · 39 节 | 8 节（E1–E8） | 从单次调用到工具、循环、上下文、结构化输出、重试、安全边界与评测；通过 8.1 结业课可下载 `my-mini-agent.zip`（约 150 行），本地用 Bun / Node.js 24 运行 |
 | **从零写一个 coding agent** | `coding-agent` | 8 章 · 28 节 | 3 节（E1–E3） | 参照开源项目 `pi`（MIT），在内存虚拟项目 `shop` 中真实执行 `npm test`，实现 `read`/`write`/`edit`/`bash`、系统提示词、`AGENTS.md`、压缩、安全钩子与 JSONL 会话树，最终组装 `mini pi` |
+| **从零写一个 Agent Harness** | `agent-harness` | 8 章 · 23 节 | 4 节（E1–E4） | 在基础 coding agent 外层围绕 5 个事件点搭建控制层，在内存多模块项目 `billing` 中实现扩展管线、停机测试门禁、Plan Mode、Skills、前缀稳定、并行子 Agent 与 Overlay Worktree 三方合并审查，最终组装 `mini-harness` |
 
 <details>
-<summary>展开查看两门课程的完整章节大纲</summary>
+<summary>展开查看三门课程的完整章节大纲</summary>
 
 ### 1. 《从零写一个 Agent》（`build-agent`）
 
@@ -98,6 +99,20 @@
 | 7 | 结业 | 只给需求和检查，组装 `mini pi` 修好整个 `shop` 项目 | 1 |
 | E | 选修（E1–E3） | 循环进度事件、只给人看的 diff、无界面模式下的确认策略 | 3 |
 
+### 3. 《从零写一个 Agent Harness》（`agent-harness`）
+
+| 章 | 主题 | 目标 | 课时数 |
+| :-: | --- | --- | :-: |
+| 0 | Harness 骨架 | 把多条钩子组合成管线，再把动态状态拼在每次请求的末尾 | 2 |
+| 1 | 反馈、停机与回退 | 改完自动跑模块测试、停机前跑全量测试、失败时回退快照并拦住重复调用 | 4 |
+| 2 | 模式与任务清单 | 不改工具列表实现只读规划，批准后切回执行，并用清单盯住多步任务 | 4 |
+| 3 | Skills | 系统提示词里只放技能索引，命中任务时再按需加载正文与参考文件 | 2 |
+| 4 | 上下文预算与前缀稳定 | 测量相邻请求的相同前缀字节数，大输出落盘、批量裁剪旧结果、压缩后恢复状态 | 4 |
+| 5 | Sub-Agent | 用独立上下文派发探索任务，按角色限制权限与深度，并把取消信号传下去 | 3 |
+| 6 | 隔离、合并与审查 | 给并行子 Agent 分配隔离工作区，做文件级三方合并，再加一轮独立审查 | 3 |
+| 7 | 结业 | 只给需求和检查，组装 `mini-harness` 并补上一条你自己的策略 | 1 |
+| E | 选修（E1–E4） | 权限规则表、Tool Search、裸循环与 Harness 对比评测、跨子 Agent 预算汇总 | 4 |
+
 </details>
 
 ---
@@ -115,11 +130,11 @@
 ## 核心特性
 
 - **浏览器内 QuickJS WASM 沙箱**：在 Web Worker 中用 `ts-blank-space` 擦除 TypeScript 类型并运行于 `quickjs-emscripten` 沙箱，支持死循环打断、超时保护、流式输出、实时执行轨迹以及交互式 `confirm()` 弹窗。
-- **全链路可视化面板**：课时工作区内置「输出」「轨迹」「检查」「会话文件（JSONL 树）」「项目（目录树与逐行 Diff）」「已提供函数源码」六个观测面板。
+- **全链路可视化面板**：课时工作区内置「输出」「轨迹（含子 Agent 嵌套与相同前缀字节数）」「检查」「Harness（按课时展示 `harness.state` 与前缀字节数）」「会话文件（JSONL 树）」「项目（目录树与逐行 Diff）」「已提供函数源码」七个观测面板。
 - **与 OpenAI Responses API 对齐**：课内直接写 `client.responses.create(...)`、`input`、`function_call`、`function_call_output`，代码迁移到官方 SDK 可直接复用；配置真实模型时，请求从浏览器直发目标服务，不经过本站服务器（见 [ADR 0003](docs/adr/0003-transient-model-credentials.md)）。
 - **结业本地可运行导出包**：通过 `build-agent` 8.1 结业课后，可一键下载 `my-mini-agent.zip`（含 `mini-agent.ts`、`runtime.ts`、`checks.ts`、`README.md`），本地用 `bun` 或 `node`（Node.js 24+）直接运行。
 - **零注册纯本地存储**：学习进度、代码草稿、分栏宽度与提示展开状态均保存在浏览器 `localStorage` 中，不上传服务器。
-- **原生多语言支持**：基于 [`next-intl`](https://next-intl.dev)（MIT）与 Next.js 16 `proxy.ts`，覆盖 6 种语言的站点界面、全部 78 节课时内容与沙箱模拟运行时，支持语言自动协商、手动切换持久化与 `hreflang` 元数据。
+- **原生多语言支持**：基于 [`next-intl`](https://next-intl.dev)（MIT）与 Next.js 16 `proxy.ts`，覆盖 6 种语言的站点界面、全部 105 节课时内容与沙箱模拟运行时，支持语言自动协商、手动切换持久化与 `hreflang` 元数据。
 
 ---
 
@@ -163,7 +178,7 @@ pnpm dev
 | 路由 | 说明 |
 | --- | --- |
 | `/[locale]` | 站点首页（介绍学法、实时示意与全部课程入口） |
-| `/[locale]/courses/[courseId]` | 课程介绍页与完整大纲（`build-agent` / `coding-agent`） |
+| `/[locale]/courses/[courseId]` | 课程介绍页与完整大纲（`build-agent` / `coding-agent` / `agent-harness`） |
 | `/[locale]/learn/[courseId]` | 课程目录页（展示章节列表与本地通过进度） |
 | `/[locale]/learn/[courseId]/[lessonId]` | 课时工作区（课文、代码编辑器、运行/提交与观测面板） |
 
@@ -178,7 +193,7 @@ pnpm dev
 | `pnpm dev` | 准备沙箱运行时并在 `4000` 端口启动开发服务器 |
 | `pnpm build` | 准备沙箱运行时并构建生产包（含 6 种语言的静态预渲染） |
 | `pnpm start` | 启动生产服务器 |
-| `pnpm test` | 运行全量测试（全部 78 节课时沙箱验证、模拟 shell、轨迹、会话、真实模型桥接、导出包与 6 语言 i18n 校验） |
+| `pnpm test` | 运行全量测试（全部 105 节课时沙箱验证、模拟 shell、轨迹、会话、真实模型桥接、导出包与 6 语言 i18n 校验） |
 | `pnpm lint` | 运行 ESLint 代码检查 |
 | `pnpm typecheck` | 生成 Next.js 路由类型并运行 TypeScript 严格类型检查 |
 | `pnpm format:lessons` | 用 Prettier 格式化所有课时的起点代码与参考实现 |
@@ -187,8 +202,9 @@ pnpm dev
 按需运行单项测试：
 
 ```sh
-# 仅验证 coding-agent 课程的全部课时
+# 仅验证 coding-agent 或 agent-harness 课程的全部课时
 COURSE=coding-agent pnpm exec tsx --test tests/lessons.test.ts
+COURSE=agent-harness pnpm exec tsx --test tests/lessons.test.ts
 
 # 仅验证 6 种语言的词典、课时翻译结构与路由协商
 pnpm exec tsx --test tests/i18n.test.ts
@@ -223,7 +239,7 @@ pnpm exec tsx --test tests/i18n.test.ts
 │   ├── components/
 │   │   ├── ui/                       # Base UI / shadcn 基础组件
 │   │   ├── site/                     # 展示页导航、示意卡片与语言切换器
-│   │   └── lessons/                  # 工作区、编辑器、轨迹/项目/会话面板、真实模型设置
+│   │   └── lessons/                  # 工作区、编辑器、轨迹/Harness/项目/会话面板、真实模型设置
 │   ├── i18n/
 │   │   ├── config.ts                 # 6 种语言元数据
 │   │   ├── routing.ts                # next-intl 路由配置、协商与 hreflang 生成
@@ -236,7 +252,9 @@ pnpm exec tsx --test tests/i18n.test.ts
 │       └── lessons/
 │           ├── catalog.ts            # 课程数据总入口
 │           ├── chapters/             # 《从零写一个 Agent》第 0–8 章与选修 E1–E8
-│           ├── coding/               # 《从零写一个 coding agent》全部章节与虚拟项目运行时
+│           ├── coding/               # 《从零写一个 coding agent》全部章节与 shop 虚拟项目运行时
+│           ├── harness/              # 《从零写一个 Agent Harness》全部章节、billing 虚拟项目与 Harness 运行时
+│           ├── shared-coding-runtime.ts # coding-agent 与 agent-harness 共用的虚拟文件系统、模拟 shell 与测试运行器
 │           ├── export/               # 结业压缩包生成（mini-agent.ts / runtime.ts / checks.ts）
 │           ├── guest-runtime.ts      # 通用沙箱运行时与确定性模拟模型
 │           ├── real-model.ts         # 浏览器直连真实模型桥接与 SSE 解析
@@ -253,7 +271,7 @@ pnpm exec tsx --test tests/i18n.test.ts
 ## 参与贡献与新增课程
 
 - **修改或新增课时**：
-  1. 课程内容分别位于 [`src/lib/lessons/chapters/`](src/lib/lessons/chapters)（`build-agent`）和 [`src/lib/lessons/coding/`](src/lib/lessons/coding)（`coding-agent`），在 [`src/lib/lessons/catalog.ts`](src/lib/lessons/catalog.ts) 与 [`src/lib/courses.ts`](src/lib/courses.ts) 中登记。
+  1. 课程内容分别位于 [`src/lib/lessons/chapters/`](src/lib/lessons/chapters)（`build-agent`）、[`src/lib/lessons/coding/`](src/lib/lessons/coding)（`coding-agent`）和 [`src/lib/lessons/harness/`](src/lib/lessons/harness)（`agent-harness`），在 [`src/lib/lessons/catalog.ts`](src/lib/lessons/catalog.ts) 与 [`src/lib/courses.ts`](src/lib/courses.ts) 中登记。
   2. 修改起点代码或练习代码后，运行 `pnpm format:lessons` 保证代码格式一致。
   3. 同步更新 `src/i18n/lessons/<locale>.json`（或 UI 文案对应的 `src/i18n/messages/<locale>.json`）。
 - **提交前验证**：确保 `pnpm test`、`pnpm lint`、`pnpm typecheck` 与 `pnpm build` 全部通过。
@@ -277,3 +295,4 @@ pnpm exec tsx --test tests/i18n.test.ts
   - [ADR 0006：模型决策与程序校验](docs/adr/0006-model-decisions-and-program-validation.md)
   - [ADR 0007：持久化任务检查点](docs/adr/0007-durable-task-checkpoints.md)
   - [ADR 0010：单文件跟写课时](docs/adr/0010-single-file-type-along-lessons.md)
+  - [ADR 0011：Harness 的 transformContext 不覆盖持久 input](docs/adr/0011-harness-transform-context-non-mutating.md)

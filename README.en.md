@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white" alt="React 19" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5" />
   <img src="https://img.shields.io/badge/Sandbox-QuickJS_WASM-1f7a4d" alt="QuickJS WASM" />
-  <img src="https://img.shields.io/badge/Courses-2_courses_%2F_78_lessons-1a4be0" alt="2 Courses / 78 Lessons" />
+  <img src="https://img.shields.io/badge/Courses-3_courses_%2F_105_lessons-1a4be0" alt="3 Courses / 105 Lessons" />
   <img src="https://img.shields.io/badge/i18n-6_Languages-5a4be0" alt="6 Languages" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1f7a4d" alt="MIT License" /></a>
 </p>
@@ -59,15 +59,16 @@
 
 ## Course Overview
 
-The site currently includes **2 standalone courses totaling 78 lessons** (5–10 minutes each, executed directly in an in-browser QuickJS sandbox):
+The site currently includes **3 standalone courses totaling 105 lessons** (5–10 minutes each, executed directly in an in-browser QuickJS sandbox):
 
 | Course | Course ID | Required | Electives | Key Outcome & Practice Environment |
 | --- | --- | --- | --- | --- |
 | **Build an Agent from Scratch** | `build-agent` | 9 ch · 39 lessons | 8 lessons (E1–E8) | Progress from a single model call to tools, loops, context, structured output, retries, safety boundaries, and evals; pass capstone 8.1 to download `my-mini-agent.zip` (~150 lines) and run locally with Bun / Node.js 24 |
 | **Build a Coding Agent from Scratch** | `coding-agent` | 8 ch · 28 lessons | 3 lessons (E1–E3) | Modeled on open-source `pi` (MIT), run real `npm test` in the in-memory virtual repo `shop`, implement `read`/`write`/`edit`/`bash`, system prompts, `AGENTS.md`, compaction, safety hooks, and a JSONL session tree, culminating in `mini pi` |
+| **Build an Agent Harness from Scratch** | `agent-harness` | 8 ch · 23 lessons | 4 lessons (E1–E4) | Build the control layer around a coding agent across 5 event points in the in-memory multi-module repo `billing`: extension pipelines, test stop gates, Plan Mode, Skills, prefix stability, parallel sub-agents, and Overlay Worktree three-way merges with review, culminating in `mini-harness` |
 
 <details>
-<summary>Expand full chapter outlines for both courses</summary>
+<summary>Expand full chapter outlines for all three courses</summary>
 
 ### 1. Build an Agent from Scratch (`build-agent`)
 
@@ -98,6 +99,20 @@ The site currently includes **2 standalone courses totaling 78 lessons** (5–10
 | 7 | Capstone | Requirements and checks only: assemble `mini pi` to fix the entire `shop` project | 1 |
 | E | Electives (E1–E3) | Loop progress events, human-only diffs, and confirmation policies in headless mode | 3 |
 
+### 3. Build an Agent Harness from Scratch (`agent-harness`)
+
+| Ch | Topic | Goal | Lessons |
+| :-: | --- | --- | :-: |
+| 0 | Harness Skeleton | Compose multiple hooks into a pipeline and append dynamic state to each request | 2 |
+| 1 | Feedback, Stop Gates, and Rollback | Run module tests after edits, gate stopping on the full suite, roll back on failure, and break doom loops | 4 |
+| 2 | Modes and Task Lists | Implement read-only Plan Mode without changing tools, gate switching on approval, and track multi-step plans | 4 |
+| 3 | Skills | Index only skill frontmatter in the system prompt and load skill bodies and references on demand | 2 |
+| 4 | Context Budget and Prefix Stability | Measure shared prefix bytes across turns, spill oversized outputs to `/tmp`, batch-prune old results, and restore state after compaction | 4 |
+| 5 | Sub-Agents | Delegate exploration in isolated contexts, enforce role allowlists and depth limits, and propagate abort signals | 3 |
+| 6 | Isolation, Merge, and Review | Give parallel sub-agents copy-on-write overlays, run file-level three-way merges, and add an independent review loop | 3 |
+| 7 | Capstone | Requirements and checks only: assemble `mini-harness` and add one custom policy of your own | 1 |
+| E | Electives (E1–E4) | Permission rule tables, Tool Search, bare-loop vs. harness evals, and cross-sub-agent token budgets | 4 |
+
 </details>
 
 ---
@@ -115,11 +130,11 @@ The site currently includes **2 standalone courses totaling 78 lessons** (5–10
 ## Key Features
 
 - **In-browser QuickJS WASM sandbox**: Strips TypeScript types with `ts-blank-space` inside a Web Worker and executes inside a `quickjs-emscripten` sandbox, supporting infinite-loop interruption, timeout protection, streaming output, live execution traces, and interactive `confirm()` dialogs.
-- **End-to-end inspection panels**: The lesson workspace includes six built-in panels: **Output**, **Trace**, **Checks**, **Session** (JSONL tree), **Project** (file tree & line-by-line diff), and **Provided** (helper source code).
+- **End-to-end inspection panels**: The lesson workspace includes seven built-in panels: **Output**, **Trace** (with nested sub-agent runs and shared prefix bytes), **Checks**, **Harness** (lesson-gated `harness.state` and prefix stats), **Session** (JSONL tree), **Project** (file tree & line-by-line diff), and **Provided** (helper source code).
 - **Aligned with the OpenAI Responses API**: Write `client.responses.create(...)`, `input`, `function_call`, and `function_call_output` directly so lesson code ports cleanly to the official SDK. When using a real model, requests go straight from the browser to the target endpoint without passing through our servers (see [ADR 0003](docs/adr/0003-transient-model-credentials.md)).
 - **Runnable local capstone export**: After passing `build-agent` capstone 8.1, download `my-mini-agent.zip` (containing `mini-agent.ts`, `runtime.ts`, `checks.ts`, and `README.md`) in one click and run it locally with `bun` or `node` (Node.js 24+).
 - **Zero-signup local-only storage**: Progress, code drafts, split-pane widths, and hint states stay in browser `localStorage` and are never uploaded to a server.
-- **Native multilingual support**: Built on [`next-intl`](https://next-intl.dev) (MIT) and Next.js 16 `proxy.ts`, covering the site UI, all 78 lessons, and the sandbox mock runtime across 6 languages, with automatic locale negotiation, persistent manual switching, and `hreflang` metadata.
+- **Native multilingual support**: Built on [`next-intl`](https://next-intl.dev) (MIT) and Next.js 16 `proxy.ts`, covering the site UI, all 105 lessons, and the sandbox mock runtime across 6 languages, with automatic locale negotiation, persistent manual switching, and `hreflang` metadata.
 
 ---
 
@@ -163,7 +178,7 @@ Once running, open [http://localhost:4000](http://localhost:4000) (automatically
 | Route | Description |
 | --- | --- |
 | `/[locale]` | Homepage (learning method, live visual previews, and course entry points) |
-| `/[locale]/courses/[courseId]` | Course landing page and full outline (`build-agent` / `coding-agent`) |
+| `/[locale]/courses/[courseId]` | Course landing page and full outline (`build-agent` / `coding-agent` / `agent-harness`) |
 | `/[locale]/learn/[courseId]` | Course catalog (chapter list and local pass progress) |
 | `/[locale]/learn/[courseId]/[lessonId]` | Lesson workspace (lesson text, code editor, Run/Submit, and inspection panels) |
 
@@ -178,7 +193,7 @@ Legacy routes (such as `/learn/<lessonId>`, `/lessons`, and `/curriculum`) remai
 | `pnpm dev` | Prepare the sandbox runtime and start the dev server on port `4000` |
 | `pnpm build` | Prepare the sandbox runtime and build for production (including static prerendering for 6 languages) |
 | `pnpm start` | Start the production server |
-| `pnpm test` | Run the full test suite (all 78 lesson sandboxes, mock shell, traces, sessions, real-model bridge, export bundle, and 6-language i18n checks) |
+| `pnpm test` | Run the full test suite (all 105 lesson sandboxes, mock shell, traces, sessions, real-model bridge, export bundle, and 6-language i18n checks) |
 | `pnpm lint` | Run ESLint checks |
 | `pnpm typecheck` | Generate Next.js route types and run strict TypeScript type checking |
 | `pnpm format:lessons` | Format starter code and reference solutions for all lessons with Prettier |
@@ -187,8 +202,9 @@ Legacy routes (such as `/learn/<lessonId>`, `/lessons`, and `/curriculum`) remai
 Run targeted tests on demand:
 
 ```sh
-# Verify all lessons in the coding-agent course only
+# Verify all lessons in the coding-agent or agent-harness course only
 COURSE=coding-agent pnpm exec tsx --test tests/lessons.test.ts
+COURSE=agent-harness pnpm exec tsx --test tests/lessons.test.ts
 
 # Verify dictionaries, lesson translation structure, and locale negotiation for all 6 languages
 pnpm exec tsx --test tests/i18n.test.ts
@@ -223,7 +239,7 @@ pnpm exec tsx --test tests/i18n.test.ts
 │   ├── components/
 │   │   ├── ui/                       # Base UI / shadcn primitives
 │   │   ├── site/                     # Marketing nav, visual preview cards, and language switcher
-│   │   └── lessons/                  # Workspace, editor, trace/project/session panels, real-model settings
+│   │   └── lessons/                  # Workspace, editor, trace/harness/project/session panels, real-model settings
 │   ├── i18n/
 │   │   ├── config.ts                 # Metadata for all 6 languages
 │   │   ├── routing.ts                # next-intl routing config, negotiation, and hreflang generation
@@ -236,7 +252,9 @@ pnpm exec tsx --test tests/i18n.test.ts
 │       └── lessons/
 │           ├── catalog.ts            # Main entry point for lesson data
 │           ├── chapters/             # Build an Agent from Scratch chapters 0–8 & electives E1–E8
-│           ├── coding/               # Build a Coding Agent from Scratch chapters & virtual repo runtime
+│           ├── coding/               # Build a Coding Agent from Scratch chapters & shop virtual repo runtime
+│           ├── harness/              # Build an Agent Harness from Scratch chapters, billing repo, and harness runtime
+│           ├── shared-coding-runtime.ts # Virtual fs, mock shell, and test runner shared by coding-agent & agent-harness
 │           ├── export/               # Capstone zip generator (mini-agent.ts / runtime.ts / checks.ts)
 │           ├── guest-runtime.ts      # Shared sandbox runtime & deterministic mock model
 │           ├── real-model.ts         # Browser-direct real-model bridge & SSE parser
@@ -253,7 +271,7 @@ pnpm exec tsx --test tests/i18n.test.ts
 ## Contributing and Adding Courses
 
 - **Editing or adding lessons**:
-  1. Lesson content lives in [`src/lib/lessons/chapters/`](src/lib/lessons/chapters) (`build-agent`) and [`src/lib/lessons/coding/`](src/lib/lessons/coding) (`coding-agent`), registered in [`src/lib/lessons/catalog.ts`](src/lib/lessons/catalog.ts) and [`src/lib/courses.ts`](src/lib/courses.ts).
+  1. Lesson content lives in [`src/lib/lessons/chapters/`](src/lib/lessons/chapters) (`build-agent`), [`src/lib/lessons/coding/`](src/lib/lessons/coding) (`coding-agent`), and [`src/lib/lessons/harness/`](src/lib/lessons/harness) (`agent-harness`), registered in [`src/lib/lessons/catalog.ts`](src/lib/lessons/catalog.ts) and [`src/lib/courses.ts`](src/lib/courses.ts).
   2. After changing starter or exercise code, run `pnpm format:lessons` to keep code formatting consistent.
   3. Update `src/i18n/lessons/<locale>.json` (or `src/i18n/messages/<locale>.json` for UI copy) accordingly.
 - **Pre-submission verification**: Make sure `pnpm test`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` all pass.
@@ -277,3 +295,4 @@ This project is open-sourced under the [MIT License](LICENSE). Third-party open-
   - [ADR 0006: Model Decisions & Program Validation](docs/adr/0006-model-decisions-and-program-validation.md)
   - [ADR 0007: Durable Task Checkpoints](docs/adr/0007-durable-task-checkpoints.md)
   - [ADR 0010: Single-File Type-Along Lessons](docs/adr/0010-single-file-type-along-lessons.md)
+  - [ADR 0011: Harness `transformContext` Does Not Overwrite Persistent Input](docs/adr/0011-harness-transform-context-non-mutating.md)
