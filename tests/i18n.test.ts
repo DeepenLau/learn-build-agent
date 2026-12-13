@@ -459,6 +459,7 @@ test('全部 5 种目标语言的运行时词典完整、正则合法，且在�
       ['agent-harness', 'tail-reminder'],
       ['agent-harness', 'load-skill'],
       ['agent-harness', 'agent-types'],
+      ['agent-harness', 'tool-search'],
     ] as const) {
       const lesson = await getLocalizedLesson(locale, courseId, lessonId);
       assert.ok(lesson);

@@ -2546,7 +2546,8 @@
         "grepTool": "在專案檔案裡按文字搜尋。",
         "confirm": "await confirm(question) 彈出確認框，回傳 true（同意）或 false（拒絕）。",
         "runCommand": "runCommand(command, { signal }) 在模擬 shell 裡執行一條指令，回傳 { exitCode, output }。",
-        "agentLoop": "模型與工具之間的基礎迴圈，支援在事件點接入 Harness Hook。"
+        "agentLoop": "模型與工具之間的基礎迴圈，支援在事件點接入 Harness Hook。",
+        "toolCatalog": "12 個記憶體計費與維運工具目錄（get_invoice、issue_refund、export_ledger 等），用來模擬大型工具集。"
       },
       "sinceFormat": "{num} 起"
     }
@@ -2906,6 +2907,22 @@
     "已写好：扫描所有技能的元信息、目录路径和正文": "已寫好：掃描所有技能的元資訊、目錄路徑和正文",
     "TODO：把正文拼进了系统提示词，既改动了前缀，也没返回 baseDir": "TODO：把正文拼進了系統提示詞，既改動了前綴，也沒回傳 baseDir",
     "记录已加载技能名，把 baseDir 和正文作为工具结果返回，不改系统提示词": "記錄已載入技能名，把 baseDir 和正文作為工具結果回傳，不改系統提示詞",
+    "已提供：readTool、editTool、writeTool、bashTool、confirm()、agentLoop()、createHarness()（0.1 写过）": "已提供：readTool、editTool、writeTool、bashTool、confirm()、agentLoop()、createHarness()（0.1 寫過）",
+    "已写好：通配符匹配与目标参数提取": "已寫好：萬用字元比對與目標參數擷取",
+    "TODO：还停留在散落的正则，只拦 git push，没有按规则表判定": "TODO：還停留在散落的正則，只攔 git push，沒有按規則表判定",
+    "TODO：只处理了 deny，没有处理 ask，也没走 confirm()": "TODO：只處理了 deny，沒有處理 ask，也沒走 confirm()",
+    "收集全部命中的规则，按 deny > ask > allow 判定，都没命中则默认 ask": "收集全部命中的規則，按 deny > ask > allow 判定，都沒命中則預設 ask",
+    "allow 放行，deny 直接拦截，ask 走 confirm() 询问用户": "allow 放行，deny 直接攔截，ask 走 confirm() 詢問使用者",
+    "已提供：toolCatalog（12 个内存工具目录）、agentLoop()": "已提供：toolCatalog（12 個記憶體工具目錄）、agentLoop()",
+    "已写好：统计当前工具列表的 schema 字符数": "已寫好：統計目前工具清單的 schema 字元數",
+    "TODO：把每个工具的完整描述也拼进了系统提示词": "TODO：把每個工具的完整描述也拼進了系統提示詞",
+    "TODO：没有按关键词查找目录，也没有激活匹配的工具": "TODO：沒有按關鍵字搜尋目錄，也沒有啟用比對到的工具",
+    "TODO：一次性把 12 个工具的完整 schema 全部塞进了首轮请求": "TODO：一次性把 12 個工具的完整 schema 全部塞進了首輪請求",
+    "只列出工具名，不放 description 和参数 schema": "只列出工具名，不放 description 和參數 schema",
+    "按关键词匹配 name 或 description，激活去重后返回完整 schema": "按關鍵字比對 name 或 description，啟用去重後回傳完整 schema",
+    "初始只注册 tool_search，不再把全部工具一次性塞进请求": "初始只註冊 tool_search，不再把全部工具一次性塞進請求",
+    "平台提供的 12 个内存计费与运维工具目录（节选 2 个示例）": "平台提供的 12 個記憶體計費與維運工具目錄（節選 2 個範例）",
+    "其余 10 个工具：create_invoice, void_invoice, get_refund_status, get_customer,": "其餘 10 個工具：create_invoice, void_invoice, get_refund_status, get_customer,",
     "TODO：写一个 spawnAgentTool，把探索放进独立上下文的子循环里": "TODO：寫一個 spawnAgentTool，把探索放進獨立上下文的子迴圈裡",
     "用全新的 input 数组启动子循环，只把最终文本结论交回父 Agent": "用全新的 input 陣列啟動子迴圈，只把最終文字結論交回父 Agent",
     "把 spawnAgentTool 放进父 Agent 的工具列表，让它把探索派出去": "把 spawnAgentTool 放進父 Agent 的工具列表，讓它把探索派出去",

@@ -46,6 +46,7 @@ export const PROVIDED_NAMES = [
   'createHarness',
   'parseFrontmatter',
   'buildSkillIndex',
+  'toolCatalog',
 ] as const;
 
 export type ProvidedName = (typeof PROVIDED_NAMES)[number];
