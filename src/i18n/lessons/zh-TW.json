@@ -2534,7 +2534,12 @@
     "agent-harness": {
       "extras": {
         "agentLoop.transformContext": "每次請求前建構傳給模型的 input 副本，不覆蓋持久對話",
-        "createHarness.transformContext": "依註冊順序鏈式處理每次請求傳給模型的 input"
+        "createHarness.transformContext": "依註冊順序鏈式處理每次請求傳給模型的 input",
+        "agentLoop.afterToolCall": "工具執行後可改寫回傳給模型的 output 與 isError",
+        "agentLoop.onStop": "模型準備結束時執行的停機門禁，回傳 { block: true, reason } 會強制續跑",
+        "agentLoop.maxStops": "停機門禁最多連續強制續跑幾次，預設 3 次",
+        "createHarness.afterToolCall": "依註冊順序鏈式改寫工具的 output 與 isError",
+        "createHarness.onStop": "彙總所有擴充的停機門禁，合併所有攔截原因"
       },
       "sim": {
         "readTool": "讀取 billing 專案裡的檔案內容。",
@@ -2897,6 +2902,27 @@
     "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 3.3 课）": "平台提供的基礎工具（完整寫法見《從零寫一個 coding agent》第 3.3 課）",
     "平台提供的基础循环（简化版，逻辑和本课运行的一样）": "平台提供的基礎迴圈（簡化版，邏輯與本課執行的一樣）",
     "只生成本次请求的副本，不覆盖持久 input": "只產生本次請求的副本，不覆蓋持久 input",
-    "按注册顺序链式处理本次请求的 input": "依註冊順序鏈式處理本次請求的 input"
+    "按注册顺序链式处理本次请求的 input": "依註冊順序鏈式處理本次請求的 input",
+    "已提供：readTool、writeTool、editTool、runCommand()、agentLoop()、createHarness()": "已提供：readTool、writeTool、editTool、runCommand()、agentLoop()、createHarness()",
+    "已写好：把 src/x.js 或 test/x.test.js 映射到对应的模块测试文件": "已寫好：把 src/x.js 或 test/x.test.js 對應到相應的模組測試檔案",
+    "TODO：什么都没跑，模型改坏 src/price.js 也不知道测试挂了": "TODO：什麼都沒跑，模型改壞 src/price.js 也不知道測試掛了",
+    "只在 edit 或 write 成功之后，跑对应模块的测试并把结果拼回输出": "只在 edit 或 write 成功之後，執行對應模組的測試並把結果接回輸出",
+    "已写好：1.1 的模块测试扩展（改完只跑对应模块的测试）": "已寫好：1.1 的模組測試擴充（改完只跑對應模組的測試）",
+    "TODO：直接放行，test/cart.test.js 挂了也不会拦住模型": "TODO：直接放行，test/cart.test.js 掛了也不會攔住模型",
+    "准备停下前跑全量测试，有失败就拦截并把测试报错交回循环": "準備停下前跑全量測試，有失敗就攔截並把測試報錯交回迴圈",
+    "已写好：把 src/ 和 test/ 下全部文件拍成一份快照，以及从快照恢复": "已寫好：把 src/ 和 test/ 下全部檔案拍成一份快照，以及從快照還原",
+    "TODO：写文件前没拍快照，后面失败时无处回退": "TODO：寫檔案前沒拍快照，後面失敗時無處回退",
+    "TODO：门禁放弃时没回退，项目留着半成品坏代码": "TODO：門禁放棄時沒回退，專案留著半成品壞程式碼",
+    "每次 edit/write 前检查测试：只有当前全绿，才更新最近绿灯快照": "每次 edit/write 前檢查測試：只有目前全綠，才更新最近綠燈快照",
+    "门禁达到续跑上限且测试仍失败时，恢复最近一份绿灯快照": "門禁達到續跑上限且測試仍失敗時，還原最近一份綠燈快照",
+    "已提供：readTool、editTool、agentLoop()、createHarness()": "已提供：readTool、editTool、agentLoop()、createHarness()",
+    "TODO：直接原样返回，键顺序或空白变化就会绕过重复检测": "TODO：直接原樣回傳，鍵順序或空白變化就會繞過重複偵測",
+    "TODO：每次都用空数组，没有跨轮次记录，永远拦不住连续重试": "TODO：每次都用空陣列，沒有跨輪次記錄，永遠攔不住連續重試",
+    "字符串压空白、数组逐项处理、对象按键名排序": "字串壓縮空白、陣列逐項處理、物件依鍵名排序",
+    "在 state.recentCalls 里跨轮次维护最近 3 次调用签名": "在 state.recentCalls 裡跨輪次維護最近 3 次呼叫簽章",
+    "工具执行后可改写 output 和 isError": "工具執行後可改寫 output 和 isError",
+    "准备停下前过停机门禁，超过 maxStops 次强制停止": "準備停下前過停機門禁，超過 maxStops 次強制停止",
+    "按注册顺序链式改写工具的 output 和 isError": "依註冊順序鏈式改寫工具的 output 和 isError",
+    "汇总所有扩展的停机门禁，合并所有拦截原因": "彙總所有擴充的停機門禁，合併所有攔截原因"
   }
 }

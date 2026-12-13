@@ -2534,7 +2534,12 @@
     "agent-harness": {
       "extras": {
         "agentLoop.transformContext": "リクエストごとにモデルへ渡す input のコピーを作り、永続履歴を上書きしません",
-        "createHarness.transformContext": "各拡張の transformContext を登録順に連結してリクエスト入力を処理します"
+        "createHarness.transformContext": "各拡張の transformContext を登録順に連結してリクエスト入力を処理します",
+        "agentLoop.afterToolCall": "ツール実行後にモデルへ返す output と isError を書き換えられます",
+        "agentLoop.onStop": "モデルが終了しようとしたときに動く停止ゲート。{ block: true, reason } を返すと続行を強制します",
+        "agentLoop.maxStops": "onStop による連続強制続行の上限回数（既定 3 回）",
+        "createHarness.afterToolCall": "各拡張の afterToolCall を登録順に連結し output と isError を更新します",
+        "createHarness.onStop": "すべての拡張の onStop を実行し、ブロック理由を結合して返します"
       },
       "sim": {
         "readTool": "billing プロジェクト内のファイルを読み込みます。",
@@ -2897,6 +2902,27 @@
     "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 3.3 课）": "プラットフォーム提供の基本ツール（完全版は『ゼロから作る coding agent』3.3 を参照）",
     "平台提供的基础循环（简化版，逻辑和本课运行的一样）": "プラットフォーム提供の基本ループ（本レッスンで動くものと同じ簡易版）",
     "只生成本次请求的副本，不覆盖持久 input": "今回リクエスト用のコピーだけを作り、永続 input は上書きしない",
-    "按注册顺序链式处理本次请求的 input": "登録順に今回のリクエスト用 input を連結処理する"
+    "按注册顺序链式处理本次请求的 input": "登録順に今回のリクエスト用 input を連結処理する",
+    "已提供：readTool、writeTool、editTool、runCommand()、agentLoop()、createHarness()": "提供済み：readTool、writeTool、editTool、runCommand()、agentLoop()、createHarness()",
+    "已写好：把 src/x.js 或 test/x.test.js 映射到对应的模块测试文件": "作成済み：src/x.js または test/x.test.js を対応するモジュールテストに対応づける",
+    "TODO：什么都没跑，模型改坏 src/price.js 也不知道测试挂了": "TODO：何も実行しないため、src/price.js を壊してもテスト失敗に気づかない",
+    "只在 edit 或 write 成功之后，跑对应模块的测试并把结果拼回输出": "edit または write の成功後に対応モジュールのテストを実行して結果を追加する",
+    "已写好：1.1 的模块测试扩展（改完只跑对应模块的测试）": "作成済み：1.1 のモジュールテスト拡張（編集モジュールのテストだけ実行）",
+    "TODO：直接放行，test/cart.test.js 挂了也不会拦住模型": "TODO：そのまま終了を許可するため、test/cart.test.js が落ちても止められない",
+    "准备停下前跑全量测试，有失败就拦截并把测试报错交回循环": "停止前に全テストを実行し、失敗があればブロックしてエラーをループへ戻す",
+    "已写好：把 src/ 和 test/ 下全部文件拍成一份快照，以及从快照恢复": "作成済み：src/ と test/ 配下の全ファイルをスナップショット保存・復元する",
+    "TODO：写文件前没拍快照，后面失败时无处回退": "TODO：書き込み前にスナップショットを取らず、失敗時に戻せない",
+    "TODO：门禁放弃时没回退，项目留着半成品坏代码": "TODO：ゲートが諦めても戻さず、壊れた変更がプロジェクトに残る",
+    "每次 edit/write 前检查测试：只有当前全绿，才更新最近绿灯快照": "edit/write の前にテストを確認し、全件通過しているときだけ最新グリーンを保存",
+    "门禁达到续跑上限且测试仍失败时，恢复最近一份绿灯快照": "続行上限に達してもテストが失敗のままなら最後のグリーンスナップショットへ復元",
+    "已提供：readTool、editTool、agentLoop()、createHarness()": "提供済み：readTool、editTool、agentLoop()、createHarness()",
+    "TODO：直接原样返回，键顺序或空白变化就会绕过重复检测": "TODO：そのまま返すため、キー順や空白の違いで重複検知をすり抜ける",
+    "TODO：每次都用空数组，没有跨轮次记录，永远拦不住连续重试": "TODO：毎回空配列になるためターンをまたいで記録できず、連続リトライを止められない",
+    "字符串压空白、数组逐项处理、对象按键名排序": "文字列の空白を正規化し、配列は各要素を処理し、オブジェクトはキー順に並べ替える",
+    "在 state.recentCalls 里跨轮次维护最近 3 次调用签名": "state.recentCalls にターンをまたいで直近 3 回の呼び出し署名を保持する",
+    "工具执行后可改写 output 和 isError": "ツール実行後に output と isError を書き換えられる",
+    "准备停下前过停机门禁，超过 maxStops 次强制停止": "停止前に停止ゲートを実行し、maxStops を超えたら強制終了する",
+    "按注册顺序链式改写工具的 output 和 isError": "登録順に afterToolCall を連結して output と isError を更新する",
+    "汇总所有扩展的停机门禁，合并所有拦截原因": "全拡張の onStop を集約し、ブロック理由を結合して返す"
   }
 }

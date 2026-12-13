@@ -2534,7 +2534,12 @@
     "agent-harness": {
       "extras": {
         "agentLoop.transformContext": "Construye una copia de input para cada petición sin sobrescribir el historial persistente",
-        "createHarness.transformContext": "Encadena los transformContext de las extensiones en orden de registro"
+        "createHarness.transformContext": "Encadena los transformContext de las extensiones en orden de registro",
+        "agentLoop.afterToolCall": "Permite modificar output e isError después de ejecutar una herramienta",
+        "agentLoop.onStop": "Puerta de parada antes de terminar; devolver { block: true, reason } fuerza otra vuelta",
+        "agentLoop.maxStops": "Máximo de continuaciones forzadas consecutivas por onStop (por defecto 3)",
+        "createHarness.afterToolCall": "Encadena los afterToolCall de las extensiones en orden para ajustar output e isError",
+        "createHarness.onStop": "Ejecuta todos los onStop de las extensiones y combina los motivos de bloqueo"
       },
       "sim": {
         "readTool": "Lee el contenido de un archivo en el proyecto billing.",
@@ -2897,6 +2902,27 @@
     "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 3.3 课）": "Herramienta base de la plataforma (ver coding agent 3.3)",
     "平台提供的基础循环（简化版，逻辑和本课运行的一样）": "Bucle base de la plataforma (versión simplificada fiel al entorno)",
     "只生成本次请求的副本，不覆盖持久 input": "Crea una copia por petición sin sobrescribir el input persistente",
-    "按注册顺序链式处理本次请求的 input": "Encadena el procesamiento del input de esta petición en orden de registro"
+    "按注册顺序链式处理本次请求的 input": "Encadena el procesamiento del input de esta petición en orden de registro",
+    "已提供：readTool、writeTool、editTool、runCommand()、agentLoop()、createHarness()": "Provisto: readTool, writeTool, editTool, runCommand(), agentLoop(), createHarness()",
+    "已写好：把 src/x.js 或 test/x.test.js 映射到对应的模块测试文件": "Ya escrito: asigna src/x.js o test/x.test.js a su archivo de test correspondiente",
+    "TODO：什么都没跑，模型改坏 src/price.js 也不知道测试挂了": "TODO: no ejecuta nada, así que el modelo nunca sabe que rompió src/price.js",
+    "只在 edit 或 write 成功之后，跑对应模块的测试并把结果拼回输出": "Ejecuta el test del módulo tras edit/write exitoso y adjunta la salida",
+    "已写好：1.1 的模块测试扩展（改完只跑对应模块的测试）": "Ya escrito: extensión de tests por módulo de 1.1 (solo corre el test editado)",
+    "TODO：直接放行，test/cart.test.js 挂了也不会拦住模型": "TODO: deja terminar aunque test/cart.test.js esté fallando",
+    "准备停下前跑全量测试，有失败就拦截并把测试报错交回循环": "Ejecuta todos los tests antes de parar; bloquea y devuelve los fallos al bucle",
+    "已写好：把 src/ 和 test/ 下全部文件拍成一份快照，以及从快照恢复": "Ya escrito: toma una instantánea de src/ y test/ y restaura desde ella",
+    "TODO：写文件前没拍快照，后面失败时无处回退": "TODO: no guarda instantánea antes de escribir y no puede revertir al fallar",
+    "TODO：门禁放弃时没回退，项目留着半成品坏代码": "TODO: no revierte cuando la puerta se rinde y deja código roto en el proyecto",
+    "每次 edit/write 前检查测试：只有当前全绿，才更新最近绿灯快照": "Comprueba los tests antes de cada edit/write: actualiza lastGreen solo si pasan",
+    "门禁达到续跑上限且测试仍失败时，恢复最近一份绿灯快照": "Restaura la última instantánea verde al alcanzar el límite si los tests siguen rojos",
+    "已提供：readTool、editTool、agentLoop()、createHarness()": "Provisto: readTool, editTool, agentLoop(), createHarness()",
+    "TODO：直接原样返回，键顺序或空白变化就会绕过重复检测": "TODO: devuelve tal cual; reordenar claves o espacios evade la detección",
+    "TODO：每次都用空数组，没有跨轮次记录，永远拦不住连续重试": "TODO: usa un array nuevo cada vez sin rastrear entre turnos; nunca bloquea",
+    "字符串压空白、数组逐项处理、对象按键名排序": "Normaliza espacios en cadenas, recorre arrays y ordena claves de objetos",
+    "在 state.recentCalls 里跨轮次维护最近 3 次调用签名": "Mantiene las últimas 3 firmas entre turnos en state.recentCalls",
+    "工具执行后可改写 output 和 isError": "Permite reescribir output e isError tras ejecutar la herramienta",
+    "准备停下前过停机门禁，超过 maxStops 次强制停止": "Pasa por onStop antes de acabar; detiene al superar maxStops",
+    "按注册顺序链式改写工具的 output 和 isError": "Encadena afterToolCall en orden para actualizar output e isError",
+    "汇总所有扩展的停机门禁，合并所有拦截原因": "Reúne todos los onStop y une los motivos de bloqueo"
   }
 }

@@ -436,6 +436,64 @@ test('agent-harness 每一课已提供的函数都能预览，卡片代码都能
   const harness02 = providedPreviews(course.lessons['tail-reminder']).find((p) => p.name === 'createHarness');
   assert.equal(harness02?.from?.id, 'hook-pipeline');
   assert.match(harness02?.code ?? '', /\/\/ 0\.2 起：/);
+  assert.doesNotMatch(loop02, /afterToolCall/);
+  const loop11 = providedPreviews(course.lessons['module-tests']).find((p) => p.name === 'agentLoop')?.code ?? '';
+  assert.match(loop11, /afterToolCall\?: .*; \/\/ 1\.1 起/);
+  assert.doesNotMatch(loop11, /onStop/);
+  const harness11 = providedPreviews(course.lessons['module-tests']).find((p) => p.name === 'createHarness')?.code ?? '';
+  assert.match(harness11, /\/\/ 1\.1 起：/);
+  assert.doesNotMatch(harness11, /async function onStop/);
+  const loop12 = providedPreviews(course.lessons['stop-gate']).find((p) => p.name === 'agentLoop')?.code ?? '';
+  assert.match(loop12, /onStop\?: .*; \/\/ 1\.2 起/);
+  assert.match(loop12, /maxStops\?: number; \/\/ 1\.2 起/);
+  const harness12 = providedPreviews(course.lessons['stop-gate']).find((p) => p.name === 'createHarness')?.code ?? '';
+  assert.match(harness12, /\/\/ 1\.2 起：/);
+});
+
+test('agent-harness 的 createHarness 链式组合 afterToolCall、合并多条 onStop 原因，并默认 3 次续跑上限', async () => {
+  const js = compile(`
+    async function main() {
+      const h = createHarness({
+        extensions: [
+          {
+            afterToolCall(ev: any) { return { output: ev.output + "|a" }; },
+            onStop() { return { block: true, reason: "reason-1" }; },
+          },
+          {
+            afterToolCall(ev: any) { return { isError: ev.output.endsWith("|a") }; },
+            onStop() { return { block: true, reason: "reason-2" }; },
+          },
+        ],
+      });
+      const after = await h.afterToolCall({ toolName: "edit", input: {}, output: "ok", isError: false });
+      const stop = await h.onStop({ text: "done", input: [], stopCount: 0, maxStops: 3 });
+      const loop = await agentLoop({
+        tools: [],
+        input: [{ role: "user", content: "测试 onStop 默认上限" }],
+        onStop: h.onStop,
+      });
+      console.log(JSON.stringify({ after, stop, stoppedBy: loop.stoppedBy, stopReason: loop.stopReason }));
+    }
+  `);
+  const out = await runLesson({
+    mode: 'run',
+    js,
+    exports: ['main'],
+    provides: ['createHarness', 'agentLoop'],
+    course: 'agent-harness',
+    timeMs: 3000,
+  });
+  assert.equal(out.mode, 'run');
+  if (out.mode !== 'run') return;
+  assert.equal(out.error, null);
+  const actual = JSON.parse(out.logs.at(-1)!.t);
+  assert.deepEqual(actual.after, { output: 'ok|a', isError: true });
+  assert.deepEqual(actual.stop, { block: true, reason: 'reason-1\n\nreason-2' });
+  assert.equal(actual.stoppedBy, 'stop-cap');
+  assert.equal(actual.stopReason, 'reason-1\n\nreason-2');
+  const stopSteps = out.trace.filter((s) => s.kind === 'tool' && s.name === 'onStop');
+  assert.equal(stopSteps.length, 4);
+  assert.equal(stopSteps.at(-1)?.args?.capped, true);
 });
 
 test('agent-harness 进度存在 agent-lab:lesson:agent-harness/<id> 下，不影响另外两门课', () => {

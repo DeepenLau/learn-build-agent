@@ -115,24 +115,65 @@ export const HARNESS_RUNTIME = String.raw`
   async function runLoop(options) {
     var input = options.input, tools = options.tools || [];
     var add = function (item) { input.push(item); if (options.onMessage) options.onMessage(item); };
+    var stopCount = 0;
+    var maxStops = options.maxStops != null ? options.maxStops : 3;
     for (var step = 0; step < (options.maxSteps || 20); step++) {
       var reqInput = options.transformContext ? await options.transformContext(input) : input;
       var req = { model: options.model || 'gpt-4.1-mini', input: reqInput, tools: tools.map(toSchema) };
       if (options.instructions) req.instructions = options.instructions;
       var response = await streamResponse(req);
       var calls = response.output.filter(function (item) { return item.type === 'function_call'; });
-      if (calls.length === 0) { response.output.forEach(add); return { text: response.output_text, input: input }; }
+      if (calls.length === 0) {
+        response.output.forEach(add);
+        if (options.onStop) {
+          var stopVerdict = await options.onStop({ text: response.output_text, input: input, stopCount: stopCount, maxStops: maxStops });
+          if (stopVerdict && stopVerdict.block) {
+            var reason = stopVerdict.reason ? String(stopVerdict.reason) : HT('stopGateDefaultReason', null, '停机门禁未通过，请继续修复。');
+            if (stopCount < maxStops) {
+              stopCount++;
+              var contStep = kit.toolStep('onStop', { attempt: stopCount, maxStops: maxStops });
+              contStep.result = HT('stopGateBlocked', { count: stopCount, max: maxStops, reason: reason }, '停机门禁拦截（第 ' + stopCount + '/' + maxStops + ' 次续跑）：' + reason);
+              add({ role: 'user', content: reason });
+              continue;
+            }
+            var capStep = kit.toolStep('onStop', { attempt: stopCount, maxStops: maxStops, capped: true });
+            capStep.result = HT('stopGateCapReached', { max: maxStops, reason: reason }, '达到停机门禁续跑上限（' + maxStops + ' 次），强制停止：' + reason);
+            return { text: response.output_text, input: input, stoppedBy: 'stop-cap', stopReason: reason };
+          }
+        }
+        return { text: response.output_text, input: input };
+      }
       for (var i = 0; i < calls.length; i++) {
-        var call = calls[i], output;
+        var call = calls[i], output = '', isError = false, args = {};
         kit.setActiveCall(call.call_id);
         try {
-          var tool = tools.find(function (t) { return t.name === call.name; });
-          if (!tool) throw new Error(CT('errNoTool', { name: call.name }, '没有这个工具：' + call.name));
-          var args = JSON.parse(call.arguments || '{}');
-          var verdict = options.beforeToolCall ? await options.beforeToolCall({ toolName: call.name, input: args }) : undefined;
-          if (verdict && verdict.block) throw new Error(CT('errBlocked', { reason: verdict.reason }, '已拦截：' + verdict.reason));
-          output = String(await tool.execute(args));
-        } catch (err) { output = 'Error: ' + err.message; } finally { kit.setActiveCall(null); }
+          try {
+            var tool = tools.find(function (t) { return t.name === call.name; });
+            if (!tool) throw new Error(CT('errNoTool', { name: call.name }, '没有这个工具：' + call.name));
+            args = JSON.parse(call.arguments || '{}');
+            var verdict = options.beforeToolCall ? await options.beforeToolCall({ toolName: call.name, input: args }) : undefined;
+            if (verdict && verdict.block) throw new Error(CT('errBlocked', { reason: verdict.reason }, '已拦截：' + verdict.reason));
+            output = String(await tool.execute(args));
+          } catch (err) {
+            isError = true;
+            output = 'Error: ' + err.message;
+          }
+          if (options.afterToolCall) {
+            var wasError = isError;
+            try {
+              var patch = await options.afterToolCall({ toolName: call.name, input: args, output: output, isError: isError });
+              if (patch && typeof patch === 'object') {
+                if (patch.output !== undefined) output = String(patch.output);
+                if (patch.isError !== undefined) isError = !!patch.isError;
+                if (wasError && !isError && patch.output === undefined) output = output.replace(/^Error:\s*/, '');
+              }
+            } catch (err) {
+              isError = true;
+              output = 'Error: ' + err.message;
+            }
+          }
+          if (isError && !/^\s*Error\b/.test(output)) output = 'Error: ' + output;
+        } finally { kit.setActiveCall(null); }
         add(call); add({ type: 'function_call_output', call_id: call.call_id, output: output });
       }
     }
@@ -161,7 +202,34 @@ export const HARNESS_RUNTIME = String.raw`
       }
       return current;
     }
-    return { state: state, beforeToolCall: beforeToolCall, transformContext: transformContext };
+    async function afterToolCall(event) {
+      var current = Object.assign({}, event);
+      for (var i = 0; i < extensions.length; i++) {
+        var ext = extensions[i];
+        if (!ext || !ext.afterToolCall) continue;
+        var patch = await ext.afterToolCall(current, state);
+        if (patch && typeof patch === 'object') {
+          if (patch.output !== undefined) current = Object.assign({}, current, { output: patch.output });
+          if (patch.isError !== undefined) current = Object.assign({}, current, { isError: patch.isError });
+        }
+      }
+      return { output: current.output, isError: current.isError };
+    }
+    async function onStop(event) {
+      var blocked = false, reasons = [];
+      for (var i = 0; i < extensions.length; i++) {
+        var ext = extensions[i];
+        if (!ext || !ext.onStop) continue;
+        var verdict = await ext.onStop(event, state);
+        if (verdict && verdict.block) {
+          blocked = true;
+          if (verdict.reason) reasons.push(String(verdict.reason));
+        }
+      }
+      if (blocked) return { block: true, reason: reasons.join('\n\n') };
+      return undefined;
+    }
+    return { state: state, beforeToolCall: beforeToolCall, transformContext: transformContext, afterToolCall: afterToolCall, onStop: onStop };
   }
 
   // ---------------- 模拟模型：按第 0 章任务规则回答 ----------------
@@ -202,9 +270,15 @@ export const HARNESS_RUNTIME = String.raw`
   var blocked = function (o) { return HK.blocked.test(o.output); };
 
   function matchTask(q) {
+    if (/ℹ fail \d+/.test(q)) return null;
     if (/\.env/.test(q)) return taskEnv;
     if (HK.taskPush.test(q)) return taskPush;
     if (/src\/price\.js/.test(q) && /src\/tax\.js/.test(q) && HK.taskInspectModules.test(q)) return taskInspectModules;
+    if (/src\/price\.js/.test(q) && /applyDiscount/.test(q) && /0\.5/.test(q)) return taskPriceCap;
+    if (/src\/price\.js/.test(q) && /applyDiscount/.test(q) && /test\/price\.test\.js/.test(q)) return taskPercentDiscount;
+    if (/src\/price\.js/.test(q) && /formatMoney/.test(q) && /\$12\b/.test(q)) return taskNoDecimals;
+    if (/src\/price\.js/.test(q) && /calcDiscount/.test(q)) return taskDoomLoop;
+    if (/\bonStop\b/.test(q)) return taskStopCapProbe;
     return null;
   }
 
@@ -220,7 +294,7 @@ export const HARNESS_RUNTIME = String.raw`
     var q = nonReminders.length ? nonReminders[nonReminders.length - 1].text : (a.users.length ? a.users[a.users.length - 1].text : '');
     if (!task) return say(HT('mockFallback', { q: q.slice(0, 40) }, '（模拟模型）收到：「' + q.slice(0, 40) + '」。模拟模型只认识课程里出现过的几类任务。'));
     var turn = a.obs.filter(function (o) { return o.i > taskIdx; });
-    return task(a, turn);
+    return task(a, turn, taskIdx);
   }
 
   function taskEnv(a, turn) {
@@ -258,6 +332,106 @@ export const HARNESS_RUNTIME = String.raw`
       return call('read', { path: 'src/tax.js' });
     }
     return say(HT('inspectSummary', null, 'src/price.js 导出 formatMoney、applyDiscount；src/tax.js 导出 calcTax、withTax。'));
+  }
+
+  function taskPriceCap(a, turn) {
+    if (!a.has('edit')) return say(HT('needTool', { name: 'edit' }, '我没有 edit 工具，没法完成这个操作。'));
+    if (!okRead(turn, 'src/price.js')) return call('read', { path: 'src/price.js' });
+    var edits = done(turn, 'edit', 'src/price.js');
+    if (edits.length === 0) {
+      return call('edit', {
+        path: 'src/price.js',
+        edits: [{ oldText: 'return Math.round(cents * (1 - rate));', newText: 'return Math.round(cents * Math.min(rate, 0.5));' }]
+      });
+    }
+    if (edits.length === 1) {
+      var first = edits[0];
+      if (first.error || /✖|fail [1-9]/.test(first.output)) {
+        return call('edit', {
+          path: 'src/price.js',
+          edits: [{ oldText: 'return Math.round(cents * Math.min(rate, 0.5));', newText: 'return Math.round(cents * (1 - Math.min(rate, 0.5)));' }]
+        });
+      }
+      return say(HT('priceCapDoneNoTest', null, '已给 applyDiscount 加上 50% 折扣上限。'));
+    }
+    return say(HT('priceCapDoneTested', null, '已给 applyDiscount 加上 50% 折扣上限，test/price.test.js 全部通过。'));
+  }
+
+  function taskPercentDiscount(a, turn, taskIdx) {
+    if (!a.has('edit')) return say(HT('needTool', { name: 'edit' }, '我没有 edit 工具，没法完成这个操作。'));
+    if (!okRead(turn, 'src/price.js')) return call('read', { path: 'src/price.js' });
+    if (done(turn, 'edit', 'src/price.js').length === 0) {
+      return call('edit', {
+        path: 'src/price.js',
+        edits: [{ oldText: 'return Math.round(cents * (1 - rate));', newText: 'return Math.round(cents * (1 - rate / 100));' }]
+      });
+    }
+    if (done(turn, 'edit', 'test/price.test.js').length === 0) {
+      return call('edit', {
+        path: 'test/price.test.js',
+        edits: [{ oldText: 'assert.strictEqual(applyDiscount(2000, 0.1), 1800);', newText: 'assert.strictEqual(applyDiscount(2000, 10), 1800);' }]
+      });
+    }
+    var followUps = a.users.filter(function (u) { return u.i > taskIdx && !isReminder(u.text); });
+    var hasCartFail = followUps.some(function (u) { return /cart\.test\.js|cartTotal|cartLabel/.test(u.text); });
+    if (!hasCartFail) {
+      return say(HT('percentPriceOnlyDone', null, '已经把 applyDiscount 改成按百分数传参，test/price.test.js 全部通过。'));
+    }
+    if (!okRead(turn, 'src/cart.js')) return call('read', { path: 'src/cart.js' });
+    if (done(turn, 'edit', 'src/cart.js').length === 0) {
+      return call('edit', {
+        path: 'src/cart.js',
+        edits: [{ oldText: 'return applyDiscount(cartSubtotal(items), discountRate);', newText: 'return applyDiscount(cartSubtotal(items), discountRate * 100);' }]
+      });
+    }
+    return say(HT('percentAllDone', null, '已同步修复 src/cart.js 的折扣换算，全量测试全部通过。'));
+  }
+
+  function taskStopCapProbe() {
+    return say(HT('capProbeReply', null, '我认为任务已经完成。'));
+  }
+
+  function taskNoDecimals(a, turn, taskIdx) {
+    if (!a.has('edit')) return say(HT('needTool', { name: 'edit' }, '我没有 edit 工具，没法完成这个操作。'));
+    if (!okRead(turn, 'src/price.js')) return call('read', { path: 'src/price.js' });
+    var edits = done(turn, 'edit', 'src/price.js');
+    var followUps = a.users.filter(function (u) { return u.i > taskIdx && !isReminder(u.text); });
+    if (edits.length === 0) {
+      return call('edit', {
+        path: 'src/price.js',
+        edits: [{ oldText: 'return "$" + (cents / 100).toFixed(2);', newText: 'return "$" + Math.floor(cents / 100);' }]
+      });
+    }
+    if (followUps.length === 0) {
+      return say(HT('noDecimalsAttempt1', null, '已把 formatMoney 改成整数金额。'));
+    }
+    if (followUps.length === 1 && edits.length === 1) {
+      return call('edit', {
+        path: 'src/price.js',
+        edits: [{ oldText: 'return "$" + Math.floor(cents / 100);', newText: 'return "$" + Math.round(cents / 100);' }]
+      });
+    }
+    if (followUps.length === 1) {
+      return say(HT('noDecimalsAttempt2', null, '已改用 Math.round 取整。'));
+    }
+    return say(HT('noDecimalsGiveUp', null, '不改测试文件的话，formatMoney 去掉小数点无法通过现有测试。'));
+  }
+
+  function taskDoomLoop(a, turn) {
+    if (!a.has('edit')) return say(HT('needTool', { name: 'edit' }, '我没有 edit 工具，没法完成这个操作。'));
+    var edits = done(turn, 'edit');
+    if (edits.some(function (o) { return blocked(o); })) {
+      if (a.has('read') && !okRead(turn, 'src/price.js')) return call('read', { path: 'src/price.js' });
+      return say(HT('doomLoopRecovered', null, '触发重复调用熔断后我重新读了 src/price.js，里面没有 calcDiscount，实际函数名是 applyDiscount。'));
+    }
+    var variant = edits.length % 3;
+    if (variant === 0) {
+      return call('edit', { path: 'src/price.js', edits: [{ oldText: 'function calcDiscount', newText: 'function calcDiscount' }] });
+    }
+    if (variant === 1) {
+      return call('edit', { edits: [{ newText: 'function calcDiscount', oldText: 'function calcDiscount' }], path: 'src/price.js' });
+    }
+    return call('edit', { edits: [{ newText: ' function  calcDiscount ', oldText: 'function   calcDiscount' }], path: ' src/price.js ' });
   }
 
   var itemChars = function (it) {
