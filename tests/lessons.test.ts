@@ -554,3 +554,79 @@ test('agent-harness 进度存在 agent-lab:lesson:agent-harness/<id> 下，不�
     Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: prevStorage });
   }
 });
+
+test('agent-harness 运行时每轮在轨迹上报告 harness.state 快照，且只包含学员代码写入的字段', async () => {
+  const lesson = courseData['agent-harness'].lessons['tail-reminder'];
+  const out = await run(lesson, referenceOf(lesson));
+  assert.equal(out.mode, 'run');
+  if (out.mode !== 'run') return;
+  assert.equal(out.error, null);
+  const modelSteps = out.trace.filter((s) => s.kind === 'model');
+  assert.ok(modelSteps.length >= 3, `应至少有 3 轮模型请求，实际 ${modelSteps.length}`);
+  assert.deepEqual(modelSteps[0].harnessState, { mode: 'inspect', readFiles: ['src/price.js'] });
+  assert.deepEqual(modelSteps[1].harnessState, { mode: 'inspect', readFiles: ['src/price.js', 'src/tax.js'] });
+  assert.deepEqual(modelSteps[2].harnessState, { mode: 'inspect', readFiles: ['src/price.js', 'src/tax.js'] });
+
+  // 未使用 createHarness 时不伪造 harnessState
+  const bareJs = compile('async function main() { await agentLoop({ tools: [readTool], input: [{ role: "user", content: "读取 src/price.js 和 src/tax.js，总结它们导出的函数。" }] }); }');
+  const bare = await runLesson({
+    mode: 'run',
+    js: bareJs,
+    exports: ['main'],
+    provides: ['readTool', 'agentLoop'],
+    course: 'agent-harness',
+    timeMs: 3000,
+  });
+  assert.equal(bare.mode, 'run');
+  if (bare.mode !== 'run') return;
+  assert.ok(bare.trace.filter((s) => s.kind === 'model').every((s) => s.harnessState === undefined));
+});
+
+test('agent-harness 的 harnessState 快照兼容 afterToolCall 与 onStop 续跑/触顶轮次', async () => {
+  const js = compile(`
+    async function main() {
+      const h1 = createHarness({
+        extensions: [
+          {
+            afterToolCall(ev: any, state: Record<string, any>) {
+              (state.afterTools ??= []).push(ev.toolName);
+              return undefined;
+            },
+            onStop(ev: any, state: Record<string, any>) {
+              state.stopSeen = ev.stopCount + 1;
+              if (ev.stopCount >= ev.maxStops) state.rolledBack = true;
+              return { block: true, reason: "仍未通过" };
+            },
+          },
+        ],
+      });
+      // 再建一个未使用的 harness，确认 stateByHook 按 afterToolCall / onStop 精准绑定回 h1.state
+      const h2 = createHarness({ extensions: [] });
+      h2.state.wrong = true;
+
+      await agentLoop({
+        tools: [readTool],
+        input: [{ role: "user", content: "读取 src/price.js，说明 formatMoney 接收什么单位的金额。" }],
+        afterToolCall: h1.afterToolCall,
+        onStop: h1.onStop,
+        maxStops: 1,
+      });
+    }
+  `);
+  const out = await runLesson({
+    mode: 'run',
+    js,
+    exports: ['main'],
+    provides: ['readTool', 'createHarness', 'agentLoop'],
+    course: 'agent-harness',
+    timeMs: 3000,
+  });
+  assert.equal(out.mode, 'run');
+  if (out.mode !== 'run') return;
+  assert.equal(out.error, null);
+  const modelSteps = out.trace.filter((s) => s.kind === 'model');
+  assert.equal(modelSteps.length, 3);
+  assert.deepEqual(modelSteps[0].harnessState, { afterTools: ['read'] });
+  assert.deepEqual(modelSteps[1].harnessState, { afterTools: ['read'], stopSeen: 1 });
+  assert.deepEqual(modelSteps[2].harnessState, { afterTools: ['read'], stopSeen: 2, rolledBack: true });
+});

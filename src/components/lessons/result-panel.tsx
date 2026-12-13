@@ -15,7 +15,7 @@ export type RunView =
   | { status: 'timeout'; logs: LogLine[]; trace: TraceStep[]; calls: number; ms: number; fromStarter?: boolean; real?: boolean }
   | { status: 'failure'; message: string; title?: string };
 
-export type ResultTab = 'output' | 'trace' | 'checks' | 'session' | 'project' | 'provided';
+export type ResultTab = 'output' | 'trace' | 'checks' | 'harness' | 'session' | 'project' | 'provided';
 
 interface ResultPanelProps {
   tab: ResultTab;
@@ -33,13 +33,15 @@ interface ResultPanelProps {
   project?: ReactNode;
   projectChanges?: number;
   onStarterReal?: () => void;
+  harness?: ReactNode;
+  harnessBadge?: { text: string; tone?: 'good' } | null;
   session?: ReactNode;
   sessionLines?: number;
 }
 
 function TabButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={cn('-mb-px flex-none border-b-2 px-2.5 pt-2.5 pb-2 text-sm whitespace-nowrap', active ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
+    <button type="button" onClick={onClick} className={cn('-mb-px flex-none cursor-pointer border-b-2 px-2.5 pt-2.5 pb-2 text-sm whitespace-nowrap', active ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
       {children}
     </button>
   );
@@ -49,7 +51,7 @@ const Count = ({ children, tone }: { children: React.ReactNode; tone?: 'good' | 
   <span className={cn('ms-1 rounded-full bg-muted px-1.5 text-[11px]', tone === 'good' && 'bg-role-agent-soft text-role-agent', tone === 'bad' && 'bg-destructive/10 text-destructive')}>{children}</span>
 );
 
-export function ResultPanel({ tab, onTab, running, run, live, liveTrace, checks, traceFrom, onTraceFrom, course, pinned, onUnpin, project, projectChanges, onStarterReal, session, sessionLines }: ResultPanelProps) {
+export function ResultPanel({ tab, onTab, running, run, live, liveTrace, checks, traceFrom, onTraceFrom, course, pinned, onUnpin, project, projectChanges, onStarterReal, harness, harnessBadge, session, sessionLines }: ResultPanelProps) {
   const { messages, t } = useI18n();
   const rm = messages.result;
   const firstFail = checks?.find((c) => !c.ok && !c.skipped) ?? null;
@@ -76,16 +78,19 @@ export function ResultPanel({ tab, onTab, running, run, live, liveTrace, checks,
         <TabButton active={tab === 'output'} onClick={() => onTab('output')}>{rm.tabOutput}</TabButton>
         <TabButton active={tab === 'trace'} onClick={() => onTab('trace')}>{rm.tabTrace}{runTrace.length > 0 && <Count>{runTrace.length}</Count>}</TabButton>
         <TabButton active={tab === 'checks'} onClick={() => onTab('checks')}>{rm.tabChecks}{checks && <Count tone={passed === checks.length ? 'good' : 'bad'}>{passed}/{checks.length}</Count>}</TabButton>
+        {harness && <TabButton active={tab === 'harness'} onClick={() => onTab('harness')}>{rm.tabHarness}{harnessBadge && <Count tone={harnessBadge.tone}>{harnessBadge.text}</Count>}</TabButton>}
         {session && <TabButton active={tab === 'session'} onClick={() => onTab('session')}>{rm.tabSession}{!!sessionLines && <Count>{t(rm.linesBadge, { count: sessionLines })}</Count>}</TabButton>}
         {project && <TabButton active={tab === 'project'} onClick={() => onTab('project')}>{rm.tabProject}{!!projectChanges && <Count>{t(rm.changesBadge, { count: projectChanges })}</Count>}</TabButton>}
         {pinned && (
           <span className="flex min-w-0 items-center">
             <TabButton active={tab === 'provided'} onClick={() => onTab('provided')}>{rm.tabProvided} · <span className="font-mono text-[13px]">{pinned.name}</span></TabButton>
-            <button type="button" aria-label={t(rm.unpinAria, { name: pinned.name })} className="rounded-sm p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground" onClick={onUnpin}><XIcon className="size-3.5" /></button>
+            <button type="button" aria-label={t(rm.unpinAria, { name: pinned.name })} className="cursor-pointer rounded-sm p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground" onClick={onUnpin}><XIcon className="size-3.5" /></button>
           </span>
         )}
       </div>
-      {tab === 'session' && session
+      {tab === 'harness' && harness
+        ? harness
+        : tab === 'session' && session
         ? session
         : tab === 'project' && project
         ? project

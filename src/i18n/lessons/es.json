@@ -2947,6 +2947,25 @@
     "按关键词匹配 name 或 description，激活去重后返回完整 schema": "Buscar palabras clave en name o description, activar sin duplicados y devolver los schemas completos",
     "初始只注册 tool_search，不再把全部工具一次性塞进请求": "Registrar solo tool_search al inicio en lugar de enviar todas las herramientas de golpe",
     "平台提供的 12 个内存计费与运维工具目录（节选 2 个示例）": "Catálogo de 12 herramientas de facturación y operaciones en memoria (2 ejemplos)",
-    "其余 10 个工具：create_invoice, void_invoice, get_refund_status, get_customer,": "Otras 10 herramientas: create_invoice, void_invoice, get_refund_status, get_customer,"
+    "其余 10 个工具：create_invoice, void_invoice, get_refund_status, get_customer,": "Otras 10 herramientas: create_invoice, void_invoice, get_refund_status, get_customer,",
+    "已提供：readTool、writeTool、editTool、bashTool、agentLoop()、createHarness()": "Proporcionados: readTool, writeTool, editTool, bashTool, agentLoop(), createHarness()",
+    "TODO：只在提示词里叮嘱，钩子里没有拦任何写操作": "TODO: solo se pide en el prompt; el hook no bloquea ninguna escritura",
+    "TODO：没有通过尾部提醒告诉模型当前处于 Plan Mode": "TODO: no añade un recordatorio final indicando Plan Mode",
+    "非 plan 模式直接放行；plan 模式下拦下写文件和写操作命令": "Permitir todo fuera de plan; en modo plan bloquear escrituras y comandos de escritura",
+    "plan 模式下返回新数组并在末尾追加模式提醒": "En modo plan devolver un arreglo nuevo con el recordatorio de modo al final",
+    "已提供：readTool、writeTool、editTool、bashTool、confirm()、agentLoop()、createHarness()": "Proporcionados: readTool, writeTool, editTool, bashTool, confirm(), agentLoop(), createHarness()",
+    "已写好（同 2.1）：Plan Mode 拦写与尾部提醒": "Ya escrito (como en 2.1): bloqueo de escritura y recordatorio final de Plan Mode",
+    "TODO：没有经过 confirm() 人工确认，直接就切到了 Build Mode": "TODO: cambia a Build Mode sin pedir confirmación con confirm()",
+    "把方案交给人确认；拒绝则留在 Plan Mode，批准才切到 Build Mode": "Pedir confirmación humana; si se rechaza seguir en Plan Mode, si se aprueba pasar a Build Mode",
+    "TODO：没校验 in_progress 数量，也没把清单写进 state.plan": "TODO: no valida cuántos in_progress hay ni guarda la lista en state.plan",
+    "TODO：没有提醒未完成步骤，模型很容易漏掉中间步骤": "TODO: no recuerda los pasos pendientes y el modelo suele saltarse pasos intermedios",
+    "最多只能有一项处于 in_progress，通过后再存进 state.plan": "Permitir como máximo un elemento en in_progress y luego guardarlo en state.plan",
+    "取出未完成项，全部完成时不再提醒，否则在请求末尾追加新提醒": "Filtrar pasos pendientes; si todos terminaron devolver input igual, si no añadir recordatorio al final",
+    "TODO：组合 planMode、planReminder，并接上 exit_plan_mode 与 update_plan": "TODO: combinar planMode y planReminder, y conectar exit_plan_mode y update_plan",
+    "1. Plan Mode 扩展：plan 模式下拦写并在请求末尾提醒模式": "1. Extensión Plan Mode: bloquear escrituras y añadir recordatorio de modo en plan",
+    "2. 清单提醒扩展：每轮只把未完成步骤拼在请求末尾": "2. Extensión de recordatorio: añadir al final solo los pasos pendientes en cada turno",
+    "3. 组合两条扩展，初始进入 plan 模式": "3. Combinar ambas extensiones e iniciar en modo plan",
+    "4. 经 confirm() 批准才切到 Build Mode": "4. Cambiar a Build Mode solo si confirm() aprueba",
+    "5. 限制同时最多一项 in_progress，再写入 harness.state.plan": "5. Permitir como máximo un in_progress antes de guardar en harness.state.plan"
   }
 }
