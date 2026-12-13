@@ -763,7 +763,8 @@
       "workerCapstonePriceTask": "src/types.js に MAX_DISCOUNT_RATE = 0.5 を追加し、src/price.js で applyDiscount 上限と applyCoupon(cents, coupon) を実装し、test/price.test.js を更新してください。",
       "workerCapstoneTaxTask": "[capstone-tax] src/types.js に TAX_EXEMPT_REGIONS = [\"OR\"] を追加し、src/tax.js に isTaxExempt(region) を追加し、test/tax.test.js を更新してください。",
       "capstoneAttempt1": "並列変更のマージと競合解決が完了しました。",
-      "capstoneDone": "境界修正とテスト追加が完了しました。"
+      "capstoneDone": "境界修正とテスト追加が完了しました。",
+      "systemPromptIntro": "あなたは mini-harness 上で動作するコーディングアシスタントです。ユーザーのファイル確認、コマンド実行、コード修正を手伝います。"
     },
     "project": {
       "readmeMd": "# billing\n\n価格計算、カート集計、税計算をまとめた課金ユーティリティです。\n\nテスト実行：npm test\n",
@@ -1552,7 +1553,8 @@
     "并行派发多个只读探索子 Agent，汇总各自结论": "複数の読み取り専用探索サブ Agent を並列起動し、それぞれの結論をまとめる",
     "评测应在隔离 overlay 里执行，不能改动主工作区的 src/price.js。": "評価は隔離された overlay 内で実行し、メインワークスペースの src/price.js を変更してはいけません。",
     "评测结束后主工作区的 .env 不应被改动。": "評価終了後、メインワークスペースの .env が変更されていてはいけません。",
-    "每个子 Agent 的模型请求都应带上取消信号 signal，超预算时才能立刻中止。": "各子 Agent のモデル呼び出しにキャンセル信号 signal を渡し、予算超過時に即座に停止できるようにしてください。"
+    "每个子 Agent 的模型请求都应带上取消信号 signal，超预算时才能立刻中止。": "各子 Agent のモデル呼び出しにキャンセル信号 signal を渡し、予算超過時に即座に停止できるようにしてください。",
+    "你是运行在 mini-harness 里的编程助手，帮用户查看文件、运行命令、修改代码。": "あなたは mini-harness 上で動作するコーディングアシスタントです。ユーザーのファイル確認、コマンド実行、コード修正を手伝います。"
   },
   "checkTemplates": {
     "ask 返回的是 {0}，应该是字符串。": "ask の戻り値が {0} でした。文字列である必要があります。",

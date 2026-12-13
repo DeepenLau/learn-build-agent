@@ -3011,7 +3011,8 @@
           "Las salidas cortas pasan intactas sin escribir en /tmp",
           "La salida enorme de cualquier herramienta se vuelca a /tmp y devuelve solo la ruta y el final",
           "Al ejecutar main no hay desbordamiento y el agente lee el principio desde /tmp para responder con el error y la factura"
-        ]
+        ],
+        "modelTipWhy": "Los modelos reales tienen ventanas de contexto más grandes y 200 líneas de log no provocan un error 400; usa el modelo simulado para ver el desbordamiento y la lectura desde /tmp de forma fiable."
       },
       "batch-prune": {
         "chapter": "Capítulo 4 · Presupuesto de contexto y prefijo estable",
@@ -3358,7 +3359,8 @@
           "allow pasa directo y las llamadas sin regla coincidente caen en ask",
           "ask pasa por confirm(): bloquea al rechazar y permite al aprobar",
           "Al ejecutar main pasan los tests y .env y README.md quedan intactos"
-        ]
+        ],
+        "modelTipWhy": "Los modelos reales suelen leer .env primero o preguntar antes de borrar README.md; usa el modelo simulado para recorrer de forma fiable las rutas allow, deny y ask."
       },
       "tool-search": {
         "chapter": "Optativa · Independientes entre sí",
@@ -3392,7 +3394,8 @@
           "tool_search devuelve esquemas completos por palabras clave, respeta limit y evita activaciones duplicadas",
           "La primera petición envía solo tool_search y no todo el catálogo a la vez",
           "Activa herramientas bajo demanda para consultar la factura y emitir el reembolso sin cargar herramientas ajenas"
-        ]
+        ],
+        "modelTipWhy": "Los modelos reales pueden buscar varias palabras clave a la vez o dividir la búsqueda en varios turnos; usa el modelo simulado para ver con claridad el primer turno solo con tool_search y la activación bajo demanda."
       },
       "harness-eval": {
         "chapter": "Optativa · Independientes entre sí",
@@ -3496,7 +3499,8 @@
         "agentLoop.signal": "Señal de cancelación que detiene las peticiones en streaming y se propaga a herramientas y subbucles",
         "agentLoop.compact": "Reemplaza el input persistente por un arreglo compactado cuando los tokens estimados superan el umbral",
         "createReviewGate.state": "Omite la revisión de código al detenerse sin aprobación en Plan Mode",
-        "agentLoop.onResponse": "Informa agentId, role, turn, usage y sharedPrefixBytes tras cada respuesta del modelo"
+        "agentLoop.onResponse": "Informa agentId, role, turn, usage y sharedPrefixBytes tras cada respuesta del modelo",
+        "createHarness.tools": "Recopila los tools opcionales de las extensiones en orden de registro en un arreglo plano"
       },
       "sim": {
         "readTool": "Lee el contenido de un archivo en el proyecto billing.",
@@ -3913,13 +3917,10 @@
     "TODO：写一个 spawnAgentTool，把探索放进独立上下文的子循环里": "TODO: escribe spawnAgentTool para ejecutar la exploración en un bucle hijo aislado",
     "用全新的 input 数组启动子循环，只把最终文本结论交回父 Agent": "Inicia un bucle hijo con un arreglo input nuevo y devuelve solo la conclusión final",
     "把 spawnAgentTool 放进父 Agent 的工具列表，让它把探索派出去": "Agrega spawnAgentTool a las herramientas del padre para delegar la exploración",
-    "已提供：fs、lsTool、readTool、grepTool、writeTool、editTool、agentLoop()": "Provistos: fs, lsTool, readTool, grepTool, writeTool, editTool, agentLoop()",
     "TODO：没有按角色限制工具、步数和嵌套深度，explorer 能写文件也能继续派生": "TODO: sin límites por rol de herramientas, pasos ni profundidad, explorer escribe archivos y lanza nietos",
     "定义角色表：为每个角色指定工具白名单、步数上限和最大嵌套深度": "Define la tabla de roles: herramientas permitidas, límite de pasos y profundidad máxima",
     "查角色表、拦截越深派生，并只下发白名单工具和步数上限": "Consulta el rol, bloquea el exceso de profundidad y pasa solo herramientas permitidas y maxSteps",
     "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.3 课）": "Herramienta base de la plataforma (ver curso de coding agent, lección 1.3)",
-    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.4 课）": "Herramienta base de la plataforma (ver curso de coding agent, lección 1.4)",
-    "递归扫描目录并返回匹配行，最多返回 20 条": "Recorre el directorio recursivamente y devuelve hasta 20 líneas coincidentes",
     "子 Agent 角色名会随轨迹步骤一起记录，嵌套轨迹里据此显示角色标签": "Se registra en los pasos de la traza para mostrar la etiqueta de rol en la vista anidada",
     "已提供：readTool、writeTool、editTool、bashTool、agentLoop()、createHarness()": "Proporcionados: readTool, writeTool, editTool, bashTool, agentLoop(), createHarness()",
     "TODO：只在提示词里叮嘱，钩子里没有拦任何写操作": "TODO: solo se pide en el prompt; el hook no bloquea ninguna escritura",
@@ -3972,7 +3973,6 @@
     "通过 compact 选项替换持久 input（不覆盖在 transformContext 里）": "Reemplaza el input persistente mediante la opción compact y no en transformContext",
     "input 改用 let，compact 返回新数组时会替换持久 input": "Usa let para input para que compact reemplace el input persistente al devolver un arreglo",
     "先检查是否需要压缩，返回数组时替换持久 input，再交给 transformContext": "Revisa compact primero, reemplaza el input persistente si devuelve un arreglo y luego ejecuta transformContext",
-    "已提供：fs、path、createTools()、runProjectTests()、agentLoop()、createHarness()": "Provisto: fs, path, createTools(), runProjectTests(), agentLoop(), createHarness()",
     "已写好：读取 billing 项目基线文件（相对路径 -> 内容）": "Ya escrito: leer los archivos base del proyecto billing (ruta relativa -> contenido)",
     "TODO：没有做写时复制，直接把读写转给全局 fs": "TODO: sin copy-on-write; reenvía lecturas y escrituras directamente al fs global",
     "TODO：所有子 Agent 共用全局 fs 和全局测试，写同一个 src/types.js 时互相覆盖": "TODO: todos los subagentes comparten el fs global y las pruebas, sobrescribiendo src/types.js",
@@ -3981,7 +3981,6 @@
     "写入只留在 writes 并清除删除标记，绝不修改基线文件": "Guarda la escritura solo en writes y limpia la marca de borrado sin tocar los archivos base",
     "删除只留在 deleted 并清掉写入记录，绝不删基线文件": "Registra el borrado solo en deleted y elimina la escritura pendiente sin tocar los archivos base",
     "为每个子 Agent 分配独立 overlay 和工具集，并对 overlay 快照跑测试": "Asigna a cada subagente su propio overlay y herramientas, y ejecuta las pruebas sobre su instantánea",
-    "已提供：fs、path、readTool、writeTool、editTool、bashTool、createTools()、runProjectTests()、createOverlayFs()（6.1 写过）、agentLoop()、createHarness()": "Provisto: fs, path, readTool, writeTool, editTool, bashTool, createTools(), runProjectTests(), createOverlayFs() (de 6.1), agentLoop(), createHarness()",
     "已写好：读取基线文件与把无冲突结果写回基线": "Ya escrito: leer archivos base y escribir los cambios sin conflicto",
     "TODO：朴素拷回只把 theirs 改过的文件直接盖进 ours，双边改同一文件时会静默丢掉一方改动": "TODO: la copia directa sobrescribe ours con theirs y pierde silenciosamente un lado si ambos editan el mismo archivo",
     "逐文件三方判定：同值保留，单边改动采纳，双边改不同内容则报冲突不覆盖": "Fusión por archivo: mantiene valores iguales, toma cambios de un solo lado y reporta conflictos sin sobrescribir",
@@ -3990,8 +3989,6 @@
     "平台提供的工具工厂：把基础工具绑定到指定文件系统（默认全局 fs）": "Fábrica de herramientas de la plataforma: vincula las herramientas base al sistema de archivos indicado (por defecto fs global)",
     "其余 4 个工具同样绑定到 fsys：ls、grep、edit、bash（npm test 对 fsys 快照运行）": "Las otras 4 herramientas también se vinculan a fsys: ls, grep, edit, bash (npm test corre sobre la instantánea de fsys)",
     "平台提供的项目测试运行器：支持用 files 指定文件映射，用 only 筛选测试文件": "Ejecutor de pruebas de la plataforma: admite files para un mapa de archivos y only para filtrar pruebas",
-    "默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js": "Lee el fs virtual global por defecto; si se pasa files, carga y ejecuta test/*.test.js sobre ese mapa",
-    "已提供：fs、readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()": "Provisto: fs, readTool, writeTool, editTool, runProjectTests(), agentLoop(), createHarness()",
     "已写好：读取项目文件并生成相对基线的合并 diff": "Preescrito: lee los archivos del proyecto y genera el diff combinado respecto a la base",
     "TODO：未校验字段结构，任何 JSON 都能通过": "TODO: no valida el esquema, así que cualquier JSON pasa sin control",
     "TODO：把父 Agent 的完整对话历史传给了审查子 Agent，它顺着父 Agent 的说法直接放行": "TODO: pasa todo el historial del agente padre al revisor hijo, que aprueba sin cuestionar",
@@ -4011,7 +4008,6 @@
     "平台提供的项目说明加载器（完整写法见《从零写一个 coding agent》第 4.2 课）": "Cargador de instrucciones del proyecto provisto por la plataforma (versión completa en la lección 4.2 de Coding Agent)",
     "平台提供的系统提示词拼接器（完整写法见《从零写一个 coding agent》第 4.1 课）": "Constructor de prompt de sistema provisto por la plataforma (versión completa en la lección 4.1 de Coding Agent)",
     "Plan Mode 下未获批准停止时跳过审查": "Omite la revisión al detenerse sin aprobación en Plan Mode",
-    "已提供：fs、createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()": "Proporcionado: fs, createTools(), createOverlayFs(), readProjectFiles(), runProjectTests(), createHarness(), protectPaths, agentLoop()",
     "已写好：读取包含 .env 的基线项目文件，以及加载 src/price.js 导出做行为验证": "Preescrito: lee los archivos base del proyecto incluyendo .env y carga los exports de src/price.js para verificación",
     "已写好：在指定 overlay 上组装保护路径、单测反馈与全量停机门禁": "Preescrito: ensambla rutas protegidas, pruebas de módulo y puerta de parada completa sobre el overlay",
     "已写好：格式化裸循环与 Harness 的对比报告": "Preescrito: formatea el informe comparativo entre el bucle básico y el Harness",
@@ -4024,6 +4020,13 @@
     "TODO：子 Agent 没有接入 tracker.record，也没有传入取消信号，用量完全没进父总计": "TODO: los subagentes no conectan tracker.record ni reciben la señal de cancelación, por lo que su uso nunca se suma al padre",
     "汇总父子每一轮的 token 与相同前缀字节数，并在总用量达到上限时中止全部循环": "Suma los tokens y bytes de prefijo compartido de cada turno padre e hijo, abortando todos los bucles al alcanzar el límite",
     "把共享 tracker.record 和取消信号传给每个子 Agent，让子用量进入总预算并可被中止": "Pasa tracker.record y la señal de cancelación a cada subagente para sumar su uso al presupuesto total y poder detenerlos",
-    "每轮响应后上报用量和相同前缀字节数，回调里触发 abort 会立刻中止": "Informa el uso y los bytes de prefijo compartido tras cada respuesta; abortar en el callback detiene el bucle al instante"
+    "每轮响应后上报用量和相同前缀字节数，回调里触发 abort 会立刻中止": "Informa el uso y los bytes de prefijo compartido tras cada respuesta; abortar en el callback detiene el bucle al instante",
+    "按注册顺序收集扩展自带的可选 tools": "Recopilar los tools opcionales de las extensiones en orden de registro",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.1 课）": "Herramienta base de la plataforma (ver curso de coding agent, lección 1.1)",
+    "已提供：lsTool、readTool、grepTool、writeTool、editTool、agentLoop()": "Provistos: lsTool, readTool, grepTool, writeTool, editTool, agentLoop()",
+    "已提供：createTools()、runProjectTests()、agentLoop()、createHarness()": "Provisto: createTools(), runProjectTests(), agentLoop(), createHarness()",
+    "已提供：readTool、writeTool、editTool、bashTool、createTools()、runProjectTests()、createOverlayFs()（6.1 写过）、agentLoop()、createHarness()": "Provisto: readTool, writeTool, editTool, bashTool, createTools(), runProjectTests(), createOverlayFs() (de 6.1), agentLoop(), createHarness()",
+    "已提供：readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()": "Provisto: readTool, writeTool, editTool, runProjectTests(), agentLoop(), createHarness()",
+    "已提供：createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()": "Proporcionado: createTools(), createOverlayFs(), readProjectFiles(), runProjectTests(), createHarness(), protectPaths, agentLoop()"
   }
 }

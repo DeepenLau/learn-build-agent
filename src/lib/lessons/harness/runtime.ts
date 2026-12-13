@@ -84,7 +84,7 @@ export const HARNESS_RUNTIME = String.raw`
   function buildSystemPrompt(tools, cwd, contextFiles) {
     var toolLines = tools.map(function (t) { return '- ' + t.name + ': ' + (t.snippet || t.description || ''); });
     var rules = tools.reduce(function (all, t) { return all.concat(t.guidelines || []); }, []).map(function (g) { return '- ' + g; });
-    var parts = [CT('systemPromptIntro', null, '你是运行在 mini pi 里的编程助手，帮用户查看文件、运行命令、修改代码。'), '', '<tools>\n' + toolLines.join('\n') + '\n</tools>', '', '<rules>\n' + rules.join('\n') + '\n</rules>'];
+    var parts = [HT('systemPromptIntro', null, '你是运行在 mini-harness 里的编程助手，帮用户查看文件、运行命令、修改代码。'), '', '<tools>\n' + toolLines.join('\n') + '\n</tools>', '', '<rules>\n' + rules.join('\n') + '\n</rules>'];
     if (contextFiles && contextFiles.length) {
       parts.push('', '<project_context>\n' + contextFiles.map(function (f) { return '<project_instructions path="' + f.path + '">\n' + f.content.trim() + '\n</project_instructions>'; }).join('\n') + '\n</project_context>');
     }
@@ -203,7 +203,7 @@ export const HARNESS_RUNTIME = String.raw`
   async function runLoop(options, scope) {
     var input = options.input, tools = options.tools || [];
     var signal = options && options.signal;
-    var outsideScope = { agentId: scope.agentId, parentCallId: scope.parentCallId, agentRole: scope.agentRole, outside: true };
+    var outsideScope = { agentId: scope.agentId, parentCallId: scope.parentCallId, parentAgentId: scope.parentAgentId, agentRole: scope.agentRole, outside: true };
     var add = function (item) {
       input.push(item);
       if (options.onMessage) kit.withScope(outsideScope, function () { options.onMessage(item); });
@@ -295,6 +295,7 @@ export const HARNESS_RUNTIME = String.raw`
         var callScope = {
           agentId: scope.agentId,
           parentCallId: scope.parentCallId,
+          parentAgentId: scope.parentAgentId,
           agentRole: scope.agentRole,
           callId: call.call_id,
           childRole: undefined
@@ -349,6 +350,13 @@ export const HARNESS_RUNTIME = String.raw`
   function createHarness(options) {
     var extensions = (options && options.extensions) || [];
     var state = {};
+    var tools = [];
+    for (var i = 0; i < extensions.length; i++) {
+      var ext = extensions[i];
+      if (ext && Array.isArray(ext.tools)) {
+        for (var j = 0; j < ext.tools.length; j++) tools.push(ext.tools[j]);
+      }
+    }
     lastHarnessState = state;
     async function beforeToolCall(call) {
       for (var i = 0; i < extensions.length; i++) {
@@ -400,7 +408,7 @@ export const HARNESS_RUNTIME = String.raw`
     stateByHook.set(transformContext, state);
     stateByHook.set(afterToolCall, state);
     stateByHook.set(onStop, state);
-    return { state: state, beforeToolCall: beforeToolCall, transformContext: transformContext, afterToolCall: afterToolCall, onStop: onStop };
+    return { state: state, tools: tools, beforeToolCall: beforeToolCall, transformContext: transformContext, afterToolCall: afterToolCall, onStop: onStop };
   }
 
   // ---------------- E2 Tool Search：12 个内存计费与运维工具目录 ----------------
@@ -2623,7 +2631,8 @@ export const HARNESS_RUNTIME = String.raw`
   var prevRequestByAgent = Object.create(null);
   function onModelStep(step) {
     if (!prefixLib || !step || !step.request) return;
-    var key = typeof step.agentId === 'string' && step.agentId ? step.agentId : '';
+    if (typeof step.agentId !== 'string' || !step.agentId) return;
+    var key = step.agentId;
     if (Object.prototype.hasOwnProperty.call(prevRequestByAgent, key)) {
       step.sharedPrefixBytes = prefixLib.sharedPrefixBytes(prevRequestByAgent[key], step.request);
     }

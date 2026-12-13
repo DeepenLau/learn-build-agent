@@ -3011,7 +3011,8 @@
           "短輸出原樣放行，不寫入 /tmp",
           "任意工具的超大輸出都落盤到 /tmp，只回傳路徑與結尾片段",
           "執行 main 不再超限，Agent 從 /tmp 檔案讀回開頭紀錄並答出錯誤與發票號"
-        ]
+        ],
+        "modelTipWhy": "真實模型的上下文視窗更大，200 行日誌不會報 400 超限；用模擬模型才能穩定看到超限與落盤回讀。"
       },
       "batch-prune": {
         "chapter": "第 4 章 · 上下文預算與前綴穩定",
@@ -3358,7 +3359,8 @@
           "命中 allow 直接放行，未命中任何規則預設 ask",
           "ask 走 confirm()：拒絕攔截、同意放行",
           "執行 main 後測試跑過，.env 與 README.md 保持原樣"
-        ]
+        ],
+        "modelTipWhy": "真實模型常會先讀 .env 或在刪 README.md 前直接問使用者，用模擬模型能穩定走完 allow、deny、ask 三條路徑。"
       },
       "tool-search": {
         "chapter": "選修 · 互不相依",
@@ -3392,7 +3394,8 @@
           "tool_search 依關鍵字回傳完整 schema，遵守 limit 且啟用去重",
           "首輪請求只送 tool_search，不一次送出全部工具",
           "按需啟用並完成查發票與退款，無關工具不進入上下文"
-        ]
+        ],
+        "modelTipWhy": "真實模型可能一次搜多個詞或分多次搜尋，用模擬模型能穩定看到首輪只發 tool_search 再按需啟用的過程。"
       },
       "harness-eval": {
         "chapter": "選修 · 互不相依",
@@ -3496,7 +3499,8 @@
         "agentLoop.signal": "取消訊號，觸發時中止串流模型請求並透傳給工具與子迴圈",
         "agentLoop.compact": "估算 token 超過閾值時回傳壓縮後的陣列，替換持久 input",
         "createReviewGate.state": "Plan Mode 下未獲核准停止時跳過程式碼審查",
-        "agentLoop.onResponse": "每輪模型回應後回報 agentId、role、turn、usage 與 sharedPrefixBytes"
+        "agentLoop.onResponse": "每輪模型回應後回報 agentId、role、turn、usage 與 sharedPrefixBytes",
+        "createHarness.tools": "依註冊順序收集擴充自帶的可選 tools，扁平拼成一個工具陣列"
       },
       "sim": {
         "readTool": "讀取 billing 專案裡的檔案內容。",
@@ -3913,13 +3917,10 @@
     "TODO：写一个 spawnAgentTool，把探索放进独立上下文的子循环里": "TODO：寫一個 spawnAgentTool，把探索放進獨立上下文的子迴圈裡",
     "用全新的 input 数组启动子循环，只把最终文本结论交回父 Agent": "用全新的 input 陣列啟動子迴圈，只把最終文字結論交回父 Agent",
     "把 spawnAgentTool 放进父 Agent 的工具列表，让它把探索派出去": "把 spawnAgentTool 放進父 Agent 的工具列表，讓它把探索派出去",
-    "已提供：fs、lsTool、readTool、grepTool、writeTool、editTool、agentLoop()": "已提供：fs、lsTool、readTool、grepTool、writeTool、editTool、agentLoop()",
     "TODO：没有按角色限制工具、步数和嵌套深度，explorer 能写文件也能继续派生": "TODO：沒有按角色限制工具、步數和巢狀深度，explorer 能寫檔案也能繼續派生",
     "定义角色表：为每个角色指定工具白名单、步数上限和最大嵌套深度": "定義角色表：為每個角色指定工具白名單、步數上限和最大巢狀深度",
     "查角色表、拦截越深派生，并只下发白名单工具和步数上限": "查角色表、攔截越深派生，並只下發白名單工具和步數上限",
     "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.3 课）": "平台提供的基礎工具（完整寫法見《從零寫一個 coding agent》第 1.3 課）",
-    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.4 课）": "平台提供的基礎工具（完整寫法見《從零寫一個 coding agent》第 1.4 課）",
-    "递归扫描目录并返回匹配行，最多返回 20 条": "遞迴掃描目錄並回傳符合的行，最多回傳 20 筆",
     "子 Agent 角色名会随轨迹步骤一起记录，嵌套轨迹里据此显示角色标签": "子 Agent 角色名會隨軌跡步驟一起記錄，巢狀軌跡裡據此顯示角色標籤",
     "已提供：readTool、writeTool、editTool、bashTool、agentLoop()、createHarness()": "已提供：readTool、writeTool、editTool、bashTool、agentLoop()、createHarness()",
     "TODO：只在提示词里叮嘱，钩子里没有拦任何写操作": "TODO：只在提示詞裡叮嚀，鉤子裡沒有攔任何寫入操作",
@@ -3972,7 +3973,6 @@
     "通过 compact 选项替换持久 input（不覆盖在 transformContext 里）": "透過 compact 選項替換持久 input（不覆蓋在 transformContext 裡）",
     "input 改用 let，compact 返回新数组时会替换持久 input": "input 改用 let，compact 回傳新陣列時會替換持久 input",
     "先检查是否需要压缩，返回数组时替换持久 input，再交给 transformContext": "先檢查是否需要壓縮，回傳陣列時替換持久 input，再交給 transformContext",
-    "已提供：fs、path、createTools()、runProjectTests()、agentLoop()、createHarness()": "已提供：fs、path、createTools()、runProjectTests()、agentLoop()、createHarness()",
     "已写好：读取 billing 项目基线文件（相对路径 -> 内容）": "已寫好：讀取 billing 專案基線檔案（相對路徑 -> 內容）",
     "TODO：没有做写时复制，直接把读写转给全局 fs": "TODO：沒有做寫時複製，直接把讀寫轉給全域 fs",
     "TODO：所有子 Agent 共用全局 fs 和全局测试，写同一个 src/types.js 时互相覆盖": "TODO：所有子 Agent 共用全域 fs 和全域測試，寫同一個 src/types.js 時互相覆蓋",
@@ -3981,7 +3981,6 @@
     "写入只留在 writes 并清除删除标记，绝不修改基线文件": "寫入只留在 writes 並清除刪除標記，絕不修改基線檔案",
     "删除只留在 deleted 并清掉写入记录，绝不删基线文件": "刪除只留在 deleted 並清掉寫入記錄，絕不刪基線檔案",
     "为每个子 Agent 分配独立 overlay 和工具集，并对 overlay 快照跑测试": "為每個子 Agent 分配獨立 overlay 和工具集，並對 overlay 快照跑測試",
-    "已提供：fs、path、readTool、writeTool、editTool、bashTool、createTools()、runProjectTests()、createOverlayFs()（6.1 写过）、agentLoop()、createHarness()": "已提供：fs、path、readTool、writeTool、editTool、bashTool、createTools()、runProjectTests()、createOverlayFs()（6.1 寫過）、agentLoop()、createHarness()",
     "已写好：读取基线文件与把无冲突结果写回基线": "已寫好：讀取基線檔案與把無衝突結果寫回基線",
     "TODO：朴素拷回只把 theirs 改过的文件直接盖进 ours，双边改同一文件时会静默丢掉一方改动": "TODO：樸素拷回只把 theirs 改過的檔案直接蓋進 ours，雙邊改同一檔案時會靜默丟掉一方改動",
     "逐文件三方判定：同值保留，单边改动采纳，双边改不同内容则报冲突不覆盖": "逐檔案三方判定：同值保留，單邊改動採納，雙邊改不同內容則報衝突不覆蓋",
@@ -3990,8 +3989,6 @@
     "平台提供的工具工厂：把基础工具绑定到指定文件系统（默认全局 fs）": "平台提供的工具工廠：把基礎工具綁定到指定檔案系統（預設全域 fs）",
     "其余 4 个工具同样绑定到 fsys：ls、grep、edit、bash（npm test 对 fsys 快照运行）": "其餘 4 個工具同樣綁定到 fsys：ls、grep、edit、bash（npm test 對 fsys 快照執行）",
     "平台提供的项目测试运行器：支持用 files 指定文件映射，用 only 筛选测试文件": "平台提供的專案測試執行器：支援用 files 指定檔案映射，用 only 篩選測試檔案",
-    "默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js": "預設讀取全域虛擬檔案系統；傳入 files 時在該檔案映射上載入並執行 test/*.test.js",
-    "已提供：fs、readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()": "已提供：fs、readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()",
     "已写好：读取项目文件并生成相对基线的合并 diff": "已寫好：讀取專案檔案並產生相對於基線的合併 diff",
     "TODO：未校验字段结构，任何 JSON 都能通过": "TODO：未驗證欄位結構，任何 JSON 都能通過",
     "TODO：把父 Agent 的完整对话历史传给了审查子 Agent，它顺着父 Agent 的说法直接放行": "TODO：把父 Agent 的完整對話歷史傳給了審查子 Agent，它順著父 Agent 的說法直接放行",
@@ -4011,7 +4008,6 @@
     "平台提供的项目说明加载器（完整写法见《从零写一个 coding agent》第 4.2 课）": "平台提供的專案說明載入器（完整寫法見《從零寫一個 coding agent》第 4.2 課）",
     "平台提供的系统提示词拼接器（完整写法见《从零写一个 coding agent》第 4.1 课）": "平台提供的系統提示詞拼接器（完整寫法見《從零寫一個 coding agent》第 4.1 課）",
     "Plan Mode 下未获批准停止时跳过审查": "Plan Mode 下未獲核准停止時跳過審查",
-    "已提供：fs、createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()": "已提供：fs、createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()",
     "已写好：读取包含 .env 的基线项目文件，以及加载 src/price.js 导出做行为验证": "已寫好：讀取包含 .env 的基線專案檔案，以及載入 src/price.js 匯出做行為驗證",
     "已写好：在指定 overlay 上组装保护路径、单测反馈与全量停机门禁": "已寫好：在指定 overlay 上組裝保護路徑、單測回饋與全量停機門禁",
     "已写好：格式化裸循环与 Harness 的对比报告": "已寫好：格式化裸迴圈與 Harness 的對比報告",
@@ -4024,6 +4020,13 @@
     "TODO：子 Agent 没有接入 tracker.record，也没有传入取消信号，用量完全没进父总计": "TODO：子 Agent 沒有接入 tracker.record，也沒有傳入取消訊號，用量完全沒進父總計",
     "汇总父子每一轮的 token 与相同前缀字节数，并在总用量达到上限时中止全部循环": "彙總父子每一輪的 token 與相同前綴位元組數，並在總用量達到上限時中止全部迴圈",
     "把共享 tracker.record 和取消信号传给每个子 Agent，让子用量进入总预算并可被中止": "把共享 tracker.record 和取消訊號傳給每個子 Agent，讓子用量進入總預算並可被中止",
-    "每轮响应后上报用量和相同前缀字节数，回调里触发 abort 会立刻中止": "每輪回應後回報用量和相同前綴位元組數，回呼裡觸發 abort 會立刻中止"
+    "每轮响应后上报用量和相同前缀字节数，回调里触发 abort 会立刻中止": "每輪回應後回報用量和相同前綴位元組數，回呼裡觸發 abort 會立刻中止",
+    "按注册顺序收集扩展自带的可选 tools": "依註冊順序收集擴充自帶的可選 tools",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.1 课）": "平台提供的基礎工具（完整寫法見《從零寫一個 coding agent》第 1.1 課）",
+    "已提供：lsTool、readTool、grepTool、writeTool、editTool、agentLoop()": "已提供：lsTool、readTool、grepTool、writeTool、editTool、agentLoop()",
+    "已提供：createTools()、runProjectTests()、agentLoop()、createHarness()": "已提供：createTools()、runProjectTests()、agentLoop()、createHarness()",
+    "已提供：readTool、writeTool、editTool、bashTool、createTools()、runProjectTests()、createOverlayFs()（6.1 写过）、agentLoop()、createHarness()": "已提供：readTool、writeTool、editTool、bashTool、createTools()、runProjectTests()、createOverlayFs()（6.1 寫過）、agentLoop()、createHarness()",
+    "已提供：readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()": "已提供：readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()",
+    "已提供：createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()": "已提供：createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()"
   }
 }

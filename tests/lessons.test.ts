@@ -16,6 +16,7 @@ import { afterRunFiles, buildTree, diffFileLines, resolveProjectPath, startFiles
 import { REAL_CALL_CAP } from '../src/lib/lessons/real-model';
 import { runLesson, type RunOutcome } from '../src/lib/lessons/runner';
 import { estimateTokens, groupTrace, roundCalls, sharedPrefixBytes, splitInput, type TraceRound } from '../src/lib/lessons/trace-view';
+import { harnessSnapshots } from '../src/lib/lessons/harness-view';
 import type { Lesson, ProvidedName } from '../src/lib/lessons/types';
 
 const compile = (source: string) => {
@@ -499,6 +500,7 @@ test('agent-harness 每一课已提供的函数都能预览，卡片代码都能
   assert.match(harness12, /\/\/ 1\.2 起：/);
   const loadSkill = course.lessons['load-skill'];
   assert.ok(loadSkill, 'agent-harness 缺少 3.2 load-skill 课时');
+  assert.equal(loadSkill.harnessTab, true, '3.2 load-skill 应开启 Harness 页签');
   const indexCard = providedPreviews(loadSkill).find((p) => p.name === 'buildSkillIndex');
   assert.equal(indexCard?.from?.id, 'skill-index');
   assert.match(indexCard?.code ?? '', /function buildSkillIndex/);
@@ -981,4 +983,99 @@ test('agent-harness 的 agentLoop 通过 onResponse 上报每轮 usage 与 share
   assert.ok(actual.seen.some((s: { role?: string; sharedPrefixBytes?: number }) => s.role === 'explorer' && typeof s.sharedPrefixBytes === 'number' && s.sharedPrefixBytes > 0));
   assert.equal(actual.abortedName, 'AbortError');
   assert.equal(actual.toolRan, false, 'onResponse 内触发 abort 后不应执行本轮工具调用');
+});
+
+test('agent-harness 的 createHarness 按注册顺序收集扩展自带的 tools，且 buildSystemPrompt 使用 mini-harness 身份', async () => {
+  const js = compile(`
+    async function main() {
+      const toolA = { name: "ext_a", description: "A", parameters: { type: "object", properties: {} }, execute: () => "a" };
+      const toolB = { name: "ext_b", description: "B", parameters: { type: "object", properties: {} }, execute: () => "b" };
+      const toolC = { name: "ext_c", description: "C", parameters: { type: "object", properties: {} }, execute: () => "c" };
+      const empty = createHarness({ extensions: [{}] });
+      const h = createHarness({
+        extensions: [
+          { tools: [toolA, toolB] },
+          { beforeToolCall() { return undefined; } },
+          { tools: [toolC] },
+        ],
+      });
+      const prompt = buildSystemPrompt(h.tools, "/workspace/billing");
+      console.log(JSON.stringify({
+        emptyLen: empty.tools.length,
+        names: h.tools.map((t: any) => t.name),
+        hasMiniHarness: prompt.includes("mini-harness"),
+        hasMiniPi: prompt.includes("mini pi"),
+      }));
+    }
+  `);
+  const out = await runLesson({
+    mode: 'run',
+    js,
+    exports: ['main'],
+    provides: ['createHarness', 'buildSystemPrompt'],
+    course: 'agent-harness',
+    timeMs: 3000,
+  });
+  assert.equal(out.mode, 'run');
+  if (out.mode !== 'run') return;
+  assert.equal(out.error, null);
+  const actual = JSON.parse(out.logs.at(-1)!.t);
+  assert.equal(actual.emptyLen, 0);
+  assert.deepEqual(actual.names, ['ext_a', 'ext_b', 'ext_c']);
+  assert.equal(actual.hasMiniHarness, true);
+  assert.equal(actual.hasMiniPi, false);
+
+  const course = courseData['agent-harness'];
+  const harnessCard = providedPreviews(course.lessons['tail-reminder']).find((p) => p.name === 'createHarness')?.code ?? '';
+  assert.match(harnessCard, /ext\??\.tools/);
+  assert.match(harnessCard, /return \{ state, tools,/);
+  const lsCard = providedPreviews(course.lessons['spawn-agent']).find((p) => p.name === 'lsTool')?.code ?? '';
+  assert.match(lsCard, /第 1\.1 课/);
+  const grepCard = providedPreviews(course.lessons['spawn-agent']).find((p) => p.name === 'grepTool')?.code ?? '';
+  assert.match(grepCard, /第 1\.3 课/);
+  assert.doesNotMatch(grepCard, /grepFiles/);
+  const testRunnerCard = providedPreviews(course.lessons['overlay-worktree']).find((p) => p.name === 'runProjectTests')?.code ?? '';
+  assert.match(testRunnerCard, /\.test\.js/);
+  assert.doesNotMatch(testRunnerCard, /return \{ pass: 0, fail: 0, total: 0, output: "" \}/);
+  const promptCard = providedPreviews(course.lessons['mini-harness']).find((p) => p.name === 'buildSystemPrompt')?.code ?? '';
+  assert.match(promptCard, /mini-harness/);
+  assert.doesNotMatch(promptCard, /mini pi/);
+  const loopE3Card = providedPreviews(course.lessons['harness-eval']).find((p) => p.name === 'agentLoop')?.code ?? '';
+  assert.doesNotMatch(loopE3Card, /\bscope\.agentId\b|\broundStep\b/);
+  assert.match(loopE3Card, /const req = \{/);
+  assert.match(loopE3Card, /\bconst agentId =/);
+  assert.match(loopE3Card, /\bconst usage =/);
+});
+
+test('agent-harness 4.4 和 7.1 实际运行的 Harness 页签轮次从 1 开始严格连续', async () => {
+  const course = courseData['agent-harness'];
+  const l44 = course.lessons['compaction-state'];
+  const out44 = await run(l44, referenceOf(l44));
+  assert.equal(out44.mode, 'run');
+  if (out44.mode !== 'run') return;
+  assert.equal(out44.error, null);
+  const snaps44 = harnessSnapshots(out44.trace);
+  assert.ok(snaps44.length >= 3, `4.4 应至少有 3 轮快照，实际 ${snaps44.length}`);
+  assert.deepEqual(snaps44.map((s) => s.round), snaps44.map((_, i) => i + 1));
+
+  const l71 = course.lessons['mini-harness'];
+  const sub71 = await runLesson({
+    mode: 'submit',
+    js: compile(referenceOf(l71)),
+    exports: l71.exports,
+    provides: l71.provides,
+    course: l71.course,
+    hidden: courseHiddenFiles(l71),
+    timeMs: 10_000,
+    checks: [{ label: 'run-approved', src: 'async (ctx) => { ctx.course.setConfirm(true); await ctx.exp.main(); }' }],
+  });
+  assert.equal(sub71.mode, 'submit');
+  if (sub71.mode !== 'submit') return;
+  assert.equal(sub71.results[0].ok, true, sub71.results[0].error?.message);
+  const trace71 = sub71.results[0].trace;
+  const reviewerSteps = trace71.filter((s) => s.kind === 'model' && s.agentRole === 'reviewer');
+  assert.ok(reviewerSteps.length >= 2 && reviewerSteps.every((s) => typeof s.parentAgentId === 'string' && s.parentAgentId.length > 0));
+  const snaps71 = harnessSnapshots(trace71);
+  assert.ok(snaps71.length >= 6, `7.1 应至少有 6 轮快照，实际 ${snaps71.length}`);
+  assert.deepEqual(snaps71.map((s) => s.round), snaps71.map((_, i) => i + 1));
 });

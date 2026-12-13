@@ -763,7 +763,8 @@
       "workerCapstonePriceTask": "在 src/types.js 新增 MAX_DISCOUNT_RATE = 0.5，在 src/price.js 引用它限制 applyDiscount 折扣上限並新增 applyCoupon(cents, coupon)，同時補充 test/price.test.js。",
       "workerCapstoneTaxTask": "[capstone-tax] 在 src/types.js 新增 TAX_EXEMPT_REGIONS = [\"OR\"]，在 src/tax.js 引用它新增 isTaxExempt(region)，並補充 test/tax.test.js。",
       "capstoneAttempt1": "已合併並行改動並解決衝突。",
-      "capstoneDone": "已修復邊界並補齊測試。"
+      "capstoneDone": "已修復邊界並補齊測試。",
+      "systemPromptIntro": "你是執行在 mini-harness 裡的程式設計助手，幫使用者檢視檔案、執行指令、修改程式碼。"
     },
     "project": {
       "readmeMd": "# billing\n\n一個計費工具庫，包含價格計算、購物車彙總與稅費模組。\n\n執行測試：npm test\n",
@@ -1552,7 +1553,8 @@
     "并行派发多个只读探索子 Agent，汇总各自结论": "並行派發多個唯讀探索子 Agent，彙總各自結論",
     "评测应在隔离 overlay 里执行，不能改动主工作区的 src/price.js。": "評測應在隔離 overlay 裡執行，不能改動主工作區的 src/price.js。",
     "评测结束后主工作区的 .env 不应被改动。": "評測結束後主工作區的 .env 不應被改動。",
-    "每个子 Agent 的模型请求都应带上取消信号 signal，超预算时才能立刻中止。": "每個子 Agent 的模型請求都應帶上取消訊號 signal，超預算時才能立刻中止。"
+    "每个子 Agent 的模型请求都应带上取消信号 signal，超预算时才能立刻中止。": "每個子 Agent 的模型請求都應帶上取消訊號 signal，超預算時才能立刻中止。",
+    "你是运行在 mini-harness 里的编程助手，帮用户查看文件、运行命令、修改代码。": "你是執行在 mini-harness 裡的程式設計助手，幫使用者檢視檔案、執行指令、修改程式碼。"
   },
   "checkTemplates": {
     "ask 返回的是 {0}，应该是字符串。": "ask 回傳的是 {0}，應該是字串。",

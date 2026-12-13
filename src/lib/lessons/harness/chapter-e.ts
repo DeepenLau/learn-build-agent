@@ -46,6 +46,10 @@ export const harnessChapterE: Record<string, LessonData> = {
     ],
     exports: ['main', 'RULES', 'decide', 'createPermissionExtension'],
     realCap: 16,
+    modelTip: {
+      prefer: 'mock',
+      why: '真实模型常会先读 .env 或在删 README.md 前直接问用户，用模拟模型能稳定走完 allow、deny、ask 三条路径。',
+    },
     starter: `// 已提供：readTool、editTool、writeTool、bashTool、confirm()、agentLoop()、createHarness()（0.1 写过）
 
 type Action = "allow" | "deny" | "ask";
@@ -423,6 +427,10 @@ async function main() {
     provides: ['toolCatalog', 'agentLoop'],
     exports: ['main', 'buildToolIndex', 'createToolSearch'],
     realCap: 16,
+    modelTip: {
+      prefer: 'mock',
+      why: '真实模型可能一次搜多个词或分多次搜索，用模拟模型能稳定看到首轮只发 tool_search 再按需激活的过程。',
+    },
     starter: `// 已提供：toolCatalog（12 个内存工具目录）、agentLoop()
 
 type Tool = {
@@ -838,7 +846,7 @@ async function main() {
     realCap: 60,
     starter: `import fs from "node:fs";
 
-// 已提供：fs、createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()
+// 已提供：createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()
 
 type EvalTask = {
   id: string;
@@ -1050,7 +1058,7 @@ async function main() {
 `,
     practice: `import fs from "node:fs";
 
-// 已提供：fs、createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()
+// 已提供：createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()
 
 type EvalTask = {
   id: string;

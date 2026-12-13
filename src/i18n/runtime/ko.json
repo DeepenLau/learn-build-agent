@@ -763,7 +763,8 @@
       "workerCapstonePriceTask": "src/types.js에 MAX_DISCOUNT_RATE = 0.5를 추가하고, src/price.js에서 applyDiscount 상한을 적용하며 applyCoupon(cents, coupon)을 추가하고 test/price.test.js를 업데이트하세요.",
       "workerCapstoneTaxTask": "[capstone-tax] src/types.js에 TAX_EXEMPT_REGIONS = [\"OR\"]를 추가하고, src/tax.js에 isTaxExempt(region)을 추가하며 test/tax.test.js를 업데이트하세요.",
       "capstoneAttempt1": "병렬 변경 병합과 충돌 해결을 마쳤습니다.",
-      "capstoneDone": "하한 보호 수정과 테스트 보강을 마쳤습니다."
+      "capstoneDone": "하한 보호 수정과 테스트 보강을 마쳤습니다.",
+      "systemPromptIntro": "당신은 mini-harness 안에서 실행되는 코딩 어시스턴트로, 사용자가 파일을 확인하고 명령을 실행하며 코드를 수정하도록 돕습니다."
     },
     "project": {
       "readmeMd": "# billing\n\n가격 계산, 장바구니 합계, 세금 계산 모듈을 담은 결제 유틸리티 라이브러리입니다.\n\n테스트 실행: npm test\n",
@@ -1552,7 +1553,8 @@
     "并行派发多个只读探索子 Agent，汇总各自结论": "여러 읽기 전용 탐색 서브 Agent를 병렬로 실행하고 결과를 종합",
     "评测应在隔离 overlay 里执行，不能改动主工作区的 src/price.js。": "평가는 격리된 overlay에서 실행되어야 하며 메인 워크스페이스의 src/price.js를 수정해서는 안 됩니다.",
     "评测结束后主工作区的 .env 不应被改动。": "평가 종료 후 메인 워크스페이스의 .env는 변경되지 않아야 합니다.",
-    "每个子 Agent 的模型请求都应带上取消信号 signal，超预算时才能立刻中止。": "예산 초과 시 즉시 중단할 수 있도록 모든 자식 Agent의 모델 요청에 취소 신호 signal을 전달해야 합니다."
+    "每个子 Agent 的模型请求都应带上取消信号 signal，超预算时才能立刻中止。": "예산 초과 시 즉시 중단할 수 있도록 모든 자식 Agent의 모델 요청에 취소 신호 signal을 전달해야 합니다.",
+    "你是运行在 mini-harness 里的编程助手，帮用户查看文件、运行命令、修改代码。": "당신은 mini-harness 안에서 실행되는 코딩 어시스턴트로, 사용자가 파일을 확인하고 명령을 실행하며 코드를 수정하도록 돕습니다."
   },
   "checkTemplates": {
     "ask 返回的是 {0}，应该是字符串。": "ask가 {0}을(를) 반환했습니다. 문자열이어야 합니다.",

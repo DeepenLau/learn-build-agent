@@ -248,7 +248,9 @@ async function main() {
       prefer: 'mock',
       why: '真实模型有时会直接读文件而不按角色派生；用模拟模型能稳定验证工具、步数和深度限制。',
     },
-    starter: `// 已提供：fs、lsTool、readTool、grepTool、writeTool、editTool、agentLoop()
+    starter: `import fs from "node:fs";
+
+// 已提供：lsTool、readTool、grepTool、writeTool、editTool、agentLoop()
 
 function createSpawnAgentTool(depth = 0) {
   return {
@@ -302,7 +304,9 @@ async function main() {
   return result;
 }
 `,
-    practice: `// 已提供：fs、lsTool、readTool、grepTool、writeTool、editTool、agentLoop()
+    practice: `import fs from "node:fs";
+
+// 已提供：lsTool、readTool、grepTool、writeTool、editTool、agentLoop()
 
 type AgentRole = {
   tools: any[];

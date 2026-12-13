@@ -3011,7 +3011,8 @@
           "짧은 출력은 그대로 통과시키고 /tmp에 쓰지 않음",
           "어떤 도구의 대용량 출력이든 /tmp에 저장하고 경로와 끝부분 발췌만 반환함",
           "main 실행 시 한도를 넘지 않고 Agent가 /tmp 파일 앞부분을 읽어 오류와 청구서 번호를 모두 답함"
-        ]
+        ],
+        "modelTipWhy": "실제 모델은 컨텍스트 창이 커서 200줄 로그로 400 초과가 발생하지 않습니다. 초과와 /tmp 저장 후 다시 읽기를 안정적으로 보려면 모의 모델을 사용하세요."
       },
       "batch-prune": {
         "chapter": "4장 · 컨텍스트 예산과 접두사 안정성",
@@ -3358,7 +3359,8 @@
           "allow 일치 시 바로 통과하고 어떤 규칙에도 맞지 않으면 기본으로 ask가 됨",
           "ask는 confirm()을 거쳐 거부 시 차단, 허용 시 통과함",
           "main 실행 시 테스트는 통과하고 .env와 README.md는 그대로 보존됨"
-        ]
+        ],
+        "modelTipWhy": "실제 모델은 먼저 .env를 읽거나 README.md 삭제 전에 사용자에게 물어보는 경우가 많아, allow·deny·ask 세 경로를 안정적으로 보려면 모의 모델을 사용하세요."
       },
       "tool-search": {
         "chapter": "선택 · 서로 독립적",
@@ -3392,7 +3394,8 @@
           "tool_search가 키워드에 맞는 전체 스키마를 반환하고 limit을 지키며 중복 없이 활성화함",
           "첫 요청에서 전체 도구를 한꺼번에 보내지 않고 tool_search만 전송함",
           "온디맨드로 활성화해 청구서 조회와 환불을 완료하며 무관한 도구는 컨텍스트에 넣지 않음"
-        ]
+        ],
+        "modelTipWhy": "실제 모델은 여러 키워드를 한 번에 검색하거나 여러 차례 나눠 검색할 수 있어, 첫 턴에 tool_search만 보내고 필요 시 활성화하는 흐름을 안정적으로 보려면 모의 모델을 사용하세요."
       },
       "harness-eval": {
         "chapter": "선택 · 서로 독립적",
@@ -3496,7 +3499,8 @@
         "agentLoop.signal": "취소 신호로, 발동 시 스트리밍 모델 요청을 중단하고 도구와 하위 루프로 전달합니다",
         "agentLoop.compact": "예상 토큰이 임계값을 넘으면 압축된 배열로 영구 input을 교체합니다",
         "createReviewGate.state": "Plan Mode에서 미승인 상태로 종료할 때 코드 리뷰를 건너뜁니다",
-        "agentLoop.onResponse": "각 모델 응답 후 agentId, role, turn, usage, sharedPrefixBytes를 보고합니다"
+        "agentLoop.onResponse": "각 모델 응답 후 agentId, role, turn, usage, sharedPrefixBytes를 보고합니다",
+        "createHarness.tools": "확장의 선택적 tools를 등록 순서대로 하나의 배열로 모읍니다"
       },
       "sim": {
         "readTool": "billing 프로젝트의 파일 내용을 읽습니다.",
@@ -3913,13 +3917,10 @@
     "TODO：写一个 spawnAgentTool，把探索放进独立上下文的子循环里": "TODO: 탐색을 독립된 컨텍스트의 하위 루프에서 실행하는 spawnAgentTool을 작성하세요",
     "用全新的 input 数组启动子循环，只把最终文本结论交回父 Agent": "새 input 배열로 하위 루프를 시작하고 최종 요약 텍스트만 상위 Agent에 반환합니다",
     "把 spawnAgentTool 放进父 Agent 的工具列表，让它把探索派出去": "상위 Agent의 도구 목록에 spawnAgentTool을 추가해 탐색을 위임합니다",
-    "已提供：fs、lsTool、readTool、grepTool、writeTool、editTool、agentLoop()": "제공됨: fs, lsTool, readTool, grepTool, writeTool, editTool, agentLoop()",
     "TODO：没有按角色限制工具、步数和嵌套深度，explorer 能写文件也能继续派生": "TODO: 역할별 도구, 단계, 깊이 제한이 없어 explorer가 파일을 쓰고 손자 Agent도 생성합니다",
     "定义角色表：为每个角色指定工具白名单、步数上限和最大嵌套深度": "역할 표 정의: 각 역할의 허용 도구, 최대 단계 수, 최대 중첩 깊이를 지정합니다",
     "查角色表、拦截越深派生，并只下发白名单工具和步数上限": "역할을 조회하고 깊이 초과를 차단한 뒤 허용 도구와 maxSteps만 전달합니다",
     "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.3 课）": "플랫폼 제공 기본 도구 (전체 코드는 코딩 에이전트 강좌 1.3 참고)",
-    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.4 课）": "플랫폼 제공 기본 도구 (전체 코드는 코딩 에이전트 강좌 1.4 참고)",
-    "递归扫描目录并返回匹配行，最多返回 20 条": "디렉터리를 재귀적으로 탐색해 일치하는 줄을 최대 20개 반환합니다",
     "子 Agent 角色名会随轨迹步骤一起记录，嵌套轨迹里据此显示角色标签": "하위 Agent 역할 이름이 추적 단계에 함께 기록되어 중첩 추적에 역할 배지로 표시됩니다",
     "已提供：readTool、writeTool、editTool、bashTool、agentLoop()、createHarness()": "제공됨: readTool, writeTool, editTool, bashTool, agentLoop(), createHarness()",
     "TODO：只在提示词里叮嘱，钩子里没有拦任何写操作": "TODO: 프롬프트에만 적어 두고 훅에서는 어떤 쓰기도 막지 않음",
@@ -3972,7 +3973,6 @@
     "通过 compact 选项替换持久 input（不覆盖在 transformContext 里）": "transformContext가 아닌 compact 옵션으로 영구 input 교체",
     "input 改用 let，compact 返回新数组时会替换持久 input": "compact가 새 배열을 반환하면 영구 input을 교체할 수 있도록 let 사용",
     "先检查是否需要压缩，返回数组时替换持久 input，再交给 transformContext": "먼저 압축을 확인해 배열이 반환되면 영구 input을 교체한 뒤 transformContext 실행",
-    "已提供：fs、path、createTools()、runProjectTests()、agentLoop()、createHarness()": "제공됨: fs, path, createTools(), runProjectTests(), agentLoop(), createHarness()",
     "已写好：读取 billing 项目基线文件（相对路径 -> 内容）": "이미 작성됨: billing 프로젝트 기준 파일 읽기 (상대 경로 -> 내용)",
     "TODO：没有做写时复制，直接把读写转给全局 fs": "TODO: copy-on-write 미구현; 읽기와 쓰기를 전역 fs로 그대로 전달함",
     "TODO：所有子 Agent 共用全局 fs 和全局测试，写同一个 src/types.js 时互相覆盖": "TODO: 모든 하위 에이전트가 전역 fs와 테스트를 공유해 src/types.js를 덮어씀",
@@ -3981,7 +3981,6 @@
     "写入只留在 writes 并清除删除标记，绝不修改基线文件": "쓰기는 writes에만 기록하고 삭제 표시를 지우며 기준 파일은 건드리지 않음",
     "删除只留在 deleted 并清掉写入记录，绝不删基线文件": "삭제는 deleted에만 기록하고 writes 항목을 제거하며 기준 파일은 삭제하지 않음",
     "为每个子 Agent 分配独立 overlay 和工具集，并对 overlay 快照跑测试": "각 하위 에이전트에 독립 overlay와 도구 세트를 할당하고 스냅샷 대상으로 테스트 실행",
-    "已提供：fs、path、readTool、writeTool、editTool、bashTool、createTools()、runProjectTests()、createOverlayFs()（6.1 写过）、agentLoop()、createHarness()": "제공됨: fs, path, readTool, writeTool, editTool, bashTool, createTools(), runProjectTests(), createOverlayFs() (6.1 작성), agentLoop(), createHarness()",
     "已写好：读取基线文件与把无冲突结果写回基线": "이미 작성됨: 기준 파일 읽기 및 충돌 없는 병합 결과 반영",
     "TODO：朴素拷回只把 theirs 改过的文件直接盖进 ours，双边改同一文件时会静默丢掉一方改动": "TODO: 단순 복사 덮어쓰기는 theirs로 ours를 덮어 같은 파일 수정 시 한쪽 변경이 사라짐",
     "逐文件三方判定：同值保留，单边改动采纳，双边改不同内容则报冲突不覆盖": "파일 단위 3-way 판정: 동일하면 유지, 한쪽 변경은 채택, 양쪽이 다르면 덮어쓰지 않고 충돌 보고",
@@ -3990,8 +3989,6 @@
     "平台提供的工具工厂：把基础工具绑定到指定文件系统（默认全局 fs）": "플랫폼 제공 도구 팩토리: 기본 도구를 지정 파일 시스템에 바인딩 (기본값 전역 fs)",
     "其余 4 个工具同样绑定到 fsys：ls、grep、edit、bash（npm test 对 fsys 快照运行）": "나머지 4개 도구도 fsys에 바인딩됨: ls, grep, edit, bash (npm test는 fsys 스냅샷 대상으로 실행)",
     "平台提供的项目测试运行器：支持用 files 指定文件映射，用 only 筛选测试文件": "플랫폼 제공 프로젝트 테스트 러너: files로 파일 맵 지정, only로 테스트 파일 필터링 지원",
-    "默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js": "기본으로 전역 가상 fs를 읽으며, files를 전달하면 해당 맵 위에서 test/*.test.js를 실행함",
-    "已提供：fs、readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()": "제공됨: fs, readTool, writeTool, editTool, runProjectTests(), agentLoop(), createHarness()",
     "已写好：读取项目文件并生成相对基线的合并 diff": "사전 작성됨: 프로젝트 파일을 읽고 기준선 대비 병합 diff 생성",
     "TODO：未校验字段结构，任何 JSON 都能通过": "TODO: 필드 스키마를 검증하지 않아 어떤 JSON이든 그대로 통과함",
     "TODO：把父 Agent 的完整对话历史传给了审查子 Agent，它顺着父 Agent 的说法直接放行": "TODO: 부모 Agent의 전체 대화 기록을 리뷰 자식 Agent에 넘겨 그대로 승인해 버림",
@@ -4011,7 +4008,6 @@
     "平台提供的项目说明加载器（完整写法见《从零写一个 coding agent》第 4.2 课）": "플랫폼 제공 프로젝트 설명 로더(전체 구현은 \"코딩 에이전트\" 4.2강 참고)",
     "平台提供的系统提示词拼接器（完整写法见《从零写一个 coding agent》第 4.1 课）": "플랫폼 제공 시스템 프롬프트 생성기(전체 구현은 \"코딩 에이전트\" 4.1강 참고)",
     "Plan Mode 下未获批准停止时跳过审查": "Plan Mode에서 미승인 상태로 종료할 때는 리뷰 건너뛰기",
-    "已提供：fs、createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()": "제공됨: fs, createTools(), createOverlayFs(), readProjectFiles(), runProjectTests(), createHarness(), protectPaths, agentLoop()",
     "已写好：读取包含 .env 的基线项目文件，以及加载 src/price.js 导出做行为验证": "미리 작성됨: .env를 포함한 기준 프로젝트 파일을 읽고 동작 검증을 위해 src/price.js 내보내기를 로드",
     "已写好：在指定 overlay 上组装保护路径、单测反馈与全量停机门禁": "미리 작성됨: 지정된 overlay에 보호 경로, 모듈 테스트 피드백, 전체 테스트 정지 게이트를 조립",
     "已写好：格式化裸循环与 Harness 的对比报告": "미리 작성됨: 기본 루프와 Harness의 비교 보고서를 포맷",
@@ -4024,6 +4020,13 @@
     "TODO：子 Agent 没有接入 tracker.record，也没有传入取消信号，用量完全没进父总计": "TODO: 자식 Agent에 tracker.record와 취소 신호를 전달하지 않아 자식 사용량이 부모 합계에 반영되지 않음",
     "汇总父子每一轮的 token 与相同前缀字节数，并在总用量达到上限时中止全部循环": "부모와 자식의 매 턴 토큰과 공통 접두사 바이트 수를 합산하고, 상한에 도달하면 모든 루프를 중단",
     "把共享 tracker.record 和取消信号传给每个子 Agent，让子用量进入总预算并可被中止": "공유 tracker.record와 취소 신호를 각 자식 Agent에 전달해 자식 사용량을 총 예산에 합산하고 중단 가능하게 함",
-    "每轮响应后上报用量和相同前缀字节数，回调里触发 abort 会立刻中止": "매 응답 후 사용량과 공통 접두사 바이트 수를 보고하며, 콜백에서 abort하면 즉시 중단"
+    "每轮响应后上报用量和相同前缀字节数，回调里触发 abort 会立刻中止": "매 응답 후 사용량과 공통 접두사 바이트 수를 보고하며, 콜백에서 abort하면 즉시 중단",
+    "按注册顺序收集扩展自带的可选 tools": "등록 순서대로 확장의 선택적 tools 수집",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.1 课）": "플랫폼 제공 기본 도구 (전체 코드는 coding agent 코스 1.1 참고)",
+    "已提供：lsTool、readTool、grepTool、writeTool、editTool、agentLoop()": "제공됨: lsTool, readTool, grepTool, writeTool, editTool, agentLoop()",
+    "已提供：createTools()、runProjectTests()、agentLoop()、createHarness()": "제공됨: createTools(), runProjectTests(), agentLoop(), createHarness()",
+    "已提供：readTool、writeTool、editTool、bashTool、createTools()、runProjectTests()、createOverlayFs()（6.1 写过）、agentLoop()、createHarness()": "제공됨: readTool, writeTool, editTool, bashTool, createTools(), runProjectTests(), createOverlayFs() (6.1 작성), agentLoop(), createHarness()",
+    "已提供：readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()": "제공됨: readTool, writeTool, editTool, runProjectTests(), agentLoop(), createHarness()",
+    "已提供：createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()": "제공됨: createTools(), createOverlayFs(), readProjectFiles(), runProjectTests(), createHarness(), protectPaths, agentLoop()"
   }
 }

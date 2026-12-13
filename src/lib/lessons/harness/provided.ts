@@ -17,12 +17,13 @@ async function agentLoop(options: {
       parameters,
     }));
     const reqInput = input;
-    const response = await streamResponse({
+    const req = {
       model: "gpt-4.1-mini",
       instructions: options.instructions,
       input: reqInput,
       tools: schemas,
-    });
+    };
+    const response = await streamResponse(req);
     const calls = response.output.filter(
       (item: any) => item.type === "function_call",
     );
@@ -110,7 +111,7 @@ const editTool = {
   },
 };`;
 
-const LS_TOOL_SKETCH = `// 平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.3 课）
+const LS_TOOL_SKETCH = `// 平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.1 课）
 const lsTool = {
   name: "ls",
   description: "列出目录里的文件和子目录，子目录名后面带 /",
@@ -129,7 +130,7 @@ const lsTool = {
   },
 };`;
 
-const GREP_TOOL_SKETCH = `// 平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.4 课）
+const GREP_TOOL_SKETCH = `// 平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.3 课）
 const grepTool = {
   name: "grep",
   description: "在项目文件里搜索文字，返回 文件:行号: 内容",
@@ -139,8 +140,30 @@ const grepTool = {
     required: ["pattern"],
   },
   execute(args: { pattern: string; path?: string }) {
-    // 递归扫描目录并返回匹配行，最多返回 20 条
-    return grepFiles(path.resolve(args.path || "."), args.pattern);
+    const hits: string[] = [];
+    const regex = new RegExp(
+      args.pattern.replace(/[.*+?^{}()|[\\]\\\\$]/g, "\\\\$&"),
+    );
+    const walk = (dir: string) => {
+      for (const name of fs.readdirSync(dir).sort()) {
+        if (name === "node_modules" || name.startsWith(".")) continue;
+        const full = path.join(dir, name);
+        if (fs.statSync(full).isDirectory()) walk(full);
+        else {
+          fs.readFileSync(full, "utf8")
+            .split("\\n")
+            .forEach((line: string, i: number) => {
+              if (regex.test(line)) {
+                hits.push(
+                  path.relative(".", full) + ":" + (i + 1) + ": " + line.trim(),
+                );
+              }
+            });
+        }
+      }
+    };
+    walk(path.resolve(args.path || "."));
+    return hits.slice(0, 20).join("\\n") || "没有找到匹配的内容";
   },
 };`;
 
@@ -236,8 +259,89 @@ function runProjectTests(options?: {
   files?: Record<string, string>;
   only?: string | string[];
 }): { pass: number; fail: number; total: number; output: string } {
-  // 默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js
-  return { pass: 0, fail: 0, total: 0, output: "" };
+  const fileMap: Record<string, string> = {};
+  if (options?.files) {
+    for (const [k, v] of Object.entries(options.files)) {
+      fileMap[path.resolve(k)] = String(v);
+    }
+  } else {
+    const walk = (dir: string) => {
+      for (const name of fs.readdirSync(dir).sort()) {
+        if (name.startsWith(".")) continue;
+        const full = path.join(dir, name);
+        if (fs.statSync(full).isDirectory()) walk(full);
+        else fileMap[full] = fs.readFileSync(full, "utf8");
+      }
+    };
+    walk(path.resolve("."));
+  }
+  const testRoot = path.resolve("test") + "/";
+  let testFiles = Object.keys(fileMap)
+    .filter((p) => p.startsWith(testRoot) && p.endsWith(".test.js"))
+    .sort();
+  if (options?.only) {
+    const onlyList = Array.isArray(options.only) ? options.only : [options.only];
+    testFiles = testFiles.filter((p) =>
+      onlyList.some(
+        (raw) => path.resolve(raw) === p || path.basename(p) === raw,
+      ),
+    );
+  }
+  const assertMod = {
+    strictEqual(a: unknown, b: unknown) {
+      if (a !== b) throw new Error(String(a) + " !== " + String(b));
+    },
+    deepStrictEqual(a: unknown, b: unknown) {
+      if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error("not equal");
+    },
+    ok(v: unknown) {
+      if (!v) throw new Error("assertion failed");
+    },
+    throws(fn: () => void) {
+      try {
+        fn();
+      } catch {
+        return;
+      }
+      throw new Error("did not throw");
+    },
+  };
+  const lines: string[] = [];
+  let pass = 0;
+  let fail = 0;
+  for (const file of testFiles) {
+    const cases: { name: string; fn: () => void }[] = [];
+    const load = (target: string): any => {
+      const resolved = target in fileMap ? target : target + ".js";
+      const mod = { exports: {} };
+      const req = (spec: string) => {
+        if (spec === "node:test" || spec === "test") {
+          return (name: string, fn: () => void) => cases.push({ name, fn });
+        }
+        if (spec === "node:assert" || spec === "assert") return assertMod;
+        return load(path.resolve(path.dirname(resolved), spec));
+      };
+      new Function("module", "exports", "require", fileMap[resolved])(
+        mod,
+        mod.exports,
+        req,
+      );
+      return mod.exports;
+    };
+    load(file);
+    for (const c of cases) {
+      try {
+        c.fn();
+        pass++;
+        lines.push("✔ " + c.name);
+      } catch (err: any) {
+        fail++;
+        lines.push("✖ " + c.name + ": " + err.message);
+      }
+    }
+  }
+  lines.push("ℹ tests " + (pass + fail), "ℹ pass " + pass, "ℹ fail " + fail);
+  return { pass, fail, total: pass + fail, output: lines.join("\\n") };
 }`;
 
 const LOAD_CONTEXT_FILES_SKETCH = `// 平台提供的项目说明加载器（完整写法见《从零写一个 coding agent》第 4.2 课）
@@ -271,7 +375,7 @@ function buildSystemPrompt(
     .flatMap((t) => t.guidelines || [])
     .map((g) => "- " + g);
   const parts = [
-    "你是运行在 mini pi 里的编程助手，帮用户查看文件、运行命令、修改代码。",
+    "你是运行在 mini-harness 里的编程助手，帮用户查看文件、运行命令、修改代码。",
     "",
     "<tools>\\n" + toolLines.join("\\n") + "\\n</tools>",
     "",
@@ -627,10 +731,12 @@ export const harnessProvided: Record<string, ProvidedSource> = {
             ],
           },
           {
-            line: /^    \}\);$/,
+            line: /^\s*const response = await streamResponse\(req\);$/,
             put: 'replace',
             comment: '把 signal 传给流式模型请求，取消时立即中断',
-            lines: ['}, { signal: options.signal });'],
+            lines: [
+              'const response = await streamResponse(req, undefined, { signal: options.signal });',
+            ],
           },
           {
             line: /^\s*output = String\(await tool\.execute\(args\)\);$/,
@@ -652,19 +758,36 @@ export const harnessProvided: Record<string, ProvidedSource> = {
         type: 'onResponse?: (info: { agentId: string; role?: string; turn: number; request: any; response: any; usage: { input_tokens: number; output_tokens: number; total_tokens: number }; sharedPrefixBytes?: number }) => any;',
         patches: [
           {
+            line: /^\s*for \(let step = 0; step < maxSteps; step\+\+\) \{$/,
+            put: 'before',
+            lines: [
+              'const agentId = (options as any).agentId ?? "agent-1";',
+              'let prevSerialized: string | undefined;',
+            ],
+          },
+          {
             line: /^\s*const calls = response\.output\.filter\(/,
             put: 'before',
             comment: '每轮响应后上报用量和相同前缀字节数，回调里触发 abort 会立刻中止',
             lines: [
+              'const curr = JSON.stringify([req.instructions ?? "", req.tools, req.input]);',
+              'let sharedPrefixBytes: number | undefined;',
+              'if (prevSerialized !== undefined) {',
+              '  let i = 0;',
+              '  while (i < prevSerialized.length && prevSerialized[i] === curr[i]) i++;',
+              '  sharedPrefixBytes = new TextEncoder().encode(curr.slice(0, i)).length;',
+              '}',
+              'prevSerialized = curr;',
               'if (options.onResponse) {',
+              '  const usage = response.usage ?? { input_tokens: 0, output_tokens: 0, total_tokens: 0 };',
               '  await options.onResponse({',
-              '    agentId: scope.agentId,',
+              '    agentId,',
               '    role: options.role,',
               '    turn: step + 1,',
               '    request: req,',
               '    response,',
-              '    usage: response.usage,',
-              '    sharedPrefixBytes: roundStep?.sharedPrefixBytes,',
+              '    usage,',
+              '    sharedPrefixBytes,',
               '  });',
               '  if (options.signal?.aborted) throw Object.assign(new Error("请求已取消"), { name: "AbortError" });',
               '}',
@@ -769,6 +892,29 @@ export const harnessProvided: Record<string, ProvidedSource> = {
             put: 'sub',
             from: /return \{ state, beforeToolCall, transformContext, afterToolCall \};/,
             to: 'return { state, beforeToolCall, transformContext, afterToolCall, onStop };',
+          },
+        ],
+      },
+      {
+        option: 'tools',
+        from: 'tail-reminder',
+        desc: '按注册顺序收集扩展自带的可选 tools，扁平拼成一个工具数组',
+        patches: [
+          {
+            line: /^\s*const state: Record<string, any> = \{\};$/,
+            put: 'after',
+            comment: '按注册顺序收集扩展自带的可选 tools',
+            lines: [
+              'const tools = options.extensions.flatMap((ext: any) =>',
+              '  Array.isArray(ext?.tools) ? ext.tools : [],',
+              ');',
+            ],
+          },
+          {
+            line: /^\s*return \{ state, /,
+            put: 'sub',
+            from: /return \{ state, /,
+            to: 'return { state, tools, ',
           },
         ],
       },

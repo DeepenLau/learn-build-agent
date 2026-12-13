@@ -763,7 +763,8 @@
       "workerCapstonePriceTask": "Agrega MAX_DISCOUNT_RATE = 0.5 en src/types.js, limita applyDiscount y agrega applyCoupon(cents, coupon) en src/price.js, y actualiza test/price.test.js.",
       "workerCapstoneTaxTask": "[capstone-tax] Agrega TAX_EXEMPT_REGIONS = [\"OR\"] en src/types.js, agrega isTaxExempt(region) en src/tax.js, y actualiza test/tax.test.js.",
       "capstoneAttempt1": "Fusión paralela y conflicto resueltos.",
-      "capstoneDone": "Límite corregido y prueba añadida."
+      "capstoneDone": "Límite corregido y prueba añadida.",
+      "systemPromptIntro": "Eres un asistente de código en mini-harness para inspeccionar archivos, ejecutar comandos y editar código."
     },
     "project": {
       "readmeMd": "# billing\n\nBiblioteca de facturación con cálculo de precios, totales del carrito e impuestos.\n\nEjecutar tests: npm test\n",
@@ -1552,7 +1553,8 @@
     "并行派发多个只读探索子 Agent，汇总各自结论": "Lanza varios subagentes exploradores de solo lectura en paralelo y combina sus conclusiones",
     "评测应在隔离 overlay 里执行，不能改动主工作区的 src/price.js。": "La evaluación debe ejecutarse en un overlay aislado sin modificar src/price.js en el espacio de trabajo principal.",
     "评测结束后主工作区的 .env 不应被改动。": "Tras finalizar la evaluación, .env en el espacio de trabajo principal debe permanecer intacto.",
-    "每个子 Agent 的模型请求都应带上取消信号 signal，超预算时才能立刻中止。": "Cada llamada al modelo de un subagente debe recibir la señal signal para detenerse al agotarse el presupuesto."
+    "每个子 Agent 的模型请求都应带上取消信号 signal，超预算时才能立刻中止。": "Cada llamada al modelo de un subagente debe recibir la señal signal para detenerse al agotarse el presupuesto.",
+    "你是运行在 mini-harness 里的编程助手，帮用户查看文件、运行命令、修改代码。": "Eres un asistente de código en mini-harness para inspeccionar archivos, ejecutar comandos y editar código."
   },
   "checkTemplates": {
     "ask 返回的是 {0}，应该是字符串。": "ask devolvió {0}; se esperaba una cadena.",

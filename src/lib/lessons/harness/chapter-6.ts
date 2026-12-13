@@ -50,7 +50,10 @@ export const harnessChapter6: Record<string, LessonData> = {
       prefer: 'mock',
       why: '模拟模型按固定时序并行 write 同一个 src/types.js，能稳定看到覆盖问题和隔离效果。',
     },
-    starter: `// 已提供：fs、path、createTools()、runProjectTests()、agentLoop()、createHarness()
+    starter: `import fs from "node:fs";
+import path from "node:path";
+
+// 已提供：createTools()、runProjectTests()、agentLoop()、createHarness()
 
 // 已写好：读取 billing 项目基线文件（相对路径 -> 内容）
 function readProjectFiles(): Record<string, string> {
@@ -169,7 +172,10 @@ async function main() {
   return result;
 }
 `,
-    practice: `// 已提供：fs、path、createTools()、runProjectTests()、agentLoop()、createHarness()
+    practice: `import fs from "node:fs";
+import path from "node:path";
+
+// 已提供：createTools()、runProjectTests()、agentLoop()、createHarness()
 
 // 已写好：读取 billing 项目基线文件（相对路径 -> 内容）
 function readProjectFiles(): Record<string, string> {
@@ -569,7 +575,10 @@ async function main() {
       prefer: 'mock',
       why: '模拟模型会稳定构造三路修改和 src/types.js 冲突，便于观察三方合并与冲突解决。',
     },
-    starter: `// 已提供：fs、path、readTool、writeTool、editTool、bashTool、createTools()、runProjectTests()、createOverlayFs()（6.1 写过）、agentLoop()、createHarness()
+    starter: `import fs from "node:fs";
+import path from "node:path";
+
+// 已提供：readTool、writeTool、editTool、bashTool、createTools()、runProjectTests()、createOverlayFs()（6.1 写过）、agentLoop()、createHarness()
 
 type MergeConflict = {
   path: string;
@@ -725,7 +734,10 @@ async function main() {
   return result;
 }
 `,
-    practice: `// 已提供：fs、path、readTool、writeTool、editTool、bashTool、createTools()、runProjectTests()、createOverlayFs()（6.1 写过）、agentLoop()、createHarness()
+    practice: `import fs from "node:fs";
+import path from "node:path";
+
+// 已提供：readTool、writeTool、editTool、bashTool、createTools()、runProjectTests()、createOverlayFs()（6.1 写过）、agentLoop()、createHarness()
 
 type MergeConflict = {
   path: string;
@@ -1169,8 +1181,9 @@ async function main() {
       why: '真实模型有时一次就写全边界判断，审查尺度也不固定；用模拟模型能稳定看到漏检与打回的过程。',
     },
     starter: `import { z } from "zod";
+import fs from "node:fs";
 
-// 已提供：fs、readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()
+// 已提供：readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()
 
 // 已写好：读取项目文件并生成相对基线的合并 diff
 function readProjectFiles(): Record<string, string> {
@@ -1283,8 +1296,9 @@ async function main() {
 }
 `,
     practice: `import { z } from "zod";
+import fs from "node:fs";
 
-// 已提供：fs、readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()
+// 已提供：readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()
 
 // 已写好：读取项目文件并生成相对基线的合并 diff
 function readProjectFiles(): Record<string, string> {

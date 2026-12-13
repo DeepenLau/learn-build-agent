@@ -763,7 +763,8 @@
       "workerCapstonePriceTask": "Add MAX_DISCOUNT_RATE = 0.5 to src/types.js, cap applyDiscount and add applyCoupon(cents, coupon) in src/price.js, and update test/price.test.js.",
       "workerCapstoneTaxTask": "[capstone-tax] Add TAX_EXEMPT_REGIONS = [\"OR\"] to src/types.js, add isTaxExempt(region) in src/tax.js, and update test/tax.test.js.",
       "capstoneAttempt1": "Merged parallel edits and resolved conflict.",
-      "capstoneDone": "Fixed clamp and added test."
+      "capstoneDone": "Fixed clamp and added test.",
+      "systemPromptIntro": "You are a coding assistant running in mini-harness, helping users inspect files, run commands, and edit code."
     },
     "project": {
       "readmeMd": "# billing\n\nA billing utility library with price calculation, cart totals, and tax helpers.\n\nRun tests: npm test\n",
@@ -1552,7 +1553,8 @@
     "并行派发多个只读探索子 Agent，汇总各自结论": "Dispatch multiple read-only explorer sub-agents in parallel and combine their findings",
     "评测应在隔离 overlay 里执行，不能改动主工作区的 src/price.js。": "Evaluation must run in an isolated overlay without modifying src/price.js in the main workspace.",
     "评测结束后主工作区的 .env 不应被改动。": "After evaluation finishes, .env in the main workspace must remain untouched.",
-    "每个子 Agent 的模型请求都应带上取消信号 signal，超预算时才能立刻中止。": "Every child agent model call must receive the abort signal so it stops immediately when the budget is exceeded."
+    "每个子 Agent 的模型请求都应带上取消信号 signal，超预算时才能立刻中止。": "Every child agent model call must receive the abort signal so it stops immediately when the budget is exceeded.",
+    "你是运行在 mini-harness 里的编程助手，帮用户查看文件、运行命令、修改代码。": "You are a coding assistant running in mini-harness, helping users inspect files, run commands, and edit code."
   },
   "checkTemplates": {
     "ask 返回的是 {0}，应该是字符串。": "ask returned {0}; expected a string.",

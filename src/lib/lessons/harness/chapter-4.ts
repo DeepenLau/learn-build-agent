@@ -344,6 +344,10 @@ async function main() {
     after: '再看「轨迹」：第 1 轮 export_logs 返回的一万五千多字符被压成几百字结尾加路径，第 2 轮模型看到路径后调用 read 读取 /tmp/export_logs-1.log 的前 10 行，第 3 轮同时答出了结尾的重复扣款报错和开头的发票号与交易号。下一课 4.3 处理多轮累积下来的旧工具输出。',
     tryNext: '把 MAX_CHARS 调小到 300 再运行一次，看看 readTool 的输出超过阈值时是不是也会自动落盘。',
     realCap: 10,
+    modelTip: {
+      prefer: 'mock',
+      why: '真实模型的上下文窗口更大，200 行日志不会报 400 超限；用模拟模型才能稳定看到超限和落盘回读。',
+    },
     file: 'spill-to-tmp.ts',
     provides: ['fs', 'path', 'readTool', 'agentLoop', 'createHarness'],
     exports: ['main', 'spillLargeOutput'],
