@@ -2550,7 +2550,8 @@
         "grepTool": "プロジェクト内のファイルから文字列を検索します。",
         "confirm": "await confirm(question) で確認ダイアログを表示し、true（承認）または false（拒否）を返します。",
         "runCommand": "runCommand(command, { signal }) はモックシェルでコマンドを実行し { exitCode, output } を返します。",
-        "agentLoop": "モデルとツールをつなぐ基本ループ。イベント点で Harness フックを接続できます。"
+        "agentLoop": "モデルとツールをつなぐ基本ループ。イベント点で Harness フックを接続できます。",
+        "toolCatalog": "大規模ツールセットを模擬した 12 個のインメモリ課金・運用ツールカタログ（get_invoice、issue_refund、export_ledger など）。"
       },
       "sinceFormat": "{num} から"
     }
@@ -2930,6 +2931,22 @@
     "已提供：readTool、agentLoop()、createHarness()、parseFrontmatter()、buildSkillIndex()": "提供済み：readTool、agentLoop()、createHarness()、parseFrontmatter()、buildSkillIndex()",
     "已写好：扫描所有技能的元信息、目录路径和正文": "実装済み：全スキルのメタ情報、ディレクトリパス、本文を走査する",
     "TODO：把正文拼进了系统提示词，既改动了前缀，也没返回 baseDir": "TODO：本文をシステムプロンプトに追記してプレフィックスを壊し、baseDir も返していない",
-    "记录已加载技能名，把 baseDir 和正文作为工具结果返回，不改系统提示词": "読み込み済みスキル名を記録し、システムプロンプトを変えずに baseDir と本文をツール結果として返す"
+    "记录已加载技能名，把 baseDir 和正文作为工具结果返回，不改系统提示词": "読み込み済みスキル名を記録し、システムプロンプトを変えずに baseDir と本文をツール結果として返す",
+    "已提供：readTool、editTool、writeTool、bashTool、confirm()、agentLoop()、createHarness()（0.1 写过）": "提供済み：readTool、editTool、writeTool、bashTool、confirm()、agentLoop()、createHarness()（0.1 で実装）",
+    "已写好：通配符匹配与目标参数提取": "実装済み：ワイルドカード照合と対象引数の抽出",
+    "TODO：还停留在散落的正则，只拦 git push，没有按规则表判定": "TODO：散在した正規表現で git push のみ拒否しており、ルール表を使っていない",
+    "TODO：只处理了 deny，没有处理 ask，也没走 confirm()": "TODO：deny のみ処理しており、ask や confirm() に対応していない",
+    "收集全部命中的规则，按 deny > ask > allow 判定，都没命中则默认 ask": "一致する全ルールを集め、deny > ask > allow の順で判定し、一致がなければ ask とする",
+    "allow 放行，deny 直接拦截，ask 走 confirm() 询问用户": "allow は許可、deny は即ブロック、ask は confirm() でユーザーに確認する",
+    "已提供：toolCatalog（12 个内存工具目录）、agentLoop()": "提供済み：toolCatalog（12 個のインメモリツールカタログ）、agentLoop()",
+    "已写好：统计当前工具列表的 schema 字符数": "実装済み：現在のツール一覧のスキーマ文字数を計測",
+    "TODO：把每个工具的完整描述也拼进了系统提示词": "TODO：各ツールの説明文までシステムプロンプトに入れている",
+    "TODO：没有按关键词查找目录，也没有激活匹配的工具": "TODO：キーワード検索も一致ツールの有効化もしていない",
+    "TODO：一次性把 12 个工具的完整 schema 全部塞进了首轮请求": "TODO：12 個すべての完全なスキーマを初回リクエストに詰めている",
+    "只列出工具名，不放 description 和参数 schema": "ツール名だけを列挙し、description とパラメータスキーマは含めない",
+    "按关键词匹配 name 或 description，激活去重后返回完整 schema": "キーワードで name または description を照合し、重複なく有効化して完全なスキーマを返す",
+    "初始只注册 tool_search，不再把全部工具一次性塞进请求": "初回は tool_search のみ登録し、全ツールを一度に送らない",
+    "平台提供的 12 个内存计费与运维工具目录（节选 2 个示例）": "プラットフォーム提供の 12 個のインメモリ課金・運用ツールカタログ（2 例抜粋）",
+    "其余 10 个工具：create_invoice, void_invoice, get_refund_status, get_customer,": "残り 10 ツール：create_invoice, void_invoice, get_refund_status, get_customer,"
   }
 }

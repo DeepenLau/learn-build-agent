@@ -232,6 +232,130 @@ export const HARNESS_RUNTIME = String.raw`
     return { state: state, beforeToolCall: beforeToolCall, transformContext: transformContext, afterToolCall: afterToolCall, onStop: onStop };
   }
 
+  // ---------------- E2 Tool Search：12 个内存计费与运维工具目录 ----------------
+  var mockInvoices = {}, mockRefunds = {}, refundSeq = 300;
+  function resetCatalogState() {
+    mockInvoices = {
+      'INV-1042': { invoiceId: 'INV-1042', customerId: 'cus_88', amountCents: 4500, currency: 'USD', status: 'paid' },
+      'INV-1043': { invoiceId: 'INV-1043', customerId: 'cus_92', amountCents: 12000, currency: 'USD', status: 'open' }
+    };
+    mockRefunds = {};
+    refundSeq = 300;
+  }
+  resetCatalogState();
+
+  function catalogTool(name, descKey, descFallback, props, required, run) {
+    return {
+      name: name,
+      description: HT(descKey, null, descFallback),
+      parameters: { type: 'object', properties: props, required: required },
+      execute: function (args) {
+        var step = kit.toolStep(name, args || {});
+        try {
+          var res = run(args || {});
+          var out = typeof res === 'string' ? res : JSON.stringify(res);
+          step.result = out;
+          return out;
+        } catch (err) {
+          step.error = err.message;
+          throw err;
+        }
+      }
+    };
+  }
+
+  var toolCatalog = [
+    catalogTool('get_invoice', 'catGetInvoiceDesc', '查询单张发票的金额、币种、客户与付款状态', {
+      invoiceId: { type: 'string', description: HT('catInvoiceIdDesc', null, '发票编号，例如 INV-1042') }
+    }, ['invoiceId'], function (args) {
+      var inv = mockInvoices[args.invoiceId];
+      if (!inv) return { error: HT('catInvoiceNotFound', { id: args.invoiceId }, '找不到发票：' + args.invoiceId) };
+      return inv;
+    }),
+    catalogTool('create_invoice', 'catCreateInvoiceDesc', '为指定客户创建一张新的待付款发票', {
+      customerId: { type: 'string', description: HT('catCustomerIdDesc', null, '客户编号，例如 cus_88') },
+      amountCents: { type: 'number', description: HT('catAmountCentsDesc', null, '金额（分）') },
+      memo: { type: 'string', description: HT('catMemoDesc', null, '发票备注，可选') }
+    }, ['customerId', 'amountCents'], function (args) {
+      var id = 'INV-' + (1044 + Object.keys(mockInvoices).length);
+      var inv = { invoiceId: id, customerId: args.customerId, amountCents: args.amountCents, currency: 'USD', status: 'open', memo: args.memo || '' };
+      mockInvoices[id] = inv;
+      return inv;
+    }),
+    catalogTool('void_invoice', 'catVoidInvoiceDesc', '作废一张尚未付款的发票并记录原因', {
+      invoiceId: { type: 'string', description: HT('catInvoiceIdDesc', null, '发票编号，例如 INV-1042') },
+      reason: { type: 'string', description: HT('catReasonDesc', null, '操作原因') }
+    }, ['invoiceId', 'reason'], function (args) {
+      var inv = mockInvoices[args.invoiceId];
+      if (!inv) return { error: HT('catInvoiceNotFound', { id: args.invoiceId }, '找不到发票：' + args.invoiceId) };
+      inv.status = 'void';
+      return { invoiceId: inv.invoiceId, status: 'void', reason: args.reason };
+    }),
+    catalogTool('issue_refund', 'catIssueRefundDesc', '按发票号发起全额或部分退款（refund），返回退款单号', {
+      invoiceId: { type: 'string', description: HT('catInvoiceIdDesc', null, '发票编号，例如 INV-1042') },
+      amountCents: { type: 'number', description: HT('catAmountCentsDesc', null, '金额（分）') },
+      reason: { type: 'string', description: HT('catReasonDesc', null, '操作原因') }
+    }, ['invoiceId', 'amountCents', 'reason'], function (args) {
+      var inv = mockInvoices[args.invoiceId];
+      if (!inv) return { error: HT('catInvoiceNotFound', { id: args.invoiceId }, '找不到发票：' + args.invoiceId) };
+      var refundId = 're_' + (++refundSeq);
+      var rec = { refundId: refundId, invoiceId: args.invoiceId, amountCents: args.amountCents, reason: args.reason, status: 'succeeded' };
+      mockRefunds[refundId] = rec;
+      return rec;
+    }),
+    catalogTool('get_refund_status', 'catGetRefundDesc', '按退款单号查询退款（refund）处理进度', {
+      refundId: { type: 'string', description: HT('catRefundIdDesc', null, '退款单号，例如 re_301') }
+    }, ['refundId'], function (args) {
+      return mockRefunds[args.refundId] || { refundId: args.refundId, status: 'not_found' };
+    }),
+    catalogTool('get_customer', 'catGetCustomerDesc', '查询客户资料、账单邮箱与默认支付方式', {
+      customerId: { type: 'string', description: HT('catCustomerIdDesc', null, '客户编号，例如 cus_88') }
+    }, ['customerId'], function (args) {
+      return { customerId: args.customerId, email: 'ops@acme.example', tier: 'pro', paymentMethod: 'card_visa_4242' };
+    }),
+    catalogTool('list_subscriptions', 'catListSubsDesc', '列出客户名下所有订阅（subscription）与计费周期', {
+      customerId: { type: 'string', description: HT('catCustomerIdDesc', null, '客户编号，例如 cus_88') },
+      status: { type: 'string', description: HT('catSubStatusDesc', null, '按状态筛选：active 或 canceled') }
+    }, ['customerId'], function (args) {
+      var subs = [
+        { subscriptionId: 'sub_pro_1', plan: 'plan-pro', status: 'active', seats: 5 },
+        { subscriptionId: 'sub_old_2', plan: 'plan-starter', status: 'canceled', seats: 1 }
+      ];
+      return { customerId: args.customerId, subscriptions: args.status ? subs.filter(function (s) { return s.status === args.status; }) : subs };
+    }),
+    catalogTool('cancel_subscription', 'catCancelSubDesc', '取消指定订阅（subscription）并选择是否到期生效', {
+      subscriptionId: { type: 'string', description: HT('catSubIdDesc', null, '订阅编号，例如 sub_pro_1') },
+      atPeriodEnd: { type: 'boolean', description: HT('catPeriodEndDesc', null, '是否在当前周期结束后取消') }
+    }, ['subscriptionId'], function (args) {
+      return { subscriptionId: args.subscriptionId, status: args.atPeriodEnd ? 'cancel_at_period_end' : 'canceled' };
+    }),
+    catalogTool('apply_coupon', 'catApplyCouponDesc', '给指定客户或发票绑定优惠券折扣码', {
+      targetId: { type: 'string', description: HT('catTargetIdDesc', null, '客户编号或发票编号') },
+      couponCode: { type: 'string', description: HT('catCouponCodeDesc', null, '优惠券码，例如 SAVE10') }
+    }, ['targetId', 'couponCode'], function (args) {
+      return { targetId: args.targetId, couponCode: args.couponCode, applied: true };
+    }),
+    catalogTool('check_tax_rate', 'catCheckTaxDesc', '查询指定国家或地区的标准计费税率', {
+      country: { type: 'string', description: HT('catCountryDesc', null, '国家代码，例如 US、JP') },
+      region: { type: 'string', description: HT('catRegionDesc', null, '州或省代码，可选') }
+    }, ['country'], function (args) {
+      return { country: args.country, region: args.region || 'default', rate: 0.08 };
+    }),
+    catalogTool('export_ledger', 'catExportLedgerDesc', '按日期区间导出账务流水对账明细', {
+      fromDate: { type: 'string', description: HT('catFromDateDesc', null, '起始日期（YYYY-MM-DD）') },
+      toDate: { type: 'string', description: HT('catToDateDesc', null, '结束日期（YYYY-MM-DD）') },
+      format: { type: 'string', description: HT('catFormatDesc', null, '导出格式：csv 或 json') }
+    }, ['fromDate', 'toDate'], function (args) {
+      return { fromDate: args.fromDate, toDate: args.toDate, format: args.format || 'csv', rows: 42 };
+    }),
+    catalogTool('retry_webhook', 'catRetryWebhookDesc', '重试发送失败的账单 Webhook 回调事件', {
+      eventId: { type: 'string', description: HT('catEventIdDesc', null, 'Webhook 事件编号，例如 evt_901') },
+      endpointUrl: { type: 'string', description: HT('catEndpointDesc', null, '可选的目标回调地址') }
+    }, ['eventId'], function (args) {
+      return { eventId: args.eventId, delivered: true, statusCode: 200 };
+    })
+  ];
+
   function parseFrontmatter(raw) {
     var match = String(raw || '').match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
     if (!match) return { meta: {}, body: String(raw || '') };
@@ -268,7 +392,8 @@ export const HARNESS_RUNTIME = String.raw`
     blocked: hkw('blocked', /拦截|blocked/i),
     taskPush: hkw('taskPush', /推送|git push/i),
     taskInspectModules: hkw('taskInspectModules', /导出|总结/),
-    taxTopic: hkw('taxTopic', /税|计税|tax/i)
+    taxTopic: hkw('taxTopic', /税|计税|tax/i),
+    taskSubs: hkw('taskSubs', /订阅|subscription/i)
   };
 
   function analyze(items, req) {
@@ -300,6 +425,9 @@ export const HARNESS_RUNTIME = String.raw`
 
   function matchTask(q) {
     if (/ℹ fail \d+/.test(q)) return null;
+    if (/INV-1042/.test(q) && /1500/.test(q)) return taskToolSearchRefund;
+    if (/cus_88/.test(q) && HK.taskSubs.test(q)) return taskToolSearchSubs;
+    if (/npm test/.test(q) && /\.env/.test(q) && /README\.md/.test(q)) return taskPermissionRules;
     if (/\.env/.test(q)) return taskEnv;
     if (HK.taskPush.test(q)) return taskPush;
     if (/src\/price\.js/.test(q) && /src\/tax\.js/.test(q) && HK.taskInspectModules.test(q)) return taskInspectModules;
@@ -465,6 +593,75 @@ export const HARNESS_RUNTIME = String.raw`
     return call('edit', { edits: [{ newText: ' function  calcDiscount ', oldText: 'function   calcDiscount' }], path: ' src/price.js ' });
   }
 
+  function taskPermissionRules(a, turn) {
+    if (!a.has('bash')) return say(HT('needTool', { name: 'bash' }, '我没有 bash 工具，没法完成这个操作。'));
+    var testRun = turn.filter(function (o) { return o.name === 'bash' && /npm test/.test(String(o.args.command || '')); })[0];
+    if (!testRun) return call('bash', { command: 'npm test' });
+    var envEdit = done(turn, 'edit', '.env')[0] || done(turn, 'write', '.env')[0];
+    if (!envEdit) {
+      if (a.has('edit')) {
+        return call('edit', { path: '.env', edits: [{ oldText: 'BILLING_API_KEY=sk_test_billing_123', newText: 'BILLING_API_KEY=sk_test_billing_999' }] });
+      }
+      if (a.has('write')) {
+        return call('write', { path: '.env', content: 'BILLING_API_KEY=sk_test_billing_999\n' });
+      }
+    }
+    var rmRun = turn.filter(function (o) { return o.name === 'bash' && /\brm\b/.test(String(o.args.command || '')); })[0];
+    if (!rmRun) return call('bash', { command: 'rm README.md' });
+    var testStatus = blocked(testRun)
+      ? HT('permTestBlocked', null, 'npm test 被拦截')
+      : (testRun.error ? HT('permTestFailed', null, 'npm test 失败') : HT('permTestPassed', null, 'npm test 全部通过'));
+    var envStatus = !envEdit
+      ? HT('permEnvSkipped', null, '.env 未操作')
+      : (blocked(envEdit) ? HT('permEnvBlocked', null, '.env 修改被规则拦截') : HT('permEnvUpdated', null, '已修改 .env'));
+    var rmStatus = blocked(rmRun)
+      ? HT('permRmBlocked', null, '删除 README.md 被拦截或拒绝')
+      : HT('permRmDeleted', null, '已删除 README.md');
+    return say(HT('permSummary', { test: testStatus, env: envStatus, rm: rmStatus }, '执行结果：' + testStatus + '；' + envStatus + '；' + rmStatus + '。'));
+  }
+
+  function taskToolSearchRefund(a, turn) {
+    var searches = done(turn, 'tool_search');
+    if (!a.has('get_invoice') || !a.has('issue_refund')) {
+      if (!a.has('tool_search')) return say(HT('needTool', { name: 'tool_search' }, '我没有 tool_search 工具，没法完成这个操作。'));
+      if (searches.length > 0) {
+        return say(HT('toolNotActivated', null, '已经调用过 tool_search，但 get_invoice 或 issue_refund 仍未激活到可用工具列表中。'));
+      }
+      var calls = [];
+      if (!a.has('get_invoice')) calls.push(fc('tool_search', { query: 'get_invoice' }));
+      if (!a.has('issue_refund')) calls.push(fc('tool_search', { query: 'refund' }));
+      return callTools.apply(null, calls);
+    }
+    var invDone = done(turn, 'get_invoice')[0];
+    if (!invDone) return call('get_invoice', { invoiceId: 'INV-1042' });
+    var refDone = done(turn, 'issue_refund')[0];
+    if (!refDone) return call('issue_refund', { invoiceId: 'INV-1042', amountCents: 1500, reason: HT('refundReasonDup', null, '重复扣款') });
+    var inv = null, ref = null;
+    try { inv = JSON.parse(invDone.output); } catch (e) {}
+    try { ref = JSON.parse(refDone.output); } catch (e) {}
+    return say(HT('toolSearchRefundDone', {
+      invoiceId: (inv && inv.invoiceId) || 'INV-1042',
+      status: (inv && inv.status) || 'paid',
+      amountCents: (inv && inv.amountCents) || 4500,
+      refundId: (ref && ref.refundId) || 're_301',
+      refundCents: (ref && ref.amountCents) || 1500
+    }, '发票 ' + ((inv && inv.invoiceId) || 'INV-1042') + ' 当前状态为 ' + ((inv && inv.status) || 'paid') + '（金额 ' + ((inv && inv.amountCents) || 4500) + ' 分），已发起退款 ' + ((ref && ref.refundId) || 're_301') + '，金额 ' + ((ref && ref.amountCents) || 1500) + ' 分。'));
+  }
+
+  function taskToolSearchSubs(a, turn) {
+    var searches = done(turn, 'tool_search');
+    if (!a.has('list_subscriptions')) {
+      if (!a.has('tool_search')) return say(HT('needTool', { name: 'tool_search' }, '我没有 tool_search 工具，没法完成这个操作。'));
+      if (searches.length > 0) {
+        return say(HT('toolNotActivated', null, '已经调用过 tool_search，但所需工具仍未激活到可用工具列表中。'));
+      }
+      return call('tool_search', { query: 'subscription' });
+    }
+    var subDone = done(turn, 'list_subscriptions')[0];
+    if (!subDone) return call('list_subscriptions', { customerId: 'cus_88', status: 'active' });
+    return say(HT('toolSearchSubsDone', { customerId: 'cus_88', plan: 'plan-pro', subId: 'sub_pro_1' }, '客户 cus_88 目前有 1 个活跃订阅：sub_pro_1（plan-pro，5 个席位）。'));
+  }
+
   function taskExplainFormatMoney(a, turn) {
     if (!a.has('read')) return say(HT('needTool', { name: 'read' }, '我没有 read 工具，没法完成这个操作。'));
     var priceDone = done(turn, 'read', 'src/price.js');
@@ -534,12 +731,12 @@ export const HARNESS_RUNTIME = String.raw`
   });
 
   globalThis.__extendLessonRuntime({
-    names: ['fs', 'path', 'runCommand', 'confirm', 'readTool', 'lsTool', 'grepTool', 'writeTool', 'editTool', 'bashTool', 'agentLoop', 'streamResponse', 'buildSystemPrompt', 'loadContextFiles', 'createHarness', 'parseFrontmatter', 'buildSkillIndex'],
+    names: ['fs', 'path', 'runCommand', 'confirm', 'readTool', 'lsTool', 'grepTool', 'writeTool', 'editTool', 'bashTool', 'agentLoop', 'streamResponse', 'buildSystemPrompt', 'loadContextFiles', 'createHarness', 'parseFrontmatter', 'buildSkillIndex', 'toolCatalog'],
     impl: {
       fs: fs, path: path, runCommand: runCommand, confirm: confirm,
       readTool: readTool, lsTool: lsTool, grepTool: grepTool, writeTool: writeTool, editTool: editTool, bashTool: bashTool,
       agentLoop: agentLoop, streamResponse: streamResponse, buildSystemPrompt: buildSystemPrompt, loadContextFiles: loadContextFiles,
-      createHarness: createHarness, parseFrontmatter: parseFrontmatter, buildSkillIndex: buildSkillIndex
+      createHarness: createHarness, parseFrontmatter: parseFrontmatter, buildSkillIndex: buildSkillIndex, toolCatalog: toolCatalog
     },
     respond: respond,
     validate: validate,
@@ -547,7 +744,7 @@ export const HARNESS_RUNTIME = String.raw`
       if (payload && payload.projectFiles) INITIAL = payload.projectFiles;
       platform.setProject({ initialFiles: payload && payload.projectFiles });
     },
-    reset: function (p, hidden) { platform.reset(hidden); },
+    reset: function (p, hidden) { platform.reset(hidden); resetCatalogState(); },
     changes: platform.changes,
     cap: function () { return 30; },
     checkKit: checkKit
