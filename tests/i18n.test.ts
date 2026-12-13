@@ -458,6 +458,7 @@ test('全部 5 种目标语言的运行时词典完整、正则合法，且在�
       ['agent-harness', 'hook-pipeline'],
       ['agent-harness', 'tail-reminder'],
       ['agent-harness', 'stop-gate'],
+      ['agent-harness', 'plan-agent'],
       ['agent-harness', 'load-skill'],
       ['agent-harness', 'agent-types'],
       ['agent-harness', 'parallel-abort'],
