@@ -2923,6 +2923,13 @@
     "工具执行后可改写 output 和 isError": "도구 실행 후 output과 isError 수정 가능",
     "准备停下前过停机门禁，超过 maxStops 次强制停止": "종료 전 중단 게이트 실행, maxStops 초과 시 강제 종료",
     "按注册顺序链式改写工具的 output 和 isError": "등록 순서대로 afterToolCall을 연쇄 실행해 output과 isError 수정",
-    "汇总所有扩展的停机门禁，合并所有拦截原因": "모든 확장의 onStop 결과를 모아 차단 사유를 합침"
+    "汇总所有扩展的停机门禁，合并所有拦截原因": "모든 확장의 onStop 결과를 모아 차단 사유를 합침",
+    "已写好：拆出 Markdown 开头的 YAML frontmatter 与正文": "미리 작성됨: Markdown 앞부분의 YAML frontmatter와 본문 분리",
+    "TODO：把每份 SKILL.md 的完整正文都拼进了系统提示词": "TODO: 모든 SKILL.md의 전체 본문을 시스템 프롬프트에 그대로 붙임",
+    "只取 frontmatter 里的 name 和 description，不把正文塞进系统提示词": "frontmatter의 name과 description만 읽고 본문은 시스템 프롬프트에 넣지 않음",
+    "已提供：readTool、agentLoop()、createHarness()、parseFrontmatter()、buildSkillIndex()": "제공됨: readTool, agentLoop(), createHarness(), parseFrontmatter(), buildSkillIndex()",
+    "已写好：扫描所有技能的元信息、目录路径和正文": "미리 작성됨: 모든 스킬의 메타데이터, 디렉터리 경로, 본문 스캔",
+    "TODO：把正文拼进了系统提示词，既改动了前缀，也没返回 baseDir": "TODO: 본문을 시스템 프롬프트에 이어 붙여 프리픽스를 깨뜨리고 baseDir도 반환하지 않음",
+    "记录已加载技能名，把 baseDir 和正文作为工具结果返回，不改系统提示词": "불러온 스킬 이름을 기록하고 시스템 프롬프트는 건드리지 않은 채 baseDir와 본문을 도구 결과로 반환"
   }
 }

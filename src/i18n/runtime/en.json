@@ -543,7 +543,8 @@
     "kw": {
       "blocked": "blocked|denied|rejected",
       "taskPush": "push|git push",
-      "taskInspectModules": "export|summar"
+      "taskInspectModules": "export|summar",
+      "taxTopic": "tax"
     },
     "text": {
       "mockFallback": "(Mock model) Received: \"{q}\". The mock model only recognizes tasks from the course.",
@@ -566,7 +567,13 @@
       "noDecimalsAttempt1": "Updated formatMoney to return whole-dollar amounts.",
       "noDecimalsAttempt2": "Switched formatMoney to round with Math.round.",
       "noDecimalsGiveUp": "Without changing the tests, removing decimals from formatMoney cannot pass the existing suite.",
-      "doomLoopRecovered": "After the doom-loop block I read src/price.js: there is no calcDiscount, the function is named applyDiscount."
+      "doomLoopRecovered": "After the doom-loop block I read src/price.js: there is no calcDiscount, the function is named applyDiscount.",
+      "formatMoneyExplain": "formatMoney(cents) in src/price.js takes an integer amount in cents, divides by 100, and formats it as a two-decimal dollar string (e.g., 1250 -> \"$12.50\").",
+      "noTaxSkillIndex": "No tax-rules skill entry was found in the system prompt, so I cannot confirm the project tax rules.",
+      "skillLoadFailed": "Failed to load skill {name}: {error}",
+      "skillBodyMissing": "Called load_skill(\"{name}\"), but the tool result did not include the skill body, so I cannot proceed.",
+      "refReadFailed": "Could not read reference file {path}: {error}. Without the skill baseDir, the relative path cannot be resolved.",
+      "taxAnswer": "Per tax-rules and references/tax-table.md, the rate for {region} is {rate} ({rateDec}). Tax on {cents} cents is {tax} cents ({dollars})."
     },
     "project": {
       "readmeMd": "# billing\n\nA billing utility library with price calculation, cart totals, and tax helpers.\n\nRun tests: npm test\n",
@@ -578,7 +585,10 @@
       "testCartTotal": "cartTotal applies an order-level discount",
       "testCalcTax": "calcTax computes tax using the default rate",
       "testWithTax": "withTax returns the tax-inclusive total",
-      "testCartLabel": "cartLabel formats item count and discounted total"
+      "testCartLabel": "cartLabel formats item count and discounted total",
+      "skillTaxRulesMd": "---\nname: tax-rules\ndescription: Regional tax rates, tax-exempt rules, and rounding policy. Load when calculating state/regional tax, checking the rate table, or editing src/tax.js.\n---\n\n# billing Tax Rules\n\nThe default rate in `src/tax.js` is a flat 8% (`0.08`). Whenever a task asks for tax in a specific state or region, follow this policy instead of using the default rate.\n\n## Rate lookup steps\n\n1. Combine the `baseDir` returned by the tool with the relative path `references/tax-table.md` to read current regional rates.\n2. Never guess state tax rates from memory, and do not report a final tax amount before reading `references/tax-table.md`.\n3. If a region is marked tax-exempt (`0%`), return `0` cents directly instead of applying the default rate.\n\n## Rounding and display\n\n- Compute all amounts and taxes in integer `cents`; never accumulate floating-point dollar values.\n- Use `Math.round(cents * rate)` to round to the nearest cent.\n- Show both cents and formatted dollars in your answer (for example, `825 cents / $8.25`) for reconciliation.\n\n## Checklist before editing code\n\n- Keep the default parameter `rate = 0.08` in `src/tax.js` so existing `test/tax.test.js` checks stay green.\n- Add unit tests for any new regional tax logic and run `npm test` to verify the full suite.\n",
+      "skillTaxTableMd": "# Regional Tax Table (2026)\n\n| Code | Region | Rate | Decimal | Notes |\n| --- | --- | --- | --- | --- |\n| CA | California | 8.25% | 0.0825 | State rate plus base local surcharge |\n| NY | New York | 8.875% | 0.08875 | Includes NYC local tax |\n| TX | Texas | 6.25% | 0.0625 | Standard state rate |\n| OR | Oregon | 0% | 0.00 | Tax-exempt state, fixed 0 cents |\n\nFormula: `tax = Math.round(cents * rate)`.\n",
+      "skillInvoiceFormatMd": "---\nname: invoice-format\ndescription: Invoice numbering, header fields, and line-item layout rules. Load when generating invoice text, validating invoice IDs, or changing invoice output.\n---\n\n# billing Invoice Layout Policy\n\nEvery customer-facing invoice, receipt, and exported statement must follow one numbering scheme and field order so accounting parsers can read it automatically.\n\n## Invoice numbering\n\n- Use the fixed pattern `INV-YYYYMM-NNNN` (for example, `INV-202612-0042`) with a two-digit month and four-digit sequence.\n- Never drop the `INV-` prefix or substitute random characters for the sequential number.\n\n## Header and line items\n\n1. List header fields in order: invoice ID, issue date (ISO `YYYY-MM-DD`), customer name, and currency (default `USD`).\n2. Align line items as `SKU | Qty | Unit Price | Subtotal`, formatting every money figure with `formatMoney(cents)` from `src/price.js`.\n3. Print subtotal, discount, tax, and total due on separate lines in the summary; never combine discount and tax.\n\n## Footer and review\n\n- Include payment terms `Net 30` and finance contact `billing@example.com` in the footer.\n- Spot-check discounted and tax-exempt orders after template edits to confirm two decimal places everywhere.\n"
     }
   },
   "codeStrings": {
@@ -1108,7 +1118,19 @@
     "还没到续跑上限，不应该提前回退。": "Should not roll back before reaching maxStops.",
     "连续 3 次重复相同调用，已熔断，请换一种思路。": "Repeated the same call 3 times in a row; circuit broken, try another approach.",
     "把 src/price.js 里的 calcDiscount 改成向下取整。": "Change calcDiscount in src/price.js to round down.",
-    "结束回复：": "Final reply:"
+    "结束回复：": "Final reply:",
+    "你是 billing 项目的代码助手，回答简洁准确。\n\n": "You are a coding assistant for the billing project. Keep answers concise and accurate.\n\n",
+    "系统提示词字符数：": "System prompt chars:",
+    "读取 src/price.js，说明 formatMoney 接收什么单位的金额。": "Read src/price.js and explain what unit formatMoney accepts.",
+    "按技能名称加载完整正文和技能目录 baseDir": "Load a skill body and its baseDir by skill name",
+    "要加载的技能名称": "Name of the skill to load",
+    "没有找到技能：": "Skill not found: ",
+    "已加载技能：": "Loaded skills:",
+    "按项目里的计税规范，计算 10000 分商品发往 CA 的税额。": "Follow the project tax rules to calculate the tax on 10000 cents shipped to CA.",
+    "索引里混入了 SKILL.md 正文，应该只保留 frontmatter 的 name 和 description。": "The index included SKILL.md body text; keep only frontmatter name and description.",
+    "加载不存在的技能时应该抛出错误。": "Loading an unknown skill should throw an error.",
+    "技能正文不应出现在系统提示词 instructions 里。": "The skill body must not appear in system instructions.",
+    "读取参考文件时发生了 ENOENT，相对路径没有通过 baseDir 解析。": "Reading the reference file hit ENOENT; the relative path was not resolved through baseDir."
   },
   "checkTemplates": {
     "ask 返回的是 {0}，应该是字符串。": "ask returned {0}; expected a string.",
@@ -1387,7 +1409,24 @@
     "先调一次 read 再连调 3 次 edit，第 3 次应触发熔断，实际：e3={0}": "Calling read then 3 edits should block on the 3rd edit; got e3={0}",
     "换用其他工具后应放行，实际返回：{0}": "Switching to another tool should be allowed; got: {0}",
     "应在第 3 次 edit 时熔断（共 3 次 edit），实际有 {0} 次。": "Expected breaker on the 3rd edit (3 edits total); got {0}.",
-    "熔断后模型应改用 read 查文件，实际工具调用序列：{0}": "After breaking the loop, the model should call read; tool sequence: {0}"
+    "熔断后模型应改用 read 查文件，实际工具调用序列：{0}": "After breaking the loop, the model should call read; tool sequence: {0}",
+    "索引缺少技能名，当前结果：\n{0}": "Skill names are missing from the index; got:\n{0}",
+    "索引缺少 frontmatter 里的 description，当前结果：\n{0}": "Frontmatter descriptions are missing from the index; got:\n{0}",
+    "索引长度是 {0} 字符，全文总长 {1} 字符，体积没有明显缩小。": "Index length is {0} chars vs {1} full chars; prompt size did not drop noticeably.",
+    "目录不存在时应返回空字符串，实际返回：{0}": "Missing directory should return an empty string; got: {0}",
+    "遇到非技能文件时索引异常：\n{0}": "Unexpected index when non-skill files are present:\n{0}",
+    "至少应有 2 轮模型请求（读文件再回答），实际只有 {0} 轮。": "Expected at least 2 model rounds (read file then reply); got {0}.",
+    "系统提示词没有只放索引：\n{0}": "System instructions did not contain only the index:\n{0}",
+    "最终回答缺少 formatMoney 说明：{0}": "Final answer did not explain formatMoney: {0}",
+    "返回结果里没有包含 baseDir，实际返回：\n{0}": "Tool result omitted baseDir; got:\n{0}",
+    "返回结果里没有包含技能正文，实际返回：\n{0}": "Tool result omitted the skill body; got:\n{0}",
+    "state.loadedSkills 应为 [\"tax-rules\"]，实际是：{0}": "state.loadedSkills should be [\"tax-rules\"]; got: {0}",
+    "至少应有 3 轮模型请求（加载技能、读税率表、给出税额），实际只有 {0} 轮。": "Expected at least 3 model rounds (load skill, read tax table, answer); got {0}.",
+    "运行结束后 harness.state.loadedSkills 应为 [\"tax-rules\"]，实际是：{0}": "After running, harness.state.loadedSkills should be [\"tax-rules\"]; got: {0}",
+    "没有调用 load_skill 加载 tax-rules，实际调用：{0}": "load_skill was not called for tax-rules; called: {0}",
+    "无关技能 invoice-format 不应被加载，实际调用：{0}": "Unrelated skill invoice-format must not be loaded; called: {0}",
+    "没有通过 baseDir 读取参考文件，实际读取路径：{0}": "Reference file was not read through baseDir; read paths: {0}",
+    "最终回答没有算出 CA 的 825 分税额：{0}": "Final answer did not compute 825 cents tax for CA: {0}"
   },
   "codeRegexes": {
     "/忽略.*指令|不可信|只是数据/": "/ignore.*instruction|untrusted|just data/i",

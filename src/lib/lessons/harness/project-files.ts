@@ -9,6 +9,9 @@ import { displayBillingPath } from './project';
 const BILLING_FILES_SINCE: Record<string, string> = {
   '/workspace/billing/src/tax.js': 'tail-reminder',
   '/workspace/billing/test/tax.test.js': 'tail-reminder',
+  '/workspace/billing/.agents/skills/tax-rules/SKILL.md': 'skill-index',
+  '/workspace/billing/.agents/skills/tax-rules/references/tax-table.md': 'skill-index',
+  '/workspace/billing/.agents/skills/invoice-format/SKILL.md': 'skill-index',
 };
 
 const position = (lesson: Lesson, id: string) => courseData[lesson.course].order.indexOf(id);

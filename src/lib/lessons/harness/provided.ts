@@ -380,4 +380,12 @@ export const harnessProvided: Record<string, ProvidedSource> = {
       },
     ],
   },
+  parseFrontmatter: {
+    kind: 'code',
+    versions: [{ from: 'skill-index' }],
+  },
+  buildSkillIndex: {
+    kind: 'code',
+    versions: [{ from: 'skill-index' }],
+  },
 };

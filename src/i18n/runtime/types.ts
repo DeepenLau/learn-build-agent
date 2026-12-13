@@ -75,6 +75,9 @@ export interface BillingProjectLocale {
   testCartLabel: string;
   testCalcTax: string;
   testWithTax: string;
+  skillTaxRulesMd: string;
+  skillTaxTableMd: string;
+  skillInvoiceFormatMd: string;
 }
 
 export interface HarnessRuntimeLocale {

@@ -2,6 +2,7 @@ import type { ChapterOutline } from '../types';
 import { defineCourse } from '../course-data';
 import { harnessChapter0 } from './chapter-0';
 import { harnessChapter1 } from './chapter-1';
+import { harnessChapter3 } from './chapter-3';
 
 // 《从零写一个 Agent Harness》的目录：第三列是已上线课时的 id。
 export const harnessCurriculum: ChapterOutline[] = [
@@ -41,8 +42,8 @@ export const harnessCurriculum: ChapterOutline[] = [
     title: 'Skills',
     goal: '系统提示词里只放技能索引，命中任务时再按需加载正文与参考文件',
     lessons: [
-      ['3.1', '扫描 frontmatter 生成技能索引'],
-      ['3.2', 'load_skill：按需返回正文与 baseDir'],
+      ['3.1', '扫描 frontmatter 生成技能索引', 'skill-index'],
+      ['3.2', 'load_skill：按需返回正文与 baseDir', 'load-skill'],
     ],
   },
   {
@@ -99,4 +100,5 @@ export const harnessCurriculum: ChapterOutline[] = [
 export const agentHarness = defineCourse('agent-harness', harnessCurriculum, {
   ...harnessChapter0,
   ...harnessChapter1,
+  ...harnessChapter3,
 });
