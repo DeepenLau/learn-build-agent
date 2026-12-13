@@ -44,6 +44,8 @@ export const PROVIDED_NAMES = [
   'loadContextFiles',
   // 《从零写一个 Agent Harness》新增的已提供函数
   'createHarness',
+  'parseFrontmatter',
+  'buildSkillIndex',
   'toolCatalog',
 ] as const;
 
