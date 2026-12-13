@@ -185,7 +185,7 @@ test('全部 6 种语言的 UI 词典与 zh-CN 结构、数组长度及占位符
   assert.match((await getMessages('es')).site.home.heroHeading, /[A-Za-záéíóúñü]/);
 });
 
-test('全部 6 种语言的课程、章节与 78 节课时翻译完整且结构一致', async () => {
+test('全部 6 种语言的课程、章节与 105 节课时翻译完整且结构一致', async () => {
   for (const locale of LOCALES) {
     const localizedCourses = await getLocalizedCourses(locale);
     assert.equal(localizedCourses.length, courses.length);
@@ -201,7 +201,7 @@ test('全部 6 种语言的课程、章节与 78 节课时翻译完整且结构�
     const overlay = await getLessonOverlay(locale);
     assert.ok(overlay, `${locale}: missing lesson overlay`);
 
-    for (const courseId of ['build-agent', 'coding-agent'] as CourseId[]) {
+    for (const courseId of ['build-agent', 'coding-agent', 'agent-harness'] as CourseId[]) {
       const data = courseData[courseId];
       assert.ok(overlay.courses[courseId], `${locale}: missing course ${courseId}`);
       for (const ch of data.chapters) {
@@ -260,7 +260,7 @@ test('代码注释替换保留字符串字面量（如 URL）且不改变行数�
   assert.equal(findLineCommentIndex('const u = "https://example.com";'), -1);
 });
 
-test('全部 5 种目标语言完整翻译了所有 78 节课时及已提供预览中的代码注释', async () => {
+test('全部 5 种目标语言完整翻译了所有 105 节课时及已提供预览中的代码注释', async () => {
   const requiredComments = new Set<string>();
   const collect = (text: string) => {
     const k = text.trim();
@@ -495,11 +495,7 @@ test('全部 5 种目标语言的运行时词典完整、正则合法，且在�
         assert.equal(r.ok, true, `${locale} ${courseId}/${lessonId}: check "${r.label}" failed: ${r.error?.message}`);
       }
       if (locale !== 'zh-TW' && locale !== 'ja') {
-        // Note: agent-harness check labels are prose translated in Ticket 16; trace and error output must have zero CJK now.
-        const payload = courseId === 'agent-harness'
-          ? outcome.results.map(({ ok, error, trace, calls }) => ({ ok, error, trace, calls }))
-          : outcome.results;
-        assert.doesNotMatch(JSON.stringify(payload), /[\u4e00-\u9fff]/, `${locale} ${courseId}/${lessonId}: CJK leaked in trace/results`);
+        assert.doesNotMatch(JSON.stringify(outcome.results), /[\u4e00-\u9fff]/, `${locale} ${courseId}/${lessonId}: CJK leaked in trace/results`);
       }
     }
   }

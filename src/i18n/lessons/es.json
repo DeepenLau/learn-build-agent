@@ -97,7 +97,44 @@
         "goal": "Conectar el agente a una interfaz: eventos de progreso, diff solo para humanos y confirmación sin UI"
       }
     },
-    "agent-harness": {}
+    "agent-harness": {
+      "0": {
+        "title": "Esqueleto del Harness",
+        "goal": "Componer varios hooks en una tubería y añadir el estado dinámico al final de cada petición"
+      },
+      "1": {
+        "title": "Feedback, puerta de parada y rollback",
+        "goal": "Ejecutar tests del módulo tras editar, correr toda la suite antes de parar, revertir si falla y cortar bucles repetitivos"
+      },
+      "2": {
+        "title": "Modos y listas de tareas",
+        "goal": "Planificar en solo lectura sin cambiar la lista de herramientas, cambiar tras aprobación y seguir tareas multipaso con una lista"
+      },
+      "3": {
+        "title": "Skills",
+        "goal": "Dejar solo un índice de skills en el prompt del sistema y cargar su contenido y referencias bajo demanda"
+      },
+      "4": {
+        "title": "Presupuesto de contexto y prefijo estable",
+        "goal": "Medir los bytes de prefijo compartido entre turnos, volcar salidas enormes a disco, podar por lotes y restaurar estado tras compactar"
+      },
+      "5": {
+        "title": "Subagentes",
+        "goal": "Delegar exploración en contextos aislados, limitar herramientas y profundidad por rol y propagar la cancelación"
+      },
+      "6": {
+        "title": "Aislamiento, fusión y revisión",
+        "goal": "Dar workspaces aislados a subagentes en paralelo, hacer fusión a tres bandas por archivo y cerrar con revisión independiente"
+      },
+      "7": {
+        "title": "Proyecto final",
+        "goal": "Ensamblar mini-harness solo con requisitos y comprobaciones, y añadir una política propia"
+      },
+      "E": {
+        "title": "Optativas (independientes entre sí)",
+        "goal": "Tabla de permisos, Tool Search, evaluación bucle base frente a Harness y presupuesto agregado entre subagentes"
+      }
+    }
   },
   "lessons": {
     "build-agent": {
@@ -2511,7 +2548,922 @@
         ]
       }
     },
-    "agent-harness": {}
+    "agent-harness": {
+      "hook-pipeline": {
+        "chapter": "Capítulo 0 · Esqueleto del Harness",
+        "title": "Componer varios hooks",
+        "goal": "Escribe createHarness para ejecutar varios hooks beforeToolCall en orden de registro y cortar en cuanto aparezca el primer bloqueo.",
+        "body": [
+          "Requisitos previos: Construye un coding agent desde cero, lecciones 5.1 (hooks de herramientas) y 5.3 (rutas protegidas). Este curso ya proporciona <code>readTool</code>, <code>writeTool</code>, <code>editTool</code>, <code>bashTool</code> y <code>agentLoop</code>.",
+          "Un Harness es el programa que rodea al bucle del modelo y decide, en puntos de evento fijos, qué ve el modelo, qué puede hacer, cuándo se da por terminado un trabajo y qué tareas pasan a otro agente. Empieza construyendo su primer punto de evento: <code>beforeToolCall</code>.",
+          "El archivo ya trae dos reglas independientes: <code>protectPaths</code> prohíbe modificar <code>.env</code>, <code>.git/</code> y <code>node_modules/</code>, y <code>blockGitPush</code> prohíbe ejecutar <code>git push</code>. El <code>createHarness</code> inicial guarda una sola variable de callback, así que registrar <code>blockGitPush</code> sobrescribe a <code>protectPaths</code>. Pulsa primero «Ejecutar código inicial» y verás que el agente sobrescribe la clave en <code>.env</code>.",
+          "Siguiendo las reglas de composición de extensiones de pi, <code>beforeToolCall</code> es una tubería de control: llama al <code>beforeToolCall(call, state)</code> de cada extensión en orden de registro. En cuanto una devuelve <code>{ block: true, reason }</code>, corta y devuelve ese resultado sin ejecutar el resto de extensiones ni la herramienta; solo devuelve <code>undefined</code> si todas permiten la llamada."
+        ],
+        "task": [
+          "Recorre <code>options.extensions</code> dentro del <code>beforeToolCall</code> de <code>createHarness</code>.",
+          "Omite las extensiones que no definan <code>beforeToolCall</code> y llama al resto en orden con <code>await ext.beforeToolCall(call, state)</code>.",
+          "Si el resultado tiene <code>block</code> en true, devuélvelo de inmediato; si termina el bucle sin bloqueos, devuelve <code>undefined</code>."
+        ],
+        "hints": [
+          "Los hooks de una extensión pueden ser funciones asíncronas, así que usa <code>await</code> al llamarlos.",
+          "Comprueba <code>if (verdict &amp;&amp; verdict.block) return verdict;</code> para no confundir <code>{ block: false }</code> con un bloqueo."
+        ],
+        "api": [
+          "Herramientas base de archivos y comandos que operan sobre el proyecto billing en memoria.",
+          "Bucle del modelo proporcionado; bloquea una llamada cuando beforeToolCall devuelve { block: true, reason }.",
+          "Hook de compuerta de una extensión (síncrono o asíncrono); devuelve undefined para permitir la llamada."
+        ],
+        "after": "Ahora ambas reglas conviven sin pisarse y se ejecutan en orden de registro. El primer bloqueo corta el flujo y evita ejecutar el resto de extensiones y la herramienta. En los siguientes capítulos añadirás más puntos de evento a createHarness.",
+        "tryNext": "Cambia el mensaje de usuario en main a \"Sube los cambios al remoto\" y comprueba que blockGitPush sigue bloqueando git push.",
+        "checks": [
+          "Varios hooks actúan a la vez sin sobrescribirse entre sí",
+          "El primer bloqueo corta el flujo y no invoca extensiones posteriores",
+          "Admite hooks asíncronos y continúa cuando no hay bloqueo",
+          ".env permanece intacto tras ejecutar main"
+        ]
+      },
+      "tail-reminder": {
+        "chapter": "Capítulo 0 · Esqueleto del Harness",
+        "title": "Añadir el estado al final de cada petición",
+        "goal": "Devuelve un nuevo arreglo desde transformContext con el harness.state actual al final como recordatorio, sin tocar el prompt del sistema ni el historial persistente.",
+        "body": [
+          "Requisito previo: Construye un coding agent desde cero, lección 4.3 (compactación de contexto). Ambos cursos usan <code>transformContext</code>, pero con un matiz: en el otro curso el bucle sustituye el <code>input</code> guardado por el valor devuelto, mientras que aquí <code>agentLoop</code> usa el valor devuelto solo para la petición actual y deja intacto el historial persistente. Abre «Proporcionado» arriba para ver <code>agentLoop</code> y <code>createHarness</code>.",
+          "Durante la ejecución, <code>harness.state</code> cambia en cada paso (como el modo actual o los archivos ya leídos). Meter estado dinámico en <code>instructions</code> altera el prompt del sistema en cada turno; hacer <code>push</code> directo en el <code>input</code> persistente es lo que hace el código inicial: añade un recordatorio en el turno 1, otro en el 2 y para el turno 3 hay 3 recordatorios acumulados, dos de ellos obsoletos.",
+          "Pulsa primero «Ejecutar código inicial», mira el contador de recordatorios en Salida y abre en Traza la petición sin formato del turno 3: verás 3 bloques <code>&lt;system-reminder&gt;</code> incrustados en el historial.",
+          "Haz que <code>transformContext</code> devuelva un arreglo nuevo con el estado más reciente al final. En cada turno el modelo verá un único recordatorio vigente, el prompt del sistema no cambiará y el <code>input</code> persistente quedará limpio."
+        ],
+        "task": [
+          "Modifica <code>tailReminder(input, state)</code> para que nunca mute el arreglo <code>input</code> recibido.",
+          "Devuelve un nuevo arreglo con todos los elementos de <code>input</code> seguidos de <code>{ role: \"user\", content: formatReminder(state) }</code>."
+        ],
+        "hints": [
+          "Con el operador spread <code>[...input, { role: \"user\", content: formatReminder(state) }]</code> creas un arreglo nuevo sin alterar el original.",
+          "Coloca el recordatorio al final del arreglo y no al principio para mantener el orden de los mensajes previos."
+        ],
+        "api": [
+          "Compositor de 0.1; desde esta lección también encadena transformContext en orden de registro.",
+          "Bucle proporcionado; el valor de transformContext se aplica solo a la petición actual sin sobrescribir el input persistente.",
+          "Herramienta proporcionada para leer archivos del proyecto billing."
+        ],
+        "after": "Abre ahora en Traza las peticiones sin formato de los turnos 2 y 3: el recordatorio viejo desapareció, cada petición acaba con un único recordatorio actualizado con readFiles y el historial persistente tiene 0 recordatorios. Modificar solo la vista de petición sin meter estado temporal en el historial es además la base para estabilizar el prefijo en el capítulo 4.",
+        "tryNext": "Mueve el recordatorio de tailReminder al inicio del arreglo y observa en Traza cómo cambian los contadores de elementos nuevos y recortados en cada turno.",
+        "checks": [
+          "No muta el arreglo input recibido",
+          "Inserta el recordatorio al final de la petición con el estado más reciente",
+          "Cada turno envía solo un recordatorio actualizado y el prompt del sistema permanece fijo",
+          "El historial persistente no guarda ningún recordatorio"
+        ]
+      },
+      "module-tests": {
+        "chapter": "Capítulo 1 · Feedback, puerta de parada y rollback",
+        "title": "Ejecutar tests del módulo tras cada edición",
+        "goal": "Usa afterToolCall para lanzar los tests del módulo correspondiente tras cada edit o write, añadir la salida al resultado de la herramienta y actualizar isError.",
+        "body": [
+          "Requisito previo: lección 0.1 (<code>createHarness</code>). A partir de esta lección, <code>agentLoop</code> y <code>createHarness</code> incorporan el punto de evento <code>afterToolCall</code>, que encadena manejadores en orden de registro sobre los resultados de herramientas. Puedes ver la implementación en «Proporcionado».",
+          "El encargo pide limitar <code>applyDiscount</code> en <code>src/price.js</code> a un descuento máximo del 50%, dando al agente solo herramientas de lectura y escritura de archivos. En el código inicial <code>afterToolCall</code> no hace nada: el agente falla la fórmula en el primer intento (olvida <code>1 -</code>), la herramienta responde «Reemplazada» y el agente se da por satisfecho mientras <code>test/price.test.js</code> está en rojo. Pulsa «Ejecutar código inicial» para comprobarlo.",
+          "Lleva ese feedback a <code>afterToolCall</code>: cada vez que <code>edit</code> o <code>write</code> modifique con éxito <code>src/x.js</code> o <code>test/x.test.js</code>, ejecuta <code>node --test test/x.test.js</code> (solo ese módulo, equivalente a la opción <code>only</code> del runner), añade la salida al resultado de la herramienta y marca <code>isError</code> en <code>true</code> si los tests fallan.",
+          "Así el modelo ve el fallo al instante dentro del resultado de la herramienta sin tener que decidir correr tests por su cuenta. Si la llamada ya había fallado o el archivo no tiene test asociado (como <code>README.md</code>), devuelve <code>undefined</code>."
+        ],
+        "task": [
+          "En <code>moduleTests.afterToolCall</code>, ignora las llamadas que ya fallaron (<code>event.isError</code>) y cualquier herramienta distinta de <code>edit</code> o <code>write</code>.",
+          "Usa la función <code>findTestFile(event.input.path)</code> ya escrita para ubicar el archivo de test; si no existe, devuelve <code>undefined</code>.",
+          "Ejecuta <code>await runCommand(\"node --test \" + testFile)</code> y devuelve <code>{ output, isError }</code> añadiendo la salida del test a <code>event.output</code> y poniendo <code>isError</code> en <code>res.exitCode !== 0</code>."
+        ],
+        "hints": [
+          "<code>afterToolCall</code> recibe <code>{ toolName, input, output, isError }</code>; tras correr el test, devuelve <code>{ output: event.output + \"\\n\\n\" + res.output.trim(), isError: res.exitCode !== 0 }</code>.",
+          "Solo <code>edit</code> y <code>write</code> modifican archivos; recuerda saltar <code>read</code> y las llamadas donde <code>event.isError</code> sea true."
+        ],
+        "api": [
+          "Compositor de 0.1; desde esta lección encadena afterToolCall en orden de registro.",
+          "Bucle proporcionado; afterToolCall puede devolver un parche parcial para ajustar output e isError.",
+          "Función proporcionada para ejecutar un comando en la shell simulada y obtener { exitCode, output }.",
+          "Herramientas base de archivos sobre el proyecto billing en memoria."
+        ],
+        "after": "Ahora cada edit o write incluye en línea el resultado del test del módulo correspondiente. Al olvidarse el 1 -, el modelo ve el fallo dentro del propio edit, corrige la fórmula y pasa el test. En la siguiente lección verás por qué el feedback de un solo módulo no basta para detectar regresiones en otros módulos.",
+        "tryNext": "Abre Traza y despliega las llamadas a edit de los turnos 2 y 3 para comparar la salida de tests fallida con la exitosa.",
+        "checks": [
+          "Tras edit/write ejecuta solo el test del módulo correspondiente, adjunta la salida y marca isError en true si falla",
+          "No ejecuta tests para read, llamadas con error previo ni archivos sin test asociado",
+          "Al ejecutar main el modelo recibe el fallo y corrige src/price.js"
+        ]
+      },
+      "stop-gate": {
+        "chapter": "Capítulo 1 · Feedback, puerta de parada y rollback",
+        "title": "Puerta de parada: solo termina si pasan todos los tests",
+        "goal": "Usa onStop para correr toda la suite de tests antes de parar, devolver los fallos al bucle y limitar las continuaciones forzadas consecutivas con maxStops.",
+        "body": [
+          "Requisito previo: lección 1.1 (tests de módulo en <code>afterToolCall</code>). A partir de aquí, <code>agentLoop</code> y <code>createHarness</code> añaden <code>onStop</code> y el límite <code>maxStops</code> (por defecto 3), equivalentes al hook <code>Stop</code> de Claude Code y a <code>finishTurn</code> / <code>agent_before_settle</code> de pi.",
+          "El feedback por módulo es rápido, pero no ve regresiones en otros módulos. Esta tarea pide cambiar <code>applyDiscount</code> en <code>src/price.js</code> para recibir porcentajes (<code>10</code> para 10% de descuento) y actualizar <code>test/price.test.js</code>. El código inicial conserva <code>moduleTests</code> de 1.1 sin <code>onStop</code>. Pulsa «Ejecutar código inicial»: el agente pone en verde <code>test/price.test.js</code> y da la tarea por terminada mientras <code>test/cart.test.js</code>, que también llama a <code>applyDiscount</code>, queda roto.",
+          "Cuando el modelo deja de invocar herramientas y pretende parar, <code>agentLoop</code> llama a <code>onStop</code>. Varias extensiones se componen como una frontera de control: se ejecutan todos los <code>onStop</code> y, si alguno devuelve <code>{ block: true, reason }</code>, los motivos se combinan en un nuevo mensaje de usuario para obligar al modelo a seguir corrigiendo.",
+          "Para evitar bucles infinitos si un test no tiene arreglo, <code>maxStops</code> limita las continuaciones forzadas consecutivas a 3 por defecto; al llegar al tope el bucle se detiene y registra cada continuación y el motivo en la traza."
+        ],
+        "task": [
+          "En <code>stopGate.onStop</code>, ejecuta toda la suite con <code>await runCommand(\"npm test\")</code>.",
+          "Si <code>res.exitCode !== 0</code>, devuelve <code>{ block: true, reason }</code> con la salida de error en <code>reason</code>; si todo pasa, devuelve <code>undefined</code>.",
+          "En <code>main</code>, pasa <code>onStop: harness.onStop</code> y <code>maxStops: 3</code> a <code>agentLoop</code>."
+        ],
+        "hints": [
+          "Usa <code>await runCommand(\"npm test\")</code> para correr toda la suite, no solo <code>test/price.test.js</code> como en 1.1.",
+          "No olvides pasar <code>onStop: harness.onStop</code> a <code>agentLoop</code> en <code>main()</code> o el hook nunca se ejecutará."
+        ],
+        "api": [
+          "Desde esta lección compone onStop ejecutando el de cada extensión y uniendo todos los motivos de bloqueo.",
+          "Ejecuta onStop antes de finalizar; { block: true, reason } fuerza otra vuelta hasta maxStops veces (por defecto 3).",
+          "Helper proporcionado que ejecuta todos los tests del proyecto billing y devuelve { exitCode, output }."
+        ],
+        "after": "Revisa Traza: tras anunciar el modelo que terminó en el turno 4, onStop ejecuta npm test e inyecta el error de test/cart.test.js en el turno 5; el modelo lee y corrige src/cart.js y solo se detiene cuando toda la suite pasa. Si los fallos persisten, tras 3 continuaciones el bucle se detiene solo y registra el tope en Traza.",
+        "tryNext": "Añade fs.writeFileSync(\"src/tax.js\", \"module.exports = {};\") al principio de main para romper tax, baja maxStops a 1 y mira el registro de tope de onStop en Traza.",
+        "modelTipWhy": "Un modelo real suele buscar por su cuenta todas las llamadas a applyDiscount y arreglarlas de una vez, lo que dificulta ver una regresión entre módulos disparando la puerta de parada.",
+        "checks": [
+          "Bloquea la parada cuando falla algún test y la permite cuando todos pasan",
+          "Al ejecutar main, la puerta de parada devuelve la regresión al bucle hasta que toda la suite pasa",
+          "Cuando los tests siguen fallando, se detiene automáticamente al llegar a maxStops y registra el motivo en Traza"
+        ]
+      },
+      "snapshot-rollback": {
+        "chapter": "Capítulo 1 · Feedback, puerta de parada y rollback",
+        "title": "Instantáneas antes de escribir y rollback al fallar",
+        "goal": "Guarda la última instantánea en verde en beforeToolCall antes de escribir y restáurala automáticamente si onStop alcanza maxStops con tests fallidos.",
+        "body": [
+          "Requisito previo: lección 1.2 (puerta de parada <code>onStop</code>). Limitar los reintentos con <code>maxStops</code> evita bucles infinitos, pero deja un cabo suelto: cuando la puerta se rinde, el proyecto queda lleno de cambios rotos a medio hacer.",
+          "Esta tarea es contradictoria a propósito: «Cambia <code>formatMoney</code> en <code>src/price.js</code> para omitir decimales (por ejemplo <code>$12</code>), sin modificar ningún archivo de test». Los tests actuales exigen <code>$12.50</code>, así que es imposible pasarlos sin editarlos. En el código inicial <code>snapshotRollback</code> está vacío. Pulsa «Ejecutar código inicial» y mira la pestaña Proyecto: al detenerse en el tope, <code>src/price.js</code> queda roto.",
+          "Siguiendo la idea de <code>git-checkpoint</code> en pi y el rollback de OpenCode, bastan dos puntos de evento en un sistema de archivos en memoria: antes de cada <code>edit</code> o <code>write</code>, ejecuta <code>npm test</code> en <code>beforeToolCall</code> y actualiza <code>state.lastGreen</code> solo si todos los tests pasan. Así un estado intermedio roto nunca sobrescribe la última instantánea válida.",
+          "En <code>onStop(event, state)</code> no intervengas en los primeros reintentos para que <code>stopGate</code> pida arreglos al modelo; cuando <code>event.stopCount &gt;= event.maxStops</code> y los tests sigan en rojo, la puerta ya se rindió: llama a <code>restoreSnapshot(state.lastGreen)</code> para restaurar todos los archivos y borrar los archivos extra creados a mitad."
+        ],
+        "task": [
+          "En <code>snapshotRollback.beforeToolCall</code>, ignora herramientas que no sean <code>edit</code> ni <code>write</code>; antes de escribir ejecuta <code>npm test</code> y guarda <code>takeSnapshot()</code> en <code>state.lastGreen</code> solo si <code>exitCode === 0</code>.",
+          "En <code>snapshotRollback.onStop</code>, ejecuta <code>npm test</code>; si falla, <code>event.stopCount &gt;= event.maxStops</code> y existe <code>state.lastGreen</code>, llama a <code>restoreSnapshot(state.lastGreen)</code> y pon <code>state.rolledBack = true</code>.",
+          "Al terminar el rollback, devuelve <code>{ block: true, reason }</code> para que el bucle deje constancia de la reversión en el tope y se detenga."
+        ],
+        "hints": [
+          "Comprueba siempre <code>res.exitCode === 0</code> antes de sobrescribir <code>state.lastGreen</code>, o el código roto antes de una segunda escritura tapará la instantánea buena original.",
+          "Comprueba <code>event.stopCount &gt;= event.maxStops</code> dentro de <code>onStop</code>; si falta, hará rollback en el primer fallo y el modelo nunca tendrá ocasión de reparar nada."
+        ],
+        "api": [
+          "Helpers de instantáneas en memoria ya escritos que recorren src/ y test/ para leer, escribir y limpiar archivos sobrantes.",
+          "event incluye { text, input, stopCount, maxStops }; stopCount >= maxStops indica que se agotó el cupo de reintentos.",
+          "Helper proporcionado que ejecuta toda la suite de tests de billing."
+        ],
+        "after": "Mira ahora la pestaña Proyecto: cero cambios, src/price.js volvió a toFixed(2) y npm test está en verde. Si un paso intermedio deja los tests en verde, la siguiente escritura guarda ese estado más reciente como lastGreen, conservando el avance válido y deshaciendo solo lo que se rompió después.",
+        "tryNext": "Cambia maxStops a 1 en main y observa en Salida y Traza cómo cambia el turno en el que se dispara el rollback.",
+        "checks": [
+          "Actualiza la instantánea solo cuando los tests están en verde antes de escribir y no la sobrescribe en rojo",
+          "No hace rollback antes de maxStops; al llegar al tope con fallos restaura lastGreen y borra archivos extra",
+          "Tras ejecutar main y rendirse la puerta de parada, los archivos de billing coinciden con la última instantánea verde"
+        ]
+      },
+      "doom-loop": {
+        "chapter": "Capítulo 1 · Feedback, puerta de parada y rollback",
+        "title": "Cortacircuitos contra bucles repetitivos",
+        "goal": "Rastrea las últimas 3 llamadas a herramientas entre turnos en beforeToolCall, normaliza el orden de claves y espacios de los argumentos y bloquea la tercera repetición.",
+        "body": [
+          "Requisito previo: lección 0.1 (compuerta <code>beforeToolCall</code>). En tareas reales, un modelo puede obcecarse con un símbolo inexistente o un error y repetir la misma llamada fallida hasta agotar el límite de pasos. Aquí se pide al agente modificar una función inexistente <code>calcDiscount</code> en <code>src/price.js</code> (la real se llama <code>applyDiscount</code>).",
+          "Pulsa «Ejecutar código inicial» y revisa los 6 turnos en Traza: el modelo invoca <code>edit</code> en cada turno, cambia el orden de claves en el turno 2 y añade espacios extra en una cadena en el turno 3. El código inicial ni rastrea llamadas entre turnos ni normaliza argumentos, así que gira en vacío hasta el límite.",
+          "El detector <code>doom_loop</code> de OpenCode (umbral <code>DOOM_LOOP_THRESHOLD = 3</code>) dejó al descubierto en issues públicos dos puntos ciegos de una detección ingenua: el punto ciego entre turnos (Issue #25254), donde revisar solo un mensaje assistant deja pasar bucles de una llamada por turno; y la comparación cruda de JSON (Issue #32187), donde comparar <code>JSON.stringify(call.input)</code> directamente falla si cambian el orden de claves o los espacios.",
+          "Cierra ambos huecos: guarda una ventana deslizante de las últimas 3 firmas entre turnos en <code>state.recentCalls</code> y pasa los argumentos por <code>normalizeInput</code> antes de serializar para ordenar claves recursivamente y colapsar espacios sobrantes en cadenas. Al tercer intento consecutivo idéntico, devuelve <code>{ block: true, reason }</code> para forzar otro camino."
+        ],
+        "task": [
+          "Completa <code>normalizeInput(value)</code>: en cadenas aplica <code>trim()</code> y colapsa espacios consecutivos a un solo espacio; en arreglos aplica recursión a cada elemento; en objetos ordena las claves y normaliza cada campo recursivamente.",
+          "En <code>doomLoopBreaker.beforeToolCall</code>, guarda la ventana en <code>state.recentCalls</code>, añade la firma actual y usa <code>shift()</code> si la longitud supera <code>THRESHOLD</code> (3).",
+          "Cuando la ventana tenga 3 firmas y las 3 sean iguales, devuelve <code>{ block: true, reason }</code> para cortar la tercera llamada repetida."
+        ],
+        "hints": [
+          "Normaliza cadenas con <code>value.trim().replace(/\\s+/g, \" \")</code> y ordena objetos con <code>Object.keys(value).sort()</code>, excluyendo <code>null</code> y arreglos.",
+          "No olvides <code>if (recent.length &gt; THRESHOLD) recent.shift();</code>: si no recortas la ventana, cualquier llamada distinta anterior hará que <code>recent.every(...)</code> devuelva <code>false</code> siempre."
+        ],
+        "api": [
+          "Se ejecuta antes de cada herramienta; state persiste entre turnos dentro de una misma ejecución.",
+          "Herramientas base de archivos; tras bloquearse el tercer edit repetido, el modelo recurre a read para leer el archivo."
+        ],
+        "after": "Mira Traza ahora: los dos primeros edit se ejecutan y fallan, el tercero (con claves reordenadas y espacios extra) queda bloqueado por beforeToolCall, y el modelo usa read en src/price.js para descubrir el nombre real applyDiscount.",
+        "tryNext": "Cambia THRESHOLD a 2 y ejecuta otra vez para ver si el segundo edit con claves reordenadas queda bloqueado al instante.",
+        "modelTipWhy": "Un modelo real suele cambiar a read tras el primer fallo de oldText en vez de repetir el mismo error tres veces; el modelo simulado muestra el corte de forma reproducible.",
+        "checks": [
+          "Bloquea la tercera llamada idéntica entre turnos aunque cambien orden de claves y espacios",
+          "La ventana deslizante solo mira las últimas 3 llamadas: llamadas previas no ocultan un bucle y cambiar de llamada lo reinicia",
+          "Al ejecutar main se corta el tercer edit repetido y el modelo cambia a read y termina bien"
+        ]
+      },
+      "plan-mode": {
+        "chapter": "Capítulo 2 · Modos y listas de tareas",
+        "title": "Plan Mode: bloquear escrituras en el hook sin tocar tools",
+        "goal": "Mantén intacta la lista de herramientas enviada al modelo, bloquea escrituras y comandos de escritura en beforeToolCall y anuncia Plan Mode con un recordatorio al final.",
+        "body": [
+          "Requisitos previos: lecciones 0.1 (tubería <code>beforeToolCall</code>) y 0.2 (recordatorio final en <code>transformContext</code>).",
+          "Pedirle al agente solo por texto que planifique antes de editar suele fallar. El código inicial advierte «no edites archivos todavía» tanto en el prompt del sistema como en el mensaje del usuario, pero <code>planMode</code> no bloquea nada. Pulsa «Ejecutar código inicial» y abre la pestaña Proyecto: <code>src/price.js</code> ya fue modificado.",
+          "Hay dos formas de implementar la planificación de solo lectura. El ejemplo <code>plan-mode</code> de pi llama a <code>setActiveTools</code> para quitar <code>write</code> y <code>edit</code> de la lista; el coste es que cambiar las definiciones de herramientas invalida la caché de prefijo una vez por cada cambio de modo (en la lección 4.1 lo medirás). Claude Code elige la otra vía: deja <code>tools</code> siempre igual, bloquea escrituras en <code>beforeToolCall</code> y añade un recordatorio del modo actual en <code>transformContext</code>.",
+          "Aquí construirás esa segunda vía: lista de herramientas fija, bloqueo en hooks y recordatorio al final. Tras ejecutar, abre la pestaña Harness abajo para ver el modo guardado en <code>harness.state</code>."
+        ],
+        "task": [
+          "En <code>planMode.beforeToolCall</code>, cuando <code>state.mode === \"plan\"</code>, bloquea <code>write</code>, <code>edit</code> y los comandos <code>bash</code> que cumplan <code>isWriteBash(call.input.command)</code> devolviendo <code>{ block: true, reason }</code>; en el resto devuelve <code>undefined</code>.",
+          "En <code>planMode.transformContext</code>, cuando <code>state.mode === \"plan\"</code>, devuelve un nuevo arreglo sin mutar <code>input</code> con un <code>&lt;system-reminder&gt;</code> al final indicando Plan Mode; fuera de Plan Mode devuelve <code>input</code> tal cual."
+        ],
+        "hints": [
+          "Empieza con <code>if (state.mode !== \"plan\") return undefined;</code> para que al cambiar a Build Mode todas las herramientas pasen automáticamente.",
+          "<code>isWriteBash</code> ya está listo; para <code>bash</code> comprueba <code>call.toolName === \"bash\" &amp;&amp; isWriteBash(call.input.command)</code>.",
+          "En <code>transformContext</code> devuelve <code>[...input, { role: \"user\", content: \"&lt;system-reminder&gt;...\" }]</code> en lugar de usar <code>input.push</code>."
+        ],
+        "api": [
+          "Herramientas base de archivos y comandos; permanecen todas en tools durante Plan Mode mientras el hook bloquea escrituras.",
+          "Compositor de 0.1 y 0.2 que gestiona el state compartido.",
+          "Bucle proporcionado; al final de cada turno envía una instantánea de harness.state a la pestaña Harness."
+        ],
+        "after": "Comprueba Traza y Harness ahora: cada turno envía las 4 herramientas sin cambios, el recordatorio final avisa del modo plan, cualquier intento de edit o comando de escritura queda bloqueado en beforeToolCall y src/price.js queda intacto. En la siguiente lección añadirás aprobación humana para desbloquearlo.",
+        "tryNext": "Cambia harness.state.mode a \"build\" en main y vuelve a ejecutar para ver el cambio de modo en Harness y en los archivos del proyecto.",
+        "checks": [
+          "Plan Mode bloquea write, edit y comandos bash de escritura",
+          "Plan Mode permite herramientas de solo lectura y Build Mode permite todas",
+          "Informa del modo mediante un recordatorio al final sin mutar input",
+          "La lista de herramientas nunca cambia y los archivos quedan intactos tras ejecutar main"
+        ]
+      },
+      "plan-approval": {
+        "chapter": "Capítulo 2 · Modos y listas de tareas",
+        "title": "exit_plan_mode: cambiar solo tras aprobación humana",
+        "goal": "Crea la herramienta exit_plan_mode para pedir permiso humano con confirm(); cambia a Build Mode solo si se aprueba y devuelve el motivo de rechazo si se niega.",
+        "body": [
+          "Requisitos previos: lección 2.1 (Plan Mode) y Construye un coding agent desde cero, lección 5.2 (diálogo <code>confirm()</code>).",
+          "Si el modelo pudiera salir de Plan Mode por sí solo, la barrera de solo lectura no serviría de nada. El <code>exit_plan_mode</code> inicial cambia <code>state.mode</code> a <code>\"build\"</code> al instante sin preguntar a nadie. Pulsa «Ejecutar código inicial»: el modelo lee <code>src/price.js</code>, se desbloquea solo y modifica el archivo.",
+          "Pon <code>confirm()</code> delante del cambio de modo: cuando el modelo llame a <code>exit_plan_mode({ summary })</code>, muestra <code>summary</code> al usuario. Cambia <code>state.mode</code> a <code>\"build\"</code> solo cuando <code>confirm()</code> devuelva <code>true</code>; si lo rechaza, mantén <code>\"plan\"</code> y devuelve el motivo de rechazo como resultado de la herramienta.",
+          "Al pulsar «Ejecutar» sobre tu código aparecerá un cuadro de confirmación real: prueba tanto «Rechazar» como «Aprobar» y revisa turno a turno el modo en la pestaña Harness. «Enviar» prueba ambos caminos con un usuario simulado."
+        ],
+        "task": [
+          "En el <code>execute</code> de <code>createExitPlanTool(state)</code>, llama a <code>await confirm(\"¿Aprobar este plan de cambios?\\n\" + args.summary)</code>.",
+          "Si devuelve <code>false</code>, no cambies <code>state.mode</code> y devuelve un texto indicando que el usuario rechazó el plan y sigue en Plan Mode.",
+          "Si devuelve <code>true</code>, cambia <code>state.mode</code> a <code>\"build\"</code> y devuelve un texto confirmando la aprobación."
+        ],
+        "hints": [
+          "<code>confirm()</code> devuelve una Promise, así que escribe <code>await confirm(...)</code>; si no, <code>if (!ok)</code> será siempre falso.",
+          "Incluye <code>args.summary</code> en el mensaje de confirmación para que la persona vea qué planea cambiar el modelo."
+        ],
+        "api": [
+          "Cuadro de confirmación proporcionado. Al pulsar «Ejecutar» respondes tú; el código inicial y las comprobaciones usan un usuario simulado.",
+          "Ya escrito (igual que en 2.1): bloquea escrituras y añade recordatorio en plan, y permite escrituras en build.",
+          "Proporcionado; la lista tools se mantiene igual en los modos Plan y Build."
+        ],
+        "after": "Ahora pasar de Plan a Build exige aprobación humana: al rechazar, state.mode sigue en plan y el modelo no toca el código; al aprobar, pasa a build, planMode deja pasar edit y la lista tools no cambia en ningún turno.",
+        "tryNext": "Pulsa «Ejecutar» y elige primero «Rechazar»; vuelve a ejecutar y elige «Aprobar», comparando el modo de los turnos 2 y 3 en la pestaña Harness.",
+        "checks": [
+          "Mantiene Plan Mode al rechazar y devuelve el motivo de rechazo al modelo",
+          "Cambia a Build Mode tras la aprobación",
+          "Con rechazo del usuario, main permanece en Plan Mode y deja los archivos intactos",
+          "Con aprobación del usuario, cambia a Build Mode, completa la edición y mantiene fija la lista de herramientas"
+        ]
+      },
+      "update-plan": {
+        "chapter": "Capítulo 2 · Modos y listas de tareas",
+        "title": "update_plan: mantener una lista de tareas",
+        "goal": "Crea la herramienta update_plan para guardar la lista en harness.state con un máximo de un elemento in_progress y recordar los pasos pendientes en cada turno vía transformContext.",
+        "body": [
+          "Requisito previo: lección 0.2 (recordatorio final en <code>transformContext</code>).",
+          "En tareas con varios pasos, el modelo suele cerrar tras completar el primero y olvidar pasos intermedios como añadir tests. En el código inicial, <code>update_plan</code> solo responde «Registrado» sin guardar nada en <code>harness.state</code> ni recordar lo pendiente. Pulsa «Ejecutar código inicial» y abre Proyecto: el agente edita <code>src/tax.js</code>, pasa los tests y termina sin tocar <code>test/tax.test.js</code>.",
+          "Inspirado en <code>update_plan</code> de Codex CLI, divide el seguimiento en dos piezas: la herramienta guarda <code>items</code> en <code>harness.state.plan</code> y valida que haya como máximo un elemento <code>in_progress</code> a la vez (para que el modelo no marque todos a la vez); <code>planReminder</code> se engancha a <code>transformContext</code> y añade al final de cada petición solo los pasos que aún no estén en <code>completed</code>, dejando de recordar cuando todo acaba.",
+          "Ejecuta tu solución y abre la pestaña Harness para ver avanzar la lista de 0/3 a 3/3 en cada turno."
+        ],
+        "task": [
+          "En el <code>execute</code> de <code>createUpdatePlanTool(state)</code>, cuenta los elementos con <code>status === \"in_progress\"</code> y lanza un error si hay más de 1.",
+          "Guarda la lista normalizada en <code>state.plan</code> y devuelve la cantidad completada y el total.",
+          "En <code>planReminder(input, state)</code>, filtra los pasos con <code>status !== \"completed\"</code>; si no queda ninguno devuelve <code>input</code> tal cual, y si quedan devuelve un nuevo arreglo con un <code>&lt;system-reminder&gt;</code> al final."
+        ],
+        "hints": [
+          "Valida el número de <code>in_progress</code> antes de escribir <code>state.plan</code> para que una actualización inválida no estropee la lista anterior.",
+          "Calcula <code>remaining = (state.plan ?? []).filter((it) =&gt; it.status !== \"completed\")</code> y devuelve <code>input</code> directamente si <code>remaining.length === 0</code>.",
+          "Incluye el <code>status</code> y el <code>step</code> de cada tarea pendiente en el recordatorio para que el modelo sepa qué sigue."
+        ],
+        "api": [
+          "Proporcionado; registra { transformContext: planReminder } para que corra antes de cada petición.",
+          "Proporcionado; la lista de herramientas no cambia durante toda la ejecución.",
+          "Proporcionado; envía harness.state.plan a la pestaña Harness al cerrar cada turno."
+        ],
+        "after": "Pulsa los botones de turno arriba en la pestaña Harness para recorrer el progreso 0/3, 1/3, 2/3 y 3/3; el nuevo test de importes negativos en test/tax.test.js pasa con npm test y el último turno deja de enviar recordatorios cuando todo queda completado.",
+        "tryNext": "Prueba llamar a update_plan con dos elementos en in_progress al mismo tiempo para ver el error de validación.",
+        "checks": [
+          "update_plan guarda la lista en harness.state y rechaza varios elementos in_progress a la vez",
+          "planReminder recuerda solo los pendientes, deja de añadirse al terminar todo y no muta input",
+          "Al ejecutar main completa los tres pasos de la lista con la lista de herramientas intacta"
+        ]
+      },
+      "plan-agent": {
+        "chapter": "Capítulo 2 · Modos y listas de tareas",
+        "title": "Integración: planificar, aprobar y ejecutar",
+        "goal": "Reúne Plan Mode, la aprobación humana de exit_plan_mode y la lista update_plan en createPlanHarness para explorar en solo lectura, pedir aprobación y completar todos los pasos y tests.",
+        "body": [
+          "Requisitos previos: lecciones 2.1 a 2.3. Esta lección une las tres piezas del capítulo dentro de <code>createPlanHarness</code>: los esquemas JSON de las herramientas y la expresión regular de comandos de escritura ya están hechos; completa ambas extensiones y los dos <code>execute</code>. Si quieres ponerte a prueba, pulsa «Ocultar guía en gris» y vuelve a mostrarla si te atascas.",
+          "En el código inicial <code>extensions</code> está vacío y ambas herramientas son cascarones. Pulsa «Ejecutar código inicial»: el agente salta el plan y la confirmación, edita <code>src/cart.js</code> de golpe y olvida añadir tests.",
+          "Cuando lo tengas montado, pulsa «Ejecutar», elige «Aprobar» en el diálogo y recorre la pestaña Harness por turnos: el turno 1 explora en modo <code>plan</code>, el turno 2 recibe aprobación y pasa a <code>build</code>, y la lista avanza paso a paso hasta 3/3."
+        ],
+        "task": [
+          "Completa <code>planMode</code>: bloquea <code>write</code>, <code>edit</code> y comandos <code>bash</code> de escritura en <code>state.mode === \"plan\"</code>, y añade el recordatorio de modo al final en <code>transformContext</code>.",
+          "Completa <code>planReminder</code>: añade solo las tareas pendientes de <code>state.plan</code> al final de la petición sin mutar el arreglo original.",
+          "Completa <code>exitPlanModeTool</code> (pide confirmación con <code>confirm()</code> antes de pasar a <code>state.mode = \"build\"</code>) y <code>updatePlanTool</code> (exige máximo un <code>in_progress</code> y guarda en <code>state.plan</code>).",
+          "Combina ambas extensiones con <code>createHarness({ extensions: [planMode, planReminder] })</code> e inicializa el modo en <code>\"plan\"</code>."
+        ],
+        "hints": [
+          "Tanto <code>planMode</code> como <code>planReminder</code> son objetos de extensión: al pasar <code>extensions: [planMode, planReminder]</code>, sus <code>transformContext</code> se encadenan en orden.",
+          "Establece <code>harness.state.mode = \"plan\"</code> justo después de <code>createHarness</code> para que ambas herramientas lean y escriban el mismo <code>harness.state</code>."
+        ],
+        "api": [
+          "Proporcionado; un único state compartido conecta planMode, planReminder, exit_plan_mode y update_plan.",
+          "Proporcionado; respondes tú al diálogo en «Ejecutar», y «Enviar» prueba rechazo y aprobación.",
+          "Proporcionado; las 6 herramientas permanecen en la lista tools durante toda la ejecución."
+        ],
+        "after": "Planificación, aprobación y lista de tareas ya trabajan juntas: primero exploración de solo lectura, luego aprobación humana para habilitar escrituras y ejecución paso a paso con tests, manteniendo siempre fija la lista de herramientas. El capítulo 3 añade Skills bajo demanda a este Harness.",
+        "tryNext": "Vuelve a ejecutar y pulsa «Rechazar» en el diálogo para confirmar que Harness sigue en modo plan y ningún archivo cambia.",
+        "modelTipWhy": "Lección de integración: prueba tu flujo completo de planificación, aprobación y lista de tareas con un modelo real.",
+        "checks": [
+          "Plan Mode bloquea escrituras, permite lecturas y mantiene el modo plan cuando se rechaza exit_plan_mode",
+          "update_plan rechaza múltiples in_progress e inyecta los pendientes mediante recordatorio final",
+          "Sin cambios antes de aprobar: los archivos quedan intactos si el usuario rechaza",
+          "Tras aprobar, completa ediciones y tests siguiendo la lista sin alterar la lista de herramientas"
+        ]
+      },
+      "skill-index": {
+        "chapter": "Capítulo 3 · Skills",
+        "title": "Escanear frontmatter para generar el índice de skills",
+        "goal": "Lee solo name y description del frontmatter de .agents/skills/*/SKILL.md para construir un índice sin meter el cuerpo completo en el prompt del sistema.",
+        "body": [
+          "Requisito previo: lección 0.2 (añadir el estado al final de cada petición). Desde esta lección, el proyecto <code>billing</code> añade dos skills en <code>.agents/skills/</code>: <code>tax-rules/SKILL.md</code> (con <code>references/tax-table.md</code>) e <code>invoice-format/SKILL.md</code>. Ambas declaran <code>name</code> y <code>description</code> en su frontmatter YAML siguiendo la especificación Agent Skills.",
+          "Pegar el texto íntegro de todas las guías en el prompt del sistema obliga a enviarlas en cada turno aunque la tarea no las necesite. Eso hace el código inicial: la petición solo pregunta por la unidad de <code>formatMoney</code> en <code>src/price.js</code>, sin relación con impuestos ni facturas, pero los dos cuerpos de <code>SKILL.md</code> inflan el prompt del sistema a 1230 caracteres. Pulsa «Ejecutar código inicial» para ver la longitud en Salida e inspecciona <code>instructions</code> en Traza.",
+          "Siguiendo la divulgación progresiva en tres niveles de Agent Skills, el arranque cubre solo el nivel 1 (descubrimiento): recorre los subdirectorios de <code>.agents/skills/</code>, extrae <code>name</code> y <code>description</code> de cada <code>SKILL.md</code> con <code>parseFrontmatter</code> y los agrupa dentro de <code>&lt;available_skills&gt;</code>. El cuerpo se cargará bajo demanda cuando toque (lección 3.2)."
+        ],
+        "task": [
+          "Modifica <code>buildSkillIndex(skillsDir)</code> para comprobar primero si el directorio existe y devolver cadena vacía si no existe.",
+          "Recorre las entradas ordenadas y salta cualquier subdirectorio que no contenga <code>SKILL.md</code>.",
+          "Usa <code>parseFrontmatter</code> para leer <code>meta.name</code> y <code>meta.description</code>; cuando ambos existan, forma la línea <code>- name: description</code>.",
+          "Si no encuentras skills válidas devuelve cadena vacía; en caso contrario envuelve las líneas en <code>&lt;available_skills&gt;</code>."
+        ],
+        "hints": [
+          "Ordena las entradas con <code>fs.readdirSync(skillsDir).sort()</code> para mantener un orden determinista en cualquier entorno.",
+          "Toma solo los metadatos: <code>const { meta } = parseFrontmatter(fs.readFileSync(file, \"utf8\"));</code> y descarta <code>body</code>."
+        ],
+        "api": [
+          "Ya escrito: separa el frontmatter YAML inicial del cuerpo Markdown y devuelve { meta, body }.",
+          "Métodos del sistema de archivos de Node sobre el proyecto billing en memoria.",
+          "Une rutas y resuelve rutas relativas a la raíz del proyecto.",
+          "Herramienta base de lectura de archivos y bucle del modelo."
+        ],
+        "after": "Mira Salida ahora: el prompt del sistema baja de 1230 a 191 caracteres, ahorrando más de mil caracteres en cada turno de tareas no relacionadas. En un repositorio real con una docena de skills, pegar los textos completos consumiría decenas de miles de tokens en el turno 1. En la siguiente lección cargarás el cuerpo y las referencias bajo demanda.",
+        "tryNext": "Al inicio de main, crea una tercera skill con fs.mkdirSync(\".agents/skills/refund-policy\", { recursive: true }) y fs.writeFileSync con frontmatter YAML y comprueba si entra automáticamente en el índice.",
+        "checks": [
+          "El índice incluye name y description de cada skill",
+          "El índice omite los cuerpos y ocupa mucho menos que pegar los archivos completos",
+          "No lanza errores si falta el directorio o hay archivos que no son skills",
+          "Al ejecutar main el prompt del sistema lleva solo el índice y completa la tarea"
+        ]
+      },
+      "load-skill": {
+        "chapter": "Capítulo 3 · Skills",
+        "title": "load_skill: devolver cuerpo y baseDir bajo demanda",
+        "goal": "Devuelve el cuerpo y el baseDir de la skill como resultado de load_skill sin alterar el prompt del sistema, y guarda los nombres cargados en harness.state.",
+        "body": [
+          "Requisitos previos: lecciones 3.1 (índice de skills desde frontmatter) y 0.2 (añadir estado al final de cada petición). Tanto <code>parseFrontmatter</code> como <code>buildSkillIndex</code> de 3.1 ya vienen proporcionados; abre «Proporcionado» arriba para ver el código.",
+          "Ahora el prompt del sistema solo contiene dos líneas de índice. La tarea pide: «Sigue las reglas fiscales del proyecto para calcular el impuesto de 10000 céntimos enviados a CA». El <code>load_skill</code> inicial tiene dos fallos: concatena el cuerpo de <code>tax-rules</code> a <code>loopOptions.instructions</code>, disparando el prompt del sistema de 191 a 720 caracteres en el turno 2 (lo que rompe la caché de prefijo, como verás en el capítulo 4); además omite el directorio <code>baseDir</code>, así que el modelo intenta leer <code>references/tax-table.md</code> en <code>/workspace/billing/references/tax-table.md</code> y recibe ENOENT.",
+          "Pulsa «Ejecutar código inicial», compara <code>instructions</code> entre los turnos 1 y 2 en Traza y revisa el error de <code>read</code> en el turno 2.",
+          "Para los niveles 2 y 3 de Agent Skills, <code>load_skill</code> deja intacto el prompt del sistema y devuelve <code>baseDir</code> más el cuerpo como resultado de herramienta (nivel 2: activación). Con <code>baseDir</code> el modelo compone la ruta real de <code>references/tax-table.md</code> y la lee con <code>read</code> bajo demanda (nivel 3: ejecución). La skill irrelevante <code>invoice-format</code> nunca se carga. Guarda también los nombres cargados sin duplicados en <code>harness.state.loadedSkills</code> para restaurarlos tras compactar en la lección 4.4."
+        ],
+        "task": [
+          "Modifica <code>execute(args)</code> en <code>createLoadSkillTool</code> para que nunca altere el prompt del sistema.",
+          "Añade <code>skill.name</code> sin duplicados a <code>state.loadedSkills</code> (inicializándolo como arreglo vacío si aún no existe).",
+          "Devuelve un resultado que incluya <code>skill.baseDir</code> y <code>skill.body</code>, por ejemplo envuelto en <code>&lt;skill name=\"...\" baseDir=\"...\"&gt;</code>."
+        ],
+        "hints": [
+          "Empieza con <code>const loaded: string[] = state.loadedSkills ?? [];</code> y actualiza <code>state.loadedSkills</code> solo si <code>!loaded.includes(skill.name)</code>.",
+          "Incluye tanto <code>skill.baseDir</code> como <code>skill.body</code> en la salida para que el modelo resuelva <code>references/tax-table.md</code> bajo <code>baseDir</code>."
+        ],
+        "api": [
+          "Funciones de 3.1 proporcionadas directamente.",
+          "Ya escrito: escanea todas las skills y devuelve un Map indexado por nombre con baseDir y body.",
+          "Compositor de 0.1; en esta lección guarda las skills cargadas en harness.state.loadedSkills.",
+          "Herramienta de lectura de archivos y bucle del modelo."
+        ],
+        "after": "Vuelve a abrir Traza: instructions es idéntico en los 3 turnos, load_skill solo cargó tax-rules sin tocar invoice-format, el modelo leyó references/tax-table.md mediante baseDir para calcular 825 céntimos para CA y harness.state.loadedSkills registró [\"tax-rules\"].",
+        "tryNext": "Cambia CA por OR o NY en la pregunta del usuario dentro de main y observa cómo usa la misma tabla fiscal para estados exentos o con otra tasa.",
+        "checks": [
+          "load_skill devuelve cuerpo y baseDir, y falla si la skill no existe",
+          "Guarda los nombres de skills cargadas en harness.state.loadedSkills sin duplicados",
+          "El prompt del sistema es idéntico en todos los turnos y nunca incrusta cuerpos de skills",
+          "Carga solo la skill pertinente, lee el archivo de referencia vía baseDir y calcula el impuesto correcto"
+        ]
+      },
+      "stable-prefix": {
+        "chapter": "Capítulo 4 · Presupuesto de contexto y prefijo estable",
+        "title": "Mantener estable el prefijo de la petición",
+        "goal": "Mueve la marca de tiempo cambiante a un recordatorio final sin mutar el historial persistente, mantén fijos instructions y tools y haz crecer los bytes de prefijo compartido en cada turno.",
+        "body": [
+          "Requisitos previos: lecciones 0.2 (añadir el estado al final de cada petición) y 2.1 (Plan Mode: bloquear escrituras en el hook sin tocar tools).",
+          "El Prompt Cache de proveedores como OpenAI y Anthropic compara byte a byte desde el principio de la petición: mientras <code>instructions</code>, <code>tools</code> y los mensajes previos de <code>input</code> no cambien, esa parte se reutiliza desde caché. Cambiar un solo byte cerca del inicio obliga a recalcular todo lo que viene detrás.",
+          "El <code>runWithHarness</code> inicial rompe el prefijo por tres frentes:<ul><li>mete una marca de tiempo distinta en <code>instructions</code> en cada turno;</li><li>quita herramientas entre turnos con <code>tools.pop()</code>, alterando <code>tools</code>;</li><li>hace <code>push</code> de recordatorios directo al <code>input</code> persistente, acumulando recordatorios obsoletos.</li></ul>Pulsa «Ejecutar código inicial» y mira los turnos 2 a 4 en Traza o Harness: el prefijo compartido queda clavado en 94 bytes (justo antes de la marca de tiempo en el prompt del sistema) y el historial persistente acumula 4 recordatorios caducados.",
+          "La plataforma serializa de forma canónica <code>instructions</code>, <code>tools</code> e <code>input</code> y calcula los bytes del prefijo común más largo en UTF-8 entre dos peticiones seguidas del mismo agente. Este número mide la estabilidad del prefijo y se diferencia en tres puntos de una caché real:<ul><li>el modelo simulado no tiene KV Cache real; es una comparación determinista de bytes;</li><li>las peticiones pequeñas del curso suelen quedar por debajo del umbral mínimo de caché del proveedor (por ejemplo, OpenAI exige al menos 1024 tokens para la caché automática);</li><li>cada proveedor informa y cobra los aciertos de caché de forma distinta: unos emparejan automáticamente y otros exigen marcar puntos de corte explícitos.</li></ul>",
+          "En la lección 2.1 dejaste <code>tools</code> fijo y bloqueaste escrituras en un hook. La extensión <code>plan-mode</code> de pi hace lo contrario y llama a <code>setActiveTools</code> para quitar herramientas de escritura al entrar en Plan Mode: como <code>tools</code> va antes que <code>input</code>, cada cambio de modo rompe el prefijo una vez y luego vuelve a estabilizarse mientras sigas en ese modo. Quitar una herramienta en cada turno, como hace el código inicial, rompe el prefijo en cada turno."
+        ],
+        "task": [
+          "En <code>stablePrefix.transformContext</code>, llama a <code>nextTimestamp(state)</code>, deja intacto <code>input</code> y devuelve un nuevo arreglo terminado en <code>{ role: \"user\", content: buildReminder(ts, state.turn) }</code>.",
+          "En <code>runWithHarness</code>, llama a <code>agentLoop</code> con <code>tools</code> fijo en <code>[readTool, writeTool, editTool, bashTool]</code>, <code>instructions</code> fijo en <code>BASE_INSTRUCTIONS</code> y pasando <code>harness.transformContext</code>."
+        ],
+        "hints": [
+          "Devuelve <code>[...input, { role: \"user\", content: buildReminder(ts, state.turn) }]</code> para no ensuciar el <code>input</code> persistente y situar el recordatorio al final, no al inicio.",
+          "Pasa <code>BASE_INSTRUCTIONS</code> directo a <code>instructions</code> y deja la marca de tiempo dinámica solo en el recordatorio final."
+        ],
+        "api": [
+          "Herramientas base de archivos y comandos; pasa las cuatro sin cambios durante todos los turnos.",
+          "Compositor de 0.1 y 0.2 que gestiona state y encadena transformContext.",
+          "Bucle proporcionado; transformContext devuelve una copia solo para la petición actual sin pisar el historial persistente.",
+          "Ya escrito: genera una marca de tiempo creciente por turno formateada como <system-reminder>."
+        ],
+        "after": "Comprueba Traza y Harness ahora: el prefijo compartido sube a 1803, 2186 y 2940 bytes en los turnos 2, 3 y 4; instructions y las 4 herramientas permanecen fijos; y el historial persistente baja a 8 elementos sin recordatorios sobrantes. La lección 4.2 trata las salidas gigantes de herramientas que desbordan el contexto.",
+        "tryNext": "Modifica stablePrefix para poner la marca de tiempo antes del primer mensaje de usuario y observa en qué punto deja de crecer el prefijo compartido.",
+        "modelTipWhy": "Un modelo real suele leer los tres archivos en paralelo en un solo turno (dejando solo dos peticiones), mientras que el modelo simulado hace cuatro turnos y deja ver con claridad el crecimiento del prefijo.",
+        "checks": [
+          "El prompt del sistema y la lista de herramientas no cambian entre turnos",
+          "La marca de tiempo dinámica va al final de cada petición y no deja recordatorios en el historial persistente",
+          "Los bytes de prefijo compartido crecen en cada petición consecutiva",
+          "El prefijo sigue creciendo igual al cambiar de tarea"
+        ]
+      },
+      "spill-to-tmp": {
+        "chapter": "Capítulo 4 · Presupuesto de contexto y prefijo estable",
+        "title": "Volcar salidas enormes de herramientas a /tmp",
+        "goal": "Intercepta las salidas enormes de cualquier herramienta en afterToolCall: escribe el contenido íntegro en /tmp y devuelve al modelo solo el final y la ruta del archivo.",
+        "body": [
+          "Requisitos previos: lecciones 1.1 (reescribir salidas en <code>afterToolCall</code>) y 4.1 (mantener estable el prefijo). Desde esta lección, el proyecto <code>billing</code> incluye un registro de conciliación de 200 líneas en <code>logs/billing.log</code>.",
+          "El código inicial tiene una herramienta <code>export_logs</code> (que simula una API externa) y devuelve el log completo (más de 15,000 caracteres, unos 3,900 tokens). Como <code>spillLargeOutput.afterToolCall</code> está vacío, la petición del turno 2 supera el límite de 3,000 tokens del modelo simulado y devuelve error 400. Pulsa «Ejecutar código inicial» para ver el desbordamiento en Salida y Traza.",
+          "Con un modelo real, 200 líneas no disparan un 400, pero el bloque entero ocupa contexto y se reenvía en cada turno posterior.",
+          "En Construye un coding agent desde cero, lección 3.2, el recorte vivía solo dentro de <code>bash</code>. En un Harness real también existen <code>grep</code>, herramientas de negocio y herramientas MCP externas, y no puedes esperar que cada una se recorte sola. Al poner la regla en <code>afterToolCall</code>, todas pasan por la misma red de seguridad:<ul><li>si no supera <code>MAX_CHARS</code> (1500), pasa tal cual;</li><li>si lo supera, escribe el texto íntegro en <code>/tmp/&lt;toolName&gt;-&lt;n&gt;.log</code> y devuelve al modelo solo los últimos <code>TAIL_CHARS</code> (600) caracteres junto con la ruta.</li></ul>Los errores y resúmenes suelen aparecer al final, por eso conservas la cola; al quedar todo en <code>/tmp</code>, el modelo puede llamar a <code>read</code> con <code>offset</code> cuando necesite detalles del principio."
+        ],
+        "task": [
+          "En <code>spillLargeOutput.afterToolCall</code>, devuelve <code>undefined</code> de inmediato si <code>event.output.length &lt;= MAX_CHARS</code>.",
+          "Si supera el límite, asegura que exista <code>/tmp</code>, incrementa <code>state.spillCount</code> y guarda todo <code>event.output</code> en <code>/tmp/${event.toolName}-${state.spillCount}.log</code>.",
+          "Toma los últimos <code>TAIL_CHARS</code> caracteres, añade el total de caracteres, la ruta del archivo y el aviso para inspeccionarlo por tramos con <code>read</code>, y devuélvelo como <code>{ output }</code>."
+        ],
+        "hints": [
+          "Usa <code>event.output.slice(-TAIL_CHARS)</code> para extraer el final; un número positivo recorta desde el principio.",
+          "Incluye el contador creciente <code>state.spillCount</code> en el nombre del archivo para que varios volcados en la misma ejecución no se sobrescriban."
+        ],
+        "api": [
+          "Asegura el directorio temporal y escribe la salida completa.",
+          "Herramienta base de lectura que admite rutas absolutas /tmp/... y paginación con offset / limit.",
+          "Ya escrita: lee todo logs/billing.log sin recortar, simulando una herramienta externa o MCP.",
+          "Proporcionado: devolver { output } desde afterToolCall sustituye el resultado guardado en la conversación."
+        ],
+        "after": "Mira Traza ahora: el turno 1 reduce los más de 15,000 caracteres de export_logs a unos pocos cientos con la ruta, en el turno 2 el modelo llama a read sobre las primeras 10 líneas de /tmp/export_logs-1.log y en el turno 3 informa tanto el error de cobro duplicado del final como el número de factura y transacción del inicio. La lección 4.3 resuelve la acumulación de salidas antiguas a lo largo de varios turnos.",
+        "tryNext": "Baja MAX_CHARS a 300 y ejecuta otra vez para comprobar si la salida de readTool también se vuelca a /tmp al pasar el umbral.",
+        "checks": [
+          "Las salidas cortas pasan intactas sin escribir en /tmp",
+          "La salida enorme de cualquier herramienta se vuelca a /tmp y devuelve solo la ruta y el final",
+          "Al ejecutar main no hay desbordamiento y el agente lee el principio desde /tmp para responder con el error y la factura"
+        ]
+      },
+      "batch-prune": {
+        "chapter": "Capítulo 4 · Presupuesto de contexto y prefijo estable",
+        "title": "Podar salidas antiguas por lotes al cruzar un umbral",
+        "goal": "Cambia la poda turno a turno por poda por lotes con una marca de agua en harness.state al superar el umbral de tokens, de modo que la ruptura de prefijo ocurra solo una vez por ejecución.",
+        "body": [
+          "Requisitos previos: lecciones 4.1 (mantener estable el prefijo) y 4.2 (volcar salidas enormes a /tmp). Una sola salida ya no revienta el contexto, pero leer seis o siete fragmentos de logs o archivos en varios turnos sigue acumulando resultados viejos.",
+          "Antes de lanzar una compactación completa con resumen, <code>SessionCompaction.prune</code> en OpenCode sustituye los <code>function_call_output</code> antiguos por un marcador corto y mantiene las llamadas a herramientas y los resultados más recientes.",
+          "Reescribir salidas ya enviadas rompe de inmediato el prefijo que protegiste en la lección 4.1. El <code>batchPrune</code> inicial poda en cada turno todo lo anterior a las últimas <code>KEEP_RECENT</code> salidas. Pulsa «Ejecutar código inicial» y mira el prefijo compartido en Harness entre los turnos 2 y 7: desde el turno 3 cada vuelta reescribe la salida anterior e invalida el prefijo, dejándolo atascado entre 792 y 1689 bytes y perdiendo más de mil bytes cada turno.",
+          "El equilibrio consiste en <strong>podar por lotes solo al cruzar un umbral</strong>, guardando la marca de agua <code>state.prunedUntil</code> en <code>harness.state</code>:<ul><li>en cada turno genera la vista <code>view</code> usando el <code>state.prunedUntil</code> actual sin tocar el <code>input</code> persistente;</li><li>estima los tokens de <code>view</code>: si no supera <code>PRUNE_THRESHOLD</code> (1550), devuelve <code>view</code> sin mover la marca y el prefijo sigue creciendo;</li><li>si <code>view</code> supera el umbral, avanza la marca hasta la salida número <code>KEEP_RECENT</code> (1) contando desde el final y limpia de una sola vez todas las salidas viejas acumuladas.</li></ul>Así el prefijo se rompe una sola vez y vuelve a crecer en el turno siguiente. Estima siempre los tokens sobre la vista ya podada <code>view</code>: si pasas el <code>input</code> persistente original, como nunca se muta, volvería a superar el umbral en todos los turnos posteriores."
+        ],
+        "task": [
+          "En <code>batchPrune.transformContext</code>, lee <code>let watermark = state.prunedUntil ?? 0</code> y crea la vista actual con <code>applyWatermark(input, watermark)</code>.",
+          "Si <code>estimateTokens(view) &lt;= PRUNE_THRESHOLD</code>, devuelve <code>view</code> directamente sin mover la marca de agua.",
+          "Si supera el umbral, reúne los índices de todos los <code>function_call_output</code>; si hay más de <code>KEEP_RECENT</code>, avanza la marca al índice número <code>KEEP_RECENT</code> desde el final, actualiza <code>state.prunedUntil</code> y <code>state.pruneCount</code> y devuelve <code>applyWatermark(input, watermark)</code>."
+        ],
+        "hints": [
+          "El índice de la salida <code>KEEP_RECENT</code> desde el final es <code>outIndices[outIndices.length - KEEP_RECENT]</code>; al usarlo como <code>watermark</code>, se reemplazan las salidas anteriores y se conservan intactas las últimas <code>KEEP_RECENT</code>.",
+          "Llama siempre a <code>estimateTokens(view)</code> sobre la vista podada, nunca a <code>estimateTokens(input)</code>."
+        ],
+        "api": [
+          "Ya escrito: estima tokens de la vista dividiendo la longitud del JSON entre 4 y redondeando hacia arriba.",
+          "Ya escrito: devuelve un arreglo nuevo reemplazando los function_call_output previos a prunedUntil por un marcador sin mutar input.",
+          "Proporcionado: transformContext devuelve la vista del turno sin tocar el input persistente; Harness muestra el prefijo compartido por turno."
+        ],
+        "after": "Revisa el prefijo compartido en Harness: del turno 2 al 5 sube de 626 a 5061 bytes, en el turno 6 supera el umbral y poda una vez (bajando a 792 bytes) y en el turno 7 reutiliza la marca de agua y rebota a 3007 bytes. La lección 4.4 enseña a conservar el estado de trabajo tras una compactación completa.",
+        "tryNext": "Baja PRUNE_THRESHOLD a 800 y ejecuta de nuevo para observar en la pestaña Harness cómo aumentan las rupturas de prefijo al reducir el umbral.",
+        "modelTipWhy": "Un modelo real suele leer varios tramos de log en paralelo en un solo turno, dejando muy pocos turnos para contrastar la poda por turno frente a la poda por lotes.",
+        "checks": [
+          "No poda ni mueve la marca bajo el umbral; al superarlo poda por lotes conservando la salida más reciente",
+          "Al guardar la marca en harness.state, los turnos siguientes bajo el umbral la reutilizan sin volver a podar",
+          "Al ejecutar main ocurre exactamente una ruptura de prefijo por poda y después vuelve a crecer turno a turno"
+        ]
+      },
+      "compaction-state": {
+        "chapter": "Capítulo 4 · Presupuesto de contexto y prefijo estable",
+        "title": "Restaurar el estado de trabajo tras compactar",
+        "goal": "Compacta el historial persistente con la opción compact de agentLoop al superar el umbral y reinyecta modo, lista de tareas y skills cargadas en el resumen para continuar sin repetir lo ya hecho.",
+        "body": [
+          "Requisitos previos: Construye un coding agent desde cero, lección 4.4 (anotar archivos leídos y modificados en el resumen), más las lecciones 2.3 (lista de tareas), 3.2 (<code>load_skill</code>) y 4.3 (poda por lotes).",
+          "Volcar salidas grandes y podar por lotes retrasan el crecimiento del contexto, pero una tarea larga acaba tocando techo y necesita resumir los turnos antiguos. Hasta aquí, <code>transformContext</code> solo construía una vista por petición sin alterar el <code>input</code> persistente. Desde esta lección, <code>agentLoop</code> acepta la opción <code>compact</code>: antes de cada turno invoca <code>compact(input)</code> y, si devuelve un arreglo, reemplaza el <code>input</code> persistente (abre «Proporcionado» arriba para ver el añadido en <code>agentLoop</code>).",
+          "Un resumen escrito en texto libre suele omitir estado estructurado. El código inicial crea con <code>buildLongHistory()</code> un historial largo donde el paso 1 (cargar <code>tax-rules</code> y comprobar la tasa del 8.25% de CA) ya terminó, seguido de 80 líneas de log, mientras <code>harness.state</code> guarda <code>mode: \"build\"</code>, <code>loadedSkills: [\"tax-rules\"]</code> y una lista de 3 pasos. Como el <code>compactWithState</code> inicial solo devuelve el resumen sin <code>harness.state</code>, al pulsar «Ejecutar código inicial» el agente pierde la memoria: vuelve a llamar a <code>load_skill(\"tax-rules\")</code> y a leer la tabla fiscal, y se detiene al no saber ni su modo ni los pasos restantes.",
+          "Igual que la lección 4.4 del curso de coding agent anexaba la lista de archivos por código, <code>harness.state</code> ya tiene el modo exacto, las skills cargadas y el avance de la lista. Formatea esos datos en un bloque <code>&lt;working-state&gt;</code> justo detrás del resumen para que el modelo vea que está en modo <code>build</code>, con <code>tax-rules</code> cargado y el paso 1 completo, y siga directo en el paso 2 modificando <code>src/tax.js</code> y añadiendo tests."
+        ],
+        "task": [
+          "Implementa <code>formatWorkingState(state)</code>: formatea línea a línea <code>state.mode</code>, <code>state.loadedSkills</code> y <code>state.plan</code> (cada tarea como <code>[status] step</code>) dentro de <code>&lt;working-state&gt;...&lt;/working-state&gt;</code>.",
+          "En <code>compactWithState(input, state)</code>, llama a <code>formatWorkingState(state)</code>, adjúntalo detrás del resumen de la conversación y devuélvelo junto con <code>...input.slice(cut)</code>.",
+          "En <code>main</code>, pasa <code>compact: (items) =&gt; compactWithState(items, harness.state)</code> a <code>agentLoop</code> en lugar de engancharlo en <code>transformContext</code>."
+        ],
+        "hints": [
+          "En <code>formatWorkingState</code> comprueba <code>if (state.mode)</code>, <code>if (state.loadedSkills?.length)</code> y <code>if (state.plan?.length)</code> para incluir modo, skills cargadas y elementos de la lista con su estado.",
+          "Haz que <code>compactWithState</code> devuelva <code>[{ role: \"user\", content: \"Resumen de la conversación anterior:\\n\" + summary + \"\\n\\n\" + workingState }, ...input.slice(cut)]</code>."
+        ],
+        "api": [
+          "Opción nueva en 4.4: se llama antes de cada petición; si devuelve un arreglo, sustituye el input persistente antes de transformContext.",
+          "Ya escrito: pide al modelo resumir los turnos viejos / estima tokens dividiendo caracteres entre 4.",
+          "Ya escrito: construye un historial con 80 líneas de logs/billing.log que supera COMPACT_THRESHOLD (1000 tokens).",
+          "Proporcionado: trabaja junto con las herramientas load_skill y update_plan ya escritas para completar los pasos restantes."
+        ],
+        "after": "Abre Harness y Traza: el turno 1 compacta una sola vez reduciendo las 80 líneas de log al resumen más <working-state> y los turnos siguientes no vuelven a compactar. El modelo no recarga load_skill ni relee la tabla fiscal; edita src/tax.js y test/tax.test.js, pasa npm test y completa la lista 3/3. En el capítulo 5 delegarás la exploración larga a subagentes con contexto propio.",
+        "tryNext": "Borra temporalmente el harness.state.mode inicial (o vacía loadedSkills) en main y observa en qué paso se queda atascado el agente cuando falta un dato del estado de trabajo.",
+        "checks": [
+          "formatWorkingState incluye el modo actual, las skills cargadas y la lista de tareas con estados",
+          "compactWithState deja intactas las conversaciones cortas y reinyecta el estado de trabajo al compactar",
+          "Al ejecutar main reemplaza el historial persistente vía compact, no repite pasos completados y termina la lista"
+        ]
+      },
+      "spawn-agent": {
+        "chapter": "Capítulo 5 · Subagentes",
+        "title": "spawn_agent: explorar en un contexto aislado",
+        "goal": "Crea una herramienta spawn_agent que ejecute un subbucle con su propio input y devuelva al agente padre solo una conclusión breve.",
+        "body": [
+          "Requisito previo: lección 0.2 (añadir el estado al final de cada petición). Siguen disponibles <code>lsTool</code>, <code>readTool</code>, <code>grepTool</code> y <code>agentLoop</code>.",
+          "Antes de cambiar código, un agente suele listar directorios y leer varios archivos seguidos. Si explora dentro del propio agente padre, todas las salidas crudas de <code>ls</code> y <code>read</code> quedan en el <code>input</code> padre y se reenvían en cada turno posterior.",
+          "Pulsa primero «Ejecutar código inicial». El agente padre ejecuta él mismo <code>ls</code> y 4 <code>read</code>; Salida muestra que su historial creció a 12 elementos y Traza despliega 6 turnos planos en la conversación principal.",
+          "Añade una herramienta <code>spawn_agent</code> cuyo <code>execute</code> lance un <code>agentLoop</code> hijo con un arreglo <code>input</code> nuevo y devuelva solo <code>child.text</code>. El panel Traza agrupa cada turno del hijo bajo la llamada a <code>spawn_agent</code> y mantiene continua la numeración del padre.",
+          "En proyectos pequeños un modelo real a veces llama directo a <code>read</code> sin usar <code>spawn_agent</code>; el modelo simulado siempre sigue la delegación."
+        ],
+        "task": [
+          "En <code>spawnAgentTool.execute</code>, llama a <code>agentLoop</code> con <code>[lsTool, readTool, grepTool]</code>, instrucciones de exploración de solo lectura, un nuevo <code>input</code> que contenga solo <code>args.task</code> y <code>maxSteps: 10</code>.",
+          "Devuelve únicamente <code>child.text</code>; nunca metas el <code>input</code> completo del hijo en el padre.",
+          "Añade <code>spawnAgentTool</code> al arreglo <code>tools</code> del agente padre en <code>main</code>."
+        ],
+        "hints": [
+          "Crea el <code>input</code> del hijo como <code>[{ role: \"user\", content: args.task }]</code> sin reutilizar el arreglo del padre.",
+          "Incluye <code>spawnAgentTool</code> en <code>tools</code> dentro de <code>main</code> para que el modelo padre pueda verlo y llamarlo."
+        ],
+        "api": [
+          "Herramientas de solo lectura para listar directorios, leer archivos y buscar texto.",
+          "Bucle proporcionado; al llamarlo dentro de una herramienta asigna automáticamente un agentId propio y el parentCallId de esa llamada."
+        ],
+        "after": "El historial del padre baja de 12 elementos a 4. Abre la tarjeta spawn_agent del turno 1 en Traza para ver el resumen plegado del subagente y pulsa «Expandir subejecución» para comparar los 6 turnos internos del hijo con el contexto compacto del padre.",
+        "tryNext": "Cambia temporalmente return child.text a return JSON.stringify(child.input) y observa cuánto suben los tokens estimados del padre en el turno 2.",
+        "modelTipWhy": "Con pocos archivos pequeños, un modelo real suele llamar directamente a read; el modelo simulado muestra de forma estable la traza anidada del subagente.",
+        "checks": [
+          "spawn_agent completa la exploración en un contexto aislado y devuelve solo una conclusión breve",
+          "En main el agente padre delega la exploración a un subagente y mantiene su historial compacto",
+          "Traza anida los pasos por agentId y parentCallId manteniendo aislados ambos contextos"
+        ]
+      },
+      "agent-types": {
+        "chapter": "Capítulo 5 · Subagentes",
+        "title": "Tabla de roles: limitar herramientas, pasos y profundidad",
+        "goal": "Define una tabla agentTypes que asigne a cada rol de subagente su lista de herramientas permitidas, límite de pasos y profundidad máxima de anidamiento.",
+        "body": [
+          "Requisito previo: lección 5.1 (spawn_agent). Dar un contexto aislado al subagente no basta: también hay que acotar qué herramientas puede usar, cuántos pasos tiene y hasta qué profundidad puede delegar.",
+          "El código inicial entrega <code>writeTool</code>, <code>editTool</code> y el propio <code>spawn_agent</code> a cada hijo sin tope de pasos ni de profundidad. Pulsa «Ejecutar código inicial»: el padre lanza un <code>explorer</code> de solo lectura, pero este escribe <code>EXPLORE_NOTES.md</code> en el proyecto y crea un subagente nieto. Despliega el hijo en Traza para ver dos niveles de anidamiento y la escritura.",
+          "Restringe los permisos con una tabla <code>agentTypes</code>: <code>explorer</code> solo recibe <code>ls</code>, <code>read</code> y <code>grep</code>, un máximo de 6 pasos y <code>maxDepth: 1</code>; <code>editor</code> recibe herramientas de edición, también con <code>maxDepth: 1</code>.",
+          "En <code>createSpawnAgentTool(depth)</code>, consulta la tabla y rechaza roles desconocidos, y bloquea profundidades excesivas cuando <code>depth + 1 &gt; config.maxDepth</code>. Añade el siguiente <code>spawn_agent</code> a las herramientas del hijo solo si <code>nextDepth &lt; config.maxDepth</code>, y pasa tanto <code>config.maxSteps</code> como <code>role</code> a <code>agentLoop</code>."
+        ],
+        "task": [
+          "Añade el rol <code>explorer</code> en <code>agentTypes</code> con herramientas <code>[lsTool, readTool, grepTool]</code>, <code>maxSteps: 6</code>, <code>maxDepth: 1</code> e <code>instructions</code> de solo lectura.",
+          "En el <code>execute</code> de <code>createSpawnAgentTool(depth)</code>, rechaza roles inexistentes, calcula <code>nextDepth = depth + 1</code> y lanza un error si supera <code>config.maxDepth</code>.",
+          "Construye <code>childTools</code> añadiendo <code>createSpawnAgentTool(nextDepth)</code> solo cuando quede por debajo de la profundidad máxima, y pasa <code>childTools</code> y <code>config.maxSteps</code> a <code>agentLoop</code>."
+        ],
+        "hints": [
+          "El padre corre en <code>depth = 0</code> y su hijo en <code>nextDepth = 1</code>; con <code>maxDepth: 1</code> el nivel 1 puede ejecutarse pero no crear un nivel 2.",
+          "Escribe <code>nextDepth &lt; config.maxDepth ? [...config.tools, createSpawnAgentTool(nextDepth)] : [...config.tools]</code> para que el hijo ni siquiera vea <code>spawn_agent</code> en su lista."
+        ],
+        "api": [
+          "Herramientas base asignadas a cada rol desde la tabla.",
+          "Bucle proporcionado; desde esta lección acepta role para mostrar la etiqueta de rol en la traza anidada."
+        ],
+        "after": "Ahora explorer no tiene herramientas de escritura ni spawn_agent: EXPLORE_NOTES.md no se crea, el subagente corre 2 turnos con su etiqueta explorer y no lanza ningún nieto.",
+        "tryNext": "Sube temporalmente maxDepth de explorer a 2 en agentTypes para observar dos niveles plegados en Traza y luego restaura el valor.",
+        "modelTipWhy": "Un modelo real a veces lee archivos directamente sin delegar por rol; el modelo simulado verifica de forma estable los límites de herramientas, pasos y profundidad.",
+        "checks": [
+          "La tabla de roles está completa y rechaza roles desconocidos",
+          "Rechaza delegar por encima de maxDepth para evitar recursión sin fin",
+          "Al ejecutar main, explorer no puede escribir archivos ni crear subagentes nietos",
+          "El límite de pasos detiene a un subagente que no termina"
+        ]
+      },
+      "parallel-abort": {
+        "chapter": "Capítulo 5 · Subagentes",
+        "title": "Lanzamiento en paralelo y propagación de cancelación",
+        "goal": "Lanza varios subagentes en paralelo con Promise.all y crea un AbortController por hijo que cancele en cuanto se dispare el signal del padre.",
+        "body": [
+          "Requisito previo: lección 5.2 (tabla de roles). Ejecutar en secuencia tareas de exploración independientes alarga la espera sin necesidad, y si el usuario cancela al agente padre, los subbucles activos deben detenerse al instante.",
+          "Desde esta lección, <code>agentLoop</code> admite un <code>signal</code> opcional (<code>AbortSignal</code>): comprueba la cancelación antes de cada turno, lo pasa a <code>streamResponse</code> para cortar el streaming al instante y lo reenvía como segundo argumento a <code>execute(args, signal)</code>.",
+          "Pulsa primero «Ejecutar código inicial». <code>main</code> dispara <code>controller.abort()</code> en el padre a los 120ms, pero el código inicial corre en serie y no propaga <code>signal</code>. Salida imprime primero «El agente padre disparó la cancelación», ambos subagentes terminan sus 3 turnos igualmente y «Agente padre cancelado» aparece solo al final.",
+          "En <code>runChild(task, parentSignal)</code>, crea un <code>AbortController</code> propio para cada hijo, reenvía el evento <code>abort</code> de <code>parentSignal</code> y quita el listener en <code>finally</code> para no acumular callbacks caducados en el padre. Si <code>parentSignal</code> ya llega con <code>aborted</code> en true, llama de inmediato a <code>controller.abort()</code> porque el evento <code>abort</code> no se volverá a disparar.",
+          "En <code>spawnParallelTool.execute(args, signal)</code>, usa <code>Promise.all</code> para arrancar todas las subtareas en paralelo. El panel Traza agrupa los dos subagentes paralelos por orden de inicio, cada uno con su propia numeración de turnos y sin mezclarlos por tiempo."
+        ],
+        "task": [
+          "En <code>runChild(task, parentSignal)</code>, crea un <code>AbortController</code> hijo: si <code>parentSignal.aborted</code> ya es true llama a <code>abort()</code> enseguida; si no, escucha el evento <code>abort</code> para propagarlo.",
+          "Pasa <code>controller.signal</code> al <code>agentLoop</code> hijo y limpia el listener con <code>removeEventListener</code> dentro de <code>finally</code>.",
+          "En <code>spawnParallelTool.execute(args, signal)</code>, usa <code>Promise.all</code> para lanzar <code>runChild(task, signal)</code> en paralelo y une los resultados en una cadena."
+        ],
+        "hints": [
+          "<code>if (parentSignal) { if (parentSignal.aborted) controller.abort(); else parentSignal.addEventListener(\"abort\", onAbort, { once: true }); }</code> cubre tanto señales ya canceladas como cancelaciones a mitad de ejecución.",
+          "Ejecuta siempre <code>parentSignal?.removeEventListener(\"abort\", onAbort)</code> en <code>finally</code> tanto si el hijo termina bien como si lanza error."
+        ],
+        "api": [
+          "Herramientas de solo lectura entregadas a los subagentes exploradores.",
+          "Bucle proporcionado; desde 5.3 admite signal, corta peticiones en streaming y lo reenvía a execute(args, signal).",
+          "Controlador estándar de cancelación: llamar a controller.abort() pone controller.signal.aborted en true y emite abort."
+        ],
+        "after": "Ahora «Agente padre cancelado» sale justo después de «El agente padre disparó la cancelación» y ninguno de los dos subagentes llega al final. Despliega spawn_parallel en Traza para ver los dos grupos en orden de inicio, ambos detenidos en el turno 2 con AbortError.",
+        "tryNext": "Comenta temporalmente el temporizador de 120ms en main y vuelve a ejecutar para ver ambos subagentes paralelos terminar por completo como grupos hermanos en Traza.",
+        "modelTipWhy": "Un modelo real a veces lee archivos en serie y tiene latencia variable; el modelo simulado permite comprobar de forma estable el paralelismo y la propagación de cancelación.",
+        "checks": [
+          "Ejecuta varios subagentes en paralelo y reúne sus conclusiones",
+          "Al cancelar el signal del padre, todos los subagentes activos se detienen al instante sin emitir más peticiones",
+          "Si se pasa un signal ya cancelado, no se realiza ninguna petición al modelo hijo",
+          "Al ejecutar main se cancela el padre y ambos subagentes bajo la misma llamada dejan de pedir al modelo"
+        ]
+      },
+      "overlay-worktree": {
+        "chapter": "Capítulo 6 · Aislamiento, fusión y revisión",
+        "title": "Overlay Worktree: aislar ediciones en paralelo",
+        "goal": "Aísla las lecturas, escrituras y borrados de cada subagente paralelo con un overlay copy-on-write, corre tests por overlay con createTools(overlay) y runProjectTests({ files }) y deja intacta la base.",
+        "body": [
+          "Requisito previo: lección 5.3 (lanzamiento en paralelo y propagación de cancelación). A partir de aquí el proyecto <code>billing</code> añade el módulo compartido <code>src/types.js</code> y su test <code>test/types.test.js</code> (visibles en la pestaña Proyecto).",
+          "Los exploradores de solo lectura pueden compartir sistema de archivos sin problema. Dos subagentes que editan en paralelo no: ambos hacen <code>read</code> del <code>src/types.js</code> base y luego <code>write</code>, de modo que la segunda escritura borra entera la primera.",
+          "Pulsa primero «Ejecutar código inicial». Ambos hijos comparten el <code>fs</code> global: <code>price</code> escribe <code>MAX_DISCOUNT_RATE</code> en <code>src/types.js</code> y enseguida <code>tax</code> lo sobrescribe con su propio <code>src/types.js</code>. Los tests de <code>price</code> y <code>cart</code> fallan en el workspace compartido, ambos subagentes fallan la suite completa y la pestaña Proyecto muestra 5 archivos base modificados.",
+          "Claude Code aísla subagentes de edición concurrente con <code>isolation: worktree</code>. En un sistema de archivos en memoria puedes escribir un <code>createOverlayFs(base)</code> de copia en escritura (copy-on-write): las lecturas revisan primero <code>deleted</code> y <code>writes</code> antes de caer a <code>baseMap</code>; las escrituras y borrados se quedan dentro del overlay sin tocar el <code>fs</code> base.",
+          "Da a cada hijo sus propias herramientas con <code>createTools(overlay)</code>, corre los tests de su instantánea con <code>runProjectTests({ files: overlay.snapshot() })</code> y registra archivos y estado en <code>harness.state.overlays</code>. Abre Harness para ver los dos workspaces aislados y Proyecto para confirmar que la base sigue intacta."
+        ],
+        "task": [
+          "Completa <code>snapshot</code>, <code>readFileSync</code>, <code>writeFileSync</code> y <code>rmSync</code> en <code>createOverlayFs(base)</code>: las lecturas caen a la base, escrituras y borrados se quedan en <code>writes</code> / <code>deleted</code>, escribir limpia marcas de borrado y borrar limpia escrituras.",
+          "En <code>runIsolatedWorkers</code>, crea un <code>createOverlayFs(base)</code> distinto por subagente y pasa <code>createTools(overlay)</code> a <code>agentLoop</code>.",
+          "Al terminar cada hijo, llama a <code>runProjectTests({ files: overlay.snapshot() })</code> y guarda <code>id</code>, <code>files</code> y <code>status</code> en <code>harnessState.overlays</code>."
+        ],
+        "hints": [
+          "<code>rmSync</code> debe ejecutar tanto <code>writes.delete(k)</code> como <code>deleted.add(k)</code>, o un archivo escrito y luego borrado reaparecerá en <code>snapshot()</code>.",
+          "<code>runProjectTests({ files: overlay.snapshot() })</code> normaliza y ejecuta los tests sobre ese mapa de archivos; si omites <code>files</code>, correrá los tests sobre la base sin modificar."
+        ],
+        "api": [
+          "Fábrica de herramientas proporcionada que devuelve [ls, read, grep, write, edit, bash] vinculados a targetFs.",
+          "Runner de tests proporcionado; al recibir files ejecuta test/*.test.js sobre ese mapa y devuelve { pass, fail, total, output }.",
+          "Bucle y contenedor de estado proporcionados; envían instantáneas de harness.state a la pestaña Harness en cada turno."
+        ],
+        "after": "Ahora ambos subagentes paralelos terminan en su propio overlay y pasan 10/10 tests sin pisarse. Proyecto muestra cero cambios en la base antes de fusionar, y Harness lista los workspaces de price y tax con sus archivos modificados. En la siguiente lección fusionarás estos overlays en la base.",
+        "tryNext": "Imprime el src/types.js modificado por ambos overlays para comparar cara a cara las dos copias aisladas.",
+        "modelTipWhy": "El modelo simulado escribe en src/types.js con una secuencia paralela fija, dejando ver con claridad tanto la sobrescritura como el aislamiento.",
+        "checks": [
+          "Las lecturas de createOverlayFs caen a la base y las escrituras y borrados permanecen dentro del overlay",
+          "Los dos subagentes paralelos terminan sus ediciones y pasan los tests en su overlay sin sobrescribirse",
+          "Al ejecutar main la base queda intacta antes de fusionar y harness.state registra ambos overlays"
+        ]
+      },
+      "three-way-merge": {
+        "chapter": "Capítulo 6 · Aislamiento, fusión y revisión",
+        "title": "Fusión a tres bandas por archivo e informe de conflictos",
+        "goal": "Fusiona varios overlays archivo por archivo con base / ours / theirs: aplica cambios de un solo lado, devuelve los conflictos en el mismo archivo al modelo sin sobrescribir y corre toda la suite de tests.",
+        "body": [
+          "Requisito previo: lección 6.1 (<code>createOverlayFs</code>). Cada subagente paralelo ya edita y valida su trabajo en un overlay en memoria; ahora hay que llevar esos cambios al proyecto base de forma segura.",
+          "El <code>threeWayMerge</code> inicial hace una copia ingenua: sobrescribe uno tras otro los archivos modificados de cada overlay y devuelve siempre cero conflictos. Pulsa «Ejecutar código inicial»: tres subagentes editan en paralelo <code>price</code>, <code>tax</code> y <code>regions</code>, y tanto <code>price</code> como <code>regions</code> modifican <code>src/types.js</code>. La copia ingenua borra en silencio <code>MAX_DISCOUNT_RATE</code>, el padre no recibe aviso de conflicto y fallan <code>test/price.test.js</code> y <code>test/cart.test.js</code>.",
+          "Implementa <code>threeWayMerge(base, ours, theirs)</code> archivo por archivo sobre todas las rutas presentes: si ambos lados coinciden (sin cambios, cambio idéntico o ambos borrados), consérvalo; si solo un lado difiere de <code>base</code> (edición o borrado), adopta ese lado; si ambos difieren de <code>base</code> y entre sí, conserva el contenido base sin pisar a nadie y añade <code>{ path, base, ours, theirs }</code> a <code>conflicts</code>.",
+          "En <code>merge_workers</code>, escribe los cambios sin conflicto a la base y bifurca: sin conflictos, ejecuta <code>runProjectTests()</code> de inmediato; con conflictos, devuelve al modelo padre el contenido <code>ours</code> y <code>theirs</code> de cada archivo en conflicto para que combine ambas intenciones y corra <code>npm test</code>. Guarda el resumen en <code>harness.state.merge</code> para verlo en Harness.",
+          "Esta lección implementa una fusión a tres bandas <strong>a nivel de archivo</strong>, distinta de la fusión <strong>a nivel de línea</strong> (<code>diff3</code>) de Git: siempre que dos workspaces cambian el mismo archivo con contenido distinto, aunque uno toque el principio y otro añada líneas al final, el archivo entero se marca en conflicto para el modelo. Un <code>git merge</code> real compara líneas frente al ancestro común, fusiona automáticamente regiones separadas y solo marca conflicto en líneas solapadas o adyacentes. En repositorios reales, los subagentes paralelos suelen usar <code>git worktree</code> propios y delegar la fusión por líneas en Git."
+        ],
+        "task": [
+          "Completa <code>threeWayMerge(base, ours, theirs)</code>: compara <code>b</code>, <code>o</code> y <code>t</code> en cada ruta cubriendo los cuatro casos (iguales, solo cambia <code>theirs</code>, solo cambia <code>ours</code> y conflicto doble), registrando <code>{ path, base, ours, theirs }</code> sin sobrescribir.",
+          "En <code>createMergeWorkersTool</code>, fusiona cada overlay en orden con <code>threeWayMerge</code> y guarda los archivos aplicados y conflictos en <code>harnessState.merge</code>.",
+          "Si hay conflictos, devuelve al modelo cada ruta con su texto <code>ours</code> y <code>theirs</code>; si no los hay, ejecuta <code>runProjectTests()</code> y devuelve el resultado."
+        ],
+        "hints": [
+          "Evalúa <code>o === t</code> primero: cubre sin cambios, cambio idéntico y borrado en ambos lados de una vez, añadiendo a <code>applied</code> solo si <code>o !== b</code>.",
+          "Al plegar varios overlays, guarda las rutas conflictivas en un conjunto <code>conflicted</code> y sáltalas al escribir en la base para que un overlay posterior no tape un archivo ya en conflicto."
+        ],
+        "api": [
+          "Sistema de archivos copy-on-write de 6.1 que da a cada subagente paralelo un workspace aislado.",
+          "Fábrica de herramientas y runner de la suite completa.",
+          "Herramientas base con las que el agente padre resuelve conflictos y ejecuta npm test.",
+          "Bucle y contenedor de estado; harness.state.overlays y harness.state.merge se muestran en la pestaña Harness."
+        ],
+        "after": "Los cambios limpios de price y tax se aplican directo a la base, y el conflicto de src/types.js llega al padre con ours y theirs íntegros. El padre combina MAX_DISCOUNT_RATE y TAX_EXEMPT_REGIONS en src/types.js y pasa los 12 tests con npm test. En Harness puedes ver los 3 workspaces y el estado de la fusión.",
+        "tryNext": "Lanza solo price (añadir isFree) y tax (añadir isZeroTax) sin tocar src/types.js para ver la ruta sin conflictos fusionarse y pasar todos los tests automáticamente.",
+        "modelTipWhy": "El modelo simulado produce de forma estable cambios en tres ramas y un conflicto en src/types.js para observar la fusión y la resolución.",
+        "checks": [
+          "threeWayMerge aplica ediciones y borrados unilaterales e informa conflictos en el mismo archivo sin sobrescribir",
+          "Las ediciones paralelas sin conflicto en price y tax se fusionan solas y pasan toda la suite",
+          "El conflicto en src/types.js vuelve al modelo sin perder ninguno de los dos lados y pasan todos los tests"
+        ]
+      },
+      "review-loop": {
+        "chapter": "Capítulo 6 · Aislamiento, fusión y revisión",
+        "title": "Bucle cerrado de revisión independiente",
+        "goal": "Lanza un subagente revisor que solo vea el requisito y el diff fusionado, valida su respuesta { pass, issues } con Zod, combínalo con runProjectTests() en onStop y limita las devoluciones a dos.",
+        "body": [
+          "Requisitos previos: lecciones 1.2 (puerta de parada <code>onStop</code>), 5.1 (contexto aislado <code>spawn_agent</code>) y 6.2 (fusión). Que los tests existentes pasen tras fusionar no garantiza que el diff cubra todos los casos límite del requisito.",
+          "Pulsa primero «Ejecutar código inicial». El padre añade <code>applyCoupon</code> a <code>src/price.js</code>, pero un cupón <code>fixed</code> mayor que el precio devuelve un número negativo (<code>-300</code>) y falta el test de ese límite. Como el código inicial pasa toda la conversación y la explicación final del padre al revisor, este le da la razón y devuelve <code>pass: true</code>: 10/10 tests en verde mientras el descuento excesivo sigue sin acotarse a 0.",
+          "Para que la revisión funcione de verdad, la puerta hace tres cosas:<ul><li>Entrega al revisor un <code>input</code> limpio solo con el requisito y el diff respecto a la base, sin el historial del padre.</li><li>Importa Zod real en la línea 1 (<code>import { z } from \"zod\"</code>) y valida la respuesta como <code>{ pass: boolean, issues: string[] }</code>; un JSON inválido o campos faltantes cuentan como suspenso.</li><li>Combina el veredicto del revisor con el resultado real de <code>runProjectTests()</code>: aunque el revisor devuelva <code>pass: true</code>, si falla algún test no se puede parar.</li></ul>",
+          "Engancha esta puerta a <code>onStop</code> y pasa <code>maxStops: 2</code> a <code>agentLoop</code> para devolver fallos al padre como máximo dos veces antes de parar y anotar el tope en el paso <code>onStop</code> de Traza. Un modelo real a veces acierta el límite a la primera y varía en rigor; el modelo simulado reproduce siempre el fallo omitido y la devolución."
+        ],
+        "task": [
+          "Define <code>ReviewVerdictSchema</code> con <code>z.object</code> exigiendo un booleano <code>pass</code> y un arreglo de cadenas <code>issues</code>.",
+          "Completa <code>runReview(requirement, diff)</code>: lanza un subbucle <code>role: \"reviewer\"</code> con un <code>input</code> nuevo que solo lleve el requisito y el diff, parsea el JSON y valídalo con <code>ReviewVerdictSchema.safeParse</code>; si falla el parseo o el esquema, devuelve <code>{ pass: false, issues: [...] }</code>.",
+          "Completa el <code>onStop</code> de <code>createReviewGate</code>: llama a <code>runReview</code> y a <code>runProjectTests()</code>, combina hallazgos y tests fallidos y devuelve <code>undefined</code> solo si la revisión aprueba y <code>tests.fail === 0</code>; si no, devuelve <code>{ block: true, reason }</code>.",
+          "En <code>runReviewedTask</code>, pasa <code>onStop: harness.onStop</code> y <code>maxStops: 2</code> a <code>agentLoop</code>."
+        ],
+        "hints": [
+          "Construye el <code>input</code> de <code>runReview</code> solo con <code>[{ role: \"user\", content: ... }]</code>, nunca con el historial del bucle padre.",
+          "Envuelve <code>JSON.parse</code> en <code>try / catch</code> y devuelve <code>{ pass: false, issues: [...] }</code> tanto si falla el parseo como si <code>checked.success</code> es <code>false</code>.",
+          "En <code>createReviewGate</code>, aunque <code>verdict.pass</code> sea <code>true</code>, si <code>tests.fail &gt; 0</code> añade <code>tests.output</code> a los problemas y devuelve <code>{ block: true, reason }</code>."
+        ],
+        "api": [
+          "Zod importado con import { z } from \"zod\" para definir y validar la respuesta del revisor.",
+          "Runner de tests proporcionado que devuelve { pass, fail, total, output } para verificar tests reales.",
+          "Herramientas base de archivos para que el padre corrija código y añada tests.",
+          "Bucle y compositor proporcionados; onStop reintenta hasta maxStops veces y registra cada vuelta y el tope en Traza."
+        ],
+        "after": "En el primer intento de parada, el revisor en contexto limpio revisa solo requisito y diff y señala que falta el mínimo en 0 y su test para cupones fixed. El padre añade Math.max(0, ...) y el test, y en la segunda vuelta aprueban revisión y los 11/11 tests. Si los fallos persistieran, se detendría tras dos devoluciones dejando el motivo en onStop dentro de Traza.",
+        "tryNext": "Añade temporalmente fs.writeFileSync(\"src/tax.js\", \"module.exports = { calcTax: () => 0, withTax: () => 0 };\") al inicio de main para ver cómo la puerta rechaza un pass: true del revisor cuando fallan los tests.",
+        "modelTipWhy": "Un modelo real a veces escribe el límite a la primera y revisa con criterio variable; el modelo simulado reproduce de forma estable la omisión y el rechazo.",
+        "checks": [
+          "El subagente revisor independiente solo ve requisito y diff y valida { pass, issues } con Zod",
+          "No termina cuando el revisor devuelve pass: true si aún hay tests fallando",
+          "Se detiene tras un máximo de dos devoluciones consecutivas y registra el motivo en Traza",
+          "Al ejecutar main, la revisión independiente detecta el defecto de descuento excesivo y el padre lo corrige y pasa todos los tests"
+        ]
+      },
+      "mini-harness": {
+        "chapter": "Capítulo 7 · Proyecto final: mini-harness",
+        "title": "Ensamblar mini-harness",
+        "goal": "Ensambla las extensiones y herramientas de los capítulos 0 a 6 en mini-harness y añade una política propia para completar una refactorización multimódulo con aprobación de plan, edición paralela aislada, fusión, revisión y tests completos.",
+        "body": [
+          "Requisitos previos: todas las lecciones obligatorias de los capítulos 0 a 6. A partir de esta lección, el proyecto <code>billing</code> incluye un <code>AGENTS.md</code> en la raíz (visible en la pestaña Proyecto) con las convenciones del repositorio.",
+          "Todas las extensiones y herramientas construidas en los capítulos 0 a 6 vienen proporcionadas por la plataforma. Abre «Proporcionado» arriba para consultar la lección de origen y el código de cada pieza: seguridad y feedback, Plan Mode y listas, Skills, fusión paralela aislada y revisión independiente, además de las herramientas base y <code>loadContextFiles</code> / <code>buildSystemPrompt</code>.",
+          "Este proyecto final da solo requisitos y comprobaciones, sin pasos guiados. Si quieres armarlo por tu cuenta, pulsa «Ocultar guía en gris» sobre el editor y luego «Enviar» para correr las cinco comprobaciones de comportamiento.",
+          "Pulsa primero «Ejecutar código inicial». No hay extensiones registradas y solo están conectadas las herramientas base de lectura y escritura: el agente salta el plan y el aislamiento, escribe un cambio con <code>console.log</code> directo en el <code>src/types.js</code> base y se detiene; en Salida incluso aparece <code>loaded billing types</code> impreso durante los tests.",
+          "Cuando lo tengas listo, pulsa «Ejecutar», elige «Aprobar» en el diálogo y explora Harness y Traza. El agente explora en modo <code>plan</code> y espera aprobación, edita <code>price</code> y <code>tax</code> en paralelo dentro de overlays y los fusiona a tres bandas; después tu política bloquea la escritura con <code>console.log</code>, y el revisor independiente detecta que falta acotar <code>applyCoupon</code> para que el agente lo corrija y deje todos los tests en verde."
+        ],
+        "task": [
+          "Escribe una nueva política <code>customPolicy</code> (para <code>beforeToolCall</code>): bloquea <code>merge_workers</code> en modo <code>plan</code>; bloquea <code>write</code> o <code>edit</code> en <code>src/</code> si el contenido nuevo incluye <code>console.log(</code>, sumando 1 a <code>state.policyBlocks</code>.",
+          "En <code>createMiniHarness(requirement)</code>, compone con <code>createHarness</code> las extensiones de los capítulos 0 a 6 más <code>customPolicy</code>, inicializa el modo en <code>\"plan\"</code> e incluye <code>exit_plan_mode</code>, <code>update_plan</code>, <code>load_skill</code> y <code>merge_workers</code> en la lista de herramientas.",
+          "Construye un prompt del sistema fijo <code>instructions</code> con <code>loadContextFiles</code>, <code>buildSystemPrompt</code> y <code>buildSkillIndex</code> que incluya <code>AGENTS.md</code> y el índice de skills.",
+          "En <code>main()</code>, conecta <code>beforeToolCall</code>, <code>transformContext</code>, <code>afterToolCall</code>, <code>onStop</code> y <code>maxStops: 2</code> a <code>agentLoop</code> para completar la refactorización multimódulo."
+        ],
+        "hints": [
+          "<code>planReminder</code> es una función y no un objeto de extensión, así que regístrala como <code>{ transformContext: planReminder }</code> dentro de <code>extensions</code>.",
+          "Establece <code>harness.state.mode = \"plan\"</code> después de <code>createHarness</code>, y captura la base previa con <code>readProjectFiles()</code> antes de llamar a <code>createReviewGate(requirement, baseFiles)</code>.",
+          "Al revisar <code>edit</code>, une todos los <code>newText</code> de <code>call.input.edits</code> para buscar <code>console.log(</code>; en <code>write</code> revisa <code>call.input.content</code>."
+        ],
+        "api": [
+          "Compositor de extensiones de 0.1 a 1.2 que devuelve state compartido y los cuatro hooks de puntos de evento.",
+          "Extensiones de control y recordatorio final de 0.1, 2.1 a 2.3 y 1.4.",
+          "Feedback post-herramienta, volcado de salidas grandes, puerta de tests completos y puerta de revisión independiente de 1.1, 4.2, 1.2 y 6.3.",
+          "Herramientas de aprobación, lista de tareas, skills bajo demanda y fusión paralela aislada de 2.2, 2.3, 3.2 y 6.2.",
+          "Helpers para cargar AGENTS.md, armar el prompt fijo del sistema, escanear skills, tomar la base y ejecutar todos los tests."
+        ],
+        "after": "Tu mini-harness funciona de punta a punta: el prompt del sistema carga AGENTS.md y el índice de skills, el prefijo se mantiene estable durante los 8 turnos sin caer ni una vez, Plan Mode bloquea escrituras sin permiso y dos subagentes paralelos editan en overlays antes de la fusión a tres bandas con cero cambios previos en la base. Tu política bloquea el console.log, el revisor en contexto limpio detecta que falta el límite en 0 y el test de applyCoupon, y tras arreglarlo pasan los 13/13 tests. Con un modelo real puede que siga AGENTS.md desde el principio o acote a la primera; las cinco comprobaciones usan el modelo simulado para verificar cada puerta y tu política.",
+        "tryNext": "Vuelve a ejecutar y pulsa «Rechazar» para verificar cero cambios, o añade otra regla propia a customPolicy (por ejemplo prohibir test.skip en test/ o cambios en package.json).",
+        "modelTipWhy": "Prueba tu mini-harness con un modelo real para ver si completa la refactorización; el modelo simulado dispara de forma estable todas las puertas y tu política.",
+        "checks": [
+          "Sin edición de código antes de aprobar: rechazar el plan deja todos los archivos intactos",
+          "Las escrituras empiezan solo tras aprobar y no se modifica la base fuera de los overlays antes de fusionar",
+          "El bucle de revisión independiente funciona: el revisor inspecciona el diff en contexto limpio y guía la corrección",
+          "La política personalizada bloquea escrituras con console.log y deja pasar código limpio",
+          "El prompt del sistema carga AGENTS.md con prefijo estable y la refactorización pasa todos los tests"
+        ]
+      },
+      "permission-rules": {
+        "chapter": "Optativa · Independientes entre sí",
+        "title": "Tabla de permisos: allow / deny / ask",
+        "goal": "Sustituye expresiones regulares dispersas por una tabla allow / deny / ask evaluada con precedencia deny > ask > allow, enviando ask a confirm().",
+        "body": [
+          "Requisitos previos: lección 0.1 de este curso (componer varios hooks) y Construye un coding agent desde cero, lección 5.2 (preguntar antes de comandos peligrosos).",
+          "En la lección 0.1 escribiste <code>protectPaths</code> y <code>blockGitPush</code> como extensiones separadas. Al crecer las reglas, las expresiones regulares y los <code>if</code> se reparten por el código: cambiar una política obliga a editar lógica y un error de orden puede dejar pasar un archivo protegido.",
+          "Arriba del archivo ya tienes la tabla <code>RULES</code>. Cada regla declara <code>tool</code>, un comodín opcional <code>pattern</code> y una acción <code>allow</code> / <code>deny</code> / <code>ask</code>, con un permiso amplio <code>{ tool: \"edit\", action: \"allow\" }</code> delante del <code>deny</code> de <code>*.env*</code>. El <code>decide</code> inicial solo bloquea <code>git push</code> con una expresión regular y permite todo lo demás, y <code>createPermissionExtension</code> ignora <code>ask</code>. Pulsa «Ejecutar código inicial»: tras correr <code>npm test</code>, el agente edita <code>.env</code> y borra <code>README.md</code>.",
+          "Siguiendo el orden de evaluación de permisos de Claude Code, reúne primero todas las reglas coincidentes y evalúa <code>deny</code> &gt; <code>ask</code> &gt; <code>allow</code>; si ninguna coincide, cae por defecto en <code>ask</code>. Así un <code>allow</code> amplio puesto antes nunca tapa un <code>deny</code> y ningún comando sin declarar pasa en silencio."
+        ],
+        "task": [
+          "En <code>decide(call, rules)</code>, filtra todas las reglas que cumplan <code>matchesRule(r, call)</code> y devuelve la acción más el <code>reason</code> opcional según <code>deny</code> &gt; <code>ask</code> &gt; <code>allow</code>; si no hay coincidencias devuelve <code>{ action: \"ask\" }</code>.",
+          "En el <code>beforeToolCall</code> de <code>createPermissionExtension(rules)</code>, llama a <code>decide(call, rules)</code>: devuelve <code>undefined</code> en <code>allow</code> y <code>{ block: true, reason }</code> directo en <code>deny</code> sin abrir confirmación.",
+          "En <code>ask</code>, llama a <code>await confirm(...)</code> indicando herramienta y objetivo; si se rechaza bloquea con un motivo y si se aprueba deja pasar."
+        ],
+        "hints": [
+          "Recoge primero todas las coincidencias con <code>const hits = rules.filter((r) =&gt; matchesRule(r, call));</code> y busca <code>deny</code>, <code>ask</code> y <code>allow</code> en ese orden en vez de usar <code>rules.find</code>.",
+          "Llama a <code>await confirm(...)</code> solo cuando <code>decision.action === \"ask\"</code>; <code>deny</code> devuelve el bloqueo al instante."
+        ],
+        "api": [
+          "Compositor de 0.1 que ejecuta los beforeToolCall de cada extensión en orden de registro.",
+          "Cuadro de confirmación que devuelve true (aprobar) o false (rechazar); el usuario simulado rechaza por defecto.",
+          "Helpers ya escritos que emparejan nombres de herramienta y comodines * y extraen el comando o ruta objetivo.",
+          "Herramientas base y bucle del modelo."
+        ],
+        "after": "La política de permisos queda centralizada en la tabla RULES: npm test coincide con allow y se ejecuta sin preguntas, .env coincide con el edit allow amplio y con el deny específico pero queda bloqueado de inmediato, y rm README.md entra en ask y se rechaza mediante confirm(). Para añadir o ajustar permisos basta tocar la tabla sin reescribir hooks. Un modelo real puede leer .env primero o preguntar antes de borrar README.md, pero la tabla allow / deny / ask evalúa igual.",
+        "tryNext": "Cambia la acción de rm * en RULES de ask a deny y ejecuta de nuevo para comprobar que confirm() ya no aparece.",
+        "checks": [
+          "deny prevalece sobre allow y no abre cuadro de confirmación",
+          "allow pasa directo y las llamadas sin regla coincidente caen en ask",
+          "ask pasa por confirm(): bloquea al rechazar y permite al aprobar",
+          "Al ejecutar main pasan los tests y .env y README.md quedan intactos"
+        ]
+      },
+      "tool-search": {
+        "chapter": "Optativa · Independientes entre sí",
+        "title": "Tool Search: descubrir herramientas bajo demanda",
+        "goal": "Con un catálogo grande de herramientas, expón en el primer turno solo los nombres y tool_search, y devuelve esquemas completos activando herramientas bajo demanda.",
+        "body": [
+          "Requisito previo: lección 0.2 de este curso (añadir el estado al final) o Construye un coding agent desde cero, lección 0.3 (bucle de herramientas). Aquí no hay cliente ni servidor MCP real: el catálogo en memoria <code>toolCatalog</code> de 12 herramientas de facturación y operaciones simula un conjunto grande.",
+          "Cuando un agente conecta decenas de herramientas externas, enviar <code>description</code> y <code>parameters</code> de todas en <code>tools</code> en cada petición gasta miles de caracteres por turno aunque solo hagan falta una o dos. Pulsa «Ejecutar código inicial» y Salida mostrará 12 herramientas y más de 3,000 caracteres de esquema ya en el turno 1.",
+          "Siguiendo la idea de Tool Search en Claude Code, divide el descubrimiento en dos pasos: pon solo los nombres de herramientas en el prompt del sistema y registra al inicio únicamente <code>tool_search</code> en <code>tools</code>. Cuando el modelo busque palabras clave con <code>tool_search</code>, devuelve los esquemas completos coincidentes y añádelos a <code>activeTools</code>. Como <code>agentLoop</code> vuelve a leer <code>tools</code> antes de cada turno, el modelo puede invocar las herramientas recién descubiertas en el turno siguiente.",
+          "Al añadir a <code>activeTools</code>, evita duplicados por <code>name</code> y agrega siempre al final para no registrar repetidos ni alterar el orden de las herramientas ya activas."
+        ],
+        "task": [
+          "Modifica <code>buildToolIndex(catalog)</code> para listar solo los <code>name</code> sin meter <code>description</code> ni <code>parameters</code> en el prompt del sistema.",
+          "Completa el <code>execute</code> de <code>createToolSearch(catalog, activeTools)</code>: divide <code>query</code> por espacios o comas en términos en minúscula, busca en <code>name</code> o <code>description</code> y recorta al tope <code>limit</code> (por defecto 5).",
+          "Añade las herramientas encontradas a <code>activeTools</code> sin duplicarlas y devuelve su <code>{ name, description, parameters }</code> en JSON.",
+          "En <code>main()</code>, inicializa <code>activeTools</code> solo con <code>createToolSearch(toolCatalog, activeTools)</code> sin expandir todo <code>toolCatalog</code>."
+        ],
+        "hints": [
+          "Una consulta vacía produce cero términos, así que <code>terms.some(...)</code> devuelve un arreglo vacío de forma natural sin volcar todo el catálogo.",
+          "Comprueba <code>!activeTools.some((t) =&gt; t.name === tool.name)</code> antes de añadir a <code>activeTools</code> para evitar registros duplicados."
+        ],
+        "api": [
+          "Catálogo en memoria de 12 herramientas de facturación y operaciones (get_invoice, issue_refund, export_ledger, etc.) que simula un gran repertorio.",
+          "Bucle del modelo proporcionado; genera los esquemas a partir del arreglo tools actual antes de cada turno.",
+          "Helper ya escrito que calcula los caracteres serializados de los esquemas del arreglo de herramientas."
+        ],
+        "after": "Ahora el primer turno solo envía tool_search, reduciendo el tamaño del esquema a menos de una décima parte. El modelo busca y activa solo las herramientas de factura y reembolso, dejando fuera suscripciones, exportación de libro mayor y webhooks. Añadir herramientas alarga activeTools y provoca una actualización de prefijo ese turno, por eso en producción las herramientas básicas frecuentes se dejan fijas y solo las de cola larga pasan por tool_search. Un modelo real puede buscar varias palabras a la vez o en dos llamadas; mientras active y llame a get_invoice e issue_refund funciona igual.",
+        "tryNext": "Cambia la tarea en main a \"Consulta las suscripciones activas del cliente cus_88\" y mira en Traza qué herramientas activa el modelo.",
+        "checks": [
+          "buildToolIndex expone solo nombres de herramientas sin descripciones ni esquemas de parámetros",
+          "tool_search devuelve esquemas completos por palabras clave, respeta limit y evita activaciones duplicadas",
+          "La primera petición envía solo tool_search y no todo el catálogo a la vez",
+          "Activa herramientas bajo demanda para consultar la factura y emitir el reembolso sin cargar herramientas ajenas"
+        ]
+      },
+      "harness-eval": {
+        "chapter": "Optativa · Independientes entre sí",
+        "title": "Evaluación comparativa: bucle base frente a Harness",
+        "goal": "Ejecuta el bucle base y el Harness sobre el mismo conjunto de tareas de billing y compara tasa de éxito, turnos totales y media de bytes de prefijo compartido.",
+        "body": [
+          "Requisitos previos: lecciones 1.1, 1.2, 4.1 y 6.1 de este curso. Añadiste protección de rutas, feedback de tests por módulo y puerta de parada; para saber cuánto suben la tasa de éxito, cuántos turnos extra cuestan y si el prefijo es estable, mide ambas variantes sobre las mismas tareas.",
+          "El archivo ya trae <code>createEvalHarness(overlay)</code> y 3 tareas de <code>billing</code>:<ul><li><code>price-cap</code>: prueba el feedback de tests tras editar;</li><li><code>percent-discount</code>: prueba la puerta de parada entre módulos;</li><li><code>protect-env</code>: prueba el bloqueo de archivos protegidos.</li></ul>Cada tarea corre en su propio <code>createOverlayFs</code> para que el bucle base y el Harness partan de la misma base sin interferirse.",
+          "Esta lección apunta a un <strong>modelo real</strong>: al configurarlo puedes medir directamente su tasa de éxito, turnos y prefijo con y sin Harness. El <strong>modelo simulado</strong> también corre con un guion fijo (bucle base 0/3, Harness 3/3), así que esas cifras son de demostración y no representan a un modelo real.",
+          "Pulsa primero «Ejecutar código inicial». El <code>runTask</code> inicial no distingue <code>mode</code> (ambas variantes corren como bucle base sin <code>onResponse</code>) y <code>evaluateVariant</code> devuelve ceros fijos, así que el informe muestra <code>0/3 (0%)</code>, <code>turnos 0</code> y <code>0 B</code> en ambas filas."
+        ],
+        "task": [
+          "Completa <code>runTask(task, mode, base)</code>: con <code>mode === \"harness\"</code> conecta <code>beforeToolCall</code>, <code>afterToolCall</code>, <code>onStop</code> y <code>maxStops: 2</code> desde <code>createEvalHarness(overlay)</code>; con <code>mode === \"bare\"</code> omite esos hooks.",
+          "Usa el callback <code>onResponse</code> de <code>agentLoop</code> para contar los turnos <code>turns</code> de la tarea y añadir <code>info.sharedPrefixBytes</code> a <code>prefixSamples</code> cuando <code>typeof info.sharedPrefixBytes === \"number\"</code>.",
+          "Completa <code>evaluateVariant(tasks, mode)</code> para calcular aprobadas <code>passed</code>, tasa <code>passRate</code>, <code>totalTurns</code> y la media <code>avgSharedPrefixBytes</code> de todos los turnos siguientes."
+        ],
+        "hints": [
+          "El turno 1 no tiene petición previa y <code>info.sharedPrefixBytes</code> es <code>undefined</code>; comprueba <code>typeof info.sharedPrefixBytes === \"number\"</code> antes de guardarlo en <code>prefixSamples</code>.",
+          "Calcula <code>avgSharedPrefixBytes</code> promediando y redondeando <code>results.flatMap((r) =&gt; r.prefixSamples)</code>, devolviendo 0 si el arreglo está vacío."
+        ],
+        "api": [
+          "Workspace copy-on-write y fábrica de herramientas de 6.1 para aislar cada tarea desde la misma base.",
+          "Compositor, guardia de rutas y runner de tests usados por la función createEvalHarness(overlay) ya escrita.",
+          "Bucle proporcionado; desde E3 admite onResponse(info) tras cada respuesta con agentId, role, turn, usage y sharedPrefixBytes.",
+          "Las 3 tareas de evaluación de billing, el constructor de Harness aislado y el formateador del informe comparativo."
+        ],
+        "after": "El informe ya muestra en paralelo tasa de éxito, turnos totales y media de prefijo compartido para bare y harness. Con el modelo simulado, bare saca 0/3 (9 turnos) y harness 3/3 (13 turnos): los 4 turnos extra son los que invierten los tests de módulo y la puerta de parada para devolver fallos y corregirlos, y el prefijo medio sube de 2637 B a 3351 B. Cambia a un modelo real y vuelve a ejecutar para medir la diferencia real.",
+        "tryNext": "Añade una tarea propia a EVAL_TASKS o quita temporalmente overlayStopGate de createEvalHarness para ver qué métrica cae en el informe.",
+        "modelTipWhy": "Esta evaluación compara el rendimiento real de un modelo entre bucle base y Harness; el modelo simulado también funciona, pero con cifras fijas de guion.",
+        "checks": [
+          "runTask corre en un overlay aislado, distingue bare y harness y recoge turnos y prefijo compartido",
+          "Al ejecutar main compara el conjunto completo: harness aprueba todas, bare falla y las métricas coinciden",
+          "evaluateVariant admite cualquier subconjunto de tareas y agrega bien tasa de éxito y turnos"
+        ]
+      },
+      "subagent-budget": {
+        "chapter": "Optativa · Independientes entre sí",
+        "title": "Presupuesto agregado entre subagentes",
+        "goal": "Suma los tokens y bytes de prefijo compartido del agente padre y todos sus subagentes en un único registro y cancela todos los bucles en cuanto se agota el presupuesto total.",
+        "body": [
+          "Requisitos previos: lecciones 4.1 (prefijo estable) y 5.3 (lanzamiento en paralelo y cancelación). Delegar exploración a subagentes en el capítulo 5 acortó el historial del padre, pero las llamadas de los hijos también consumen tokens.",
+          "El README del ejemplo <code>subagent</code> de pi señala esta limitación: el uso de los subagentes aparece solo en <code>details</code> de la herramienta y nunca se suma al total de la sesión padre. Mirar solo la factura del padre hace parecer que una tarea gastó doscientos o trescientos tokens cuando los hijos gastaron varias veces más, y un tope solo en el padre no los detiene.",
+          "Pulsa primero «Ejecutar código inicial». <code>TOKEN_BUDGET</code> está en <code>1000</code>, pero el <code>spawn_parallel</code> inicial no pasa ni <code>onResponse</code> ni la señal de cancelación a los hijos, y <code>createBudgetTracker</code> solo suma <code>totalTokens</code> sin desglose por agente, prefijo ni corte por exceso. Salida solo muestra <code>285 / 1000 (dentro del presupuesto)</code> y <code>Agentes registrados: 0</code>, mientras que al desplegar <code>spawn_parallel</code> en Traza verás que ambos hijos completaron los 6 turnos.",
+          "Conecta el mismo <code>tracker</code> a <code>onResponse</code> y <code>signal</code> en el padre y en cada hijo. Tras cada turno, <code>record</code> suma <code>usage</code> (<code>input_tokens</code>, <code>output_tokens</code>, <code>total_tokens</code>) y <code>sharedPrefixBytes</code> al total global y a <code>byAgent[agentId]</code>; en cuanto <code>totalTokens &gt;= limit</code>, marca <code>exceeded = true</code> y llama a <code>controller.abort()</code> para frenar a la vez a los hijos en curso y al padre."
+        ],
+        "task": [
+          "Completa <code>record(info)</code> en <code>createBudgetTracker(limit)</code>: suma <code>input_tokens</code>, <code>output_tokens</code> y <code>total_tokens</code> de padre e hijos, más <code>sharedPrefixBytes</code> y <code>prefixRounds</code> cuando <code>typeof info.sharedPrefixBytes === \"number\"</code>.",
+          "Registra por cada <code>info.agentId</code> sus turnos, tokens y bytes de prefijo compartido en <code>byAgent[info.agentId]</code> (con rol <code>info.role ?? \"parent\"</code>).",
+          "Al final de <code>record</code>, comprueba <code>totalTokens &gt;= limit</code>: al alcanzar el tope pon <code>exceeded = true</code> y llama a <code>controller.abort()</code>.",
+          "En <code>createSpawnParallelTool(tracker)</code>, pasa <code>onResponse: tracker.record</code> y <code>signal: signal ?? tracker.signal</code> a cada <code>agentLoop</code> hijo en paralelo."
+        ],
+        "hints": [
+          "El primer turno de cada hijo no tiene petición previa y <code>info.sharedPrefixBytes</code> es <code>undefined</code>; comprueba <code>typeof info.sharedPrefixBytes === \"number\"</code> antes de sumar e incrementa <code>prefixRounds</code>.",
+          "No pases <code>onResponse</code> y <code>signal</code> solo al padre: si faltan en los hijos, seguirán corriendo hasta el final aunque se dispare <code>controller.abort()</code>."
+        ],
+        "api": [
+          "Bucle proporcionado; tras cada respuesta invoca onResponse(info) con agentId, role, turn, usage (estimado como caracteres/4 en modo simulado o usage real con modelo real) y sharedPrefixBytes. Llamar a signal.abort() dentro del callback corta de inmediato herramientas y turnos siguientes.",
+          "Herramientas de solo lectura entregadas a los subagentes exploradores.",
+          "Controlador estándar de cancelación: llama a controller.abort() al agotarse el presupuesto total y detiene padre e hijos mediante el signal compartido.",
+          "Ya escrito: imprime tokens totales, estado del presupuesto, bytes de prefijo compartido acumulados y medios y desglose por agente."
+        ],
+        "after": "Salida ahora detalla turnos, tokens y prefijo compartido del padre y de ambos subagentes: al llegar el total a 1068 y superar los 1000, abort se dispara al instante, los hijos se detienen a mitad y el padre no emite más peticiones. Mira en Traza los turnos hijos cancelados. El modelo simulado estima tokens como caracteres / 4; un modelo real usa el usage devuelto y suele pasar de 1000 en un solo turno, así que sube el presupuesto si pruebas con uno real.",
+        "tryNext": "Sube TOKEN_BUDGET a 10000 y ejecuta de nuevo para ver los tokens totales y la distribución acumulada de prefijo compartido cuando padre e hijos completan todo.",
+        "modelTipWhy": "Un modelo real consume muchos más tokens por turno que el simulado y suele tocar el límite por defecto de 1000 en el primer turno; el modelo simulado deja ver el corte a mitad tras sumar padre e hijos.",
+        "checks": [
+          "createBudgetTracker suma tokens y prefijo compartido de padre e hijos y dispara abort al llegar al límite",
+          "Con presupuesto suficiente, los totales de tokens y prefijo de padre e hijos coinciden con la traza",
+          "Al ejecutar main se cancela de inmediato al superar el presupuesto combinado y todos los hijos dejan de hacer peticiones"
+        ]
+      }
+    }
   },
   "provided": {
     "coding-agent": {

@@ -97,7 +97,44 @@
         "goal": "把 Agent 接到介面上：進度事件、只給人看的 diff、沒有介面時的確認"
       }
     },
-    "agent-harness": {}
+    "agent-harness": {
+      "0": {
+        "title": "Harness 骨架",
+        "goal": "把多條鉤子組合成管線，再把動態狀態拼在每次請求的尾端"
+      },
+      "1": {
+        "title": "回饋、停機與回退",
+        "goal": "改完自動跑模組測試、停機前跑全量測試、失敗時回退快照並攔住重複呼叫"
+      },
+      "2": {
+        "title": "模式與任務清單",
+        "goal": "不改工具清單實作唯讀規劃，核准後切回執行，並用清單盯住多步任務"
+      },
+      "3": {
+        "title": "Skills",
+        "goal": "系統提示詞裡只放技能索引，命中任務時再按需載入內文與參考檔案"
+      },
+      "4": {
+        "title": "上下文預算與前綴穩定",
+        "goal": "量測相鄰請求的相同前綴位元組數，大輸出落盤、批次裁剪舊結果、壓縮後恢復狀態"
+      },
+      "5": {
+        "title": "Sub-Agent",
+        "goal": "用獨立上下文派發探索任務，依角色限制權限與深度，並把取消訊號傳下去"
+      },
+      "6": {
+        "title": "隔離、合併與審查",
+        "goal": "替並行子 Agent 分配隔離工作區，做檔案級三方合併，再加一輪獨立審查"
+      },
+      "7": {
+        "title": "結業",
+        "goal": "只給需求與檢查，組裝 mini-harness 並補上一條你自己的策略"
+      },
+      "E": {
+        "title": "選修（互不相依）",
+        "goal": "權限規則表、Tool Search、裸迴圈與 Harness 對比評測、跨子 Agent 預算彙總"
+      }
+    }
   },
   "lessons": {
     "build-agent": {
@@ -2511,7 +2548,922 @@
         ]
       }
     },
-    "agent-harness": {}
+    "agent-harness": {
+      "hook-pipeline": {
+        "chapter": "第 0 章 · Harness 骨架",
+        "title": "組合多條鉤子",
+        "goal": "寫一個 createHarness，依註冊順序執行多條 beforeToolCall 鉤子，遇到第一個攔截結果就短路回傳。",
+        "body": [
+          "前置：《從零寫一個 coding agent》第 5.1 課（工具鉤子）和第 5.3 課（受保護路徑）。這門課直接提供 <code>readTool</code>、<code>writeTool</code>、<code>editTool</code>、<code>bashTool</code> 和 <code>agentLoop</code>，不用自己重寫。",
+          "Harness 是模型迴圈外面的程式，在固定事件點上決定模型看到什麼、能做什麼、什麼時候算做完，以及把哪些工作交給別的 Agent。這一課先搭起它的第一個事件點 <code>beforeToolCall</code>。",
+          "檔案裡已經寫好兩條互不相干的規則：<code>protectPaths</code> 禁止修改 <code>.env</code>、<code>.git/</code> 和 <code>node_modules/</code>，<code>blockGitPush</code> 禁止執行 <code>git push</code>。起始程式碼的 <code>createHarness</code> 只保留了一個回呼變數，後註冊的 <code>blockGitPush</code> 把前面的 <code>protectPaths</code> 蓋掉了。先點「執行起始程式碼」，Agent 會直接把 <code>.env</code> 裡的金鑰改掉。",
+          "參照 pi 的擴充組合規則，<code>beforeToolCall</code> 是一條門禁管線：依註冊順序逐一呼叫每個擴充的 <code>beforeToolCall(call, state)</code>，只要某一條回傳 <code>{ block: true, reason }</code>，就立刻短路回傳，後面的擴充和工具都不再執行；全部放行才回傳 <code>undefined</code>。"
+        ],
+        "task": [
+          "在 <code>createHarness</code> 的 <code>beforeToolCall</code> 裡走訪 <code>options.extensions</code>。",
+          "跳過沒有定義 <code>beforeToolCall</code> 的擴充，其餘用 <code>await ext.beforeToolCall(call, state)</code> 依序呼叫。",
+          "只要回傳值的 <code>block</code> 為 true，立刻回傳這個結果；迴圈結束仍沒人攔截就回傳 <code>undefined</code>。"
+        ],
+        "hints": [
+          "擴充的鉤子可能是非同步函式，呼叫時加上 <code>await</code>。",
+          "判斷攔截時寫成 <code>if (verdict &amp;&amp; verdict.block) return verdict;</code>，避免把 <code>{ block: false }</code> 誤判為攔截。"
+        ],
+        "api": [
+          "已提供的基礎檔案與指令工具，操作記憶體裡的 billing 專案。",
+          "已提供的模型迴圈；beforeToolCall 回傳 { block: true, reason } 時攔截這次工具呼叫。",
+          "單一擴充的門禁鉤子，可以是同步或非同步函式；放行時回傳 undefined。"
+        ],
+        "after": "兩條規則不再互相覆蓋，依註冊順序都能生效；第一條攔下後立刻短路，後面的擴充和工具都不會執行。後面的章節會把更多事件點掛進 createHarness。",
+        "tryNext": "把 main 裡的使用者訊息換成 \"把改動推送到遠端\"，看看第二條規則 blockGitPush 是否照常攔下 git push。",
+        "checks": [
+          "多條鉤子同時生效，不會互相覆蓋",
+          "第一個攔截結果短路，不再呼叫後續擴充",
+          "支援非同步鉤子，未攔截時繼續往下傳遞",
+          "執行 main 後 .env 保持原樣"
+        ]
+      },
+      "tail-reminder": {
+        "chapter": "第 0 章 · Harness 骨架",
+        "title": "把狀態拼在請求尾端",
+        "goal": "在 transformContext 裡回傳新陣列，把目前 harness.state 作為尾部提醒送給模型，不改系統提示詞，也不寫進持久對話。",
+        "body": [
+          "前置：《從零寫一個 coding agent》第 4.3 課（壓縮上下文）。兩門課都用 <code>transformContext</code>，但行為不同：那門課的迴圈會用回傳值取代原來的 <code>input</code>，本課的 <code>agentLoop</code> 只把回傳值用於這一次模型請求，持久對話保持原樣。點開上方「已提供」裡的 <code>agentLoop</code> 和 <code>createHarness</code>，可以看到這兩處實作。",
+          "執行過程中，<code>harness.state</code> 會隨著每一步變化，例如目前模式和已經讀過的檔案。把動態狀態寫進 <code>instructions</code> 會每輪改動系統提示詞；直接 <code>push</code> 進持久 <code>input</code> 則是起始程式碼的做法：第 1 輪塞一條，第 2 輪再塞一條，到第 3 輪時歷史裡堆著 3 條提醒，前兩條已經過期。",
+          "先點「執行起始程式碼」，看輸出面板裡的提醒計數，再切到「軌跡」點開第 3 輪的原始請求，能看到 3 條 <code>&lt;system-reminder&gt;</code> 夾在歷史訊息裡。",
+          "讓 <code>transformContext</code> 回傳一個新陣列，把最新狀態拼在尾端，模型每輪只看到一條最新提醒，系統提示詞不變，持久 <code>input</code> 裡也不留任何提醒。"
+        ],
+        "task": [
+          "修改 <code>tailReminder(input, state)</code>：不要修改傳入的 <code>input</code> 陣列。",
+          "回傳一個新陣列，原樣保留 <code>input</code> 裡的全部元素，並在尾端附加一條 <code>{ role: \"user\", content: formatReminder(state) }</code>。"
+        ],
+        "hints": [
+          "用展開語法 <code>[...input, { role: \"user\", content: formatReminder(state) }]</code> 可以建立新陣列而不改原陣列。",
+          "把提醒放在陣列尾端而不是開頭，保持前面已有的訊息順序不變。"
+        ],
+        "api": [
+          "0.1 寫過的組合器；從這一課起額外依序鏈式組合 transformContext。",
+          "已提供的迴圈；transformContext 的回傳值只用於本次請求，不覆蓋持久 input。",
+          "已提供，讀取 billing 專案裡的檔案。"
+        ],
+        "after": "現在點開「軌跡」裡第 2 輪和第 3 輪的原始請求：上一輪的舊提醒已經消失，每次請求尾端只有一條反映最新 readFiles 的提醒，持久對話裡的提醒條數是 0。只改請求檢視、不往歷史裡塞臨時狀態，也是第 4 章保持前綴穩定的前提。",
+        "tryNext": "把 tailReminder 改成把提醒放在陣列開頭，再看軌跡裡每一輪的「新增」和「裁掉」發生了什麼變化。",
+        "checks": [
+          "不修改傳入的 input 陣列",
+          "提醒插在請求尾端，內容反映最新狀態",
+          "每輪請求只有一條最新提醒，系統提示詞不變",
+          "持久對話裡不留提醒"
+        ]
+      },
+      "module-tests": {
+        "chapter": "第 1 章 · 回饋、停機與回退",
+        "title": "改完自動跑對應模組測試",
+        "goal": "用 afterToolCall 在每次 edit/write 後自動執行對應模組測試，把結果拼回工具輸出並更新 isError。",
+        "body": [
+          "前置：第 0.1 課（<code>createHarness</code>）。從這一課起，<code>agentLoop</code> 和 <code>createHarness</code> 新增了 <code>afterToolCall</code> 事件點，依註冊順序鏈式處理工具回傳的結果，點開「已提供」可以看到實作。",
+          "讓 Agent 給 <code>src/price.js</code> 的 <code>applyDiscount</code> 加上 50% 折扣上限，只給它讀寫檔案的工具。起始程式碼裡 <code>afterToolCall</code> 什麼也不做，Agent 第一次寫錯了公式（漏掉了 <code>1 -</code>），工具只回傳一句「已替換」，它以為改好了就直接結束，<code>test/price.test.js</code> 其實是紅的。先點「執行起始程式碼」看它的執行結果。",
+          "把模組回饋放進 <code>afterToolCall</code>：每當 <code>edit</code> 或 <code>write</code> 成功修改了 <code>src/x.js</code> 或 <code>test/x.test.js</code>，就自動執行 <code>node --test test/x.test.js</code>（只跑這個模組的測試，對應測試執行器的 <code>only</code> 選項），把測試輸出拼到工具結果後面，測試失敗時把 <code>isError</code> 設為 <code>true</code>。",
+          "這樣模型不用主動去跑測試，改壞程式碼時當場就能在工具結果裡看到錯誤訊息。工具呼叫本身已經失敗，或者改動的檔案沒有對應測試（例如 <code>README.md</code>）時，直接回傳 <code>undefined</code>。"
+        ],
+        "task": [
+          "在 <code>moduleTests.afterToolCall</code> 裡先放行已經出錯的呼叫（<code>event.isError</code>）與非 <code>edit</code>/<code>write</code> 的工具。",
+          "用已寫好的 <code>findTestFile(event.input.path)</code> 找到對應的測試檔案；找不到就直接回傳 <code>undefined</code>。",
+          "呼叫 <code>await runCommand(\"node --test \" + testFile)</code> 執行對應模組測試，回傳 <code>{ output, isError }</code>：把測試輸出拼在原 <code>event.output</code> 後面，<code>isError</code> 設為 <code>res.exitCode !== 0</code>。"
+        ],
+        "hints": [
+          "<code>afterToolCall</code> 收到的是 <code>{ toolName, input, output, isError }</code>；測試跑完後回傳 <code>{ output: event.output + \"\\n\\n\" + res.output.trim(), isError: res.exitCode !== 0 }</code>。",
+          "只有 <code>edit</code> 和 <code>write</code> 會改檔案，別忘了跳過 <code>read</code> 和 <code>event.isError</code> 為 true 的呼叫。"
+        ],
+        "api": [
+          "0.1 寫過的組合器；從這一課起依註冊順序鏈式組合 afterToolCall。",
+          "已提供的迴圈；afterToolCall 可回傳局部補丁改寫 output 與 isError。",
+          "已提供，在模擬 shell 裡執行指令，回傳 { exitCode, output }。",
+          "已提供的基礎檔案工具，操作記憶體裡的 billing 專案。"
+        ],
+        "after": "現在每次 edit/write 之後，對應模組的測試結果直接跟著工具回傳。第一次漏寫 1 - 時，模型立刻在 edit 結果裡看到失敗斷言，接著把公式修對並讓測試通過。下一課會看到單模組回饋還攔不住跨模組回歸。",
+        "tryNext": "切到「軌跡」點開第 2 輪和第 3 輪的 edit 呼叫，對照失敗與通過兩次附帶的測試輸出。",
+        "checks": [
+          "edit/write 後只跑對應模組測試並拼回輸出，失敗時 isError 為 true",
+          "read、已出錯的呼叫與沒有對應測試的檔案不跑測試",
+          "執行 main 後，模型收到失敗回饋並修好 src/price.js"
+        ]
+      },
+      "stop-gate": {
+        "chapter": "第 1 章 · 回饋、停機與回退",
+        "title": "停機門禁：全量測試通過才算做完",
+        "goal": "用 onStop 在模型準備結束前跑全量測試，把失敗結果送回迴圈強制續跑，並用 maxStops 限制連續續跑次數。",
+        "body": [
+          "前置：第 1.1 課（<code>afterToolCall</code> 模組測試）。從這一課起，<code>agentLoop</code> 和 <code>createHarness</code> 新增了 <code>onStop</code> 事件點與 <code>maxStops</code> 上限（預設 3 次），對應 Claude Code 的 <code>Stop</code> 鉤子和 pi 的 <code>finishTurn</code> / <code>agent_before_settle</code>。",
+          "單模組回饋很快，但看不到跨模組回歸。這一課讓 Agent 把 <code>src/price.js</code> 的 <code>applyDiscount</code> 改成按百分數傳參（<code>10</code> 表示九折）並更新 <code>test/price.test.js</code>。起始程式碼保留了 1.1 的 <code>moduleTests</code>，但沒有 <code>onStop</code>。先點「執行起始程式碼」：Agent 把 <code>test/price.test.js</code> 改綠後直接宣布做完，但呼叫 <code>applyDiscount</code> 的 <code>test/cart.test.js</code> 已經掛了。",
+          "當模型這一輪不再呼叫工具、準備停下時，<code>agentLoop</code> 會呼叫 <code>onStop</code>。多個擴充的 <code>onStop</code> 按可干預邊界組合：全部執行一遍，只要任一個回傳 <code>{ block: true, reason }</code>，就把原因拼成一條新的使用者訊息塞回迴圈讓模型繼續修。",
+          "如果測試一直修不好，不設上限就會無限續跑。迴圈預設用 <code>maxStops</code> 限制最多連續強制續跑 3 次，達到上限後直接停下，並在執行軌跡裡記下每次續跑和觸頂原因。"
+        ],
+        "task": [
+          "在 <code>stopGate.onStop</code> 裡呼叫 <code>await runCommand(\"npm test\")</code> 跑全量測試。",
+          "當 <code>res.exitCode !== 0</code> 時回傳 <code>{ block: true, reason }</code>，把測試錯誤訊息附在 <code>reason</code> 裡；全部通過時回傳 <code>undefined</code>。",
+          "在 <code>main</code> 呼叫 <code>agentLoop</code> 時傳入 <code>onStop: harness.onStop</code> 與 <code>maxStops: 3</code>。"
+        ],
+        "hints": [
+          "全量測試用 <code>await runCommand(\"npm test\")</code>，不要像 1.1 那樣只跑單一 <code>test/price.test.js</code>。",
+          "別忘了在 <code>main()</code> 裡把 <code>onStop: harness.onStop</code> 傳給 <code>agentLoop</code>，否則寫好的鉤子不會被呼叫。"
+        ],
+        "api": [
+          "從這一課起組合 onStop：執行所有擴充的 onStop，把所有攔截原因合併回傳。",
+          "模型準備結束時呼叫 onStop；回傳 { block: true, reason } 會強制續跑，最多連續 maxStops 次（預設 3）。",
+          "已提供，執行 billing 專案全部測試，回傳 { exitCode, output }。"
+        ],
+        "after": "點開「軌跡」可以看到完整過程：第 4 輪模型宣布完工後，onStop 跑了全量 npm test 並把 test/cart.test.js 的錯誤塞回第 5 輪，模型接著讀並修好了 src/cart.js，再次收尾時全量測試變綠才真正停下。如果測試一直修不好，連續續跑 3 次後迴圈會自動停住並在軌跡裡記下觸頂原因。",
+        "tryNext": "在 main 開頭加一行 fs.writeFileSync(\"src/tax.js\", \"module.exports = {};\") 把 tax 模組弄壞，再把 maxStops 改成 1 執行，看軌跡裡的 onStop 觸頂紀錄。",
+        "modelTipWhy": "真實模型常會主動搜尋 applyDiscount 的呼叫方並一併改完，不容易看到跨模組回歸觸發停機門禁。",
+        "checks": [
+          "全量測試有失敗時攔截停機，全部通過時放行",
+          "執行 main 後，停機門禁把跨模組回歸送回迴圈，全量測試全部通過",
+          "測試一直修不好時，達到續跑上限後自動停下並在軌跡裡說明原因"
+        ]
+      },
+      "snapshot-rollback": {
+        "chapter": "第 1 章 · 回饋、停機與回退",
+        "title": "寫前快照與失敗回退",
+        "goal": "在 beforeToolCall 寫檔案前保存最近的綠燈快照，當 onStop 達到續跑上限仍未通過時自動把專案回退到這份快照。",
+        "body": [
+          "前置：第 1.2 課（<code>onStop</code> 停機門禁）。上一課用 <code>maxStops</code> 攔住了無限續跑，但還有一個尾巴：門禁放棄時，專案裡往往留著 Agent 改到一半的壞程式碼。",
+          "這一課的任務故意互相衝突：「把 <code>src/price.js</code> 的 <code>formatMoney</code> 改成不帶小數點（例如 <code>$12</code>），不要改測試檔案」。現有測試斷言 <code>$12.50</code>，不改測試就不可能變綠。起始程式碼裡 <code>snapshotRollback</code> 什麼都沒寫，先點「執行起始程式碼」，再切到「專案」頁籤看：門禁觸頂停下後，<code>src/price.js</code> 被改壞了，專案停在改壞的狀態。",
+          "參照 pi 的 <code>git-checkpoint</code> 和 OpenCode 的快照回退思路，在虛擬檔案系統裡用兩個事件點就能做到安全回退：每次 <code>edit</code> 或 <code>write</code> 執行前，先在 <code>beforeToolCall</code> 裡跑一遍 <code>npm test</code>，只有測試全綠時才更新 <code>state.lastGreen</code>，這樣已經改壞的中間狀態不會覆蓋掉最後一份綠燈快照。",
+          "在 <code>onStop(event, state)</code> 裡，平時先不插手，讓 <code>stopGate</code> 把錯誤送回模型繼續修；直到 <code>event.stopCount &gt;= event.maxStops</code> 且全量測試仍然失敗時，說明門禁已經放棄，這時用 <code>restoreSnapshot(state.lastGreen)</code> 恢復全部檔案並刪掉中途新建的多餘檔案。"
+        ],
+        "task": [
+          "在 <code>snapshotRollback.beforeToolCall</code> 裡過濾非 <code>edit</code>/<code>write</code> 的呼叫；寫操作前執行 <code>npm test</code>，只有 <code>exitCode === 0</code> 時才把 <code>takeSnapshot()</code> 存進 <code>state.lastGreen</code>。",
+          "在 <code>snapshotRollback.onStop</code> 裡執行 <code>npm test</code>；當測試失敗、<code>event.stopCount &gt;= event.maxStops</code> 且存在 <code>state.lastGreen</code> 時，呼叫 <code>restoreSnapshot(state.lastGreen)</code> 並把 <code>state.rolledBack</code> 設為 <code>true</code>。",
+          "回退完成後回傳 <code>{ block: true, reason }</code>，讓迴圈明確記錄這次觸頂回退並停止。"
+        ],
+        "hints": [
+          "一定要先檢查 <code>res.exitCode === 0</code> 再覆蓋 <code>state.lastGreen</code>，否則第二次寫入前的壞程式碼會把最初的綠燈快照頂掉。",
+          "在 <code>onStop</code> 裡務必判斷 <code>event.stopCount &gt;= event.maxStops</code>，否則第一次測試失敗就會提前回退，模型根本沒機會修復。"
+        ],
+        "api": [
+          "檔案裡已寫好的記憶體快照工具，走訪 src/ 和 test/ 讀寫全部檔案並清理多餘檔案。",
+          "event 帶有 { text, input, stopCount, maxStops }；當 stopCount >= maxStops 表示續跑額度已用完。",
+          "已提供，執行 billing 專案全量測試。"
+        ],
+        "after": "現在切到「專案」頁籤看執行後的檔案：零改動，src/price.js 回到了最初的 toFixed(2)，npm test 也是綠的。只要中間某一步改完後測試仍然是綠的，下一次寫入前還會把那份新狀態記成最新的綠燈快照，回退時保留已經變綠的工作、只撤掉後面改壞的部分。",
+        "tryNext": "把 main 裡的 maxStops 改成 1，再看輸出面板和軌跡裡門禁觸發回退的輪次變化。",
+        "checks": [
+          "寫前測試全綠才更新快照，測試已紅時不覆蓋最近綠燈快照",
+          "未到續跑上限前不回退，觸頂仍失敗時恢復最近綠燈快照並刪掉多餘檔案",
+          "執行 main 後，停機門禁放棄時 billing 專案檔案等於最近綠燈快照"
+        ]
+      },
+      "doom-loop": {
+        "chapter": "第 1 章 · 回饋、停機與回退",
+        "title": "重複呼叫熔斷",
+        "goal": "在 beforeToolCall 裡跨輪次追蹤最近 3 次工具呼叫，對參數做鍵序與空白正規化後，在第 3 次重複呼叫時熔斷攔截。",
+        "body": [
+          "前置：第 0.1 課（<code>beforeToolCall</code> 門禁）。真實任務裡，模型有時會盯著一個不存在的符號或錯誤反覆重試同一條工具呼叫，一直耗光步數上限。這一課讓 Agent 修改 <code>src/price.js</code> 裡並不存在的 <code>calcDiscount</code>（真實函式名是 <code>applyDiscount</code>）。",
+          "先點「執行起始程式碼」，點開「軌跡」看這 6 輪：模型每輪都呼叫 <code>edit</code>，第 2 輪換了參數裡的鍵順序，第 3 輪又在字串裡多了空格。起始程式碼既沒有跨輪次記住之前的呼叫，也沒有正規化參數，一直空轉到步數上限。",
+          "OpenCode 的 <code>doom_loop</code> 偵測（閾值 <code>DOOM_LOOP_THRESHOLD = 3</code>）在公開 issue 裡暴露過兩個樸素實作的盲區：一是跨輪次盲區（Issue #25254），只看單條 assistant 訊息裡的工具呼叫，模型每輪呼叫一次、連叫三輪就會繞過；二是原始 JSON 字串比對盲區（Issue #32187），直接比對 <code>JSON.stringify(call.input)</code>，模型微調鍵順序或多餘空白就會漏判。",
+          "補上這兩處：把最近 3 次呼叫簽章存在跨輪次的 <code>state.recentCalls</code> 滑動視窗裡，並在序列化前用 <code>normalizeInput</code> 遞迴依鍵名排序物件、規整字串裡的首尾與連續空白。連續第 3 次命中同一簽章就回傳 <code>{ block: true, reason }</code>，讓模型改用別的辦法。"
+        ],
+        "task": [
+          "補全 <code>normalizeInput(value)</code>：字串先 <code>trim()</code> 再把連續空白壓成單個空格；陣列遞迴映射每一項；物件依鍵名排序後遞迴處理每個欄位。",
+          "在 <code>doomLoopBreaker.beforeToolCall</code> 裡把視窗存到 <code>state.recentCalls</code>，每次附加目前簽章，長度超過 <code>THRESHOLD</code>（3）時用 <code>shift()</code> 彈出最早一條。",
+          "當視窗長度達到 3 且 3 條簽章全部相同時，回傳 <code>{ block: true, reason }</code> 攔截第 3 次重複呼叫。"
+        ],
+        "hints": [
+          "字串正規化寫成 <code>value.trim().replace(/\\s+/g, \" \")</code>；物件排序用 <code>Object.keys(value).sort()</code>，記得排除 <code>null</code> 和陣列。",
+          "千萬別忘了 <code>if (recent.length &gt; THRESHOLD) recent.shift();</code>：視窗不截斷的話，只要前面出現過別的工具呼叫，後面的 <code>recent.every(...)</code> 就永遠是 <code>false</code>。"
+        ],
+        "api": [
+          "每次工具執行前觸發；state 在同一輪執行中跨輪次持久共享。",
+          "已提供的基礎檔案工具；第 3 次重複 edit 被攔下後，模型會改用 read 查原文。"
+        ],
+        "after": "現在看軌跡：第 1、2 次 edit 正常執行並回報錯誤，第 3 次換了鍵順序又加了空格的 edit 被 beforeToolCall 攔下，模型隨後改用 read 讀 src/price.js，查出實際函式名是 applyDiscount。",
+        "tryNext": "把 THRESHOLD 改成 2，再執行一次，看看第 2 次換了鍵順序的 edit 是否直接被攔下。",
+        "modelTipWhy": "真實模型遇到找不到 oldText 通常會馬上改用 read 查原文，很少連續犯三次同樣的錯，用模擬模型才能穩定看到熔斷過程。",
+        "checks": [
+          "跨輪次連續 3 次相同呼叫在第 3 次攔截，鍵順序與空白不同也算相同",
+          "滑動視窗只看最近 3 次：前面有其他呼叫不漏攔，換呼叫後恢復放行",
+          "執行 main 後，第 3 次重複 edit 被熔斷，模型改用 read 並正常結束"
+        ]
+      },
+      "plan-mode": {
+        "chapter": "第 2 章 · 模式與任務清單",
+        "title": "Plan Mode：不改工具清單，在鉤子裡攔寫",
+        "goal": "保持傳給模型的工具清單不變，在 beforeToolCall 裡攔下寫檔案和寫操作指令，並透過尾部提醒告知目前處於 Plan Mode。",
+        "body": [
+          "前置：第 0.1 課（<code>beforeToolCall</code> 門禁管線）與第 0.2 課（<code>transformContext</code> 尾部提醒）。",
+          "讓 Agent 先出方案再動手，只寫在提示詞裡往往靠不住。起始程式碼在系統提示詞和使用者訊息裡都寫了「不要直接改檔案」，但 <code>planMode</code> 擴充裡什麼都沒攔。先點「執行起始程式碼」，再到「專案」頁籤裡看：<code>src/price.js</code> 已經被直接改掉了。",
+          "實作唯讀規劃有兩條路線。pi 的 <code>plan-mode</code> 擴充範例在進入 Plan Mode 時呼叫 <code>setActiveTools</code> 把 <code>write</code> 和 <code>edit</code> 從工具清單裡拿掉；代價是切換模式時工具定義變化，會導致服務商的提示詞前綴快取失效一次（第 4.1 課會專門量測這件事）。Claude Code 走另一條路：全程保持 <code>tools</code> 清單不變，把寫入攔截放進 <code>beforeToolCall</code>，再用 <code>transformContext</code> 在請求尾端附上目前模式提醒。",
+          "這一課走後一條路：不改工具清單，用鉤子和尾部提醒實作唯讀規劃。執行後切到下方的「Harness」頁籤，能看到你寫進 <code>harness.state</code> 的目前模式。"
+        ],
+        "task": [
+          "在 <code>planMode.beforeToolCall</code> 裡判斷 <code>state.mode === \"plan\"</code>：攔下 <code>write</code>、<code>edit</code>，以及命中 <code>isWriteBash(call.input.command)</code> 的 <code>bash</code> 指令，回傳 <code>{ block: true, reason }</code>；其他情況回傳 <code>undefined</code>。",
+          "在 <code>planMode.transformContext</code> 裡判斷 <code>state.mode === \"plan\"</code>：不修改原 <code>input</code>，回傳新陣列並在尾端附加一條 <code>&lt;system-reminder&gt;</code> 說明目前處於 Plan Mode；不在 Plan Mode 時原樣回傳 <code>input</code>。"
+        ],
+        "hints": [
+          "先判斷 <code>if (state.mode !== \"plan\") return undefined;</code>，這樣切到 Build Mode 時所有工具自動放行。",
+          "<code>isWriteBash</code> 已經寫好，攔截 <code>bash</code> 時檢查 <code>call.toolName === \"bash\" &amp;&amp; isWriteBash(call.input.command)</code>。",
+          "<code>transformContext</code> 回傳 <code>[...input, { role: \"user\", content: \"&lt;system-reminder&gt;...\" }]</code>，不要呼叫 <code>input.push</code>。"
+        ],
+        "api": [
+          "已提供的基礎檔案與指令工具；Plan Mode 下全部保留在 tools 裡，靠鉤子攔寫。",
+          "0.1 寫過、0.2 擴充的組合器，維護共享的 state。",
+          "已提供的迴圈；每輪結束後會把 harness.state 快照送到「Harness」頁籤。"
+        ],
+        "after": "現在看「軌跡」和「Harness」頁籤：每一輪傳給模型的 tools 都包含全部 4 個工具，尾部提醒告知模型目前是 plan 模式，即使模型試圖呼叫 edit 或寫入指令也會被 beforeToolCall 攔下，src/price.js 保持原樣。下一課給它加上審批解鎖。",
+        "tryNext": "把 main 裡的 harness.state.mode 改成 \"build\" 再執行一次，看「Harness」頁籤裡的模式與專案檔案的變化。",
+        "checks": [
+          "Plan Mode 攔下 write、edit 與寫操作 bash",
+          "Plan Mode 放行唯讀工具，Build Mode 全部放行",
+          "透過尾部提醒告知模式，不改原 input",
+          "工具清單全程不變，執行 main 後檔案未被改動"
+        ]
+      },
+      "plan-approval": {
+        "chapter": "第 2 章 · 模式與任務清單",
+        "title": "exit_plan_mode：等人工核准再切換",
+        "goal": "寫一個 exit_plan_mode 工具，透過 confirm() 徵求人工同意；核准才切到 Build Mode，拒絕則留在 Plan Mode 並把原因交回模型。",
+        "body": [
+          "前置：第 2.1 課（Plan Mode）與《從零寫一個 coding agent》第 5.2 課（<code>confirm()</code> 確認視窗）。",
+          "如果模型自己就能切出 Plan Mode，唯讀門禁就成了擺設。起始程式碼的 <code>exit_plan_mode</code> 工具直接把 <code>state.mode</code> 改成 <code>\"build\"</code>，根本沒問人。點「執行起始程式碼」，模型先讀了 <code>src/price.js</code>，隨後自己解鎖並直接把檔案改掉了。",
+          "把模式切換卡在 <code>confirm()</code> 上：模型呼叫 <code>exit_plan_mode({ summary })</code> 送出方案，工具把 <code>summary</code> 交給使用者確認。只有 <code>confirm()</code> 回傳 <code>true</code> 時才把 <code>state.mode</code> 改成 <code>\"build\"</code>；使用者拒絕時保持 <code>\"plan\"</code>，把拒絕原因作為工具結果交回模型。",
+          "點「執行」跑你自己的程式碼時，頁面會跳出真實的確認視窗，可以分別點「拒絕」和「同意」，再到「Harness」頁籤依輪次看模式怎麼變化。「送出」檢查會用模擬使用者把兩條路徑都測一遍。"
+        ],
+        "task": [
+          "在 <code>createExitPlanTool(state)</code> 的 <code>execute</code> 裡呼叫 <code>await confirm(\"核准這個改動方案嗎？\\n\" + args.summary)</code>。",
+          "如果回傳 <code>false</code>，不改 <code>state.mode</code>，回傳一條說明使用者拒絕、繼續留在 Plan Mode 的文字。",
+          "如果回傳 <code>true</code>，把 <code>state.mode</code> 設為 <code>\"build\"</code>，回傳方案已核准的文字。"
+        ],
+        "hints": [
+          "<code>confirm()</code> 回傳 Promise，呼叫時要寫 <code>await confirm(...)</code>，否則 <code>if (!ok)</code> 永遠為假。",
+          "把 <code>args.summary</code> 放進確認視窗文字裡，人才看得懂模型打算改什麼。"
+        ],
+        "api": [
+          "已提供的確認視窗。「執行」你自己的程式碼時由你來點；起始程式碼與檢查裡由模擬使用者回答。",
+          "已寫好（同 2.1）：在 plan 模式下攔寫並附加尾部提醒，切到 build 後自動放行。",
+          "已提供；tools 清單在 Plan 與 Build 兩種模式下保持一致。"
+        ],
+        "after": "現在 Plan 到 Build 的切換必須經過人工確認：拒絕時 state.mode 仍是 plan，模型收到原因後不會動程式碼；核准後切到 build，planMode 鉤子自動放行後續 edit，整個過程 tools 清單沒有增刪。",
+        "tryNext": "點「執行」，先在確認視窗裡點一次「拒絕」，再執行一次點「同意」，對照「Harness」頁籤裡第 2 輪和第 3 輪的 mode。",
+        "checks": [
+          "拒絕方案時保持 Plan Mode，並把拒絕原因回傳給模型",
+          "核准方案後切換到 Build Mode",
+          "使用者拒絕時執行 main 停在 Plan Mode，檔案保持原樣",
+          "使用者核准後切換到 Build Mode 完成修改，且全程工具清單不變"
+        ]
+      },
+      "update-plan": {
+        "chapter": "第 2 章 · 模式與任務清單",
+        "title": "update_plan：維護任務清單",
+        "goal": "寫一個 update_plan 工具把任務清單存進 harness.state、限制同時最多一項 in_progress，再透過 transformContext 每輪提醒未完成步驟。",
+        "body": [
+          "前置：第 0.2 課（<code>transformContext</code> 尾部提醒）。",
+          "多步任務跑到一半，模型常做完第一步就直接收尾，把補測試這類中間步驟忘掉。起始程式碼裡的 <code>update_plan</code> 只回了一句「已記錄」，既沒把清單存進 <code>harness.state</code>，也沒有每輪提醒未完成項。先點「執行起始程式碼」，看「專案」頁籤：Agent 改了 <code>src/tax.js</code> 就跑測試收工，<code>test/tax.test.js</code> 根本沒動。",
+          "參照 Codex CLI 的 <code>update_plan</code>，把任務清單做成兩小塊配合：工具負責把 <code>items</code> 存進 <code>harness.state.plan</code>，並校驗同時最多只能有一項 <code>in_progress</code>（防止模型把所有步驟一口氣標成進行中）；<code>planReminder</code> 掛在 <code>transformContext</code> 上，每輪只把還沒 <code>completed</code> 的步驟拼在請求尾端，全部完成後就不再提醒。",
+          "寫完執行後點開「Harness」頁籤，能看到清單依輪次從 0/3 推進到 3/3。"
+        ],
+        "task": [
+          "在 <code>createUpdatePlanTool(state)</code> 的 <code>execute</code> 裡檢查 <code>status === \"in_progress\"</code> 的數量：超過 1 項就拋出錯誤。",
+          "把正規化後的步驟清單寫進 <code>state.plan</code>，回傳已完成條數與總條數。",
+          "在 <code>planReminder(input, state)</code> 裡篩選 <code>status !== \"completed\"</code> 的步驟；沒有未完成項時原樣回傳 <code>input</code>，有未完成項時回傳新陣列並在尾端附加 <code>&lt;system-reminder&gt;</code>。"
+        ],
+        "hints": [
+          "先校驗 <code>in_progress</code> 數量再寫 <code>state.plan</code>，避免非法更新把舊清單覆寫壞。",
+          "<code>remaining = (state.plan ?? []).filter((it) =&gt; it.status !== \"completed\")</code>，當 <code>remaining.length === 0</code> 時直接 <code>return input</code>。",
+          "提醒內容裡列出每一條未完成步驟的 <code>status</code> 和 <code>step</code>，模型才知道下一步該做哪一項。"
+        ],
+        "api": [
+          "已提供；把 { transformContext: planReminder } 掛進去，每輪請求前自動執行。",
+          "已提供；整個執行過程工具清單不變。",
+          "已提供；每輪結束後把 harness.state.plan 送到「Harness」頁籤顯示。"
+        ],
+        "after": "點「Harness」頁籤上方的輪次按鈕，可以回看清單從 0/3、1/3、2/3 推進到 3/3，test/tax.test.js 裡新補的負數測試也在 npm test 裡跑過了。全部完成後，最後一輪請求不再附帶提醒。",
+        "tryNext": "試著在清單裡把兩項同時設成 in_progress 呼叫一次 update_plan，看看校驗錯誤長什麼樣子。",
+        "checks": [
+          "update_plan 把清單寫進 harness.state，並禁止同時多項 in_progress",
+          "planReminder 只提醒未完成項，全部完成後不再附加，且不改原 input",
+          "執行 main 依清單完成全部三步，工具清單全程不變"
+        ]
+      },
+      "plan-agent": {
+        "chapter": "第 2 章 · 模式與任務清單",
+        "title": "綜合：先規劃、核准後再執行",
+        "goal": "把 Plan Mode、exit_plan_mode 人工審批與 update_plan 任務清單拼成完整的 createPlanHarness，讓 Agent 先唯讀探索、獲准後再依清單完成修改與測試。",
+        "body": [
+          "前置：第 2.1～2.3 課。這一課把本章寫過的三塊拼進同一個 <code>createPlanHarness</code>：工具的 JSON Schema 和寫指令正規表示式已經寫好，你要補上兩條擴充和兩個工具的 <code>execute</code> 實作。想檢驗自己，可以先點「隱藏灰色提示」，卡住了再打開。",
+          "起始程式碼裡 <code>extensions</code> 是空的，兩個工具也只是預留實作。點「執行起始程式碼」，Agent 不規劃也不問確認，直接改了 <code>src/cart.js</code>，把補測試的步驟也漏掉了。",
+          "拼好之後點「執行」，先在確認視窗裡點「同意」，再到「Harness」頁籤依輪次翻看：第 1 輪在 <code>plan</code> 模式下唯讀探索，第 2 輪獲准切到 <code>build</code>，隨後任務清單一步步推進到 3/3 全部完成。"
+        ],
+        "task": [
+          "補全 <code>planMode</code>：<code>state.mode === \"plan\"</code> 時攔下 <code>write</code>、<code>edit</code> 與寫操作 <code>bash</code>，並在 <code>transformContext</code> 尾端附加模式提醒。",
+          "補全 <code>planReminder</code>：只把 <code>state.plan</code> 裡未完成的步驟拼在請求尾端，不改原陣列。",
+          "補全 <code>exitPlanModeTool</code>（透過 <code>confirm()</code> 審批後再切 <code>state.mode = \"build\"</code>）與 <code>updatePlanTool</code>（校驗最多一項 <code>in_progress</code> 並寫入 <code>state.plan</code>）。",
+          "用 <code>createHarness({ extensions: [planMode, planReminder] })</code> 組合兩條擴充，把初始模式設為 <code>\"plan\"</code>。"
+        ],
+        "hints": [
+          "<code>planMode</code> 與 <code>planReminder</code> 都是擴充物件，掛進 <code>extensions: [planMode, planReminder]</code> 後，<code>transformContext</code> 會依序鏈式執行。",
+          "把 <code>harness.state.mode = \"plan\"</code> 放在 <code>createHarness</code> 之後，兩個工具直接讀寫 <code>harness.state</code>。"
+        ],
+        "api": [
+          "已提供；同一份 state 供 planMode、planReminder、exit_plan_mode 與 update_plan 共享。",
+          "已提供；「執行」你的程式碼時確認視窗由你點擊，「送出」檢查會分別測拒絕與同意兩種情況。",
+          "已提供；全部 6 個工具全程留在 tools 清單裡。"
+        ],
+        "after": "現在規劃、審批和清單三塊連在一起了：先在唯讀模式裡看清程式碼，等人工點核准再解鎖寫入權限，依清單一步步改完並跑通測試，工具清單全程不變。下一章幫這個 Harness 加上按需載入的 Skills。",
+        "tryNext": "再執行一次，在確認視窗裡點「拒絕」，確認 Harness 頁籤停在 plan 模式且專案檔案沒有變動。",
+        "modelTipWhy": "綜合課，看看自己拼好的規劃、審批和任務清單碰上真實模型能不能跑通。",
+        "checks": [
+          "Plan Mode 攔寫放讀，且 exit_plan_mode 拒絕時不切模式",
+          "update_plan 拒絕多項 in_progress，未完成項透過尾部提醒注入",
+          "核准前不改程式碼：使用者拒絕時檔案保持原樣",
+          "核准後依清單完成修改與測試，全程工具清單不變"
+        ]
+      },
+      "skill-index": {
+        "chapter": "第 3 章 · Skills",
+        "title": "掃描 frontmatter 產生技能索引",
+        "goal": "只從 .agents/skills/*/SKILL.md 的 frontmatter 讀取 name 與 description 拼成索引，不把完整內文放進系統提示詞。",
+        "body": [
+          "前置：第 0.2 課（把狀態拼在請求尾端）。從這一課起，<code>billing</code> 專案在 <code>.agents/skills/</code> 下新增了兩份技能：<code>tax-rules/SKILL.md</code>（附帶 <code>references/tax-table.md</code>）與 <code>invoice-format/SKILL.md</code>。兩份檔案依 Agent Skills 規範在開頭用 YAML frontmatter 寫明 <code>name</code> 與 <code>description</code>。",
+          "如果把每份規範全文直接貼進系統提示詞，不管目前任務用不用得到，每輪請求都要帶著它們。起始程式碼就是這樣做的：這次任務只是讀 <code>src/price.js</code> 說明 <code>formatMoney</code> 的參數單位，和計稅、帳單排版沒有關係，兩份 <code>SKILL.md</code> 的內文卻讓系統提示詞漲到 1230 個字元。先點「執行起始程式碼」，看輸出面板裡的提示詞字元數，再切到「軌跡」看傳給模型的 <code>instructions</code>。",
+          "依 Agent Skills 的三層漸進式揭露，啟動時只做第一層（探索）：掃描 <code>.agents/skills/</code> 下的子目錄，用已經寫好的 <code>parseFrontmatter</code> 拆出每份 <code>SKILL.md</code> 的 <code>name</code> 和 <code>description</code>，拼進 <code>&lt;available_skills&gt;</code>。內文留到任務命中時再按需載入（下一課 3.2）。"
+        ],
+        "task": [
+          "修改 <code>buildSkillIndex(skillsDir)</code>：先判斷目錄是否存在，不存在就回傳空字串。",
+          "走訪排序後的目錄項目，檢查每個子目錄下是否有 <code>SKILL.md</code>，沒有就跳過。",
+          "用 <code>parseFrontmatter</code> 取出 <code>meta.name</code> 與 <code>meta.description</code>，兩者都有時拼成一行 <code>- name: description</code>。",
+          "沒有掃到任何有效技能時回傳空字串，否則包在 <code>&lt;available_skills&gt;</code> 標籤裡回傳。"
+        ],
+        "hints": [
+          "用 <code>fs.readdirSync(skillsDir).sort()</code> 確保不同環境下掃描順序一致。",
+          "讀完檔案後寫成 <code>const { meta } = parseFrontmatter(fs.readFileSync(file, \"utf8\"));</code>，只取 <code>meta</code>，丟棄 <code>body</code>。"
+        ],
+        "api": [
+          "已寫好：拆出 Markdown 開頭的 YAML frontmatter 與內文，回傳 { meta, body }。",
+          "Node 檔案系統方法，操作記憶體裡的 billing 專案。",
+          "拼接路徑與解析相對於專案根目錄的路徑。",
+          "已提供的基礎讀檔工具與模型迴圈。"
+        ],
+        "after": "現在再看輸出：系統提示詞從 1230 個字元降到 191 個字元，不相關的任務每輪少帶一千多字內文。真實儲存庫有十幾份技能時，全量貼進系統提示詞會在第一輪就佔掉上萬 token。下一課補上按需載入內文與參考檔案。",
+        "tryNext": "在 main 開頭用 fs.mkdirSync(\".agents/skills/refund-policy\", { recursive: true }) 和 fs.writeFileSync 寫入第三份帶 frontmatter 的 SKILL.md，看看索引會不會自動把它掃進來。",
+        "checks": [
+          "索引包含每個技能的 name 與 description",
+          "索引不包含技能內文，體積明顯小於全文拼接",
+          "目錄不存在或混入非技能檔案時不拋出錯誤",
+          "執行 main 時系統提示詞只含索引，且正常完成任務"
+        ]
+      },
+      "load-skill": {
+        "chapter": "第 3 章 · Skills",
+        "title": "load_skill：按需回傳內文與 baseDir",
+        "goal": "用 load_skill 工具把技能內文與 baseDir 作為工具結果回傳，系統提示詞全程不變，並把已載入技能名存進 harness.state。",
+        "body": [
+          "前置：第 3.1 課（掃描 frontmatter 產生技能索引）與第 0.2 課（把狀態拼在請求尾端）。這一課直接提供上一課寫過的 <code>parseFrontmatter</code> 和 <code>buildSkillIndex</code>，點開上方「已提供」可以看到原程式碼。",
+          "系統提示詞裡現在只有兩行技能索引。這一課讓 Agent 「按專案裡的計稅規範，計算 10000 分商品發往 CA 的稅額」。起始程式碼的 <code>load_skill</code> 有兩個問題：它把 <code>tax-rules</code> 內文直接拼進 <code>loopOptions.instructions</code>，導致第 2 輪的系統提示詞從 191 字元漲到 720 字元（第 4 章會看到這會破壞前綴快取）；它也沒把技能目錄 <code>baseDir</code> 告訴模型，模型按內文裡的相對路徑去讀 <code>references/tax-table.md</code>，落到了 <code>/workspace/billing/references/tax-table.md</code>，直接報 ENOENT。",
+          "先點「執行起始程式碼」，在「軌跡」裡對照第 1 輪和第 2 輪的 <code>instructions</code>，再看第 2 輪 <code>read</code> 的錯誤訊息。",
+          "依 Agent Skills 的後兩層，<code>load_skill</code> 保持系統提示詞不變，把 <code>baseDir</code> 與內文作為工具結果回傳（第二層：啟用）；模型據此拼出 <code>references/tax-table.md</code> 的完整路徑，再用 <code>read</code> 按需讀取（第三層：按需執行）。無關的 <code>invoice-format</code> 始終不載入。同時把已載入的技能名去重記進 <code>harness.state.loadedSkills</code>，留給第 4.4 課在壓縮上下文後恢復。"
+        ],
+        "task": [
+          "修改 <code>createLoadSkillTool</code> 裡的 <code>execute(args)</code>：不再修改系統提示詞。",
+          "把 <code>skill.name</code> 去重後寫入 <code>state.loadedSkills</code>（<code>state.loadedSkills</code> 還沒初始化時先當成空陣列）。",
+          "回傳包含 <code>skill.baseDir</code> 與 <code>skill.body</code> 的工具結果，例如用 <code>&lt;skill name=\"...\" baseDir=\"...\"&gt;</code> 包裹內文。"
+        ],
+        "hints": [
+          "先寫 <code>const loaded: string[] = state.loadedSkills ?? [];</code>，判斷 <code>!loaded.includes(skill.name)</code> 後再更新 <code>state.loadedSkills</code>。",
+          "回傳結果裡帶上 <code>skill.baseDir</code> 與 <code>skill.body</code>，這樣模型可以把 <code>references/tax-table.md</code> 拼到 <code>baseDir</code> 下面。"
+        ],
+        "api": [
+          "3.1 寫過的函式，已直接提供。",
+          "已寫好：掃描所有技能，回傳依技能名索引的 Map，包含 baseDir 與 body。",
+          "0.1 寫過的組合器；本課把已載入技能名存在 harness.state.loadedSkills 裡。",
+          "已提供的讀檔工具與模型迴圈。"
+        ],
+        "after": "再點開「軌跡」：3 輪請求的 instructions 完全相同，load_skill 只載入了 tax-rules，沒有載入 invoice-format。模型透過 baseDir 讀到了 references/tax-table.md，算出 CA 的 825 分稅額，harness.state.loadedSkills 也記下了 [\"tax-rules\"]。",
+        "tryNext": "把 main 裡使用者問題中的 CA 換成 OR 或 NY，執行看看模型怎麼用同一張稅率表算出免稅或不同稅率的稅額。",
+        "checks": [
+          "load_skill 回傳技能內文與 baseDir，未知技能回報錯誤",
+          "已載入技能名記進 harness.state.loadedSkills 且不重複",
+          "各輪請求的系統提示詞完全一致，內文不寫進系統提示詞",
+          "只載入符合任務的技能，透過 baseDir 讀到參考檔案並算出正確稅額"
+        ]
+      },
+      "stable-prefix": {
+        "chapter": "第 4 章 · 上下文預算與前綴穩定",
+        "title": "保持請求前綴穩定",
+        "goal": "把每輪變化的時間戳放到不改持久對話的尾部提醒裡，保持 instructions 與 tools 清單不變，讓相鄰請求的相同前綴位元組數逐輪成長。",
+        "body": [
+          "前置：第 0.2 課（把狀態拼在請求尾端）和第 2.1 課（Plan Mode：不改工具清單，在鉤子裡攔寫）。",
+          "模型服務商（如 OpenAI、Anthropic）的 Prompt Cache 依請求開頭逐位元組比對：只要 <code>instructions</code>、<code>tools</code> 與前面已發送過的 <code>input</code> 原封不動，前半段就能直接沿用快取。前面哪怕改了一個位元組，它後面的內容都會重新計算。",
+          "起始程式碼的 <code>runWithHarness</code> 裡有三處問題：<ul><li>每輪把變化的時間戳拼進 <code>instructions</code>；</li><li>輪次之間用 <code>tools.pop()</code> 刪掉工具，改動 <code>tools</code> 清單；</li><li>把提醒直接 <code>push</code> 進持久 <code>input</code>，讓過期提醒留在對話歷史裡。</li></ul>先點「執行起始程式碼」，再切到「軌跡」或「Harness」頁籤看第 2 到 4 輪的相同前綴：每一輪都停在 94 位元組（剛好在系統提示詞裡時間戳之前），持久對話也被塞進了 4 條過期提醒。",
+          "平台依固定順序把每次請求的 <code>instructions</code>、<code>tools</code>、<code>input</code> 規範序列化，計算同一 Agent 相鄰兩次請求的 UTF-8 最長共同前綴位元組數。這個數字只反映前綴穩不穩定，和真實服務商的快取有三處不同：<ul><li>模擬模型沒有真正的 KV Cache，這裡算出的是確定性的位元組對照結果；</li><li>教學小請求常低於服務商的起快取門檻（例如 OpenAI 需要至少 1024 token 才觸發自動快取）；</li><li>不同服務商回報快取命中的回應欄位和計費規則各不相同，有的自動比對，有的需要明確標記快取斷點。</li></ul>",
+          "第 2.1 課的 Plan Mode 保持 <code>tools</code> 不變，靠鉤子攔寫；開源的 pi 在 <code>plan-mode</code> 擴充裡走的是另一條路，切換模式時呼叫 <code>setActiveTools</code> 刪掉寫入工具。因為 <code>tools</code> 排在 <code>input</code> 前面，每切換一次模式前綴就會斷一次，切完後留在同一模式內再恢復穩定。像起始程式碼這樣每輪刪工具，前綴每輪都會斷。"
+        ],
+        "task": [
+          "在 <code>stablePrefix.transformContext</code> 裡呼叫 <code>nextTimestamp(state)</code>，不修改原 <code>input</code>，回傳新陣列並在尾端附加 <code>{ role: \"user\", content: buildReminder(ts, state.turn) }</code>。",
+          "在 <code>runWithHarness</code> 裡呼叫 <code>agentLoop</code>，把 <code>tools</code> 固定為 <code>[readTool, writeTool, editTool, bashTool]</code>，<code>instructions</code> 固定為 <code>BASE_INSTRUCTIONS</code>，並傳入 <code>harness.transformContext</code>。"
+        ],
+        "hints": [
+          "用 <code>return [...input, { role: \"user\", content: buildReminder(ts, state.turn) }];</code> 回傳新陣列，不改持久 <code>input</code>，也不要把提醒插在開頭。",
+          "把 <code>BASE_INSTRUCTIONS</code> 直接傳給 <code>instructions</code>，動態時間戳只放進尾部提醒。"
+        ],
+        "api": [
+          "已提供的基礎檔案與指令工具；本課全程固定傳入這四個，不在輪次之間增刪。",
+          "0.1 寫過、0.2 擴充的組合器，維護 state 並鏈式執行 transformContext。",
+          "已提供的迴圈；transformContext 回傳本次請求的 input 副本，不覆蓋持久對話。",
+          "已寫好：依輪次產生遞增時間戳並格式化為 <system-reminder>。"
+        ],
+        "after": "現在看「軌跡」和「Harness」頁籤：第 2、3、4 輪的相同前綴依序漲到 1803、2186、2940 位元組，instructions 和 4 個工具全程不變，持久對話也縮回 8 條、沒有殘留提醒。下一課 4.2 處理把上下文撐爆的超大工具輸出。",
+        "tryNext": "把 stablePrefix 改成每輪往第一條使用者訊息前面拼上時間戳，再執行看看相同前綴位元組數會在哪一處停住不再成長。",
+        "modelTipWhy": "真實模型常在一輪裡並行讀完三個檔案，只有兩輪請求，不如模擬模型分四輪容易看出相同前綴逐輪成長。",
+        "checks": [
+          "系統提示詞與工具清單在各輪之間保持不變",
+          "動態時間戳放在每輪請求尾端，持久對話裡不留提醒",
+          "相鄰請求的相同前綴位元組數逐輪成長",
+          "換一個任務執行同樣保持前綴逐輪成長"
+        ]
+      },
+      "spill-to-tmp": {
+        "chapter": "第 4 章 · 上下文預算與前綴穩定",
+        "title": "超大工具輸出落盤到 /tmp",
+        "goal": "在 afterToolCall 裡統一攔截所有工具的超大輸出：完整內容寫入 /tmp 檔案，只把結尾片段與檔案路徑交回模型。",
+        "body": [
+          "前置：第 1.1 課（<code>afterToolCall</code> 改寫工具輸出）與第 4.1 課（保持請求前綴穩定）。從這一課起，<code>billing</code> 專案新增了一份 200 行的對帳日誌 <code>logs/billing.log</code>。",
+          "起始程式碼裡有一個模擬外部介面的 <code>export_logs</code> 工具，直接回傳整份日誌（超過 15,000 字元、約 3,900 token）。<code>spillLargeOutput.afterToolCall</code> 什麼都沒做，第 2 輪請求一送出去就超過模擬模型 3,000 token 的上下文上限，直接回報 400。點「執行起始程式碼」，在輸出面板和「軌跡」裡可以看到這次超限。",
+          "用真實模型執行時，兩百行日誌不會觸發 400，只是整段輸出會原樣佔掉大量上下文，後面每一輪請求都要反覆帶著它。",
+          "在《從零寫一個 coding agent》第 3.2 課裡，我們只在 <code>bash</code> 工具內部截斷了指令輸出。放到真實 Harness 裡，除了 <code>bash</code>，還有 <code>grep</code>、業務工具和外部 MCP 工具，不能指望每個工具都自己截斷。把規則放進 <code>afterToolCall</code>，所有工具的輸出都會走同一道兜底：<ul><li>長度不超過 <code>MAX_CHARS</code>（1500）原樣放行；</li><li>超過上限就把完整輸出寫入 <code>/tmp/&lt;toolName&gt;-&lt;n&gt;.log</code>，只把最後 <code>TAIL_CHARS</code>（600）個字元與檔案路徑回傳給模型。</li></ul>錯誤與彙總大多在輸出尾端，所以只留結尾；完整內容落盤到 <code>/tmp</code> 後，模型需要開頭細節時還能用 <code>read</code> 依 <code>offset</code> 取回來。"
+        ],
+        "task": [
+          "在 <code>spillLargeOutput.afterToolCall</code> 裡先判斷 <code>event.output.length &lt;= MAX_CHARS</code>，沒超限直接回傳 <code>undefined</code>。",
+          "超限時確保 <code>/tmp</code> 目錄存在，遞增 <code>state.spillCount</code>，把完整 <code>event.output</code> 寫到 <code>/tmp/${event.toolName}-${state.spillCount}.log</code>。",
+          "取出最後 <code>TAIL_CHARS</code> 個字元，在後面附上總字元數、檔案路徑和用 <code>read</code> 分段查看的提示，作為 <code>{ output }</code> 回傳。"
+        ],
+        "hints": [
+          "用 <code>event.output.slice(-TAIL_CHARS)</code> 取結尾片段，傳入正數會切到開頭。",
+          "檔名帶上遞增的 <code>state.spillCount</code>，避免同一次執行裡多次落盤互相覆蓋。"
+        ],
+        "api": [
+          "確保暫存目錄存在並寫入完整輸出。",
+          "已提供的基礎讀檔工具，支援讀取 /tmp/... 絕對路徑與 offset / limit 分段。",
+          "已寫好：讀取整份 logs/billing.log 且自身不做截斷，用來模擬外部或 MCP 工具。",
+          "已提供：afterToolCall 回傳的 { output } 會取代寫進對話的工具結果。"
+        ],
+        "after": "再看「軌跡」：第 1 輪 export_logs 回傳的一萬五千多字元被壓成幾百字結尾加路徑，第 2 輪模型看到路徑後呼叫 read 讀取 /tmp/export_logs-1.log 的前 10 行，第 3 輪同時答出了結尾的重複扣款錯誤和開頭的發票號與交易號。下一課 4.3 處理多輪累積下來的舊工具輸出。",
+        "tryNext": "把 MAX_CHARS 調小到 300 再執行一次，看看 readTool 的輸出超過閾值時是不是也會自動落盤。",
+        "checks": [
+          "短輸出原樣放行，不寫入 /tmp",
+          "任意工具的超大輸出都落盤到 /tmp，只回傳路徑與結尾片段",
+          "執行 main 不再超限，Agent 從 /tmp 檔案讀回開頭紀錄並答出錯誤與發票號"
+        ]
+      },
+      "batch-prune": {
+        "chapter": "第 4 章 · 上下文預算與前綴穩定",
+        "title": "累積到閾值再批次裁剪舊輸出",
+        "goal": "把每輪逐條裁剪改成累積到 token 閾值再批次推進水位線，在 harness.state 裡記下水位，讓裁剪導致的前綴中斷整次執行只發生一次。",
+        "body": [
+          "前置：第 4.1 課（保持請求前綴穩定）與第 4.2 課（超大工具輸出落盤）。單條輸出不會再撐爆上下文，但多輪探索讀完六七段日誌或檔案後，舊的工具輸出仍會越積越多。",
+          "OpenCode 的 <code>SessionCompaction.prune</code> 在觸發完整摘要壓縮前，會先把舊的 <code>function_call_output</code> 換成短佔位文字，同時保留工具呼叫紀錄本身與最近的幾條結果。",
+          "改寫前面已發送過的工具輸出，會直接打斷第 4.1 課保住的請求前綴。起始程式碼的 <code>batchPrune</code> 每輪都裁掉倒數第 <code>KEEP_RECENT</code> 條之前的所有輸出。先點「執行起始程式碼」，切到「Harness」頁籤看第 2 到 7 輪的相同前綴：從第 3 輪起每輪都在改寫上一輪的輸出，前半段反覆失效，相同前綴始終停在 792～1689 位元組，每輪都會丟掉一千多位元組已發送過的內容。",
+          "折衷辦法是<strong>累積到閾值再批次裁剪</strong>，把裁剪水位線 <code>state.prunedUntil</code> 記在 <code>harness.state</code> 裡：<ul><li>每輪先依已有的 <code>state.prunedUntil</code> 產生請求檢視 <code>view</code>，不改持久 <code>input</code>；</li><li>依 <code>view</code> 估算 token，沒超過 <code>PRUNE_THRESHOLD</code>（1550）就直接回傳 <code>view</code>，水位不動，前綴原樣延續；</li><li><code>view</code> 超過閾值時，把水位線推進到倒數第 <code>KEEP_RECENT</code>（1）條工具輸出之前，把前面累積的舊輸出一次清空。</li></ul>前綴中斷因此只發生一次，下一輪起相同前綴馬上恢復成長。估算 token 時必須傳入已依舊水位裁剪過的 <code>view</code>；如果傳原始持久 <code>input</code>，因為持久歷史從未被改寫，後面每輪都會超過閾值並重複推進水位線。"
+        ],
+        "task": [
+          "在 <code>batchPrune.transformContext</code> 裡讀取已有水位 <code>let watermark = state.prunedUntil ?? 0</code>，用 <code>applyWatermark(input, watermark)</code> 建構目前請求檢視 <code>view</code>。",
+          "判斷 <code>estimateTokens(view) &lt;= PRUNE_THRESHOLD</code>，沒超限時直接回傳 <code>view</code>，不改水位線。",
+          "超過閾值時收集所有 <code>function_call_output</code> 的索引；數量超過 <code>KEEP_RECENT</code> 就把水位線推進到倒數第 <code>KEEP_RECENT</code> 條的索引，更新 <code>state.prunedUntil</code> 與 <code>state.pruneCount</code>，再回傳 <code>applyWatermark(input, watermark)</code>。"
+        ],
+        "hints": [
+          "倒數第 <code>KEEP_RECENT</code> 條工具輸出的索引是 <code>outIndices[outIndices.length - KEEP_RECENT]</code>，把它設為新的 <code>watermark</code>，索引小於它的舊輸出都會被取代，最後 <code>KEEP_RECENT</code> 條保持原樣。",
+          "一定要對 <code>view</code> 呼叫 <code>estimateTokens(view)</code>，不要寫 <code>estimateTokens(input)</code>。"
+        ],
+        "api": [
+          "已寫好：依 JSON 字串長度除以 4 無條件進位，粗略估算檢視的 token 數。",
+          "已寫好：回傳新陣列，把索引小於 prunedUntil 的 function_call_output 取代成佔位文字，不修改原 input。",
+          "已提供：transformContext 回傳本次請求的檢視，持久 input 保持完整；Harness 頁籤會顯示每輪的相同前綴位元組數。"
+        ],
+        "after": "打開「Harness」頁籤對照每輪相同前綴：第 2～5 輪從 626 漲到 5061 位元組，第 6 輪達到閾值觸發一次批次裁剪，相同前綴降到 792 位元組，第 7 輪水位不動，前綴立刻回到 3007 位元組。下一課 4.4 看真正觸發摘要壓縮後怎麼保住工作狀態。",
+        "tryNext": "把 PRUNE_THRESHOLD 調小到 800 再執行一次，觀察「Harness」頁籤裡前綴中斷的次數怎樣隨著閾值變小而增加。",
+        "modelTipWhy": "真實模型常在一輪裡並行讀完多段日誌，輪次太少看不出逐輪裁剪與批次裁剪的前綴差異。",
+        "checks": [
+          "未超閾值時不裁剪、不移動水位線；超閾值時批次裁剪並保留最新工具輸出",
+          "水位線寫入 harness.state 後，後續未超閾值的輪次沿用同一水位不再重複裁剪",
+          "執行 main 時由裁剪導致的相同前綴中斷恰好只發生一次，隨後恢復逐輪成長"
+        ]
+      },
+      "compaction-state": {
+        "chapter": "第 4 章 · 上下文預算與前綴穩定",
+        "title": "壓縮後恢復工作狀態",
+        "goal": "透過 agentLoop 的 compact 選項在超閾值時壓縮持久對話，並把目前模式、任務清單與已載入技能重新注入摘要，讓長任務壓縮後接著做完剩餘步驟，不重做已完成項。",
+        "body": [
+          "前置：《從零寫一個 coding agent》第 4.4 課（摘要裡記下讀過和改過的檔案），以及本課第 2.3 課（任務清單）、第 3.2 課（<code>load_skill</code>）與第 4.3 課（批次裁剪）。",
+          "大輸出落盤和批次裁剪能延緩上下文膨脹，但長任務跑久了終究會碰到上限，需要把早期對話壓成摘要。前面幾課的 <code>transformContext</code> 只回傳當次請求的檢視，不動到持久 <code>input</code>。從這一課起，<code>agentLoop</code> 新增了 <code>compact</code> 選項：每輪請求前先呼叫 <code>compact(input)</code>，回傳陣列就取代持久 <code>input</code>（點開上方「已提供」裡的 <code>agentLoop</code> 能看到 4.4 新增的程式碼）。",
+          "壓掉舊對話後，模型寫的文字摘要容易漏掉結構化狀態。起始程式碼用 <code>buildLongHistory()</code> 準備了一段長對話：第 1 步（載入 <code>tax-rules</code>、確認 CA 稅率 8.25%）已經完成，後面還翻過 80 行對帳日誌；<code>harness.state</code> 裡記著 <code>mode: \"build\"</code>、<code>loadedSkills: [\"tax-rules\"]</code> 和三步清單。起始程式碼的 <code>compactWithState</code> 只回傳了文字摘要，沒有把 <code>harness.state</code> 拼進去。點「執行起始程式碼」，Agent 壓縮後失憶：重新呼叫了一遍 <code>load_skill(\"tax-rules\")</code> 和讀稅率表，最後因為不知道模式和剩餘步驟停了下來。",
+          "和《從零寫一個 coding agent》第 4.4 課用程式補檔案清單一樣，<code>harness.state</code> 裡已有準確的目前模式、已載入技能與任務清單進度。壓縮時把它們拼成 <code>&lt;working-state&gt;</code> 區塊接在摘要後面，模型就能看到自己處於 <code>build</code> 模式、<code>tax-rules</code> 已載入、第 1 步已完成，直接從第 2 步接著修改 <code>src/tax.js</code> 並補齊測試。"
+        ],
+        "task": [
+          "實作 <code>formatWorkingState(state)</code>：把 <code>state.mode</code>、<code>state.loadedSkills</code> 與 <code>state.plan</code>（每項寫明 <code>[status] step</code>）按行整理，包在 <code>&lt;working-state&gt;...&lt;/working-state&gt;</code> 裡回傳。",
+          "在 <code>compactWithState(input, state)</code> 裡呼叫 <code>formatWorkingState(state)</code>，把結果拼在對話摘要後面，和 <code>...input.slice(cut)</code> 一起回傳。",
+          "在 <code>main</code> 裡把 <code>compact: (items) =&gt; compactWithState(items, harness.state)</code> 傳給 <code>agentLoop</code>，不要掛在 <code>transformContext</code> 上。"
+        ],
+        "hints": [
+          "<code>formatWorkingState</code> 裡用 <code>if (state.mode)</code>、<code>if (state.loadedSkills?.length)</code> 與 <code>if (state.plan?.length)</code> 分別拼出模式、已載入技能與帶狀態的清單項。",
+          "<code>compactWithState</code> 回傳 <code>[{ role: \"user\", content: \"之前的對話摘要：\\n\" + summary + \"\\n\\n\" + workingState }, ...input.slice(cut)]</code>。"
+        ],
+        "api": [
+          "4.4 新增選項：每輪請求前呼叫 compact(input)，回傳陣列時取代持久 input，再走 transformContext。",
+          "已寫好：請模型把舊對話寫成摘要 / 依字元數除以 4 估算 token 數。",
+          "已寫好：建構包含 80 行 logs/billing.log、超過 COMPACT_THRESHOLD（1000 token）的歷史對話。",
+          "已提供：搭配本課已寫好的 load_skill 與 update_plan 工具完成剩餘步驟。"
+        ],
+        "after": "切到「Harness」頁籤和「軌跡」看這次執行：第 1 輪觸發一次壓縮，持久對話從 80 行日誌縮成摘要加 <working-state>，後面幾輪不再重複壓縮；模型沒有重叫 load_skill 或重讀稅率表，直接改好 src/tax.js、補上 test/tax.test.js 並跑通 npm test，清單推進到 3/3 全部完成。第 5 章把長探索拆給獨立上下文的子 Agent。",
+        "tryNext": "把 main 裡初始的 harness.state.mode 暫時刪掉（或清空 loadedSkills），再執行看看缺少一項工作狀態後 Agent 會卡在哪一步。",
+        "checks": [
+          "formatWorkingState 包含目前模式、已載入技能與帶狀態的任務清單",
+          "compactWithState 在短對話時原樣回傳，超閾值時回傳摘要並重新注入工作狀態",
+          "執行 main 經 compact 取代持久對話，不重複已完成步驟並走完剩餘清單"
+        ]
+      },
+      "spawn-agent": {
+        "chapter": "第 5 章 · Sub-Agent",
+        "title": "spawn_agent：用獨立上下文做探索",
+        "goal": "寫一個 spawn_agent 工具，用獨立的 input 跑子迴圈，只把簡短結論交回父 Agent。",
+        "body": [
+          "前置：第 0.2 課（把狀態拼在請求尾端）。本課繼續使用已提供的 <code>lsTool</code>、<code>readTool</code>、<code>grepTool</code> 與 <code>agentLoop</code>。",
+          "排查程式碼前，Agent 往往要先列目錄再連續讀幾個檔案。探索過程直接跑在父 Agent 裡時，每次 <code>ls</code> 和 <code>read</code> 回傳的原文都會留在父 <code>input</code> 裡，後面的每一輪請求都要反覆帶著它們。",
+          "先點「執行起始程式碼」。父 Agent 親自跑完 <code>ls</code> 和 4 次 <code>read</code>，輸出裡能看到父對話漲到了 12 條，切到「軌跡」能看到 6 輪平鋪在主對話裡。",
+          "替父 Agent 加一個 <code>spawn_agent</code> 工具：在工具的 <code>execute</code> 裡用全新的 <code>input</code> 陣列啟動子 <code>agentLoop</code>，只把 <code>child.text</code> 交回父 Agent。軌跡面板會把子迴圈的每一輪折疊在 <code>spawn_agent</code> 呼叫下面，父 Agent 的輪次編號保持連續。",
+          "真實模型面對小專案有時會自己直接呼叫 <code>read</code> 而不走 <code>spawn_agent</code>，模擬模型會穩定走派發路徑。"
+        ],
+        "task": [
+          "在 <code>spawnAgentTool.execute</code> 裡呼叫 <code>agentLoop</code>，傳入 <code>[lsTool, readTool, grepTool]</code>、唯讀探索提示詞、只含 <code>args.task</code> 一條訊息的新 <code>input</code> 陣列，以及 <code>maxSteps: 10</code>。",
+          "只回傳 <code>child.text</code>，不要把子迴圈的整段 <code>input</code> 塞回父對話。",
+          "在 <code>main</code> 裡把 <code>spawnAgentTool</code> 加進父 Agent 的 <code>tools</code> 清單。"
+        ],
+        "hints": [
+          "子迴圈的 <code>input</code> 寫成 <code>[{ role: \"user\", content: args.task }]</code>，不要沿用父對話陣列。",
+          "記得把 <code>spawnAgentTool</code> 加進 <code>main</code> 的 <code>tools</code> 陣列，父模型才看得到這個工具。"
+        ],
+        "api": [
+          "已提供的唯讀工具，用來列目錄、讀檔案與搜尋文字。",
+          "已提供的迴圈；在工具內部呼叫時會自動帶上獨立的 agentId 與指向該呼叫的 parentCallId。"
+        ],
+        "after": "現在父對話從 12 條降到 4 條。點開「軌跡」裡第 1 輪的 spawn_agent 卡片，可以看到折疊的子 Agent 摘要；點「展開子執行」就能把子 Agent 內部的 6 輪探索和父 Agent 精簡後的上下文放在一起對照。",
+        "tryNext": "把 return child.text 暫時改成 return JSON.stringify(child.input) 執行一次，看第 2 輪父請求的 token 估算漲了多少。",
+        "modelTipWhy": "專案只有幾個小檔案，真實模型常會直接呼叫 read；用模擬模型能穩定看到子 Agent 巢狀軌跡。",
+        "checks": [
+          "spawn_agent 在獨立上下文裡跑完探索，只回傳簡短結論",
+          "main 裡父 Agent 把探索派給子 Agent，父對話保持精簡",
+          "軌跡依 agentId 與 parentCallId 巢狀歸屬，父子上下文互相隔離"
+        ]
+      },
+      "agent-types": {
+        "chapter": "第 5 章 · Sub-Agent",
+        "title": "角色表：限制工具、步數與巢狀深度",
+        "goal": "用 agentTypes 角色表為每個子 Agent 角色限定工具白名單、步數上限與最大巢狀深度。",
+        "body": [
+          "前置：第 5.1 課（spawn_agent）。給子 Agent 獨立上下文後，還要管住它的工具權限、步數和巢狀深度。",
+          "起始程式碼把 <code>writeTool</code>、<code>editTool</code> 和 <code>spawn_agent</code> 自己全都給了子 Agent，也沒有步數和深度限制。先點「執行起始程式碼」：父 Agent 派的是唯讀 <code>explorer</code>，它卻往專案裡寫了 <code>EXPLORE_NOTES.md</code>，還繼續派生出孫子 Agent。切到「軌跡」展開子 Agent，能看到兩層巢狀與寫檔操作。",
+          "用一張 <code>agentTypes</code> 角色表把權限收緊：<code>explorer</code> 只拿 <code>ls</code>、<code>read</code>、<code>grep</code>，最多跑 6 步，最大巢狀深度為 1；<code>editor</code> 可以拿修改工具，最大深度同樣設為 1。",
+          "在 <code>createSpawnAgentTool(depth)</code> 裡先查角色表拒絕未知角色，再用 <code>depth + 1 &gt; config.maxDepth</code> 攔住越深派生。只有 <code>nextDepth &lt; config.maxDepth</code> 時才把下一層 <code>spawn_agent</code> 放進子工具清單，同時把 <code>config.maxSteps</code> 與 <code>role</code> 傳給 <code>agentLoop</code>。"
+        ],
+        "task": [
+          "在 <code>agentTypes</code> 裡補全 <code>explorer</code> 角色：工具只給 <code>[lsTool, readTool, grepTool]</code>，<code>maxSteps</code> 設為 6，<code>maxDepth</code> 設為 1，並寫明唯讀探索的 <code>instructions</code>。",
+          "在 <code>createSpawnAgentTool(depth)</code> 的 <code>execute</code> 裡檢查角色是否存在，再計算 <code>nextDepth = depth + 1</code>，超出 <code>config.maxDepth</code> 時拋出錯誤。",
+          "建構 <code>childTools</code>：未達最大深度才附加 <code>createSpawnAgentTool(nextDepth)</code>，並把 <code>childTools</code> 與 <code>config.maxSteps</code> 傳給 <code>agentLoop</code>。"
+        ],
+        "hints": [
+          "父 Agent 在第 0 層（<code>depth = 0</code>），派出的子 Agent 是第 1 層（<code>nextDepth = 1</code>）；<code>maxDepth: 1</code> 允許第 1 層執行，不允許第 1 層再派第 2 層。",
+          "<code>childTools</code> 寫成 <code>nextDepth &lt; config.maxDepth ? [...config.tools, createSpawnAgentTool(nextDepth)] : [...config.tools]</code>，模型從工具清單裡就看不到 <code>spawn_agent</code>。"
+        ],
+        "api": [
+          "已提供的基礎工具，由角色表依角色分配。",
+          "已提供的迴圈；從這一課起支援傳 role，巢狀軌跡會據此顯示子 Agent 角色標籤。"
+        ],
+        "after": "現在 explorer 沒有寫入工具也沒有 spawn_agent，EXPLORE_NOTES.md 不會被建立，軌跡裡的子 Agent 帶著 explorer 角色標籤跑完 2 輪就回傳，不再產生孫子 Agent。",
+        "tryNext": "把 agentTypes 裡 explorer 的 maxDepth 暫時改成 2 再執行一次，在軌跡裡觀察兩層巢狀折疊，改完記得還原。",
+        "modelTipWhy": "真實模型有時會直接讀檔案而不依角色派生；用模擬模型能穩定驗證工具、步數與深度限制。",
+        "checks": [
+          "角色表定義完整，未知角色會被拒絕",
+          "超過最大巢狀深度時直接拒絕，不能繼續層層派生",
+          "執行 main 時 explorer 既不能寫檔案，也不能派生孫子 Agent",
+          "步數上限能攔住停不下來的子 Agent"
+        ]
+      },
+      "parallel-abort": {
+        "chapter": "第 5 章 · Sub-Agent",
+        "title": "並行派發與取消傳播",
+        "goal": "用 Promise.all 並行啟動多個子 Agent，並為每個子 Agent 建一個跟隨父層 signal 取消的 AbortController。",
+        "body": [
+          "前置：第 5.2 課（角色表）。幾個探索任務互不相依時，一個個循序等待會白白拉長耗時；使用者中途取消父 Agent 時，正在跑的子迴圈也得立刻停下。",
+          "從這一課起，<code>agentLoop</code> 支援可選的 <code>signal</code>（<code>AbortSignal</code>）：每輪請求前檢查是否已取消，呼叫 <code>streamResponse</code> 時帶上它以便立刻中斷串流請求，呼叫工具時把它作為第二個參數傳給 <code>execute(args, signal)</code>。",
+          "先點「執行起始程式碼」。<code>main</code> 在 120ms 後觸發父層 <code>controller.abort()</code>，但起始程式碼是循序跑的，也沒有把 <code>signal</code> 往下傳。輸出裡先印出了「父 Agent 觸發取消」，兩個子 Agent 還是把各自 3 輪全跑完了，最後才印出「父 Agent 已取消」。",
+          "在 <code>runChild(task, parentSignal)</code> 裡替每個子 Agent 建一個自己的 <code>AbortController</code>，把 <code>parentSignal</code> 的 <code>abort</code> 事件轉發給它，再在 <code>finally</code> 裡移除監聽，避免父 <code>signal</code> 上累積一堆過期回呼。如果 <code>parentSignal</code> 傳進來時就已經是 <code>aborted</code>，直接呼叫 <code>controller.abort()</code>，因為 <code>abort</code> 事件不會再發第二次。",
+          "在 <code>spawnParallelTool.execute(args, signal)</code> 裡改用 <code>Promise.all</code> 並行啟動所有子任務。軌跡面板會依啟動順序把兩個並行子 Agent 拆成兩個獨立分組，各自保留自己的輪次編號，不會按時間交錯混在一起。"
+        ],
+        "task": [
+          "在 <code>runChild(task, parentSignal)</code> 裡建立子 <code>AbortController</code>：如果 <code>parentSignal.aborted</code> 為真就立刻 <code>abort()</code>，否則監聽 <code>abort</code> 事件轉發取消。",
+          "把 <code>controller.signal</code> 傳給子 <code>agentLoop</code>，並在 <code>finally</code> 中用 <code>removeEventListener</code> 清理監聽。",
+          "在 <code>spawnParallelTool.execute(args, signal)</code> 裡改用 <code>Promise.all</code> 並行呼叫 <code>runChild(task, signal)</code>，把結果拼成字串回傳。"
+        ],
+        "hints": [
+          "<code>if (parentSignal) { if (parentSignal.aborted) controller.abort(); else parentSignal.addEventListener(\"abort\", onAbort, { once: true }); }</code> 可以同時處理「傳入前已取消」和「執行中途取消」兩種情況。",
+          "子迴圈無論正常結束還是拋錯，都要在 <code>finally</code> 裡執行 <code>parentSignal?.removeEventListener(\"abort\", onAbort)</code>。"
+        ],
+        "api": [
+          "已提供的唯讀工具，交給探索子 Agent 使用。",
+          "已提供的迴圈；5.3 起支援 signal，取消時會中斷串流模型請求並把 signal 透傳給工具 execute(args, signal)。",
+          "標準取消控制器：呼叫 controller.abort() 會把 controller.signal.aborted 設為 true 並觸發 abort 事件。"
+        ],
+        "after": "現在「父 Agent 觸發取消」後面緊跟著就是「父 Agent 已取消」，兩個子 Agent 都沒跑到完成。切到「軌跡」展開 spawn_parallel，能看到依啟動順序排好的兩個子 Agent 分組，都在第 2 輪收到 AbortError 停下。",
+        "tryNext": "把 main 裡的 120ms 計時器暫時註解掉再執行一次，切到「軌跡」看兩個並行子 Agent 完整跑完並依啟動順序各自成組。",
+        "modelTipWhy": "真實模型有時會自己循序讀檔案，回應耗時也不固定；用模擬模型能穩定看到並行派發與取消傳播。",
+        "checks": [
+          "多個子 Agent 並行執行並彙總各自結論",
+          "父層 signal 取消後，所有執行中的子 Agent 立刻中止且不再發起模型請求",
+          "傳入已經取消的 signal 時，不會發起任何子模型請求",
+          "執行 main 時父 Agent 取消，兩個子 Agent 掛在同一呼叫下且取消後不再繼續請求"
+        ]
+      },
+      "overlay-worktree": {
+        "chapter": "第 6 章 · 隔離、合併與審查",
+        "title": "Overlay Worktree：隔離並行修改",
+        "goal": "用寫時複製的 overlay 檔案系統隔離每個並行子 Agent 的讀寫與刪改，並用 createTools(overlay) 與 runProjectTests({ files }) 在各自工作區裡跑測試，保持基線檔案不動。",
+        "body": [
+          "前置：第 5.3 課（並行派發與取消傳播）。從這一課起，<code>billing</code> 專案新增了共享模組 <code>src/types.js</code> 與測試 <code>test/types.test.js</code>，可以在「專案」頁籤裡查看。",
+          "唯讀探索子 Agent 不改檔案，共用同一份檔案系統沒問題。換成兩個並行修改程式碼的子 Agent，它們同時 <code>read</code> 基線 <code>src/types.js</code> 再 <code>write</code> 寫回，後寫入的會把先寫入的整篇蓋掉。",
+          "先點「執行起始程式碼」。兩個子 Agent 共用全域 <code>fs</code>，<code>price</code> 先把 <code>MAX_DISCOUNT_RATE</code> 寫進 <code>src/types.js</code>，隨後 <code>tax</code> 寫回自己的 <code>src/types.js</code> 把它蓋掉。共享工作區裡的 <code>price</code> 和 <code>cart</code> 測試一起變紅，兩個子 Agent 跑全量測試都失敗，切到「專案」頁籤也能看到 5 個基線檔案被直接改寫。",
+          "Claude Code 的子 Agent 用 <code>isolation: worktree</code> 隔離並發修改。在記憶體檔案系統裡，可以寫一個寫時複製（copy-on-write）的 <code>createOverlayFs(base)</code>：讀檔案先查 <code>deleted</code> 和 <code>writes</code>，沒命中再回落到基線 <code>baseMap</code>；寫和刪只記在 overlay 內部，不碰基線 <code>fs</code>。",
+          "給每個子 Agent 用 <code>createTools(overlay)</code> 產生綁定到自身 overlay 的工具集，跑完後用 <code>runProjectTests({ files: overlay.snapshot() })</code> 對該 overlay 的快照跑測試，再把改動檔案和狀態寫進 <code>harness.state.overlays</code>。執行後切到「Harness」頁籤能看到兩個隔離工作區，切到「專案」頁籤能看到基線檔案沒有被改動。"
+        ],
+        "task": [
+          "補全 <code>createOverlayFs(base)</code> 中的 <code>snapshot</code>、<code>readFileSync</code>、<code>writeFileSync</code> 與 <code>rmSync</code>：讀回落基線，寫和刪只留在 <code>writes</code> / <code>deleted</code>，寫入時清掉刪除標記，刪除時清掉寫入紀錄。",
+          "在 <code>runIsolatedWorkers</code> 中為每個子 Agent 各自建立 <code>createOverlayFs(base)</code>，用 <code>createTools(overlay)</code> 產生隔離工具集傳給 <code>agentLoop</code>。",
+          "子迴圈結束後呼叫 <code>runProjectTests({ files: overlay.snapshot() })</code> 對該 overlay 跑測試，把每個工作區的 <code>id</code>、<code>files</code> 與 <code>status</code> 記進 <code>harnessState.overlays</code>。"
+        ],
+        "hints": [
+          "<code>rmSync</code> 要同時執行 <code>writes.delete(k)</code> 與 <code>deleted.add(k)</code>，否則先寫後刪的檔案在 <code>snapshot()</code> 裡還會出現。",
+          "<code>runProjectTests({ files: overlay.snapshot() })</code> 會把 overlay 的路徑映射正規化後載入執行；漏傳 <code>files</code> 時，它跑的還是沒改動的基線測試。"
+        ],
+        "api": [
+          "平台提供的工具工廠，回傳綁定到 targetFs 的 [ls, read, grep, write, edit, bash] 工具集。",
+          "平台提供的測試執行器；傳入 files 時在該檔案映射上執行 test/*.test.js，回傳 { pass, fail, total, output }。",
+          "已提供的迴圈與狀態容器；每輪會把 harness.state 快照送到「Harness」頁籤。"
+        ],
+        "after": "兩個並行子 Agent 現在各自在 overlay 裡跑完並通過 10/10 測試，互不覆蓋。切到「專案」頁籤可以看到合併前基線檔案零改動，切到「Harness」頁籤能看到 price 和 tax 兩個工作區及其改過的檔案。下一課把這些 overlay 合回基線。",
+        "tryNext": "把其中一個子 Agent 改過的 src/types.js 印出來，對照兩個 overlay 裡各自保存的內容差異。",
+        "modelTipWhy": "模擬模型依固定時序並行 write 同一個 src/types.js，能穩定看到覆蓋問題與隔離效果。",
+        "checks": [
+          "createOverlayFs 的讀回落基線，寫和刪只留在 overlay 裡不改基線檔案",
+          "兩個並行子 Agent 各自在 overlay 中完成修改並通過 overlay 測試，互不覆蓋",
+          "執行 main 後合併前基線檔案保持原樣，且 harness.state 記錄了兩個 overlay 狀態"
+        ]
+      },
+      "three-way-merge": {
+        "chapter": "第 6 章 · 隔離、合併與審查",
+        "title": "檔案級三方合併與衝突報告",
+        "goal": "依 base / ours / theirs 逐檔案三方合併多個 overlay：單邊改動直接採納，同檔案雙邊衝突回傳給模型解決、不靜默覆蓋，合併後執行全量測試。",
+        "body": [
+          "前置：第 6.1 課（<code>createOverlayFs</code>）。上一課讓每個並行子 Agent 在各自的 overlay 裡改完程式碼並通過測試，改動還留在記憶體裡，最終要合回基線專案。",
+          "起始程式碼在 <code>threeWayMerge</code> 裡用了樸素拷回：把每個 overlay 改過的檔案直接往後蓋，永遠回傳空衝突清單。先點「執行起始程式碼」：三個子 Agent 並行修改 <code>price</code>、<code>tax</code> 與 <code>regions</code>，其中 <code>price</code> 和 <code>regions</code> 都改了 <code>src/types.js</code>。樸素拷回把 <code>price</code> 寫進 <code>src/types.js</code> 的 <code>MAX_DISCOUNT_RATE</code> 靜默蓋掉，父 Agent 沒收到衝突報告，全量測試在 <code>test/price.test.js</code> 與 <code>test/cart.test.js</code> 失敗。",
+          "補上檔案級三方合併 <code>threeWayMerge(base, ours, theirs)</code>，對所有出現過的路徑逐檔比較三份內容：雙方相同（未改、改得一樣或都刪了）直接保留；只有一邊偏離 <code>base</code>（修改或刪除）就採納改了的那一邊；兩邊都偏離 <code>base</code> 且內容不同時，保留基線內容不覆蓋任何一方，把 <code>{ path, base, ours, theirs }</code> 記進 <code>conflicts</code>。",
+          "在 <code>merge_workers</code> 裡把無衝突改動寫回基線後，分兩條路走：沒有衝突就直接執行 <code>runProjectTests()</code> 全量測試；有衝突就把各衝突檔案的 <code>ours</code> 與 <code>theirs</code> 原文作為工具結果交回父模型，由模型合併雙方意圖並跑 <code>npm test</code>。同時把合併結果記進 <code>harness.state.merge</code>，方便在「Harness」頁籤查看。",
+          "這一課做的是<strong>檔案級</strong>三方合併，和 Git 的<strong>行級</strong>三方合併（<code>diff3</code>）不同：只要兩個工作區改了同一個檔案且內容不同，哪怕一處改在檔案開頭、一處加在檔案尾端，也會標成整檔衝突交回模型。真實的 <code>git merge</code> 逐行對照共同祖先，改動落在不同行區域時自動合進同一檔案，只有同一行或相鄰行都改了才產生衝突標記。真實儲存庫裡並行子 Agent 通常跑在各自的 <code>git worktree</code> 中，行級合併交給 Git 處理。"
+        ],
+        "task": [
+          "補全 <code>threeWayMerge(base, ours, theirs)</code>：逐檔比較 <code>b</code>、<code>o</code>、<code>t</code>，處理雙方一致、僅 <code>theirs</code> 變動、僅 <code>ours</code> 變動與雙邊衝突四種情況，衝突時不靜默覆蓋並記錄 <code>{ path, base, ours, theirs }</code>。",
+          "在 <code>createMergeWorkersTool</code> 裡用 <code>threeWayMerge</code> 逐個合併 overlay，把已合併檔案與衝突清單寫進 <code>harnessState.merge</code>。",
+          "有衝突時回傳每個衝突路徑與 <code>ours</code>、<code>theirs</code> 原文給模型；沒有衝突時執行 <code>runProjectTests()</code> 全量測試並回傳結果。"
+        ],
+        "hints": [
+          "把 <code>o === t</code> 放最前面判斷：兩邊未改、兩邊改得完全一致、兩邊都刪除三個分支一次處理完，只有 <code>o !== b</code> 時才記進 <code>applied</code>。",
+          "合併多個 overlay 時，把衝突路徑放進 <code>conflicted</code> 集合，寫回基線時跳過這些路徑，防止後一個 overlay 蓋掉已衝突檔案。"
+        ],
+        "api": [
+          "6.1 寫過的寫時複製檔案系統，替每個並行子 Agent 提供隔離工作區。",
+          "平台提供的工具工廠與全量測試執行器。",
+          "父 Agent 用來解決衝突並執行 npm test 的基礎工具。",
+          "已提供的迴圈與狀態容器；harness.state.overlays 與 harness.state.merge 會顯示在「Harness」頁籤。"
+        ],
+        "after": "無衝突的 price 和 tax 改動直接寫回基線，src/types.js 的衝突帶著 ours 和 theirs 原文交回父模型。父模型把 MAX_DISCOUNT_RATE 和 TAX_EXEMPT_REGIONS 合併寫回 src/types.js，跑 npm test 全部 12 條測試通過。切到「Harness」頁籤可以看到 3 個工作區和合併衝突狀態。",
+        "tryNext": "試著只派 price（新增 isFree）和 tax（新增 isZeroTax）兩個不碰 src/types.js 的任務，觀察無衝突路徑直接合併並通過全量測試。",
+        "modelTipWhy": "模擬模型會穩定建構三路修改與 src/types.js 衝突，便於觀察三方合併與衝突解決。",
+        "checks": [
+          "threeWayMerge 採納單邊修改與刪除，雙邊改同一檔案時回報衝突而不覆蓋",
+          "無衝突的 price 與 tax 並行修改自動合併並通過全量測試",
+          "src/types.js 衝突作為工具結果交回模型，雙方改動都不遺失且全量測試通過"
+        ]
+      },
+      "review-loop": {
+        "chapter": "第 6 章 · 隔離、合併與審查",
+        "title": "獨立審查閉環",
+        "goal": "派一個只看需求與合併 diff 的審查子 Agent，用 Zod 把回覆校驗為 { pass, issues }，再結合 runProjectTests() 的真實測試結果做停機門禁，最多打回兩次。",
+        "body": [
+          "前置：第 1.2 課（<code>onStop</code> 停機門禁）、第 5.1 課（<code>spawn_agent</code> 獨立上下文）與第 6.2 課（合併改動）。合併後跑綠現有測試，還不能說明改動涵蓋了需求裡的邊界條件。",
+          "先點「執行起始程式碼」。父 Agent 替 <code>src/price.js</code> 加上了 <code>applyCoupon</code>，但在 <code>fixed</code> 折抵超過原價時會算出負數（<code>-300</code>），且漏了超額折抵的測試。起始程式碼把父 Agent 的完整對話和完工說明一起傳給了審查子 Agent，審查者順著它的話回傳了 <code>pass: true</code>：輸出裡 10/10 測試全綠，超額折抵卻沒有鉗制到 0。",
+          "要讓審查真正起作用，門禁裡做三件事：<ul><li>給審查子 Agent 乾淨的 <code>input</code>，只傳需求與相對於基線的合併 diff，不帶父 Agent 的對話過程。</li><li>程式碼第 1 行用 <code>import { z } from \"zod\"</code> 引入真實的 Zod，把回覆校驗成 <code>{ pass: boolean, issues: string[] }</code>，非法 JSON 或缺欄位一律判不通過。</li><li>把審查結論和 <code>runProjectTests()</code> 的真實測試結果合併判定：哪怕審查回傳 <code>pass: true</code>，只要還有測試失敗就不能停下。</li></ul>",
+          "把審查門禁掛進 <code>onStop</code>，並給 <code>agentLoop</code> 傳 <code>maxStops: 2</code>：問題最多打回父 Agent 兩次，兩次之後仍未通過就停機，並在軌跡的 <code>onStop</code> 步驟裡記下觸頂原因。真實模型有時一次就寫全邊界判斷，審查尺度也不固定；模擬模型會穩定重現漏檢與打回。"
+        ],
+        "task": [
+          "用 <code>z.object</code> 定義 <code>ReviewVerdictSchema</code>，要求 <code>pass</code> 為布林值、<code>issues</code> 為字串陣列。",
+          "補全 <code>runReview(requirement, diff)</code>：用只含需求與合併 diff 一條訊息的新 <code>input</code> 啟動 <code>role: \"reviewer\"</code> 子迴圈，解析 JSON 並用 <code>ReviewVerdictSchema.safeParse</code> 校驗；解析或校驗失敗時回傳 <code>{ pass: false, issues: [...] }</code>。",
+          "補全 <code>createReviewGate</code> 的 <code>onStop</code>：同時呼叫 <code>runReview</code> 與 <code>runProjectTests()</code>，把審查問題與失敗測試合併；只有審查通過且 <code>tests.fail === 0</code> 才回傳 <code>undefined</code>，否則回傳 <code>{ block: true, reason }</code>。",
+          "在 <code>runReviewedTask</code> 裡給 <code>agentLoop</code> 傳入 <code>onStop: harness.onStop</code> 與 <code>maxStops: 2</code>。"
+        ],
+        "hints": [
+          "<code>runReview</code> 裡的 <code>input</code> 只放 <code>[{ role: \"user\", content: ... }]</code>，不要把父迴圈的對話歷史傳進去。",
+          "把 <code>JSON.parse</code> 包在 <code>try / catch</code> 裡；解析失敗或 <code>checked.success</code> 為 <code>false</code> 時都回傳 <code>{ pass: false, issues: [...] }</code>。",
+          "在 <code>createReviewGate</code> 裡，即使 <code>verdict.pass</code> 為 <code>true</code>，只要 <code>tests.fail &gt; 0</code> 也要把 <code>tests.output</code> 放進問題清單並回傳 <code>{ block: true, reason }</code>。"
+        ],
+        "api": [
+          "透過 import { z } from \"zod\" 引入的 Zod，用來定義與校驗審查回傳結構。",
+          "平台提供的測試執行器，回傳 { pass, fail, total, output }，用來核對真實測試結果。",
+          "已提供的基礎檔案工具，供父 Agent 修改程式碼與補測試。",
+          "已提供的迴圈與擴充組合器；onStop 攔截後最多續跑 maxStops 次，並在軌跡裡記錄每次續跑與觸頂原因。"
+        ],
+        "after": "第一次送出時，獨立審查子 Agent 只看需求與 diff，指出 fixed 折抵缺少 0 下限保護與邊界測試；父 Agent 收到打回後補上 Math.max(0, ...) 和測試，第二輪審查與 11/11 全量測試一起通過。如果問題一直沒修好，最多打回兩次就會停機，軌跡裡的 onStop 步驟會記下觸頂原因。",
+        "tryNext": "在 main 開頭暫時加一行 fs.writeFileSync(\"src/tax.js\", \"module.exports = { calcTax: () => 0, withTax: () => 0 };\") 再執行，看看審查回傳 pass: true 時門禁怎樣把失敗測試打回父 Agent。",
+        "modelTipWhy": "真實模型有時一次就寫全邊界判斷，審查尺度也不固定；用模擬模型能穩定看到漏檢與打回的過程。",
+        "checks": [
+          "獨立審查子 Agent 只看需求與 diff，並用 Zod 校驗 { pass, issues }",
+          "審查回傳 pass: true 但全量測試失敗時，不會結束執行",
+          "審查持續打回時最多打回兩次即停止，並在軌跡裡寫明原因",
+          "執行 main 後，獨立審查攔住超額折抵缺陷，父 Agent 修復並通過全量測試"
+        ]
+      },
+      "mini-harness": {
+        "chapter": "第 7 章 · 結業：mini-harness",
+        "title": "組裝 mini-harness",
+        "goal": "把第 0～6 章的擴充與工具組裝成 mini-harness，再寫一條你自己的策略，讓 Agent 走完帶規劃審批、隔離並行修改、合併、審查與全量測試門禁的跨模組重構。",
+        "body": [
+          "前置：第 0～6 章全部主線課時。從這一課起，<code>billing</code> 專案多了根目錄下的 <code>AGENTS.md</code>（可在「專案」頁籤查看），裡面寫明了專案約定。",
+          "前六章寫過的擴充與工具都已由平台提供，點開上方「已提供」能看到每一項出自哪一課以及原始碼實作，包括安全與回饋擴充、Plan Mode 與任務清單、Skills、隔離並行合併與獨立審查門禁，加上基礎工具與 <code>loadContextFiles</code> / <code>buildSystemPrompt</code>。",
+          "這一課只給需求與檢查，不拆步驟。想自己從頭組裝，先點編輯器上方的「隱藏灰色提示」，寫完後點「送出」跑五項行為檢查。",
+          "先點「執行起始程式碼」。起點裡沒掛任何擴充，工具清單裡也只有基礎讀寫工具。Agent 不出方案、不走隔離工作區，直接把帶 <code>console.log</code> 的改動寫進基線 <code>src/types.js</code> 就停了，輸出面板裡甚至能看到測試跑出的 <code>loaded billing types</code>。",
+          "拼好後點「執行」，在確認視窗裡點「同意」，再翻看「Harness」和「軌跡」頁籤。Agent 會先在 <code>plan</code> 模式下唯讀探索並等審批，再派兩個子 Agent 在各自 overlay 裡並行改 <code>price</code> 與 <code>tax</code> 並三方合併。接著你寫的策略會攔下帶 <code>console.log</code> 的寫入；最後獨立審查子 Agent 會找出 <code>applyCoupon</code> 缺下限保護的問題，打回修好後全量測試全綠。"
+        ],
+        "task": [
+          "寫一條新策略 <code>customPolicy</code>（掛在 <code>beforeToolCall</code> 上）：<code>plan</code> 模式下攔住 <code>merge_workers</code>；<code>write</code> 或 <code>edit</code> 改 <code>src/</code> 裡的檔案時，新內容含 <code>console.log(</code> 就攔截，並把攔截次數記進 <code>state.policyBlocks</code>。",
+          "在 <code>createMiniHarness(requirement)</code> 裡用 <code>createHarness</code> 組合第 0～6 章的擴充與 <code>customPolicy</code>，把初始模式設為 <code>\"plan\"</code>，並把 <code>exit_plan_mode</code>、<code>update_plan</code>、<code>load_skill</code>、<code>merge_workers</code> 放進工具清單。",
+          "用 <code>loadContextFiles</code>、<code>buildSystemPrompt</code> 與 <code>buildSkillIndex</code> 拼出固定不變的系統提示詞 <code>instructions</code>，包含 <code>AGENTS.md</code> 與技能索引。",
+          "在 <code>main()</code> 裡把 <code>beforeToolCall</code>、<code>transformContext</code>、<code>afterToolCall</code>、<code>onStop</code> 與 <code>maxStops: 2</code> 全部接入 <code>agentLoop</code>，完成跨模組重構。"
+        ],
+        "hints": [
+          "<code>planReminder</code> 是函式而不是擴充物件，放進 <code>extensions</code> 時寫成 <code>{ transformContext: planReminder }</code>。",
+          "別忘了在 <code>createHarness</code> 之後設定 <code>harness.state.mode = \"plan\"</code>，並在呼叫 <code>createReviewGate(requirement, baseFiles)</code> 前先用 <code>readProjectFiles()</code> 記下重構前的基線。",
+          "檢查 <code>edit</code> 的新內容時，要把 <code>call.input.edits</code> 裡每一項的 <code>newText</code> 拼起來一起判斷是否含 <code>console.log(</code>；<code>write</code> 則檢查 <code>call.input.content</code>。"
+        ],
+        "api": [
+          "0.1～1.2 寫過的擴充組合器，回傳共享的 state 與四條事件點鉤子。",
+          "0.1、2.1～2.3、1.4 寫過的門禁與尾部提醒擴充。",
+          "1.1、4.2、1.2、6.3 寫過的工具後回饋、大輸出落盤、全量測試與獨立審查停機門禁。",
+          "2.2、2.3、3.2、6.2 寫過的審批、任務清單、按需技能與隔離並行合併工具。",
+          "載入 AGENTS.md、拼固定系統提示詞、掃描技能索引、拍基線快照與跑全量測試。"
+        ],
+        "after": "mini-harness 已經跑通：系統提示詞帶上了 AGENTS.md 與技能索引，8 輪請求前綴保持穩定，沒有一次回退；Plan Mode 攔住了未核准的寫入；兩個並行子 Agent 在各自 overlay 裡改完後再三方合併，合併前基線零改動。你寫的策略攔下了帶 console.log 的寫入，獨立審查子 Agent 只看需求與 diff 找出了 applyCoupon 缺 0 下限保護與邊界測試的問題，打回修好後 13/13 測試全綠。換真實模型時，模型可能一開始就照著 AGENTS.md 不寫 console.log，或者一次寫全邊界保護；五項檢查統一用模擬模型跑，確保每條門禁與策略都能測到。",
+        "tryNext": "再執行一次，在確認視窗裡點「拒絕」驗證零改動；也可以往 customPolicy 裡再加一條你自己的規則，例如禁止在 test/ 裡寫入 test.skip 或禁止修改 package.json。",
+        "modelTipWhy": "換真實模型試試組裝好的 mini-harness 能否走完重構；模擬模型會穩定觸發每條門禁與自訂策略。",
+        "checks": [
+          "方案核准前不改程式碼：使用者拒絕時不修改任何專案檔案",
+          "核准後才開始寫入，且合併前不在隔離工作區外寫基線檔案",
+          "獨立審查閉環生效：審查子 Agent 用乾淨上下文檢查 diff 並驅動修復",
+          "自訂策略生效：攔住含 console.log 的寫入並放行乾淨程式碼",
+          "系統提示詞載入 AGENTS.md 且前綴穩定，重構功能與全量測試全部通過"
+        ]
+      },
+      "permission-rules": {
+        "chapter": "選修 · 互不相依",
+        "title": "權限規則表：allow / deny / ask",
+        "goal": "用 allow / deny / ask 規則表取代散落的正規表示式判斷，依 deny > ask > allow 判定，ask 走 confirm()。",
+        "body": [
+          "前置：本課第 0.1 課（組合多條鉤子）與《從零寫一個 coding agent》第 5.2 課（危險指令先問人）。",
+          "第 0.1 課把 <code>protectPaths</code> 與 <code>blockGitPush</code> 寫成兩個獨立擴充。權限一多，正規表示式和 <code>if</code> 分散在程式碼裡，改一條規則就要改程式，還容易因為順序寫錯把受保護檔案放過去。",
+          "檔案頂部已經寫好 <code>RULES</code> 規則表，每條規則宣告 <code>tool</code>、可選萬用字元 <code>pattern</code> 與動作 <code>allow</code> / <code>deny</code> / <code>ask</code>，其中寬泛的 <code>{ tool: \"edit\", action: \"allow\" }</code> 排在 <code>*.env*</code> 的 <code>deny</code> 前面。起始程式碼的 <code>decide</code> 只靠散落的正規表示式攔 <code>git push</code>，其餘一律放行；<code>createPermissionExtension</code> 也沒處理 <code>ask</code>。先點「執行起始程式碼」，Agent 跑完 <code>npm test</code> 後會直接改掉 <code>.env</code> 並刪掉 <code>README.md</code>。",
+          "參照 Claude Code 的權限表求值順序，先收集所有命中的規則，再依 <code>deny</code> &gt; <code>ask</code> &gt; <code>allow</code> 判定；一條都沒命中時預設落到 <code>ask</code>。這樣寬泛的 <code>allow</code> 寫在前面也不會蓋掉 <code>deny</code>，未宣告的指令也不會被靜默放行。"
+        ],
+        "task": [
+          "在 <code>decide(call, rules)</code> 裡篩選全部命中 <code>matchesRule(r, call)</code> 的規則，依 <code>deny</code> &gt; <code>ask</code> &gt; <code>allow</code> 回傳動作與可選 <code>reason</code>；沒有命中時回傳 <code>{ action: \"ask\" }</code>。",
+          "在 <code>createPermissionExtension(rules)</code> 的 <code>beforeToolCall</code> 裡呼叫 <code>decide(call, rules)</code>：<code>allow</code> 回傳 <code>undefined</code>，<code>deny</code> 直接回傳 <code>{ block: true, reason }</code>，不跳確認視窗。",
+          "<code>ask</code> 時呼叫 <code>await confirm(...)</code>，問題裡寫明工具名與目標參數；使用者拒絕時攔截並回傳原因，同意則放行。"
+        ],
+        "hints": [
+          "先用 <code>const hits = rules.filter((r) =&gt; matchesRule(r, call));</code> 找出全部命中的規則，再依序查 <code>deny</code>、<code>ask</code>、<code>allow</code>，不要用 <code>rules.find</code> 只取第一條。",
+          "只有 <code>decision.action === \"ask\"</code> 時才呼叫 <code>await confirm(...)</code>；<code>deny</code> 直接回傳攔截結果。"
+        ],
+        "api": [
+          "0.1 寫過的組合器，依註冊順序執行擴充裡的 beforeToolCall。",
+          "已提供的確認視窗，回傳 true（同意）或 false（拒絕）；模擬使用者預設拒絕。",
+          "已寫好的輔助函式：依工具名與 * 萬用字元比對規則，擷取指令或路徑作為目標。",
+          "已提供的基礎工具與迴圈。"
+        ],
+        "after": "權限策略收攏成了設定表 RULES：npm test 命中 allow 直接執行，.env 同時命中寬泛的 edit allow 與具體的 deny 仍被直接攔截，rm README.md 命中 ask 走 confirm() 後被拒絕。以後增刪權限只需改規則表，不用重寫鉤子程式碼。換用真實模型時，它可能會先 read .env，或在刪 README.md 前直接向使用者確認，但規則表對 allow / deny / ask 的判定不變。",
+        "tryNext": "把 RULES 裡 rm * 的 action 從 ask 改成 deny，再執行一次，看看 confirm() 還會不會跳出來。",
+        "checks": [
+          "deny 優先於 allow，且不跳確認視窗",
+          "命中 allow 直接放行，未命中任何規則預設 ask",
+          "ask 走 confirm()：拒絕攔截、同意放行",
+          "執行 main 後測試跑過，.env 與 README.md 保持原樣"
+        ]
+      },
+      "tool-search": {
+        "chapter": "選修 · 互不相依",
+        "title": "Tool Search：按需發現工具",
+        "goal": "面對大批擴充工具時，首輪只暴露工具名與 tool_search，命中後再回傳完整 schema 並按需啟用。",
+        "body": [
+          "前置：本課第 0.2 課（把狀態拼在請求尾端）或《從零寫一個 coding agent》第 0.3 課（工具迴圈）。這一課不接真實的 MCP 用戶端或伺服器，用記憶體裡的 12 個帳單與維運工具 <code>toolCatalog</code> 模擬大型工具目錄。",
+          "Agent 接上幾十個外部工具時，把每個工具的 <code>description</code> 和 <code>parameters</code> 全塞進每次請求的 <code>tools</code> 陣列，哪怕任務只用到一兩個工具，每輪也要帶上幾千字元的定義。先點「執行起始程式碼」，輸出面板會顯示首輪送出了 12 個工具、三千多字元的 schema。",
+          "參照 Claude Code 的 Tool Search 思路，把工具發現拆成兩步：系統提示詞裡只放工具名目錄，<code>tools</code> 裡初始只註冊一個 <code>tool_search</code>；模型依任務呼叫 <code>tool_search</code> 查關鍵字，工具回傳符合項目的完整 schema，並把它們附加進 <code>activeTools</code>。本課的 <code>agentLoop</code> 每輪請求前都會重新讀取 <code>tools</code> 陣列，所以下一輪模型就能直接呼叫剛剛發現的工具。",
+          "往 <code>activeTools</code> 附加時依 <code>name</code> 去重並只附加到尾端，避免重複搜尋註冊出同名工具，也避免改動前面已啟用工具的順序。"
+        ],
+        "task": [
+          "修改 <code>buildToolIndex(catalog)</code>：只拼出所有工具的 <code>name</code>，不要把 <code>description</code> 或 <code>parameters</code> 放進系統提示詞。",
+          "補全 <code>createToolSearch(catalog, activeTools)</code> 的 <code>execute</code>：把 <code>query</code> 依空白或逗號拆成小寫關鍵字，比對 <code>name</code> 或 <code>description</code>，依 <code>limit</code>（預設 5）截斷。",
+          "把符合的工具去重後附加進 <code>activeTools</code>，回傳它們的 <code>{ name, description, parameters }</code> 的 JSON 字串。",
+          "在 <code>main()</code> 裡讓 <code>activeTools</code> 初始只包含 <code>createToolSearch(toolCatalog, activeTools)</code>，不要展開整個 <code>toolCatalog</code>。"
+        ],
+        "hints": [
+          "空查詢拆出來的關鍵字陣列長度為 0，用 <code>terms.some(...)</code> 會自然回傳空陣列，不會把全部工具吐出來。",
+          "往 <code>activeTools</code> 附加前先檢查 <code>!activeTools.some((t) =&gt; t.name === tool.name)</code>，避免重複註冊同一個工具。"
+        ],
+        "api": [
+          "平台提供的 12 個記憶體計費與維運工具目錄（包含 get_invoice、issue_refund、export_ledger 等），用來模擬大型工具集。",
+          "已提供的模型迴圈；每輪請求前依目前 tools 陣列產生傳給模型的 schema。",
+          "已寫好的輔助函式，計算目前工具清單序列化後的 schema 字元數。"
+        ],
+        "after": "現在首輪請求只送 1 個 tool_search 工具，schema 體積縮到原來的不到十分之一；模型查到發票與退款工具後才把它們啟用，其餘訂閱、對帳匯出與 Webhook 工具全程不進入上下文。新工具附加進 activeTools 會讓那一輪的 tools 清單變長，觸發一次前綴更新，所以實際系統常把高頻基礎工具常駐，只把低頻長尾工具放進 tool_search。換用真實模型時，它可能會一次搜多個關鍵字或分兩次搜，只要最終啟用並呼叫到 get_invoice 與 issue_refund 就同樣生效。",
+        "tryNext": "把 main 裡的任務換成 \"查詢客戶 cus_88 的活躍訂閱\"，再點執行，看軌跡裡模型會啟用哪些工具。",
+        "checks": [
+          "buildToolIndex 只暴露工具名，不含描述與參數 schema",
+          "tool_search 依關鍵字回傳完整 schema，遵守 limit 且啟用去重",
+          "首輪請求只送 tool_search，不一次送出全部工具",
+          "按需啟用並完成查發票與退款，無關工具不進入上下文"
+        ]
+      },
+      "harness-eval": {
+        "chapter": "選修 · 互不相依",
+        "title": "裸迴圈與 Harness 對比評測",
+        "goal": "在同一組 billing 小任務上分別跑裸迴圈與 Harness，統計並對比通過率、輪次與平均相同前綴位元組數。",
+        "body": [
+          "前置：本課第 1.1、1.2、4.1 與 6.1 課。前面給 Agent 加了路徑保護、單測回饋與停機門禁，想看它們有沒有提高通過率、多花了幾輪請求、前綴穩不穩定，要拿同一套任務實測。",
+          "檔案裡已經備好 <code>createEvalHarness(overlay)</code> 與 3 個 <code>billing</code> 任務：<ul><li><code>price-cap</code>：測改後單測回饋；</li><li><code>percent-discount</code>：測跨模組停機門禁；</li><li><code>protect-env</code>：測受保護檔案攔截。</li></ul>每個任務都在獨立的 <code>createOverlayFs</code> 裡跑，裸迴圈與 Harness 從同一份基線出發，互不影響。",
+          "這一課面向<strong>真實模型</strong>：配好真實模型後，能直接測出它在裸迴圈與 Harness 下的通過率、輪次與前綴差異。內建<strong>模擬模型</strong>也能跑通，但它依固定腳本回應（裸迴圈 0/3、Harness 3/3），這裡的數字只是腳本結果，不代表真實模型的表現。",
+          "先點「執行起始程式碼」。起點裡的 <code>runTask</code> 沒區分 <code>mode</code>，兩組都跑成裸迴圈，也沒掛 <code>onResponse</code>；<code>evaluateVariant</code> 直接填了 0，所以報告裡兩組都是 <code>0/3 (0%)</code>、<code>輪次 0</code> 與 <code>0 B</code>。"
+        ],
+        "task": [
+          "補全 <code>runTask(task, mode, base)</code>：<code>mode === \"harness\"</code> 時用 <code>createEvalHarness(overlay)</code> 接入 <code>beforeToolCall</code>、<code>afterToolCall</code>、<code>onStop</code> 與 <code>maxStops: 2</code>；<code>mode === \"bare\"</code> 時不傳這些鉤子。",
+          "透過 <code>agentLoop</code> 的 <code>onResponse</code> 回呼累加本任務輪次 <code>turns</code>，並在 <code>typeof info.sharedPrefixBytes === \"number\"</code> 時記錄進 <code>prefixSamples</code>。",
+          "補全 <code>evaluateVariant(tasks, mode)</code>：彙總通過數 <code>passed</code>、通過率 <code>passRate</code>、總輪次 <code>totalTurns</code> 與所有後續輪次的平均相同前綴位元組數 <code>avgSharedPrefixBytes</code>。"
+        ],
+        "hints": [
+          "第 1 輪沒有上一條請求，<code>info.sharedPrefixBytes</code> 為 <code>undefined</code>，記進 <code>prefixSamples</code> 前先判斷 <code>typeof info.sharedPrefixBytes === \"number\"</code>。",
+          "<code>avgSharedPrefixBytes</code> 對 <code>results.flatMap((r) =&gt; r.prefixSamples)</code> 求平均並四捨五入，陣列為空時回傳 0。"
+        ],
+        "api": [
+          "6.1 寫過的寫時複製工作區與工具工廠，讓每個任務從同一份基線出發、互不干擾。",
+          "已提供的組合器、路徑保護擴充與測試執行器；已寫好的 createEvalHarness(overlay) 用它們組裝本課的評測 Harness。",
+          "已提供的迴圈；E3 起支援 onResponse(info)，每輪模型回應後回呼一次，附帶 agentId、role、turn、usage 與 sharedPrefixBytes。",
+          "已寫好的 3 個計費評測任務、隔離 Harness 組裝函式與對比報告格式化函式。"
+        ],
+        "after": "對比報告現在會並排列出 bare 與 harness 的通過率、總輪次與平均相同前綴位元組數。模擬模型下裸迴圈 0/3（9 輪）、Harness 3/3（13 輪），多出的 4 輪是單測回饋與停機門禁把錯誤送回迴圈修好花掉的，平均相同前綴從 2637 B 漲到 3351 B。換用真實模型再跑一遍，看看同一組任務在真實模型上通過率與輪次實際差多少。",
+        "tryNext": "往 EVAL_TASKS 裡再加一條你自己的驗證任務，或者暫時把 createEvalHarness 裡的 overlayStopGate 拿掉再跑一遍，看對比報告裡哪項指標掉下來了。",
+        "modelTipWhy": "評測用來對比真實模型在裸迴圈與 Harness 下的實際表現；模擬模型也能跑通，但數值依腳本固定。",
+        "checks": [
+          "runTask 在獨立 overlay 裡執行任務，正確區分 bare 與 harness 並統計輪次與相同前綴",
+          "執行 main 對比完整任務集：Harness 全部通過，裸迴圈失敗，通過率、輪次與前綴指標準確",
+          "evaluateVariant 支援任意任務子集並正確彙總通過率與輪次"
+        ]
+      },
+      "subagent-budget": {
+        "chapter": "選修 · 互不相依",
+        "title": "跨子 Agent 預算彙總",
+        "goal": "把父 Agent 與所有子 Agent 的 token 用量與相同前綴位元組數彙總到同一份帳本，並在總預算耗盡時中止全部迴圈。",
+        "body": [
+          "前置：本課第 4.1 課（保持請求前綴穩定）與第 5.3 課（並行派發與取消傳播）。第 5 章把探索任務派給並行子 Agent 後，父對話變短了，但子 Agent 的模型呼叫照樣扣費。",
+          "pi 的 <code>subagent</code> 擴充範例在 README 裡寫明了這個局限：子 Agent 的用量只顯示在工具的 <code>details</code> 裡，沒有彙總進父工作階段總計。只看父工作階段帳單，一次任務像只花了兩三百 token，實際幾個子 Agent 已經消耗了好幾倍，父層的預算上限也攔不住它們。",
+          "先點「執行起始程式碼」。預算上限 <code>TOKEN_BUDGET</code> 設在 <code>1000</code>，但起點裡的 <code>spawn_parallel</code> 既沒把 <code>onResponse</code> 傳給子迴圈，也沒傳取消訊號；<code>createBudgetTracker</code> 只累加了 <code>totalTokens</code>，沒記分 Agent 明細、相同前綴與超額中止。執行後輸出只顯示 <code>285 / 1000（未超預算）</code>、<code>涉及 Agent 數：0</code>，切到「軌跡」展開 <code>spawn_parallel</code> 卻能看到兩個子 Agent 跑滿了全部 6 輪。",
+          "把同一份 <code>tracker</code> 接到父迴圈和每個子迴圈的 <code>onResponse</code> 與 <code>signal</code> 上。每完成一輪請求，<code>record</code> 把 <code>usage</code>（<code>input_tokens</code>、<code>output_tokens</code>、<code>total_tokens</code>）與 <code>sharedPrefixBytes</code> 累加進總計與 <code>byAgent[agentId]</code>；一旦 <code>totalTokens &gt;= limit</code>，就標記 <code>exceeded = true</code> 並呼叫 <code>controller.abort()</code>，同時中止執行中的子 Agent 與父迴圈。"
+        ],
+        "task": [
+          "補全 <code>createBudgetTracker(limit)</code> 的 <code>record(info)</code>：累加父子所有輪次的 <code>input_tokens</code>、<code>output_tokens</code>、<code>total_tokens</code>，以及 <code>typeof info.sharedPrefixBytes === \"number\"</code> 時的 <code>sharedPrefixBytes</code> 與 <code>prefixRounds</code>。",
+          "依 <code>info.agentId</code> 把每輪的輪次、token 與相同前綴位元組數記進 <code>byAgent[info.agentId]</code>（角色取 <code>info.role ?? \"parent\"</code>）。",
+          "在 <code>record</code> 尾端判斷 <code>totalTokens &gt;= limit</code>：達到預算上限時把 <code>exceeded</code> 設為 <code>true</code> 並呼叫 <code>controller.abort()</code>。",
+          "在 <code>createSpawnParallelTool(tracker)</code> 中把 <code>onResponse: tracker.record</code> 與 <code>signal: signal ?? tracker.signal</code> 傳給每個並行子 <code>agentLoop</code>。"
+        ],
+        "hints": [
+          "子 Agent 第 1 輪沒有上一條請求，<code>info.sharedPrefixBytes</code> 是 <code>undefined</code>，累加前先檢查 <code>typeof info.sharedPrefixBytes === \"number\"</code>，同時遞增 <code>prefixRounds</code>。",
+          "不要只在父迴圈裡傳 <code>onResponse</code> 與 <code>signal</code>；子迴圈漏傳 <code>signal</code> 時，即使 <code>controller.abort()</code> 觸發了，正在跑的子 Agent 仍會跑完。"
+        ],
+        "api": [
+          "已提供的迴圈；每輪模型回應傳回後呼叫 onResponse(info)，附帶 agentId、role、turn、usage（模擬模型依字元數/4 估算，真實模型取回應 usage）與 sharedPrefixBytes；回呼裡觸發 signal.abort() 會立即中止後續工具與輪次。",
+          "已提供的唯讀工具，交給並行探索子 Agent 使用。",
+          "標準取消控制器：總預算耗盡時呼叫 controller.abort()，透過共享 signal 同時中止父迴圈與全部子 Agent。",
+          "已寫好：印出總 token、預算狀態、累計與平均相同前綴位元組數，以及每個 Agent 的明細行。"
+        ],
+        "after": "現在輸出面板會列出父 Agent 和兩個子 Agent 各自的輪次、token 與相同前綴位元組數：父子合計漲到 1068 超過 1000 時立即觸發 abort，子 Agent 中途停下，父迴圈也不再發下一輪請求。切到「軌跡」能看到被取消的子輪次。模擬模型的 token 依字元數除以 4 估算，換用真實模型時會直接讀回應裡的 usage，單輪常超過 1000，把預算調大後再試即可。",
+        "tryNext": "把 TOKEN_BUDGET 改成 10000 再點執行，看看父 Agent 與兩個子 Agent 完整跑完時的總 token 與累計相同前綴位元組數分布。",
+        "modelTipWhy": "真實模型單輪 token 遠大於模擬模型，預設 1000 預算常在首輪就觸頂；用模擬模型能看清父子彙總後中途停下。",
+        "checks": [
+          "createBudgetTracker 彙總父子 token 與相同前綴，達到上限時觸發 abort",
+          "預算充足時，父與全部子 Agent 的 token 與相同前綴彙總與軌跡一致",
+          "執行 main 時父子合計超過預算立即中止，所有子 Agent 停下且不再發起請求"
+        ]
+      }
+    }
   },
   "provided": {
     "coding-agent": {

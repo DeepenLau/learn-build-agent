@@ -97,7 +97,44 @@
         "goal": "Agent を UI に接続する：進捗イベント、人間向けの diff 表示、UI がないときの確認処理"
       }
     },
-    "agent-harness": {}
+    "agent-harness": {
+      "0": {
+        "title": "Harness の骨格",
+        "goal": "複数のフックをパイプラインに合成し、毎回リクエスト末尾へ動的な状態を添える"
+      },
+      "1": {
+        "title": "フィードバック・停止ゲート・ロールバック",
+        "goal": "編集後にモジュールテストを自動実行し、終了前に全テストを確認し、失敗時のスナップショット復元と重複呼び出し遮断を入れる"
+      },
+      "2": {
+        "title": "モードとタスクリスト",
+        "goal": "ツール一覧を変えずに読み取り専用の計画モードを作り、承認後に実行へ切り替え、タスクリストで複数手順を追う"
+      },
+      "3": {
+        "title": "Skills",
+        "goal": "システムプロンプトにはスキル一覧だけを置き、必要なときだけ本文と参照ファイルを読み込む"
+      },
+      "4": {
+        "title": "コンテキスト予算とプレフィックス安定化",
+        "goal": "連続リクエスト間の共通プレフィックスバイト数を測り、巨大出力の退避・旧結果のバッチ削減・圧縮後の状態復元を実装する"
+      },
+      "5": {
+        "title": "Sub-Agent",
+        "goal": "独立コンテキストで探索を委譲し、ロール別に権限とネスト深度を制限してキャンセル信号を伝播させる"
+      },
+      "6": {
+        "title": "分離・マージ・レビュー",
+        "goal": "並列サブ Agent に分離ワークスペースを割り当て、ファイル単位の 3-way マージと独立レビューのループを組む"
+      },
+      "7": {
+        "title": "修了課題",
+        "goal": "要件とチェック項目だけを手がかりに mini-harness を組み立て、独自のポリシーを 1 つ追加する"
+      },
+      "E": {
+        "title": "選択（各課は独立）",
+        "goal": "権限ルール表、Tool Search、素のループと Harness の比較評価、サブ Agent 横断の予算集計"
+      }
+    }
   },
   "lessons": {
     "build-agent": {
@@ -2511,7 +2548,922 @@
         ]
       }
     },
-    "agent-harness": {}
+    "agent-harness": {
+      "hook-pipeline": {
+        "chapter": "第 0 章 · Harness の骨格",
+        "title": "複数のフックを合成する",
+        "goal": "複数の beforeToolCall フックを登録順に実行し、最初のブロック結果で短絡リターンする createHarness を書く。",
+        "body": [
+          "前提：『ゼロから作る coding agent』第 5.1 課（ツールフック）と第 5.3 課（保護パス）。このコースでは <code>readTool</code>、<code>writeTool</code>、<code>editTool</code>、<code>bashTool</code>、<code>agentLoop</code> をそのまま提供するため、書き直す必要はありません。",
+          "Harness とはモデルループの外側に置くプログラムで、決まったイベントポイントごとに「モデルに何を見せるか」「何を許可するか」「いつ完了とみなすか」「どの作業を別 Agent へ任せるか」を制御します。まずは最初のイベントポイント <code>beforeToolCall</code> を組み立てます。",
+          "ファイルにはすでに独立した 2 つのルールが書いてあります。<code>protectPaths</code> は <code>.env</code>・<code>.git/</code>・<code>node_modules/</code> の変更を禁止し、<code>blockGitPush</code> は <code>git push</code> を止めます。スターターの <code>createHarness</code> はコールバック変数を 1 つしか持たないため、後から登録した <code>blockGitPush</code> が <code>protectPaths</code> を上書きしてしまいます。まず「スターターを実行」を押すと、Agent がそのまま <code>.env</code> の秘密鍵を書き換えてしまいます。",
+          "pi の拡張合成ルールにならい、<code>beforeToolCall</code> はゲートパイプラインとして動かします。各拡張の <code>beforeToolCall(call, state)</code> を登録順に呼び出し、どれかが <code>{ block: true, reason }</code> を返した時点で即座に短絡リターンして後続の拡張とツール実行を止めます。すべて通過した場合だけ <code>undefined</code> を返します。"
+        ],
+        "task": [
+          "<code>createHarness</code> の <code>beforeToolCall</code> 内で <code>options.extensions</code> を順に走査します。",
+          "<code>beforeToolCall</code> を持たない拡張はスキップし、残りを <code>await ext.beforeToolCall(call, state)</code> で順番に呼び出します。",
+          "戻り値の <code>block</code> が true なら即座にそのオブジェクトを返し、ループ終了までブロックされなければ <code>undefined</code> を返します。"
+        ],
+        "hints": [
+          "拡張のフックは非同期関数の場合があるため、呼び出し時に <code>await</code> を付けます。",
+          "<code>{ block: false }</code> を誤ってブロック扱いしないよう、<code>if (verdict &amp;&amp; verdict.block) return verdict;</code> と判定します。"
+        ],
+        "api": [
+          "提供コードの基本ファイル・コマンドツール。メモリ上の billing プロジェクトを操作します。",
+          "提供コードのモデルループ。beforeToolCall が { block: true, reason } を返すと今回のツール呼び出しを遮断します。",
+          "1 つの拡張のゲートフック（同期・非同期の両対応）。許可するときは undefined を返します。"
+        ],
+        "after": "2 つのルールが上書きし合わず、登録順にどちらも機能します。最初のブロックで短絡するため、後続の拡張やツールは実行されません。以降の章でさらに多くのイベントポイントを createHarness に追加していきます。",
+        "tryNext": "main のユーザーメッセージを \"変更をリモートへプッシュして\" に書き換え、2 番目のルール blockGitPush が git push を止めることを確認しましょう。",
+        "checks": [
+          "複数のフックが上書きし合わず同時に機能する",
+          "最初のブロック結果で短絡し、後続の拡張を呼び出さない",
+          "非同期フックに対応し、ブロックされなければ次へ進む",
+          "main 実行後も .env が変更されない"
+        ]
+      },
+      "tail-reminder": {
+        "chapter": "第 0 章 · Harness の骨格",
+        "title": "リクエスト末尾に状態を添える",
+        "goal": "transformContext で新しい配列を返し、システムプロンプトも永続会話も変えずに最新の harness.state を末尾リマインダーとして渡す。",
+        "body": [
+          "前提：『ゼロから作る coding agent』第 4.3 課（コンテキスト圧縮）。両コースとも <code>transformContext</code> を使いますが挙動が異なります。前のコースでは戻り値で元の <code>input</code> を置き換えますが、このコースの <code>agentLoop</code> は戻り値を今回のリクエストだけに使い、永続的な会話履歴は変えません。上部の「提供コード」から <code>agentLoop</code> と <code>createHarness</code> の実装を確認できます。",
+          "実行中、現在のモードや読み込み済みファイル一覧など <code>harness.state</code> はステップごとに変化します。動的状態を <code>instructions</code> に書くと毎ターンシステムプロンプトが変わり、スターターのように永続 <code>input</code> へ直接 <code>push</code> すると、第 1 ターンに 1 件、第 2 ターンに 2 件と増えていき、第 3 ターンでは古いリマインダーが履歴に 3 件も溜まります。",
+          "まず「スターターを実行」を押し、出力パネルのリマインダー件数を確認してください。続いて「トレース」で第 3 ターンの生リクエストを開くと、3 件の <code>&lt;system-reminder&gt;</code> が履歴に混ざっています。",
+          "<code>transformContext</code> から新しい配列を返して末尾に最新状態だけを添えれば、モデルは毎ターン最新のリマインダー 1 件だけを受け取り、システムプロンプトは固定のまま、永続 <code>input</code> にもリマインダーが残りません。"
+        ],
+        "task": [
+          "<code>tailReminder(input, state)</code> を修正し、渡された <code>input</code> 配列を変更しないようにします。",
+          "<code>input</code> の全要素をそのまま含み、末尾に <code>{ role: \"user\", content: formatReminder(state) }</code> を追加した新しい配列を返します。"
+        ],
+        "hints": [
+          "スプレッド構文 <code>[...input, { role: \"user\", content: formatReminder(state) }]</code> なら元の配列を変えずに新しい配列を作れます。",
+          "既存メッセージの順序を崩さないよう、リマインダーは先頭ではなく配列の末尾に置きます。"
+        ],
+        "api": [
+          "0.1 で書いた合成関数。この課からは transformContext も登録順にチェーン実行します。",
+          "提供コードのループ。transformContext の戻り値は今回のリクエストだけに使い、永続 input は上書きしません。",
+          "提供コード。billing プロジェクト内のファイルを読み込みます。"
+        ],
+        "after": "「トレース」で第 2・第 3 ターンの生リクエストを開いてみましょう。前のターンの古いリマインダーは消え、末尾には最新の readFiles を反映した 1 件だけが付き、永続会話内のリマインダー数は 0 になります。リクエストビューだけを変え、履歴に一時状態を入れない設計が第 4 章のプレフィックス安定化につながります。",
+        "tryNext": "tailReminder でリマインダーを配列の先頭に置くように変え、トレース各ターンの「追加」「削減」がどう変わるか観察してみましょう。",
+        "checks": [
+          "渡された input 配列を変更しない",
+          "最新状態を反映したリマインダーをリクエスト末尾に付与する",
+          "各ターンのリクエストには最新リマインダーが 1 件だけで、システムプロンプトは不変",
+          "永続的な会話履歴にリマインダーを残さない"
+        ]
+      },
+      "module-tests": {
+        "chapter": "第 1 章 · フィードバック・停止ゲート・ロールバック",
+        "title": "編集後に該当モジュールテストを自動実行する",
+        "goal": "afterToolCall を使い、edit/write のたびに該当モジュールのテストを自動実行して結果をツール出力に付け、isError を更新する。",
+        "body": [
+          "前提：第 0.1 課（<code>createHarness</code>）。この課から <code>agentLoop</code> と <code>createHarness</code> に <code>afterToolCall</code> イベントポイントが追加され、ツールの戻り値を登録順にチェーン加工できます。「提供コード」で実装を確認できます。",
+          "Agent に <code>src/price.js</code> の <code>applyDiscount</code> へ 50% の割引上限を入れさせます。渡すのはファイル読み書きツールだけです。スターターの <code>afterToolCall</code> は何もしないため、Agent が最初の編集で式を誤り（<code>1 -</code> が抜ける）、ツールが「置換しました」と返しただけで完了と判断して終了し、<code>test/price.test.js</code> が失敗したまま残ります。まず「スターターを実行」して結果を確認しましょう。",
+          "モジュール単位のフィードバックを <code>afterToolCall</code> に組み込みます。<code>edit</code> または <code>write</code> が <code>src/x.js</code> や <code>test/x.test.js</code> の変更に成功するたびに、<code>node --test test/x.test.js</code>（テストランナーの <code>only</code> 相当でそのモジュールだけを実行）を走らせ、テスト出力をツール結果の後ろに連結し、失敗時は <code>isError</code> を <code>true</code> にします。",
+          "これでモデルは自分でテスト実行を判断しなくても、コードを壊した瞬間にツール結果でエラーを見られます。ツール呼び出し自体がすでにエラーだった場合や、<code>README.md</code> のように対応テストがないファイルはそのまま <code>undefined</code> を返します。"
+        ],
+        "task": [
+          "<code>moduleTests.afterToolCall</code> で、すでにエラーになった呼び出し（<code>event.isError</code>）と <code>edit</code>/<code>write</code> 以外のツールをスキップします。",
+          "用意済みの <code>findTestFile(event.input.path)</code> で対応テストファイルを探し、見つからなければ <code>undefined</code> を返します。",
+          "<code>await runCommand(\"node --test \" + testFile)</code> を実行し、テスト出力を元の <code>event.output</code> に連結して <code>isError: res.exitCode !== 0</code> を持つ <code>{ output, isError }</code> を返します。"
+        ],
+        "hints": [
+          "<code>afterToolCall</code> が受け取るのは <code>{ toolName, input, output, isError }</code> です。テスト実行後は <code>{ output: event.output + \"\\n\\n\" + res.output.trim(), isError: res.exitCode !== 0 }</code> を返します。",
+          "ファイルを変更するのは <code>edit</code> と <code>write</code> だけです。<code>read</code> や <code>event.isError</code> が true の呼び出しを必ず除外してください。"
+        ],
+        "api": [
+          "0.1 で書いた合成関数。この課からは afterToolCall を登録順にチェーン実行します。",
+          "提供コードのループ。afterToolCall から部分パッチを返すと output と isError を書き換えられます。",
+          "提供コード。模擬シェルでコマンドを実行し、{ exitCode, output } を返します。",
+          "提供コードの基本ファイルツール。メモリ上の billing プロジェクトを操作します。"
+        ],
+        "after": "これで edit/write のたびに該当モジュールのテスト結果がツール出力に付いて返ります。最初に 1 - を書き落としても edit 結果の失敗アサーションを見てすぐ式を直し、テストを通せます。次の課では、単一モジュールだけでは防げない別モジュールへのリグレッションを扱います。",
+        "tryNext": "「トレース」で第 2 ターンと第 3 ターンの edit 呼び出しを開き、失敗時と成功時に添付されたテスト出力を見比べてみましょう。",
+        "checks": [
+          "edit/write 後に対応するモジュールテストだけを実行して出力を連結し、失敗時は isError を true にする",
+          "read・既にエラーの呼び出し・対応テストがないファイルではテストを実行しない",
+          "main 実行時、モデルが失敗フィードバックを受け取って src/price.js を修正する"
+        ]
+      },
+      "stop-gate": {
+        "chapter": "第 1 章 · フィードバック・停止ゲート・ロールバック",
+        "title": "停止ゲート：全テスト通過まで終わらせない",
+        "goal": "モデルが終了しようとする前に onStop で全テストを実行し、失敗結果をループへ戻して続行させ、maxStops で連続続行回数を制限する。",
+        "body": [
+          "前提：第 1.1 課（<code>afterToolCall</code> のモジュールテスト）。この課から <code>agentLoop</code> と <code>createHarness</code> に <code>onStop</code> イベントポイントと <code>maxStops</code> 上限（デフォルト 3 回）が加わります。Claude Code の <code>Stop</code> フックや pi の <code>finishTurn</code> / <code>agent_before_settle</code> に相当します。",
+          "モジュール単位のフィードバックは高速ですが、他モジュールへのリグレッションは見逃します。今回は <code>src/price.js</code> の <code>applyDiscount</code> をパーセント指定（<code>10</code> で 10% 割引）に変え、<code>test/price.test.js</code> を更新させます。スターターには 1.1 の <code>moduleTests</code> はありますが <code>onStop</code> がありません。「スターターを実行」すると、Agent は <code>test/price.test.js</code> が通った時点で完了宣言しますが、<code>applyDiscount</code> を呼ぶ <code>test/cart.test.js</code> が壊れています。",
+          "モデルがそのターンでツールを呼ばず終了しようとすると、<code>agentLoop</code> は <code>onStop</code> を実行します。複数拡張の <code>onStop</code> は介入境界として合成され、全拡張を走らせて 1 つでも <code>{ block: true, reason }</code> を返せば、理由をまとめたユーザーメッセージをループへ戻して修正を続けさせます。",
+          "直せない失敗で無限ループしないよう、連続強制続行は <code>maxStops</code>（デフォルト 3 回）で打ち切り、各続行と上限到達の理由をトレースへ記録します。"
+        ],
+        "task": [
+          "<code>stopGate.onStop</code> 内で <code>await runCommand(\"npm test\")</code> を呼び、全テストを実行します。",
+          "<code>res.exitCode !== 0</code> のときはテストエラーを含めた <code>{ block: true, reason }</code> を返し、全通過なら <code>undefined</code> を返します。",
+          "<code>main</code> で <code>agentLoop</code> を呼ぶ際に <code>onStop: harness.onStop</code> と <code>maxStops: 3</code> を渡します。"
+        ],
+        "hints": [
+          "1.1 のように <code>test/price.test.js</code> 単体ではなく、<code>await runCommand(\"npm test\")</code> で全テストを実行します。",
+          "<code>main()</code> で <code>agentLoop</code> に <code>onStop: harness.onStop</code> を渡し忘れると、書いたフックが呼ばれません。"
+        ],
+        "api": [
+          "この課から onStop を合成します。全拡張の onStop を実行し、ブロック理由をすべて結合して返します。",
+          "モデルの終了前に onStop を実行し、{ block: true, reason } なら最大 maxStops 回（既定 3）まで続行させます。",
+          "提供コード。billing プロジェクトの全テストを実行し、{ exitCode, output } を返します。"
+        ],
+        "after": "「トレース」で流れを確認しましょう。第 4 ターンでモデルが完了宣言した直後に onStop が npm test を実行し、test/cart.test.js の失敗を第 5 ターンへ返しています。モデルが src/cart.js を直して全テストが緑になって初めて終了します。直らない場合は 3 回続行した時点で自動停止し、上限到達の理由がトレースに残ります。",
+        "tryNext": "main の先頭に fs.writeFileSync(\"src/tax.js\", \"module.exports = {};\") を入れて tax モジュールを壊し、maxStops を 1 にしてトレースの onStop 上限記録を見てみましょう。",
+        "modelTipWhy": "実モデルは applyDiscount の呼び出し元を自分から検索して一緒に直してしまうことが多く、別モジュールへのリグレッションによる停止ゲート発動を再現しにくいためです。",
+        "checks": [
+          "全テストに失敗があれば停止をブロックし、全通過なら許可する",
+          "main 実行時、停止ゲートが別モジュールのリグレッションをループへ戻して全テストを通す",
+          "テストが直らない場合、続行上限に達すると自動停止しトレースに理由を記録する"
+        ]
+      },
+      "snapshot-rollback": {
+        "chapter": "第 1 章 · フィードバック・停止ゲート・ロールバック",
+        "title": "書き込み前スナップショットと失敗時ロールバック",
+        "goal": "beforeToolCall でファイル書き込み前に直近のグリーン状態スナップショットを保存し、onStop が続行上限に達してもテスト失敗のままなら自動で復元する。",
+        "body": [
+          "前提：第 1.2 課（<code>onStop</code> 停止ゲート）。<code>maxStops</code> で無限続行は止められましたが、ゲートが諦めたあとに中途半端な壊れた変更がプロジェクトに残る問題があります。",
+          "この課の依頼は意図的に矛盾させています：「<code>src/price.js</code> の <code>formatMoney</code> を小数点なし（例：<code>$12</code>）に変更してください。テストファイルは変更しないでください」。既存テストは <code>$12.50</code> を検証しているため、テストを触らずに通すことはできません。スターターの <code>snapshotRollback</code> は空です。「スターターを実行」して「プロジェクト」タブを見ると、上限到達で止まった後も <code>src/price.js</code> が壊れたまま残っています。",
+          "pi の <code>git-checkpoint</code> や OpenCode のスナップショット復元と同じ考え方なら、仮想ファイルシステムでも 2 つのイベントポイントで安全に復元できます。<code>edit</code>/<code>write</code> 実行前の <code>beforeToolCall</code> で毎回 <code>npm test</code> を走り、全テスト通過時だけ <code>state.lastGreen</code> を更新すれば、壊れた途中状態で直近のグリーン状態が上書きされません。",
+          "<code>onStop(event, state)</code> では通常の再試行中に介入せず、<code>stopGate</code> に修正を促させます。<code>event.stopCount &gt;= event.maxStops</code> かつ全テストが依然失敗のときだけゲート断念と判断し、<code>restoreSnapshot(state.lastGreen)</code> で全ファイルを復元し、途中で作られた余分なファイルも削除します。"
+        ],
+        "task": [
+          "<code>snapshotRollback.beforeToolCall</code> で <code>edit</code>/<code>write</code> 以外をスキップし、書き込み前に <code>npm test</code> を実行して <code>exitCode === 0</code> のときだけ <code>takeSnapshot()</code> を <code>state.lastGreen</code> に保存します。",
+          "<code>snapshotRollback.onStop</code> で <code>npm test</code> を実行し、失敗かつ <code>event.stopCount &gt;= event.maxStops</code> かつ <code>state.lastGreen</code> がある場合に <code>restoreSnapshot(state.lastGreen)</code> を呼んで <code>state.rolledBack = true</code> にします。",
+          "復元後に <code>{ block: true, reason }</code> を返し、上限到達によるロールバック停止をループへ明示します。"
+        ],
+        "hints": [
+          "必ず <code>res.exitCode === 0</code> を確認してから <code>state.lastGreen</code> を更新してください。でないと 2 回目の書き込み前に壊れた状態が元のグリーンスナップショットを上書きしてしまいます。",
+          "<code>onStop</code> では <code>event.stopCount &gt;= event.maxStops</code> を必ずチェックします。省くと初回失敗で即ロールバックしてしまい、モデルに修正の機会がなくなります。"
+        ],
+        "api": [
+          "ファイル内に用意済みのメモリスナップショット補助関数。src/ と test/ 配下の全ファイルを読み書きし、余分なファイルを削除します。",
+          "event は { text, input, stopCount, maxStops } を持ち、stopCount >= maxStops で続行枠を使い切ったことを示します。",
+          "提供コード。billing プロジェクトの全テストを実行します。"
+        ],
+        "after": "「プロジェクト」タブを見ると差分はゼロで、src/price.js は元の toFixed(2) に戻り、npm test も通っています。途中でテストが通ったまま進んだ段階があれば、次の書き込み前にそこが新しい lastGreen として保存されるため、壊した部分だけを巻き戻せます。",
+        "tryNext": "main の maxStops を 1 に変え、出力パネルとトレースでロールバックが発動するターンがどう変わるか確認しましょう。",
+        "checks": [
+          "書き込み前に全テスト通過時だけスナップショットを更新し、赤のときは直近グリーンを上書きしない",
+          "続行上限前はロールバックせず、上限到達時にまだ失敗していれば直近グリーンを復元し余分なファイルを削除する",
+          "main 実行時、停止ゲートが断念したあとの billing プロジェクトは直近グリーンスナップショットと一致する"
+        ]
+      },
+      "doom-loop": {
+        "chapter": "第 1 章 · フィードバック・停止ゲート・ロールバック",
+        "title": "重複呼び出しの遮断（Doom Loop 対策）",
+        "goal": "beforeToolCall でターンをまたいで直近 3 回のツール呼び出しを追跡し、引数のキー順と空白を正規化したうえで 3 回目の重複呼び出しを遮断する。",
+        "body": [
+          "前提：第 0.1 課（<code>beforeToolCall</code> ゲート）。実務では、存在しないシンボルやエラーに固執してモデルが同じ失敗ツール呼び出しを延々と繰り返し、ステップ上限を使い切ることがあります。この課では <code>src/price.js</code> に存在しない <code>calcDiscount</code> を編集させます（実際の関数名は <code>applyDiscount</code> です）。",
+          "まず「スターターを実行」して「トレース」の 6 ターンを確認しましょう。モデルは毎ターン <code>edit</code> を呼び、第 2 ターンでは引数のキー順を変え、第 3 ターンでは文字列に余計な空白を混ぜます。スターターはターン横断の記録も引数の正規化もしていないため、上限まで空回りします。",
+          "OpenCode の <code>doom_loop</code> 検知（しきい値 <code>DOOM_LOOP_THRESHOLD = 3</code>）は公開 issue で素朴な実装の 2 つの盲点が報告されています。1 つ目はターン横断の盲点（Issue #25254）で、単一 assistant メッセージ内しか見ないと 1 ターン 1 呼び出しの 3 連続を見逃します。2 つ目は生 JSON 文字列比較の盲点（Issue #32187）で、<code>JSON.stringify(call.input)</code> を直接比べるとキー順の変更や余分な空白ですり抜けます。",
+          "この 2 つを塞ぎます。ターンをまたいで直近 3 件の呼び出し署名を <code>state.recentCalls</code> のスライディングウィンドウに保持し、シリアライズ前に <code>normalizeInput</code> でオブジェクトのキーを再帰ソートして文字列の前後空白と連続空白を揃えます。3 回連続で同じ署名になったら <code>{ block: true, reason }</code> を返して別手段へ切り替えさせます。"
+        ],
+        "task": [
+          "<code>normalizeInput(value)</code> を完成させます。文字列は <code>trim()</code> して連続空白を半角スペース 1 つに圧縮、配列は各要素を再帰変換、オブジェクトはキー名順に並べて各値を再帰処理します。",
+          "<code>doomLoopBreaker.beforeToolCall</code> で <code>state.recentCalls</code> に今回の署名を追加し、長さが <code>THRESHOLD</code>（3）を超えたら <code>shift()</code> で最古の 1 件を除きます。",
+          "ウィンドウ長が 3 かつ 3 件の署名がすべて一致したら <code>{ block: true, reason }</code> を返して 3 回目の重複呼び出しを止めます。"
+        ],
+        "hints": [
+          "文字列の正規化は <code>value.trim().replace(/\\s+/g, \" \")</code>、オブジェクトのソートは <code>null</code> と配列を除外して <code>Object.keys(value).sort()</code> を使います。",
+          "<code>if (recent.length &gt; THRESHOLD) recent.shift();</code> を忘れないでください。ウィンドウを切り詰めないと、以前に別のツール呼び出しがあった場合に <code>recent.every(...)</code> がずっと <code>false</code> になります。"
+        ],
+        "api": [
+          "ツール実行のたびに事前発火します。state は 1 回の実行内でターンをまたいで共有されます。",
+          "提供コードの基本ファイルツール。3 回目の重複 edit が遮断されると、モデルは read に切り替えて原文を確認します。"
+        ],
+        "after": "トレースを見ると、1・2 回目の edit は実行されてエラーになり、キー順変更と空白追加を伴う 3 回目の edit が beforeToolCall に遮断されています。直後にモデルが read で src/price.js を読み、正しい関数名 applyDiscount を見つけています。",
+        "tryNext": "THRESHOLD を 2 に変えて再実行し、キー順が変わった 2 回目の edit がその場で遮断されるか試してみましょう。",
+        "modelTipWhy": "実モデルは oldText 不一致が出るとすぐ read で原文を確認することが多く、3 回連続で同じ失敗をしにくいため、モックモデルで遮断の挙動を安定して確認できます。",
+        "checks": [
+          "ターンをまたぐ 3 回連続の同一呼び出しを 3 回目で遮断し、キー順や空白の違いも同じとみなす",
+          "スライディングウィンドウは直近 3 回だけを見る：前の別呼び出しで見逃さず、別呼び出しに変えると解除される",
+          "main 実行時、3 回目の重複 edit が遮断され、モデルが read に切り替えて正常終了する"
+        ]
+      },
+      "plan-mode": {
+        "chapter": "第 2 章 · モードとタスクリスト",
+        "title": "Plan Mode：ツール一覧を変えずフックで書き込みを止める",
+        "goal": "モデルへ渡すツール一覧を固定したまま、beforeToolCall でファイル書き込みと書き込み系コマンドを遮断し、末尾リマインダーで Plan Mode を伝える。",
+        "body": [
+          "前提：第 0.1 課（<code>beforeToolCall</code> ゲートパイプライン）と第 0.2 課（<code>transformContext</code> 末尾リマインダー）。",
+          "「先に案を出してから編集して」とプロンプトに書くだけでは守られないことがよくあります。スターターはシステムプロンプトにもユーザーメッセージにも「まだファイルを編集しないで」と書いていますが、<code>planMode</code> 拡張は何も止めていません。「スターターを実行」して「プロジェクト」タブを見ると、<code>src/price.js</code> がすでに書き換わっています。",
+          "読み取り専用の計画モードには 2 つの設計があります。pi の <code>plan-mode</code> 拡張サンプルは Plan Mode に入るとき <code>setActiveTools</code> で <code>write</code> と <code>edit</code> をツール一覧から外します。ただしモード切替のたびにツール定義が変わるため、プロバイダーのプロンプトプレフィックスキャッシュが 1 回切れます（第 4.1 課で実測します）。一方 Claude Code は <code>tools</code> 一覧をずっと固定し、書き込み遮断は <code>beforeToolCall</code> に任せ、<code>transformContext</code> の末尾で現在のモードを伝えます。",
+          "この課では後者を作ります。ツール一覧は変えず、フックと末尾リマインダーで読み取り専用計画を実現します。実行後に下の「Harness」タブを開くと、<code>harness.state</code> に書き込んだ現在のモードが表示されます。"
+        ],
+        "task": [
+          "<code>planMode.beforeToolCall</code> で <code>state.mode === \"plan\"</code> のとき、<code>write</code>・<code>edit</code> および <code>isWriteBash(call.input.command)</code> に一致する <code>bash</code> コマンドを <code>{ block: true, reason }</code> で遮断し、それ以外は <code>undefined</code> を返します。",
+          "<code>planMode.transformContext</code> で <code>state.mode === \"plan\"</code> のとき、元の <code>input</code> を変えずに末尾へ Plan Mode 中であることを示す <code>&lt;system-reminder&gt;</code> を付けた新配列を返します。Plan Mode 以外では <code>input</code> をそのまま返します。"
+        ],
+        "hints": [
+          "冒頭で <code>if (state.mode !== \"plan\") return undefined;</code> とすれば、Build Mode に切り替わった瞬間すべてのツールが自動で通ります。",
+          "<code>isWriteBash</code> は用意済みなので、<code>bash</code> 遮断は <code>call.toolName === \"bash\" &amp;&amp; isWriteBash(call.input.command)</code> で判定します。",
+          "<code>transformContext</code> は <code>input.push</code> せず <code>[...input, { role: \"user\", content: \"&lt;system-reminder&gt;...\" }]</code> を返します。"
+        ],
+        "api": [
+          "提供コードの基本ファイル・コマンドツール。Plan Mode 中もすべて tools に残し、フック側で書き込みを止めます。",
+          "0.1 で書き 0.2 で拡張した合成関数。共有 state を保持します。",
+          "提供コードのループ。各ターン終了後に harness.state のスナップショットを「Harness」タブへ送ります。"
+        ],
+        "after": "「トレース」と「Harness」タブを確認しましょう。全ターンで 4 ツールすべてが固定送信され、末尾リマインダーで plan モードが通知されます。モデルが edit や書き込みコマンドを呼ぼうとしても beforeToolCall が止め、src/price.js は無傷です。次の課で承認による解除を加えます。",
+        "tryNext": "main の harness.state.mode を \"build\" に変えて再実行し、「Harness」タブのモード表示とプロジェクトファイルの変化を確認しましょう。",
+        "checks": [
+          "Plan Mode で write・edit・書き込み系 bash を遮断する",
+          "Plan Mode で読み取り系ツールを許可し、Build Mode ですべて許可する",
+          "元の input を変えずに末尾リマインダーでモードを伝える",
+          "全ターンでツール一覧が不変のまま、main 実行後もファイルが変更されない"
+        ]
+      },
+      "plan-approval": {
+        "chapter": "第 2 章 · モードとタスクリスト",
+        "title": "exit_plan_mode：人間の承認後にだけ切り替える",
+        "goal": "confirm() で人間の承認を求める exit_plan_mode ツールを作り、承認時だけ Build Mode へ切り替え、拒否時は Plan Mode のまま理由をモデルへ返す。",
+        "body": [
+          "前提：第 2.1 課（Plan Mode）と『ゼロから作る coding agent』第 5.2 課（<code>confirm()</code> 確認ダイアログ）。",
+          "モデルが自分で Plan Mode を解除できるなら、読み取り専用ゲートは形だけになります。スターターの <code>exit_plan_mode</code> ツールは人に聞かず即座に <code>state.mode</code> を <code>\"build\"</code> に変えてしまいます。「スターターを実行」すると、モデルは <code>src/price.js</code> を読んだあと自分でロックを外してファイルを書き換えてしまいます。",
+          "モード切替の前に <code>confirm()</code> を挟みます。モデルが <code>exit_plan_mode({ summary })</code> で計画を出すと、ツールは <code>summary</code> をユーザーへ提示して確認を求めます。<code>confirm()</code> が <code>true</code> を返したときだけ <code>state.mode = \"build\"</code> に切り替え、拒否されたら <code>\"plan\"</code> のまま拒否理由をツール結果として返します。",
+          "自分のコードで「実行」を押すと画面に本物の確認ダイアログが出ます。「拒否」と「許可」をそれぞれ試し、「Harness」タブでターンごとのモード推移を見比べてみましょう。「提出」チェックでは模擬ユーザーが両方の経路をテストします。"
+        ],
+        "task": [
+          "<code>createExitPlanTool(state)</code> の <code>execute</code> 内で <code>await confirm(\"この変更案を承認しますか？\\n\" + args.summary)</code> を呼びます。",
+          "戻り値が <code>false</code> なら <code>state.mode</code> は変えず、ユーザーが拒否したため Plan Mode を継続する旨の文字列を返します。",
+          "戻り値が <code>true</code> なら <code>state.mode = \"build\"</code> にして承認済みの文字列を返します。"
+        ],
+        "hints": [
+          "<code>confirm()</code> は Promise を返すので必ず <code>await confirm(...)</code> と書きます。付け忘れると <code>if (!ok)</code> が常に偽になります。",
+          "確認メッセージに <code>args.summary</code> を入れておくと、人間が変更内容を読んで判断できます。"
+        ],
+        "api": [
+          "提供コードの確認ダイアログ。自分のコードを「実行」するときはあなたが押し、スターターとチェックでは模擬ユーザーが応答します。",
+          "用意済み（2.1 と同じ）。plan モードで書き込みを遮断しつつ末尾リマインダーを付け、build 切替後は自動で許可します。",
+          "提供コード。Plan と Build のどちらのモードでも tools 一覧は同じままです。"
+        ],
+        "after": "これで Plan から Build への切替には必ず人間の承認が必要になりました。拒否時は state.mode が plan のままファイルに触れず、承認時だけ build へ切り替わって planMode フックが edit を通し、tools 一覧も終始変わりません。",
+        "tryNext": "「実行」を押して 1 回目は「拒否」、2 回目は「許可」を選び、「Harness」タブで第 2・第 3 ターンの mode を比べてみましょう。",
+        "checks": [
+          "拒否時は Plan Mode を維持し、拒否理由をモデルへ返す",
+          "承認後に Build Mode へ切り替える",
+          "ユーザー拒否時に main を実行すると Plan Mode のままファイルが変わらない",
+          "ユーザー承認後に Build Mode へ切り替わって編集を完了し、ツール一覧も終始不変"
+        ]
+      },
+      "update-plan": {
+        "chapter": "第 2 章 · モードとタスクリスト",
+        "title": "update_plan：タスクリストを維持する",
+        "goal": "タスクリストを harness.state に保存して同時に進行中（in_progress）を最大 1 件に制限する update_plan ツールと、未完了手順を毎ターン伝える transformContext を作る。",
+        "body": [
+          "前提：第 0.2 課（<code>transformContext</code> 末尾リマインダー）。",
+          "複数手順のタスクでは、最初の 1 歩を終えただけでモデルが早々に切り上げ、テスト追加などの中間手順を飛ばすことがよくあります。スターターの <code>update_plan</code> は「記録しました」と返すだけで <code>harness.state</code> にも保存せず、未完了項目のリマインダーもありません。「スターターを実行」して「プロジェクト」タブを見ると、<code>src/tax.js</code> を直してすぐ終わっており <code>test/tax.test.js</code> には触れていません。",
+          "Codex CLI の <code>update_plan</code> を参考に 2 つに分けて連携させます。ツール側は <code>items</code> を <code>harness.state.plan</code> に保存し、同時に <code>in_progress</code> にできる項目を最大 1 件に制限します（全手順を一気に進行中へするのを防ぐため）。<code>planReminder</code> は <code>transformContext</code> に登録し、まだ <code>completed</code> でない項目だけを毎ターン末尾へ添え、全完了したらリマインダーを止めます。",
+          "書き終えて実行したら「Harness」タブを開き、リストが 0/3 から 3/3 へ進む様子を確認しましょう。"
+        ],
+        "task": [
+          "<code>createUpdatePlanTool(state)</code> の <code>execute</code> で <code>status === \"in_progress\"</code> の件数を数え、1 件を超えていればエラーを投げます。",
+          "正規化した手順配列を <code>state.plan</code> に保存し、完了件数と合計件数を返します。",
+          "<code>planReminder(input, state)</code> で <code>status !== \"completed\"</code> の項目を絞り込み、残りがなければ <code>input</code> をそのまま返し、残りがあれば末尾に <code>&lt;system-reminder&gt;</code> を付けた新配列を返します。"
+        ],
+        "hints": [
+          "不正な更新で古いリストを上書きしないよう、<code>state.plan</code> へ書き込む前に <code>in_progress</code> の件数を検証します。",
+          "<code>remaining = (state.plan ?? []).filter((it) =&gt; it.status !== \"completed\")</code> とし、<code>remaining.length === 0</code> ならそのまま <code>return input</code> します。",
+          "リマインダー本文には各未完了項目の <code>status</code> と <code>step</code> を並べ、モデルが次に着手すべき項目を分かるようにします。"
+        ],
+        "api": [
+          "提供コード。{ transformContext: planReminder } を登録すると毎ターン自動実行されます。",
+          "提供コード。実行を通してツール一覧は変わりません。",
+          "提供コード。各ターン後に harness.state.plan を「Harness」タブへ表示します。"
+        ],
+        "after": "「Harness」タブ上部のターンボタンで 0/3、1/3、2/3、3/3 の推移を振り返れます。test/tax.test.js に追加した負数テストも npm test を通り、全完了後の最終ターンにはリマインダーが付きません。",
+        "tryNext": "リスト内の 2 項目を同時に in_progress にして update_plan を呼び、バリデーションエラーの表示を確かめてみましょう。",
+        "checks": [
+          "update_plan がリストを harness.state に保存し、複数の in_progress を同時指定させない",
+          "planReminder は未完了項目だけを通知し、全完了後は追加せず、元の input も変更しない",
+          "main 実行時にリストの全 3 ステップを完了し、ツール一覧が終始変わらない"
+        ]
+      },
+      "plan-agent": {
+        "chapter": "第 2 章 · モードとタスクリスト",
+        "title": "総合：計画し、承認を得てから実行する",
+        "goal": "Plan Mode・exit_plan_mode 承認・update_plan タスクリストを 1 つの createPlanHarness にまとめ、読み取り専用探索から承認・計画通りの編集とテストまで通しで動かす。",
+        "body": [
+          "前提：第 2.1〜2.3 課。この章で作った 3 つの部品を 1 つの <code>createPlanHarness</code> に組み上げます。ツールの JSON Schema と書き込みコマンド正規表現は用意済みなので、2 つの拡張と 2 つのツールの <code>execute</code> を実装します。腕試しをしたい場合は「グレーのガイドを隠す」を押し、詰まったら戻せます。",
+          "スターターは <code>extensions</code> が空で、2 つのツールも仮実装です。「スターターを実行」すると、Agent は計画も確認も飛ばしていきなり <code>src/cart.js</code> を書き換え、テスト追加も落とします。",
+          "組み上げたら「実行」を押し、確認ダイアログで「許可」を選んだあと「Harness」タブでターンごとに辿りましょう。第 1 ターンは <code>plan</code> モードで読み取り専用探索、第 2 ターンで承認を得て <code>build</code> へ切り替わり、タスクリストが 3/3 まで進みます。"
+        ],
+        "task": [
+          "<code>planMode</code> を完成させます：<code>state.mode === \"plan\"</code> のとき <code>write</code>・<code>edit</code>・書き込み系 <code>bash</code> を遮断し、<code>transformContext</code> 末尾にモードリマインダーを付けます。",
+          "<code>planReminder</code> を完成させます：<code>state.plan</code> の未完了項目だけを元の配列を変えずに末尾へ添えます。",
+          "<code>exitPlanModeTool</code>（<code>confirm()</code> で承認されたときだけ <code>state.mode = \"build\"</code> に切替）と <code>updatePlanTool</code>（<code>in_progress</code> 最大 1 件の検証と <code>state.plan</code> 保存）を完成させます。",
+          "<code>createHarness({ extensions: [planMode, planReminder] })</code> で 2 つの拡張を合成し、初期モードを <code>\"plan\"</code> に設定します。"
+        ],
+        "hints": [
+          "<code>planMode</code> も <code>planReminder</code> も拡張オブジェクトなので、<code>extensions: [planMode, planReminder]</code> と並べれば <code>transformContext</code> が順番にチェーン実行されます。",
+          "<code>createHarness</code> の直後に <code>harness.state.mode = \"plan\"</code> を設定すれば、2 つのツールから同じ <code>harness.state</code> を読み書きできます。"
+        ],
+        "api": [
+          "提供コード。同じ state を planMode・planReminder・exit_plan_mode・update_plan の 4 つで共有します。",
+          "提供コード。「実行」時はあなたがダイアログを操作し、「提出」チェックでは拒否と承認の両方を検証します。",
+          "提供コード。全 6 ツールが実行中ずっと tools 一覧に残ります。"
+        ],
+        "after": "計画・承認・タスクリストの 3 つがつながりました。読み取り専用でコードを確認し、人間の承認で書き込みを解禁し、リストに沿って編集とテストを完了しつつツール一覧は固定のままです。次の章ではオンデマンドで読み込む Skills を加えます。",
+        "tryNext": "もう一度実行して確認ダイアログで「拒否」を押し、Harness タブが plan モードのままプロジェクトファイルが変わらないことを確かめましょう。",
+        "modelTipWhy": "総合課です。自分で組んだ計画モード・承認・タスクリストが実モデルでも通しで動くか確かめてみましょう。",
+        "checks": [
+          "Plan Mode が書き込みを止め読み取りを許可し、exit_plan_mode 拒否時はモードを変えない",
+          "update_plan が複数の in_progress を拒否し、未完了項目を末尾リマインダーで渡す",
+          "承認前はコードを変更せず、ユーザー拒否時はファイルが無傷のまま",
+          "承認後にリスト通り編集とテストを完了し、ツール一覧が終始変わらない"
+        ]
+      },
+      "skill-index": {
+        "chapter": "第 3 章 · Skills",
+        "title": "frontmatter を走査してスキル索引を作る",
+        "goal": ".agents/skills/*/SKILL.md の frontmatter から name と description だけを読んで索引を作り、本文全体をシステムプロンプトへ入れないようにする。",
+        "body": [
+          "前提：第 0.2 課（リクエスト末尾に状態を添える）。この課から <code>billing</code> プロジェクトの <code>.agents/skills/</code> に 2 つのスキルが追加されます：<code>tax-rules/SKILL.md</code>（<code>references/tax-table.md</code> 付き）と <code>invoice-format/SKILL.md</code> です。どちらも Agent Skills 仕様に従い、先頭の YAML frontmatter に <code>name</code> と <code>description</code> を書いています。",
+          "すべての規約全文をシステムプロンプトへ貼り付けると、今回の作業に関係なくても毎ターン運び続けることになります。スターターがまさにそうで、依頼は <code>src/price.js</code> を読んで <code>formatMoney</code> の単位を説明するだけなのに、課税や請求書書式とは無関係な 2 つの <code>SKILL.md</code> 本文によってシステムプロンプトが 1230 文字まで膨らんでいます。「スターターを実行」して出力パネルの文字数と、「トレース」の <code>instructions</code> を確認しましょう。",
+          "Agent Skills の 3 段階プログレッシブ開示に従い、起動時は第 1 段階（発見）だけを行います。<code>.agents/skills/</code> のサブディレクトリを走査し、用意済みの <code>parseFrontmatter</code> で各 <code>SKILL.md</code> から <code>name</code> と <code>description</code> だけを取り出して <code>&lt;available_skills&gt;</code> にまとめます。本文はタスクに該当したときだけ読み込みます（次の 3.2 課）。"
+        ],
+        "task": [
+          "<code>buildSkillIndex(skillsDir)</code> を修正し、まずディレクトリが存在しない場合は空文字列を返します。",
+          "ソート済みのディレクトリ項目を走査し、直下に <code>SKILL.md</code> がない項目はスキップします。",
+          "<code>parseFrontmatter</code> で <code>meta.name</code> と <code>meta.description</code> を取り出し、両方あるときだけ <code>- name: description</code> の行を作ります。",
+          "有効なスキルが 0 件なら空文字列を返し、それ以外は <code>&lt;available_skills&gt;</code> タグで囲んで返します。"
+        ],
+        "hints": [
+          "環境によって走査順がぶれないよう <code>fs.readdirSync(skillsDir).sort()</code> を使います。",
+          "<code>const { meta } = parseFrontmatter(fs.readFileSync(file, \"utf8\"));</code> のように <code>meta</code> だけ取り出し、<code>body</code> は捨てます。"
+        ],
+        "api": [
+          "用意済み。Markdown 先頭の YAML frontmatter と本文を分離し、{ meta, body } を返します。",
+          "Node のファイルシステム API。メモリ上の billing プロジェクトを操作します。",
+          "パスの結合と、プロジェクトルート基準の相対パス解決を行います。",
+          "提供コードの基本ファイル読み込みツールとモデルループ。"
+        ],
+        "after": "出力を見ると、システムプロンプトが 1230 文字から 191 文字まで減り、無関係なタスクで毎ターン 1000 文字以上節約できました。実リポジトリにスキルが十数個あると、全文貼り付けは第 1 ターンだけで数万トークンを消費します。次の課で本文と参照ファイルのオンデマンド読み込みを実装します。",
+        "tryNext": "main の冒頭で fs.mkdirSync(\".agents/skills/refund-policy\", { recursive: true }) と fs.writeFileSync を使って 3 つ目の SKILL.md を作成し、索引へ自動追加されるか試してみましょう。",
+        "checks": [
+          "索引に各スキルの name と description が含まれる",
+          "索引にスキル本文は含まれず、全文結合より大幅に小さい",
+          "ディレクトリ不在や非スキルファイル混在でもエラーにならない",
+          "main 実行時にシステムプロンプトへ索引だけを載せてタスクを完了する"
+        ]
+      },
+      "load-skill": {
+        "chapter": "第 3 章 · Skills",
+        "title": "load_skill：本文と baseDir をオンデマンドで返す",
+        "goal": "load_skill ツールでスキル本文と baseDir をツール結果として返し、システムプロンプトを固定したまま読み込み済みスキル名を harness.state に記録する。",
+        "body": [
+          "前提：第 3.1 課（frontmatter からスキル索引を生成）と第 0.2 課（リクエスト末尾に状態を添える）。前の課で書いた <code>parseFrontmatter</code> と <code>buildSkillIndex</code> はそのまま提供されています。上部の「提供コード」から元のコードを見られます。",
+          "システムプロンプトには今、2 行のスキル索引だけが入っています。今回の依頼は「プロジェクトの課税規約に従って、CA 宛て 10000 セントの商品の税額を計算してください」です。スターターの <code>load_skill</code> には 2 つの問題があります。1 つ目は <code>tax-rules</code> 本文を <code>loopOptions.instructions</code> に直接追記してしまい、第 2 ターンでシステムプロンプトが 191 文字から 720 文字に変わること（第 4 章で見るようにプレフィックスキャッシュを壊します）。2 つ目はスキルのディレクトリ <code>baseDir</code> を返していないため、モデルが本文内の相対パス <code>references/tax-table.md</code> を <code>/workspace/billing/references/tax-table.md</code> として読みに行って ENOENT になることです。",
+          "まず「スターターを実行」し、「トレース」で第 1 ターンと第 2 ターンの <code>instructions</code> を見比べ、第 2 ターンの <code>read</code> エラーを確認しましょう。",
+          "Agent Skills の残り 2 段階を実装します。<code>load_skill</code> はシステムプロンプトに触れず、<code>baseDir</code> と本文をツール結果として返します（第 2 段階：有効化）。モデルはその <code>baseDir</code> から <code>references/tax-table.md</code> のフルパスを組んで <code>read</code> で必要なときだけ読みます（第 3 段階：オンデマンド実行）。無関係な <code>invoice-format</code> は読み込みません。また第 4.4 課の圧縮後復元に向けて、読み込んだスキル名を重複なしで <code>harness.state.loadedSkills</code> に保存します。"
+        ],
+        "task": [
+          "<code>createLoadSkillTool</code> の <code>execute(args)</code> を修正し、システムプロンプトを変更しないようにします。",
+          "<code>skill.name</code> を重複なしで <code>state.loadedSkills</code> に追加します（未初期化なら空配列として扱います）。",
+          "<code>skill.baseDir</code> と <code>skill.body</code> を含むツール結果（例：<code>&lt;skill name=\"...\" baseDir=\"...\"&gt;</code> で本文を囲んだ文字列）を返します。"
+        ],
+        "hints": [
+          "<code>const loaded: string[] = state.loadedSkills ?? [];</code> とし、<code>!loaded.includes(skill.name)</code> のときだけ <code>state.loadedSkills</code> を更新します。",
+          "モデルが <code>references/tax-table.md</code> を <code>baseDir</code> 配下で解決できるよう、戻り値に <code>skill.baseDir</code> と <code>skill.body</code> の両方を含めます。"
+        ],
+        "api": [
+          "3.1 で書いた関数。提供コードとしてそのまま使えます。",
+          "用意済み。全スキルを走査し、スキル名をキーに baseDir と body を持つ Map を返します。",
+          "0.1 で書いた合成関数。この課では読み込んだスキル名を harness.state.loadedSkills に保持します。",
+          "提供コードのファイル読み込みツールとモデルループ。"
+        ],
+        "after": "再び「トレース」を確認しましょう。3 ターンすべてで instructions は完全に一致し、load_skill は tax-rules だけを読み込んで invoice-format には触れていません。モデルは baseDir から references/tax-table.md を読んで CA の税額 825 セントを算出し、harness.state.loadedSkills にも [\"tax-rules\"] が記録されました。",
+        "tryNext": "main の質問文にある CA を OR や NY に変えて実行し、同じ税率表から非課税や別税率の税額を計算する様子を見てみましょう。",
+        "checks": [
+          "load_skill がスキル本文と baseDir を返し、未知のスキルではエラーになる",
+          "読み込み済みスキル名を重複なしで harness.state.loadedSkills に記録する",
+          "全ターンでシステムプロンプトが完全一致し、本文をシステムプロンプトへ書き込まない",
+          "タスクに合うスキルだけを読み込み、baseDir 経由で参照ファイルを読んで正しい税額を算出する"
+        ]
+      },
+      "stable-prefix": {
+        "chapter": "第 4 章 · コンテキスト予算とプレフィックス安定化",
+        "title": "リクエストのプレフィックスを安定させる",
+        "goal": "毎ターン変わるタイムスタンプを永続履歴を変えない末尾リマインダーへ移し、instructions と tools を固定して連続リクエスト間の共通プレフィックスバイト数を毎ターン伸ばす。",
+        "body": [
+          "前提：第 0.2 課（リクエスト末尾に状態を添える）と第 2.1 課（Plan Mode：ツール一覧を変えずフックで書き込みを止める）。",
+          "OpenAI や Anthropic などのプロバイダーが提供する Prompt Cache は、リクエスト先頭からのバイト一致で動作します。<code>instructions</code>・<code>tools</code>・それまでの <code>input</code> が 1 バイトも変わらなければ前半の計算を再利用でき、逆に前方で 1 バイトでも変わるとそれ以降がすべて再計算されます。",
+          "スターターの <code>runWithHarness</code> には 3 つの問題があります。<ul><li>毎ターン変化するタイムスタンプを <code>instructions</code> に入れている；</li><li>ターン間で <code>tools.pop()</code> を呼び、<code>tools</code> 配列を書き換えている；</li><li>リマインダーを永続 <code>input</code> へ直接 <code>push</code> し、古いリマインダーを履歴に溜めている。</li></ul>まず「スターターを実行」し、「トレース」か「Harness」タブで第 2〜4 ターンの共通プレフィックスを見ると、毎ターン 94 バイト（システムプロンプト内のタイムスタンプ直前）で止まり、永続履歴にも古いリマインダーが 4 件残っています。",
+          "プラットフォームは各リクエストの <code>instructions</code>・<code>tools</code>・<code>input</code> を正規順にシリアライズし、同一 Agent の連続リクエスト間で UTF-8 最長共通プレフィックスバイト数を測ります。これはプレフィックス安定度を見る指標で、実際のプロバイダーキャッシュとは 3 点異なります：<ul><li>モックモデルに本物の KV Cache はなく、決定的なバイト比較の結果です；</li><li>教材用の小さなリクエストは自動キャッシュの最小トークン閾値（例：OpenAI の 1024 トークン）を下回ることがよくあります；</li><li>キャッシュヒットの返却フィールドや課金ルールはプロバイダーごとに異なり、自動照合のものもあれば明示的なブレークポイント指定が必要なものもあります。</li></ul>",
+          "第 2.1 課の Plan Mode は <code>tools</code> を固定してフックで書き込みを止めました。一方オープンソースの pi の <code>plan-mode</code> 拡張は、モード切替時に <code>setActiveTools</code> で書き込みツールを外します。<code>tools</code> は <code>input</code> より前に置かれるためモード切替のたびにプレフィックスが 1 回切れ、同じモードに留まる間は再び安定します。スターターのように毎ターン ツールを削ると、毎ターン必ずプレフィックスが切れます。"
+        ],
+        "task": [
+          "<code>stablePrefix.transformContext</code> で <code>nextTimestamp(state)</code> を呼び、元の <code>input</code> を変えずに末尾へ <code>{ role: \"user\", content: buildReminder(ts, state.turn) }</code> を付けた新配列を返します。",
+          "<code>runWithHarness</code> の <code>agentLoop</code> 呼び出しで <code>tools</code> を <code>[readTool, writeTool, editTool, bashTool]</code> に固定し、<code>instructions</code> を <code>BASE_INSTRUCTIONS</code> に固定して <code>harness.transformContext</code> を渡します。"
+        ],
+        "hints": [
+          "<code>return [...input, { role: \"user\", content: buildReminder(ts, state.turn) }];</code> として永続 <code>input</code> を汚さず、先頭ではなく末尾へ置きます。",
+          "<code>instructions</code> には <code>BASE_INSTRUCTIONS</code> をそのまま渡し、動的なタイムスタンプは末尾リマインダーだけに置きます。"
+        ],
+        "api": [
+          "提供コードの基本ファイル・コマンドツール。この課では全ターンこの 4 つを固定で渡します。",
+          "0.1 で書き 0.2 で拡張した合成関数。state を保持して transformContext をチェーン実行します。",
+          "提供コードのループ。transformContext は今回用の input コピーを返し、永続会話は上書きしません。",
+          "用意済み。ターンごとに増加するタイムスタンプを生成して <system-reminder> 形式に整えます。"
+        ],
+        "after": "「トレース」と「Harness」タブを見ると、第 2・3・4 ターンの共通プレフィックスは 1803、2186、2940 バイトへ順に伸び、instructions と 4 ツールは終始不変、永続会話もリマインダーなしの 8 件に戻りました。次の 4.2 課ではコンテキストを溢れさせる巨大なツール出力を扱います。",
+        "tryNext": "stablePrefix を書き換えて毎ターン最初のユーザーメッセージの前にタイムスタンプを挟み、共通プレフィックスバイト数がどこで伸び止まるか確かめてみましょう。",
+        "modelTipWhy": "実モデルは 1 ターンで 3 ファイルを並列読み込みして 2 ターンで終わることが多く、4 ターンかけて共通プレフィックスが伸びる様子はモックモデルのほうが見やすいためです。",
+        "checks": [
+          "システムプロンプトとツール一覧が全ターンで変わらない",
+          "動的なタイムスタンプは各リクエスト末尾に置かれ、永続履歴にリマインダーを残さない",
+          "連続リクエスト間の共通プレフィックスバイト数がターンごとに増える",
+          "別のタスクで実行しても同様にプレフィックスが伸び続ける"
+        ]
+      },
+      "spill-to-tmp": {
+        "chapter": "第 4 章 · コンテキスト予算とプレフィックス安定化",
+        "title": "巨大なツール出力を /tmp へ退避する",
+        "goal": "afterToolCall で全ツールの巨大出力を一括遮断し、全文を /tmp ファイルへ書き出して末尾の抜粋とファイルパスだけをモデルへ返す。",
+        "body": [
+          "前提：第 1.1 課（<code>afterToolCall</code> でツール出力を書き換える）と第 4.1 課（リクエストのプレフィックスを安定させる）。この課から <code>billing</code> プロジェクトに 200 行の照合ログ <code>logs/billing.log</code> が追加されます。",
+          "スターターには外部 API を模擬する <code>export_logs</code> ツールがあり、ログ全文（15,000 文字超、約 3,900 トークン）をそのまま返します。<code>spillLargeOutput.afterToolCall</code> が空のため、第 2 ターンのリクエストはモックモデルの 3,000 トークン上限を超えて 400 エラーになります。「スターターを実行」して出力と「トレース」で上限超過を確認しましょう。",
+          "実モデルなら 200 行のログで 400 にはなりませんが、全文がそのまま大量のコンテキストを占有し、以降の毎ターンで運び続けることになります。",
+          "『ゼロから作る coding agent』第 3.2 課では <code>bash</code> ツールの内側だけで出力を切り詰めました。実際の Harness には <code>grep</code>・業務ツール・外部 MCP ツールもあり、すべてのツールが自分で切り詰めてくれるとは限りません。<code>afterToolCall</code> に共通ルールを置けば全ツールに効きます：<ul><li><code>MAX_CHARS</code>（1500）以内ならそのまま通す；</li><li>上限を超えたら全文を <code>/tmp/&lt;toolName&gt;-&lt;n&gt;.log</code> に書き出し、末尾の <code>TAIL_CHARS</code>（600）文字とファイルパスだけをモデルへ返す。</li></ul>エラーや集計はたいてい末尾に出るため後ろを残します。全文は <code>/tmp</code> にあるので、先頭の詳細が要るときはモデルが <code>read</code> の <code>offset</code> 指定で取り出せます。"
+        ],
+        "task": [
+          "<code>spillLargeOutput.afterToolCall</code> でまず <code>event.output.length &lt;= MAX_CHARS</code> なら <code>undefined</code> を返します。",
+          "上限超過時は <code>/tmp</code> ディレクトリを作成して <code>state.spillCount</code> を増やし、<code>event.output</code> 全文を <code>/tmp/${event.toolName}-${state.spillCount}.log</code> に書き込みます。",
+          "末尾 <code>TAIL_CHARS</code> 文字を切り出し、総文字数・ファイルパス・<code>read</code> で分割閲覧できる旨の案内を添えて <code>{ output }</code> として返します。"
+        ],
+        "hints": [
+          "末尾を切り出すには <code>event.output.slice(-TAIL_CHARS)</code> を使います。正の数を渡すと先頭から切り出されてしまいます。",
+          "1 回の実行で複数回退避しても上書きしないよう、ファイル名に増加する <code>state.spillCount</code> を入れます。"
+        ],
+        "api": [
+          "一時ディレクトリの作成と全文の書き出しに使います。",
+          "提供コードのファイル読み込みツール。/tmp/... の絶対パスと offset / limit による部分読み込みに対応します。",
+          "用意済み。logs/billing.log を切り詰めず丸ごと返し、外部ツールや MCP ツールを模擬します。",
+          "提供コード。afterToolCall が { output } を返すと、会話へ入るツール結果が置き換わります。"
+        ],
+        "after": "「トレース」を見ると、第 1 ターンで export_logs が返した 15,000 文字超が数百文字の末尾＋パスへ圧縮され、第 2 ターンでモデルが /tmp/export_logs-1.log の先頭 10 行を read で読み、第 3 ターンで末尾の重複課金エラーと先頭の請求書番号・取引番号の両方を答えています。次の 4.3 課では複数ターンで蓄積する古いツール出力を扱います。",
+        "tryNext": "MAX_CHARS を 300 に下げて再実行し、readTool の出力も上限を超えれば自動で退避されることを確かめましょう。",
+        "checks": [
+          "短い出力はそのまま通し、/tmp へ書き込まない",
+          "どのツールの巨大出力も /tmp へ退避し、パスと末尾抜粋だけを返す",
+          "main 実行時に上限超過せず、Agent が /tmp から先頭を読んでエラーと請求書番号の両方を答える"
+        ]
+      },
+      "batch-prune": {
+        "chapter": "第 4 章 · コンテキスト予算とプレフィックス安定化",
+        "title": "閾値まで溜めて古い出力をバッチ削減する",
+        "goal": "毎ターンの逐次削減をやめ、トークン閾値を超えたときだけウォーターマークをまとめて進めて harness.state に記録し、削減によるプレフィックス切断を実行中 1 回だけに抑える。",
+        "body": [
+          "前提：第 4.1 課（リクエストのプレフィックスを安定させる）と第 4.2 課（巨大なツール出力を /tmp へ退避する）。1 回の出力で溢れることはなくなりましたが、複数ターン探索してログやファイルを 6〜7 本読むと古いツール出力が積み上がります。",
+          "OpenCode の <code>SessionCompaction.prune</code> は完全な要約圧縮を行う前に、古い <code>function_call_output</code> だけを短いプレースホルダーへ置き換え、ツール呼び出し履歴そのものと直近の結果は残します。",
+          "ただし送信済みのツール出力を書き換えると、第 4.1 課で守ったリクエストプレフィックスが切れます。スターターの <code>batchPrune</code> は毎ターン末尾から <code>KEEP_RECENT</code> 件より前の出力をすべて削ります。「スターターを実行」して「Harness」タブで第 2〜7 ターンの共通プレフィックスを見ると、第 3 ターン以降毎ターン前の結果を書き換えるため、共通プレフィックスは 792〜1689 バイトのまま伸びず、毎回 1,000 バイト以上が無効化されます。",
+          "折衷案が<strong>閾値まで溜めてからのバッチ削減</strong>です。削減位置のウォーターマーク <code>state.prunedUntil</code> を <code>harness.state</code> に保存します：<ul><li>毎ターンまず既存の <code>state.prunedUntil</code> でリクエストビュー <code>view</code> を作る（永続 <code>input</code> は触らない）；</li><li><code>view</code> の推定トークンが <code>PRUNE_THRESHOLD</code>（1550）以下ならそのまま <code>view</code> を返し、ウォーターマークを動かさずプレフィックスを維持する；</li><li><code>view</code> が閾値を超えたら、ウォーターマークを末尾から <code>KEEP_RECENT</code>（1）件目のツール出力手前まで一気に進め、古い出力をまとめて空にする。</li></ul>これでプレフィックス切断は 1 回だけで済み、次のターンからすぐ再び伸び始めます。トークン推定は必ず既削減の <code>view</code> に対して行ってください。元の永続 <code>input</code> を渡すと、永続履歴は書き換わらないため以降の毎ターンで閾値を超え続けてしまいます。"
+        ],
+        "task": [
+          "<code>batchPrune.transformContext</code> で既存の <code>let watermark = state.prunedUntil ?? 0</code> を読み、<code>applyWatermark(input, watermark)</code> で現在のビュー <code>view</code> を作ります。",
+          "<code>estimateTokens(view) &lt;= PRUNE_THRESHOLD</code> ならウォーターマークを動かさず <code>view</code> をそのまま返します。",
+          "閾値を超えたら全 <code>function_call_output</code> の添字を集め、件数が <code>KEEP_RECENT</code> を超えていれば末尾から <code>KEEP_RECENT</code> 番目の添字までウォーターマークを進め、<code>state.prunedUntil</code> と <code>state.pruneCount</code> を更新して <code>applyWatermark(input, watermark)</code> を返します。"
+        ],
+        "hints": [
+          "末尾から <code>KEEP_RECENT</code> 番目のツール出力の添字は <code>outIndices[outIndices.length - KEEP_RECENT]</code> です。これを新しい <code>watermark</code> にすればそれより前の出力が置き換わり、最後の <code>KEEP_RECENT</code> 件が残ります。",
+          "<code>estimateTokens(input)</code> ではなく、必ず <code>estimateTokens(view)</code> を呼びます。"
+        ],
+        "api": [
+          "用意済み。JSON 文字列長を 4 で割って切り上げ、ビューのおおよそのトークン数を算出します。",
+          "用意済み。元の input を変えずに、添字が prunedUntil 未満の function_call_output をプレースホルダーへ置換した新配列を返します。",
+          "提供コード。transformContext は今回用のビューを返し永続 input はそのまま残ります。Harness タブに各ターンの共通プレフィックスバイト数が出ます。"
+        ],
+        "after": "「Harness」タブで各ターンの共通プレフィックスを見ると、第 2〜5 ターンは 626 から 5061 バイトまで伸び、第 6 ターンで閾値を超えて 1 回だけバッチ削減（792 バイトへ低下）し、第 7 ターンではウォーターマークを維持したまま一気に 3007 バイトへ戻っています。次の 4.4 課では要約圧縮後に作業状態を復元します。",
+        "tryNext": "PRUNE_THRESHOLD を 800 に下げて再実行し、閾値が下がると「Harness」タブでプレフィックス切断の回数が増える様子を観察しましょう。",
+        "modelTipWhy": "実モデルは 1 ターンで複数区間のログを並列読み込みすることが多く、ターン数が少ないため逐次削減とバッチ削減のプレフィックス差が見えにくいためです。",
+        "checks": [
+          "閾値以下では削減せずウォーターマークを固定し、超過時だけバッチ削減して最新ツール出力を残す",
+          "harness.state に保存したウォーターマークを後続の閾値未満ターンで再利用し、再削減しない",
+          "main 実行時に削減による共通プレフィックス切断がちょうど 1 回だけ起き、その後再び増加する"
+        ]
+      },
+      "compaction-state": {
+        "chapter": "第 4 章 · コンテキスト予算とプレフィックス安定化",
+        "title": "圧縮後に作業状態を復元する",
+        "goal": "agentLoop の compact オプションで閾値超過時に永続会話を圧縮し、現在のモード・タスクリスト・読み込み済みスキルを要約へ再注入して、長タスクが完了済み手順をやり直さず続きを進められるようにする。",
+        "body": [
+          "前提：『ゼロから作る coding agent』第 4.4 課（要約に既読・変更ファイルを添える）、および本コース第 2.3 課（タスクリスト）、第 3.2 課（<code>load_skill</code>）、第 4.3 課（バッチ削減）。",
+          "出力退避やバッチ削減で膨張は遅らせられますが、長いタスクはいずれ上限に当たり古い会話を要約圧縮する必要があります。これまでの <code>transformContext</code> は今回用のビューを返すだけで永続 <code>input</code> は変えませんでした。この課から <code>agentLoop</code> に <code>compact</code> オプションが追加され、毎ターン前に <code>compact(input)</code> を呼び、配列が返れば永続 <code>input</code> を置き換えます（上部の「提供コード」で 4.4 の追加コードを確認できます）。",
+          "古い会話を圧縮すると、モデルが書く文章要約は構造化された状態を落としがちです。スターターの <code>buildLongHistory()</code> は、手順 1（<code>tax-rules</code> を読み込み CA 税率 8.25% を確認）が完了済みで、その後に 80 行の照合ログを読んだ長い履歴を作ります。<code>harness.state</code> には <code>mode: \"build\"</code>・<code>loadedSkills: [\"tax-rules\"]</code>・3 ステップのタスクリストが入っています。ところがスターターの <code>compactWithState</code> は文章要約だけを返し <code>harness.state</code> を添えていません。「スターターを実行」すると Agent は圧縮後に記憶を失い、<code>load_skill(\"tax-rules\")</code> と税率表読み込みをやり直し、モードと残り手順が分からず止まってしまいます。",
+          "『ゼロから作る coding agent』第 4.4 課でプログラムからファイル一覧を補ったのと同じように、<code>harness.state</code> の正確なモード・読み込み済みスキル・タスクリスト進捗を <code>&lt;working-state&gt;</code> ブロックに整形して要約の後ろへ連結します。これでモデルは <code>build</code> モードかつ <code>tax-rules</code> 読み込み済み・手順 1 完了を把握し、手順 2 の <code>src/tax.js</code> 修正とテスト追加へ直行できます。"
+        ],
+        "task": [
+          "<code>formatWorkingState(state)</code> を実装し、<code>state.mode</code>・<code>state.loadedSkills</code>・<code>state.plan</code>（各項は <code>[status] step</code>）を行単位でまとめて <code>&lt;working-state&gt;...&lt;/working-state&gt;</code> で囲んで返します。",
+          "<code>compactWithState(input, state)</code> で <code>formatWorkingState(state)</code> の結果を会話要約の後ろに連結し、<code>...input.slice(cut)</code> と一緒に返します。",
+          "<code>main</code> で <code>transformContext</code> ではなく <code>agentLoop</code> の <code>compact: (items) =&gt; compactWithState(items, harness.state)</code> に渡します。"
+        ],
+        "hints": [
+          "<code>formatWorkingState</code> では <code>if (state.mode)</code>・<code>if (state.loadedSkills?.length)</code>・<code>if (state.plan?.length)</code> ごとにモード、読み込み済みスキル、状態付きリスト項目を組み立てます。",
+          "<code>compactWithState</code> は <code>[{ role: \"user\", content: \"これまでの会話の要約：\\n\" + summary + \"\\n\\n\" + workingState }, ...input.slice(cut)]</code> を返します。"
+        ],
+        "api": [
+          "4.4 で追加されたオプション。毎ターン前に compact(input) を呼び、配列が返れば永続 input を置き換えてから transformContext へ進みます。",
+          "用意済み。古い会話をモデルに要約させる関数と、文字数÷4 でトークン数を推定する関数。",
+          "用意済み。80 行の logs/billing.log を含み COMPACT_THRESHOLD（1000 トークン）を超える履歴を生成します。",
+          "提供コード。この課で用意済みの load_skill と update_plan と組み合わせて残りの手順を進めます。"
+        ],
+        "after": "「Harness」と「トレース」を見ると、第 1 ターンで 1 回だけ圧縮が走り、80 行ログの永続履歴が要約＋<working-state> に縮まり、以降のターンでは再圧縮されません。モデルは load_skill や税率表を再読せず、src/tax.js と test/tax.test.js を直して npm test を通し、リストを 3/3 完了しています。第 5 章では長い探索作業を独立コンテキストのサブ Agent へ分けます。",
+        "tryNext": "main で初期の harness.state.mode を一時的に消すか loadedSkills を空にして実行し、作業状態が 1 つ欠けるとどこで詰まるか見てみましょう。",
+        "checks": [
+          "formatWorkingState が現在のモード・読み込み済みスキル・状態付きタスクリストを含む",
+          "compactWithState が短い会話はそのまま返し、閾値超過時は要約へ作業状態を再注入する",
+          "main 実行時に compact で永続会話を置き換え、完了済み手順を繰り返さず残りリストを終える"
+        ]
+      },
+      "spawn-agent": {
+        "chapter": "第 5 章 · Sub-Agent",
+        "title": "spawn_agent：独立コンテキストで探索する",
+        "goal": "独立した input で子ループを回し、短い結論だけを親 Agent へ返す spawn_agent ツールを書く。",
+        "body": [
+          "前提：第 0.2 課（リクエスト末尾に状態を添える）。引き続き提供コードの <code>lsTool</code>・<code>readTool</code>・<code>grepTool</code>・<code>agentLoop</code> を使います。",
+          "コードを調べる際、Agent はまずディレクトリ一覧を取り数ファイルを続けて読み込みます。この探索を親 Agent 自身が直接行うと、<code>ls</code> や <code>read</code> の生出力がすべて親の <code>input</code> に残り、後続の全ターンで運び続けることになります。",
+          "まず「スターターを実行」してください。親 Agent が自分で <code>ls</code> と 4 回の <code>read</code> を実行し、出力では親の会話項目が 12 件まで増え、「トレース」では 6 ターンがメイン会話にそのまま並びます。",
+          "親 Agent に <code>spawn_agent</code> ツールを追加し、<code>execute</code> 内で新しい <code>input</code> 配列を使って子 <code>agentLoop</code> を起動して <code>child.text</code> だけを返します。トレースパネルは子ループの各ターンを <code>spawn_agent</code> 呼び出しの下へ折りたたみ、親 Agent のターン番号を途切れさせずに保ちます。",
+          "ファイル数の少ないプロジェクトでは実モデルが <code>spawn_agent</code> を通さず直接 <code>read</code> を呼ぶことがありますが、モックモデルなら安定して委譲ルートを通ります。"
+        ],
+        "task": [
+          "<code>spawnAgentTool.execute</code> で <code>agentLoop</code> を呼び、<code>[lsTool, readTool, grepTool]</code>・読み取り専用探索用の指示・<code>args.task</code> 1 件だけを入れた新しい <code>input</code> 配列・<code>maxSteps: 10</code> を渡します。",
+          "子ループの <code>input</code> 全体は戻さず、<code>child.text</code> だけを返します。",
+          "<code>main</code> で親 Agent の <code>tools</code> 一覧に <code>spawnAgentTool</code> を追加します。"
+        ],
+        "hints": [
+          "子ループの <code>input</code> は親の配列を使い回さず <code>[{ role: \"user\", content: args.task }]</code> とします。",
+          "親モデルから見えるよう、<code>main</code> の <code>tools</code> 配列に <code>spawnAgentTool</code> を必ず入れてください。"
+        ],
+        "api": [
+          "提供コードの読み取り専用ツール。ディレクトリ一覧・ファイル読み込み・テキスト検索に使います。",
+          "提供コードのループ。ツール内部から呼ぶと独立した agentId と呼び出し元の parentCallId が自動で付きます。"
+        ],
+        "after": "親の会話項目が 12 件から 4 件へ減りました。「トレース」の第 1 ターンにある spawn_agent カードを開くと折りたたまれたサブ Agent の要約が表示され、「子実行を展開」を押せばサブ Agent 内部の 6 ターン探索と親の簡潔なコンテキストを並べて比べられます。",
+        "tryNext": "return child.text を一時的に return JSON.stringify(child.input) に変えて実行し、第 2 ターンの親リクエストの推定トークン数がどれだけ増えるか確認しましょう。",
+        "modelTipWhy": "小さなファイルが数個しかないプロジェクトでは実モデルが直接 read を呼びやすいため、モックモデルのほうがサブ Agent のネストトレースを安定して確認できます。",
+        "checks": [
+          "spawn_agent が独立コンテキストで探索を終え、短い結論だけを返す",
+          "main で親 Agent が探索をサブ Agent へ委譲し、親の会話を簡潔に保つ",
+          "トレースが agentId と parentCallId でネスト帰属し、親子コンテキストが分離される"
+        ]
+      },
+      "agent-types": {
+        "chapter": "第 5 章 · Sub-Agent",
+        "title": "ロール表：ツール・ステップ数・ネスト深度を制限する",
+        "goal": "agentTypes ロール表を使い、サブ Agent のロールごとに許可ツール一覧・ステップ上限・最大ネスト深度を制限する。",
+        "body": [
+          "前提：第 5.1 課（spawn_agent）。サブ Agent に独立コンテキストを与えたら、次は使えるツール・ステップ数・ネスト深度を制限する必要があります。",
+          "スターターは <code>writeTool</code>・<code>editTool</code>・<code>spawn_agent</code> 自身まで丸ごと子へ渡し、ステップや深度の上限もありません。「スターターを実行」すると、親が読み取り専用の <code>explorer</code> として起動したのに <code>EXPLORE_NOTES.md</code> を作成し、さらに孫 Agent まで起動してしまいます。「トレース」で展開すると 2 段階のネストとファイル書き込みが見えます。",
+          "<code>agentTypes</code> ロール表で権限を絞ります。<code>explorer</code> には <code>ls</code>・<code>read</code>・<code>grep</code> だけを与え、最大 6 ステップ、最大ネスト深度は 1。<code>editor</code> には編集ツールを許可し、同じく最大深度 1 とします。",
+          "<code>createSpawnAgentTool(depth)</code> ではまずロール表を引いて未知のロールを拒否し、<code>depth + 1 &gt; config.maxDepth</code> で深すぎる起動を止めます。<code>nextDepth &lt; config.maxDepth</code> のときだけ次段の <code>spawn_agent</code> を子ツール一覧に入れ、<code>config.maxSteps</code> と <code>role</code> を <code>agentLoop</code> へ渡します。"
+        ],
+        "task": [
+          "<code>agentTypes</code> に <code>explorer</code> ロールを追加し、ツールを <code>[lsTool, readTool, grepTool]</code>、<code>maxSteps</code> を 6、<code>maxDepth</code> を 1 とし、読み取り専用探索の <code>instructions</code> を書きます。",
+          "<code>createSpawnAgentTool(depth)</code> の <code>execute</code> でロール存在チェックを行い、<code>nextDepth = depth + 1</code> が <code>config.maxDepth</code> を超えたらエラーを投げます。",
+          "最大深度未満のときだけ <code>createSpawnAgentTool(nextDepth)</code> を加えた <code>childTools</code> を組み立て、<code>config.maxSteps</code> とともに <code>agentLoop</code> へ渡します。"
+        ],
+        "hints": [
+          "親 Agent が 0 段目（<code>depth = 0</code>）、子 Agent が 1 段目（<code>nextDepth = 1</code>）です。<code>maxDepth: 1</code> なら 1 段目は動けますが 1 段目から 2 段目を起動できません。",
+          "<code>childTools</code> を <code>nextDepth &lt; config.maxDepth ? [...config.tools, createSpawnAgentTool(nextDepth)] : [...config.tools]</code> とすれば、子モデルのツール一覧自体から <code>spawn_agent</code> が消えます。"
+        ],
+        "api": [
+          "提供コードの基本ツール。ロール表に従って各ロールへ割り当てます。",
+          "提供コードのループ。この課から role 指定に対応し、ネストトレースにロールバッジが表示されます。"
+        ],
+        "after": "これで explorer は書き込みツールも spawn_agent も持たず、EXPLORE_NOTES.md は作られません。トレースでは explorer ラベル付きのサブ Agent が 2 ターンで完了し、孫 Agent も生みません。",
+        "tryNext": "agentTypes で explorer の maxDepth を一時的に 2 にして実行し、トレースの 2 層ネスト折りたたみを確認したあと元に戻しましょう。",
+        "modelTipWhy": "実モデルはロール委譲をせず自分でファイルを読むことがあるため、ツール・ステップ・深度の制限検証にはモックモデルが安定しています。",
+        "checks": [
+          "ロール表が揃っており、未知のロールを拒否する",
+          "最大ネスト深度を超える起動を拒否し、再帰暴走を防ぐ",
+          "main 実行時、explorer はファイル書き込みも孫 Agent の起動もできない",
+          "ステップ上限により止まらないサブ Agent を打ち切れる"
+        ]
+      },
+      "parallel-abort": {
+        "chapter": "第 5 章 · Sub-Agent",
+        "title": "並列ディスパッチとキャンセル伝播",
+        "goal": "Promise.all で複数のサブ Agent を並列起動し、親の signal に連動して中断する AbortController を各子 Agent へ用意する。",
+        "body": [
+          "前提：第 5.2 課（ロール表）。独立した探索タスクを順番に待つと待ち時間が伸びるうえ、ユーザーが途中で親 Agent をキャンセルしたら実行中の子ループも即座に止める必要があります。",
+          "この課から <code>agentLoop</code> はオプションの <code>signal</code>（<code>AbortSignal</code>）を受け付けます。毎ターン前にキャンセル済みか確認し、<code>streamResponse</code> へ渡してストリーミングを即中断し、ツールの <code>execute(args, signal)</code> の第 2 引数にも透過的に渡します。",
+          "まず「スターターを実行」しましょう。<code>main</code> は 120ms 後に親の <code>controller.abort()</code> を呼びますが、スターターは逐次実行で <code>signal</code> も渡していません。出力では「親 Agent がキャンセルを実行」と先に出ているのに、2 つのサブ Agent はそのまま 3 ターンずつ最後まで走り切り、一番最後に「親 Agent をキャンセルしました」と表示されます。",
+          "<code>runChild(task, parentSignal)</code> で各子 Agent 専用の <code>AbortController</code> を作り、<code>parentSignal</code> の <code>abort</code> イベントを中継して <code>finally</code> でリスナーを外し、親の <code>signal</code> に古いコールバックが溜まらないようにします。渡された時点で <code>parentSignal.aborted</code> がすでに真なら、<code>abort</code> イベントは二度と発火しないため即座に <code>controller.abort()</code> を呼びます。",
+          "<code>spawnParallelTool.execute(args, signal)</code> では <code>Promise.all</code> で全サブタスクを並列起動します。トレースパネルは 2 つの並列サブ Agent を時系列で混ぜず、起動順の独立グループとしてそれぞれのターン番号付きで表示します。"
+        ],
+        "task": [
+          "<code>runChild(task, parentSignal)</code> で子用 <code>AbortController</code> を作り、<code>parentSignal.aborted</code> が真なら即 <code>abort()</code>、そうでなければ <code>abort</code> イベントを監視して中継します。",
+          "<code>controller.signal</code> を子 <code>agentLoop</code> へ渡し、<code>finally</code> で <code>removeEventListener</code> による後始末を行います。",
+          "<code>spawnParallelTool.execute(args, signal)</code> を <code>Promise.all</code> で <code>runChild(task, signal)</code> の並列実行に変え、結果を文字列に結合して返します。"
+        ],
+        "hints": [
+          "<code>if (parentSignal) { if (parentSignal.aborted) controller.abort(); else parentSignal.addEventListener(\"abort\", onAbort, { once: true }); }</code> で「渡す前にキャンセル済み」と「実行中のキャンセル」の両方を扱えます。",
+          "子ループが正常終了しても例外を投げても、必ず <code>finally</code> で <code>parentSignal?.removeEventListener(\"abort\", onAbort)</code> を呼びます。"
+        ],
+        "api": [
+          "提供コードの読み取り専用ツール。探索サブ Agent に渡します。",
+          "提供コードのループ。5.3 から signal に対応し、キャンセル時にストリームを中断してツールの execute(args, signal) へも伝えます。",
+          "標準のキャンセルコントローラー。controller.abort() を呼ぶと controller.signal.aborted が true になり abort イベントが発火します。"
+        ],
+        "after": "「親 Agent がキャンセルを実行」の直後に「親 Agent をキャンセルしました」が出力され、2 つのサブ Agent も完了前に止まります。「トレース」で spawn_parallel を開くと、起動順に並んだ 2 つのサブ Agent グループがどちらも第 2 ターンで AbortError を受けて停止しています。",
+        "tryNext": "main の 120ms タイマーを一時的にコメントアウトして再実行し、トレースで 2 つの並列サブ Agent が最後まで完走して起動順にグループ分けされる様子を見てみましょう。",
+        "modelTipWhy": "実モデルは自分で順番にファイルを読むことがあり応答時間も一定しないため、並列起動とキャンセル伝播はモックモデルで安定して確認できます。",
+        "checks": [
+          "複数のサブ Agent を並列実行して各結論をまとめる",
+          "親の signal がキャンセルされたら実行中の全サブ Agent が即停止し、追加のモデルリクエストを出さない",
+          "すでにキャンセル済みの signal を渡したとき、子モデルリクエストを 1 回も出さない",
+          "main 実行時に親 Agent がキャンセルされ、同じ呼び出し配下の 2 つのサブ Agent も停止する"
+        ]
+      },
+      "overlay-worktree": {
+        "chapter": "第 6 章 · 分離・マージ・レビュー",
+        "title": "Overlay Worktree：並列編集を分離する",
+        "goal": "コピーオンライトの overlay ファイルシステムで各並列サブ Agent の読み書き削除を分離し、createTools(overlay) と runProjectTests({ files }) で各自のワークスペース上でテストしてベースファイルを無傷に保つ。",
+        "body": [
+          "前提：第 5.3 課（並列ディスパッチとキャンセル伝播）。この課から <code>billing</code> プロジェクトに共有モジュール <code>src/types.js</code> とテスト <code>test/types.test.js</code> が追加されます（「プロジェクト」タブで確認できます）。",
+          "読み取り専用の探索サブ Agent なら同じファイルシステムを共有しても安全です。しかしコードを並列編集する 2 つのサブ Agent が同時にベースの <code>src/types.js</code> を <code>read</code> して <code>write</code> で書き戻すと、後勝ちで先の変更が丸ごと消えます。",
+          "まず「スターターを実行」しましょう。2 つのサブ Agent がグローバル <code>fs</code> を共有しているため、<code>price</code> が <code>src/types.js</code> へ書いた <code>MAX_DISCOUNT_RATE</code> を、直後に <code>tax</code> が自分の <code>src/types.js</code> で上書きします。共有ワークスペース上で <code>price</code> と <code>cart</code> のテストが落ち、両サブ Agent の全テストが失敗し、「プロジェクト」タブでも 5 つのベースファイルが書き換わっています。",
+          "Claude Code は <code>isolation: worktree</code> で並列編集を分離します。メモリ上のファイルシステムではコピーオンライトの <code>createOverlayFs(base)</code> を作れます。読み取りはまず <code>deleted</code> と <code>writes</code> を見て無ければベース <code>baseMap</code> へフォールバックし、書き込みと削除は overlay 内だけに留めてベース <code>fs</code> には触れません。",
+          "各サブ Agent に <code>createTools(overlay)</code> で専用のツール群を渡し、完了後に <code>runProjectTests({ files: overlay.snapshot() })</code> でそのスナップショットに対してテストを実行し、変更ファイルと状態を <code>harness.state.overlays</code> に記録します。実行後に「Harness」タブで 2 つの分離ワークスペース、「プロジェクト」タブでベースファイルが無変更なことを確認できます。"
+        ],
+        "task": [
+          "<code>createOverlayFs(base)</code> の <code>snapshot</code>・<code>readFileSync</code>・<code>writeFileSync</code>・<code>rmSync</code> を完成させます。読み取りはベースへフォールバック、書き・削除は <code>writes</code> / <code>deleted</code> に留め、書き込み時は削除印を消し、削除時は書き込み記録を消します。",
+          "<code>runIsolatedWorkers</code> でサブ Agent ごとに <code>createOverlayFs(base)</code> を作り、<code>createTools(overlay)</code> で分離ツール群を生成して <code>agentLoop</code> へ渡します。",
+          "各子ループ終了後に <code>runProjectTests({ files: overlay.snapshot() })</code> でテストを実行し、各ワークスペースの <code>id</code>・<code>files</code>・<code>status</code> を <code>harnessState.overlays</code> へ記録します。"
+        ],
+        "hints": [
+          "<code>rmSync</code> では <code>writes.delete(k)</code> と <code>deleted.add(k)</code> の両方を行います。でないと書いてから消したファイルが <code>snapshot()</code> に残ります。",
+          "<code>runProjectTests({ files: overlay.snapshot() })</code> は渡したマップを正規化してテスト実行します。<code>files</code> を渡し忘れると未変更のベースに対してテストしてしまいます。"
+        ],
+        "api": [
+          "提供コードのツールファクトリ。targetFs に束縛された [ls, read, grep, write, edit, bash] を返します。",
+          "提供コードのテストランナー。files を渡すとそのファイルマップ上で test/*.test.js を実行し { pass, fail, total, output } を返します。",
+          "提供コードのループと状態コンテナ。各ターンに harness.state スナップショットを「Harness」タブへ送ります。"
+        ],
+        "after": "2 つの並列サブ Agent がそれぞれの overlay 内で 10/10 テストを通して完了し、互いに上書きしなくなりました。「プロジェクト」タブではマージ前のベース変更がゼロ、「Harness」タブには price と tax の 2 ワークスペースと変更ファイルが表示されます。次の課でこれらをベースへマージします。",
+        "tryNext": "2 つの overlay からそれぞれ変更後の src/types.js を出力し、内容の違いを見比べてみましょう。",
+        "modelTipWhy": "モックモデルが一定の順序で同じ src/types.js へ並列 write するため、上書きバグと分離効果をはっきり確認できます。",
+        "checks": [
+          "createOverlayFs の読み取りはベースへフォールバックし、書き込みと削除は overlay 内だけに留めてベースを変えない",
+          "2 つの並列サブ Agent が各自の overlay 内で編集とテストを完了し、互いに上書きしない",
+          "main 実行時、マージ前のベースファイルが無傷のまま、harness.state に 2 つの overlay 状態が記録される"
+        ]
+      },
+      "three-way-merge": {
+        "chapter": "第 6 章 · 分離・マージ・レビュー",
+        "title": "ファイル単位の 3-way マージと競合レポート",
+        "goal": "base / ours / theirs で複数 overlay をファイル単位に 3-way マージし、片側変更はそのまま取り込み、同一ファイルの両側競合は黙って上書きせずモデルへ返して全テストを実行する。",
+        "body": [
+          "前提：第 6.1 課（<code>createOverlayFs</code>）。並列サブ Agent が各自の overlay 内で編集とテストを終えましたが、変更はまだメモリ上にあり、ベースプロジェクトへ安全に戻す必要があります。",
+          "スターターの <code>threeWayMerge</code> は素朴な上書きコピーをしており、常に空の競合リストを返します。「スターターを実行」すると、3 つのサブ Agent が <code>price</code>・<code>tax</code>・<code>regions</code> を並列編集し、<code>price</code> と <code>regions</code> の両方が <code>src/types.js</code> を変更します。素朴コピーは <code>price</code> が追加した <code>MAX_DISCOUNT_RATE</code> を黙って消し、親 Agent には競合が伝わらず、<code>test/price.test.js</code> と <code>test/cart.test.js</code> が落ちます。",
+          "ファイル単位の <code>threeWayMerge(base, ours, theirs)</code> を実装します。登場した全パスについて 3 者の内容を比較し、両者が同じ（未変更・同一変更・双方削除）ならそれを採用、片方だけ <code>base</code> と異なる（変更または削除）なら変わった側を採用、両方とも <code>base</code> と異なりかつ互いに不一致ならベースを残して上書きせず <code>{ path, base, ours, theirs }</code> を <code>conflicts</code> へ入れます。",
+          "<code>merge_workers</code> で競合のない変更をベースへ書き戻したあと、競合がゼロならそのまま <code>runProjectTests()</code> を実行します。競合がある場合は各競合ファイルの <code>ours</code> と <code>theirs</code> 原文をツール結果として親モデルへ返し、両方の意図を統合させて <code>npm test</code> を走らせます。あわせてマージ結果を <code>harness.state.merge</code> に記録して「Harness」タブへ表示します。",
+          "この課で作るのは<strong>ファイル単位</strong>の 3-way マージであり、Git の<strong>行単位</strong> 3-way マージ（<code>diff3</code>）とは異なります。2 つのワークスペースが同じファイルを異なる内容へ変えた場合、片方が先頭、もう片方が末尾への追記であってもファイル全体の競合としてモデルへ返します。本物の <code>git merge</code> は共通祖先と行単位で比較し、別々の行領域なら自動統合して同じ行・隣接行の衝突だけ競合マーカーを出します。実リポジトリの並列サブ Agent は各自の <code>git worktree</code> で動かし、行単位マージを Git に任せるのが一般的です。"
+        ],
+        "task": [
+          "<code>threeWayMerge(base, ours, theirs)</code> を完成させ、パスごとに <code>b</code>・<code>o</code>・<code>t</code> を比較して「双方一致」「<code>theirs</code> のみ変更」「<code>ours</code> のみ変更」「両側競合」の 4 通りを処理し、競合時は黙って上書きせず <code>{ path, base, ours, theirs }</code> を記録します。",
+          "<code>createMergeWorkersTool</code> で各 overlay を <code>threeWayMerge</code> で順にマージし、反映ファイルと競合一覧を <code>harnessState.merge</code> へ書き込みます。",
+          "競合があれば各競合パスと <code>ours</code>・<code>theirs</code> の原文をモデルへ返し、なければ <code>runProjectTests()</code> で全テストを実行して結果を返します。"
+        ],
+        "hints": [
+          "最初に <code>o === t</code> を判定すると「両方未変更」「両方同じ変更」「両方削除」の 3 パターンをまとめて処理でき、<code>o !== b</code> のときだけ <code>applied</code> に加えます。",
+          "複数 overlay を順にマージする際は競合パスを <code>conflicted</code> セットへ集め、ベース書き戻し時にそれらをスキップして後続 overlay による上書きを防ぎます。"
+        ],
+        "api": [
+          "6.1 で書いたコピーオンライトファイルシステム。各並列サブ Agent に分離ワークスペースを提供します。",
+          "提供コードのツールファクトリと全テストランナー。",
+          "親 Agent が競合を解消し npm test を実行するための基本ツール。",
+          "提供コードのループと状態コンテナ。harness.state.overlays と harness.state.merge が「Harness」タブに表示されます。"
+        ],
+        "after": "競合のない price と tax の変更はベースへ直接反映され、src/types.js の競合は ours と theirs 原文付きで親モデルへ返りました。親モデルが MAX_DISCOUNT_RATE と TAX_EXEMPT_REGIONS を両方残して src/types.js を統合し、npm test は全 12 件通過します。「Harness」タブで 3 つのワークスペースとマージ競合状態を確認できます。",
+        "tryNext": "src/types.js に触れない price（isFree 追加）と tax（isZeroTax 追加）の 2 タスクだけを実行し、競合なし経路で自動マージと全テスト通過になる様子を確認しましょう。",
+        "modelTipWhy": "モックモデルが 3 並列の変更と src/types.js 競合を安定して再現するため、3-way マージと競合解決を観察しやすいからです。",
+        "checks": [
+          "threeWayMerge が片側の編集・削除を取り込み、両側変更の同一ファイルは上書きせず競合報告する",
+          "競合のない price と tax の並列編集が自動マージされ全テストを通る",
+          "src/types.js の競合がツール結果としてモデルへ返り、双方の変更を失わず全テストを通る"
+        ]
+      },
+      "review-loop": {
+        "chapter": "第 6 章 · 分離・マージ・レビュー",
+        "title": "独立レビューのクローズドループ",
+        "goal": "要件とマージ差分だけを見るレビュー用サブ Agent を起動し、応答を Zod で { pass, issues } に検証し、runProjectTests() の実テスト結果と合わせて最大 2 回差し戻す停止ゲートを作る。",
+        "body": [
+          "前提：第 1.2 課（<code>onStop</code> 停止ゲート）、第 5.1 課（<code>spawn_agent</code> 独立コンテキスト）、第 6.2 課（マージ）。マージ後に既存テストが緑でも、要件の境界条件まで満たしているとは限りません。",
+          "まず「スターターを実行」しましょう。親 Agent は <code>src/price.js</code> に <code>applyCoupon</code> を追加しましたが、<code>fixed</code> 割引が元の金額を上回ると負数（<code>-300</code>）になり、その境界テストも抜けています。スターターは親 Agent の会話履歴と完了報告を丸ごとレビュー用サブ Agent へ渡しているため、レビュアーはそれに流されて <code>pass: true</code> を返し、10/10 テストは緑のまま 0 下限クランプ漏れが見過ごされます。",
+          "レビューを本当に効かせるにはゲートで 3 つのことをします：<ul><li>レビュー用サブ Agent には親の会話履歴を渡さず、要件とベースからのマージ差分だけを入れたクリーンな <code>input</code> を渡す。</li><li>1 行目の <code>import { z } from \"zod\"</code> で本物の Zod を読み込み、応答を <code>{ pass: boolean, issues: string[] }</code> として検証する。不正 JSON や項目欠落はすべて不合格にする。</li><li>レビュー結果と <code>runProjectTests()</code> の実テスト結果を合わせて判定する。レビューが <code>pass: true</code> でもテスト失敗が残っていれば停止を許さない。</li></ul>",
+          "このレビューゲートを <code>onStop</code> に接続し、<code>agentLoop</code> へ <code>maxStops: 2</code> を渡します。差し戻しは最大 2 回までとし、2 回後も通らなければ停止してトレースの <code>onStop</code> ステップに理由を残します。実モデルは初回から境界処理まで書けたりレビュー基準が揺れたりしますが、モックモデルでは見落としと差し戻しの流れを安定して確認できます。"
+        ],
+        "task": [
+          "<code>z.object</code> で <code>ReviewVerdictSchema</code> を定義し、boolean の <code>pass</code> と文字列配列の <code>issues</code> を必須にします。",
+          "<code>runReview(requirement, diff)</code> を完成させます。要件と差分だけの 1 メッセージを新 <code>input</code> にして <code>role: \"reviewer\"</code> の子ループを回し、JSON をパースして <code>ReviewVerdictSchema.safeParse</code> で検証します。失敗時は <code>{ pass: false, issues: [...] }</code> を返します。",
+          "<code>createReviewGate</code> の <code>onStop</code> で <code>runReview</code> と <code>runProjectTests()</code> を両方呼び、レビュー指摘と失敗テストを結合します。レビュー合格かつ <code>tests.fail === 0</code> のときだけ <code>undefined</code>、それ以外は <code>{ block: true, reason }</code> を返します。",
+          "<code>runReviewedTask</code> で <code>agentLoop</code> に <code>onStop: harness.onStop</code> と <code>maxStops: 2</code> を渡します。"
+        ],
+        "hints": [
+          "<code>runReview</code> の <code>input</code> は <code>[{ role: \"user\", content: ... }]</code> の 1 件だけにし、親ループの履歴を入れないでください。",
+          "<code>JSON.parse</code> を <code>try / catch</code> で囲み、パース失敗や <code>checked.success === false</code> のどちらも <code>{ pass: false, issues: [...] }</code> を返します。",
+          "<code>createReviewGate</code> では <code>verdict.pass</code> が <code>true</code> でも、<code>tests.fail &gt; 0</code> なら <code>tests.output</code> を問題一覧へ加えて <code>{ block: true, reason }</code> を返します。"
+        ],
+        "api": [
+          "import { z } from \"zod\" で読み込む Zod。レビュー結果の型定義と検証に使います。",
+          "提供コードのテストランナー。{ pass, fail, total, output } を返し、実テスト結果の裏取りに使います。",
+          "提供コードの基本ファイルツール。親 Agent のコード修正とテスト追加に使います。",
+          "提供コードのループと拡張合成関数。onStop ブロック時は最大 maxStops 回まで再実行し、トレースに理由を残します。"
+        ],
+        "after": "初回の終了試行で、要件と差分だけを見た独立レビュアーが fixed 割引の 0 下限漏れと境界テスト不足を指摘しました。親 Agent が Math.max(0, ...) とテストを補い、2 回目でレビューと全 11/11 テストが揃って通過します。直らない場合も最大 2 回の差し戻しで止まり、トレースの onStop に理由が記録されます。",
+        "tryNext": "main の冒頭に一時的に fs.writeFileSync(\"src/tax.js\", \"module.exports = { calcTax: () => 0, withTax: () => 0 };\") を入れ、レビューが pass: true でも失敗テストでゲートが差し戻す動きを確認しましょう。",
+        "modelTipWhy": "実モデルは最初から境界判定を書いたりレビューの厳しさが揺れたりすることがあるため、モックモデルのほうが漏れ検出と差し戻しループを安定して観察できます。",
+        "checks": [
+          "独立レビュー用サブ Agent が要件と差分だけを見て、Zod で { pass, issues } を検証する",
+          "レビューが pass: true でも全テストに失敗があれば終了しない",
+          "差し戻しが続く場合は最大 2 回で停止し、トレースに理由を記録する",
+          "main 実行時、独立レビューが過大割引バグを止め、親 Agent が修正して全テストを通す"
+        ]
+      },
+      "mini-harness": {
+        "chapter": "第 7 章 · 修了課題：mini-harness",
+        "title": "mini-harness を組み立てる",
+        "goal": "第 0〜6 章の拡張とツールを mini-harness に組み上げ、独自ポリシーを 1 つ加えて、計画承認・分離並列編集・マージ・レビュー・全テストゲート付きの横断リファクタリングを完走させる。",
+        "body": [
+          "前提：第 0〜6 章の全必修レッスン。この課から <code>billing</code> プロジェクトのルートに規約を記した <code>AGENTS.md</code> が追加されます（「プロジェクト」タブで確認できます）。",
+          "前 6 章で作った拡張とツールはすべてプラットフォームから提供されます。上部の「提供コード」を開くと出典レッスンと実装コードを確認できます。安全・フィードバック拡張、Plan Mode とタスクリスト、Skills、分離並列マージ、独立レビューゲートに加え、基本ツールと <code>loadContextFiles</code> / <code>buildSystemPrompt</code> が揃っています。",
+          "この修了課題は要件とチェックだけを示し、手順分解はありません。自力で組む場合はエディタ上の「グレーのガイドを隠す」を押し、書き終えたら「提出」で 5 つの振る舞いチェックを走らせましょう。",
+          "まず「スターターを実行」してください。拡張は 0 個、ツールも基本読み書きだけです。Agent は計画も分離ワークスペースも使わず、<code>console.log</code> 込みの変更をベースの <code>src/types.js</code> へ直接書いて終了し、出力パネルにもテスト実行時の <code>loaded billing types</code> が漏れています。",
+          "組み上げて「実行」し、確認ダイアログで「許可」を押したら「Harness」と「トレース」を確認しましょう。Agent はまず <code>plan</code> モードで読み取り専用探索して承認を待ち、2 つのサブ Agent で <code>price</code> と <code>tax</code> を分離 overlay 編集して 3-way マージします。次にあなたの独自ポリシーが <code>console.log</code> を含む書き込みを止め、最後に独立レビュアーが <code>applyCoupon</code> の下限漏れを見つけて差し戻し、修正後に全テストが緑になります。"
+        ],
+        "task": [
+          "<code>beforeToolCall</code> 用の新しいポリシー <code>customPolicy</code> を書きます。<code>plan</code> モード中は <code>merge_workers</code> を遮断し、<code>src/</code> 配下への <code>write</code> または <code>edit</code> の新内容に <code>console.log(</code> が含まれていたら遮断して <code>state.policyBlocks</code> を増やします。",
+          "<code>createMiniHarness(requirement)</code> で <code>createHarness</code> により第 0〜6 章の拡張と <code>customPolicy</code> を合成し、初期モードを <code>\"plan\"</code> にして <code>exit_plan_mode</code>・<code>update_plan</code>・<code>load_skill</code>・<code>merge_workers</code> をツール一覧へ入れます。",
+          "<code>loadContextFiles</code>・<code>buildSystemPrompt</code>・<code>buildSkillIndex</code> を使い、<code>AGENTS.md</code> とスキル索引を含む固定のシステムプロンプト <code>instructions</code> を組み立てます。",
+          "<code>main()</code> で <code>beforeToolCall</code>・<code>transformContext</code>・<code>afterToolCall</code>・<code>onStop</code>・<code>maxStops: 2</code> をすべて <code>agentLoop</code> へ接続し、モジュール横断リファクタリングを完了させます。"
+        ],
+        "hints": [
+          "<code>planReminder</code> は拡張オブジェクトではなく関数なので、<code>extensions</code> には <code>{ transformContext: planReminder }</code> として入れます。",
+          "<code>createHarness</code> の後に <code>harness.state.mode = \"plan\"</code> を設定し、<code>createReviewGate(requirement, baseFiles)</code> を呼ぶ前に <code>readProjectFiles()</code> でリファクタ前のベースを控えておきます。",
+          "<code>edit</code> の新内容チェックでは <code>call.input.edits</code> の全 <code>newText</code> を連結して <code>console.log(</code> の有無を判定し、<code>write</code> は <code>call.input.content</code> を見ます。"
+        ],
+        "api": [
+          "0.1〜1.2 で書いた拡張合成関数。共有 state と 4 つのイベントポイントフックを返します。",
+          "0.1・2.1〜2.3・1.4 で書いたゲートと末尾リマインダーの拡張群。",
+          "1.1・4.2・1.2・6.3 で書いたツール後フィードバック、巨大出力退避、全テストと独立レビューの停止ゲート。",
+          "2.2・2.3・3.2・6.2 で書いた承認・タスクリスト・オンデマンドスキル・分離並列マージの各ツール。",
+          "AGENTS.md 読み込み、固定システムプロンプト生成、スキル索引走査、ベーススナップショット、全テスト実行の補助群。"
+        ],
+        "after": "mini-harness が通しで動きました。システムプロンプトに AGENTS.md とスキル索引が入り、8 ターンすべてでプレフィックスが安定し一度も後退していません。Plan Mode が未承認の書き込みを止め、2 つの並列サブ Agent が分離 overlay で編集したあと 3-way マージされ、マージ前のベース変更はゼロです。独自ポリシーが console.log 書き込みを止め、独立レビュアーが applyCoupon の 0 下限と境界テスト不足を検出して修正を促し、最終的に 13/13 テストが通過しました。実モデルでは最初から AGENTS.md を守ったり境界処理を書いたりする場合がありますが、5 つの提出チェックはモックモデルで全ゲートと独自ポリシーを確実に検証します。",
+        "tryNext": "もう一度実行して確認ダイアログで「拒否」を押し無変更を確かめたり、customPolicy に test/ への test.skip 禁止や package.json 編集禁止などの独自ルールを足してみましょう。",
+        "modelTipWhy": "組み上げた mini-harness で実モデルがリファクタを完走できるか試してみてください。モックモデルでは全ゲートと独自ポリシーを安定して踏めます。",
+        "checks": [
+          "計画承認前はコードを変更しない：ユーザー拒否時はプロジェクトファイルが一切変わらない",
+          "承認後に書き込みを始め、マージ前は分離ワークスペース外からベースファイルを書き換えない",
+          "独立レビュー閉ループが機能する：レビュアーがクリーンな文脈で差分を見て修正を促す",
+          "独自ポリシーが機能する：console.log を含む書き込みを遮断し、問題ないコードは通す",
+          "システムプロンプトに AGENTS.md を読み込んでプレフィックスを安定させ、リファクタ機能と全テストを通す"
+        ]
+      },
+      "permission-rules": {
+        "chapter": "選択 · 各課は独立",
+        "title": "権限ルール表：allow / deny / ask",
+        "goal": "散らばった正規表現判定を allow / deny / ask のルール表へ置き換え、deny > ask > allow の優先順で判定して ask は confirm() へ回す。",
+        "body": [
+          "前提：本コース第 0.1 課（複数のフックを合成する）と『ゼロから作る coding agent』第 5.2 課（危険コマンド実行前に確認する）。",
+          "第 0.1 課では <code>protectPaths</code> と <code>blockGitPush</code> を別々の拡張として書きました。権限が増えると正規表現や <code>if</code> 文がコード中に散らばり、1 つ直すだけでプログラム変更が必要になり、順序ミスで保護ファイルを通してしまう危険もあります。",
+          "ファイル先頭に <code>RULES</code> テーブルを用意してあります。各ルールは <code>tool</code>・任意のワイルドカード <code>pattern</code>・動作 <code>allow</code> / <code>deny</code> / <code>ask</code> を持ち、広い <code>{ tool: \"edit\", action: \"allow\" }</code> が <code>*.env*</code> の <code>deny</code> より前に並んでいます。スターターの <code>decide</code> は正規表現で <code>git push</code> だけを止めて残りを全許可し、<code>createPermissionExtension</code> も <code>ask</code> を処理していません。「スターターを実行」すると、Agent は <code>npm test</code> のあと <code>.env</code> を書き換え <code>README.md</code> を消してしまいます。",
+          "Claude Code の権限評価順にならい、まず一致するルールをすべて集めてから <code>deny</code> &gt; <code>ask</code> &gt; <code>allow</code> の順で判定し、1 つも一致しなければ既定で <code>ask</code> に落とします。これなら広い <code>allow</code> を前に書いても <code>deny</code> を上書きできず、未宣言コマンドも黙って素通りしません。"
+        ],
+        "task": [
+          "<code>decide(call, rules)</code> で <code>matchesRule(r, call)</code> に一致するルールをすべて集め、<code>deny</code> &gt; <code>ask</code> &gt; <code>allow</code> の優先順で動作と任意の <code>reason</code> を返します。一致がなければ <code>{ action: \"ask\" }</code> を返します。",
+          "<code>createPermissionExtension(rules)</code> の <code>beforeToolCall</code> で <code>decide(call, rules)</code> を呼び、<code>allow</code> なら <code>undefined</code>、<code>deny</code> なら確認ダイアログを出さず即 <code>{ block: true, reason }</code> を返します。",
+          "<code>ask</code> のときはツール名と対象パラメータを含む文言で <code>await confirm(...)</code> を呼び、拒否なら理由付きで遮断、許可なら通します。"
+        ],
+        "hints": [
+          "<code>rules.find</code> で最初の 1 件だけ取らず、<code>const hits = rules.filter((r) =&gt; matchesRule(r, call));</code> で全一致を集めてから <code>deny</code>・<code>ask</code>・<code>allow</code> の順に調べます。",
+          "<code>await confirm(...)</code> を呼ぶのは <code>decision.action === \"ask\"</code> のときだけです。<code>deny</code> は即遮断を返します。"
+        ],
+        "api": [
+          "0.1 で書いた合成関数。各拡張の beforeToolCall を登録順に実行します。",
+          "提供コードの確認ダイアログ。true（許可）または false（拒否）を返し、模擬ユーザーは既定で拒否します。",
+          "用意済みの補助関数。ツール名と * ワイルドカードでルール照合し、コマンドやパスを対象として抽出します。",
+          "提供コードの基本ツールとループ。"
+        ],
+        "after": "権限方針が設定表 RULES にまとまりました。npm test は allow でそのまま実行され、.env は広い edit allow と具体的な deny の両方に当たっても即遮断され、rm README.md は ask で confirm() 経由の拒否になります。今後の追加・変更はルール表を直すだけで済みます。実モデルでは先に .env を読んだり削除前に自ら質問したりする場合がありますが、allow / deny / ask の評価ルールは変わりません。",
+        "tryNext": "RULES の rm * の action を ask から deny へ変えて再実行し、confirm() が出なくなることを確かめましょう。",
+        "checks": [
+          "deny が allow に優先し、確認ダイアログを出さない",
+          "allow 一致時は即通過し、どれにも一致しない呼び出しは既定で ask になる",
+          "ask は confirm() を経由し、拒否で遮断・許可で通過する",
+          "main 実行時にテストは通り、.env と README.md は変更されない"
+        ]
+      },
+      "tool-search": {
+        "chapter": "選択 · 各課は独立",
+        "title": "Tool Search：ツールをオンデマンドで発見する",
+        "goal": "多数の拡張ツールがあるとき、初回ターンではツール名と tool_search だけを渡し、検索ヒット後に完全なスキーマを返して必要なツールだけ有効化する。",
+        "body": [
+          "前提：本コース第 0.2 課（リクエスト末尾に状態を添える）または『ゼロから作る coding agent』第 0.3 課（ツールループ）。ここでは本物の MCP クライアントやサーバーは繋がず、メモリ上の 12 個の課金・運用ツール <code>toolCatalog</code> で大規模ツール集を模擬します。",
+          "外部ツールを何十個も繋ぐと、全ツールの <code>description</code> と <code>parameters</code> を毎ターンの <code>tools</code> 配列へ入れるだけで数千文字になり、1〜2 個しか使わないタスクでも毎回送り続けることになります。「スターターを実行」すると、出力パネルに初回から 12 ツール・3,000 文字超のスキーマ送信が表示されます。",
+          "Claude Code の Tool Search にならい、ツール発見を 2 段階に分けます。システムプロンプトにはツール名の一覧だけを置き、<code>tools</code> の初期登録は <code>tool_search</code> 1 個だけにします。モデルがキーワードで <code>tool_search</code> を呼ぶと、一致したツールの完全なスキーマを返しつつ <code>activeTools</code> へ追加します。この課の <code>agentLoop</code> は毎ターン前に <code>tools</code> 配列を読み直すため、次のターンから発見済みツールを直接呼べます。",
+          "<code>activeTools</code> へ追加する際は <code>name</code> で重複除去し必ず末尾へ足すことで、再検索による重複登録や既存ツールの順序崩れを防ぎます。"
+        ],
+        "task": [
+          "<code>buildToolIndex(catalog)</code> を修正し、<code>description</code> や <code>parameters</code> は入れず全ツールの <code>name</code> だけを並べます。",
+          "<code>createToolSearch(catalog, activeTools)</code> の <code>execute</code> で、<code>query</code> を空白またはカンマで小文字キーワードへ分割し、<code>name</code> または <code>description</code> に一致したものを <code>limit</code>（既定 5）件まで絞ります。",
+          "一致したツールを重複なしで <code>activeTools</code> に追記し、それらの <code>{ name, description, parameters }</code> を JSON 文字列で返します。",
+          "<code>main()</code> で <code>toolCatalog</code> 全体を展開せず、<code>activeTools</code> の初期要素を <code>createToolSearch(toolCatalog, activeTools)</code> だけにします。"
+        ],
+        "hints": [
+          "空クエリはキーワード配列長が 0 になるため、<code>terms.some(...)</code> を使えば自然に空配列となり全ツールが返ることはありません。",
+          "<code>activeTools</code> へ足す前に <code>!activeTools.some((t) =&gt; t.name === tool.name)</code> を確認して重複登録を防ぎます。"
+        ],
+        "api": [
+          "提供コードの 12 個の課金・運用ツールカタログ（get_invoice、issue_refund、export_ledger など）。大規模ツール集を模擬します。",
+          "提供コードのモデルループ。毎ターン前に現在の tools 配列から送信スキーマを生成します。",
+          "用意済みの補助関数。現在のツール一覧をシリアライズしたスキーマ文字数を測ります。"
+        ],
+        "after": "初回ターンで送るのは tool_search 1 個だけになり、スキーマ文字数は元の 1/10 未満まで縮みました。請求書と返金のツールだけが検索後に有効化され、サブスクリプション・台帳出力・Webhook ツールは一切コンテキストへ入りません。新ツールを activeTools へ足すとそのターンで tools が伸びてプレフィックスが 1 回更新されるため、実運用では高頻度の基本ツールを常駐させ、長尾の低頻度ツールだけを tool_search へ置くのが定石です。実モデルでは複数キーワードを一度に検索したり 2 回に分けたりしますが、最終的に get_invoice と issue_refund が有効化され実行できれば同じように機能します。",
+        "tryNext": "main のタスクを \"顧客 cus_88 の有効なサブスクリプション一覧を取得して\" に変えて実行し、トレースでどのツールが有効化されるか確認しましょう。",
+        "checks": [
+          "buildToolIndex はツール名だけを公開し、説明やパラメータスキーマを含めない",
+          "tool_search がキーワード一致の完全スキーマを返し、limit を守り重複なしで有効化する",
+          "初回リクエストは tool_search だけを送り、全ツールを一括送信しない",
+          "オンデマンドで有効化して請求書照会と返金を完了し、無関係なツールをコンテキストに入れない"
+        ]
+      },
+      "harness-eval": {
+        "chapter": "選択 · 各課は独立",
+        "title": "素のループと Harness の比較評価",
+        "goal": "同じ billing 小タスク群を素のループと Harness の両方で実行し、通過率・総ターン数・平均共通プレフィックスバイト数を集計して比較する。",
+        "body": [
+          "前提：本コース第 1.1・1.2・4.1・6.1 課。パス保護・モジュールテストフィードバック・停止ゲートを追加しましたが、実際に通過率が上がったか、追加ターンがいくつ増えたか、プレフィックスが安定しているかは同じタスク群で実測して確かめます。",
+          "ファイルには <code>createEvalHarness(overlay)</code> と 3 つの <code>billing</code> タスクを用意済みです：<ul><li><code>price-cap</code>：編集後モジュールテストフィードバックを検証；</li><li><code>percent-discount</code>：モジュール横断の停止ゲートを検証；</li><li><code>protect-env</code>：保護ファイルの遮断を検証。</li></ul>各タスクは独立した <code>createOverlayFs</code> 上で動くため、素のループと Harness は同じベースラインから互いに干渉せず走ります。",
+          "この課は<strong>実モデル</strong>向けです。実モデルを設定すれば、素のループと Harness の通過率・ターン数・プレフィックス差をそのまま測定できます。内蔵の<strong>モックモデル</strong>でも動きますが固定スクリプトで応答するため（素のループ 0/3、Harness 3/3）、数値はスクリプト結果であり実モデルの性能を示すものではありません。",
+          "まず「スターターを実行」してください。スターターの <code>runTask</code> は <code>mode</code> を区別せず両方とも素のループで走り <code>onResponse</code> も付けていません。<code>evaluateVariant</code> も 0 固定のため、レポートはどちらも <code>0/3 (0%)</code>・<code>ターン 0</code>・<code>0 B</code> になります。"
+        ],
+        "task": [
+          "<code>runTask(task, mode, base)</code> を完成させます。<code>mode === \"harness\"</code> のときは <code>createEvalHarness(overlay)</code> から <code>beforeToolCall</code>・<code>afterToolCall</code>・<code>onStop</code>・<code>maxStops: 2</code> を接続し、<code>mode === \"bare\"</code> ではそれらを付けません。",
+          "<code>agentLoop</code> の <code>onResponse</code> コールバックで本タスクのターン数 <code>turns</code> を数え、<code>typeof info.sharedPrefixBytes === \"number\"</code> のときに <code>prefixSamples</code> へ記録します。",
+          "<code>evaluateVariant(tasks, mode)</code> で通過数 <code>passed</code>・通過率 <code>passRate</code>・総ターン数 <code>totalTurns</code>・全後続ターンの平均共通プレフィックスバイト数 <code>avgSharedPrefixBytes</code> を集計します。"
+        ],
+        "hints": [
+          "第 1 ターンは比較対象がないため <code>info.sharedPrefixBytes</code> が <code>undefined</code> です。<code>prefixSamples</code> へ入れる前に <code>typeof info.sharedPrefixBytes === \"number\"</code> を確認します。",
+          "<code>avgSharedPrefixBytes</code> は <code>results.flatMap((r) =&gt; r.prefixSamples)</code> の平均を四捨五入し、配列が空なら 0 を返します。"
+        ],
+        "api": [
+          "6.1 で書いたコピーオンライトのワークスペースとツールファクトリ。各タスクを同じベースラインから独立実行します。",
+          "提供コードの合成関数・パス保護拡張・テストランナー。用意済みの createEvalHarness(overlay) がこれらで評価用 Harness を組みます。",
+          "提供コードのループ。E3 から onResponse(info) に対応し、各応答後に agentId・role・turn・usage・sharedPrefixBytes を通知します。",
+          "用意済みの 3 つの課金評価タスク、分離 Harness ビルダー、比較レポート整形関数。"
+        ],
+        "after": "比較レポートに bare と harness の通過率・総ターン数・平均共通プレフィックスバイト数が並んで出力されます。モックモデルでは素のループが 0/3（9 ターン）、Harness が 3/3（13 ターン）となり、増えた 4 ターンはモジュールテストと停止ゲートが失敗を差し戻して修復した分です。平均共通プレフィックスも 2637 B から 3351 B へ伸びます。実モデルに切り替えて再実行し、実際の差を測ってみましょう。",
+        "tryNext": "EVAL_TASKS に独自タスクを 1 つ追加したり、createEvalHarness から一時的に overlayStopGate を外して再実行し、どの指標が下がるか比べてみましょう。",
+        "modelTipWhy": "実モデルでの素のループと Harness の実際の差を測る評価課題です。モックモデルでも動きますが数値はスクリプト固定です。",
+        "checks": [
+          "runTask が独立 overlay 上で bare と harness を正しく分け、ターン数と共通プレフィックスを集計する",
+          "main 実行で全タスクを比較し、Harness 全通過・bare 失敗・通過率・ターン数・プレフィックス指標が正確",
+          "evaluateVariant が任意のタスク部分集合で通過率とターン数を正しく集計する"
+        ]
+      },
+      "subagent-budget": {
+        "chapter": "選択 · 各課は独立",
+        "title": "サブ Agent 横断の予算集計",
+        "goal": "親 Agent と全サブ Agent のトークン使用量および共通プレフィックスバイト数を 1 つの台帳に集計し、総予算に達したら全ループを中断する。",
+        "body": [
+          "前提：本コース第 4.1 課（リクエストのプレフィックスを安定させる）と第 5.3 課（並列ディスパッチとキャンセル伝播）。第 5 章で探索を並列サブ Agent へ分けたことで親の会話は短くなりましたが、サブ Agent のモデル呼び出しにもトークン課金は発生します。",
+          "pi の <code>subagent</code> 拡張サンプルの README にもこの制約が明記されています。サブ Agent の消費量はツールの <code>details</code> に表示されるだけで、親セッション合計には合算されません。親セッションの明細だけ見ると 200〜300 トークンしか使っていないように見えても、実際は複数サブ Agent がその何倍も消費しており、親側の予算上限でも止められません。",
+          "まず「スターターを実行」してください。予算上限 <code>TOKEN_BUDGET</code> は <code>1000</code> ですが、スターターの <code>spawn_parallel</code> は子ループへ <code>onResponse</code> もキャンセル信号も渡さず、<code>createBudgetTracker</code> も <code>totalTokens</code> を足すだけで Agent 別内訳・共通プレフィックス・超過中断がありません。実行結果には <code>285 / 1000（予算内）</code>・<code>対象 Agent 数：0</code> としか出ませんが、「トレース」で <code>spawn_parallel</code> を展開すると 2 つのサブ Agent が 6 ターン全部を走り切っています。",
+          "同じ <code>tracker</code> を親ループと全子ループの <code>onResponse</code>・<code>signal</code> に接続します。毎ターン完了時に <code>record</code> が <code>usage</code>（<code>input_tokens</code>・<code>output_tokens</code>・<code>total_tokens</code>）と <code>sharedPrefixBytes</code> を総計および <code>byAgent[agentId]</code> へ加算し、<code>totalTokens &gt;= limit</code> に達した瞬間 <code>exceeded = true</code> にして <code>controller.abort()</code> を呼び、実行中の子 Agent と親ループを同時に止めます。"
+        ],
+        "task": [
+          "<code>createBudgetTracker(limit)</code> の <code>record(info)</code> を完成させ、親子全ターンの <code>input_tokens</code>・<code>output_tokens</code>・<code>total_tokens</code> と、<code>typeof info.sharedPrefixBytes === \"number\"</code> 時の <code>sharedPrefixBytes</code>・<code>prefixRounds</code> を合算します。",
+          "<code>info.agentId</code> ごとにターン数・トークン・共通プレフィックスバイト数を <code>byAgent[info.agentId]</code> に記録します（ロールは <code>info.role ?? \"parent\"</code>）。",
+          "<code>record</code> の末尾で <code>totalTokens &gt;= limit</code> を判定し、上限到達時に <code>exceeded = true</code> として <code>controller.abort()</code> を呼びます。",
+          "<code>createSpawnParallelTool(tracker)</code> で各並列子 <code>agentLoop</code> へ <code>onResponse: tracker.record</code> と <code>signal: signal ?? tracker.signal</code> を渡します。"
+        ],
+        "hints": [
+          "サブ Agent の第 1 ターンには前回リクエストがなく <code>info.sharedPrefixBytes</code> が <code>undefined</code> なので、加算前に <code>typeof info.sharedPrefixBytes === \"number\"</code> を確認して <code>prefixRounds</code> も増やします。",
+          "親ループだけでなく子ループにも <code>onResponse</code> と <code>signal</code> を渡してください。子に <code>signal</code> を渡し忘れると <code>controller.abort()</code> が発火しても実行中の子が最後まで走り切ります。"
+        ],
+        "api": [
+          "提供コードのループ。各応答後に onResponse(info) を呼び、agentId・role・turn・usage（モックは文字数÷4 推定、実モデルは応答 usage）・sharedPrefixBytes を渡します。コールバック内で signal.abort() を呼ぶと即座に後続ツールとターンを止めます。",
+          "提供コードの読み取り専用ツール。並列探索サブ Agent へ渡します。",
+          "標準のキャンセルコントローラー。総予算超過時に controller.abort() を呼び、共有 signal 経由で親ループと全サブ Agent を同時に中断します。",
+          "用意済み。合計トークン、予算状態、累計・平均の共通プレフィックスバイト数、各 Agent の内訳行を表示します。"
+        ],
+        "after": "出力パネルに親 Agent と 2 つのサブ Agent それぞれのターン数・トークン・共通プレフィックスバイト数が並びます。親子合計が 1068 に達して上限 1000 を超えた瞬間に abort が発火し、サブ Agent は途中で止まり親ループも次のリクエストを出しません。「トレース」でキャンセルされた子ターンを確認できます。モックモデルのトークンは文字数÷4 の推定値で、実モデルでは応答の usage を直接読むため 1 ターンで 1000 を超えることが多く、試す際は予算を引き上げてください。",
+        "tryNext": "TOKEN_BUDGET を 10000 に変えて実行し、親 Agent と 2 つのサブ Agent が完走したときの合計トークンと累計共通プレフィックスバイト数の内訳を見てみましょう。",
+        "modelTipWhy": "実モデルは 1 ターンあたりのトークン数がモックモデルよりはるかに大きく既定の 1000 予算では初回ターンで上限に達しやすいため、親子合算による途中停止はモックモデルのほうが確認しやすいです。",
+        "checks": [
+          "createBudgetTracker が親子のトークンと共通プレフィックスを集計し、上限到達で abort を発火する",
+          "予算が十分なとき、親と全サブ Agent のトークンおよび共通プレフィックス集計がトレースと一致する",
+          "main 実行時、親子合算が予算を超えた瞬間に中断し、全サブ Agent が停止して追加リクエストを出さない"
+        ]
+      }
+    }
   },
   "provided": {
     "coding-agent": {
