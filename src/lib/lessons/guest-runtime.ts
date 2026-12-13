@@ -711,6 +711,7 @@ export const GUEST_RUNTIME = String.raw`
     if (!meta) return;
     if (meta.agentId) step.agentId = meta.agentId;
     if (meta.parentCallId) step.parentCallId = meta.parentCallId;
+    if (meta.parentAgentId) step.parentAgentId = meta.parentAgentId;
     if (meta.agentRole) step.agentRole = meta.agentRole;
   }
 

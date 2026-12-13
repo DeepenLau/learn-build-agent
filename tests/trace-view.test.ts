@@ -538,3 +538,79 @@ test('groupTrace 和 harnessSnapshots 按同一 agentId 连续比较相同前缀
   assert.equal(snaps[1].round, 2);
   assert.equal(snaps[1].sharedPrefixBytes, sharedPrefixBytes(reqA1, reqA2));
 });
+
+test('无 agentId 的轨迹（build-agent / coding-agent / summarize）不计算相同前缀，也互不交叉比较', () => {
+  const q1 = user('杭州今天适合跑步吗？');
+  const c1 = call('get_weather', 'c1');
+  const o1 = output('c1');
+  const unscopedEntries = groupTrace([
+    { kind: 'model', n: 1, request: { instructions: '你是天气助手', tools: [], input: [q1] }, response: { output: [c1], output_text: '' } },
+    { kind: 'model', n: 2, request: { instructions: '你是天气助手', tools: [], input: [q1, c1, o1] }, response: { output: [], output_text: '适合' } },
+    { kind: 'model', n: 3, request: { instructions: '你是天气助手', tools: [], input: [user('另一段对话')] }, response: { output: [], output_text: '你好' } },
+  ]);
+  const unscopedRounds = unscopedEntries.filter((e): e is TraceRound => e.kind === 'round');
+  assert.equal(unscopedRounds.length, 3);
+  for (const r of unscopedRounds) {
+    assert.equal(r.agentId, undefined);
+    assert.equal(r.sharedPrefixBytes, undefined, `无 agentId 的第 ${r.n} 轮不应计算 sharedPrefixBytes`);
+  }
+
+  // 混合场景：主 Agent 带 agentId，两次独立 summarize() 无 agentId（或空字符串 agentId）
+  const sumReq1 = { instructions: '把对话写成摘要', input: [user('旧对话 1')] };
+  const sumReq2 = { instructions: '把对话写成摘要', input: [user('旧对话 2')] };
+  const mainReq1 = { instructions: '你是 billing 助手', tools: [], input: [user('继续清单')] };
+  const mainReq2 = { instructions: '你是 billing 助手', tools: [], input: [user('继续清单'), user('完成')] };
+  const mixedEntries = groupTrace([
+    { kind: 'model', n: 1, request: sumReq1, response: { output: [], output_text: '摘要 1' } },
+    { kind: 'model', n: 2, agentId: 'agent-1', request: mainReq1, response: { output: [], output_text: '步骤 1' } },
+    { kind: 'model', n: 3, agentId: '', request: sumReq2, response: { output: [], output_text: '摘要 2' } },
+    { kind: 'model', n: 4, agentId: 'agent-1', request: mainReq2, response: { output: [], output_text: '步骤 2' } },
+  ]);
+  const mixedRounds = mixedEntries.filter((e): e is TraceRound => e.kind === 'round');
+  assert.equal(mixedRounds.length, 4);
+  const byN = (n: number) => mixedRounds.find((r) => r.attempts[0].n === n)!;
+  assert.equal(byN(1).agentId, undefined);
+  assert.equal(byN(1).sharedPrefixBytes, undefined, '第 1 次 summarize 不应有 sharedPrefixBytes');
+  assert.equal(byN(3).agentId, undefined);
+  assert.equal(byN(3).sharedPrefixBytes, undefined, '第 2 次 summarize 不应与第 1 次 summarize 比较');
+  assert.equal(byN(2).agentId, 'agent-1');
+  assert.equal(byN(2).sharedPrefixBytes, undefined, 'agent-1 第 1 轮没有上一条请求');
+  assert.equal(byN(4).agentId, 'agent-1');
+  assert.equal(byN(4).sharedPrefixBytes, sharedPrefixBytes(mainReq1, mainReq2), 'agent-1 第 2 轮应与 agent-1 第 1 轮比较');
+});
+
+test('harnessSnapshots 在 4.4（无 agentId 的 summarize）与 7.1（onStop reviewer 子 Agent）下保持主 Agent 轮次从 1 严格连续', () => {
+  // 4.4 场景：首轮前触发一次无 agentId 的 summarize()，主 Agent 随后跑 3 轮
+  const req1 = { instructions: 'billing', tools: [], input: [user('继续')] };
+  const req2 = { instructions: 'billing', tools: [], input: [user('继续'), user('改完')] };
+  const req3 = { instructions: 'billing', tools: [], input: [user('继续'), user('改完'), user('通过')] };
+  const compactionTrace: TraceStep[] = [
+    { kind: 'model', n: 1, request: { instructions: '摘要', input: [user('长历史')] }, response: { output: [], output_text: '## 目标' } },
+    { kind: 'model', n: 2, agentId: 'agent-1', request: req1, response: { output: [], output_text: '' }, harnessState: { mode: 'build', loadedSkills: ['tax-rules'] } },
+    { kind: 'model', n: 3, agentId: 'agent-1', request: req2, response: { output: [], output_text: '' }, harnessState: { mode: 'build', loadedSkills: ['tax-rules'] } },
+    { kind: 'model', n: 4, agentId: 'agent-1', request: req3, response: { output: [], output_text: '完成' }, harnessState: { mode: 'build', loadedSkills: ['tax-rules'] } },
+  ];
+  const compSnaps = harnessSnapshots(compactionTrace);
+  assert.deepEqual(compSnaps.map((s) => s.round), [1, 2, 3]);
+  assert.equal(compSnaps[0].sharedPrefixBytes, undefined);
+  assert.equal(compSnaps[1].sharedPrefixBytes, sharedPrefixBytes(req1, req2));
+  assert.equal(compSnaps[2].sharedPrefixBytes, sharedPrefixBytes(req2, req3));
+
+  // 7.1 场景：并行 worker（有 parentCallId）+ onStop 派生的 reviewer（无 parentCallId，分别测试带 parentAgentId 与仅带 agentRole）
+  const mergeCall = { type: 'function_call', call_id: 'mc1', name: 'merge_workers', arguments: '{}' };
+  const capstoneTrace: TraceStep[] = [
+    { ...scopedModel(1, { agentId: 'agent-1' }, [user('规划')], [mergeCall]), harnessState: { mode: 'plan' } },
+    scopedModel(2, { agentId: 'agent-2', parentCallId: 'mc1', agentRole: 'price' }, [user('改 price')]),
+    scopedModel(3, { agentId: 'agent-3', parentCallId: 'mc1', agentRole: 'tax' }, [user('改 tax')]),
+    { ...scopedModel(4, { agentId: 'agent-1' }, [user('规划'), mergeCall, output('mc1')]), harnessState: { mode: 'build' } },
+    // 第一次 onStop reviewer（带有 parentAgentId，无 parentCallId）
+    { ...scopedModel(5, { agentId: 'agent-4', agentRole: 'reviewer' }, [user('审查 1')]), parentAgentId: 'agent-1' },
+    { ...scopedModel(6, { agentId: 'agent-1' }, [user('规划'), mergeCall, output('mc1'), user('修复')]), harnessState: { mode: 'build' } },
+    // 第二次 onStop reviewer（模拟仅带 agentRole、无 parentCallId/parentAgentId 的轨迹）
+    scopedModel(7, { agentId: 'agent-5', agentRole: 'reviewer' }, [user('审查 2')]),
+    { ...scopedModel(8, { agentId: 'agent-1' }, [user('规划'), mergeCall, output('mc1'), user('修复'), user('完成')]), harnessState: { mode: 'build' } },
+  ];
+  const capSnaps = harnessSnapshots(capstoneTrace);
+  assert.deepEqual(capSnaps.map((s) => s.round), [1, 2, 3, 4]);
+  assert.deepEqual(capSnaps.map((s) => s.n), [1, 4, 6, 8]);
+});

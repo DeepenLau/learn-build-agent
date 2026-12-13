@@ -126,7 +126,11 @@ function groupFlat(
         const d = diff(rounds[i].keys, keys);
         if (d.kept > 0) { base = rounds[i]; result = d; break; }
       }
-      const spb = prefixByStep?.get(step);
+      const stepAgentId = typeof step.agentId === 'string' && step.agentId.length > 0 ? step.agentId : undefined;
+      const spb = stepAgentId ? prefixByStep?.get(step) : undefined;
+      const stepRole = stepAgentId
+        ? (typeof step.agentRole === 'string' && step.agentRole ? step.agentRole : meta?.agentRole)
+        : undefined;
       const round: TraceRound = {
         kind: 'round',
         n: base ? base.round.n + 1 : 1,
@@ -136,8 +140,8 @@ function groupFlat(
         added: base ? result.added : items.map(() => false),
         removed: base ? base.keys.length - result.kept : 0,
         tools: [],
-        ...(meta?.agentId ? { agentId: meta.agentId } : {}),
-        ...(meta?.agentRole ? { agentRole: meta.agentRole } : {}),
+        ...(stepAgentId ? { agentId: stepAgentId } : {}),
+        ...(stepRole ? { agentRole: stepRole } : {}),
         ...(spb !== undefined ? { sharedPrefixBytes: spb } : {}),
       };
       rounds.push({ round, keys });
@@ -165,9 +169,9 @@ function groupFlat(
 
 /** 把平铺的轨迹整理成按轮次（以及子 Agent）分组的视图。无 agentId 时行为完全不变。 */
 export function groupTrace(steps: TraceStep[]): TraceEntry[] {
-  const prefixByStep = traceSharedPrefixMap(steps);
   const hasScoped = steps.some((s) => typeof s.agentId === 'string' && s.agentId.length > 0);
-  if (!hasScoped) return groupFlat(steps, undefined, prefixByStep);
+  if (!hasScoped) return groupFlat(steps);
+  const prefixByStep = traceSharedPrefixMap(steps);
 
   type Bucket = {
     agentId: string;

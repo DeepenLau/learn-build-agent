@@ -122,7 +122,7 @@ export function sharedPrefixBytes(
   return i;
 }
 
-/** 按 agentId 分别比较轨迹中同一 Agent 的相邻两次模型请求，返回每步对应的相同前缀字节数。 */
+/** 按 agentId 分别比较轨迹中同一 Agent 的相邻两次模型请求，返回每步对应的相同前缀字节数。无 agentId 的步骤不参与比较。 */
 export function traceSharedPrefixMap<T extends { kind?: string; agentId?: unknown; request?: unknown }>(
   steps: readonly T[],
 ): Map<T, number> {
@@ -131,7 +131,8 @@ export function traceSharedPrefixMap<T extends { kind?: string; agentId?: unknow
   for (let i = 0; i < steps.length; i++) {
     const step = steps[i];
     if (!step || step.kind !== 'model') continue;
-    const key = typeof step.agentId === 'string' && step.agentId.length > 0 ? step.agentId : '';
+    if (typeof step.agentId !== 'string' || step.agentId.length === 0) continue;
+    const key = step.agentId;
     const req = step.request as PrefixRequest | null | undefined;
     if (prevByAgent.has(key)) {
       result.set(step, sharedPrefixBytes(prevByAgent.get(key), req));

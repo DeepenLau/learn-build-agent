@@ -246,7 +246,7 @@ function RoundNode({ index, round, group, live, depth, instructions }: { index?:
         </span>
         {step.real && <Tag>{tr.realModelBadge}</Tag>}
         <span className="text-xs text-muted-foreground">{meta}</span>
-        {round.sharedPrefixBytes !== undefined && (
+        {round.agentId && round.sharedPrefixBytes !== undefined && (
           <span
             data-testid="trace-shared-prefix"
             className="inline-flex max-w-full items-center rounded-sm border bg-muted/40 px-1.5 py-px font-mono text-[11px] leading-4 text-muted-foreground tabular-nums"

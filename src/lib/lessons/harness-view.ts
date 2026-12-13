@@ -132,15 +132,31 @@ function parseMerge(state: Record<string, unknown>): HarnessMergeStatus | undefi
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
-/** 按轮次提取轨迹里记录的 Harness 状态快照。只保留学员写入过的状态或平台实测的前缀字节数。 */
+/** 按轮次提取轨迹里记录的 Harness 状态快照。只保留根 Agent 轮次中学员写入过的状态或平台实测的前缀字节数。 */
 export function harnessSnapshots(trace: TraceStep[]): HarnessSnapshot[] {
   const prefixByStep = traceSharedPrefixMap(trace);
-  const hasRootModel = trace.some((s) => s.kind === 'model' && !s.parentCallId);
+  const hasScoped = trace.some((s) => s.kind === 'model' && typeof s.agentId === 'string' && s.agentId.length > 0);
+  const hasUnroledRoot =
+    hasScoped &&
+    trace.some(
+      (s) =>
+        s.kind === 'model' &&
+        typeof s.agentId === 'string' &&
+        s.agentId.length > 0 &&
+        !s.parentCallId &&
+        !s.parentAgentId &&
+        !s.agentRole,
+    );
   const out: HarnessSnapshot[] = [];
   let round = 0;
   for (const step of trace) {
     if (step.kind !== 'model') continue;
-    if (hasRootModel && step.parentCallId) continue;
+    if (hasScoped) {
+      if (typeof step.agentId !== 'string' || step.agentId.length === 0) continue;
+      if (step.parentCallId || step.parentAgentId || (hasUnroledRoot && step.agentRole)) continue;
+    } else if (step.parentCallId || step.parentAgentId) {
+      continue;
+    }
     round++;
     const hasState = isPlainObject(step.harnessState);
     const stepPrefix =
