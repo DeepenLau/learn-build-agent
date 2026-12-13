@@ -6,6 +6,7 @@ import { harnessChapter2 } from './chapter-2';
 import { harnessChapter3 } from './chapter-3';
 import { harnessChapter4 } from './chapter-4';
 import { harnessChapter5 } from './chapter-5';
+import { harnessChapter6 } from './chapter-6';
 import { harnessChapterE } from './chapter-e';
 
 // 《从零写一个 Agent Harness》的目录：第三列是已上线课时的 id。
@@ -76,8 +77,8 @@ export const harnessCurriculum: ChapterOutline[] = [
     title: '隔离、合并与审查',
     goal: '给并行子 Agent 分配隔离工作区，做文件级三方合并，再加一轮独立审查',
     lessons: [
-      ['6.1', 'Overlay Worktree：隔离并行修改'],
-      ['6.2', '文件级三方合并与冲突报告'],
+      ['6.1', 'Overlay Worktree：隔离并行修改', 'overlay-worktree'],
+      ['6.2', '文件级三方合并与冲突报告', 'three-way-merge'],
       ['6.3', '独立审查闭环'],
     ],
   },
@@ -108,5 +109,6 @@ export const agentHarness = defineCourse('agent-harness', harnessCurriculum, {
   ...harnessChapter3,
   ...harnessChapter4,
   ...harnessChapter5,
+  ...harnessChapter6,
   ...harnessChapterE,
 });

@@ -204,6 +204,42 @@ const toolCatalog = [
   // export_ledger, retry_webhook
 ];`;
 
+const CREATE_TOOLS_SKETCH = `// 平台提供的工具工厂：把基础工具绑定到指定文件系统（默认全局 fs）
+function createTools(targetFs: any) {
+  const fsys = targetFs || fs;
+  return [
+    {
+      name: "read",
+      description: "读取文件内容",
+      parameters: { type: "object", properties: { path: { type: "string" } }, required: ["path"] },
+      execute: (args: { path: string }) => fsys.readFileSync(path.resolve(args.path), "utf8"),
+    },
+    {
+      name: "write",
+      description: "新建或整个覆盖一个文件",
+      parameters: {
+        type: "object",
+        properties: { path: { type: "string" }, content: { type: "string" } },
+        required: ["path", "content"],
+      },
+      execute: (args: { path: string; content: string }) => {
+        fsys.writeFileSync(path.resolve(args.path), args.content);
+        return "已写入 " + args.path;
+      },
+    },
+    // 其余 4 个工具同样绑定到 fsys：ls、grep、edit、bash（npm test 对 fsys 快照运行）
+  ];
+}`;
+
+const RUN_PROJECT_TESTS_SKETCH = `// 平台提供的项目测试运行器：支持用 files 指定文件映射，用 only 筛选测试文件
+function runProjectTests(options?: {
+  files?: Record<string, string>;
+  only?: string | string[];
+}): { pass: number; fail: number; total: number; output: string } {
+  // 默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js
+  return { pass: 0, fail: 0, total: 0, output: "" };
+}`;
+
 /**
  * 《从零写一个 Agent Harness》里已提供的名字及其来源。
  * 课时里自己写过的函数（如 createHarness）从来源课时的参考实现截取；
@@ -252,6 +288,20 @@ export const harnessProvided: Record<string, ProvidedSource> = {
     kind: 'sim',
     desc: '12 个内存计费与运维工具目录（get_invoice、issue_refund、export_ledger 等），用来模拟大型工具集。',
     code: TOOL_CATALOG_SKETCH,
+  },
+  createTools: {
+    kind: 'sim',
+    desc: 'createTools(fs) 返回绑定到指定文件系统的 [ls, read, grep, write, edit, bash] 基础工具集。',
+    code: CREATE_TOOLS_SKETCH,
+  },
+  runProjectTests: {
+    kind: 'sim',
+    desc: 'runProjectTests({ files?, only? }) 运行项目测试；传入 files 时对着该文件映射跑测试。',
+    code: RUN_PROJECT_TESTS_SKETCH,
+  },
+  createOverlayFs: {
+    kind: 'code',
+    versions: [{ from: 'overlay-worktree' }],
   },
   agentLoop: {
     kind: 'sim',

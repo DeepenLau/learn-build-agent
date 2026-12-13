@@ -2554,7 +2554,9 @@
         "confirm": "await confirm(question) 彈出確認框，回傳 true（同意）或 false（拒絕）。",
         "runCommand": "runCommand(command, { signal }) 在模擬 shell 裡執行一條指令，回傳 { exitCode, output }。",
         "agentLoop": "模型與工具之間的基礎迴圈，支援在事件點接入 Harness Hook。",
-        "toolCatalog": "12 個記憶體計費與維運工具目錄（get_invoice、issue_refund、export_ledger 等），用來模擬大型工具集。"
+        "toolCatalog": "12 個記憶體計費與維運工具目錄（get_invoice、issue_refund、export_ledger 等），用來模擬大型工具集。",
+        "createTools": "createTools(fs) 回傳綁定到指定檔案系統的 [ls, read, grep, write, edit, bash] 基礎工具集。",
+        "runProjectTests": "runProjectTests({ files?, only? }) 執行專案測試；傳入 files 時對該檔案映射執行測試。"
       },
       "sinceFormat": "{num} 起"
     }
@@ -3012,6 +3014,25 @@
     "把摘要与工作状态拼成第一条消息，接上切点之后的最近原文": "把摘要與工作狀態拼成第一條訊息，接上切點之後的最近原文",
     "通过 compact 选项替换持久 input（不覆盖在 transformContext 里）": "透過 compact 選項替換持久 input（不覆蓋在 transformContext 裡）",
     "input 改用 let，compact 返回新数组时会替换持久 input": "input 改用 let，compact 回傳新陣列時會替換持久 input",
-    "先检查是否需要压缩，返回数组时替换持久 input，再交给 transformContext": "先檢查是否需要壓縮，回傳陣列時替換持久 input，再交給 transformContext"
+    "先检查是否需要压缩，返回数组时替换持久 input，再交给 transformContext": "先檢查是否需要壓縮，回傳陣列時替換持久 input，再交給 transformContext",
+    "已提供：fs、path、createTools()、runProjectTests()、agentLoop()、createHarness()": "已提供：fs、path、createTools()、runProjectTests()、agentLoop()、createHarness()",
+    "已写好：读取 billing 项目基线文件（相对路径 -> 内容）": "已寫好：讀取 billing 專案基線檔案（相對路徑 -> 內容）",
+    "TODO：没有做写时复制，直接把读写转给全局 fs": "TODO：沒有做寫時複製，直接把讀寫轉給全域 fs",
+    "TODO：所有子 Agent 共用全局 fs 和全局测试，写同一个 src/types.js 时互相覆盖": "TODO：所有子 Agent 共用全域 fs 和全域測試，寫同一個 src/types.js 時互相覆蓋",
+    "基于 baseMap 叠上删除和写入，生成这份 overlay 的完整文件映射": "基於 baseMap 疊上刪除和寫入，產生這份 overlay 的完整檔案映射",
+    "先查 deleted，再查 writes，都没命中才回落到 baseMap": "先查 deleted，再查 writes，都沒命中才回落到 baseMap",
+    "写入只留在 writes 并清除删除标记，绝不修改基线文件": "寫入只留在 writes 並清除刪除標記，絕不修改基線檔案",
+    "删除只留在 deleted 并清掉写入记录，绝不删基线文件": "刪除只留在 deleted 並清掉寫入記錄，絕不刪基線檔案",
+    "为每个子 Agent 分配独立 overlay 和工具集，并对 overlay 快照跑测试": "為每個子 Agent 分配獨立 overlay 和工具集，並對 overlay 快照跑測試",
+    "已提供：fs、path、readTool、writeTool、editTool、bashTool、createTools()、runProjectTests()、createOverlayFs()（6.1 写过）、agentLoop()、createHarness()": "已提供：fs、path、readTool、writeTool、editTool、bashTool、createTools()、runProjectTests()、createOverlayFs()（6.1 寫過）、agentLoop()、createHarness()",
+    "已写好：读取基线文件与把无冲突结果写回基线": "已寫好：讀取基線檔案與把無衝突結果寫回基線",
+    "TODO：朴素拷回只把 theirs 改过的文件直接盖进 ours，双边改同一文件时会静默丢掉一方改动": "TODO：樸素拷回只把 theirs 改過的檔案直接蓋進 ours，雙邊改同一檔案時會靜默丟掉一方改動",
+    "逐文件三方判定：同值保留，单边改动采纳，双边改不同内容则报冲突不覆盖": "逐檔案三方判定：同值保留，單邊改動採納，雙邊改不同內容則報衝突不覆蓋",
+    "用 threeWayMerge 逐个合并工作区，记录冲突路径且不覆盖已冲突文件": "用 threeWayMerge 逐個合併工作區，記錄衝突路徑且不覆蓋已衝突檔案",
+    "有冲突时把双方原文交回模型解决；无冲突时跑全量测试验证合并结果": "有衝突時把雙方原文交回模型解決；無衝突時跑全量測試驗證合併結果",
+    "平台提供的工具工厂：把基础工具绑定到指定文件系统（默认全局 fs）": "平台提供的工具工廠：把基礎工具綁定到指定檔案系統（預設全域 fs）",
+    "其余 4 个工具同样绑定到 fsys：ls、grep、edit、bash（npm test 对 fsys 快照运行）": "其餘 4 個工具同樣綁定到 fsys：ls、grep、edit、bash（npm test 對 fsys 快照執行）",
+    "平台提供的项目测试运行器：支持用 files 指定文件映射，用 only 筛选测试文件": "平台提供的專案測試執行器：支援用 files 指定檔案映射，用 only 篩選測試檔案",
+    "默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js": "預設讀取全域虛擬檔案系統；傳入 files 時在該檔案映射上載入並執行 test/*.test.js"
   }
 }

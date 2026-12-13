@@ -34,7 +34,7 @@ interface ResultPanelProps {
   projectChanges?: number;
   onStarterReal?: () => void;
   harness?: ReactNode;
-  harnessBadge?: { text: string; tone?: 'good' } | null;
+  harnessBadge?: { text: string; tone?: 'good' | 'bad' } | null;
   session?: ReactNode;
   sessionLines?: number;
 }

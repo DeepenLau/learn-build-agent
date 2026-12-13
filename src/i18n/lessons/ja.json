@@ -2554,7 +2554,9 @@
         "confirm": "await confirm(question) で確認ダイアログを表示し、true（承認）または false（拒否）を返します。",
         "runCommand": "runCommand(command, { signal }) はモックシェルでコマンドを実行し { exitCode, output } を返します。",
         "agentLoop": "モデルとツールをつなぐ基本ループ。イベント点で Harness フックを接続できます。",
-        "toolCatalog": "大規模ツールセットを模擬した 12 個のインメモリ課金・運用ツールカタログ（get_invoice、issue_refund、export_ledger など）。"
+        "toolCatalog": "大規模ツールセットを模擬した 12 個のインメモリ課金・運用ツールカタログ（get_invoice、issue_refund、export_ledger など）。",
+        "createTools": "createTools(fs) は指定したファイルシステムに紐づく [ls, read, grep, write, edit, bash] の基本ツール群を返します。",
+        "runProjectTests": "runProjectTests({ files?, only? }) はプロジェクトのテストを実行します。files を渡すとそのファイルマップ上で実行します。"
       },
       "sinceFormat": "{num} から"
     }
@@ -3012,6 +3014,25 @@
     "把摘要与工作状态拼成第一条消息，接上切点之后的最近原文": "要約と作業状態を先頭メッセージにまとめ、カット位置以降の直近メッセージを続ける",
     "通过 compact 选项替换持久 input（不覆盖在 transformContext 里）": "transformContext ではなく compact オプションで永続 input を置き換える",
     "input 改用 let，compact 返回新数组时会替换持久 input": "compact が新しい配列を返したときに永続 input を置き換えられるよう let にする",
-    "先检查是否需要压缩，返回数组时替换持久 input，再交给 transformContext": "先に圧縮を確認し、配列が返れば永続 input を置き換えてから transformContext に渡す"
+    "先检查是否需要压缩，返回数组时替换持久 input，再交给 transformContext": "先に圧縮を確認し、配列が返れば永続 input を置き換えてから transformContext に渡す",
+    "已提供：fs、path、createTools()、runProjectTests()、agentLoop()、createHarness()": "提供済み：fs、path、createTools()、runProjectTests()、agentLoop()、createHarness()",
+    "已写好：读取 billing 项目基线文件（相对路径 -> 内容）": "実装済み：billing プロジェクトのベースラインファイルを読み込む（相対パス -> 内容）",
+    "TODO：没有做写时复制，直接把读写转给全局 fs": "TODO：コピーオンライト未実装。読み書きをそのままグローバル fs に転送している",
+    "TODO：所有子 Agent 共用全局 fs 和全局测试，写同一个 src/types.js 时互相覆盖": "TODO：全サブエージェントがグローバル fs とテストを共有し、src/types.js を上書きし合う",
+    "基于 baseMap 叠上删除和写入，生成这份 overlay 的完整文件映射": "baseMap に削除と書き込みを重ね、この overlay の完全なファイルマップを返す",
+    "先查 deleted，再查 writes，都没命中才回落到 baseMap": "deleted、writes の順に確認し、未変更なら baseMap にフォールバックする",
+    "写入只留在 writes 并清除删除标记，绝不修改基线文件": "書き込みは writes のみに記録し削除フラグを解除。ベースラインは触らない",
+    "删除只留在 deleted 并清掉写入记录，绝不删基线文件": "削除は deleted のみに記録し書き込みを消去。ベースラインは削除しない",
+    "为每个子 Agent 分配独立 overlay 和工具集，并对 overlay 快照跑测试": "各サブエージェントに独立した overlay とツール群を渡し、スナップショット上でテストを実行する",
+    "已提供：fs、path、readTool、writeTool、editTool、bashTool、createTools()、runProjectTests()、createOverlayFs()（6.1 写过）、agentLoop()、createHarness()": "提供済み：fs、path、readTool、writeTool、editTool、bashTool、createTools()、runProjectTests()、createOverlayFs()（6.1 で作成）、agentLoop()、createHarness()",
+    "已写好：读取基线文件与把无冲突结果写回基线": "実装済み：ベースラインの読み込みと競合のない変更の書き戻し",
+    "TODO：朴素拷回只把 theirs 改过的文件直接盖进 ours，双边改同一文件时会静默丢掉一方改动": "TODO：単純コピーバックは theirs の変更で ours を上書きし、同一ファイル変更時に片方を失う",
+    "逐文件三方判定：同值保留，单边改动采纳，双边改不同内容则报冲突不覆盖": "ファイル単位の3方向判定：一致なら保持、片側変更は採用、両側が異なる変更なら上書きせず競合報告",
+    "用 threeWayMerge 逐个合并工作区，记录冲突路径且不覆盖已冲突文件": "threeWayMerge で各ワークスペースを順にマージし、競合パスを記録して上書きを防ぐ",
+    "有冲突时把双方原文交回模型解决；无冲突时跑全量测试验证合并结果": "競合があれば双方の内容をモデルへ返し、競合がなければ全テストを実行する",
+    "平台提供的工具工厂：把基础工具绑定到指定文件系统（默认全局 fs）": "プラットフォーム提供のツールファクトリ：基本ツールを指定ファイルシステムに紐づける（既定はグローバル fs）",
+    "其余 4 个工具同样绑定到 fsys：ls、grep、edit、bash（npm test 对 fsys 快照运行）": "残り 4 つのツールも fsys に紐づく：ls、grep、edit、bash（npm test は fsys スナップショット上で実行）",
+    "平台提供的项目测试运行器：支持用 files 指定文件映射，用 only 筛选测试文件": "プラットフォーム提供のプロジェクトテストランナー：files でファイルマップ指定、only でテスト絞り込み可能",
+    "默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js": "既定ではグローバル仮想 fs を読み込む。files を渡すとそのマップ上で test/*.test.js を実行する"
   }
 }

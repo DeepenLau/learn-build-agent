@@ -177,27 +177,41 @@ export function HarnessPanel({
                   <GitMergeIcon className="size-3.5 flex-none" />
                   <span>{hm.mergeLabel}</span>
                   {view.merge.status && (
-                    <span className="ms-auto font-mono text-[11px] text-foreground">{view.merge.status}</span>
+                    <span
+                      className={cn(
+                        'ms-auto font-mono text-[11px]',
+                        view.merge.conflicts && view.merge.conflicts.length > 0
+                          ? 'text-destructive'
+                          : view.merge.applied && view.merge.applied.length > 0
+                            ? 'text-role-agent'
+                            : 'text-foreground',
+                      )}
+                    >
+                      {view.merge.status}
+                    </span>
                   )}
                 </div>
-                <div className="flex min-w-0 flex-col gap-1.5 px-3 py-2 text-xs">
-                  {view.merge.applied && view.merge.applied.length > 0 && (
-                    <div className="min-w-0 break-all text-role-agent">
-                      {t(hm.mergeApplied, { count: view.merge.applied.length })}:{' '}
-                      <span dir="ltr" className="font-mono">
-                        {view.merge.applied.join(', ')}
-                      </span>
-                    </div>
-                  )}
-                  {view.merge.conflicts && view.merge.conflicts.length > 0 && (
-                    <div className="min-w-0 break-all text-destructive">
-                      {t(hm.mergeConflicts, { count: view.merge.conflicts.length })}:{' '}
-                      <span dir="ltr" className="font-mono">
-                        {view.merge.conflicts.join(', ')}
-                      </span>
-                    </div>
-                  )}
-                </div>
+                {((view.merge.applied && view.merge.applied.length > 0) ||
+                  (view.merge.conflicts && view.merge.conflicts.length > 0)) && (
+                  <div className="flex min-w-0 flex-col gap-1.5 px-3 py-2 text-xs">
+                    {view.merge.applied && view.merge.applied.length > 0 && (
+                      <div className="min-w-0 break-all text-role-agent">
+                        {t(hm.mergeApplied, { count: view.merge.applied.length })}:{' '}
+                        <span dir="ltr" className="font-mono">
+                          {view.merge.applied.join(', ')}
+                        </span>
+                      </div>
+                    )}
+                    {view.merge.conflicts && view.merge.conflicts.length > 0 && (
+                      <div className="min-w-0 break-all text-destructive">
+                        {t(hm.mergeConflicts, { count: view.merge.conflicts.length })}:{' '}
+                        <span dir="ltr" className="font-mono">
+                          {view.merge.conflicts.join(', ')}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
               </section>
             )}
 

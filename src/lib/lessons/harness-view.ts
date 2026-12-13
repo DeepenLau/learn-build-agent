@@ -120,7 +120,14 @@ function parseMerge(state: Record<string, unknown>): HarnessMergeStatus | undefi
   if (!isPlainObject(raw)) return undefined;
   const out: HarnessMergeStatus = {};
   if (Array.isArray(raw.applied)) out.applied = raw.applied.filter((f): f is string => typeof f === 'string');
-  if (Array.isArray(raw.conflicts)) out.conflicts = raw.conflicts.filter((f): f is string => typeof f === 'string');
+  if (Array.isArray(raw.conflicts)) {
+    const paths: string[] = [];
+    for (const item of raw.conflicts) {
+      if (typeof item === 'string' && item.trim()) paths.push(item);
+      else if (isPlainObject(item) && typeof item.path === 'string' && item.path.trim()) paths.push(item.path);
+    }
+    out.conflicts = paths;
+  }
   if (typeof raw.status === 'string') out.status = raw.status;
   return Object.keys(out).length > 0 ? out : undefined;
 }
@@ -173,10 +180,10 @@ export function harnessSnapshots(trace: TraceStep[]): HarnessSnapshot[] {
   return out;
 }
 
-/** 计算页签角标文字：有清单时显示已完成数/总数，否则有模式时显示当前模式。 */
+/** 计算页签角标文字：有清单时显示已完成数/总数，否则按模式、合并状态或隔离工作区数显示。 */
 export function harnessTabBadge(
   snapshots: HarnessSnapshot[],
-): { text: string; tone?: 'good' } | null {
+): { text: string; tone?: 'good' | 'bad' } | null {
   const latest = snapshots[snapshots.length - 1];
   if (!latest) return null;
   if (latest.plan && latest.plan.length > 0) {
@@ -187,6 +194,24 @@ export function harnessTabBadge(
     };
   }
   if (latest.mode) return { text: latest.mode };
+  if (latest.merge) {
+    const hasConflicts = (latest.merge.conflicts?.length ?? 0) > 0;
+    if (latest.merge.status) {
+      return {
+        text: latest.merge.status,
+        tone: hasConflicts || latest.merge.status === 'conflict' || latest.merge.status === 'test-failed' ? 'bad' : 'good',
+      };
+    }
+    if (hasConflicts) return { text: String(latest.merge.conflicts!.length), tone: 'bad' };
+    if (latest.merge.applied?.length) return { text: String(latest.merge.applied.length), tone: 'good' };
+  }
+  if (latest.overlays && latest.overlays.length > 0) {
+    const allGood = latest.overlays.every((o) => o.status === 'passed' || o.status === 'merged');
+    return {
+      text: String(latest.overlays.length),
+      ...(allGood ? { tone: 'good' as const } : {}),
+    };
+  }
   if (latest.sharedPrefixBytes !== undefined) {
     return { text: `${latest.sharedPrefixBytes} B` };
   }

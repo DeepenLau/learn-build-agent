@@ -13,6 +13,8 @@ const BILLING_FILES_SINCE: Record<string, string> = {
   '/workspace/billing/.agents/skills/tax-rules/references/tax-table.md': 'skill-index',
   '/workspace/billing/.agents/skills/invoice-format/SKILL.md': 'skill-index',
   '/workspace/billing/logs/billing.log': 'spill-to-tmp',
+  '/workspace/billing/src/types.js': 'overlay-worktree',
+  '/workspace/billing/test/types.test.js': 'overlay-worktree',
 };
 
 const position = (lesson: Lesson, id: string) => courseData[lesson.course].order.indexOf(id);

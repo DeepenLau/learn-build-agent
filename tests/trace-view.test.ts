@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { countSubAgents, groupTrace, roundCalls, sharedPrefixBytes, splitInput, type TraceRound } from '../src/lib/lessons/trace-view';
-import { harnessSnapshots } from '../src/lib/lessons/harness-view';
+import { harnessSnapshots, harnessTabBadge } from '../src/lib/lessons/harness-view';
 import type { TraceStep } from '../src/lib/lessons/types';
 
 const user = (content: string) => ({ role: 'user', content });
@@ -352,6 +352,69 @@ test('harnessSnapshots 只提取学员代码写进 harness.state 的字段，不
   assert.deepEqual(snaps[1].merge, { applied: ['src/price.js'], conflicts: ['src/types.js'] });
   assert.equal(snaps[1].sharedPrefixBytes, 512);
   assert.equal(snaps[1].hasContent, true);
+});
+
+test('harnessSnapshots 在包含并行子 Agent 步骤时保持父轮次连续，并兼容对象形式的冲突与映射形式的 overlays', () => {
+  const sp = { type: 'function_call', call_id: 'sp1', name: 'merge_workers', arguments: '{}' };
+  const steps: TraceStep[] = [
+    {
+      ...scopedModel(1, { agentId: 'parent' }, [user('并行修改并合并')], [sp]),
+      harnessState: {
+        overlays: {
+          price: { files: ['src/price.js', 'src/types.js'], status: 'passed' },
+          tax: { files: ['src/tax.js'], status: 'passed' },
+        },
+        merge: {
+          applied: ['src/price.js', 'src/tax.js'],
+          conflicts: [{ path: 'src/types.js', base: 'a', ours: 'b', theirs: 'c' }],
+          status: 'conflict',
+        },
+      },
+    },
+    scopedModel(2, { agentId: 'child-1', parentCallId: 'sp1', agentRole: 'price' }, [user('改 price')]),
+    scopedModel(3, { agentId: 'child-2', parentCallId: 'sp1', agentRole: 'tax' }, [user('改 tax')]),
+    {
+      ...scopedModel(4, { agentId: 'parent' }, [user('并行修改并合并'), sp, { type: 'function_call_output', call_id: 'sp1', output: 'conflict' }]),
+      harnessState: {
+        overlays: [
+          { id: 'price', files: ['src/price.js', 'src/types.js'], status: 'passed' },
+          { id: 'tax', files: ['src/tax.js'], status: 'passed' },
+        ],
+        merge: {
+          applied: ['src/price.js', 'src/tax.js'],
+          conflicts: ['src/types.js'],
+          status: 'conflict',
+        },
+      },
+    },
+  ];
+
+  const snaps = harnessSnapshots(steps);
+  assert.equal(snaps.length, 2);
+  assert.deepEqual(snaps.map((s) => s.round), [1, 2]);
+  assert.deepEqual(snaps[0].overlays, [
+    { id: 'price', files: ['src/price.js', 'src/types.js'], status: 'passed' },
+    { id: 'tax', files: ['src/tax.js'], status: 'passed' },
+  ]);
+  assert.deepEqual(snaps[0].merge, {
+    applied: ['src/price.js', 'src/tax.js'],
+    conflicts: ['src/types.js'],
+    status: 'conflict',
+  });
+  assert.deepEqual(harnessTabBadge(snaps), { text: 'conflict', tone: 'bad' });
+
+  const cleanSnaps = harnessSnapshots([
+    {
+      ...scopedModel(1, { agentId: 'parent' }, [user('并行修改')]),
+      harnessState: {
+        overlays: [
+          { id: 'price', files: ['src/price.js'], status: 'passed' },
+          { id: 'tax', files: ['src/tax.js'], status: 'passed' },
+        ],
+      },
+    },
+  ]);
+  assert.deepEqual(harnessTabBadge(cleanSnaps), { text: '2', tone: 'good' });
 });
 
 test('sharedPrefixBytes 按 instructions -> tools -> input 规范序列化并计算 UTF-8 最长公共前缀字节数', () => {
