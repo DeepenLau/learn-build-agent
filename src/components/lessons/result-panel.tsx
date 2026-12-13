@@ -39,7 +39,7 @@ interface ResultPanelProps {
 
 function TabButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={cn('-mb-px border-b-2 px-2.5 pt-2.5 pb-2 text-sm', active ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
+    <button type="button" onClick={onClick} className={cn('-mb-px flex-none border-b-2 px-2.5 pt-2.5 pb-2 text-sm whitespace-nowrap', active ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}>
       {children}
     </button>
   );
@@ -72,7 +72,7 @@ export function ResultPanel({ tab, onTab, running, run, live, liveTrace, checks,
 
   return (
     <section className="flex min-h-0 flex-1 flex-col bg-background">
-      <div className="flex gap-0.5 border-b px-2">
+      <div className="flex flex-none gap-0.5 overflow-x-auto border-b px-2">
         <TabButton active={tab === 'output'} onClick={() => onTab('output')}>{rm.tabOutput}</TabButton>
         <TabButton active={tab === 'trace'} onClick={() => onTab('trace')}>{rm.tabTrace}{runTrace.length > 0 && <Count>{runTrace.length}</Count>}</TabButton>
         <TabButton active={tab === 'checks'} onClick={() => onTab('checks')}>{rm.tabChecks}{checks && <Count tone={passed === checks.length ? 'good' : 'bad'}>{passed}/{checks.length}</Count>}</TabButton>

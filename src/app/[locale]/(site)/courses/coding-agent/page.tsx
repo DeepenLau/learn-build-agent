@@ -72,7 +72,7 @@ export default async function CodingAgentCourse({ params }: PageProps<'/[locale]
               </div>
               <div className="hero-visual frame frame--lit span-6 start-7" role="img" aria-label={cd.heroVisualAria}>
                 <div className="stage">
-                  <div className="at-center fit" style={{ ['--fit-max' as string]: '440px' }}><CodingSessionPanel messages={messages} /></div>
+                  <div className="at-center lab-term-at"><CodingSessionPanel messages={messages} /></div>
                 </div>
               </div>
             </div>

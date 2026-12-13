@@ -12,10 +12,10 @@ export function BrandMark({ className }: { className?: string }) {
 }
 
 /** 应用侧（目录、课时页、404）的站名，点了回首页。首页在另一套根布局里，<Link> 跨过去时 Next 会整页加载。 */
-export function BrandHome({ locale, className }: { locale?: Locale; className?: string }) {
+export function BrandHome({ locale, className, compactLabel = false }: { locale?: Locale; className?: string; compactLabel?: boolean }) {
   return (
     <Link href={locale ? `/${locale}` : '/'} className={cn('inline-flex items-center gap-2 text-[15px] font-medium tracking-tight whitespace-nowrap', className)}>
-      <BrandMark />Agent Lab
+      <BrandMark /><span className={cn(compactLabel && 'max-[380px]:sr-only')}>Agent Lab</span>
     </Link>
   );
 }

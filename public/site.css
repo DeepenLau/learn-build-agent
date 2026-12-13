@@ -75,6 +75,9 @@
 .lab-bundle__files { margin: 0; padding: 0; list-style: none; }
 .stage > .lab-bundle-at { width: 540px; max-width: calc(100% - 48px); }
 .stage > .lab-bundle-at > .lab-bundle { width: 100%; }
+.stage > .lab-term-at { width: 520px; max-width: calc(100% - 48px); }
+.stage > .lab-term-at > .ui-term { width: 100%; }
+#coding-course .at-corner > .ui-term { width: var(--w, 520px); }
 .lab-bundle .lab-out__head { padding: 14px 18px; font-size: 13px; }
 .lab-bundle__files li { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 12px; padding: 13px 18px; border-bottom: 1px solid var(--u-line); }
 .lab-bundle__files code { font: 400 12.5px/1.6 var(--font-mono); }
@@ -131,6 +134,15 @@
 .lab-dialog__input { height: 32px; padding: 0 10px; border: 1px solid var(--u-line-2); border-radius: var(--u-r3); font: 400 12.5px/30px var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lab-dialog__input--key { letter-spacing: 1px; color: var(--u-muted); }
 .lab-dialog__foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+/* 终端在多语言下不溢出：动画终端保持 20px 行高并允许尾部收缩省略，静态终端状态行可折行 */
+.ui-term__done b,
+.ui-term__count,
+.ui-term__n { flex: 0 1 auto; }
+.ui-term__log .ui-term__path { flex: 1 1 0; }
+.ui-term:not([data-ui="terminal-run"]) .ui-term__done { height: auto; min-height: 20px; align-items: flex-start; white-space: normal; }
+.ui-term:not([data-ui="terminal-run"]) .ui-term__done .ui-term__ok { margin-top: 2px; }
+.ui-term:not([data-ui="terminal-run"]) .ui-term__done b { flex: 1 1 0; white-space: normal; overflow-wrap: anywhere; }
 
 /* 终端在手机上折行，不再被面板右缘切掉 */
 @media (max-width: 639px) {
@@ -213,7 +225,7 @@
 .lx-done__title { margin-bottom: 6px; font-weight: 500; color: var(--lx-agent); }
 .lx-done__next { margin: 8px 0 12px; font-size: 13px; color: var(--lx-muted); }
 
-.lx-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.lx-main { container: lxmain / inline-size; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 /* 文件栏写在代码后面、用 order 排到上面：右边「敲到第几行」是 CSS 计数器数出来的，要在代码之后才数得全 */
 .lx-editor { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; counter-reset: typed; }
 .lx-file { display: flex; flex: none; order: -1; align-items: center; gap: 12px; min-height: 36px; padding: 6px 12px; border-bottom: 1px solid var(--lx-border); font-size: 12px; color: var(--lx-muted); white-space: nowrap; }
@@ -306,8 +318,10 @@
 .lx-raw pre > .is-new { margin: 0 -10px; padding: 0 10px; background: var(--lx-psoft); }
 .lx-answer { margin-top: 8px; padding: 8px 12px; border: 1px solid color-mix(in oklab, var(--lx-agent) 50%, transparent); border-radius: 6px; background: var(--lx-agent-soft); }
 
-/* 窗口变窄时照课时页的响应式收起：先收进度点，再收次要按钮，最后只留编辑器 */
+/* 窗口变窄时照课时页的响应式收起：先收进度点，再按编辑器宽度收次要按钮文字，最后只留编辑器 */
 @container lxwin (max-width: 1200px) { .lx-dots { display: none; } }
+@container lxmain (max-width: 900px) { .lx-tools__util { display: none; } }
+@container lxmain (max-width: 720px) { .lx-tools__lbl { display: none; } }
 @container lxwin (max-width: 900px) { .lx-wide, .lx-tools__status, .lx-file__right > .lx-btn, .lx-file__right > svg { display: none; } }
 @container lxwin (max-width: 700px) {
   .lx-body { grid-template-columns: minmax(0, 1fr); }
