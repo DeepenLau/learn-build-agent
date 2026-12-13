@@ -19,6 +19,9 @@
   "scripts": {
     "dev": "pnpm prepare:runtime && next dev -p 4000",
     "build": "pnpm prepare:runtime && next build",
+    "build:cf": "pnpm prepare:runtime && STATIC_EXPORT=1 NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://agentlab.deepen.dev} next build",
+    "preview:cf": "pnpm build:cf && wrangler dev",
+    "deploy:cf": "pnpm build:cf && wrangler deploy",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit -p .",
@@ -54,6 +57,7 @@
     "eslint-config-next": "16.5.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.173.1"
   }
 }

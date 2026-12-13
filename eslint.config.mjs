@@ -11,6 +11,7 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    ".wrangler/**",
     "public/runtime/**",
     "next-env.d.ts",
     // Keep third-party skill scripts outside application linting.
