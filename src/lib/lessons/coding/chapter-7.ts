@@ -1,6 +1,6 @@
 import type { LessonData } from '../types';
 
-// 《从 0 写一个 coding agent》第 7 章（结业）。practice 里 @@ 开头是灰色占位行；去掉标记就是参考实现。
+// 《从零写一个 coding agent》第 7 章（结业）。practice 里 @@ 开头是灰色占位行；去掉标记就是参考实现。
 // checks 会被序列化后送进沙箱执行，函数体里只能使用 ctx。
 const CH7 = '第 7 章 · 结业：mini pi';
 

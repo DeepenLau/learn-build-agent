@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- 检查读取的是沙箱返回的松散数据 */
 import type { LessonData } from '../types';
 
-// 《从 0 写一个 coding agent》第 3 章。practice 里 @@ 开头是灰色占位行；去掉标记就是参考实现。
+// 《从零写一个 coding agent》第 3 章。practice 里 @@ 开头是灰色占位行；去掉标记就是参考实现。
 // checks 会被序列化后送进沙箱执行，函数体里只能使用 ctx。
 const CH3 = '第 3 章 · 跑：bash 与测试';
 

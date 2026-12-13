@@ -30,7 +30,7 @@ const withPromptFields = (source: ProvidedSource, snippet: string, guidelines: s
   source.kind === 'code' ? { ...source, fields: { from: 'system-prompt', desc: '拼系统提示词用，snippet 是一句话用途，guidelines 是使用规则', values: { snippet, guidelines } } } : source;
 
 /**
- * 《从 0 写一个 coding agent》里已提供的名字来自哪一课。课时页按这张表在文件栏下面列出已提供的函数，
+ * 《从零写一个 coding agent》里已提供的名字来自哪一课。课时页按这张表在文件栏下面列出已提供的函数，
  * 点开能看到它在来源课时的参考实现。fs、path 是 Node 模块，不列。
  */
 export const codingProvided: Record<string, ProvidedSource> = {

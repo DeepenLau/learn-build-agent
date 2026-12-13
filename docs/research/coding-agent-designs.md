@@ -1,6 +1,6 @@
 # Coding agent 核心设计调研：以 pi 为实现参考
 
-核查日期：2026-12-10。课程“从 0 写一个 coding agent”以开源 coding agent **pi** 为主要实现参考，其他项目只作对照。pi 的细节直接读本机安装的 `@earendil-works/pi-coding-agent@1.8.0`（下文简写为 `PKG` = `~/.nvm/versions/node/v24.16.0/lib/node_modules/@earendil-works/pi-coding-agent/`）的 `dist/` 和 `docs/`，以及其依赖 `@earendil-works/pi-agent-core@1.8.0`（`PKG/node_modules/@earendil-works/pi-agent-core/`）。只调研，没有改代码。
+核查日期：2026-12-10。课程“从零写一个 coding agent”以开源 coding agent **pi** 为主要实现参考，其他项目只作对照。pi 的细节直接读本机安装的 `@earendil-works/pi-coding-agent@1.8.0`（下文简写为 `PKG` = `~/.nvm/versions/node/v24.16.0/lib/node_modules/@earendil-works/pi-coding-agent/`）的 `dist/` 和 `docs/`，以及其依赖 `@earendil-works/pi-agent-core@1.8.0`（`PKG/node_modules/@earendil-works/pi-agent-core/`）。只调研，没有改代码。
 
 ## 项目对照
 

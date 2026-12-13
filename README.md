@@ -54,7 +54,7 @@
 | 课程 | 课程 ID | 必修 | 选修 | 核心产出与练习环境 |
 | --- | --- | --- | --- | --- |
 | **从零写一个 Agent** | `build-agent` | 9 章 · 39 节 | 8 节（E1–E8） | 从单次调用到工具、循环、上下文、结构化输出、重试、安全边界与评测；通过 8.1 结业课可下载 `my-mini-agent.zip`（约 150 行），本地用 Bun / Node.js 24 运行 |
-| **从 0 写一个 coding agent** | `coding-agent` | 8 章 · 28 节 | 3 节（E1–E3） | 参照开源项目 `pi`（MIT），在内存虚拟项目 `shop` 中真实执行 `npm test`，实现 `read`/`write`/`edit`/`bash`、系统提示词、`AGENTS.md`、压缩、安全钩子与 JSONL 会话树，最终组装 `mini pi` |
+| **从零写一个 coding agent** | `coding-agent` | 8 章 · 28 节 | 3 节（E1–E3） | 参照开源项目 `pi`（MIT），在内存虚拟项目 `shop` 中真实执行 `npm test`，实现 `read`/`write`/`edit`/`bash`、系统提示词、`AGENTS.md`、压缩、安全钩子与 JSONL 会话树，最终组装 `mini pi` |
 
 <details>
 <summary>展开查看两门课程的完整章节大纲</summary>
@@ -74,7 +74,7 @@
 | 8 | 结业 | 只给需求和检查，为最小 Agent 接入自定义工具并导出本地包 | 1 |
 | E | 选修（E1–E8） | 流式输出、MCP 客户端与服务端、Plan-and-Execute、Sub-Agent、检查点、跨会话记忆、对照 LangGraph / Agents SDK | 8 |
 
-### 2. 《从 0 写一个 coding agent》（`coding-agent`）
+### 2. 《从零写一个 coding agent》（`coding-agent`）
 
 | 章 | 主题 | 目标 | 课时数 |
 | :-: | --- | --- | :-: |
@@ -234,7 +234,7 @@ pnpm exec tsx --test tests/i18n.test.ts
 │       └── lessons/
 │           ├── catalog.ts            # 课程数据总入口
 │           ├── chapters/             # 《从零写一个 Agent》第 0–8 章与选修 E1–E8
-│           ├── coding/               # 《从 0 写一个 coding agent》全部章节与虚拟项目运行时
+│           ├── coding/               # 《从零写一个 coding agent》全部章节与虚拟项目运行时
 │           ├── export/               # 结业压缩包生成（mini-agent.ts / runtime.ts / checks.ts）
 │           ├── guest-runtime.ts      # 通用沙箱运行时与确定性模拟模型
 │           ├── real-model.ts         # 浏览器直连真实模型桥接与 SSE 解析

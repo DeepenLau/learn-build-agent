@@ -31,7 +31,7 @@ export const courses: Course[] = [
   },
   {
     id: 'coding-agent',
-    title: '从 0 写一个 coding agent',
+    title: '从零写一个 coding agent',
     summary: '照着开源的 pi 写一个能改代码的 Agent：读文件、精确替换、跑命令和测试、读 AGENTS.md、压缩上下文、把会话存成 JSONL。最后组装成一个 mini pi，它能自己把练习项目里没过的测试修好。',
     catalogIntro: '每课是一段能直接运行的小代码。Agent 操作的是放在内存里的小项目 shop，npm test 会真的执行。模型是课程提供的模拟模型，不需要 API Key。',
     href: '/courses/coding-agent',

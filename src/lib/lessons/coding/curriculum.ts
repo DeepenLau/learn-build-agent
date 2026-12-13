@@ -10,7 +10,7 @@ import { codingChapter6 } from './chapter-6';
 import { codingChapter7 } from './chapter-7';
 import { codingChapterE } from './chapter-e';
 
-// 《从 0 写一个 coding agent》的目录：第三列是已上线课时的 id。
+// 《从零写一个 coding agent》的目录：第三列是已上线课时的 id。
 // 工具、循环、系统提示词、压缩、钩子和会话的写法都参照开源的 pi（earendil-works/pi，MIT）。
 export const codingCurriculum: ChapterOutline[] = [
   { n: 0, title: '从对话到 coding agent', goal: '把文件交给模型，再让模型自己要文件，一直循环到它说完', lessons: [
@@ -64,7 +64,7 @@ export const codingCurriculum: ChapterOutline[] = [
   ]},
 ];
 
-/** 《从 0 写一个 coding agent》。 */
+/** 《从零写一个 coding agent》。 */
 export const codingAgent = defineCourse('coding-agent', codingCurriculum, {
   ...codingChapter0,
   ...codingChapter1,

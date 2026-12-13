@@ -3,7 +3,7 @@ import type { Lesson } from '../types';
 import { displayPath } from './project';
 
 /**
- * 《从 0 写一个 coding agent》的 shop 项目随课程进度长出新文件：路径 → 从哪一课起出现。
+ * 《从零写一个 coding agent》的 shop 项目随课程进度长出新文件：路径 → 从哪一课起出现。
  * 不在表里的文件第一课就有。只增不减，只看当前打开的是哪一课，和学员学到哪里无关：
  * 回到前面的课，看到的就是那一课时的项目。
  * AGENTS.md 放到 4.2 才出现：里面写着"改完代码以后运行 npm test"，真实模型读到就会照做，前几章还没有 bash，演示会被打乱。

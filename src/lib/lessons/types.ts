@@ -24,7 +24,7 @@ export const PROVIDED_NAMES = [
   'END',
   'SdkAgent',
   'runSdkAgent',
-  // 《从 0 写一个 coding agent》：顺序与 coding/runtime.ts 里 __extendLessonRuntime 的 names 一致
+  // 《从零写一个 coding agent》：顺序与 coding/runtime.ts 里 __extendLessonRuntime 的 names 一致
   'fs',
   'path',
   'runCommand',
