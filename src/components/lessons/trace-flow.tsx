@@ -246,6 +246,14 @@ function RoundNode({ index, round, group, live, depth, instructions }: { index?:
         </span>
         {step.real && <Tag>{tr.realModelBadge}</Tag>}
         <span className="text-xs text-muted-foreground">{meta}</span>
+        {round.sharedPrefixBytes !== undefined && (
+          <span
+            data-testid="trace-shared-prefix"
+            className="inline-flex max-w-full items-center rounded-sm border bg-muted/40 px-1.5 py-px font-mono text-[11px] leading-4 text-muted-foreground tabular-nums"
+          >
+            {t(tr.sharedPrefix, { bytes: round.sharedPrefixBytes })}
+          </span>
+        )}
         <button type="button" className="cursor-pointer text-xs text-primary hover:underline" aria-expanded={raw} onClick={() => setRaw((v) => !v)}>{raw ? tr.hideRawRequest : tr.rawRequest}</button>
       </div>
       {instructions && <div className="mt-0.5 text-xs text-muted-foreground">{tr.instructionsPrefix}<span className="text-foreground/80">{instructions}</span></div>}

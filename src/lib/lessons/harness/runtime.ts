@@ -649,6 +649,7 @@ export const HARNESS_RUNTIME = String.raw`
     if (/src\/price\.js/.test(q) && /isFree/.test(q)) return taskWorkerPriceClean;
     if (/src\/price\.js/.test(q) && /src\/tax\.js/.test(q) && HK.taskParallel.test(q)) return taskParallelAudit;
     if (/explorer/i.test(q) && /src\/price\.js/.test(q) && HK.taskDelegate.test(q)) return taskDelegateExplorer;
+    if (/src\/price\.js/.test(q) && /src\/cart\.js/.test(q) && /src\/tax\.js/.test(q) && HK.taskInspectModules.test(q)) return taskInspectAllModules;
     if (/src\/price\.js/.test(q) && /src\/tax\.js/.test(q) && HK.taskInspectModules.test(q)) return taskInspectModules;
     if (/src\/price\.js/.test(q) && /applyDiscount/.test(q) && /0\.5/.test(q)) return taskPriceCap;
     if (/src\/price\.js/.test(q) && /applyDiscount/.test(q) && /test\/price\.test\.js/.test(q)) return taskPercentDiscount;
@@ -719,6 +720,20 @@ export const HARNESS_RUNTIME = String.raw`
       return call('read', { path: 'src/tax.js' });
     }
     return say(HT('inspectSummary', null, 'src/price.js 导出 formatMoney、applyDiscount；src/tax.js 导出 calcTax、withTax。'));
+  }
+
+  function taskInspectAllModules(a, turn) {
+    if (!a.has('read')) return say(HT('needTool', { name: 'read' }, '我没有 read 工具，没法完成这个操作。'));
+    var files = ['src/price.js', 'src/cart.js', 'src/tax.js'];
+    for (var i = 0; i < files.length; i++) {
+      var file = files[i];
+      if (!okRead(turn, file)) {
+        var tried = done(turn, 'read', file);
+        if (tried.length) return say(HT('readFailed', { path: file, error: tried[tried.length - 1].output }, '读取 ' + file + ' 失败：' + tried[tried.length - 1].output));
+        return call('read', { path: file });
+      }
+    }
+    return say(HT('inspectAllSummary', null, 'src/price.js 导出 formatMoney、applyDiscount；src/cart.js 导出 cartSubtotal、cartTotal、cartLabel；src/tax.js 导出 calcTax、withTax。'));
   }
 
   function taskPriceCap(a, turn) {
@@ -1572,8 +1587,22 @@ export const HARNESS_RUNTIME = String.raw`
     return null;
   }
 
+  var prefixLib = globalThis.__sharedPrefix;
+  var prevRequestByAgent = Object.create(null);
+  function onModelStep(step) {
+    if (!prefixLib || !step || !step.request) return;
+    var key = typeof step.agentId === 'string' && step.agentId ? step.agentId : '';
+    if (Object.prototype.hasOwnProperty.call(prevRequestByAgent, key)) {
+      step.sharedPrefixBytes = prefixLib.sharedPrefixBytes(prevRequestByAgent[key], step.request);
+    }
+    prevRequestByAgent[key] = step.request;
+  }
+
   var checkKit = Object.assign({}, platform.checkKit, {
-    modelCalls: function () { return kit.calls(); }
+    modelCalls: function () { return kit.calls(); },
+    sharedPrefixBytes: function (prev, curr) {
+      return prefixLib ? prefixLib.sharedPrefixBytes(prev, curr) : 0;
+    }
   });
 
   globalThis.__extendLessonRuntime({
@@ -1587,11 +1616,12 @@ export const HARNESS_RUNTIME = String.raw`
     },
     respond: respond,
     validate: validate,
+    onModelStep: onModelStep,
     init: function (payload) {
       if (payload && payload.projectFiles) INITIAL = payload.projectFiles;
       platform.setProject({ initialFiles: payload && payload.projectFiles });
     },
-    reset: function (p, hidden) { agentSeq = 0; pendingToolScopes = []; lastHarnessState = null; platform.reset(hidden); resetCatalogState(); },
+    reset: function (p, hidden) { agentSeq = 0; pendingToolScopes = []; lastHarnessState = null; prevRequestByAgent = Object.create(null); platform.reset(hidden); resetCatalogState(); },
     changes: platform.changes,
     cap: function () { return 30; },
     checkKit: checkKit

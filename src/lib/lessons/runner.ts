@@ -1,5 +1,6 @@
 import { getQuickJS, newQuickJSWASMModule, newVariant, RELEASE_SYNC, type QuickJSDeferredPromise, type QuickJSHandle, type QuickJSWASMModule } from 'quickjs-emscripten';
 import type { CourseRuntimeLocale } from '@/i18n/runtime/types';
+import { sharedPrefixSource } from './generated/shared-prefix-source';
 import { zodSource } from './generated/zod-source';
 import { GUEST_RUNTIME } from './guest-runtime';
 import { createModelBridge, REAL_CALL_CAP, type ModelBridge, type RealModelConfig } from './real-model';
@@ -169,6 +170,7 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
       evalJson(SHARED_CODING_RUNTIME, 'shared-coding-runtime.js');
       evalJson(CODING_RUNTIME, 'coding-runtime.js');
     } else if (request.course === 'agent-harness') {
+      evalJson(sharedPrefixSource, 'shared-prefix.js');
       evalJson(SHARED_CODING_RUNTIME, 'shared-coding-runtime.js');
       evalJson(HARNESS_RUNTIME, 'harness-runtime.js');
     }

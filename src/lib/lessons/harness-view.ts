@@ -1,3 +1,4 @@
+import { traceSharedPrefixMap } from './shared-prefix';
 import type { TraceStep } from './types';
 
 /**
@@ -133,13 +134,19 @@ function parseMerge(state: Record<string, unknown>): HarnessMergeStatus | undefi
 
 /** 按轮次提取轨迹里记录的 Harness 状态快照。只保留学员写入过的状态或平台实测的前缀字节数。 */
 export function harnessSnapshots(trace: TraceStep[]): HarnessSnapshot[] {
+  const prefixByStep = traceSharedPrefixMap(trace);
+  const hasRootModel = trace.some((s) => s.kind === 'model' && !s.parentCallId);
   const out: HarnessSnapshot[] = [];
   let round = 0;
   for (const step of trace) {
-    if (step.kind !== 'model' || step.parentCallId) continue;
+    if (step.kind !== 'model') continue;
+    if (hasRootModel && step.parentCallId) continue;
     round++;
     const hasState = isPlainObject(step.harnessState);
-    const stepPrefix = typeof step.sharedPrefixBytes === 'number' ? step.sharedPrefixBytes : undefined;
+    const stepPrefix =
+      typeof step.sharedPrefixBytes === 'number'
+        ? step.sharedPrefixBytes
+        : prefixByStep.get(step);
     if (!hasState && stepPrefix === undefined) continue;
     const state = hasState ? (step.harnessState as Record<string, unknown>) : {};
     const mode = typeof state.mode === 'string' && state.mode.trim() ? state.mode : undefined;
@@ -204,6 +211,9 @@ export function harnessTabBadge(
       text: String(latest.overlays.length),
       ...(allGood ? { tone: 'good' as const } : {}),
     };
+  }
+  if (latest.sharedPrefixBytes !== undefined) {
+    return { text: `${latest.sharedPrefixBytes} B` };
   }
   return null;
 }

@@ -419,6 +419,7 @@
     "addedCount": "+{count} new",
     "trimmedCount": "-{count} trimmed",
     "retriesCount": "{count} retries",
+    "sharedPrefix": "Shared prefix {bytes} B",
     "hideRawRequest": "Hide raw request",
     "rawRequest": "Raw request",
     "instructionsPrefix": "instructions: ",
@@ -589,6 +590,8 @@
     "mergeConflicts": "{count} conflict(s)",
     "prefixLabel": "Shared prefix",
     "prefixBytes": "{bytes} B",
+    "prefixPerRequestLabel": "Shared prefix per request",
+    "prefixFirstRound": "First turn",
     "rawStateToggle": "Show raw harness.state",
     "rawStateHide": "Hide raw harness.state"
   },

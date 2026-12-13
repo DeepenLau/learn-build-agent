@@ -4,6 +4,7 @@ import { harnessChapter0 } from './chapter-0';
 import { harnessChapter1 } from './chapter-1';
 import { harnessChapter2 } from './chapter-2';
 import { harnessChapter3 } from './chapter-3';
+import { harnessChapter4 } from './chapter-4';
 import { harnessChapter5 } from './chapter-5';
 import { harnessChapter6 } from './chapter-6';
 import { harnessChapterE } from './chapter-e';
@@ -55,7 +56,7 @@ export const harnessCurriculum: ChapterOutline[] = [
     title: '上下文预算与前缀稳定',
     goal: '测量相邻请求的相同前缀字节数，大输出落盘、批量裁剪旧结果、压缩后恢复状态',
     lessons: [
-      ['4.1', '保持请求前缀稳定'],
+      ['4.1', '保持请求前缀稳定', 'stable-prefix'],
       ['4.2', '超大工具输出落盘到 /tmp'],
       ['4.3', '攒到阈值再批量裁剪旧输出'],
       ['4.4', '压缩后恢复工作状态'],
@@ -106,6 +107,7 @@ export const agentHarness = defineCourse('agent-harness', harnessCurriculum, {
   ...harnessChapter1,
   ...harnessChapter2,
   ...harnessChapter3,
+  ...harnessChapter4,
   ...harnessChapter5,
   ...harnessChapter6,
   ...harnessChapterE,

@@ -419,6 +419,7 @@
     "addedCount": "追加 {count}",
     "trimmedCount": "削減 {count}",
     "retriesCount": "リトライ {count} 回",
+    "sharedPrefix": "共通プレフィックス {bytes} バイト",
     "hideRawRequest": "生リクエストを隠す",
     "rawRequest": "生リクエスト",
     "instructionsPrefix": "instructions：",
@@ -589,6 +590,8 @@
     "mergeConflicts": "{count} 件の競合",
     "prefixLabel": "共通プレフィックス",
     "prefixBytes": "{bytes} バイト",
+    "prefixPerRequestLabel": "リクエストごとの共通プレフィックス",
+    "prefixFirstRound": "初回（比較なし）",
     "rawStateToggle": "生の harness.state を表示",
     "rawStateHide": "生の harness.state を隠す"
   },

@@ -30,6 +30,24 @@ await writeFile(
   `// Generated from the locked Zod package by prepare-runtime.mjs.\nexport const zodSource = ${JSON.stringify(zodBundle.outputFiles[0].text)};\n`,
 );
 
+// 把宿主和沙箱共用的相同前缀字节数纯函数打包进 QuickJS（agent-harness 课程使用）。
+const sharedPrefixBundle = await build({
+  stdin: {
+    contents:
+      'import * as sp from "./src/lib/lessons/shared-prefix"; globalThis.__sharedPrefix = sp;',
+    resolveDir: process.cwd(),
+  },
+  bundle: true,
+  write: false,
+  format: 'iife',
+  platform: 'neutral',
+  minify: true,
+});
+await writeFile(
+  'src/lib/lessons/generated/shared-prefix-source.ts',
+  `// Generated from src/lib/lessons/shared-prefix.ts by prepare-runtime.mjs.\nexport const sharedPrefixSource = ${JSON.stringify(sharedPrefixBundle.outputFiles[0].text)};\n`,
+);
+
 const quickRequire = createRequire(require.resolve('quickjs-emscripten'));
 await cp(quickRequire.resolve('@jitl/quickjs-wasmfile-release-sync/wasm'), 'public/runtime/quickjs.wasm');
 const workerExternals = ['node:fs', 'node:path', 'node:module', 'fs', 'path', 'os', 'perf_hooks', 'inspector'];
