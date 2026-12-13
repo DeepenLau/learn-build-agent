@@ -544,6 +544,18 @@ test('agent-harness 每一课已提供的函数都能预览，卡片代码都能
   }
   assert.match(miniPreviews.find((p) => p.name === 'loadContextFiles')?.code ?? '', /function loadContextFiles/);
   assert.match(miniPreviews.find((p) => p.name === 'buildSystemPrompt')?.code ?? '', /function buildSystemPrompt/);
+  const loopE2 = providedPreviews(course.lessons['tool-search']).find((p) => p.name === 'agentLoop')?.code ?? '';
+  const evalE3 = course.lessons['harness-eval'];
+  assert.ok(evalE3, 'agent-harness 缺少 E3 harness-eval 课时');
+  const loopE3 = providedPreviews(evalE3).find((p) => p.name === 'agentLoop')?.code ?? '';
+  assert.doesNotMatch(loopE2, /\bonResponse\?:/);
+  assert.match(loopE3, /onResponse\?: .*; \/\/ E3 起/);
+  assert.match(loopE3, /\/\/ E3 起：/);
+  const budgetE4 = course.lessons['subagent-budget'];
+  assert.ok(budgetE4, 'agent-harness 缺少 E4 subagent-budget 课时');
+  assert.equal(course.order.length, 27, 'agent-harness 应包含全部 27 课（23 节必修 + 4 节选修）');
+  const loopE4 = providedPreviews(budgetE4).find((p) => p.name === 'agentLoop')?.code ?? '';
+  assert.match(loopE4, /onResponse\?: .*; \/\/ E3 起/);
 });
 
 test('agent-harness 的 createHarness 链式组合 afterToolCall、合并多条 onStop 原因，并默认 3 次续跑上限', async () => {
@@ -904,4 +916,69 @@ test('agent-harness 沙箱与宿主对同一对请求计算出的 sharedPrefixBy
   assert.equal(roundsB[0].sharedPrefixBytes, undefined);
   assert.ok((roundsA[1].sharedPrefixBytes ?? 0) > 0);
   assert.ok((roundsB[1].sharedPrefixBytes ?? 0) > 0);
+});
+
+test('agent-harness 的 agentLoop 通过 onResponse 上报每轮 usage 与 sharedPrefixBytes，且回调内 abort 立刻中止', async () => {
+  const js = compile(`
+    async function main() {
+      const seen: any[] = [];
+      const spawn = {
+        name: "spawn_agent",
+        description: "spawn",
+        parameters: { type: "object", properties: { role: { type: "string" }, task: { type: "string" } }, required: ["task"] },
+        async execute(args: { role?: string; task: string }) {
+          const child = await agentLoop({
+            tools: [readTool],
+            input: [{ role: "user", content: args.task }],
+            role: args.role || "explorer",
+            onResponse: (info: any) => seen.push({ agentId: info.agentId, role: info.role, turn: info.turn, usage: info.usage, sharedPrefixBytes: info.sharedPrefixBytes }),
+          });
+          return child.text;
+        },
+      };
+      await agentLoop({
+        tools: [spawn],
+        input: [{ role: "user", content: "派 explorer 检查 src/price.js 并汇报。" }],
+        onResponse: (info: any) => seen.push({ agentId: info.agentId, role: info.role, turn: info.turn, usage: info.usage, sharedPrefixBytes: info.sharedPrefixBytes }),
+      });
+
+      const controller = new AbortController();
+      let toolRan = false;
+      const probeRead = { ...readTool, execute(args: any) { toolRan = true; return readTool.execute(args); } };
+      let abortedName = "";
+      try {
+        await agentLoop({
+          tools: [probeRead],
+          input: [{ role: "user", content: "检查 src/price.js 的导出函数并汇报。" }],
+          signal: controller.signal,
+          onResponse() { controller.abort(); },
+        });
+      } catch (err: any) {
+        abortedName = err?.name || "";
+      }
+      console.log(JSON.stringify({ seen, toolRan, abortedName }));
+    }
+  `);
+  const out = await runLesson({
+    mode: 'run',
+    js,
+    exports: ['main'],
+    provides: ['readTool', 'agentLoop'],
+    course: 'agent-harness',
+    timeMs: 3000,
+  });
+  assert.equal(out.mode, 'run');
+  if (out.mode !== 'run') return;
+  assert.equal(out.error, null);
+  const actual = JSON.parse(out.logs.at(-1)!.t);
+  assert.equal(actual.seen.length, 4);
+  const modelSteps = out.trace.filter((s) => s.kind === 'model').slice(0, 4);
+  for (let i = 0; i < 4; i++) {
+    const u = actual.seen[i].usage;
+    assert.ok(u && u.input_tokens > 0 && u.output_tokens > 0 && u.total_tokens === u.input_tokens + u.output_tokens);
+    assert.equal(actual.seen[i].sharedPrefixBytes, modelSteps[i].sharedPrefixBytes);
+  }
+  assert.ok(actual.seen.some((s: { role?: string; sharedPrefixBytes?: number }) => s.role === 'explorer' && typeof s.sharedPrefixBytes === 'number' && s.sharedPrefixBytes > 0));
+  assert.equal(actual.abortedName, 'AbortError');
+  assert.equal(actual.toolRan, false, 'onResponse 内触发 abort 后不应执行本轮工具调用');
 });

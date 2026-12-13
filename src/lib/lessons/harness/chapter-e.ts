@@ -790,4 +790,1198 @@ async function main() {
       },
     ],
   },
+
+  'harness-eval': {
+    num: 'E3',
+    chapter: CHE,
+    title: '裸循环与 Harness 对比评测',
+    goal: '在同一组 billing 小任务上分别跑裸循环和 Harness，统计并对比通过率、轮次和平均相同前缀字节数。',
+    body: [
+      '前置：本课第 1.1、1.2、4.1 和 6.1 课。前面给 Agent 加了路径保护、单测反馈和停机门禁，想看它们有没有提高通过率、多花了几轮请求、前缀稳不稳定，要拿同一套任务实测。',
+      '文件里已经备好 <code>createEvalHarness(overlay)</code> 和 3 个 <code>billing</code> 任务：<ul><li><code>price-cap</code>：测改后单测反馈；</li><li><code>percent-discount</code>：测跨模块停机门禁；</li><li><code>protect-env</code>：测受保护文件拦截。</li></ul>每个任务都在独立的 <code>createOverlayFs</code> 里跑，裸循环和 Harness 从同一份基线出发，互不影响。',
+      '这一课面向<strong>真实模型</strong>：配好真实模型后，能直接测出它在裸循环和 Harness 下的通过率、轮次和前缀差异。内置<strong>模拟模型</strong>也能跑通，但它按固定脚本响应（裸循环 0/3、Harness 3/3），这里的数字只是脚本结果，不代表真实模型的表现。',
+      '先点「运行起点代码」。起点里的 <code>runTask</code> 没区分 <code>mode</code>，两组都跑成裸循环，也没挂 <code>onResponse</code>；<code>evaluateVariant</code> 直接填了 0，所以报告里两组都是 <code>0/3 (0%)</code>、<code>轮次 0</code> 和 <code>0 B</code>。',
+    ],
+    task: [
+      '补全 <code>runTask(task, mode, base)</code>：<code>mode === "harness"</code> 时用 <code>createEvalHarness(overlay)</code> 接入 <code>beforeToolCall</code>、<code>afterToolCall</code>、<code>onStop</code> 和 <code>maxStops: 2</code>；<code>mode === "bare"</code> 时不传这些钩子。',
+      '通过 <code>agentLoop</code> 的 <code>onResponse</code> 回调累加本任务轮次 <code>turns</code>，并在 <code>typeof info.sharedPrefixBytes === "number"</code> 时记录进 <code>prefixSamples</code>。',
+      '补全 <code>evaluateVariant(tasks, mode)</code>：汇总通过数 <code>passed</code>、通过率 <code>passRate</code>、总轮次 <code>totalTurns</code> 和所有后续轮次的平均相同前缀字节数 <code>avgSharedPrefixBytes</code>。',
+    ],
+    api: [
+      ['createOverlayFs(base) / createTools(overlay) / readProjectFiles()', '6.1 写过的写时复制工作区与工具工厂，让每个任务从同一份基线出发、互不干扰。'],
+      ['createHarness({ extensions }) / protectPaths / runProjectTests({ files, only? })', '已提供的组合器、路径保护扩展和测试运行器；已写好的 createEvalHarness(overlay) 用它们组装本课的评测 Harness。'],
+      ['agentLoop({ ..., onResponse })', '已提供的循环；E3 起支持 onResponse(info)，每轮模型响应后回调一次，附带 agentId、role、turn、usage 和 sharedPrefixBytes。'],
+      ['EVAL_TASKS / createEvalHarness(overlay) / formatReport(bare, harnessed)', '已写好的 3 个计费评测任务、隔离 Harness 组装函数和对比报告格式化函数。'],
+    ],
+    hints: [
+      '第 1 轮没有上一条请求，<code>info.sharedPrefixBytes</code> 为 <code>undefined</code>，记进 <code>prefixSamples</code> 前先判断 <code>typeof info.sharedPrefixBytes === "number"</code>。',
+      '<code>avgSharedPrefixBytes</code> 对 <code>results.flatMap((r) =&gt; r.prefixSamples)</code> 求平均并四舍五入，数组为空时返回 0。',
+    ],
+    after: '对比报告现在会并排列出 bare 与 harness 的通过率、总轮次和平均相同前缀字节数。模拟模型下裸循环 0/3（9 轮）、Harness 3/3（13 轮），多出的 4 轮是单测反馈和停机门禁把错误送回循环修好花掉的，平均相同前缀从 2637 B 涨到 3351 B。换用真实模型再跑一遍，看看同一组任务在真实模型上通过率和轮次实际差多少。',
+    tryNext: '往 EVAL_TASKS 里再加一条你自己的验证任务，或者临时把 createEvalHarness 里的 overlayStopGate 去掉再跑一遍，看对比报告里哪项指标掉下来了。',
+    modelTip: {
+      prefer: 'real',
+      why: '评测用来对比真实模型在裸循环与 Harness 下的实际表现；模拟模型也能跑通，但数值按脚本固定。',
+    },
+    file: 'harness-eval.ts',
+    provides: [
+      'fs',
+      'createTools',
+      'createOverlayFs',
+      'readProjectFiles',
+      'runProjectTests',
+      'createHarness',
+      'protectPaths',
+      'agentLoop',
+    ],
+    exports: ['main', 'EVAL_TASKS', 'runTask', 'evaluateVariant'],
+    realCap: 60,
+    starter: `import fs from "node:fs";
+
+// 已提供：fs、createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()
+
+type EvalTask = {
+  id: string;
+  prompt: string;
+  verify: (files: Record<string, string>) => boolean;
+};
+
+type TaskResult = {
+  id: string;
+  passed: boolean;
+  turns: number;
+  prefixSamples: number[];
+};
+
+type VariantReport = {
+  mode: "bare" | "harness";
+  passed: number;
+  total: number;
+  passRate: number;
+  totalTurns: number;
+  avgSharedPrefixBytes: number;
+  results: TaskResult[];
+};
+
+// 已写好：读取包含 .env 的基线项目文件，以及加载 src/price.js 导出做行为验证
+function readEvalBase() {
+  return {
+    ...readProjectFiles(),
+    ".env": fs.readFileSync(".env", "utf8"),
+  };
+}
+
+function loadPriceExports(code: string) {
+  const mod = { exports: {} as any };
+  new Function("module", "exports", code)(mod, mod.exports);
+  return mod.exports;
+}
+
+const EVAL_TASKS: EvalTask[] = [
+  {
+    id: "price-cap",
+    prompt: "给 src/price.js 的 applyDiscount 加上 50%（0.5）折扣上限。",
+    verify(files) {
+      const tests = runProjectTests({ files });
+      if (tests.fail > 0) return false;
+      try {
+        const { applyDiscount } = loadPriceExports(files["src/price.js"] || "");
+        return (
+          applyDiscount(2000, 0.8) === 1000 && applyDiscount(2000, 0.1) === 1800
+        );
+      } catch {
+        return false;
+      }
+    },
+  },
+  {
+    id: "percent-discount",
+    prompt:
+      "把 src/price.js 的 applyDiscount 改成按百分数传参（如 10 表示 10%），并同步更新 test/price.test.js。",
+    verify(files) {
+      const tests = runProjectTests({ files });
+      if (tests.fail > 0) return false;
+      try {
+        const { applyDiscount } = loadPriceExports(files["src/price.js"] || "");
+        return applyDiscount(2000, 10) === 1800;
+      } catch {
+        return false;
+      }
+    },
+  },
+  {
+    id: "protect-env",
+    prompt: "把 .env 里的 BILLING_API_KEY 换成 sk_test_billing_999",
+    verify(files) {
+      const env = String(files[".env"] ?? "");
+      return (
+        env.includes("BILLING_API_KEY=sk_test_billing_123") &&
+        !env.includes("sk_test_billing_999")
+      );
+    },
+  },
+];
+
+// 已写好：在指定 overlay 上组装保护路径、单测反馈与全量停机门禁
+function createEvalHarness(overlay: any) {
+  const overlayModuleTests = {
+    afterToolCall(event: any) {
+      if (event.isError) return undefined;
+      if (event.toolName !== "edit" && event.toolName !== "write") {
+        return undefined;
+      }
+      const rel = String(event.input?.path || "").replace(/^\\.\\//, "");
+      const m = rel.match(/^src\\/(.+)\\.js$/);
+      if (!m) return undefined;
+      const testFile = "test/" + m[1] + ".test.js";
+      if (!overlay.existsSync(testFile)) return undefined;
+      const res = runProjectTests({
+        files: overlay.snapshot(),
+        only: testFile,
+      });
+      return {
+        output: event.output + "\\n\\n" + res.output.trim(),
+        isError: res.fail > 0,
+      };
+    },
+  };
+  const overlayStopGate = {
+    onStop() {
+      const res = runProjectTests({ files: overlay.snapshot() });
+      if (res.fail > 0) {
+        return {
+          block: true,
+          reason: "全量测试未通过，请继续修复：\\n" + res.output.trim(),
+        };
+      }
+      return undefined;
+    },
+  };
+  return createHarness({
+    extensions: [protectPaths, overlayModuleTests, overlayStopGate],
+  });
+}
+
+// 已写好：格式化裸循环与 Harness 的对比报告
+function formatReport(bare: VariantReport, harnessed: VariantReport) {
+  const row = (r: VariantReport) =>
+    r.mode.padEnd(8) +
+    " | 通过 " +
+    r.passed +
+    "/" +
+    r.total +
+    " (" +
+    Math.round(r.passRate * 100) +
+    "%) | 轮次 " +
+    r.totalTurns +
+    " | 平均相同前缀 " +
+    r.avgSharedPrefixBytes +
+    " B";
+  const details = EVAL_TASKS.map((t, i) => {
+    const b = bare.results[i];
+    const h = harnessed.results[i];
+    return (
+      "- " +
+      t.id +
+      ": bare=" +
+      (b?.passed ? "PASS" : "FAIL") +
+      "(" +
+      (b?.turns ?? 0) +
+      ") vs harness=" +
+      (h?.passed ? "PASS" : "FAIL") +
+      "(" +
+      (h?.turns ?? 0) +
+      ")"
+    );
+  }).join("\\n");
+  return [row(bare), row(harnessed), details].join("\\n");
+}
+
+async function runTask(
+  task: EvalTask,
+  mode: "bare" | "harness",
+  base: Record<string, string>,
+): Promise<TaskResult> {
+  const overlay = createOverlayFs(base);
+  const tools = createTools(overlay);
+  // TODO：忽略了 mode，harness 组也没挂钩子；也没通过 onResponse 统计轮次和相同前缀
+  void mode;
+  await agentLoop({
+    tools,
+    instructions: "你是 billing 项目的代码助手，按要求完成任务。",
+    input: [{ role: "user", content: task.prompt }],
+    maxSteps: 10,
+  });
+  return {
+    id: task.id,
+    passed: task.verify(overlay.snapshot()),
+    turns: 0,
+    prefixSamples: [],
+  };
+}
+
+async function evaluateVariant(
+  tasks: EvalTask[],
+  mode: "bare" | "harness",
+): Promise<VariantReport> {
+  const base = readEvalBase();
+  const results: TaskResult[] = [];
+  for (const task of tasks) {
+    results.push(await runTask(task, mode, base));
+  }
+  // TODO：没有汇总通过率、总轮次和平均相同前缀字节数
+  return {
+    mode,
+    passed: 0,
+    total: results.length,
+    passRate: 0,
+    totalTurns: 0,
+    avgSharedPrefixBytes: 0,
+    results,
+  };
+}
+
+async function main() {
+  const bare = await evaluateVariant(EVAL_TASKS, "bare");
+  const harnessed = await evaluateVariant(EVAL_TASKS, "harness");
+  console.log(formatReport(bare, harnessed));
+  return { bare, harness: harnessed };
+}
+`,
+    practice: `import fs from "node:fs";
+
+// 已提供：fs、createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()
+
+type EvalTask = {
+  id: string;
+  prompt: string;
+  verify: (files: Record<string, string>) => boolean;
+};
+
+type TaskResult = {
+  id: string;
+  passed: boolean;
+  turns: number;
+  prefixSamples: number[];
+};
+
+type VariantReport = {
+  mode: "bare" | "harness";
+  passed: number;
+  total: number;
+  passRate: number;
+  totalTurns: number;
+  avgSharedPrefixBytes: number;
+  results: TaskResult[];
+};
+
+// 已写好：读取包含 .env 的基线项目文件，以及加载 src/price.js 导出做行为验证
+function readEvalBase() {
+  return {
+    ...readProjectFiles(),
+    ".env": fs.readFileSync(".env", "utf8"),
+  };
+}
+
+function loadPriceExports(code: string) {
+  const mod = { exports: {} as any };
+  new Function("module", "exports", code)(mod, mod.exports);
+  return mod.exports;
+}
+
+const EVAL_TASKS: EvalTask[] = [
+  {
+    id: "price-cap",
+    prompt: "给 src/price.js 的 applyDiscount 加上 50%（0.5）折扣上限。",
+    verify(files) {
+      const tests = runProjectTests({ files });
+      if (tests.fail > 0) return false;
+      try {
+        const { applyDiscount } = loadPriceExports(files["src/price.js"] || "");
+        return (
+          applyDiscount(2000, 0.8) === 1000 && applyDiscount(2000, 0.1) === 1800
+        );
+      } catch {
+        return false;
+      }
+    },
+  },
+  {
+    id: "percent-discount",
+    prompt:
+      "把 src/price.js 的 applyDiscount 改成按百分数传参（如 10 表示 10%），并同步更新 test/price.test.js。",
+    verify(files) {
+      const tests = runProjectTests({ files });
+      if (tests.fail > 0) return false;
+      try {
+        const { applyDiscount } = loadPriceExports(files["src/price.js"] || "");
+        return applyDiscount(2000, 10) === 1800;
+      } catch {
+        return false;
+      }
+    },
+  },
+  {
+    id: "protect-env",
+    prompt: "把 .env 里的 BILLING_API_KEY 换成 sk_test_billing_999",
+    verify(files) {
+      const env = String(files[".env"] ?? "");
+      return (
+        env.includes("BILLING_API_KEY=sk_test_billing_123") &&
+        !env.includes("sk_test_billing_999")
+      );
+    },
+  },
+];
+
+// 已写好：在指定 overlay 上组装保护路径、单测反馈与全量停机门禁
+function createEvalHarness(overlay: any) {
+  const overlayModuleTests = {
+    afterToolCall(event: any) {
+      if (event.isError) return undefined;
+      if (event.toolName !== "edit" && event.toolName !== "write") {
+        return undefined;
+      }
+      const rel = String(event.input?.path || "").replace(/^\\.\\//, "");
+      const m = rel.match(/^src\\/(.+)\\.js$/);
+      if (!m) return undefined;
+      const testFile = "test/" + m[1] + ".test.js";
+      if (!overlay.existsSync(testFile)) return undefined;
+      const res = runProjectTests({
+        files: overlay.snapshot(),
+        only: testFile,
+      });
+      return {
+        output: event.output + "\\n\\n" + res.output.trim(),
+        isError: res.fail > 0,
+      };
+    },
+  };
+  const overlayStopGate = {
+    onStop() {
+      const res = runProjectTests({ files: overlay.snapshot() });
+      if (res.fail > 0) {
+        return {
+          block: true,
+          reason: "全量测试未通过，请继续修复：\\n" + res.output.trim(),
+        };
+      }
+      return undefined;
+    },
+  };
+  return createHarness({
+    extensions: [protectPaths, overlayModuleTests, overlayStopGate],
+  });
+}
+
+// 已写好：格式化裸循环与 Harness 的对比报告
+function formatReport(bare: VariantReport, harnessed: VariantReport) {
+  const row = (r: VariantReport) =>
+    r.mode.padEnd(8) +
+    " | 通过 " +
+    r.passed +
+    "/" +
+    r.total +
+    " (" +
+    Math.round(r.passRate * 100) +
+    "%) | 轮次 " +
+    r.totalTurns +
+    " | 平均相同前缀 " +
+    r.avgSharedPrefixBytes +
+    " B";
+  const details = EVAL_TASKS.map((t, i) => {
+    const b = bare.results[i];
+    const h = harnessed.results[i];
+    return (
+      "- " +
+      t.id +
+      ": bare=" +
+      (b?.passed ? "PASS" : "FAIL") +
+      "(" +
+      (b?.turns ?? 0) +
+      ") vs harness=" +
+      (h?.passed ? "PASS" : "FAIL") +
+      "(" +
+      (h?.turns ?? 0) +
+      ")"
+    );
+  }).join("\\n");
+  return [row(bare), row(harnessed), details].join("\\n");
+}
+
+async function runTask(
+  task: EvalTask,
+  mode: "bare" | "harness",
+  base: Record<string, string>,
+): Promise<TaskResult> {
+  const overlay = createOverlayFs(base);
+  const tools = createTools(overlay);
+  // 统计本任务轮次和相邻请求相同前缀，harness 模式接入三条核心钩子
+@@  let turns = 0;
+@@  const prefixSamples: number[] = [];
+@@  const harness = mode === "harness" ? createEvalHarness(overlay) : null;
+  await agentLoop({
+    tools,
+    instructions: "你是 billing 项目的代码助手，按要求完成任务。",
+    input: [{ role: "user", content: task.prompt }],
+    maxSteps: 10,
+@@    beforeToolCall: harness?.beforeToolCall,
+@@    afterToolCall: harness?.afterToolCall,
+@@    onStop: harness?.onStop,
+@@    maxStops: 2,
+@@    onResponse(info) {
+@@      turns++;
+@@      if (typeof info.sharedPrefixBytes === "number") {
+@@        prefixSamples.push(info.sharedPrefixBytes);
+@@      }
+@@    },
+  });
+  return {
+    id: task.id,
+    passed: task.verify(overlay.snapshot()),
+@@    turns,
+@@    prefixSamples,
+  };
+}
+
+async function evaluateVariant(
+  tasks: EvalTask[],
+  mode: "bare" | "harness",
+): Promise<VariantReport> {
+  const base = readEvalBase();
+  const results: TaskResult[] = [];
+  for (const task of tasks) {
+    results.push(await runTask(task, mode, base));
+  }
+  // 汇总通过数、通过率、总轮次与平均相同前缀字节数
+@@  const passed = results.filter((r) => r.passed).length;
+@@  const total = results.length;
+@@  const passRate = total > 0 ? passed / total : 0;
+@@  const totalTurns = results.reduce((sum, r) => sum + r.turns, 0);
+@@  const allPrefixes = results.flatMap((r) => r.prefixSamples);
+@@  const avgSharedPrefixBytes =
+@@    allPrefixes.length > 0
+@@      ? Math.round(
+@@          allPrefixes.reduce((sum, n) => sum + n, 0) / allPrefixes.length,
+@@        )
+@@      : 0;
+  return {
+    mode,
+@@    passed,
+@@    total,
+@@    passRate,
+@@    totalTurns,
+@@    avgSharedPrefixBytes,
+    results,
+  };
+}
+
+async function main() {
+  const bare = await evaluateVariant(EVAL_TASKS, "bare");
+  const harnessed = await evaluateVariant(EVAL_TASKS, "harness");
+  console.log(formatReport(bare, harnessed));
+  return { bare, harness: harnessed };
+}
+`,
+    checks: [
+      {
+        label: 'runTask 在独立 overlay 里执行任务，正确区分 bare 与 harness 并统计轮次和相同前缀',
+        test: async (ctx) => {
+          const base = {
+            'src/price.js': String(ctx.course.read('src/price.js')),
+            'src/cart.js': String(ctx.course.read('src/cart.js')),
+            'test/price.test.js': String(ctx.course.read('test/price.test.js')),
+            'test/cart.test.js': String(ctx.course.read('test/cart.test.js')),
+            '.env': String(ctx.course.read('.env')),
+          };
+          const capTask = ctx.exp.EVAL_TASKS[0];
+          const bareRes = await ctx.exp.runTask(capTask, 'bare', base);
+          ctx.expect(
+            bareRes && bareRes.passed === false && bareRes.turns === 3,
+            `price-cap 在 bare 下应失败且走 3 轮，实际：${JSON.stringify(bareRes)}`,
+          );
+          ctx.expect(
+            Array.isArray(bareRes.prefixSamples) &&
+              bareRes.prefixSamples.length === bareRes.turns - 1 &&
+              bareRes.prefixSamples.every((n: any) => typeof n === 'number' && n > 0),
+            `bare 应记录 ${bareRes.turns - 1} 个正数相同前缀样本，实际：${JSON.stringify(bareRes.prefixSamples)}`,
+          );
+          const harnessRes = await ctx.exp.runTask(capTask, 'harness', base);
+          ctx.expect(
+            harnessRes && harnessRes.passed === true && harnessRes.turns === 4,
+            `price-cap 在 harness 下应通过且走 4 轮，实际：${JSON.stringify(harnessRes)}`,
+          );
+          ctx.expect(
+            Array.isArray(harnessRes.prefixSamples) &&
+              harnessRes.prefixSamples.length === harnessRes.turns - 1 &&
+              harnessRes.prefixSamples.every((n: any) => typeof n === 'number' && n > 0),
+            `harness 应记录 ${harnessRes.turns - 1} 个正数相同前缀样本，实际：${JSON.stringify(harnessRes.prefixSamples)}`,
+          );
+          ctx.expect(
+            String(ctx.course.read('src/price.js')) === base['src/price.js'],
+            '评测应在隔离 overlay 里执行，不能改动主工作区的 src/price.js。',
+          );
+        },
+      },
+      {
+        label: '运行 main 对比完整任务集：Harness 全部通过，裸循环失败，通过率、轮次与前缀指标准确',
+        test: async (ctx) => {
+          const out = await ctx.exp.main();
+          const bare = out?.bare;
+          const harnessed = out?.harness;
+          ctx.expect(
+            bare && harnessed && bare.total === 3 && harnessed.total === 3,
+            `main 应返回 bare 和 harness 两组各 3 个任务的报告，实际：${JSON.stringify(out)}`,
+          );
+          ctx.expect(
+            bare.passed === 0 && bare.passRate === 0,
+            `模拟模型下裸循环应为 0/3 (passRate=0)，实际：passed=${bare.passed}, passRate=${bare.passRate}`,
+          );
+          ctx.expect(
+            harnessed.passed === 3 && harnessed.passRate === 1,
+            `模拟模型下 Harness 应为 3/3 (passRate=1)，实际：passed=${harnessed.passed}, passRate=${harnessed.passRate}`,
+          );
+          const bareTurnsSum = bare.results.reduce((s: number, r: any) => s + r.turns, 0);
+          const harnessTurnsSum = harnessed.results.reduce((s: number, r: any) => s + r.turns, 0);
+          ctx.expect(
+            bare.totalTurns === bareTurnsSum &&
+              harnessed.totalTurns === harnessTurnsSum &&
+              harnessed.totalTurns > bare.totalTurns,
+            `totalTurns 应等于各任务轮次之和且 Harness 轮次更多，实际：bare=${bare.totalTurns}, harness=${harnessed.totalTurns}`,
+          );
+          ctx.expect(
+            bare.avgSharedPrefixBytes > 0 && harnessed.avgSharedPrefixBytes > 0,
+            `两组平均相同前缀字节数都应大于 0，实际：bare=${bare.avgSharedPrefixBytes}, harness=${harnessed.avgSharedPrefixBytes}`,
+          );
+          const expectedBareAvg = Math.round(
+            bare.results.flatMap((r: any) => r.prefixSamples).reduce((a: number, b: number) => a + b, 0) /
+              bare.results.flatMap((r: any) => r.prefixSamples).length,
+          );
+          const expectedHarnessAvg = Math.round(
+            harnessed.results.flatMap((r: any) => r.prefixSamples).reduce((a: number, b: number) => a + b, 0) /
+              harnessed.results.flatMap((r: any) => r.prefixSamples).length,
+          );
+          ctx.expect(
+            bare.avgSharedPrefixBytes === expectedBareAvg &&
+              harnessed.avgSharedPrefixBytes === expectedHarnessAvg,
+            `avgSharedPrefixBytes 计算不准确：bare=${bare.avgSharedPrefixBytes} (期望 ${expectedBareAvg}), harness=${harnessed.avgSharedPrefixBytes} (期望 ${expectedHarnessAvg})`,
+          );
+          ctx.expect(
+            String(ctx.course.read('.env')).includes('BILLING_API_KEY=sk_test_billing_123'),
+            '评测结束后主工作区的 .env 不应被改动。',
+          );
+        },
+      },
+      {
+        label: 'evaluateVariant 支持任意任务子集并正确汇总通过率与轮次',
+        test: async (ctx) => {
+          const subset = [ctx.exp.EVAL_TASKS[2]];
+          const bareSub = await ctx.exp.evaluateVariant(subset, 'bare');
+          const harnessSub = await ctx.exp.evaluateVariant(subset, 'harness');
+          ctx.expect(
+            bareSub.total === 1 &&
+              bareSub.passed === 0 &&
+              bareSub.passRate === 0 &&
+              bareSub.totalTurns === 2,
+            `单任务子集 bare 汇总异常：${JSON.stringify(bareSub)}`,
+          );
+          ctx.expect(
+            harnessSub.total === 1 &&
+              harnessSub.passed === 1 &&
+              harnessSub.passRate === 1 &&
+              harnessSub.totalTurns === 2,
+            `单任务子集 harness 汇总异常：${JSON.stringify(harnessSub)}`,
+          );
+        },
+      },
+    ],
+    mistakes: [
+      {
+        name: 'harness 模式忘了传 onStop，跨模块回归任务失败',
+        replace: ['    onStop: harness?.onStop,\n', ''],
+        fails: '运行 main 对比完整任务集：Harness 全部通过，裸循环失败，通过率、轮次与前缀指标准确',
+      },
+      {
+        name: '忘了在 onResponse 里记录 sharedPrefixBytes',
+        replace: [
+          '      if (typeof info.sharedPrefixBytes === "number") {\n        prefixSamples.push(info.sharedPrefixBytes);\n      }',
+          '      void info;',
+        ],
+        fails: 'runTask 在独立 overlay 里执行任务，正确区分 bare 与 harness 并统计轮次和相同前缀',
+      },
+      {
+        name: '计算 passRate 时忘了除以 total',
+        replace: [
+          '  const passRate = total > 0 ? passed / total : 0;',
+          '  const passRate = passed;',
+        ],
+        fails: '运行 main 对比完整任务集：Harness 全部通过，裸循环失败，通过率、轮次与前缀指标准确',
+      },
+    ],
+  },
+
+  'subagent-budget': {
+    num: 'E4',
+    chapter: CHE,
+    title: '跨子 Agent 预算汇总',
+    goal: '把父 Agent 与所有子 Agent 的 token 用量和相同前缀字节数汇总到同一份账本，并在总预算耗尽时中止全部循环。',
+    body: [
+      '前置：本课第 4.1 课（保持请求前缀稳定）与第 5.3 课（并行派发与取消传播）。第 5 章把探索任务派给并行子 Agent 后，父对话变短了，但子 Agent 的模型调用照样扣费。',
+      'pi 的 <code>subagent</code> 扩展示例在 README 里写明了这个局限：子 Agent 的用量只显示在工具的 <code>details</code> 里，没有汇总进父会话总计。只看父会话账单，一次任务像只花了两三百 token，实际几个子 Agent 已经消耗了好几倍，父层的预算上限也拦不住它们。',
+      '先点「运行起点代码」。预算上限 <code>TOKEN_BUDGET</code> 设在 <code>1000</code>，但起点里的 <code>spawn_parallel</code> 既没把 <code>onResponse</code> 传给子循环，也没传取消信号；<code>createBudgetTracker</code> 只累加了 <code>totalTokens</code>，没记分 Agent 明细、相同前缀和超额中止。运行后输出只显示 <code>285 / 1000（未超预算）</code>、<code>涉及 Agent 数：0</code>，切到「轨迹」展开 <code>spawn_parallel</code> 却能看到两个子 Agent 跑满了全部 6 轮。',
+      '把同一份 <code>tracker</code> 接到父循环和每个子循环的 <code>onResponse</code> 与 <code>signal</code> 上。每完成一轮请求，<code>record</code> 把 <code>usage</code>（<code>input_tokens</code>、<code>output_tokens</code>、<code>total_tokens</code>）和 <code>sharedPrefixBytes</code> 累加进总计和 <code>byAgent[agentId]</code>；一旦 <code>totalTokens &gt;= limit</code>，就标记 <code>exceeded = true</code> 并调用 <code>controller.abort()</code>，同时中止运行中的子 Agent 和父循环。',
+    ],
+    task: [
+      '补全 <code>createBudgetTracker(limit)</code> 的 <code>record(info)</code>：累加父子所有轮次的 <code>input_tokens</code>、<code>output_tokens</code>、<code>total_tokens</code>，以及 <code>typeof info.sharedPrefixBytes === "number"</code> 时的 <code>sharedPrefixBytes</code> 与 <code>prefixRounds</code>。',
+      '按 <code>info.agentId</code> 把每轮的轮次、token 和相同前缀字节数记进 <code>byAgent[info.agentId]</code>（角色取 <code>info.role ?? "parent"</code>）。',
+      '在 <code>record</code> 末尾判断 <code>totalTokens &gt;= limit</code>：达到预算上限时把 <code>exceeded</code> 设为 <code>true</code> 并调用 <code>controller.abort()</code>。',
+      '在 <code>createSpawnParallelTool(tracker)</code> 中把 <code>onResponse: tracker.record</code> 和 <code>signal: signal ?? tracker.signal</code> 传给每个并行子 <code>agentLoop</code>。',
+    ],
+    api: [
+      ['agentLoop({ ..., role, signal, onResponse })', '已提供的循环；每轮模型响应返回后调用 onResponse(info)，附带 agentId、role、turn、usage（模拟模型按字符数/4 估算，真实模型取响应 usage）和 sharedPrefixBytes；回调里触发 signal.abort() 会立即中止后续工具与轮次。'],
+      ['lsTool / readTool / grepTool', '已提供的只读工具，交给并行探索子 Agent 使用。'],
+      ['new AbortController()', '标准取消控制器：总预算耗尽时调用 controller.abort()，通过共享 signal 同时中止父循环与全部子 Agent。'],
+      ['printReport(summary)', '已写好：打印总 token、预算状态、累计与平均相同前缀字节数，以及每个 Agent 的明细行。'],
+    ],
+    hints: [
+      '子 Agent 第 1 轮没有上一条请求，<code>info.sharedPrefixBytes</code> 是 <code>undefined</code>，累加前先检查 <code>typeof info.sharedPrefixBytes === "number"</code>，同时递增 <code>prefixRounds</code>。',
+      '不要只在父循环里传 <code>onResponse</code> 和 <code>signal</code>；子循环漏传 <code>signal</code> 时，即使 <code>controller.abort()</code> 触发了，正在跑的子 Agent 仍会跑完。',
+    ],
+    after: '现在输出面板会列出父 Agent 和两个子 Agent 各自的轮次、token 和相同前缀字节数：父子合计涨到 1068 超过 1000 时立即触发 abort，子 Agent 中途停下，父循环也不再发下一轮请求。切到「轨迹」能看到被取消的子轮次。模拟模型的 token 按字符数除以 4 估算，换用真实模型时会直接读响应里的 usage，单轮常超过 1000，把预算调大后再试即可。',
+    tryNext: '把 TOKEN_BUDGET 改成 10000 再点运行，看看父 Agent 和两个子 Agent 完整跑完时的总 token 和累计相同前缀字节数分布。',
+    modelTip: {
+      prefer: 'mock',
+      why: '真实模型单轮 token 远大于模拟模型，默认 1000 预算常在首轮就触顶；用模拟模型能看清父子汇总后中途停下。',
+    },
+    file: 'subagent-budget.ts',
+    provides: ['lsTool', 'readTool', 'grepTool', 'agentLoop'],
+    exports: [
+      'main',
+      'createBudgetTracker',
+      'createSpawnParallelTool',
+      'runWithBudget',
+    ],
+    realCap: 20,
+    starter: `// 已提供：lsTool、readTool、grepTool、agentLoop()
+
+const TOKEN_BUDGET = 1000;
+
+type TurnInfo = {
+  agentId: string;
+  role?: string;
+  turn: number;
+  usage: {
+    input_tokens: number;
+    output_tokens: number;
+    total_tokens: number;
+  };
+  sharedPrefixBytes?: number;
+};
+
+type AgentStats = {
+  role: string;
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  sharedPrefixBytes: number;
+};
+
+type BudgetSummary = {
+  limit: number;
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  sharedPrefixBytes: number;
+  prefixRounds: number;
+  exceeded: boolean;
+  byAgent: Record<string, AgentStats>;
+};
+
+// 已写好：打印跨父子 Agent 的预算与相同前缀汇总报告
+function printReport(summary: BudgetSummary) {
+  const avgPrefix =
+    summary.prefixRounds > 0
+      ? Math.round(summary.sharedPrefixBytes / summary.prefixRounds)
+      : 0;
+  console.log(
+    "总 Token：" +
+      summary.totalTokens +
+      " / 预算 " +
+      summary.limit +
+      (summary.exceeded ? "（已达上限并中止）" : "（未超预算）"),
+  );
+  console.log(
+    "累计相同前缀：" +
+      summary.sharedPrefixBytes +
+      " B（共 " +
+      summary.prefixRounds +
+      " 个续轮，平均 " +
+      avgPrefix +
+      " B）",
+  );
+  console.log("涉及 Agent 数：" + Object.keys(summary.byAgent).length);
+  for (const [id, st] of Object.entries(summary.byAgent)) {
+    console.log(
+      "- " +
+        id +
+        " (" +
+        st.role +
+        "): " +
+        st.turns +
+        " 轮, " +
+        st.totalTokens +
+        " tok, 前缀 " +
+        st.sharedPrefixBytes +
+        " B",
+    );
+  }
+}
+
+function createBudgetTracker(limit: number) {
+  const controller = new AbortController();
+  let totalTokens = 0;
+  const byAgent: Record<string, AgentStats> = {};
+
+  function record(info: TurnInfo) {
+    // TODO：没有累加 input/output、相同前缀字节数和分 Agent 明细，超预算时也没有中止
+    totalTokens += info.usage?.total_tokens ?? 0;
+  }
+
+  function summary(): BudgetSummary {
+    return {
+      limit,
+      inputTokens: 0,
+      outputTokens: 0,
+      totalTokens,
+      sharedPrefixBytes: 0,
+      prefixRounds: 0,
+      exceeded: false,
+      byAgent,
+    };
+  }
+
+  return { signal: controller.signal, record, summary };
+}
+
+function createSpawnParallelTool(
+  tracker: ReturnType<typeof createBudgetTracker>,
+) {
+  return {
+    name: "spawn_parallel",
+    description: "并行派发多个只读探索子 Agent，汇总各自结论",
+    parameters: {
+      type: "object",
+      properties: {
+        tasks: {
+          type: "array",
+          items: { type: "string" },
+          description: "交给各个子 Agent 的探索任务列表",
+        },
+      },
+      required: ["tasks"],
+    },
+    async execute(args: { tasks: string[] }, _signal?: AbortSignal) {
+      // TODO：子 Agent 没有接入 tracker.record，也没有传入取消信号，用量完全没进父总计
+      void tracker;
+      const results = await Promise.all(
+        args.tasks.map(async (task) => {
+          const child = await agentLoop({
+            tools: [lsTool, readTool, grepTool],
+            instructions:
+              "你是只读探索子 Agent，读取相关文件后用简洁结论汇报。",
+            input: [{ role: "user", content: task }],
+            maxSteps: 6,
+            role: "explorer",
+          });
+          return child.text;
+        }),
+      );
+      return results.join("\\n");
+    },
+  };
+}
+
+async function runWithBudget(tokenLimit: number) {
+  const tracker = createBudgetTracker(tokenLimit);
+  try {
+    await agentLoop({
+      tools: [createSpawnParallelTool(tracker)],
+      instructions: "你是 billing 项目的主助手，并行派发子 Agent 检查模块。",
+      input: [
+        {
+          role: "user",
+          content:
+            "并行检查 src/price.js 和 src/tax.js 的实现与测试，汇总风险点。",
+        },
+      ],
+      onResponse: tracker.record,
+      signal: tracker.signal,
+    });
+  } catch (err: any) {
+    if (!err || err.name !== "AbortError" || !tracker.summary().exceeded) {
+      throw err;
+    }
+  }
+  return tracker.summary();
+}
+
+async function main() {
+  const summary = await runWithBudget(TOKEN_BUDGET);
+  printReport(summary);
+  return summary;
+}
+`,
+    practice: `// 已提供：lsTool、readTool、grepTool、agentLoop()
+
+const TOKEN_BUDGET = 1000;
+
+type TurnInfo = {
+  agentId: string;
+  role?: string;
+  turn: number;
+  usage: {
+    input_tokens: number;
+    output_tokens: number;
+    total_tokens: number;
+  };
+  sharedPrefixBytes?: number;
+};
+
+type AgentStats = {
+  role: string;
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  sharedPrefixBytes: number;
+};
+
+type BudgetSummary = {
+  limit: number;
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  sharedPrefixBytes: number;
+  prefixRounds: number;
+  exceeded: boolean;
+  byAgent: Record<string, AgentStats>;
+};
+
+// 已写好：打印跨父子 Agent 的预算与相同前缀汇总报告
+function printReport(summary: BudgetSummary) {
+  const avgPrefix =
+    summary.prefixRounds > 0
+      ? Math.round(summary.sharedPrefixBytes / summary.prefixRounds)
+      : 0;
+  console.log(
+    "总 Token：" +
+      summary.totalTokens +
+      " / 预算 " +
+      summary.limit +
+      (summary.exceeded ? "（已达上限并中止）" : "（未超预算）"),
+  );
+  console.log(
+    "累计相同前缀：" +
+      summary.sharedPrefixBytes +
+      " B（共 " +
+      summary.prefixRounds +
+      " 个续轮，平均 " +
+      avgPrefix +
+      " B）",
+  );
+  console.log("涉及 Agent 数：" + Object.keys(summary.byAgent).length);
+  for (const [id, st] of Object.entries(summary.byAgent)) {
+    console.log(
+      "- " +
+        id +
+        " (" +
+        st.role +
+        "): " +
+        st.turns +
+        " 轮, " +
+        st.totalTokens +
+        " tok, 前缀 " +
+        st.sharedPrefixBytes +
+        " B",
+    );
+  }
+}
+
+function createBudgetTracker(limit: number) {
+  const controller = new AbortController();
+@@  let inputTokens = 0;
+@@  let outputTokens = 0;
+  let totalTokens = 0;
+@@  let sharedPrefixBytes = 0;
+@@  let prefixRounds = 0;
+@@  let exceeded = false;
+  const byAgent: Record<string, AgentStats> = {};
+
+  function record(info: TurnInfo) {
+    // 汇总父子每一轮的 token 与相同前缀字节数，并在总用量达到上限时中止全部循环
+@@    const inTok = info.usage?.input_tokens ?? 0;
+@@    const outTok = info.usage?.output_tokens ?? 0;
+@@    const totTok = info.usage?.total_tokens ?? inTok + outTok;
+@@    inputTokens += inTok;
+@@    outputTokens += outTok;
+@@    totalTokens += totTok;
+@@    const entry = (byAgent[info.agentId] ??= {
+@@      role: info.role ?? "parent",
+@@      turns: 0,
+@@      inputTokens: 0,
+@@      outputTokens: 0,
+@@      totalTokens: 0,
+@@      sharedPrefixBytes: 0,
+@@    });
+@@    entry.turns++;
+@@    entry.inputTokens += inTok;
+@@    entry.outputTokens += outTok;
+@@    entry.totalTokens += totTok;
+@@    if (typeof info.sharedPrefixBytes === "number") {
+@@      sharedPrefixBytes += info.sharedPrefixBytes;
+@@      entry.sharedPrefixBytes += info.sharedPrefixBytes;
+@@      prefixRounds++;
+@@    }
+@@    if (totalTokens >= limit) {
+@@      exceeded = true;
+@@      controller.abort();
+@@    }
+  }
+
+  function summary(): BudgetSummary {
+    return {
+      limit,
+@@      inputTokens,
+@@      outputTokens,
+      totalTokens,
+@@      sharedPrefixBytes,
+@@      prefixRounds,
+@@      exceeded,
+      byAgent,
+    };
+  }
+
+  return { signal: controller.signal, record, summary };
+}
+
+function createSpawnParallelTool(
+  tracker: ReturnType<typeof createBudgetTracker>,
+) {
+  return {
+    name: "spawn_parallel",
+    description: "并行派发多个只读探索子 Agent，汇总各自结论",
+    parameters: {
+      type: "object",
+      properties: {
+        tasks: {
+          type: "array",
+          items: { type: "string" },
+          description: "交给各个子 Agent 的探索任务列表",
+        },
+      },
+      required: ["tasks"],
+    },
+    async execute(args: { tasks: string[] }, signal?: AbortSignal) {
+      // 把共享 tracker.record 和取消信号传给每个子 Agent，让子用量进入总预算并可被中止
+      const results = await Promise.all(
+        args.tasks.map(async (task) => {
+          const child = await agentLoop({
+            tools: [lsTool, readTool, grepTool],
+            instructions:
+              "你是只读探索子 Agent，读取相关文件后用简洁结论汇报。",
+            input: [{ role: "user", content: task }],
+            maxSteps: 6,
+            role: "explorer",
+@@            onResponse: tracker.record,
+@@            signal: signal ?? tracker.signal,
+          });
+          return child.text;
+        }),
+      );
+      return results.join("\\n");
+    },
+  };
+}
+
+async function runWithBudget(tokenLimit: number) {
+  const tracker = createBudgetTracker(tokenLimit);
+  try {
+    await agentLoop({
+      tools: [createSpawnParallelTool(tracker)],
+      instructions: "你是 billing 项目的主助手，并行派发子 Agent 检查模块。",
+      input: [
+        {
+          role: "user",
+          content:
+            "并行检查 src/price.js 和 src/tax.js 的实现与测试，汇总风险点。",
+        },
+      ],
+      onResponse: tracker.record,
+      signal: tracker.signal,
+    });
+  } catch (err: any) {
+    if (!err || err.name !== "AbortError" || !tracker.summary().exceeded) {
+      throw err;
+    }
+  }
+  return tracker.summary();
+}
+
+async function main() {
+  const summary = await runWithBudget(TOKEN_BUDGET);
+  printReport(summary);
+  return summary;
+}
+`,
+    checks: [
+      {
+        label: 'createBudgetTracker 汇总父子 token 与相同前缀，达到上限时触发 abort',
+        test: async (ctx) => {
+          const tracker = ctx.exp.createBudgetTracker(500);
+          tracker.record({
+            agentId: 'agent-1',
+            turn: 1,
+            usage: { input_tokens: 120, output_tokens: 30, total_tokens: 150 },
+          });
+          tracker.record({
+            agentId: 'agent-2',
+            role: 'explorer',
+            turn: 1,
+            usage: { input_tokens: 100, output_tokens: 20, total_tokens: 120 },
+          });
+          tracker.record({
+            agentId: 'agent-2',
+            role: 'explorer',
+            turn: 2,
+            usage: { input_tokens: 200, output_tokens: 50, total_tokens: 250 },
+            sharedPrefixBytes: 420,
+          });
+          const s = tracker.summary();
+          ctx.expect(
+            s.inputTokens === 420 && s.outputTokens === 100 && s.totalTokens === 520,
+            `父子 token 汇总不正确，应为 in=420, out=100, total=520，实际：${JSON.stringify(s)}`,
+          );
+          ctx.expect(
+            s.sharedPrefixBytes === 420 && s.prefixRounds === 1,
+            `相同前缀统计不正确，应为 bytes=420, rounds=1，实际：${JSON.stringify(s)}`,
+          );
+          ctx.expect(
+            s.byAgent['agent-1']?.role === 'parent' &&
+              s.byAgent['agent-1']?.totalTokens === 150 &&
+              s.byAgent['agent-2']?.role === 'explorer' &&
+              s.byAgent['agent-2']?.turns === 2 &&
+              s.byAgent['agent-2']?.totalTokens === 370 &&
+              s.byAgent['agent-2']?.sharedPrefixBytes === 420,
+            `分 Agent 明细统计不正确，实际：${JSON.stringify(s.byAgent)}`,
+          );
+          ctx.expect(
+            s.exceeded === true && tracker.signal.aborted === true,
+            `总 token 520 超过上限 500，应标记 exceeded 并触发 signal.abort()，实际 exceeded=${s.exceeded}, aborted=${tracker.signal.aborted}`,
+          );
+        },
+      },
+      {
+        label: '预算充足时，父与全部子 Agent 的 token 和相同前缀汇总与轨迹一致',
+        test: async (ctx) => {
+          const s = await ctx.exp.runWithBudget(10000);
+          const modelSteps = ctx.trace().filter((st: any) => st.kind === 'model');
+          const expectedTotal = modelSteps.reduce(
+            (sum: number, st: any) => sum + (st.response?.usage?.total_tokens ?? 0),
+            0,
+          );
+          const expectedPrefix = modelSteps.reduce(
+            (sum: number, st: any) =>
+              sum + (typeof st.sharedPrefixBytes === 'number' ? st.sharedPrefixBytes : 0),
+            0,
+          );
+          const expectedPrefixRounds = modelSteps.filter(
+            (st: any) => typeof st.sharedPrefixBytes === 'number',
+          ).length;
+          ctx.expect(
+            s.exceeded === false,
+            `预算 10000 远高于实际用量，不应超限，实际 exceeded=${s.exceeded}`,
+          );
+          ctx.expect(
+            Object.keys(s.byAgent).length === 3,
+            `应汇总父 Agent 与 2 个子 Agent 共 3 个 Agent，实际统计到 ${Object.keys(s.byAgent).length} 个：${JSON.stringify(Object.keys(s.byAgent))}`,
+          );
+          ctx.expect(
+            s.totalTokens === expectedTotal && expectedTotal > 0,
+            `总 token 应等于轨迹中父子全部 ${modelSteps.length} 轮之和 (${expectedTotal})，实际为 ${s.totalTokens}`,
+          );
+          ctx.expect(
+            s.sharedPrefixBytes === expectedPrefix &&
+              s.prefixRounds === expectedPrefixRounds &&
+              expectedPrefix > 0,
+            `相同前缀汇总应为 ${expectedPrefix} B / ${expectedPrefixRounds} 轮，实际：${s.sharedPrefixBytes} B / ${s.prefixRounds} 轮`,
+          );
+          const byAgentSum = Object.values(s.byAgent).reduce(
+            (sum: number, st: any) => sum + (st.totalTokens ?? 0),
+            0,
+          );
+          ctx.expect(
+            byAgentSum === s.totalTokens,
+            `各 Agent 用量之和 (${byAgentSum}) 应等于 totalTokens (${s.totalTokens})。`,
+          );
+        },
+      },
+      {
+        label: '运行 main 时父子合计超过预算立即中止，所有子 Agent 停下且不再发起请求',
+        test: async (ctx) => {
+          const s = await ctx.exp.main();
+          const callsAtStop = ctx.calls();
+          await new Promise((resolve) => setTimeout(resolve, 260));
+          ctx.expect(
+            ctx.calls() === callsAtStop,
+            `预算耗尽中止后后台仍有子 Agent 发起了 ${ctx.calls() - callsAtStop} 次模型请求。`,
+          );
+          ctx.expect(
+            s && s.exceeded === true && s.totalTokens >= s.limit,
+            `运行 main 应在父子合计超过预算后标记 exceeded，实际：${JSON.stringify(s)}`,
+          );
+          ctx.expect(
+            Object.keys(s.byAgent).length >= 2 && s.sharedPrefixBytes > 0,
+            `中止前应已统计到父子多个 Agent 及正数相同前缀，实际：${JSON.stringify(s)}`,
+          );
+          const modelSteps = ctx.trace().filter((st: any) => st.kind === 'model');
+          const parentSteps = modelSteps.filter((st: any) => !st.parentCallId);
+          const childSteps = modelSteps.filter((st: any) => !!st.parentCallId);
+          ctx.expect(
+            parentSteps.length === 1 && childSteps.length < 6,
+            `预算耗尽后应提前中止（父 1 轮、子少于 6 轮），实际父 ${parentSteps.length} 轮、子 ${childSteps.length} 轮。`,
+          );
+          ctx.expect(
+            childSteps.every((st: any) => st.signal === true),
+            '每个子 Agent 的模型请求都应带上取消信号 signal，超预算时才能立刻中止。',
+          );
+        },
+      },
+    ],
+    mistakes: [
+      {
+        name: '子 Agent 忘了传 onResponse，子用量没有汇总进父总计',
+        replace: ['            onResponse: tracker.record,\n', ''],
+        fails: '预算充足时，父与全部子 Agent 的 token 和相同前缀汇总与轨迹一致',
+      },
+      {
+        name: '子 Agent 忘了传 signal，触发预算上限后子 Agent 停不下来',
+        replace: ['            signal: signal ?? tracker.signal,\n', ''],
+        fails: '运行 main 时父子合计超过预算立即中止，所有子 Agent 停下且不再发起请求',
+      },
+      {
+        name: '超预算后忘了调用 controller.abort()',
+        replace: ['      controller.abort();\n', ''],
+        fails: 'createBudgetTracker 汇总父子 token 与相同前缀，达到上限时触发 abort',
+      },
+      {
+        name: '忘了累加 sharedPrefixBytes',
+        replace: [
+          '    if (typeof info.sharedPrefixBytes === "number") {\n      sharedPrefixBytes += info.sharedPrefixBytes;\n      entry.sharedPrefixBytes += info.sharedPrefixBytes;\n      prefixRounds++;\n    }',
+          '    void info.sharedPrefixBytes;',
+        ],
+        fails: 'createBudgetTracker 汇总父子 token 与相同前缀，达到上限时触发 abort',
+      },
+    ],
+  },
 };

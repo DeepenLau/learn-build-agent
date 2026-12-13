@@ -96,8 +96,8 @@ export const harnessCurriculum: ChapterOutline[] = [
     lessons: [
       ['E1', '权限规则表：allow / deny / ask', 'permission-rules'],
       ['E2', 'Tool Search：按需发现工具', 'tool-search'],
-      ['E3', '裸循环与 Harness 对比评测'],
-      ['E4', '跨子 Agent 预算汇总'],
+      ['E3', '裸循环与 Harness 对比评测', 'harness-eval'],
+      ['E4', '跨子 Agent 预算汇总', 'subagent-budget'],
     ],
   },
 ];

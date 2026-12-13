@@ -2543,7 +2543,8 @@
         "agentLoop.role": "Tags this loop with a sub-agent role label displayed in the nested trace",
         "agentLoop.signal": "Cancellation signal that aborts streaming model calls and passes down to tools and child loops",
         "agentLoop.compact": "Replaces persistent input with a compacted array when estimated tokens exceed the threshold",
-        "createReviewGate.state": "Skips code review when stopping unapproved in Plan Mode"
+        "createReviewGate.state": "Skips code review when stopping unapproved in Plan Mode",
+        "agentLoop.onResponse": "Reports agentId, role, turn, usage, and sharedPrefixBytes after each model response"
       },
       "sim": {
         "readTool": "Reads file contents in the billing project.",
@@ -3057,6 +3058,20 @@
     "把四条事件点钩子和最多 2 次停机续跑上限全部接入 agentLoop": "Wire all four event hooks and a maxStops cap of 2 into agentLoop",
     "平台提供的项目说明加载器（完整写法见《从零写一个 coding agent》第 4.2 课）": "Platform-provided context file loader (full version in \"Build a Coding Agent\" Lesson 4.2)",
     "平台提供的系统提示词拼接器（完整写法见《从零写一个 coding agent》第 4.1 课）": "Platform-provided system prompt builder (full version in \"Build a Coding Agent\" Lesson 4.1)",
-    "Plan Mode 下未获批准停止时跳过审查": "Skip code review when stopping unapproved in Plan Mode"
+    "Plan Mode 下未获批准停止时跳过审查": "Skip code review when stopping unapproved in Plan Mode",
+    "已提供：fs、createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()": "Provided: fs, createTools(), createOverlayFs(), readProjectFiles(), runProjectTests(), createHarness(), protectPaths, agentLoop()",
+    "已写好：读取包含 .env 的基线项目文件，以及加载 src/price.js 导出做行为验证": "Pre-written: read baseline project files including .env, and load src/price.js exports for verification",
+    "已写好：在指定 overlay 上组装保护路径、单测反馈与全量停机门禁": "Pre-written: assemble protected paths, module test feedback, and full-suite stop gate on the given overlay",
+    "已写好：格式化裸循环与 Harness 的对比报告": "Pre-written: format the side-by-side comparison report for bare loop vs Harness",
+    "TODO：忽略了 mode，harness 组也没挂钩子；也没通过 onResponse 统计轮次和相同前缀": "TODO: ignores mode without wiring Harness hooks, and does not track turns or shared prefix via onResponse",
+    "TODO：没有汇总通过率、总轮次和平均相同前缀字节数": "TODO: does not aggregate pass rate, total turns, or average shared prefix bytes",
+    "统计本任务轮次和相邻请求相同前缀，harness 模式接入三条核心钩子": "Track turns and shared prefix bytes for this task; wire the three core hooks in harness mode",
+    "汇总通过数、通过率、总轮次与平均相同前缀字节数": "Aggregate passed count, pass rate, total turns, and average shared prefix bytes",
+    "已写好：打印跨父子 Agent 的预算与相同前缀汇总报告": "Pre-written: print the combined token budget and shared-prefix report across parent and child agents",
+    "TODO：没有累加 input/output、相同前缀字节数和分 Agent 明细，超预算时也没有中止": "TODO: does not sum input/output tokens, shared prefix bytes, or per-agent stats, and does not abort over budget",
+    "TODO：子 Agent 没有接入 tracker.record，也没有传入取消信号，用量完全没进父总计": "TODO: child agents do not wire tracker.record or pass the abort signal, so child usage never rolls into the parent total",
+    "汇总父子每一轮的 token 与相同前缀字节数，并在总用量达到上限时中止全部循环": "Roll up tokens and shared prefix bytes across every parent and child turn, aborting all loops at the limit",
+    "把共享 tracker.record 和取消信号传给每个子 Agent，让子用量进入总预算并可被中止": "Pass the shared tracker.record and abort signal to every child agent so child usage counts toward the total budget",
+    "每轮响应后上报用量和相同前缀字节数，回调里触发 abort 会立刻中止": "Report usage and shared prefix bytes after each response; aborting inside the callback stops immediately"
   }
 }

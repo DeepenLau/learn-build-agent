@@ -2543,7 +2543,8 @@
         "agentLoop.role": "このループにサブ Agent の役割タグを付け、ネストされたトレースに表示します",
         "agentLoop.signal": "キャンセル信号。発火時にストリーミング要求を中断し、ツールと子ループへ伝播します",
         "agentLoop.compact": "推定トークン数が閾値を超えたとき圧縮後の配列で永続 input を置き換える",
-        "createReviewGate.state": "Plan Mode で未承認のまま停止する場合はコードレビューをスキップする"
+        "createReviewGate.state": "Plan Mode で未承認のまま停止する場合はコードレビューをスキップする",
+        "agentLoop.onResponse": "各モデル応答の後に agentId、role、turn、usage、sharedPrefixBytes を通知する"
       },
       "sim": {
         "readTool": "billing プロジェクト内のファイルを読み込みます。",
@@ -3057,6 +3058,20 @@
     "把四条事件点钩子和最多 2 次停机续跑上限全部接入 agentLoop": "4 つのイベントフックと最大 2 回の停止再試行上限を agentLoop に接続",
     "平台提供的项目说明加载器（完整写法见《从零写一个 coding agent》第 4.2 课）": "プラットフォーム提供のプロジェクト説明ローダー（完全版は「コーディングエージェント」4.2 課）",
     "平台提供的系统提示词拼接器（完整写法见《从零写一个 coding agent》第 4.1 课）": "プラットフォーム提供のシステムプロンプト生成関数（完全版は「コーディングエージェント」4.1 課）",
-    "Plan Mode 下未获批准停止时跳过审查": "Plan Mode で未承認のまま停止する場合はレビューをスキップ"
+    "Plan Mode 下未获批准停止时跳过审查": "Plan Mode で未承認のまま停止する場合はレビューをスキップ",
+    "已提供：fs、createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()": "提供済み：fs、createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()",
+    "已写好：读取包含 .env 的基线项目文件，以及加载 src/price.js 导出做行为验证": "作成済み：.env を含むベースラインのプロジェクトファイルを読み込み、src/price.js のエクスポートを検証用にロードする",
+    "已写好：在指定 overlay 上组装保护路径、单测反馈与全量停机门禁": "作成済み：指定された overlay 上に保護パス・単体テストフィードバック・全テスト停止ゲートを組み合わせる",
+    "已写好：格式化裸循环与 Harness 的对比报告": "作成済み：裸ループと Harness の比較レポートを整形する",
+    "TODO：忽略了 mode，harness 组也没挂钩子；也没通过 onResponse 统计轮次和相同前缀": "TODO：mode を無視して harness にもフックを接続しておらず、onResponse でターン数と共通プレフィックスも集計していない",
+    "TODO：没有汇总通过率、总轮次和平均相同前缀字节数": "TODO：通過率・総ターン数・平均共通プレフィックスバイト数を集計していない",
+    "统计本任务轮次和相邻请求相同前缀，harness 模式接入三条核心钩子": "このタスクのターン数と共通プレフィックスを集計し、harness モードでは 3 つの主要フックを接続する",
+    "汇总通过数、通过率、总轮次与平均相同前缀字节数": "通過数・通過率・総ターン数・平均共通プレフィックスバイト数を集計する",
+    "已写好：打印跨父子 Agent 的预算与相同前缀汇总报告": "作成済み：親と子 Agent を合算した予算・共通プレフィックスの集計レポートを出力する",
+    "TODO：没有累加 input/output、相同前缀字节数和分 Agent 明细，超预算时也没有中止": "TODO：input/output・共通プレフィックスバイト数・Agent 別内訳を加算しておらず、予算超過時の中止もない",
+    "TODO：子 Agent 没有接入 tracker.record，也没有传入取消信号，用量完全没进父总计": "TODO：子 Agent に tracker.record もキャンセル信号も渡しておらず、子の使用量が親の合計に入らない",
+    "汇总父子每一轮的 token 与相同前缀字节数，并在总用量达到上限时中止全部循环": "親子すべてのターンのトークン数と共通プレフィックスを集計し、上限に達したら全ループを中止する",
+    "把共享 tracker.record 和取消信号传给每个子 Agent，让子用量进入总预算并可被中止": "共有の tracker.record とキャンセル信号を各子 Agent に渡し、子の使用量を総予算に含めて中止可能にする",
+    "每轮响应后上报用量和相同前缀字节数，回调里触发 abort 会立刻中止": "各応答の後に使用量と共通プレフィックスバイト数を通知し、コールバック内で abort すると即座に停止する"
   }
 }

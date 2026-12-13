@@ -2543,7 +2543,8 @@
         "agentLoop.role": "給這一次迴圈打上子 Agent 角色標籤，顯示在巢狀軌跡裡",
         "agentLoop.signal": "取消訊號，觸發時中止串流模型請求並透傳給工具與子迴圈",
         "agentLoop.compact": "估算 token 超過閾值時回傳壓縮後的陣列，替換持久 input",
-        "createReviewGate.state": "Plan Mode 下未獲核准停止時跳過程式碼審查"
+        "createReviewGate.state": "Plan Mode 下未獲核准停止時跳過程式碼審查",
+        "agentLoop.onResponse": "每輪模型回應後回報 agentId、role、turn、usage 與 sharedPrefixBytes"
       },
       "sim": {
         "readTool": "讀取 billing 專案裡的檔案內容。",
@@ -3057,6 +3058,20 @@
     "把四条事件点钩子和最多 2 次停机续跑上限全部接入 agentLoop": "把四條事件點鉤子和最多 2 次停機續跑上限全部接入 agentLoop",
     "平台提供的项目说明加载器（完整写法见《从零写一个 coding agent》第 4.2 课）": "平台提供的專案說明載入器（完整寫法見《從零寫一個 coding agent》第 4.2 課）",
     "平台提供的系统提示词拼接器（完整写法见《从零写一个 coding agent》第 4.1 课）": "平台提供的系統提示詞拼接器（完整寫法見《從零寫一個 coding agent》第 4.1 課）",
-    "Plan Mode 下未获批准停止时跳过审查": "Plan Mode 下未獲核准停止時跳過審查"
+    "Plan Mode 下未获批准停止时跳过审查": "Plan Mode 下未獲核准停止時跳過審查",
+    "已提供：fs、createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()": "已提供：fs、createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()",
+    "已写好：读取包含 .env 的基线项目文件，以及加载 src/price.js 导出做行为验证": "已寫好：讀取包含 .env 的基線專案檔案，以及載入 src/price.js 匯出做行為驗證",
+    "已写好：在指定 overlay 上组装保护路径、单测反馈与全量停机门禁": "已寫好：在指定 overlay 上組裝保護路徑、單測回饋與全量停機門禁",
+    "已写好：格式化裸循环与 Harness 的对比报告": "已寫好：格式化裸迴圈與 Harness 的對比報告",
+    "TODO：忽略了 mode，harness 组也没挂钩子；也没通过 onResponse 统计轮次和相同前缀": "TODO：忽略了 mode，harness 組也沒掛鉤子；也沒透過 onResponse 統計輪次和相同前綴",
+    "TODO：没有汇总通过率、总轮次和平均相同前缀字节数": "TODO：沒有彙總通過率、總輪次和平均相同前綴位元組數",
+    "统计本任务轮次和相邻请求相同前缀，harness 模式接入三条核心钩子": "統計本任務輪次和相鄰請求相同前綴，harness 模式接入三條核心鉤子",
+    "汇总通过数、通过率、总轮次与平均相同前缀字节数": "彙總通過數、通過率、總輪次與平均相同前綴位元組數",
+    "已写好：打印跨父子 Agent 的预算与相同前缀汇总报告": "已寫好：印出跨父子 Agent 的預算與相同前綴彙總報告",
+    "TODO：没有累加 input/output、相同前缀字节数和分 Agent 明细，超预算时也没有中止": "TODO：沒有累加 input/output、相同前綴位元組數和分 Agent 明細，超預算時也沒有中止",
+    "TODO：子 Agent 没有接入 tracker.record，也没有传入取消信号，用量完全没进父总计": "TODO：子 Agent 沒有接入 tracker.record，也沒有傳入取消訊號，用量完全沒進父總計",
+    "汇总父子每一轮的 token 与相同前缀字节数，并在总用量达到上限时中止全部循环": "彙總父子每一輪的 token 與相同前綴位元組數，並在總用量達到上限時中止全部迴圈",
+    "把共享 tracker.record 和取消信号传给每个子 Agent，让子用量进入总预算并可被中止": "把共享 tracker.record 和取消訊號傳給每個子 Agent，讓子用量進入總預算並可被中止",
+    "每轮响应后上报用量和相同前缀字节数，回调里触发 abort 会立刻中止": "每輪回應後回報用量和相同前綴位元組數，回呼裡觸發 abort 會立刻中止"
   }
 }

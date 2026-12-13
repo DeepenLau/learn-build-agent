@@ -165,6 +165,30 @@ export const HARNESS_RUNTIME = String.raw`
     return scope && (scope.parentCallId || scope.parentAgentId) ? null : lastHarnessState;
   }
 
+  var itemChars = function (it) {
+    if (!it) return 0;
+    if (typeof it === 'string') return it.length;
+    return (contentOf(it) || '').length + (typeof it.output === 'string' ? it.output.length : 0) + (typeof it.arguments === 'string' ? it.arguments.length : 0);
+  };
+  function estimateUsage(req, res) {
+    var inChars = (req && typeof req.instructions === 'string' ? req.instructions.length : 0)
+      + (req && Array.isArray(req.tools) ? JSON.stringify(req.tools).length : 0)
+      + (req && Array.isArray(req.input) ? req.input.reduce(function (sum, it) { return sum + itemChars(it); }, 0) : String((req && req.input) || '').length);
+    var outChars = (res && typeof res.output_text === 'string' ? res.output_text.length : 0)
+      + (res && Array.isArray(res.output) ? res.output.reduce(function (sum, it) { return sum + (it && typeof it.arguments === 'string' ? it.arguments.length : 0); }, 0) : 0);
+    var inputTokens = Math.max(1, Math.ceil(inChars / 4));
+    var outputTokens = Math.max(1, Math.ceil(outChars / 4));
+    return { input_tokens: inputTokens, output_tokens: outputTokens, total_tokens: inputTokens + outputTokens };
+  }
+  function normalizeUsage(res, req) {
+    var u = res && res.usage;
+    if (u && typeof u.input_tokens === 'number' && typeof u.output_tokens === 'number') {
+      var total = typeof u.total_tokens === 'number' ? u.total_tokens : (u.input_tokens + u.output_tokens);
+      return { input_tokens: u.input_tokens, output_tokens: u.output_tokens, total_tokens: total };
+    }
+    return estimateUsage(req, res);
+  }
+
   // ADR 0011：transformContext 只构造本次请求的 reqInput，绝不覆盖持久 input
   async function agentLoop(options) {
     var parentScope = kit.currentScope() || (pendingToolScopes.length === 1 ? pendingToolScopes[0] : null);
@@ -209,6 +233,22 @@ export const HARNESS_RUNTIME = String.raw`
       var roundStep = kit.lastModelStep ? kit.lastModelStep(scope.agentId) : null;
       reportState(roundStep);
       if (signal && signal.aborted) throw kit.abortError();
+      if (options.onResponse) {
+        var turnUsage = normalizeUsage(response, req);
+        var prefixBytes = roundStep && typeof roundStep.sharedPrefixBytes === 'number' ? roundStep.sharedPrefixBytes : undefined;
+        await kit.withScope(outsideScope, function () {
+          return options.onResponse({
+            agentId: scope.agentId,
+            role: scope.agentRole,
+            turn: step + 1,
+            request: req,
+            response: response,
+            usage: turnUsage,
+            sharedPrefixBytes: prefixBytes
+          });
+        });
+        if (signal && signal.aborted) throw kit.abortError();
+      }
       var calls = response.output.filter(function (item) { return item.type === 'function_call'; });
       if (calls.length === 0) {
         try {
@@ -1106,7 +1146,7 @@ export const HARNESS_RUNTIME = String.raw`
     return null;
   }
 
-  function respond(items, req) {
+  function dispatchRespond(items, req) {
     var a = analyze(items, req);
     if (HK.summarize.test(a.ins)) {
       return say(HT('compactSummary', null, '## 目标\n完成计费模块的地区税率功能。\n\n## 进展\n- 已经排查过对账日志，并做了前期计税准备。\n\n## 下一步\n继续完成剩余任务。'));
@@ -1123,6 +1163,12 @@ export const HARNESS_RUNTIME = String.raw`
     if (!task) return say(HT('mockFallback', { q: q.slice(0, 40) }, '（模拟模型）收到：「' + q.slice(0, 40) + '」。模拟模型只认识课程里出现过的几类任务。'));
     var turn = a.obs.filter(function (o) { return o.i > taskIdx; });
     return task(a, turn, taskText, taskIdx);
+  }
+
+  function respond(items, req) {
+    var out = dispatchRespond(items, req);
+    if (out && !out.usage) out.usage = estimateUsage(req, out);
+    return out;
   }
 
   function taskEnv(a, turn) {
@@ -2566,11 +2612,6 @@ export const HARNESS_RUNTIME = String.raw`
     return say('{"pass": true, "issues": []}');
   }
 
-  var itemChars = function (it) {
-    if (!it) return 0;
-    if (typeof it === 'string') return it.length;
-    return (contentOf(it) || '').length + (typeof it.output === 'string' ? it.output.length : 0) + (typeof it.arguments === 'string' ? it.arguments.length : 0);
-  };
   function validate(items, req) {
     var chars = items.reduce(function (sum, it) { return sum + itemChars(it); }, 0) + (typeof req.instructions === 'string' ? req.instructions.length : 0);
     var tokens = Math.ceil(chars / 4);
@@ -2625,7 +2666,7 @@ export const HARNESS_RUNTIME = String.raw`
     },
     reset: function (p, hidden) { agentSeq = 0; pendingToolScopes = []; lastHarnessState = null; prevRequestByAgent = Object.create(null); platform.reset(hidden); resetCatalogState(); },
     changes: platform.changes,
-    cap: function () { return 30; },
+    cap: function () { return 40; },
     checkKit: checkKit
   });
 })();

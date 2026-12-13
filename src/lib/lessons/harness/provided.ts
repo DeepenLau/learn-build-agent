@@ -645,6 +645,33 @@ export const harnessProvided: Record<string, ProvidedSource> = {
           },
         ],
       },
+      {
+        option: 'onResponse',
+        from: 'harness-eval',
+        desc: '每轮模型响应后上报 agentId、role、turn、usage 与 sharedPrefixBytes',
+        type: 'onResponse?: (info: { agentId: string; role?: string; turn: number; request: any; response: any; usage: { input_tokens: number; output_tokens: number; total_tokens: number }; sharedPrefixBytes?: number }) => any;',
+        patches: [
+          {
+            line: /^\s*const calls = response\.output\.filter\(/,
+            put: 'before',
+            comment: '每轮响应后上报用量和相同前缀字节数，回调里触发 abort 会立刻中止',
+            lines: [
+              'if (options.onResponse) {',
+              '  await options.onResponse({',
+              '    agentId: scope.agentId,',
+              '    role: options.role,',
+              '    turn: step + 1,',
+              '    request: req,',
+              '    response,',
+              '    usage: response.usage,',
+              '    sharedPrefixBytes: roundStep?.sharedPrefixBytes,',
+              '  });',
+              '  if (options.signal?.aborted) throw Object.assign(new Error("请求已取消"), { name: "AbortError" });',
+              '}',
+            ],
+          },
+        ],
+      },
     ],
   },
   createHarness: {

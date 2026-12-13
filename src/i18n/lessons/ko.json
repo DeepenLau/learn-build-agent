@@ -2543,7 +2543,8 @@
         "agentLoop.role": "이 루프에 하위 Agent 역할 태그를 붙여 중첩 추적에 표시합니다",
         "agentLoop.signal": "취소 신호로, 발동 시 스트리밍 모델 요청을 중단하고 도구와 하위 루프로 전달합니다",
         "agentLoop.compact": "예상 토큰이 임계값을 넘으면 압축된 배열로 영구 input을 교체합니다",
-        "createReviewGate.state": "Plan Mode에서 미승인 상태로 종료할 때 코드 리뷰를 건너뜁니다"
+        "createReviewGate.state": "Plan Mode에서 미승인 상태로 종료할 때 코드 리뷰를 건너뜁니다",
+        "agentLoop.onResponse": "각 모델 응답 후 agentId, role, turn, usage, sharedPrefixBytes를 보고합니다"
       },
       "sim": {
         "readTool": "billing 프로젝트의 파일 내용을 읽습니다.",
@@ -3057,6 +3058,20 @@
     "把四条事件点钩子和最多 2 次停机续跑上限全部接入 agentLoop": "4개 이벤트 훅과 최대 2회 정지 재시도 상한을 agentLoop에 연결",
     "平台提供的项目说明加载器（完整写法见《从零写一个 coding agent》第 4.2 课）": "플랫폼 제공 프로젝트 설명 로더(전체 구현은 \"코딩 에이전트\" 4.2강 참고)",
     "平台提供的系统提示词拼接器（完整写法见《从零写一个 coding agent》第 4.1 课）": "플랫폼 제공 시스템 프롬프트 생성기(전체 구현은 \"코딩 에이전트\" 4.1강 참고)",
-    "Plan Mode 下未获批准停止时跳过审查": "Plan Mode에서 미승인 상태로 종료할 때는 리뷰 건너뛰기"
+    "Plan Mode 下未获批准停止时跳过审查": "Plan Mode에서 미승인 상태로 종료할 때는 리뷰 건너뛰기",
+    "已提供：fs、createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()": "제공됨: fs, createTools(), createOverlayFs(), readProjectFiles(), runProjectTests(), createHarness(), protectPaths, agentLoop()",
+    "已写好：读取包含 .env 的基线项目文件，以及加载 src/price.js 导出做行为验证": "미리 작성됨: .env를 포함한 기준 프로젝트 파일을 읽고 동작 검증을 위해 src/price.js 내보내기를 로드",
+    "已写好：在指定 overlay 上组装保护路径、单测反馈与全量停机门禁": "미리 작성됨: 지정된 overlay에 보호 경로, 모듈 테스트 피드백, 전체 테스트 정지 게이트를 조립",
+    "已写好：格式化裸循环与 Harness 的对比报告": "미리 작성됨: 기본 루프와 Harness의 비교 보고서를 포맷",
+    "TODO：忽略了 mode，harness 组也没挂钩子；也没通过 onResponse 统计轮次和相同前缀": "TODO: mode를 무시해 harness 훅을 연결하지 않았고, onResponse로 턴 수와 공통 접두사도 집계하지 않음",
+    "TODO：没有汇总通过率、总轮次和平均相同前缀字节数": "TODO: 통과율, 총 턴 수, 평균 공통 접두사 바이트 수를 집계하지 않음",
+    "统计本任务轮次和相邻请求相同前缀，harness 模式接入三条核心钩子": "이 작업의 턴 수와 공통 접두사를 집계하고, harness 모드에서 세 가지 핵심 훅을 연결",
+    "汇总通过数、通过率、总轮次与平均相同前缀字节数": "통과 수, 통과율, 총 턴 수, 평균 공통 접두사 바이트 수를 집계",
+    "已写好：打印跨父子 Agent 的预算与相同前缀汇总报告": "미리 작성됨: 부모와 자식 Agent 전체의 예산 및 공통 접두사 집계 보고서를 출력",
+    "TODO：没有累加 input/output、相同前缀字节数和分 Agent 明细，超预算时也没有中止": "TODO: input/output, 공통 접두사 바이트 수, Agent별 내역을 누적하지 않고 예산 초과 시 중단도 하지 않음",
+    "TODO：子 Agent 没有接入 tracker.record，也没有传入取消信号，用量完全没进父总计": "TODO: 자식 Agent에 tracker.record와 취소 신호를 전달하지 않아 자식 사용량이 부모 합계에 반영되지 않음",
+    "汇总父子每一轮的 token 与相同前缀字节数，并在总用量达到上限时中止全部循环": "부모와 자식의 매 턴 토큰과 공통 접두사 바이트 수를 합산하고, 상한에 도달하면 모든 루프를 중단",
+    "把共享 tracker.record 和取消信号传给每个子 Agent，让子用量进入总预算并可被中止": "공유 tracker.record와 취소 신호를 각 자식 Agent에 전달해 자식 사용량을 총 예산에 합산하고 중단 가능하게 함",
+    "每轮响应后上报用量和相同前缀字节数，回调里触发 abort 会立刻中止": "매 응답 후 사용량과 공통 접두사 바이트 수를 보고하며, 콜백에서 abort하면 즉시 중단"
   }
 }
