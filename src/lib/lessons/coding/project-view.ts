@@ -23,13 +23,21 @@ export interface ProjectFile {
 
 const byPath = (a: ProjectFile, b: ProjectFile) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 
+function isBillingProjectLocale(locale: ProjectLocale | BillingProjectLocale): locale is BillingProjectLocale {
+  return 'skillTaxRulesMd' in locale;
+}
+
+function isShopProjectLocale(locale: ProjectLocale | BillingProjectLocale): locale is ProjectLocale {
+  return 'buildStages' in locale;
+}
+
 /** 这一课起点时项目里的文件。 */
 export function startFiles(lesson: Lesson, projectLocale?: ProjectLocale | BillingProjectLocale): ProjectFile[] {
   if (lesson.course === 'agent-harness') {
     const hidden = new Set(billingHiddenFiles(lesson));
     const added = new Set(billingAddedPaths(lesson));
-    const baseFiles = projectLocale
-      ? buildBillingProjectFiles(projectLocale as BillingProjectLocale).projectFiles
+    const baseFiles = projectLocale && isBillingProjectLocale(projectLocale)
+      ? buildBillingProjectFiles(projectLocale).projectFiles
       : BILLING_PROJECT_FILES;
     return baseFiles
       .filter(([path]) => !hidden.has(path))
@@ -38,7 +46,9 @@ export function startFiles(lesson: Lesson, projectLocale?: ProjectLocale | Billi
   }
   const hidden = new Set(hiddenFiles(lesson));
   const added = new Set(addedPaths(lesson));
-  const baseFiles = projectLocale ? buildProjectFiles(projectLocale as ProjectLocale).projectFiles : PROJECT_FILES;
+  const baseFiles = projectLocale && isShopProjectLocale(projectLocale)
+    ? buildProjectFiles(projectLocale).projectFiles
+    : PROJECT_FILES;
   return baseFiles.filter(([path]) => !hidden.has(path))
     .map(([path, content]) => ({ path, content, isNew: added.has(path) || undefined }))
     .sort(byPath);

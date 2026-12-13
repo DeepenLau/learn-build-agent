@@ -182,6 +182,7 @@ export function providedPreviews(
   if (!sources) return [];
   const course = courseData[lesson.course];
   const at = course.order.indexOf(lesson.id);
+  const reference = referenceOf(lesson);
   const msg = opts?.messages;
   const ov = opts?.overlay;
   const codeComments = opts?.codeComments;
@@ -190,6 +191,44 @@ export function providedPreviews(
   const unusedTag = msg?.unusedTag ?? UNUSED;
   const sinceFormat = ov?.sinceFormat ?? '{num} 起';
   const extrasFmt = ov || codeComments || codeStrings ? { sinceFormat, unusedTag, comments: codeComments, strings: codeStrings } : undefined;
+  const applyExtras = (
+    name: string,
+    code: string | undefined,
+    sourceExtras: ProvidedExtra[] | undefined,
+    fromNum?: string,
+  ) => {
+    const extras = (sourceExtras ?? []).filter((x) => course.order.indexOf(x.from) <= at);
+    // 这一课的参考实现里没出现的可选参数，卡片里标成「本课没用到」
+    const params = [...new Set([...(code ? optionalParams(code) : []), ...extras.map((x) => x.option)])];
+    const used = params.filter((p) => new RegExp(`\\b${escapeRe(p)}\\b`).test(reference));
+    const unused = new Set(params.filter((p) => !used.includes(p)));
+    const inserted = code && extras.length
+      ? insertExtras(code, extras.map((x) => ({ ...x, num: course.lessons[x.from]?.num ?? '' })), unused, extrasFmt)
+      : code;
+    const withExtras = inserted ? markUnused(inserted, unused, unusedTag, ov ? ', ' : '，') : inserted;
+    const extraList = extras.map((x) => `${x.option} (${course.lessons[x.from]?.num ?? ''}: ${ov?.extras?.[`${name}.${x.option}`] ?? x.desc})`).join('; ');
+    const fallbackNote = () =>
+      msg
+        ? formatMessage(msg.extraNoteFallback, { list: extraList })
+        : `已提供的版本还多几个可选参数，没传就跳过：${extras.map((x) => `${x.option}（${course.lessons[x.from]?.num ?? ''}，${x.desc}）`).join('；')}。`;
+    const extraNote = !extras.length
+      ? undefined
+      : fromNum && withExtras
+        ? (msg
+          ? formatMessage(extras.length === 1 ? msg.extraNoteOne : msg.extraNoteMany, { num: fromNum, list: extraList })
+          : `已提供的版本比 ${fromNum} 写的多了${extras.length === 1 ? '一个' : '几个'}可选参数，代码里用注释标出来了，没传就跳过：${extras.map((x) => `${x.option}（${course.lessons[x.from]?.num ?? ''}，${x.desc}）`).join('；')}。`)
+        : !withExtras
+          ? fallbackNote()
+          : undefined;
+    const usageNote = withExtras && unused.size
+      ? (msg
+        ? (used.length
+          ? formatMessage(msg.usageNoteWithUsed, { used: used.join(', '), unused: [...unused].join(', '), unusedTag })
+          : formatMessage(msg.usageNoteOnlyUnused, { unused: [...unused].join(', '), unusedTag }))
+        : `${used.length ? `这一课只传了 ${used.join('、')}；` : ''}${[...unused].join('、')} 没传，循环里对应的代码会跳过，注释里标了「${UNUSED}」。`)
+      : undefined;
+    return { withExtras, extraNote, usageNote };
+  };
   return lesson.provides.flatMap((name): ProvidedPreview[] => {
     const source = sources[name];
     if (!source) return [];
@@ -199,28 +238,7 @@ export function providedPreviews(
       const simDesc = desc ?? ov?.sim?.[name] ?? source.desc;
       if (!source.code) return [{ name, desc: simDesc }];
       const code = localizeCode(source.code);
-      const extras = (source.extras ?? []).filter((x) => course.order.indexOf(x.from) <= at);
-      const reference = referenceOf(lesson);
-      const params = [...new Set([...optionalParams(code), ...extras.map((x) => x.option)])];
-      const used = params.filter((p) => new RegExp(`\\b${escapeRe(p)}\\b`).test(reference));
-      const unused = new Set(params.filter((p) => !used.includes(p)));
-      const inserted = extras.length
-        ? insertExtras(code, extras.map((x) => ({ ...x, num: course.lessons[x.from]?.num ?? '' })), unused, extrasFmt)
-        : code;
-      const withExtras = inserted ? markUnused(inserted, unused, unusedTag, ov ? ', ' : '，') : inserted;
-      const extraList = extras.map((x) => `${x.option} (${course.lessons[x.from]?.num ?? ''}: ${ov?.extras?.[`${name}.${x.option}`] ?? x.desc})`).join('; ');
-      const extraNote = extras.length && !withExtras
-        ? (msg
-          ? formatMessage(msg.extraNoteFallback, { list: extraList })
-          : `已提供的版本还多几个可选参数，没传就跳过：${extras.map((x) => `${x.option}（${course.lessons[x.from]?.num ?? ''}，${x.desc}）`).join('；')}。`)
-        : undefined;
-      const usageNote = withExtras && unused.size
-        ? (msg
-          ? (used.length
-            ? formatMessage(msg.usageNoteWithUsed, { used: used.join(', '), unused: [...unused].join(', '), unusedTag })
-            : formatMessage(msg.usageNoteOnlyUnused, { unused: [...unused].join(', '), unusedTag }))
-          : `${used.length ? `这一课只传了 ${used.join('、')}；` : ''}${[...unused].join('、')} 没传，循环里对应的代码会跳过，注释里标了「${UNUSED}」。`)
-        : undefined;
+      const { withExtras, extraNote, usageNote } = applyExtras(name, code, source.extras);
       const note = [extraNote, usageNote].filter(Boolean).join(' ') || undefined;
       return [{ name, desc: simDesc, note, code: withExtras ?? code }];
     }
@@ -233,35 +251,12 @@ export function providedPreviews(
     const parts = from ? decls.map((decl) => extractDeclaration(referenceOf(from), decl)) : [];
     const rawCode = parts.length && parts.every(Boolean) ? parts.join('\n\n') : undefined;
     const code = rawCode ? localizeCode(rawCode) : undefined;
-    const extras = (source.extras ?? []).filter((x) => course.order.indexOf(x.from) <= at);
-    // 这一课的参考实现里没出现的可选参数，卡片里标成「本课没用到」
-    const reference = referenceOf(lesson);
-    const params = [...new Set([...(code ? optionalParams(code) : []), ...extras.map((x) => x.option)])];
-    const used = params.filter((p) => new RegExp(`\\b${escapeRe(p)}\\b`).test(reference));
-    const unused = new Set(params.filter((p) => !used.includes(p)));
-    const inserted = code && extras.length ? insertExtras(code, extras.map((x) => ({ ...x, num: course.lessons[x.from]?.num ?? '' })), unused, extrasFmt) : code;
-    const withExtras = inserted ? markUnused(inserted, unused, unusedTag, ov ? ', ' : '，') : inserted;
-    const extraList = extras.map((x) => `${x.option} (${course.lessons[x.from]?.num ?? ''}: ${ov?.extras?.[`${name}.${x.option}`] ?? x.desc})`).join('; ');
-    const extraNote = !extras.length ? undefined
-      : withExtras && from
-        ? (msg
-          ? formatMessage(extras.length === 1 ? msg.extraNoteOne : msg.extraNoteMany, { num: from.num, list: extraList })
-          : `已提供的版本比 ${from.num} 写的多了${extras.length === 1 ? '一个' : '几个'}可选参数，代码里用注释标出来了，没传就跳过：${extras.map((x) => `${x.option}（${course.lessons[x.from]?.num ?? ''}，${x.desc}）`).join('；')}。`)
-        : (msg
-          ? formatMessage(msg.extraNoteFallback, { list: extraList })
-          : `已提供的版本还多几个可选参数，没传就跳过：${extras.map((x) => `${x.option}（${course.lessons[x.from]?.num ?? ''}，${x.desc}）`).join('；')}。`);
+    const { withExtras, extraNote, usageNote } = applyExtras(name, code, source.extras, from?.num);
     const fields = source.fields && course.order.indexOf(source.fields.from) <= at ? source.fields : undefined;
     const fieldsNote = fields && from && code
       ? (msg
         ? formatMessage(msg.fieldsNote, { num: from.num, fields: Object.keys(fields.values).join(', ') })
         : `已提供的版本比 ${from.num} 写的多了 ${Object.keys(fields.values).join(' 和 ')}，代码里用注释标出来了。`)
-      : undefined;
-    const usageNote = withExtras && unused.size
-      ? (msg
-        ? (used.length
-          ? formatMessage(msg.usageNoteWithUsed, { used: used.join(', '), unused: [...unused].join(', '), unusedTag })
-          : formatMessage(msg.usageNoteOnlyUnused, { unused: [...unused].join(', '), unusedTag }))
-        : `${used.length ? `这一课只传了 ${used.join('、')}；` : ''}${[...unused].join('、')} 没传，循环里对应的代码会跳过，注释里标了「${UNUSED}」。`)
       : undefined;
     const note = [source.note, extraNote, fieldsNote, usageNote].filter(Boolean).join(' ') || undefined;
     if (!from || !code) return [{ name, desc, note }];
