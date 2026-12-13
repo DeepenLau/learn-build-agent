@@ -373,7 +373,7 @@ test('billing 项目按课时进度加文件：之前的课里没有，从那一
     const lesson = course.lessons[id];
     const out = await runLesson({
       mode: 'run',
-      js: compile('async function main() { console.log(["package.json", ".env", "src/price.js", "src/tax.js", "test/tax.test.js"].filter((f) => fs.existsSync(f)).join(",")); }'),
+      js: compile('async function main() { console.log(["package.json", ".env", "src/price.js", "src/tax.js", "test/tax.test.js", ".agents/skills/tax-rules/SKILL.md", ".agents/skills/tax-rules/references/tax-table.md", ".agents/skills/invoice-format/SKILL.md"].filter((f) => fs.existsSync(f)).join(",")); }'),
       exports: ['main'],
       provides: ['fs'],
       course: 'agent-harness',
@@ -385,8 +385,17 @@ test('billing 项目按课时进度加文件：之前的课里没有，从那一
   };
   assert.equal(await probe('hook-pipeline'), 'package.json,.env,src/price.js');
   assert.equal(await probe('tail-reminder'), 'package.json,.env,src/price.js,src/tax.js,test/tax.test.js');
+  assert.equal(
+    await probe('skill-index'),
+    'package.json,.env,src/price.js,src/tax.js,test/tax.test.js,.agents/skills/tax-rules/SKILL.md,.agents/skills/tax-rules/references/tax-table.md,.agents/skills/invoice-format/SKILL.md',
+  );
   assert.deepEqual(billingAddedFiles(course.lessons['hook-pipeline']), []);
   assert.deepEqual(billingAddedFiles(course.lessons['tail-reminder']), ['src/tax.js', 'test/tax.test.js']);
+  assert.deepEqual(billingAddedFiles(course.lessons['skill-index']), [
+    '.agents/skills/tax-rules/SKILL.md',
+    '.agents/skills/tax-rules/references/tax-table.md',
+    '.agents/skills/invoice-format/SKILL.md',
+  ]);
 });
 
 test('agent-harness 运行时只为 agent-harness 课程加载，不影响另外两门课', async () => {
@@ -436,6 +445,14 @@ test('agent-harness 每一课已提供的函数都能预览，卡片代码都能
   const harness02 = providedPreviews(course.lessons['tail-reminder']).find((p) => p.name === 'createHarness');
   assert.equal(harness02?.from?.id, 'hook-pipeline');
   assert.match(harness02?.code ?? '', /\/\/ 0\.2 起：/);
+  const loadSkill = course.lessons['load-skill'];
+  assert.ok(loadSkill, 'agent-harness 缺少 3.2 load-skill 课时');
+  const indexCard = providedPreviews(loadSkill).find((p) => p.name === 'buildSkillIndex');
+  assert.equal(indexCard?.from?.id, 'skill-index');
+  assert.match(indexCard?.code ?? '', /function buildSkillIndex/);
+  const fmCard = providedPreviews(loadSkill).find((p) => p.name === 'parseFrontmatter');
+  assert.equal(fmCard?.from?.id, 'skill-index');
+  assert.match(fmCard?.code ?? '', /function parseFrontmatter/);
 });
 
 test('agent-harness 进度存在 agent-lab:lesson:agent-harness/<id> 下，不影响另外两门课', () => {

@@ -342,6 +342,24 @@ test('全部 5 种目标语言完整翻译了所有 78 节课时及已提供预�
       assert.doesNotMatch(card.code, /[\u4e00-\u9fff]/, `en 0.2 provided card ${card.name} leaked CJK:\n${card.code}`);
     }
   }
+
+  // In en, provided-preview cards on agent-harness 3.2 must have zero Chinese comments or literals carried over from 3.1
+  const enTr32 = await getLocalizedLessonTranslation('en', 'agent-harness', 'load-skill');
+  const enLesson32 = await getLocalizedLesson('en', 'agent-harness', 'load-skill');
+  assert.ok(enLesson32);
+  const enPreviews32 = providedPreviews(enLesson32, {
+    navItems: enTr32.navItems,
+    overlay: enTr32.providedOverlay,
+    messages: enMessages.provided,
+    codeComments: enTr32.codeComments,
+    codeStrings: enTr32.codeStrings,
+  });
+  assert.ok(enPreviews32.find((p) => p.name === 'buildSkillIndex')?.code, 'en 3.2 missing buildSkillIndex preview');
+  for (const card of enPreviews32) {
+    if (card.code) {
+      assert.doesNotMatch(card.code, /[\u4e00-\u9fff]/, `en 3.2 provided card ${card.name} leaked CJK:\n${card.code}`);
+    }
+  }
 });
 
 test('全部 5 种目标语言的运行时词典完整、正则合法，且在沙箱内端到端运行通过无中文残留', async () => {
@@ -436,6 +454,8 @@ test('全部 5 种目标语言的运行时词典完整、正则合法，且在�
       ['agent-harness', 'hook-pipeline'],
       ['agent-harness', 'tail-reminder'],
       ['agent-harness', 'plan-agent'],
+      ['agent-harness', 'load-skill'],
+      ['agent-harness', 'tool-search'],
     ] as const) {
       const lesson = await getLocalizedLesson(locale, courseId, lessonId);
       assert.ok(lesson);
