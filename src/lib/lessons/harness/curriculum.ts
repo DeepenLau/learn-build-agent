@@ -68,7 +68,7 @@ export const harnessCurriculum: ChapterOutline[] = [
     lessons: [
       ['5.1', 'spawn_agent：用独立上下文做探索', 'spawn-agent'],
       ['5.2', '角色表：限制工具、步数和嵌套深度', 'agent-types'],
-      ['5.3', '并行派发与取消传播'],
+      ['5.3', '并行派发与取消传播', 'parallel-abort'],
     ],
   },
   {

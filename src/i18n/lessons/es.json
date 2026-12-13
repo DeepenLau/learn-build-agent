@@ -2540,7 +2540,8 @@
         "agentLoop.maxStops": "Máximo de continuaciones forzadas consecutivas por onStop (por defecto 3)",
         "createHarness.afterToolCall": "Encadena los afterToolCall de las extensiones en orden para ajustar output e isError",
         "createHarness.onStop": "Ejecuta todos los onStop de las extensiones y combina los motivos de bloqueo",
-        "agentLoop.role": "Etiqueta este bucle con el rol del subagente para mostrarlo en la traza anidada"
+        "agentLoop.role": "Etiqueta este bucle con el rol del subagente para mostrarlo en la traza anidada",
+        "agentLoop.signal": "Señal de cancelación que detiene las peticiones en streaming y se propaga a herramientas y subbucles"
       },
       "sim": {
         "readTool": "Lee el contenido de un archivo en el proyecto billing.",
@@ -2979,6 +2980,13 @@
     "3. 组合两条扩展，初始进入 plan 模式": "3. Combinar ambas extensiones e iniciar en modo plan",
     "4. 经 confirm() 批准才切到 Build Mode": "4. Cambiar a Build Mode solo si confirm() aprueba",
     "5. 限制同时最多一项 in_progress，再写入 harness.state.plan": "5. Permitir como máximo un in_progress antes de guardar en harness.state.plan",
+    "TODO：没有接收父级 signal，父 Agent 取消后子循环还会继续跑完": "TODO: no recibe la señal padre, así que los subbucles siguen corriendo tras cancelar",
+    "TODO：逐个顺序等待，既没有并行，也没有把父级 signal 传下去": "TODO: ejecuta en serie sin paralelismo y sin reenviar la señal padre",
+    "为每个子 Agent 建独立的 AbortController，把父级取消传播下去": "Crea un AbortController por subagente y propaga la cancelación del padre",
+    "并行启动所有子 Agent，把父级 signal 传给每一个子任务": "Lanza todos los subagentes en paralelo y pasa la señal padre a cada tarea",
+    "每轮开始前检查取消信号，已取消就立即停止": "Comprueba la señal antes de cada vuelta y detiene de inmediato si fue cancelada",
+    "把 signal 传给流式模型请求，取消时立即中断": "Pasa signal a la petición en streaming para abortarla de inmediato",
+    "把 signal 透传给工具，工具再传给子循环": "Reenvía signal a las herramientas para que puedan cancelar subbucles",
     "已写好：模拟每轮递增的时间戳，保证每次运行结果稳定": "Ya escrito: marca de tiempo determinista por turno para que cada ejecución sea repetible",
     "TODO：1. 每轮把时间戳写进 instructions，前缀从系统提示词就开始失效": "TODO: 1. Escribe la marca de tiempo en instructions cada turno y rompe el prefijo desde el inicio",
     "TODO：2. 轮次之间删掉工具，改动 tools 列表": "TODO: 2. Quita una herramienta entre turnos y modifica la lista tools",

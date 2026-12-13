@@ -2540,7 +2540,8 @@
         "agentLoop.maxStops": "Maximum consecutive forced continuations from onStop (default 3)",
         "createHarness.afterToolCall": "Chains extension afterToolCall handlers in registration order to patch output and isError",
         "createHarness.onStop": "Runs all extension onStop handlers and joins every blocking reason",
-        "agentLoop.role": "Tags this loop with a sub-agent role label displayed in the nested trace"
+        "agentLoop.role": "Tags this loop with a sub-agent role label displayed in the nested trace",
+        "agentLoop.signal": "Cancellation signal that aborts streaming model calls and passes down to tools and child loops"
       },
       "sim": {
         "readTool": "Reads file contents in the billing project.",
@@ -2979,6 +2980,13 @@
     "3. 组合两条扩展，初始进入 plan 模式": "3. Compose both extensions and start in plan mode",
     "4. 经 confirm() 批准才切到 Build Mode": "4. Switch to Build Mode only after confirm() approves",
     "5. 限制同时最多一项 in_progress，再写入 harness.state.plan": "5. Enforce at most one in_progress item before writing harness.state.plan",
+    "TODO：没有接收父级 signal，父 Agent 取消后子循环还会继续跑完": "TODO: ignores parent signal, so child loops keep running after parent aborts",
+    "TODO：逐个顺序等待，既没有并行，也没有把父级 signal 传下去": "TODO: runs sequentially and never forwards the parent signal",
+    "为每个子 Agent 建独立的 AbortController，把父级取消传播下去": "Create a per-child AbortController and propagate parent cancellation",
+    "并行启动所有子 Agent，把父级 signal 传给每一个子任务": "Start all child agents in parallel and forward the parent signal to each",
+    "每轮开始前检查取消信号，已取消就立即停止": "Check the abort signal before each round and stop immediately if aborted",
+    "把 signal 传给流式模型请求，取消时立即中断": "Pass signal to the streaming request so abort cancels it immediately",
+    "把 signal 透传给工具，工具再传给子循环": "Forward signal to tools so they can cancel child loops",
     "已写好：模拟每轮递增的时间戳，保证每次运行结果稳定": "Provided helper: deterministic per-round timestamp so every run is repeatable",
     "TODO：1. 每轮把时间戳写进 instructions，前缀从系统提示词就开始失效": "TODO: 1. Put a changing timestamp in instructions so the prefix breaks at the system prompt",
     "TODO：2. 轮次之间删掉工具，改动 tools 列表": "TODO: 2. Drop a tool between turns, changing the tools list",

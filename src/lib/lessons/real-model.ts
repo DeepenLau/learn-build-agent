@@ -129,10 +129,15 @@ export function withOutputText(response: any) {
 }
 
 /** 读出服务端返回的 SSE 事件，每个 data 段是一个 JSON 事件。 */
-export async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<unknown> {
+export async function* readEvents(body: ReadableStream<Uint8Array>, signal?: AbortSignal): AsyncGenerator<unknown> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
+  const onAbort = () => { void reader.cancel().catch(() => {}); };
+  if (signal) {
+    if (signal.aborted) onAbort();
+    else signal.addEventListener('abort', onAbort, { once: true });
+  }
   const parse = (block: string) => {
     const data = block.split('\n').filter((l) => l.startsWith('data:')).map((l) => l.slice(5).replace(/^ /, '')).join('\n');
     return data && data !== '[DONE]' ? JSON.parse(data) : undefined;
@@ -149,9 +154,12 @@ export async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenera
         if (event !== undefined) yield event;
       }
     }
-    const last = parse((buffer + decoder.decode()).trim());
-    if (last !== undefined) yield last;
+    if (!signal?.aborted) {
+      const last = parse((buffer + decoder.decode()).trim());
+      if (last !== undefined) yield last;
+    }
   } finally {
+    signal?.removeEventListener('abort', onAbort);
     reader.releaseLock();
   }
 }
@@ -245,9 +253,13 @@ export function createModelBridge(config: Pick<RealModelConfig, 'baseURL' | 'api
         const res = await call.ready;
         if (!(res instanceof Response)) { calls.delete(id); return JSON.stringify(res); }
         if (!res.body) { calls.delete(id); return JSON.stringify(failure('服务端没有返回事件流')); }
-        call.events = readEvents(res.body);
+        call.events = readEvents(res.body, call.controller.signal);
       }
       const step = await call.events.next();
+      if (call.controller.signal.aborted) {
+        calls.delete(id);
+        return JSON.stringify(failure('请求已取消', { name: 'AbortError' }));
+      }
       if (step.done) { calls.delete(id); return JSON.stringify({ ok: true, done: true }); }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const event = step.value as any;

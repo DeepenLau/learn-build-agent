@@ -2540,7 +2540,8 @@
         "agentLoop.maxStops": "onStop의 연속 강제 재실행 최대 횟수 (기본값 3)",
         "createHarness.afterToolCall": "등록 순서대로 확장의 afterToolCall을 연쇄 실행해 output과 isError를 수정합니다",
         "createHarness.onStop": "모든 확장의 onStop을 실행하고 차단 사유를 하나로 합칩니다",
-        "agentLoop.role": "이 루프에 하위 Agent 역할 태그를 붙여 중첩 추적에 표시합니다"
+        "agentLoop.role": "이 루프에 하위 Agent 역할 태그를 붙여 중첩 추적에 표시합니다",
+        "agentLoop.signal": "취소 신호로, 발동 시 스트리밍 모델 요청을 중단하고 도구와 하위 루프로 전달합니다"
       },
       "sim": {
         "readTool": "billing 프로젝트의 파일 내용을 읽습니다.",
@@ -2979,6 +2980,13 @@
     "3. 组合两条扩展，初始进入 plan 模式": "3. 두 확장을 조합하고 초기 모드를 plan으로 설정",
     "4. 经 confirm() 批准才切到 Build Mode": "4. confirm() 승인 후에만 Build Mode로 전환",
     "5. 限制同时最多一项 in_progress，再写入 harness.state.plan": "5. 동시에 최대 1개 in_progress만 허용한 뒤 harness.state.plan에 저장",
+    "TODO：没有接收父级 signal，父 Agent 取消后子循环还会继续跑完": "TODO: 상위 signal을 받지 않아 상위 Agent가 취소되어도 하위 루프가 끝까지 실행됩니다",
+    "TODO：逐个顺序等待，既没有并行，也没有把父级 signal 传下去": "TODO: 순차 대기만 하며 병렬 실행도 상위 signal 전달도 하지 않습니다",
+    "为每个子 Agent 建独立的 AbortController，把父级取消传播下去": "하위 Agent마다 독립된 AbortController를 만들어 상위 취소를 전파합니다",
+    "并行启动所有子 Agent，把父级 signal 传给每一个子任务": "모든 하위 Agent를 병렬로 시작하고 각 작업에 상위 signal을 전달합니다",
+    "每轮开始前检查取消信号，已取消就立即停止": "매 라운드 시작 전에 취소 신호를 확인하고 이미 취소되었으면 즉시 중단합니다",
+    "把 signal 传给流式模型请求，取消时立即中断": "스트리밍 모델 요청에 signal을 전달해 취소 시 즉시 중단합니다",
+    "把 signal 透传给工具，工具再传给子循环": "도구에 signal을 전달해 하위 루프까지 취소가 전파되도록 합니다",
     "已写好：模拟每轮递增的时间戳，保证每次运行结果稳定": "미리 작성됨: 매 라운드 증가하는 결정적 타임스탬프",
     "TODO：1. 每轮把时间戳写进 instructions，前缀从系统提示词就开始失效": "TODO: 1. 매 라운드 instructions에 타임스탬프를 넣어 시스템 프롬프트부터 접두사가 깨짐",
     "TODO：2. 轮次之间删掉工具，改动 tools 列表": "TODO: 2. 라운드 사이에 도구를 제거해 tools 목록을 변경함",

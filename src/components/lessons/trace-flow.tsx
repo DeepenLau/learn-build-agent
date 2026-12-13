@@ -296,7 +296,7 @@ function childHasError(child: TraceAgentRun): boolean {
   return false;
 }
 
-function ChildRunCard({ child, live, depth }: { child: TraceAgentRun; live: boolean; depth: number }) {
+function ChildRunCard({ child, index, live, depth }: { child: TraceAgentRun; index?: number; live: boolean; depth: number }) {
   const { messages, t } = useI18n();
   const tr = messages.trace;
   const [open, setOpen] = useState(false);
@@ -326,7 +326,7 @@ function ChildRunCard({ child, live, depth }: { child: TraceAgentRun; live: bool
         className="flex w-full min-w-0 cursor-pointer flex-wrap items-center gap-x-1.5 gap-y-1 px-2 py-1.5 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         <ChevronRightIcon className={cn('size-3.5 shrink-0 text-muted-foreground transition-transform', open && 'rotate-90')} />
-        <span className="text-xs font-medium text-foreground">{tr.childRun}</span>
+        <span className="text-xs font-medium text-foreground">{index != null ? `${tr.childRun} #${index}` : tr.childRun}</span>
         {child.role && (
           <span className="rounded-sm border border-primary/40 bg-primary-soft px-1.5 font-mono text-[11px] leading-4 text-primary">
             {t(tr.agentRole, { role: child.role })}
@@ -367,7 +367,9 @@ function CallCard({ call, live, depth }: { call: TraceCall; live: boolean; depth
       {args && <div className="px-2.5 pt-2"><JsonPre><Json value={call.args} /></JsonPre></div>}
       {call.children && call.children.length > 0 && (
         <div className="flex min-w-0 flex-col gap-1.5 px-2.5 pt-2">
-          {call.children.map((child) => <ChildRunCard key={child.agentId} child={child} live={live} depth={depth} />)}
+          {call.children.map((child, idx) => (
+            <ChildRunCard key={child.agentId} child={child} index={call.children!.length > 1 ? idx + 1 : undefined} live={live} depth={depth} />
+          ))}
         </div>
       )}
       <dl className="grid grid-cols-[3.2rem_minmax(0,1fr)] gap-x-2 gap-y-1 px-2.5 py-2 text-[12.5px] max-sm:grid-cols-1">

@@ -2540,7 +2540,8 @@
         "agentLoop.maxStops": "停機門禁最多連續強制續跑幾次，預設 3 次",
         "createHarness.afterToolCall": "依註冊順序鏈式改寫工具的 output 與 isError",
         "createHarness.onStop": "彙總所有擴充的停機門禁，合併所有攔截原因",
-        "agentLoop.role": "給這一次迴圈打上子 Agent 角色標籤，顯示在巢狀軌跡裡"
+        "agentLoop.role": "給這一次迴圈打上子 Agent 角色標籤，顯示在巢狀軌跡裡",
+        "agentLoop.signal": "取消訊號，觸發時中止串流模型請求並透傳給工具與子迴圈"
       },
       "sim": {
         "readTool": "讀取 billing 專案裡的檔案內容。",
@@ -2979,6 +2980,13 @@
     "3. 组合两条扩展，初始进入 plan 模式": "3. 組合兩條擴充，初始進入 plan 模式",
     "4. 经 confirm() 批准才切到 Build Mode": "4. 經 confirm() 核准才切到 Build Mode",
     "5. 限制同时最多一项 in_progress，再写入 harness.state.plan": "5. 限制同時最多一項 in_progress，再寫入 harness.state.plan",
+    "TODO：没有接收父级 signal，父 Agent 取消后子循环还会继续跑完": "TODO：沒有接收父級 signal，父 Agent 取消後子迴圈還會繼續跑完",
+    "TODO：逐个顺序等待，既没有并行，也没有把父级 signal 传下去": "TODO：逐個順序等待，既沒有並行，也沒有把父級 signal 傳下去",
+    "为每个子 Agent 建独立的 AbortController，把父级取消传播下去": "為每個子 Agent 建獨立的 AbortController，把父級取消傳播下去",
+    "并行启动所有子 Agent，把父级 signal 传给每一个子任务": "並行啟動所有子 Agent，把父級 signal 傳給每一個子任務",
+    "每轮开始前检查取消信号，已取消就立即停止": "每輪開始前檢查取消訊號，已取消就立即停止",
+    "把 signal 传给流式模型请求，取消时立即中断": "把 signal 傳給串流模型請求，取消時立即中斷",
+    "把 signal 透传给工具，工具再传给子循环": "把 signal 透傳給工具，工具再傳給子迴圈",
     "已写好：模拟每轮递增的时间戳，保证每次运行结果稳定": "已寫好：模擬每輪遞增的時間戳，確保每次執行結果穩定",
     "TODO：1. 每轮把时间戳写进 instructions，前缀从系统提示词就开始失效": "TODO：1. 每輪把時間戳寫進 instructions，前綴從系統提示詞就開始失效",
     "TODO：2. 轮次之间删掉工具，改动 tools 列表": "TODO：2. 輪次之間刪掉工具，改動 tools 清單",

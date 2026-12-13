@@ -99,11 +99,16 @@ export const GUEST_RUNTIME = String.raw`
   var MODEL = 'gpt-4.1-mini';
   function CheckFail(message) { var e = new Error(message); e.checkFail = true; return e; }
 
+  function makeAbortError() {
+    var e = new Error(T('errRequestCancelled', null, '请求已取消'));
+    e.name = 'AbortError';
+    return e;
+  }
+
   function sleep(ms, signal) {
     return new Promise(function (resolve, reject) {
-      var abortErr = function () { var e = new Error(T('errRequestCancelled', null, '请求已取消')); e.name = 'AbortError'; return e; };
-      if (signal && signal.aborted) return reject(abortErr());
-      var onAbort = function () { clearTimeout(t); reject(abortErr()); };
+      if (signal && signal.aborted) return reject(makeAbortError());
+      var onAbort = function () { clearTimeout(t); reject(makeAbortError()); };
       var t = setTimeout(function () { if (signal) signal.removeEventListener('abort', onAbort); resolve(); }, ms);
       if (signal) signal.addEventListener('abort', onAbort);
     });
@@ -833,26 +838,50 @@ export const GUEST_RUNTIME = String.raw`
     var signal = options && options.signal;
     return {
       [Symbol.asyncIterator]: function () {
-        var started = false, chunks = [], idx = 0, fullOut = null, done = false;
+        var started = false, chunks = [], idx = 0, fullOut = null, step = null, done = false;
         return {
           next: async function () {
             if (done) return { done: true, value: undefined };
             if (!started) {
               started = true;
               var prepared = prepareModel(req, options);
-              var step = prepared.step;
+              step = prepared.step;
               fullOut = prepared.out;
+              if (signal && signal.aborted) {
+                step.error = T('errAbortedStep', null, '请求被取消（AbortError）');
+                throw makeAbortError();
+              }
+              var delayMs = typeof fullOut.delayMs === 'number' ? fullOut.delayMs : 0;
+              if (delayMs > 0) {
+                fullOut = Object.assign({}, fullOut);
+                delete fullOut.delayMs;
+                step.pending = true;
+                try { await sleep(delayMs, signal); }
+                catch (e) { delete step.pending; step.error = T('errAbortedStep', null, '请求被取消（AbortError）'); throw e; }
+                delete step.pending;
+              }
               if (fullOut.slow) fullOut = text(T('slowStreamReply', null, '今天全国大部分地区天气平稳，北方偏冷，南方温和，出门前建议查看当地实时预报。'));
               var txt = fullOut.output_text || '';
               for (var k = 0; k < txt.length; k += 4) chunks.push(txt.slice(k, k + 4));
-              step.response = clone(fullOut);
             }
             if (idx < chunks.length) {
-              await sleep(25, signal);
+              step.pending = true;
+              try { await sleep(25, signal); }
+              catch (e) { delete step.pending; step.error = T('errAbortedStep', null, '请求被取消（AbortError）'); throw e; }
+              delete step.pending;
               return { done: false, value: { type: 'response.output_text.delta', delta: chunks[idx++] } };
             }
+            if (signal && signal.aborted) {
+              step.error = T('errAbortedStep', null, '请求被取消（AbortError）');
+              throw makeAbortError();
+            }
             done = true;
+            step.response = clone(fullOut);
             return { done: false, value: { type: 'response.completed', response: clone(fullOut) } };
+          },
+          return: async function () {
+            done = true;
+            return { done: true, value: undefined };
           }
         };
       }
@@ -1319,7 +1348,7 @@ export const GUEST_RUNTIME = String.raw`
     Object.keys(ext.impl).forEach(function (k) { IMPL[k] = ext.impl[k]; });
   };
   globalThis.__lessonKit = {
-    clone: clone, text: text, fc: fc, callTools: callTools, contentOf: contentOf, parse: parse, sleep: sleep, MockError: MockError,
+    clone: clone, text: text, fc: fc, callTools: callTools, contentOf: contentOf, parse: parse, sleep: sleep, abortError: makeAbortError, MockError: MockError,
     toolStep: function (name, args) {
       var step = { kind: 'tool', n: ++seq, name: name, args: clone(args || {}) };
       var scope = scopeStack.length ? scopeStack[scopeStack.length - 1] : null;

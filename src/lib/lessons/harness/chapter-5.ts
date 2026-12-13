@@ -527,4 +527,384 @@ async function main() {
       },
     ],
   },
+
+  'parallel-abort': {
+    num: '5.3',
+    chapter: CH5,
+    title: '并行派发与取消传播',
+    goal: '用 Promise.all 并行启动多个子 Agent，并为每个子 Agent 建一个跟随父级 signal 取消的 AbortController。',
+    body: [
+      '前置：第 5.2 课（角色表）。几个探索任务互不依赖时，一个个顺序等会白白拉长耗时；用户中途取消父 Agent 时，正在跑的子循环也得立刻停下。',
+      '从这一课起，<code>agentLoop</code> 支持可选的 <code>signal</code>（<code>AbortSignal</code>）：每轮请求前检查是否已取消，调用 <code>streamResponse</code> 时带上它以便立刻中断流式请求，调用工具时把它作为第二个参数传给 <code>execute(args, signal)</code>。',
+      '先点「运行起点代码」。<code>main</code> 在 120ms 后触发父级 <code>controller.abort()</code>，但起点代码是顺序跑的，也没有把 <code>signal</code> 往下传。输出里先打出了「父 Agent 触发取消」，两个子 Agent 还是把各自 3 轮全跑完了，最后才打印「父 Agent 已取消」。',
+      '在 <code>runChild(task, parentSignal)</code> 里给每个子 Agent 建一个自己的 <code>AbortController</code>，把 <code>parentSignal</code> 的 <code>abort</code> 事件转发给它，再在 <code>finally</code> 里移除监听，避免父 <code>signal</code> 上攒一堆过期回调。如果 <code>parentSignal</code> 传进来时就已经是 <code>aborted</code>，直接调 <code>controller.abort()</code>，因为 <code>abort</code> 事件不会再发第二次。',
+      '在 <code>spawnParallelTool.execute(args, signal)</code> 里改用 <code>Promise.all</code> 并行启动所有子任务。轨迹面板会按启动顺序把两个并行子 Agent 拆成两个独立分组，各自保留自己的轮次编号，不会按时间交错混在一起。',
+    ],
+    task: [
+      '在 <code>runChild(task, parentSignal)</code> 里创建子 <code>AbortController</code>：如果 <code>parentSignal.aborted</code> 为真就立刻 <code>abort()</code>，否则监听 <code>abort</code> 事件转发取消。',
+      '把 <code>controller.signal</code> 传给子 <code>agentLoop</code>，并在 <code>finally</code> 中用 <code>removeEventListener</code> 清理监听。',
+      '在 <code>spawnParallelTool.execute(args, signal)</code> 里改用 <code>Promise.all</code> 并行调用 <code>runChild(task, signal)</code>，把结果拼成字符串返回。',
+    ],
+    api: [
+      ['lsTool / readTool / grepTool', '已提供的只读工具，交给探索子 Agent 使用。'],
+      ['agentLoop({ ..., signal })', '已提供的循环；5.3 起支持 signal，取消时会中断流式模型请求并把 signal 透传给工具 execute(args, signal)。'],
+      ['new AbortController()', '标准取消控制器：调用 controller.abort() 会把 controller.signal.aborted 设为 true 并触发 abort 事件。'],
+    ],
+    hints: [
+      '<code>if (parentSignal) { if (parentSignal.aborted) controller.abort(); else parentSignal.addEventListener("abort", onAbort, { once: true }); }</code> 可以同时处理「传入前已取消」和「运行中途取消」两种情况。',
+      '子循环无论正常结束还是抛错，都要在 <code>finally</code> 里执行 <code>parentSignal?.removeEventListener("abort", onAbort)</code>。',
+    ],
+    after: '现在「父 Agent 触发取消」后面紧跟着就是「父 Agent 已取消」，两个子 Agent 都没跑到完成。切到「轨迹」展开 spawn_parallel，能看到按启动顺序排好的两个子 Agent 分组，都在第 2 轮收到 AbortError 停下。',
+    tryNext: '把 main 里的 120ms 定时器临时注释掉再运行一次，切到「轨迹」看两个并行子 Agent 完整跑完并按启动顺序各自成组。',
+    file: 'parallel-abort.ts',
+    provides: ['lsTool', 'readTool', 'grepTool', 'agentLoop'],
+    exports: ['main', 'spawnParallelTool'],
+    realCap: 20,
+    modelTip: {
+      prefer: 'mock',
+      why: '真实模型有时会自己顺序读文件，响应耗时也不固定；用模拟模型能稳定看到并行派发与取消传播。',
+    },
+    starter: `// 已提供：lsTool、readTool、grepTool、agentLoop()
+
+async function runChild(task: string) {
+  // TODO：没有接收父级 signal，父 Agent 取消后子循环还会继续跑完
+  const child = await agentLoop({
+    tools: [lsTool, readTool, grepTool],
+    instructions: "你是只读探索子 Agent，读取相关文件后用简洁结论汇报。",
+    input: [{ role: "user", content: task }],
+    maxSteps: 6,
+    role: "explorer",
+  });
+  console.log("子 Agent 完成：", child.text);
+  return child.text;
+}
+
+const spawnParallelTool = {
+  name: "spawn_parallel",
+  description: "并行派发多个只读子 Agent，汇总各自结论",
+  parameters: {
+    type: "object",
+    properties: {
+      tasks: {
+        type: "array",
+        items: { type: "string" },
+        description: "交给各个子 Agent 的探索任务列表",
+      },
+    },
+    required: ["tasks"],
+  },
+  async execute(args: { tasks: string[] }) {
+    // TODO：逐个顺序等待，既没有并行，也没有把父级 signal 传下去
+    const results: string[] = [];
+    for (const task of args.tasks) {
+      results.push(await runChild(task));
+    }
+    return results.join("\\n");
+  },
+};
+
+async function main() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    console.log("父 Agent 触发取消");
+    controller.abort();
+  }, 120);
+  try {
+    const result = await agentLoop({
+      tools: [spawnParallelTool],
+      instructions: "你是 billing 项目的主助手，并行派发子 Agent 检查模块。",
+      input: [
+        {
+          role: "user",
+          content:
+            "并行检查 src/price.js 和 src/tax.js 的实现与测试，汇总风险点。",
+        },
+      ],
+      signal: controller.signal,
+    });
+    return result;
+  } catch (err: any) {
+    if (err && err.name === "AbortError") {
+      console.log("父 Agent 已取消");
+      return { aborted: true };
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+`,
+    practice: `// 已提供：lsTool、readTool、grepTool、agentLoop()
+
+async function runChild(task: string, parentSignal?: AbortSignal) {
+  // 为每个子 Agent 建独立的 AbortController，把父级取消传播下去
+@@  const controller = new AbortController();
+@@  const onAbort = () => controller.abort();
+@@  if (parentSignal) {
+@@    if (parentSignal.aborted) controller.abort();
+@@    else parentSignal.addEventListener("abort", onAbort, { once: true });
+@@  }
+  try {
+    const child = await agentLoop({
+      tools: [lsTool, readTool, grepTool],
+      instructions: "你是只读探索子 Agent，读取相关文件后用简洁结论汇报。",
+      input: [{ role: "user", content: task }],
+      maxSteps: 6,
+      role: "explorer",
+@@      signal: controller.signal,
+    });
+    console.log("子 Agent 完成：", child.text);
+    return child.text;
+  } finally {
+@@    parentSignal?.removeEventListener("abort", onAbort);
+  }
+}
+
+const spawnParallelTool = {
+  name: "spawn_parallel",
+  description: "并行派发多个只读子 Agent，汇总各自结论",
+  parameters: {
+    type: "object",
+    properties: {
+      tasks: {
+        type: "array",
+        items: { type: "string" },
+        description: "交给各个子 Agent 的探索任务列表",
+      },
+    },
+    required: ["tasks"],
+  },
+  async execute(args: { tasks: string[] }, signal?: AbortSignal) {
+    // 并行启动所有子 Agent，把父级 signal 传给每一个子任务
+@@    const results = await Promise.all(
+@@      args.tasks.map((task) => runChild(task, signal)),
+@@    );
+@@    return results.join("\\n");
+  },
+};
+
+async function main() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    console.log("父 Agent 触发取消");
+    controller.abort();
+  }, 120);
+  try {
+    const result = await agentLoop({
+      tools: [spawnParallelTool],
+      instructions: "你是 billing 项目的主助手，并行派发子 Agent 检查模块。",
+      input: [
+        {
+          role: "user",
+          content:
+            "并行检查 src/price.js 和 src/tax.js 的实现与测试，汇总风险点。",
+        },
+      ],
+      signal: controller.signal,
+    });
+    return result;
+  } catch (err: any) {
+    if (err && err.name === "AbortError") {
+      console.log("父 Agent 已取消");
+      return { aborted: true };
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+`,
+    checks: [
+      {
+        label: '多个子 Agent 并行运行并汇总各自结论',
+        test: async (ctx) => {
+          const tool = ctx.exp.spawnParallelTool;
+          ctx.expect(
+            !!tool && tool.name === 'spawn_parallel' && typeof tool.execute === 'function',
+            '需要导出名为 spawn_parallel 且带 execute 方法的 spawnParallelTool。',
+          );
+          const out = await tool.execute({
+            tasks: [
+              '核对 src/price.js 和 test/price.test.js 的实现与测试并汇总。',
+              '核对 src/tax.js 和 test/tax.test.js 的实现与测试并汇总。',
+            ],
+          });
+          ctx.expect(
+            typeof out === 'string' && out.includes('formatMoney') && out.includes('calcTax'),
+            `汇总结果缺少两个模块的导出信息：${JSON.stringify(out)}`,
+          );
+          const modelSteps = ctx.trace().filter((s: any) => s.kind === 'model' && s.agentId);
+          const byAgent = new Map<string, number[]>();
+          for (const s of modelSteps) {
+            const list = byAgent.get(s.agentId) ?? [];
+            list.push(s.n);
+            byAgent.set(s.agentId, list);
+          }
+          const agents = [...byAgent.values()];
+          ctx.expect(agents.length >= 2, `应该启动 2 个独立子 Agent，实际只有 ${agents.length} 个。`);
+          const minA = Math.min(...agents[0]);
+          const maxA = Math.max(...agents[0]);
+          const minB = Math.min(...agents[1]);
+          const maxB = Math.max(...agents[1]);
+          ctx.expect(
+            minA < maxB && minB < maxA,
+            '两个子 Agent 的步骤没有在时间上交错，说明它们是顺序跑完的，请改用 Promise.all 并行启动。',
+          );
+        },
+      },
+      {
+        label: '父级 signal 取消后，所有运行中的子 Agent 立刻中止且不再发起模型请求',
+        test: async (ctx) => {
+          const controller = new AbortController();
+          const work = ctx.exp.spawnParallelTool.execute(
+            {
+              tasks: [
+                '核对 src/price.js 和 test/price.test.js 的实现与测试并汇总。',
+                '核对 src/tax.js 和 test/tax.test.js 的实现与测试并汇总。',
+              ],
+            },
+            controller.signal,
+          );
+          await new Promise((resolve) => setTimeout(resolve, 90));
+          const callsAtAbort = ctx.calls();
+          controller.abort();
+          let errName = '';
+          try {
+            await work;
+          } catch (err: any) {
+            errName = err?.name ?? 'Error';
+          }
+          ctx.expect(
+            errName === 'AbortError',
+            `父级取消后 execute 应抛出 AbortError，实际结果：${errName || '正常返回未抛错'}`,
+          );
+          await new Promise((resolve) => setTimeout(resolve, 260));
+          const extraCalls = ctx.calls() - callsAtAbort;
+          ctx.expect(
+            extraCalls === 0,
+            `取消后仍有子 Agent 发起了 ${extraCalls} 次模型请求，说明取消信号没有传到每个子循环。`,
+          );
+          const childModels = ctx.trace().filter((s: any) => s.kind === 'model' && s.agentId);
+          ctx.expect(
+            childModels.length >= 2 && childModels.every((s: any) => s.signal === true),
+            '每个子 Agent 的模型请求都应带上自己的 AbortSignal。',
+          );
+          const abortedAgents = new Set(
+            childModels.filter((s: any) => !!s.error).map((s: any) => s.agentId),
+          );
+          ctx.expect(
+            abortedAgents.size >= 2,
+            `应同时中止 2 个并行子 Agent，实际只看到 ${abortedAgents.size} 个被取消。`,
+          );
+        },
+      },
+      {
+        label: '传入已经取消的 signal 时，不会发起任何子模型请求',
+        test: async (ctx) => {
+          const controller = new AbortController();
+          controller.abort();
+          const before = ctx.calls();
+          let errName = '';
+          try {
+            await ctx.exp.spawnParallelTool.execute(
+              {
+                tasks: [
+                  '核对 src/price.js 和 test/price.test.js 的实现与测试并汇总。',
+                  '核对 src/tax.js 和 test/tax.test.js 的实现与测试并汇总。',
+                ],
+              },
+              controller.signal,
+            );
+          } catch (err: any) {
+            errName = err?.name ?? 'Error';
+          }
+          ctx.expect(
+            errName === 'AbortError',
+            `传入已取消的 signal 时应立刻抛出 AbortError，实际结果：${errName || '正常返回未抛错'}`,
+          );
+          ctx.expect(
+            ctx.calls() === before,
+            `传入已取消的 signal 后仍发起了 ${ctx.calls() - before} 次模型请求，请先检查 parentSignal.aborted。`,
+          );
+        },
+      },
+      {
+        label: '运行 main 时父 Agent 取消，两个子 Agent 挂在同一调用下且取消后不再继续请求',
+        test: async (ctx) => {
+          const res = await ctx.exp.main();
+          const callsAfterMain = ctx.calls();
+          await new Promise((resolve) => setTimeout(resolve, 260));
+          ctx.expect(
+            ctx.calls() === callsAfterMain,
+            `main 结束后后台仍有子 Agent 发起了 ${ctx.calls() - callsAfterMain} 次模型请求。`,
+          );
+          ctx.expect(
+            !!res && res.aborted === true,
+            `main 捕获 AbortError 后应返回 { aborted: true }，实际返回：${JSON.stringify(res)}`,
+          );
+          const completedLogs = ctx.logs().filter((l) => l.t.includes('子 Agent 完成：'));
+          ctx.expect(
+            completedLogs.length === 0,
+            `父 Agent 取消后不应有子 Agent 跑完，实际有 ${completedLogs.length} 个子 Agent 打印了完成。`,
+          );
+          const modelSteps = ctx.trace().filter((s: any) => s.kind === 'model');
+          const parentFirst = modelSteps.find((s: any) => !s.parentCallId);
+          const spawnCall = (parentFirst?.response?.output ?? []).find(
+            (o: any) => o?.type === 'function_call' && o?.name === 'spawn_parallel',
+          );
+          ctx.expect(!!spawnCall?.call_id, '父 Agent 第 1 轮应调用 spawn_parallel。');
+          const childModels = modelSteps.filter((s: any) => s.parentCallId === spawnCall.call_id);
+          const byAgent = new Map<string, any[]>();
+          for (const step of childModels) {
+            const list = byAgent.get(step.agentId) ?? [];
+            list.push(step);
+            byAgent.set(step.agentId, list);
+          }
+          ctx.expect(
+            byAgent.size === 2,
+            `spawn_parallel 下应挂着 2 个并行子 Agent，实际有 ${byAgent.size} 个。`,
+          );
+          for (const [id, steps] of byAgent) {
+            const firstErrIdx = steps.findIndex((s: any) => !!s.error);
+            ctx.expect(
+              firstErrIdx >= 0,
+              `子 Agent ${id} 没有被取消，一直跑到了结束。`,
+            );
+            ctx.expect(
+              firstErrIdx === steps.length - 1,
+              `子 Agent ${id} 在被取消后又发起了 ${steps.length - 1 - firstErrIdx} 次模型请求。`,
+            );
+          }
+        },
+      },
+    ],
+    mistakes: [
+      {
+        name: '改成顺序 for 循环，没有用 Promise.all 并行启动',
+        replace: [
+          'const results = await Promise.all(\n      args.tasks.map((task) => runChild(task, signal)),\n    );',
+          'const results: string[] = [];\n    for (const task of args.tasks) results.push(await runChild(task, signal));',
+        ],
+        fails: '多个子 Agent 并行运行并汇总各自结论',
+      },
+      {
+        name: '忘了把 controller.signal 传给子 agentLoop',
+        replace: ['      signal: controller.signal,\n', ''],
+        fails: '父级 signal 取消后，所有运行中的子 Agent 立刻中止且不再发起模型请求',
+      },
+      {
+        name: '忘了检查传入时已经 aborted 的 parentSignal',
+        replace: [
+          '    if (parentSignal.aborted) controller.abort();\n    else ',
+          '    ',
+        ],
+        fails: '传入已经取消的 signal 时，不会发起任何子模型请求',
+      },
+      {
+        name: '调用 runChild 时漏传父级 signal',
+        replace: ['runChild(task, signal)', 'runChild(task)'],
+        fails: '父级 signal 取消后，所有运行中的子 Agent 立刻中止且不再发起模型请求',
+      },
+    ],
+  },
 };

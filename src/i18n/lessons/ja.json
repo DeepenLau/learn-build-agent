@@ -2540,7 +2540,8 @@
         "agentLoop.maxStops": "onStop による連続強制続行の上限回数（既定 3 回）",
         "createHarness.afterToolCall": "各拡張の afterToolCall を登録順に連結し output と isError を更新します",
         "createHarness.onStop": "すべての拡張の onStop を実行し、ブロック理由を結合して返します",
-        "agentLoop.role": "このループにサブ Agent の役割タグを付け、ネストされたトレースに表示します"
+        "agentLoop.role": "このループにサブ Agent の役割タグを付け、ネストされたトレースに表示します",
+        "agentLoop.signal": "キャンセル信号。発火時にストリーミング要求を中断し、ツールと子ループへ伝播します"
       },
       "sim": {
         "readTool": "billing プロジェクト内のファイルを読み込みます。",
@@ -2979,6 +2980,13 @@
     "3. 组合两条扩展，初始进入 plan 模式": "3. 2 つの拡張を組み合わせ、初期状態を plan モードにする",
     "4. 经 confirm() 批准才切到 Build Mode": "4. confirm() で承認されたときだけ Build Mode に切り替える",
     "5. 限制同时最多一项 in_progress，再写入 harness.state.plan": "5. in_progress を同時に最大 1 件に制限してから harness.state.plan に保存",
+    "TODO：没有接收父级 signal，父 Agent 取消后子循环还会继续跑完": "TODO：親の signal を受け取っておらず、親 Agent のキャンセル後も子ループが最後まで実行される",
+    "TODO：逐个顺序等待，既没有并行，也没有把父级 signal 传下去": "TODO：順番に待機しており、並列実行も親 signal の伝播もしていない",
+    "为每个子 Agent 建独立的 AbortController，把父级取消传播下去": "子 Agent ごとに独立した AbortController を作り、親のキャンセルを伝播する",
+    "并行启动所有子 Agent，把父级 signal 传给每一个子任务": "すべての子 Agent を並列起動し、各タスクへ親 signal を渡す",
+    "每轮开始前检查取消信号，已取消就立即停止": "各ラウンド開始前にキャンセル信号を確認し、中断済みなら即座に停止する",
+    "把 signal 传给流式模型请求，取消时立即中断": "ストリーミング要求に signal を渡し、キャンセル時に即座に中断する",
+    "把 signal 透传给工具，工具再传给子循环": "ツールへ signal を渡し、子ループへ伝播できるようにする",
     "已写好：模拟每轮递增的时间戳，保证每次运行结果稳定": "用意済み：毎ターン増える疑似タイムスタンプ（実行結果を安定させるため）",
     "TODO：1. 每轮把时间戳写进 instructions，前缀从系统提示词就开始失效": "TODO：1. 毎ターン instructions にタイムスタンプを入れ、システムプロンプトからプレフィックスを崩している",
     "TODO：2. 轮次之间删掉工具，改动 tools 列表": "TODO：2. ターン間でツールを削除し、tools 一覧を変えている",

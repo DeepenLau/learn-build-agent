@@ -266,6 +266,46 @@ test('并行子 Agent 的步骤按时间交错时，仍然各自成组挂在对�
   assert.deepEqual((bg.calls[0].children![1].entries as TraceRound[]).map((r) => r.n), [1, 2]);
 });
 
+test('并行子 Agent 的模型与工具步骤按时间交错且中途被取消时，仍按启动顺序拆成两个独立分组', () => {
+  const rootQ = user('并行检查 src/price.js 和 src/tax.js');
+  const q1 = user('核对 src/price.js 和 test/price.test.js');
+  const q2 = user('核对 src/tax.js 和 test/tax.test.js');
+  const batch = { type: 'function_call', call_id: 'sp_par', name: 'spawn_parallel', arguments: '{"tasks":["price","tax"]}' };
+  const rd1 = { type: 'function_call', call_id: 'rd1', name: 'read', arguments: '{"path":"src/price.js"}' };
+  const rd2 = { type: 'function_call', call_id: 'rd2', name: 'read', arguments: '{"path":"src/tax.js"}' };
+  const rd1Out = { type: 'function_call_output', call_id: 'rd1', output: 'formatMoney' };
+  const rd2Out = { type: 'function_call_output', call_id: 'rd2', output: 'calcTax' };
+
+  // child-1 先启动，但 child-2 的工具步骤和取消步骤先发生；父 Agent 因取消没有第 2 轮
+  const entries = groupTrace([
+    scopedModel(1, { agentId: 'parent' }, [rootQ], [batch]),
+    scopedModel(2, { agentId: 'child-1', parentCallId: 'sp_par', agentRole: 'explorer' }, [q1], [rd1]),
+    scopedModel(3, { agentId: 'child-2', parentCallId: 'sp_par', agentRole: 'explorer' }, [q2], [rd2]),
+    scopedTool(4, { agentId: 'child-2', parentCallId: 'sp_par', agentRole: 'explorer', callId: 'rd2' }, 'fs.readFileSync'),
+    scopedModel(5, { agentId: 'child-2', parentCallId: 'sp_par', agentRole: 'explorer' }, [q2, rd2, rd2Out], [], '请求被取消（AbortError）'),
+    scopedTool(6, { agentId: 'child-1', parentCallId: 'sp_par', agentRole: 'explorer', callId: 'rd1' }, 'fs.readFileSync'),
+    scopedModel(7, { agentId: 'child-1', parentCallId: 'sp_par', agentRole: 'explorer' }, [q1, rd1, rd1Out], [], '请求被取消（AbortError）'),
+  ]);
+
+  assert.equal(entries.length, 1);
+  const parentGroup = roundCalls(entries, 0);
+  assert.equal(parentGroup.loose.length, 0);
+  assert.equal(countSubAgents([parentGroup]), 2);
+
+  const children = parentGroup.calls[0].children;
+  assert.equal(children?.length, 2);
+  // 保持启动顺序（child-1 在前，child-2 在后），不按完成/取消时间重排
+  assert.deepEqual(children!.map((c) => c.agentId), ['child-1', 'child-2']);
+
+  const [c1, c2] = children!;
+  assert.deepEqual((c1.entries as TraceRound[]).map((r) => r.n), [1, 2]);
+  assert.deepEqual((c2.entries as TraceRound[]).map((r) => r.n), [1, 2]);
+  assert.deepEqual(c1.groups[0]!.calls[0].ops.map((o) => o.n), [6]);
+  assert.deepEqual(c2.groups[0]!.calls[0].ops.map((o) => o.n), [4]);
+  assert.equal((c1.entries[1] as TraceRound).attempts[0].error, '请求被取消（AbortError）');
+  assert.equal((c2.entries[1] as TraceRound).attempts[0].error, '请求被取消（AbortError）');
+});
+
 test('harnessSnapshots 只提取学员代码写进 harness.state 的字段，不伪造未写入的内容', () => {
   assert.deepEqual(harnessSnapshots([model(1, [user('你好')])]), []);
 

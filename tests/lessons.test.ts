@@ -442,10 +442,14 @@ test('agent-harness 每一课已提供的函数都能预览，卡片代码都能
   const loop02 = providedPreviews(course.lessons['tail-reminder']).find((p) => p.name === 'agentLoop')?.code ?? '';
   const loop51 = providedPreviews(course.lessons['spawn-agent']).find((p) => p.name === 'agentLoop')?.code ?? '';
   const loop52 = providedPreviews(course.lessons['agent-types']).find((p) => p.name === 'agentLoop')?.code ?? '';
+  const loop53 = providedPreviews(course.lessons['parallel-abort']).find((p) => p.name === 'agentLoop')?.code ?? '';
   assert.doesNotMatch(loop01, /transformContext/);
   assert.match(loop02, /transformContext\?: .*; \/\/ 0\.2 起/);
   assert.doesNotMatch(loop51, /\brole\?:/);
   assert.match(loop52, /role\?: string; \/\/ 5\.2 起/);
+  assert.doesNotMatch(loop52, /\bsignal\?:/);
+  assert.match(loop53, /signal\?: AbortSignal; \/\/ 5\.3 起/);
+  assert.match(loop53, /\/\/ 5\.3 起：/);
   const harness02 = providedPreviews(course.lessons['tail-reminder']).find((p) => p.name === 'createHarness');
   assert.equal(harness02?.from?.id, 'hook-pipeline');
   assert.match(harness02?.code ?? '', /\/\/ 0\.2 起：/);

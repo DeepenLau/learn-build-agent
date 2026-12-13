@@ -93,20 +93,33 @@ export const HARNESS_RUNTIME = String.raw`
   }
 
   async function streamResponse(request, onText, requestOptions) {
+    var opts = requestOptions;
+    if (typeof onText === 'object' && onText !== null && !requestOptions) {
+      opts = onText;
+      onText = undefined;
+    }
+    var signal = opts && opts.signal;
+    if (signal && signal.aborted) throw kit.abortError();
     var print = !onText;
     if (print) onText = function (delta) { globalThis.process.stdout.write(delta); };
-    var stream = await new globalThis.__OpenAI().responses.create(Object.assign({}, request, { stream: true }), requestOptions);
+    var stream = await new globalThis.__OpenAI().responses.create(Object.assign({}, request, { stream: true }), opts);
     var response = null;
     for await (var event of stream) {
+      if (signal && signal.aborted) {
+        if (typeof stream.return === 'function') await stream.return();
+        throw kit.abortError();
+      }
       if (event && event.type === 'response.output_text.delta') onText(event.delta);
       if (event && event.type === 'response.completed') response = event.response;
     }
+    if (signal && signal.aborted) throw kit.abortError();
     if (print && response && response.output_text) globalThis.process.stdout.write('\n');
     return response;
   }
 
   var toSchema = function (t) { return { type: 'function', name: t.name, description: t.description, parameters: t.parameters }; };
   var agentSeq = 0;
+  var pendingToolScopes = [];
 
   // 记录 createHarness 建出来的 state，每轮模型循环结束后向轨迹上报快照（供 Harness 页签展示）
   var stateByHook = new WeakMap();
@@ -154,7 +167,7 @@ export const HARNESS_RUNTIME = String.raw`
 
   // ADR 0011：transformContext 只构造本次请求的 reqInput，绝不覆盖持久 input
   async function agentLoop(options) {
-    var parentScope = kit.currentScope();
+    var parentScope = kit.currentScope() || (pendingToolScopes.length === 1 ? pendingToolScopes[0] : null);
     var agentId = (options && options.agentId) || ('agent-' + (++agentSeq));
     var parentCallId = (options && options.parentCallId) || (parentScope && parentScope.callId) || undefined;
     var agentRole = (options && options.role) || (parentScope && parentScope.childRole) || undefined;
@@ -164,6 +177,7 @@ export const HARNESS_RUNTIME = String.raw`
   }
   async function runLoop(options, scope) {
     var input = options.input, tools = options.tools || [];
+    var signal = options && options.signal;
     var outsideScope = { agentId: scope.agentId, parentCallId: scope.parentCallId, agentRole: scope.agentRole, outside: true };
     var add = function (item) {
       input.push(item);
@@ -177,22 +191,28 @@ export const HARNESS_RUNTIME = String.raw`
       if (stepRef && st) stepRef.harnessState = safeSnapshot(st);
     };
     for (var step = 0; step < (options.maxSteps || 20); step++) {
+      if (signal && signal.aborted) throw kit.abortError();
       var reqInput = options.transformContext
         ? await kit.withScope(outsideScope, function () { return options.transformContext(input); })
         : input;
+      if (signal && signal.aborted) throw kit.abortError();
       var req = { model: options.model || 'gpt-4.1-mini', input: reqInput, tools: tools.map(toSchema) };
       if (options.instructions) req.instructions = options.instructions;
-      var response = await streamResponse(req, silent, { __trace: scope });
+      var reqOpts = signal ? { __trace: scope, signal: signal } : { __trace: scope };
+      var response = await streamResponse(req, silent, reqOpts);
       var roundStep = kit.lastModelStep ? kit.lastModelStep(scope.agentId) : null;
       reportState(roundStep);
+      if (signal && signal.aborted) throw kit.abortError();
       var calls = response.output.filter(function (item) { return item.type === 'function_call'; });
       if (calls.length === 0) {
         try {
           response.output.forEach(add);
           if (options.onStop) {
+            if (signal && signal.aborted) throw kit.abortError();
             var stopVerdict = await kit.withScope(outsideScope, function () {
               return options.onStop({ text: response.output_text, input: input, stopCount: stopCount, maxStops: maxStops });
             });
+            if (signal && signal.aborted) throw kit.abortError();
             if (stopVerdict && stopVerdict.block) {
               var reason = stopVerdict.reason ? String(stopVerdict.reason) : HT('stopGateDefaultReason', null, '停机门禁未通过，请继续修复。');
               if (stopCount < maxStops) {
@@ -217,6 +237,7 @@ export const HARNESS_RUNTIME = String.raw`
         }
       }
       for (var i = 0; i < calls.length; i++) {
+        if (signal && signal.aborted) throw kit.abortError();
         var call = calls[i], output = '', isError = false, args = {};
         var callScope = {
           agentId: scope.agentId,
@@ -225,6 +246,7 @@ export const HARNESS_RUNTIME = String.raw`
           callId: call.call_id,
           childRole: undefined
         };
+        pendingToolScopes.push(callScope);
         try {
           var tool = tools.find(function (t) { return t.name === call.name; });
           if (!tool) throw new Error(CT('errNoTool', { name: call.name }, '没有这个工具：' + call.name));
@@ -233,12 +255,18 @@ export const HARNESS_RUNTIME = String.raw`
           var verdict = options.beforeToolCall
             ? await kit.withScope(outsideScope, function () { return options.beforeToolCall({ toolName: call.name, input: args }); })
             : undefined;
+          if (signal && signal.aborted) throw kit.abortError();
           if (verdict && verdict.block) throw new Error(CT('errBlocked', { reason: verdict.reason }, '已拦截：' + verdict.reason));
-          output = String(await kit.withScope(callScope, function () { return tool.execute(args); }));
+          output = String(await kit.withScope(callScope, function () { return tool.execute(args, signal); }));
         } catch (err) {
+          if (signal && signal.aborted) throw (err && err.name === 'AbortError') ? err : kit.abortError();
           isError = true;
           output = 'Error: ' + err.message;
+        } finally {
+          var sIdx = pendingToolScopes.lastIndexOf(callScope);
+          if (sIdx >= 0) pendingToolScopes.splice(sIdx, 1);
         }
+        if (signal && signal.aborted) throw kit.abortError();
         if (options.afterToolCall) {
           var wasError = isError;
           try {
@@ -251,6 +279,7 @@ export const HARNESS_RUNTIME = String.raw`
               if (wasError && !isError && patch.output === undefined) output = output.replace(/^Error:\s*/, '');
             }
           } catch (err) {
+            if (signal && signal.aborted) throw (err && err.name === 'AbortError') ? err : kit.abortError();
             isError = true;
             output = 'Error: ' + err.message;
           }
@@ -494,7 +523,8 @@ export const HARNESS_RUNTIME = String.raw`
     taskExplore: hkw('taskExplore', /探索|依赖|梳理|总结/),
     taskDelegate: hkw('taskDelegate', /派|委派|交由/),
     taskAudit: hkw('taskAudit', /检查|汇报|排查/),
-    taskEndlessExplore: hkw('taskEndlessExplore', /持续深入|反复检查/)
+    taskEndlessExplore: hkw('taskEndlessExplore', /持续深入|反复检查/),
+    taskParallel: hkw('taskParallel', /并行|同时/)
   };
 
   function analyze(items, req) {
@@ -532,6 +562,7 @@ export const HARNESS_RUNTIME = String.raw`
     if (/\.env/.test(q)) return taskEnv;
     if (HK.taskPush.test(q)) return taskPush;
     if (HK.taskEndlessExplore.test(q)) return taskEndlessExplore;
+    if (/src\/price\.js/.test(q) && /src\/tax\.js/.test(q) && HK.taskParallel.test(q)) return taskParallelAudit;
     if (/explorer/i.test(q) && /src\/price\.js/.test(q) && HK.taskDelegate.test(q)) return taskDelegateExplorer;
     if (/src\/price\.js/.test(q) && /src\/cart\.js/.test(q) && /src\/tax\.js/.test(q) && HK.taskInspectModules.test(q)) return taskInspectAllModules;
     if (/src\/price\.js/.test(q) && /src\/tax\.js/.test(q) && HK.taskInspectModules.test(q)) return taskInspectModules;
@@ -546,6 +577,8 @@ export const HARNESS_RUNTIME = String.raw`
     if (/src\/cart\.js/.test(q) && /cartSummary/.test(q)) return taskPlanAgent;
     if (/src\/price\.js/.test(q) && /formatMoney/.test(q)) return taskExplainFormatMoney;
     if (/\b(CA|NY|TX|OR)\b/.test(q) && HK.taxTopic.test(q)) return taskTaxRegion;
+    if (/src\/price\.js/.test(q) && /test\/price\.test\.js/.test(q) && !/applyDiscount|formatMoney/.test(q)) return taskInspectPriceAndTest;
+    if (/src\/tax\.js/.test(q) && /test\/tax\.test\.js/.test(q) && !/calcTax|withTax/.test(q)) return taskInspectTaxAndTest;
     if (/src\/price\.js/.test(q) && !/src\/tax\.js/.test(q) && HK.taskAudit.test(q)) return taskAuditPrice;
     if (/src\/tax\.js/.test(q) && !/src\/price\.js/.test(q) && HK.taskAudit.test(q)) return taskAuditTax;
     if (/\bsrc\b/.test(q) && /\btest\b/.test(q) && HK.taskExplore.test(q)) return taskExploreProject;
@@ -1155,6 +1188,56 @@ export const HARNESS_RUNTIME = String.raw`
     return call('read', { path: targets[turn.length % targets.length] });
   }
 
+  function delayed(res, ms) {
+    res.delayMs = ms;
+    return res;
+  }
+
+  function taskParallelAudit(a, turn) {
+    if (!a.has('spawn_parallel')) return say(HT('needTool', { name: 'spawn_parallel' }, '我没有 spawn_parallel 工具，没法完成这个操作。'));
+    var sp = done(turn, 'spawn_parallel')[0];
+    if (!sp) {
+      return call('spawn_parallel', {
+        tasks: [
+          HT('parallelPriceTask', null, '核对 src/price.js 和 test/price.test.js 的实现与测试并汇总。'),
+          HT('parallelTaxTask', null, '核对 src/tax.js 和 test/tax.test.js 的实现与测试并汇总。')
+        ]
+      });
+    }
+    if (sp.error) return say(HT('subAgentFailed', { error: sp.output }, '子 Agent 执行失败：' + sp.output));
+    return say(HT('parallelParentDone', { summary: sp.output }, '并行检查完成：\n' + sp.output));
+  }
+
+  function taskInspectPriceAndTest(a, turn) {
+    if (!a.has('read')) return say(HT('needTool', { name: 'read' }, '我没有 read 工具，没法完成这个操作。'));
+    var priceDone = done(turn, 'read', 'src/price.js');
+    if (!okRead(turn, 'src/price.js')) {
+      if (priceDone.length) return say(HT('readFailed', { path: 'src/price.js', error: priceDone[priceDone.length - 1].output }, '读取 src/price.js 失败：' + priceDone[priceDone.length - 1].output));
+      return delayed(call('read', { path: 'src/price.js' }), 50);
+    }
+    var testDone = done(turn, 'read', 'test/price.test.js');
+    if (!okRead(turn, 'test/price.test.js')) {
+      if (testDone.length) return say(HT('readFailed', { path: 'test/price.test.js', error: testDone[testDone.length - 1].output }, '读取 test/price.test.js 失败：' + testDone[testDone.length - 1].output));
+      return delayed(call('read', { path: 'test/price.test.js' }), 180);
+    }
+    return delayed(say(HT('parallelPriceDone', null, 'src/price.js 导出 formatMoney、applyDiscount，test/price.test.js 覆盖了金额格式化与折扣计算。')), 180);
+  }
+
+  function taskInspectTaxAndTest(a, turn) {
+    if (!a.has('read')) return say(HT('needTool', { name: 'read' }, '我没有 read 工具，没法完成这个操作。'));
+    var taxDone = done(turn, 'read', 'src/tax.js');
+    if (!okRead(turn, 'src/tax.js')) {
+      if (taxDone.length) return say(HT('readFailed', { path: 'src/tax.js', error: taxDone[taxDone.length - 1].output }, '读取 src/tax.js 失败：' + taxDone[taxDone.length - 1].output));
+      return delayed(call('read', { path: 'src/tax.js' }), 50);
+    }
+    var testDone = done(turn, 'read', 'test/tax.test.js');
+    if (!okRead(turn, 'test/tax.test.js')) {
+      if (testDone.length) return say(HT('readFailed', { path: 'test/tax.test.js', error: testDone[testDone.length - 1].output }, '读取 test/tax.test.js 失败：' + testDone[testDone.length - 1].output));
+      return delayed(call('read', { path: 'test/tax.test.js' }), 180);
+    }
+    return delayed(say(HT('parallelTaxDone', null, 'src/tax.js 导出 calcTax、withTax，test/tax.test.js 覆盖了默认 8% 税率计算。')), 180);
+  }
+
   var itemChars = function (it) {
     if (!it) return 0;
     if (typeof it === 'string') return it.length;
@@ -1200,7 +1283,7 @@ export const HARNESS_RUNTIME = String.raw`
       if (payload && payload.projectFiles) INITIAL = payload.projectFiles;
       platform.setProject({ initialFiles: payload && payload.projectFiles });
     },
-    reset: function (p, hidden) { agentSeq = 0; lastHarnessState = null; prevRequestByAgent = Object.create(null); platform.reset(hidden); resetCatalogState(); },
+    reset: function (p, hidden) { agentSeq = 0; pendingToolScopes = []; lastHarnessState = null; prevRequestByAgent = Object.create(null); platform.reset(hidden); resetCatalogState(); },
     changes: platform.changes,
     cap: function () { return 30; },
     checkKit: checkKit
