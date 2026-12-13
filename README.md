@@ -18,6 +18,7 @@
 
 <p>
   <a href="#课程总览">课程总览</a> ·
+  <a href="#界面预览">界面预览</a> ·
   <a href="#核心特性">核心特性</a> ·
   <a href="#多语言支持">多语言支持</a> ·
   <a href="#快速开始">快速开始</a> ·
@@ -28,7 +29,7 @@
 
 <br />
 
-<img src="public/share.jpg" alt="Agent Lab 预览：课文、编辑器占位代码与行为检查" width="840" />
+<img src="docs/images/home.jpg" alt="Agent Lab 首页：课程介绍与课时页预览" width="840" />
 
 </div>
 
@@ -89,6 +90,16 @@
 | E | 选修（E1–E3） | 循环进度事件、只给人看的 diff、无界面模式下的确认策略 | 3 |
 
 </details>
+
+---
+
+## 界面预览
+
+| 提交后逐条查看检查结果 | 展开每次运行的执行轨迹 |
+| --- | --- |
+| <img src="docs/images/lesson-checks.jpg" alt="课时页：占位代码写完后提交，4 项检查全部通过" /> | <img src="docs/images/lesson-trace.jpg" alt="课时页轨迹面板：模型请求、get_weather 工具调用与结果" /> |
+
+<img src="docs/images/coding-agent.jpg" alt="《从零写一个 coding agent》课程页：mini pi 在 shop 项目中修复失败的测试" width="840" />
 
 ---
 
