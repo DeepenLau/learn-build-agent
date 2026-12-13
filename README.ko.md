@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5" />
   <img src="https://img.shields.io/badge/Sandbox-QuickJS_WASM-1f7a4d" alt="QuickJS WASM" />
   <img src="https://img.shields.io/badge/Courses-2%EA%B0%9C_%EC%BD%94%EC%8A%A4_%2F_78%EA%B0%9C_%EB%A0%88%EC%8A%A8-1a4be0" alt="2개 코스 / 78개 레슨" />
-  <img src="https://img.shields.io/badge/i18n-20_Languages-5a4be0" alt="20 Languages" />
+  <img src="https://img.shields.io/badge/i18n-6_Languages-5a4be0" alt="6 Languages" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1f7a4d" alt="MIT License" /></a>
 </p>
 
@@ -22,21 +22,7 @@
   <a href="README.en.md">English</a> ·
   <a href="README.ja.md">日本語</a> ·
   <strong>한국어</strong> ·
-  <a href="README.es.md">Español</a> ·
-  <a href="README.fr.md">Français</a> ·
-  <a href="README.de.md">Deutsch</a> ·
-  <a href="README.pt.md">Português</a> ·
-  <a href="README.ru.md">Русский</a> ·
-  <a href="README.ar.md">العربية</a> ·
-  <a href="README.hi.md">हिन्दी</a> ·
-  <a href="README.it.md">Italiano</a> ·
-  <a href="README.nl.md">Nederlands</a> ·
-  <a href="README.pl.md">Polski</a> ·
-  <a href="README.tr.md">Türkçe</a> ·
-  <a href="README.vi.md">Tiếng Việt</a> ·
-  <a href="README.th.md">ไทย</a> ·
-  <a href="README.id.md">Bahasa Indonesia</a> ·
-  <a href="README.uk.md">Українська</a>
+  <a href="README.es.md">Español</a>
 </p>
 
 <p>
@@ -133,41 +119,22 @@
 - **OpenAI Responses API 호환**: 레슨 안에서 `client.responses.create(...)`, `input`, `function_call`, `function_call_output`을 직접 작성하므로 공식 SDK로 옮길 때도 코드를 그대로 재사용할 수 있습니다. 실제 모델을 설정하면 요청이 본 사이트 서버를 거치지 않고 브라우저에서 대상 서비스로 직접 전송됩니다([ADR 0003](docs/adr/0003-transient-model-credentials.md) 참고).
 - **로컬 실행 가능한 수료 내보내기 패키지**: `build-agent` 8.1 수료 과제를 통과하면 `my-mini-agent.zip`(`mini-agent.ts`, `runtime.ts`, `checks.ts`, `README.md` 포함)을 한 번에 다운로드해 로컬의 `bun` 또는 `node`(Node.js 24+)로 바로 실행할 수 있습니다.
 - **회원가입 없는 로컬 전용 저장**: 학습 진행률, 코드 초안, 분할 창 너비, 힌트 펼침 상태는 모두 브라우저 `localStorage`에 저장되며 서버로 전송되지 않습니다.
-- **네이티브 다국어 지원**: [`next-intl`](https://next-intl.dev)(MIT)과 Next.js 16 `proxy.ts`를 기반으로 20개 주요 언어의 사이트 UI와 전체 78개 레슨 콘텐츠를 제공하며, 자동 언어 협상, 수동 전환 상태 유지, `hreflang` 메타데이터, 아랍어 RTL 레이아웃을 지원합니다.
+- **네이티브 다국어 지원**: [`next-intl`](https://next-intl.dev)(MIT)과 Next.js 16 `proxy.ts`를 기반으로 6개 언어의 사이트 UI, 전체 78개 레슨 콘텐츠 및 샌드박스 모의 런타임을 제공하며, 자동 언어 협상, 수동 전환 상태 유지, `hreflang` 메타데이터를 지원합니다.
 
 ---
 
 ## 다국어 지원
 
-이 프로젝트는 **20개 주요 언어**를 지원하며, 기본 언어는 **사용자의 브라우저 언어를 자동으로 따릅니다**(`src/proxy.ts`가 `Accept-Language` 헤더를 해석해 `/<locale>`로 리다이렉트하며, 아래 20개 언어에 포함되지 않으면 `en`으로 폴백합니다). 사용자가 언어 전환기에서 직접 언어를 바꾼 경우에만 `agent-lab-locale` 쿠키에 설정을 저장하므로, 다른 사람이 공유한 특정 언어 링크를 열어도 브라우저 기본 언어 설정이 덮어씌워지지 않습니다.
+이 프로젝트는 **6개 언어**를 지원하며, 기본 언어는 **사용자의 브라우저 언어를 자동으로 따릅니다**(`src/proxy.ts`가 `Accept-Language` 헤더를 해석해 `/<locale>`로 리다이렉트하며, 아래 6개 언어에 포함되지 않으면 `en`으로 폴백합니다). 사용자가 언어 전환기에서 직접 언어를 바꾼 경우에만 `agent-lab-locale` 쿠키에 설정을 저장하므로, 다른 사람이 공유한 특정 언어 링크를 열어도 브라우저 기본 언어 설정이 덮어씌워지지 않습니다.
 
-<details>
-<summary>지원하는 20개 언어 및 라우트 접두사 전체 보기</summary>
-
-| 코드 | 언어(원어 표기) | 라우트 예시 | 쓰기 방향 |
-| --- | --- | --- | :-: |
-| `zh-CN` | 简体中文 | `/zh-CN` | LTR |
-| `zh-TW` | 繁體中文 | `/zh-TW` | LTR |
-| `en` | English (기본 폴백) | `/en` | LTR |
-| `ja` | 日本語 | `/ja` | LTR |
-| `ko` | 한국어 | `/ko` | LTR |
-| `es` | Español | `/es` | LTR |
-| `fr` | Français | `/fr` | LTR |
-| `de` | Deutsch | `/de` | LTR |
-| `pt` | Português | `/pt` | LTR |
-| `ru` | Русский | `/ru` | LTR |
-| `ar` | العربية | `/ar` | **RTL** |
-| `hi` | हिन्दी | `/hi` | LTR |
-| `it` | Italiano | `/it` | LTR |
-| `nl` | Nederlands | `/nl` | LTR |
-| `pl` | Polski | `/pl` | LTR |
-| `tr` | Türkçe | `/tr` | LTR |
-| `vi` | Tiếng Việt | `/vi` | LTR |
-| `th` | ไทย | `/th` | LTR |
-| `id` | Bahasa Indonesia | `/id` | LTR |
-| `uk` | Українська | `/uk` | LTR |
-
-</details>
+| 코드 | 언어(원어 표기) | 라우트 예시 |
+| --- | --- | --- |
+| `zh-CN` | 简体中文 | `/zh-CN` |
+| `zh-TW` | 繁體中文 | `/zh-TW` |
+| `en` | English (기본 폴백) | `/en` |
+| `ja` | 日本語 | `/ja` |
+| `ko` | 한국어 | `/ko` |
+| `es` | Español | `/es` |
 
 ---
 
@@ -209,9 +176,9 @@ pnpm dev
 | 명령어 | 용도 |
 | --- | --- |
 | `pnpm dev` | 샌드박스 런타임을 준비하고 `4000`번 포트에서 개발 서버 시작 |
-| `pnpm build` | 샌드박스 런타임을 준비하고 프로덕션 번들 빌드(20개 언어 정적 프리렌더링 포함) |
+| `pnpm build` | 샌드박스 런타임을 준비하고 프로덕션 번들 빌드(6개 언어 정적 프리렌더링 포함) |
 | `pnpm start` | 프로덕션 서버 시작 |
-| `pnpm test` | 전체 테스트 실행(78개 전체 레슨 샌드박스 검증, 모의 shell, 트레이스, 세션, 실제 모델 브리지, 내보내기 패키지 및 20개 언어 i18n 검증) |
+| `pnpm test` | 전체 테스트 실행(78개 전체 레슨 샌드박스 검증, 모의 shell, 트레이스, 세션, 실제 모델 브리지, 내보내기 패키지 및 6개 언어 i18n 검증) |
 | `pnpm lint` | ESLint 코드 검사 실행 |
 | `pnpm typecheck` | Next.js 라우트 타입 생성 및 TypeScript 엄격 타입 검사 실행 |
 | `pnpm format:lessons` | Prettier로 모든 레슨의 시작 코드와 참고 구현 포맷팅 |
@@ -223,7 +190,7 @@ pnpm dev
 # coding-agent 코스의 모든 레슨만 검증
 COURSE=coding-agent pnpm exec tsx --test tests/lessons.test.ts
 
-# 20개 언어의 사전, 레슨 번역 구조 및 라우트 협상만 검증
+# 6개 언어의 사전, 레슨 번역 구조 및 라우트 협상만 검증
 pnpm exec tsx --test tests/i18n.test.ts
 ```
 
@@ -234,7 +201,7 @@ pnpm exec tsx --test tests/i18n.test.ts
 | 분류 | 선택 |
 | --- | --- |
 | 프레임워크 및 라우팅 | Next.js 16.5(App Router, `cacheComponents`, `partialPrefetching`, `proxy.ts`), React 19 |
-| 국제화(i18n) | `next-intl` v4(20개 언어 라우팅, 사전 온디맨드 로딩, RTL 지원) |
+| 국제화(i18n) | `next-intl` v4(6개 언어 라우팅, 사전 온디맨드 로딩) |
 | 스타일 및 컴포넌트 | Tailwind CSS v4(`@tailwindcss/turbopack`), Base UI + shadcn 컴포넌트, Lucide 아이콘, `react-resizable-panels` |
 | 샌드박스 및 실행 | `quickjs-emscripten`(Web Worker WASM), `ts-blank-space`, Zod v4, Prettier, `diff` |
 | 테스트 및 빌드 | Node.js 네이티브 테스트 러너(`tsx --test`), esbuild, TypeScript 5, ESLint 9 |
@@ -258,11 +225,12 @@ pnpm exec tsx --test tests/i18n.test.ts
 │   │   ├── site/                     # 소개 페이지 내비게이션, 미리보기 카드, 언어 전환기
 │   │   └── lessons/                  # 워크스페이스, 에디터, 트레이스/프로젝트/세션 패널, 실제 모델 설정
 │   ├── i18n/
-│   │   ├── config.ts                 # 20개 언어 메타데이터 및 쓰기 방향
+│   │   ├── config.ts                 # 6개 언어 메타데이터
 │   │   ├── routing.ts                # next-intl 라우팅 설정, 협상 및 hreflang 생성
 │   │   ├── request.ts                # next-intl 서버 요청 설정
-│   │   ├── messages/<locale>.json    # 20개 언어 UI 및 사이트 사전
-│   │   └── lessons/<locale>.json     # 19개 대상 언어의 코스/챕터/레슨 번역 오버레이
+│   │   ├── messages/<locale>.json    # 6개 언어 UI 및 사이트 사전
+│   │   ├── lessons/<locale>.json     # 5개 대상 언어의 코스/챕터/레슨 번역 오버레이
+│   │   └── runtime/<locale>.json     # 5개 대상 언어의 샌드박스 모의 런타임 및 코드 리터럴 사전
 │   └── lib/
 │       ├── courses.ts                # 사이트 코스 레지스트리
 │       └── lessons/

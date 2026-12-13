@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5" />
   <img src="https://img.shields.io/badge/Sandbox-QuickJS_WASM-1f7a4d" alt="QuickJS WASM" />
   <img src="https://img.shields.io/badge/Courses-2_%E3%82%B3%E3%83%BC%E3%82%B9_%2F_78_%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B3-1a4be0" alt="2 コース / 78 レッスン" />
-  <img src="https://img.shields.io/badge/i18n-20_Languages-5a4be0" alt="20 Languages" />
+  <img src="https://img.shields.io/badge/i18n-6_Languages-5a4be0" alt="6 Languages" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1f7a4d" alt="MIT License" /></a>
 </p>
 
@@ -22,21 +22,7 @@
   <a href="README.en.md">English</a> ·
   <strong>日本語</strong> ·
   <a href="README.ko.md">한국어</a> ·
-  <a href="README.es.md">Español</a> ·
-  <a href="README.fr.md">Français</a> ·
-  <a href="README.de.md">Deutsch</a> ·
-  <a href="README.pt.md">Português</a> ·
-  <a href="README.ru.md">Русский</a> ·
-  <a href="README.ar.md">العربية</a> ·
-  <a href="README.hi.md">हिन्दी</a> ·
-  <a href="README.it.md">Italiano</a> ·
-  <a href="README.nl.md">Nederlands</a> ·
-  <a href="README.pl.md">Polski</a> ·
-  <a href="README.tr.md">Türkçe</a> ·
-  <a href="README.vi.md">Tiếng Việt</a> ·
-  <a href="README.th.md">ไทย</a> ·
-  <a href="README.id.md">Bahasa Indonesia</a> ·
-  <a href="README.uk.md">Українська</a>
+  <a href="README.es.md">Español</a>
 </p>
 
 <p>
@@ -133,41 +119,22 @@
 - **OpenAI Responses API に準拠**：レッスン内で `client.responses.create(...)`、`input`、`function_call`、`function_call_output` をそのまま書くため、公式 SDK へ移行する際もコードをそのまま再利用できます。実モデル利用時はブラウザから対象エンドポイントへ直接通信し、本サイトのサーバーを経由しません（[ADR 0003](docs/adr/0003-transient-model-credentials.md) 参照）。
 - **ローカルで動く修了エクスポートパッケージ**：`build-agent` の修了課題 8.1 に合格すると、`my-mini-agent.zip`（`mini-agent.ts`、`runtime.ts`、`checks.ts`、`README.md` を同梱）をワンクリックでダウンロードでき、ローカルの `bun` や `node`（Node.js 24+）でそのまま実行できます。
 - **登録不要・完全ローカル保存**：学習進捗、コードの下書き、ペイン幅、ヒントの開閉状態はすべてブラウザの `localStorage` に保存され、サーバーには送信されません。
-- **ネイティブ多言語対応**：[`next-intl`](https://next-intl.dev)（MIT）と Next.js 16 の `proxy.ts` を採用し、20 の主要言語でサイト UI と全 78 レッスンを提供しています。言語の自動ネゴシエーション、手動切り替えの永続化、`hreflang` メタデータ、アラビア語の RTL レイアウトに対応しています。
+- **ネイティブ多言語対応**：[`next-intl`](https://next-intl.dev)（MIT）と Next.js 16 の `proxy.ts` を採用し、6 言語でサイト UI、全 78 レッスン、サンドボックスのモックランタイムを提供しています。言語の自動ネゴシエーション、手動切り替えの永続化、`hreflang` メタデータに対応しています。
 
 ---
 
 ## 多言語サポート
 
-本プロジェクトは **20 の主要言語**に対応しており、デフォルト言語は**ユーザーのブラウザ言語に自動追従**します（`src/proxy.ts` が `Accept-Language` を解析して `/<locale>` へリダイレクトし、対象外の場合は `en` にフォールバックします）。言語スイッチャーから手動で切り替えた場合のみ `agent-lab-locale` Cookie に設定が保存され、他人から共有された特定言語のリンクを開いただけではブラウザのデフォルト言語は上書きされません。
+本プロジェクトは **6 言語**に対応しており、デフォルト言語は**ユーザーのブラウザ言語に自動追従**します（`src/proxy.ts` が `Accept-Language` を解析して `/<locale>` へリダイレクトし、対象外の場合は `en` にフォールバックします）。言語スイッチャーから手動で切り替えた場合のみ `agent-lab-locale` Cookie に設定が保存され、他人から共有された特定言語のリンクを開いただけではブラウザのデフォルト言語は上書きされません。
 
-<details>
-<summary>対応している全 20 言語とルートプレフィックスを見る</summary>
-
-| コード | 言語（ネイティブ表記） | ルート例 | 書字方向 |
-| --- | --- | --- | :-: |
-| `zh-CN` | 简体中文 | `/zh-CN` | LTR |
-| `zh-TW` | 繁體中文 | `/zh-TW` | LTR |
-| `en` | English（フォールバック） | `/en` | LTR |
-| `ja` | 日本語 | `/ja` | LTR |
-| `ko` | 한국어 | `/ko` | LTR |
-| `es` | Español | `/es` | LTR |
-| `fr` | Français | `/fr` | LTR |
-| `de` | Deutsch | `/de` | LTR |
-| `pt` | Português | `/pt` | LTR |
-| `ru` | Русский | `/ru` | LTR |
-| `ar` | العربية | `/ar` | **RTL** |
-| `hi` | हिन्दी | `/hi` | LTR |
-| `it` | Italiano | `/it` | LTR |
-| `nl` | Nederlands | `/nl` | LTR |
-| `pl` | Polski | `/pl` | LTR |
-| `tr` | Türkçe | `/tr` | LTR |
-| `vi` | Tiếng Việt | `/vi` | LTR |
-| `th` | ไทย | `/th` | LTR |
-| `id` | Bahasa Indonesia | `/id` | LTR |
-| `uk` | Українська | `/uk` | LTR |
-
-</details>
+| コード | 言語（ネイティブ表記） | ルート例 |
+| --- | --- | --- |
+| `zh-CN` | 简体中文 | `/zh-CN` |
+| `zh-TW` | 繁體中文 | `/zh-TW` |
+| `en` | English（フォールバック） | `/en` |
+| `ja` | 日本語 | `/ja` |
+| `ko` | 한국어 | `/ko` |
+| `es` | Español | `/es` |
 
 ---
 
@@ -209,9 +176,9 @@ pnpm dev
 | コマンド | 用途 |
 | --- | --- |
 | `pnpm dev` | サンドボックスランタイムを準備し、`4000` 番ポートで開発サーバーを起動 |
-| `pnpm build` | サンドボックスランタイムを準備し、本番ビルドを実行（20 言語の静的プリレンダリングを含む） |
+| `pnpm build` | サンドボックスランタイムを準備し、本番ビルドを実行（6 言語の静的プリレンダリングを含む） |
 | `pnpm start` | 本番サーバーを起動 |
-| `pnpm test` | 全テストを実行（全 78 レッスンのサンドボックス検証、モック shell、トレース、セッション、実モデル連携、エクスポートパッケージ、20 言語 i18n チェック） |
+| `pnpm test` | 全テストを実行（全 78 レッスンのサンドボックス検証、モック shell、トレース、セッション、実モデル連携、エクスポートパッケージ、6 言語 i18n チェック） |
 | `pnpm lint` | ESLint によるコードチェックを実行 |
 | `pnpm typecheck` | Next.js のルート型を生成し、厳格な TypeScript 型チェックを実行 |
 | `pnpm format:lessons` | 全レッスンのスターターコードと参考実装を Prettier で整形 |
@@ -223,7 +190,7 @@ pnpm dev
 # coding-agent コースの全レッスンのみを検証
 COURSE=coding-agent pnpm exec tsx --test tests/lessons.test.ts
 
-# 20 言語の辞書・レッスン翻訳構造・ルートネゴシエーションのみを検証
+# 6 言語の辞書・レッスン翻訳構造・ルートネゴシエーションのみを検証
 pnpm exec tsx --test tests/i18n.test.ts
 ```
 
@@ -234,7 +201,7 @@ pnpm exec tsx --test tests/i18n.test.ts
 | カテゴリ | 採用技術 |
 | --- | --- |
 | フレームワーク＆ルーティング | Next.js 16.5（App Router、`cacheComponents`、`partialPrefetching`、`proxy.ts`）、React 19 |
-| 国際化（i18n） | `next-intl` v4（20 言語ルーティング、辞書のオンデマンド読み込み、RTL 対応） |
+| 国際化（i18n） | `next-intl` v4（6 言語ルーティング、辞書のオンデマンド読み込み） |
 | スタイル＆コンポーネント | Tailwind CSS v4（`@tailwindcss/turbopack`）、Base UI + shadcn コンポーネント、Lucide アイコン、`react-resizable-panels` |
 | サンドボックス＆実行 | `quickjs-emscripten`（Web Worker WASM）、`ts-blank-space`、Zod v4、Prettier、`diff` |
 | テスト＆ビルド | Node.js 標準テストランナー（`tsx --test`）、esbuild、TypeScript 5、ESLint 9 |
@@ -258,11 +225,12 @@ pnpm exec tsx --test tests/i18n.test.ts
 │   │   ├── site/                     # サイトナビゲーション、プレビューカード、言語スイッチャー
 │   │   └── lessons/                  # ワークスペース、エディタ、トレース／プロジェクト／セッションパネル、実モデル設定
 │   ├── i18n/
-│   │   ├── config.ts                 # 20 言語のメタデータと書字方向
+│   │   ├── config.ts                 # 6 言語のメタデータ
 │   │   ├── routing.ts                # next-intl ルーティング設定、ネゴシエーション、hreflang 生成
 │   │   ├── request.ts                # next-intl サーバー側リクエスト設定
-│   │   ├── messages/<locale>.json    # 20 言語の UI・サイト辞書
-│   │   └── lessons/<locale>.json     # 19 対象言語のコース／章／レッスン翻訳オーバーレイ
+│   │   ├── messages/<locale>.json    # 6 言語の UI・サイト辞書
+│   │   ├── lessons/<locale>.json     # 5 対象言語のコース／章／レッスン翻訳オーバーレイ
+│   │   └── runtime/<locale>.json     # 5 対象言語のサンドボックスモックランタイム＆コードリテラル辞書
 │   └── lib/
 │       ├── courses.ts                # サイト内コース一覧レジストリ
 │       └── lessons/

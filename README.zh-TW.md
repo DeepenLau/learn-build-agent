@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5" />
   <img src="https://img.shields.io/badge/Sandbox-QuickJS_WASM-1f7a4d" alt="QuickJS WASM" />
   <img src="https://img.shields.io/badge/Courses-2_%E9%96%80_%2F_78_%E8%AA%B2-1a4be0" alt="2 門課程 / 78 節課" />
-  <img src="https://img.shields.io/badge/i18n-20_Languages-5a4be0" alt="20 Languages" />
+  <img src="https://img.shields.io/badge/i18n-6_Languages-5a4be0" alt="6 Languages" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1f7a4d" alt="MIT License" /></a>
 </p>
 
@@ -22,21 +22,7 @@
   <a href="README.en.md">English</a> ·
   <a href="README.ja.md">日本語</a> ·
   <a href="README.ko.md">한국어</a> ·
-  <a href="README.es.md">Español</a> ·
-  <a href="README.fr.md">Français</a> ·
-  <a href="README.de.md">Deutsch</a> ·
-  <a href="README.pt.md">Português</a> ·
-  <a href="README.ru.md">Русский</a> ·
-  <a href="README.ar.md">العربية</a> ·
-  <a href="README.hi.md">हिन्दी</a> ·
-  <a href="README.it.md">Italiano</a> ·
-  <a href="README.nl.md">Nederlands</a> ·
-  <a href="README.pl.md">Polski</a> ·
-  <a href="README.tr.md">Türkçe</a> ·
-  <a href="README.vi.md">Tiếng Việt</a> ·
-  <a href="README.th.md">ไทย</a> ·
-  <a href="README.id.md">Bahasa Indonesia</a> ·
-  <a href="README.uk.md">Українська</a>
+  <a href="README.es.md">Español</a>
 </p>
 
 <p>
@@ -133,41 +119,22 @@
 - **與 OpenAI Responses API 對齊**：課內直接寫 `client.responses.create(...)`、`input`、`function_call`、`function_call_output`，程式碼遷移到官方 SDK 可直接沿用；設定真實模型時，請求從瀏覽器直發目標服務，不經過本站伺服器（見 [ADR 0003](docs/adr/0003-transient-model-credentials.md)）。
 - **結業本機可執行匯出包**：通過 `build-agent` 8.1 結業課後，可一鍵下載 `my-mini-agent.zip`（含 `mini-agent.ts`、`runtime.ts`、`checks.ts`、`README.md`），本機用 `bun` 或 `node`（Node.js 24+）直接執行。
 - **零註冊純本機儲存**：學習進度、程式碼草稿、分欄寬度與提示展開狀態都保存在瀏覽器 `localStorage` 中，不上傳伺服器。
-- **原生多語言支援**：基於 [`next-intl`](https://next-intl.dev)（MIT）與 Next.js 16 `proxy.ts`，涵蓋 20 種主流語言的網站介面與全部 78 節課內容，支援語言自動協商、手動切換持久化、`hreflang` 中繼資料以及阿拉伯語 RTL 排版。
+- **原生多語言支援**：基於 [`next-intl`](https://next-intl.dev)（MIT）與 Next.js 16 `proxy.ts`，涵蓋 6 種語言的網站介面、全部 78 節課內容與沙箱模擬執行環境，支援語言自動協商、手動切換持久化與 `hreflang` 中繼資料。
 
 ---
 
 ## 多語言支援
 
-專案支援 **20 種主流語言**，預設語言**自動跟隨使用者瀏覽器語言**（透過 `src/proxy.ts` 解析 `Accept-Language` 導向至 `/<locale>`；若瀏覽器語言不在以下 20 種之內則回退至 `en`）。僅當使用者透過語言切換器手動切換時，才會把偏好寫入 `agent-lab-locale` Cookie；直接開啟他人分享的特定語言連結不會覆蓋瀏覽器預設語言。
+專案支援 **6 種語言**，預設語言**自動跟隨使用者瀏覽器語言**（透過 `src/proxy.ts` 解析 `Accept-Language` 導向至 `/<locale>`；若瀏覽器語言不在以下 6 種之內則回退至 `en`）。僅當使用者透過語言切換器手動切換時，才會把偏好寫入 `agent-lab-locale` Cookie；直接開啟他人分享的特定語言連結不會覆蓋瀏覽器預設語言。
 
-<details>
-<summary>查看全部 20 種支援語言與路由前綴</summary>
-
-| 代碼 | 語言（原生名稱） | 路由範例 | 排版方向 |
-| --- | --- | --- | :-: |
-| `zh-CN` | 简体中文 | `/zh-CN` | LTR |
-| `zh-TW` | 繁體中文 | `/zh-TW` | LTR |
-| `en` | English（預設回退） | `/en` | LTR |
-| `ja` | 日本語 | `/ja` | LTR |
-| `ko` | 한국어 | `/ko` | LTR |
-| `es` | Español | `/es` | LTR |
-| `fr` | Français | `/fr` | LTR |
-| `de` | Deutsch | `/de` | LTR |
-| `pt` | Português | `/pt` | LTR |
-| `ru` | Русский | `/ru` | LTR |
-| `ar` | العربية | `/ar` | **RTL** |
-| `hi` | हिन्दी | `/hi` | LTR |
-| `it` | Italiano | `/it` | LTR |
-| `nl` | Nederlands | `/nl` | LTR |
-| `pl` | Polski | `/pl` | LTR |
-| `tr` | Türkçe | `/tr` | LTR |
-| `vi` | Tiếng Việt | `/vi` | LTR |
-| `th` | ไทย | `/th` | LTR |
-| `id` | Bahasa Indonesia | `/id` | LTR |
-| `uk` | Українська | `/uk` | LTR |
-
-</details>
+| 代碼 | 語言（原生名稱） | 路由範例 |
+| --- | --- | --- |
+| `zh-CN` | 简体中文 | `/zh-CN` |
+| `zh-TW` | 繁體中文 | `/zh-TW` |
+| `en` | English（預設回退） | `/en` |
+| `ja` | 日本語 | `/ja` |
+| `ko` | 한국어 | `/ko` |
+| `es` | Español | `/es` |
 
 ---
 
@@ -209,9 +176,9 @@ pnpm dev
 | 指令 | 用途 |
 | --- | --- |
 | `pnpm dev` | 準備沙箱執行環境並在 `4000` 埠啟動開發伺服器 |
-| `pnpm build` | 準備沙箱執行環境並建置正式環境產物（含 20 種語言的靜態預渲染） |
+| `pnpm build` | 準備沙箱執行環境並建置正式環境產物（含 6 種語言的靜態預渲染） |
 | `pnpm start` | 啟動正式環境伺服器 |
-| `pnpm test` | 執行全量測試（全部 78 節課沙箱驗證、模擬 shell、軌跡、工作階段、真實模型橋接、匯出包與 20 語言 i18n 檢查） |
+| `pnpm test` | 執行全量測試（全部 78 節課沙箱驗證、模擬 shell、軌跡、工作階段、真實模型橋接、匯出包與 6 語言 i18n 檢查） |
 | `pnpm lint` | 執行 ESLint 程式碼檢查 |
 | `pnpm typecheck` | 產生 Next.js 路由型別並執行 TypeScript 嚴格型別檢查 |
 | `pnpm format:lessons` | 用 Prettier 格式化所有單元的起始程式碼與參考實作 |
@@ -223,7 +190,7 @@ pnpm dev
 # 僅驗證 coding-agent 課程的全部單元
 COURSE=coding-agent pnpm exec tsx --test tests/lessons.test.ts
 
-# 僅驗證 20 種語言的詞典、課程翻譯結構與路由協商
+# 僅驗證 6 種語言的詞典、課程翻譯結構與路由協商
 pnpm exec tsx --test tests/i18n.test.ts
 ```
 
@@ -234,7 +201,7 @@ pnpm exec tsx --test tests/i18n.test.ts
 | 分類 | 選型 |
 | --- | --- |
 | 框架與路由 | Next.js 16.5（App Router、`cacheComponents`、`partialPrefetching`、`proxy.ts`）、React 19 |
-| 國際化 | `next-intl` v4（20 語言路由、詞典按需載入、RTL 支援） |
+| 國際化 | `next-intl` v4（6 語言路由、詞典按需載入） |
 | 樣式與元件 | Tailwind CSS v4（`@tailwindcss/turbopack`）、Base UI + shadcn 元件、Lucide 圖示、`react-resizable-panels` |
 | 沙箱與執行 | `quickjs-emscripten`（Web Worker WASM）、`ts-blank-space`、Zod v4、Prettier、`diff` |
 | 測試與建置 | Node.js 原生測試執行器（`tsx --test`）、esbuild、TypeScript 5、ESLint 9 |
@@ -258,11 +225,12 @@ pnpm exec tsx --test tests/i18n.test.ts
 │   │   ├── site/                     # 展示頁導覽、示意卡片與語言切換器
 │   │   └── lessons/                  # 工作區、編輯器、軌跡/專案/工作階段面板、真實模型設定
 │   ├── i18n/
-│   │   ├── config.ts                 # 20 種語言中繼資料與排版方向
+│   │   ├── config.ts                 # 6 種語言中繼資料
 │   │   ├── routing.ts                # next-intl 路由設定、協商與 hreflang 產生
 │   │   ├── request.ts                # next-intl 伺服端請求設定
-│   │   ├── messages/<locale>.json    # 20 種語言的 UI 與網站詞典
-│   │   └── lessons/<locale>.json     # 19 種目標語言的課程/章節/單元翻譯疊加層
+│   │   ├── messages/<locale>.json    # 6 種語言的 UI 與網站詞典
+│   │   ├── lessons/<locale>.json     # 5 種目標語言的課程/章節/單元翻譯疊加層
+│   │   └── runtime/<locale>.json     # 5 種目標語言的沙箱模擬執行環境與程式碼字面量詞典
 │   └── lib/
 │       ├── courses.ts                # 網站課程登記表
 │       └── lessons/

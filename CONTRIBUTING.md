@@ -23,10 +23,11 @@ Open [http://localhost:4000](http://localhost:4000) to preview the site locally.
   - Course 1 (`build-agent`) lessons live in `src/lib/lessons/chapters/`.
   - Course 2 (`coding-agent`) lessons and virtual project runtime live in `src/lib/lessons/coding/`.
   - After editing starter or practice code, run `pnpm format:lessons` so Prettier formatting matches test assertions.
-- **Translations (20 languages)**:
+- **Translations (6 languages)**:
   - UI dictionaries live in `src/i18n/messages/<locale>.json`.
   - Course, chapter, lesson, and code-comment overlays live in `src/i18n/lessons/<locale>.json`.
-  - Run `pnpm exec tsx --test tests/i18n.test.ts` to validate key parity, placeholder tokens, HTML tag balance, and code-comment coverage across all 20 locales.
+  - Runtime & starter/check string packs live in `src/i18n/runtime/<locale>.json`.
+  - Run `pnpm exec tsx --test tests/i18n.test.ts` to validate key parity, placeholder tokens, HTML tag balance, code-comment coverage, and runtime packs across all 6 locales.
 - **Commits**: Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `chore:`, `test:`, etc.).
 
 ## Before Opening a Pull Request

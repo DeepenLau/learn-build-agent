@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5" />
   <img src="https://img.shields.io/badge/Sandbox-QuickJS_WASM-1f7a4d" alt="QuickJS WASM" />
   <img src="https://img.shields.io/badge/Courses-2_courses_%2F_78_lessons-1a4be0" alt="2 Courses / 78 Lessons" />
-  <img src="https://img.shields.io/badge/i18n-20_Languages-5a4be0" alt="20 Languages" />
+  <img src="https://img.shields.io/badge/i18n-6_Languages-5a4be0" alt="6 Languages" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1f7a4d" alt="MIT License" /></a>
 </p>
 
@@ -22,21 +22,7 @@
   <strong>English</strong> ·
   <a href="README.ja.md">日本語</a> ·
   <a href="README.ko.md">한국어</a> ·
-  <a href="README.es.md">Español</a> ·
-  <a href="README.fr.md">Français</a> ·
-  <a href="README.de.md">Deutsch</a> ·
-  <a href="README.pt.md">Português</a> ·
-  <a href="README.ru.md">Русский</a> ·
-  <a href="README.ar.md">العربية</a> ·
-  <a href="README.hi.md">हिन्दी</a> ·
-  <a href="README.it.md">Italiano</a> ·
-  <a href="README.nl.md">Nederlands</a> ·
-  <a href="README.pl.md">Polski</a> ·
-  <a href="README.tr.md">Türkçe</a> ·
-  <a href="README.vi.md">Tiếng Việt</a> ·
-  <a href="README.th.md">ไทย</a> ·
-  <a href="README.id.md">Bahasa Indonesia</a> ·
-  <a href="README.uk.md">Українська</a>
+  <a href="README.es.md">Español</a>
 </p>
 
 <p>
@@ -133,41 +119,22 @@ The site currently includes **2 standalone courses totaling 78 lessons** (5–10
 - **Aligned with the OpenAI Responses API**: Write `client.responses.create(...)`, `input`, `function_call`, and `function_call_output` directly so lesson code ports cleanly to the official SDK. When using a real model, requests go straight from the browser to the target endpoint without passing through our servers (see [ADR 0003](docs/adr/0003-transient-model-credentials.md)).
 - **Runnable local capstone export**: After passing `build-agent` capstone 8.1, download `my-mini-agent.zip` (containing `mini-agent.ts`, `runtime.ts`, `checks.ts`, and `README.md`) in one click and run it locally with `bun` or `node` (Node.js 24+).
 - **Zero-signup local-only storage**: Progress, code drafts, split-pane widths, and hint states stay in browser `localStorage` and are never uploaded to a server.
-- **Native multilingual support**: Built on [`next-intl`](https://next-intl.dev) (MIT) and Next.js 16 `proxy.ts`, covering both the site UI and all 78 lessons across 20 major languages, with automatic locale negotiation, persistent manual switching, `hreflang` metadata, and Arabic RTL layout.
+- **Native multilingual support**: Built on [`next-intl`](https://next-intl.dev) (MIT) and Next.js 16 `proxy.ts`, covering the site UI, all 78 lessons, and the sandbox mock runtime across 6 languages, with automatic locale negotiation, persistent manual switching, and `hreflang` metadata.
 
 ---
 
 ## Multilingual Support
 
-The project supports **20 major languages** and **automatically follows the user's browser language** by default (`src/proxy.ts` parses `Accept-Language` and redirects to `/<locale>`, falling back to `en` if unsupported). A preference is stored in the `agent-lab-locale` cookie only when the user manually switches via the language switcher; opening a shared link in another language does not overwrite the browser default.
+The project supports **6 languages** and **automatically follows the user's browser language** by default (`src/proxy.ts` parses `Accept-Language` and redirects to `/<locale>`, falling back to `en` if unsupported). A preference is stored in the `agent-lab-locale` cookie only when the user manually switches via the language switcher; opening a shared link in another language does not overwrite the browser default.
 
-<details>
-<summary>View all 20 supported languages and route prefixes</summary>
-
-| Code | Language (Native Name) | Example Route | Direction |
-| --- | --- | --- | :-: |
-| `zh-CN` | 简体中文 | `/zh-CN` | LTR |
-| `zh-TW` | 繁體中文 | `/zh-TW` | LTR |
-| `en` | English (fallback) | `/en` | LTR |
-| `ja` | 日本語 | `/ja` | LTR |
-| `ko` | 한국어 | `/ko` | LTR |
-| `es` | Español | `/es` | LTR |
-| `fr` | Français | `/fr` | LTR |
-| `de` | Deutsch | `/de` | LTR |
-| `pt` | Português | `/pt` | LTR |
-| `ru` | Русский | `/ru` | LTR |
-| `ar` | العربية | `/ar` | **RTL** |
-| `hi` | हिन्दी | `/hi` | LTR |
-| `it` | Italiano | `/it` | LTR |
-| `nl` | Nederlands | `/nl` | LTR |
-| `pl` | Polski | `/pl` | LTR |
-| `tr` | Türkçe | `/tr` | LTR |
-| `vi` | Tiếng Việt | `/vi` | LTR |
-| `th` | ไทย | `/th` | LTR |
-| `id` | Bahasa Indonesia | `/id` | LTR |
-| `uk` | Українська | `/uk` | LTR |
-
-</details>
+| Code | Language (Native Name) | Example Route |
+| --- | --- | --- |
+| `zh-CN` | 简体中文 | `/zh-CN` |
+| `zh-TW` | 繁體中文 | `/zh-TW` |
+| `en` | English (fallback) | `/en` |
+| `ja` | 日本語 | `/ja` |
+| `ko` | 한국어 | `/ko` |
+| `es` | Español | `/es` |
 
 ---
 
@@ -209,9 +176,9 @@ Legacy routes (such as `/learn/<lessonId>`, `/lessons`, and `/curriculum`) remai
 | Command | Purpose |
 | --- | --- |
 | `pnpm dev` | Prepare the sandbox runtime and start the dev server on port `4000` |
-| `pnpm build` | Prepare the sandbox runtime and build for production (including static prerendering for 20 languages) |
+| `pnpm build` | Prepare the sandbox runtime and build for production (including static prerendering for 6 languages) |
 | `pnpm start` | Start the production server |
-| `pnpm test` | Run the full test suite (all 78 lesson sandboxes, mock shell, traces, sessions, real-model bridge, export bundle, and 20-language i18n checks) |
+| `pnpm test` | Run the full test suite (all 78 lesson sandboxes, mock shell, traces, sessions, real-model bridge, export bundle, and 6-language i18n checks) |
 | `pnpm lint` | Run ESLint checks |
 | `pnpm typecheck` | Generate Next.js route types and run strict TypeScript type checking |
 | `pnpm format:lessons` | Format starter code and reference solutions for all lessons with Prettier |
@@ -223,7 +190,7 @@ Run targeted tests on demand:
 # Verify all lessons in the coding-agent course only
 COURSE=coding-agent pnpm exec tsx --test tests/lessons.test.ts
 
-# Verify dictionaries, lesson translation structure, and locale negotiation for all 20 languages
+# Verify dictionaries, lesson translation structure, and locale negotiation for all 6 languages
 pnpm exec tsx --test tests/i18n.test.ts
 ```
 
@@ -234,7 +201,7 @@ pnpm exec tsx --test tests/i18n.test.ts
 | Category | Choice |
 | --- | --- |
 | Framework & Routing | Next.js 16.5 (App Router, `cacheComponents`, `partialPrefetching`, `proxy.ts`), React 19 |
-| Internationalization | `next-intl` v4 (20-locale routing, on-demand message loading, RTL support) |
+| Internationalization | `next-intl` v4 (6-locale routing, on-demand message loading) |
 | Styling & Components | Tailwind CSS v4 (`@tailwindcss/turbopack`), Base UI + shadcn components, Lucide icons, `react-resizable-panels` |
 | Sandbox & Execution | `quickjs-emscripten` (Web Worker WASM), `ts-blank-space`, Zod v4, Prettier, `diff` |
 | Testing & Build | Node.js built-in test runner (`tsx --test`), esbuild, TypeScript 5, ESLint 9 |
@@ -258,11 +225,12 @@ pnpm exec tsx --test tests/i18n.test.ts
 │   │   ├── site/                     # Marketing nav, visual preview cards, and language switcher
 │   │   └── lessons/                  # Workspace, editor, trace/project/session panels, real-model settings
 │   ├── i18n/
-│   │   ├── config.ts                 # Metadata & text direction for all 20 languages
+│   │   ├── config.ts                 # Metadata for all 6 languages
 │   │   ├── routing.ts                # next-intl routing config, negotiation, and hreflang generation
 │   │   ├── request.ts                # next-intl server request configuration
-│   │   ├── messages/<locale>.json    # UI & site dictionaries for all 20 languages
-│   │   └── lessons/<locale>.json     # Course/chapter/lesson translation overlays for 19 target languages
+│   │   ├── messages/<locale>.json    # UI & site dictionaries for all 6 languages
+│   │   ├── lessons/<locale>.json     # Course/chapter/lesson translation overlays for 5 target languages
+│   │   └── runtime/<locale>.json     # Sandbox mock runtime & code literal packs for 5 target languages
 │   └── lib/
 │       ├── courses.ts                # Site course registry
 │       └── lessons/

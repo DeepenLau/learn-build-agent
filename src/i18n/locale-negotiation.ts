@@ -1,8 +1,8 @@
 import { DEFAULT_LOCALE, isLocale, LOCALES, type Locale } from './config';
 
 /**
- * Normalize an arbitrary BCP 47 language tag (e.g. `zh-HK`, `en-US`, `pt-BR`, `in`)
- * into one of the 20 supported locales, or `null` if unsupported.
+ * Normalize an arbitrary BCP 47 language tag (e.g. `zh-HK`, `en-US`, `es-MX`)
+ * into one of the 6 supported locales, or `null` if unsupported.
  */
 export function normalizeLocale(raw: string | undefined | null): Locale | null {
   if (!raw) return null;
@@ -26,8 +26,6 @@ export function normalizeLocale(raw: string | undefined | null): Locale | null {
     }
     return 'zh-CN';
   }
-
-  if (lower === 'in' || lower.startsWith('in-')) return 'id';
 
   const base = lower.split('-')[0];
   if (isLocale(base)) return base;
