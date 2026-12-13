@@ -6,7 +6,7 @@
       "catalogIntro": "每堂課都是一段能直接執行的小程式碼。先執行看看它哪裡不對；再照著灰色提示寫幾行，提交後馬上知道對不對。模型是課程提供的模擬模型，不需要 API Key。"
     },
     "coding-agent": {
-      "title": "從 0 寫一個 coding agent",
+      "title": "從零寫一個 coding agent",
       "summary": "照著開源的 pi 寫一個能改程式碼的 Agent：讀檔案、精確替換、跑指令與測試、讀 AGENTS.md、壓縮上下文、將工作階段存成 JSONL。最後組裝成一個 mini pi，它能自己把練習專案裡沒通過的測試修好。",
       "catalogIntro": "每堂課都是一段能直接執行的小程式碼。Agent 操作的是放在記憶體裡的小專案 shop，npm test 會真的執行。模型是課程提供的模擬模型，不需要 API Key。"
     }

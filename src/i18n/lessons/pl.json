@@ -6,7 +6,7 @@
       "catalogIntro": "Każda lekcja to mały fragment kodu gotowy do uruchomienia. Najpierw go uruchom i zobacz, co nie działa; potem dopisz kilka linijek według szarych podpowiedzi i od razu sprawdź rozwiązanie. Kurs używa wbudowanego modelu symulowanego — klucz API nie jest potrzebny."
     },
     "coding-agent": {
-      "title": "Napisz coding agenta od zera",
+      "title": "Napisz coding agenta od podstaw",
       "summary": "Wzorem otwartoźródłowego pi budujesz agenta, który modyfikuje kod: czyta pliki, robi dokładne zamiany tekstu, uruchamia polecenia i testy, wczytuje AGENTS.md, kompresuje kontekst i zapisuje sesję jako JSONL. Na koniec składasz własne mini pi, które samo naprawia nieprzechodzące testy w projekcie ćwiczebnym.",
       "catalogIntro": "Każda lekcja to mały fragment kodu gotowy do uruchomienia. Agent operuje na małym projekcie shop trzymanym w pamięci, a npm test wykonuje się naprawdę. Kurs używa wbudowanego modelu symulowanego — klucz API nie jest potrzebny."
     }

@@ -6,7 +6,7 @@
       "catalogIntro": "Elke les bestaat uit een kort stukje code dat je direct kunt uitvoeren. Draai het eerst en kijk wat er misgaat; typ daarna met behulp van de grijze hints een paar regels bij en zie na het indienen meteen of het klopt. Het model is een gesimuleerd model van de cursus, dus je hebt geen API-key nodig."
     },
     "coding-agent": {
-      "title": "Een coding agent bouwen vanaf nul",
+      "title": "Een coding agent vanaf nul bouwen",
       "summary": "Bouw naar voorbeeld van het open-source project pi een agent die code kan aanpassen: bestanden lezen, exact vervangen, commando's en tests draaien, AGENTS.md lezen, context comprimeren en sessies opslaan als JSONL. Tot slot zet je alles samen tot een mini pi die zelf falende tests in het oefenproject repareert.",
       "catalogIntro": "Elke les bestaat uit een kort stukje code dat je direct kunt uitvoeren. De agent werkt op het kleine in-memory project shop, en npm test wordt echt uitgevoerd. Het model is een gesimuleerd model van de cursus, dus je hebt geen API-key nodig."
     }
