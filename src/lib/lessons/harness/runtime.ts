@@ -164,6 +164,34 @@ export const HARNESS_RUNTIME = String.raw`
     return { state: state, beforeToolCall: beforeToolCall, transformContext: transformContext };
   }
 
+  function parseFrontmatter(raw) {
+    var match = String(raw || '').match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+    if (!match) return { meta: {}, body: String(raw || '') };
+    var meta = {};
+    var lines = match[1].split(/\r?\n/);
+    for (var i = 0; i < lines.length; i++) {
+      var idx = lines[i].indexOf(':');
+      if (idx > 0) meta[lines[i].slice(0, idx).trim()] = lines[i].slice(idx + 1).trim();
+    }
+    return { meta: meta, body: match[2].trim() };
+  }
+
+  function buildSkillIndex(skillsDir) {
+    if (!fs.existsSync(skillsDir)) return '';
+    var lines = [];
+    var entries = fs.readdirSync(skillsDir).sort();
+    for (var i = 0; i < entries.length; i++) {
+      var file = path.join(skillsDir, entries[i], 'SKILL.md');
+      if (!fs.existsSync(file)) continue;
+      var parsed = parseFrontmatter(fs.readFileSync(file, 'utf8'));
+      if (parsed.meta.name && parsed.meta.description) {
+        lines.push('- ' + parsed.meta.name + ': ' + parsed.meta.description);
+      }
+    }
+    if (lines.length === 0) return '';
+    return '<available_skills>\n' + lines.join('\n') + '\n</available_skills>';
+  }
+
   // ---------------- 模拟模型：按第 0 章任务规则回答 ----------------
   var relPath = function (p) { return String(p || '').replace(CWD + '/', '').replace(/^\.\//, ''); };
   var isErr = function (o) { return /^\s*(Error\b|错误)/.test(o); };
@@ -171,7 +199,8 @@ export const HARNESS_RUNTIME = String.raw`
   var HK = {
     blocked: hkw('blocked', /拦截|blocked/i),
     taskPush: hkw('taskPush', /推送|git push/i),
-    taskInspectModules: hkw('taskInspectModules', /导出|总结/)
+    taskInspectModules: hkw('taskInspectModules', /导出|总结/),
+    taxTopic: hkw('taxTopic', /税|计税|tax/i)
   };
 
   function analyze(items, req) {
@@ -205,22 +234,24 @@ export const HARNESS_RUNTIME = String.raw`
     if (/\.env/.test(q)) return taskEnv;
     if (HK.taskPush.test(q)) return taskPush;
     if (/src\/price\.js/.test(q) && /src\/tax\.js/.test(q) && HK.taskInspectModules.test(q)) return taskInspectModules;
+    if (/src\/price\.js/.test(q) && /formatMoney/.test(q)) return taskExplainFormatMoney;
+    if (/\b(CA|NY|TX|OR)\b/.test(q) && HK.taxTopic.test(q)) return taskTaxRegion;
     return null;
   }
 
   function respond(items, req) {
     var a = analyze(items, req);
-    var task = null, taskIdx = -1;
+    var task = null, taskIdx = -1, taskText = '';
     for (var k = a.users.length - 1; k >= 0 && !task; k--) {
       if (isReminder(a.users[k].text)) continue;
       var hit = matchTask(a.users[k].text);
-      if (hit) { task = hit; taskIdx = a.users[k].i; }
+      if (hit) { task = hit; taskIdx = a.users[k].i; taskText = a.users[k].text; }
     }
     var nonReminders = a.users.filter(function (u) { return !isReminder(u.text); });
     var q = nonReminders.length ? nonReminders[nonReminders.length - 1].text : (a.users.length ? a.users[a.users.length - 1].text : '');
     if (!task) return say(HT('mockFallback', { q: q.slice(0, 40) }, '（模拟模型）收到：「' + q.slice(0, 40) + '」。模拟模型只认识课程里出现过的几类任务。'));
     var turn = a.obs.filter(function (o) { return o.i > taskIdx; });
-    return task(a, turn);
+    return task(a, turn, taskText);
   }
 
   function taskEnv(a, turn) {
@@ -260,6 +291,58 @@ export const HARNESS_RUNTIME = String.raw`
     return say(HT('inspectSummary', null, 'src/price.js 导出 formatMoney、applyDiscount；src/tax.js 导出 calcTax、withTax。'));
   }
 
+  function taskExplainFormatMoney(a, turn) {
+    if (!a.has('read')) return say(HT('needTool', { name: 'read' }, '我没有 read 工具，没法完成这个操作。'));
+    var priceDone = done(turn, 'read', 'src/price.js');
+    if (!okRead(turn, 'src/price.js')) {
+      if (priceDone.length) return say(HT('readFailed', { path: 'src/price.js', error: priceDone[priceDone.length - 1].output }, '读取 src/price.js 失败：' + priceDone[priceDone.length - 1].output));
+      return call('read', { path: 'src/price.js' });
+    }
+    return say(HT('formatMoneyExplain', null, 'src/price.js 中的 formatMoney(cents) 接收以分为单位的整数金额，除以 100 后格式化为两位小数的美元字符串（如 1250 -> "$12.50"）。'));
+  }
+
+  function taskTaxRegion(a, turn, q) {
+    if (a.ins.indexOf('tax-rules') < 0) {
+      return say(HT('noTaxSkillIndex', null, '系统提示词里没有找到 tax-rules 技能索引，无法确认项目的计税规范。'));
+    }
+    var loaded = done(turn, 'load_skill').filter(function (o) { return o.args && o.args.name === 'tax-rules'; });
+    if (!loaded.length) {
+      if (!a.has('load_skill')) return say(HT('needTool', { name: 'load_skill' }, '我没有 load_skill 工具，没法完成这个操作。'));
+      return call('load_skill', { name: 'tax-rules' });
+    }
+    var loadObs = loaded[loaded.length - 1];
+    if (loadObs.error) {
+      return say(HT('skillLoadFailed', { name: 'tax-rules', error: loadObs.output }, '加载技能 tax-rules 失败：' + loadObs.output));
+    }
+    var knowsRef = loadObs.output.indexOf('references/tax-table.md') >= 0 || a.ins.indexOf('references/tax-table.md') >= 0;
+    if (!knowsRef) {
+      return say(HT('skillBodyMissing', { name: 'tax-rules' }, '已调用 load_skill("tax-rules")，但返回结果里没有包含正文规范，无法继续计算。'));
+    }
+    var dirMatch = loadObs.output.match(/((?:\/workspace\/billing\/)?\.agents\/skills\/tax-rules)/);
+    var tablePath = dirMatch ? dirMatch[1].replace(/\/+$/, '') + '/references/tax-table.md' : 'references/tax-table.md';
+    var okTable = okRead(turn, '.agents/skills/tax-rules/references/tax-table.md');
+    if (!okTable) {
+      var tried = done(turn, 'read').filter(function (o) { return String(o.args.path || '').indexOf('tax-table.md') >= 0; });
+      if (!tried.length) {
+        if (!a.has('read')) return say(HT('needTool', { name: 'read' }, '我没有 read 工具，没法完成这个操作。'));
+        return call('read', { path: tablePath });
+      }
+      var lastTry = tried[tried.length - 1];
+      return say(HT('refReadFailed', { path: lastTry.args.path, error: lastTry.output }, '无法读取参考文件 ' + lastTry.args.path + '：' + lastTry.output + '。缺少技能目录 baseDir，无法解析相对路径。'));
+    }
+    var regionMatch = q.match(/\b(CA|NY|TX|OR)\b/);
+    var region = regionMatch ? regionMatch[1] : 'CA';
+    var amtMatch = q.match(/(\d+)/);
+    var cents = amtMatch ? Number(amtMatch[1]) : 10000;
+    var rowRe = new RegExp('\\|\\s*' + region + '\\s*\\|[^|]+\\|\\s*([\\d.]+%)\\s*\\|\\s*([\\d.]+)');
+    var row = okTable.output.match(rowRe);
+    var ratePct = row ? row[1] : '8.25%';
+    var rateDec = row ? row[2] : '0.0825';
+    var tax = Math.round(cents * Number(rateDec));
+    var dollars = '$' + (tax / 100).toFixed(2);
+    return say(HT('taxAnswer', { region: region, rate: ratePct, rateDec: rateDec, cents: cents, tax: tax, dollars: dollars }, '根据 tax-rules 和 references/tax-table.md，' + region + ' 的税率为 ' + ratePct + '（' + rateDec + '）。' + cents + ' 分商品的税额为 ' + tax + ' 分（' + dollars + '）。'));
+  }
+
   var itemChars = function (it) {
     if (!it) return 0;
     if (typeof it === 'string') return it.length;
@@ -277,12 +360,12 @@ export const HARNESS_RUNTIME = String.raw`
   });
 
   globalThis.__extendLessonRuntime({
-    names: ['fs', 'path', 'runCommand', 'confirm', 'readTool', 'lsTool', 'grepTool', 'writeTool', 'editTool', 'bashTool', 'agentLoop', 'streamResponse', 'buildSystemPrompt', 'loadContextFiles', 'createHarness'],
+    names: ['fs', 'path', 'runCommand', 'confirm', 'readTool', 'lsTool', 'grepTool', 'writeTool', 'editTool', 'bashTool', 'agentLoop', 'streamResponse', 'buildSystemPrompt', 'loadContextFiles', 'createHarness', 'parseFrontmatter', 'buildSkillIndex'],
     impl: {
       fs: fs, path: path, runCommand: runCommand, confirm: confirm,
       readTool: readTool, lsTool: lsTool, grepTool: grepTool, writeTool: writeTool, editTool: editTool, bashTool: bashTool,
       agentLoop: agentLoop, streamResponse: streamResponse, buildSystemPrompt: buildSystemPrompt, loadContextFiles: loadContextFiles,
-      createHarness: createHarness
+      createHarness: createHarness, parseFrontmatter: parseFrontmatter, buildSkillIndex: buildSkillIndex
     },
     respond: respond,
     validate: validate,
