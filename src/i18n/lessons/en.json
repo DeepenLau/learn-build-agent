@@ -2542,7 +2542,8 @@
         "createHarness.onStop": "Runs all extension onStop handlers and joins every blocking reason",
         "agentLoop.role": "Tags this loop with a sub-agent role label displayed in the nested trace",
         "agentLoop.signal": "Cancellation signal that aborts streaming model calls and passes down to tools and child loops",
-        "agentLoop.compact": "Replaces persistent input with a compacted array when estimated tokens exceed the threshold"
+        "agentLoop.compact": "Replaces persistent input with a compacted array when estimated tokens exceed the threshold",
+        "createReviewGate.state": "Skips code review when stopping unapproved in Plan Mode"
       },
       "sim": {
         "readTool": "Reads file contents in the billing project.",
@@ -2557,7 +2558,9 @@
         "toolCatalog": "An in-memory catalog of 12 billing and ops tools (get_invoice, issue_refund, export_ledger, etc.) simulating a large toolset.",
         "createTools": "createTools(fs) returns the base [ls, read, grep, write, edit, bash] tools bound to the given filesystem.",
         "runProjectTests": "runProjectTests({ files?, only? }) runs project tests; pass files to test against an overlay file map.",
-        "z": "Zod imported via import { z } from \"zod\", supporting z.object / z.boolean() / z.array(z.string()) / safeParse()."
+        "z": "Zod imported via import { z } from \"zod\", supporting z.object / z.boolean() / z.array(z.string()) / safeParse().",
+        "loadContextFiles": "Walks up from cwd to load AGENTS.md / CLAUDE.md and returns { path, content }[].",
+        "buildSystemPrompt": "Combines tool summaries, guidelines, project context files, and cwd into a fixed system prompt."
       },
       "sinceFormat": "since {num}"
     }
@@ -3043,6 +3046,17 @@
     "用 Zod 约束审查输出结构：{ pass: boolean, issues: string[] }": "Validate reviewer output shape with Zod: { pass: boolean, issues: string[] }",
     "用干净上下文启动审查子 Agent，只提供需求与合并后的 diff": "Spawn the reviewer child with a clean context containing only the requirement and merged diff",
     "合并独立审查结论与真实全量测试结果，两者都通过才放行": "Combine independent review verdict with real full test results; allow stop only when both pass",
-    "接入审查停机门禁，最多打回两次后强制停止": "Attach the review stop gate and cap send-backs at 2 before forcing a stop"
+    "接入审查停机门禁，最多打回两次后强制停止": "Attach the review stop gate and cap send-backs at 2 before forcing a stop",
+    "已提供：第 0～6 章的全部扩展与工具（点开上方「已提供」查看来源实现）": "Provided: all extensions and tools from Chapters 0–6 (open \"Provided\" above to view source implementations)",
+    "TODO：写一条你自己的策略（Plan Mode 拦 merge_workers，且禁止往 src/ 写 console.log）": "TODO: write your own policy (block merge_workers in Plan Mode, and forbid writing console.log into src/)",
+    "TODO：组合第 0～6 章的扩展、工具与包含 AGENTS.md 和技能索引的系统提示词": "TODO: compose the Chapters 0–6 extensions, tools, and system prompt with AGENTS.md and the skill index",
+    "Plan Mode 下禁止直接合并；向 src/ 写入或编辑时禁止包含 console.log 调试语句": "Block merge_workers in Plan Mode; reject writes or edits to src/ containing console.log",
+    "拍下重构前的基线快照，并把第 0～6 章扩展与自定义策略组合成完整 Harness": "Capture the baseline snapshot and compose the Chapters 0–6 extensions with your custom policy",
+    "组装基础工具、审批工具、任务清单、按需技能和隔离并行合并工具": "Assemble base tools, plan approval, checklist, on-demand skills, and isolated parallel merge",
+    "拼出固定系统提示词：工具规则 + AGENTS.md + 技能索引": "Build a stable system prompt: tool rules + AGENTS.md + skill index",
+    "把四条事件点钩子和最多 2 次停机续跑上限全部接入 agentLoop": "Wire all four event hooks and a maxStops cap of 2 into agentLoop",
+    "平台提供的项目说明加载器（完整写法见《从零写一个 coding agent》第 4.2 课）": "Platform-provided context file loader (full version in \"Build a Coding Agent\" Lesson 4.2)",
+    "平台提供的系统提示词拼接器（完整写法见《从零写一个 coding agent》第 4.1 课）": "Platform-provided system prompt builder (full version in \"Build a Coding Agent\" Lesson 4.1)",
+    "Plan Mode 下未获批准停止时跳过审查": "Skip code review when stopping unapproved in Plan Mode"
   }
 }

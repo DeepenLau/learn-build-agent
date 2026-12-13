@@ -2542,7 +2542,8 @@
         "createHarness.onStop": "Ejecuta todos los onStop de las extensiones y combina los motivos de bloqueo",
         "agentLoop.role": "Etiqueta este bucle con el rol del subagente para mostrarlo en la traza anidada",
         "agentLoop.signal": "Señal de cancelación que detiene las peticiones en streaming y se propaga a herramientas y subbucles",
-        "agentLoop.compact": "Reemplaza el input persistente por un arreglo compactado cuando los tokens estimados superan el umbral"
+        "agentLoop.compact": "Reemplaza el input persistente por un arreglo compactado cuando los tokens estimados superan el umbral",
+        "createReviewGate.state": "Omite la revisión de código al detenerse sin aprobación en Plan Mode"
       },
       "sim": {
         "readTool": "Lee el contenido de un archivo en el proyecto billing.",
@@ -2557,7 +2558,9 @@
         "toolCatalog": "Catálogo en memoria de 12 herramientas de facturación y operaciones (get_invoice, issue_refund, export_ledger, etc.) para simular un conjunto grande de herramientas.",
         "createTools": "createTools(fs) devuelve las herramientas base [ls, read, grep, write, edit, bash] vinculadas al sistema de archivos indicado.",
         "runProjectTests": "runProjectTests({ files?, only? }) ejecuta las pruebas del proyecto; pasa files para probar sobre un mapa de archivos aislado.",
-        "z": "Zod importado con import { z } from \"zod\", con soporte para z.object / z.boolean() / z.array(z.string()) / safeParse()."
+        "z": "Zod importado con import { z } from \"zod\", con soporte para z.object / z.boolean() / z.array(z.string()) / safeParse().",
+        "loadContextFiles": "Sube desde cwd buscando AGENTS.md / CLAUDE.md y devuelve { path, content }[].",
+        "buildSystemPrompt": "Combina herramientas, reglas, instrucciones del proyecto y cwd en un prompt de sistema fijo."
       },
       "sinceFormat": "desde {num}"
     }
@@ -3043,6 +3046,17 @@
     "用 Zod 约束审查输出结构：{ pass: boolean, issues: string[] }": "Validar con Zod la estructura de revisión: { pass: boolean, issues: string[] }",
     "用干净上下文启动审查子 Agent，只提供需求与合并后的 diff": "Lanzar el subagente revisor con contexto limpio: solo el requisito y el diff combinado",
     "合并独立审查结论与真实全量测试结果，两者都通过才放行": "Combinar el veredicto independiente con las pruebas completas reales; aprobar solo si ambos pasan",
-    "接入审查停机门禁，最多打回两次后强制停止": "Conectar la puerta de revisión y limitar las devoluciones a un máximo de 2"
+    "接入审查停机门禁，最多打回两次后强制停止": "Conectar la puerta de revisión y limitar las devoluciones a un máximo de 2",
+    "已提供：第 0～6 章的全部扩展与工具（点开上方「已提供」查看来源实现）": "Provisto: todas las extensiones y herramientas de los capítulos 0–6 (abre \"Provisto\" arriba para ver su código)",
+    "TODO：写一条你自己的策略（Plan Mode 拦 merge_workers，且禁止往 src/ 写 console.log）": "TODO: escribe tu propia política (bloquea merge_workers en Plan Mode y prohíbe escribir console.log en src/)",
+    "TODO：组合第 0～6 章的扩展、工具与包含 AGENTS.md 和技能索引的系统提示词": "TODO: compone las extensiones y herramientas de los capítulos 0–6 con el prompt de sistema que incluye AGENTS.md y el índice de skills",
+    "Plan Mode 下禁止直接合并；向 src/ 写入或编辑时禁止包含 console.log 调试语句": "Bloquea merge_workers en Plan Mode y rechaza escrituras o ediciones en src/ con console.log",
+    "拍下重构前的基线快照，并把第 0～6 章扩展与自定义策略组合成完整 Harness": "Toma la instantánea base y compone las extensiones de los capítulos 0–6 con tu política personalizada",
+    "组装基础工具、审批工具、任务清单、按需技能和隔离并行合并工具": "Reúne herramientas base, aprobación de plan, lista de tareas, skills bajo demanda y fusión paralela aislada",
+    "拼出固定系统提示词：工具规则 + AGENTS.md + 技能索引": "Construye un prompt de sistema fijo: reglas de herramientas + AGENTS.md + índice de skills",
+    "把四条事件点钩子和最多 2 次停机续跑上限全部接入 agentLoop": "Conecta los cuatro ganchos de eventos y un límite maxStops de 2 en agentLoop",
+    "平台提供的项目说明加载器（完整写法见《从零写一个 coding agent》第 4.2 课）": "Cargador de instrucciones del proyecto provisto por la plataforma (versión completa en la lección 4.2 de Coding Agent)",
+    "平台提供的系统提示词拼接器（完整写法见《从零写一个 coding agent》第 4.1 课）": "Constructor de prompt de sistema provisto por la plataforma (versión completa en la lección 4.1 de Coding Agent)",
+    "Plan Mode 下未获批准停止时跳过审查": "Omite la revisión al detenerse sin aprobación en Plan Mode"
   }
 }

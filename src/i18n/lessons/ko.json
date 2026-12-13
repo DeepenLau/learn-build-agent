@@ -2542,7 +2542,8 @@
         "createHarness.onStop": "모든 확장의 onStop을 실행하고 차단 사유를 하나로 합칩니다",
         "agentLoop.role": "이 루프에 하위 Agent 역할 태그를 붙여 중첩 추적에 표시합니다",
         "agentLoop.signal": "취소 신호로, 발동 시 스트리밍 모델 요청을 중단하고 도구와 하위 루프로 전달합니다",
-        "agentLoop.compact": "예상 토큰이 임계값을 넘으면 압축된 배열로 영구 input을 교체합니다"
+        "agentLoop.compact": "예상 토큰이 임계값을 넘으면 압축된 배열로 영구 input을 교체합니다",
+        "createReviewGate.state": "Plan Mode에서 미승인 상태로 종료할 때 코드 리뷰를 건너뜁니다"
       },
       "sim": {
         "readTool": "billing 프로젝트의 파일 내용을 읽습니다.",
@@ -2557,7 +2558,9 @@
         "toolCatalog": "대규모 도구 세트를 시뮬레이션하는 12개의 인메모리 결제 및 운영 도구 카탈로그(get_invoice, issue_refund, export_ledger 등).",
         "createTools": "createTools(fs)는 지정한 파일 시스템에 바인딩된 [ls, read, grep, write, edit, bash] 기본 도구 세트를 반환합니다.",
         "runProjectTests": "runProjectTests({ files?, only? })는 프로젝트 테스트를 실행합니다. files를 전달하면 해당 파일 맵을 대상으로 실행합니다.",
-        "z": "import { z } from \"zod\"로 가져오는 Zod로 z.object / z.boolean() / z.array(z.string()) / safeParse()를 지원합니다."
+        "z": "import { z } from \"zod\"로 가져오는 Zod로 z.object / z.boolean() / z.array(z.string()) / safeParse()를 지원합니다.",
+        "loadContextFiles": "cwd에서 상위로 올라가며 AGENTS.md / CLAUDE.md를 찾아 { path, content }[]로 반환합니다.",
+        "buildSystemPrompt": "도구 요약, 가이드라인, 프로젝트 설명, cwd를 고정 시스템 프롬프트로 조합합니다."
       },
       "sinceFormat": "{num}부터"
     }
@@ -3043,6 +3046,17 @@
     "用 Zod 约束审查输出结构：{ pass: boolean, issues: string[] }": "Zod로 리뷰 출력 스키마 { pass: boolean, issues: string[] } 검증",
     "用干净上下文启动审查子 Agent，只提供需求与合并后的 diff": "요구사항과 병합 diff만 담은 깨끗한 컨텍스트로 리뷰 자식 Agent 실행",
     "合并独立审查结论与真实全量测试结果，两者都通过才放行": "독립 리뷰 판정과 실제 전체 테스트 결과를 합쳐 둘 다 통과해야 종료 허용",
-    "接入审查停机门禁，最多打回两次后强制停止": "리뷰 중단 게이트 연결 및 최대 2회 반려 후 강제 종료 설정"
+    "接入审查停机门禁，最多打回两次后强制停止": "리뷰 중단 게이트 연결 및 최대 2회 반려 후 강제 종료 설정",
+    "已提供：第 0～6 章的全部扩展与工具（点开上方「已提供」查看来源实现）": "제공됨: 0~6장의 모든 확장과 도구(위의 \"제공됨\"에서 원본 구현 확인)",
+    "TODO：写一条你自己的策略（Plan Mode 拦 merge_workers，且禁止往 src/ 写 console.log）": "TODO: 나만의 정책 작성 (Plan Mode에서 merge_workers 차단, src/에 console.log 작성 금지)",
+    "TODO：组合第 0～6 章的扩展、工具与包含 AGENTS.md 和技能索引的系统提示词": "TODO: 0~6장의 확장·도구와 AGENTS.md 및 스킬 인덱스가 포함된 시스템 프롬프트 조합",
+    "Plan Mode 下禁止直接合并；向 src/ 写入或编辑时禁止包含 console.log 调试语句": "Plan Mode에서는 merge_workers 차단; src/에 console.log가 포함된 쓰기·편집 차단",
+    "拍下重构前的基线快照，并把第 0～6 章扩展与自定义策略组合成完整 Harness": "리팩터링 전 기준 스냅샷을 찍고 0~6장 확장과 사용자 정책을 하나의 Harness로 조합",
+    "组装基础工具、审批工具、任务清单、按需技能和隔离并行合并工具": "기본 도구, 승인 도구, 작업 목록, 온디맨드 스킬, 격리 병렬 병합 도구 조립",
+    "拼出固定系统提示词：工具规则 + AGENTS.md + 技能索引": "고정 시스템 프롬프트 구성: 도구 규칙 + AGENTS.md + 스킬 인덱스",
+    "把四条事件点钩子和最多 2 次停机续跑上限全部接入 agentLoop": "4개 이벤트 훅과 최대 2회 정지 재시도 상한을 agentLoop에 연결",
+    "平台提供的项目说明加载器（完整写法见《从零写一个 coding agent》第 4.2 课）": "플랫폼 제공 프로젝트 설명 로더(전체 구현은 \"코딩 에이전트\" 4.2강 참고)",
+    "平台提供的系统提示词拼接器（完整写法见《从零写一个 coding agent》第 4.1 课）": "플랫폼 제공 시스템 프롬프트 생성기(전체 구현은 \"코딩 에이전트\" 4.1강 참고)",
+    "Plan Mode 下未获批准停止时跳过审查": "Plan Mode에서 미승인 상태로 종료할 때는 리뷰 건너뛰기"
   }
 }

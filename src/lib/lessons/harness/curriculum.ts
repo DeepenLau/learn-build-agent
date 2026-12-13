@@ -7,6 +7,7 @@ import { harnessChapter3 } from './chapter-3';
 import { harnessChapter4 } from './chapter-4';
 import { harnessChapter5 } from './chapter-5';
 import { harnessChapter6 } from './chapter-6';
+import { harnessChapter7 } from './chapter-7';
 import { harnessChapterE } from './chapter-e';
 
 // 《从零写一个 Agent Harness》的目录：第三列是已上线课时的 id。
@@ -86,7 +87,7 @@ export const harnessCurriculum: ChapterOutline[] = [
     n: 7,
     title: '结业',
     goal: '只给需求和检查，组装 mini-harness 并补上一条你自己的策略',
-    lessons: [['7.1', '组装 mini-harness']],
+    lessons: [['7.1', '组装 mini-harness', 'mini-harness']],
   },
   {
     n: 'E',
@@ -110,5 +111,6 @@ export const agentHarness = defineCourse('agent-harness', harnessCurriculum, {
   ...harnessChapter4,
   ...harnessChapter5,
   ...harnessChapter6,
+  ...harnessChapter7,
   ...harnessChapterE,
 });

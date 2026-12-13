@@ -240,6 +240,64 @@ function runProjectTests(options?: {
   return { pass: 0, fail: 0, total: 0, output: "" };
 }`;
 
+const LOAD_CONTEXT_FILES_SKETCH = `// 平台提供的项目说明加载器（完整写法见《从零写一个 coding agent》第 4.2 课）
+function loadContextFiles(cwd: string): { path: string; content: string }[] {
+  const found: { path: string; content: string }[] = [];
+  let dir = cwd;
+  for (;;) {
+    const name = ["AGENTS.md", "CLAUDE.md"].find((n) =>
+      fs.existsSync(path.join(dir, n)),
+    );
+    if (name) {
+      const file = path.join(dir, name);
+      found.unshift({ path: file, content: fs.readFileSync(file, "utf8") });
+    }
+    if (dir === "/") break;
+    dir = path.dirname(dir);
+  }
+  return found;
+}`;
+
+const BUILD_SYSTEM_PROMPT_SKETCH = `// 平台提供的系统提示词拼接器（完整写法见《从零写一个 coding agent》第 4.1 课）
+function buildSystemPrompt(
+  tools: { name: string; snippet?: string; description?: string; guidelines?: string[] }[],
+  cwd: string,
+  contextFiles?: { path: string; content: string }[],
+): string {
+  const toolLines = tools.map(
+    (t) => "- " + t.name + ": " + (t.snippet || t.description || ""),
+  );
+  const rules = tools
+    .flatMap((t) => t.guidelines || [])
+    .map((g) => "- " + g);
+  const parts = [
+    "你是运行在 mini pi 里的编程助手，帮用户查看文件、运行命令、修改代码。",
+    "",
+    "<tools>\\n" + toolLines.join("\\n") + "\\n</tools>",
+    "",
+    "<rules>\\n" + rules.join("\\n") + "\\n</rules>",
+  ];
+  if (contextFiles && contextFiles.length) {
+    parts.push(
+      "",
+      "<project_context>\\n" +
+        contextFiles
+          .map(
+            (f) =>
+              '<project_instructions path="' +
+              f.path +
+              '">\\n' +
+              f.content.trim() +
+              "\\n</project_instructions>",
+          )
+          .join("\\n") +
+        "\\n</project_context>",
+    );
+  }
+  parts.push("", "<cwd>" + cwd + "</cwd>");
+  return parts.join("\\n");
+}`;
+
 /**
  * 《从零写一个 Agent Harness》里已提供的名字及其来源。
  * 课时里自己写过的函数（如 createHarness）从来源课时的参考实现截取；
@@ -303,9 +361,107 @@ export const harnessProvided: Record<string, ProvidedSource> = {
     kind: 'sim',
     desc: '用 import { z } from "zod" 引入的 Zod，支持 z.object / z.boolean() / z.array(z.string()) / safeParse()。',
   },
+  loadContextFiles: {
+    kind: 'sim',
+    desc: '从 cwd 向上查找 AGENTS.md / CLAUDE.md，返回 { path, content }[]。',
+    code: LOAD_CONTEXT_FILES_SKETCH,
+  },
+  buildSystemPrompt: {
+    kind: 'sim',
+    desc: '把工具列表、使用规则、项目说明与当前目录拼成固定系统提示词。',
+    code: BUILD_SYSTEM_PROMPT_SKETCH,
+  },
   createOverlayFs: {
     kind: 'code',
     versions: [{ from: 'overlay-worktree' }],
+  },
+  protectPaths: {
+    kind: 'code',
+    versions: [{ from: 'hook-pipeline', decl: ['PROTECTED', 'protectPaths'] }],
+  },
+  moduleTests: {
+    kind: 'code',
+    versions: [{ from: 'module-tests', decl: ['findTestFile', 'moduleTests'] }],
+  },
+  stopGate: {
+    kind: 'code',
+    versions: [{ from: 'stop-gate' }],
+  },
+  doomLoopBreaker: {
+    kind: 'code',
+    versions: [
+      { from: 'doom-loop', decl: ['THRESHOLD', 'normalizeInput', 'doomLoopBreaker'] },
+    ],
+  },
+  planMode: {
+    kind: 'code',
+    versions: [{ from: 'plan-approval', decl: ['WRITE_BASH', 'planMode'] }],
+  },
+  createExitPlanTool: {
+    kind: 'code',
+    versions: [{ from: 'plan-approval' }],
+  },
+  createUpdatePlanTool: {
+    kind: 'code',
+    versions: [{ from: 'update-plan' }],
+  },
+  planReminder: {
+    kind: 'code',
+    versions: [{ from: 'update-plan' }],
+  },
+  loadSkills: {
+    kind: 'code',
+    versions: [{ from: 'load-skill' }],
+  },
+  createLoadSkillTool: {
+    kind: 'code',
+    versions: [{ from: 'load-skill' }],
+  },
+  spillLargeOutput: {
+    kind: 'code',
+    versions: [
+      { from: 'spill-to-tmp', decl: ['MAX_CHARS', 'TAIL_CHARS', 'spillLargeOutput'] },
+    ],
+  },
+  readProjectFiles: {
+    kind: 'code',
+    versions: [{ from: 'overlay-worktree' }],
+  },
+  createMergeWorkersTool: {
+    kind: 'code',
+    versions: [
+      {
+        from: 'three-way-merge',
+        decl: ['writeMergedFiles', 'threeWayMerge', 'createMergeWorkersTool'],
+      },
+    ],
+  },
+  createReviewGate: {
+    kind: 'code',
+    versions: [
+      {
+        from: 'review-loop',
+        decl: ['buildDiff', 'ReviewVerdictSchema', 'runReview', 'createReviewGate'],
+      },
+    ],
+    extras: [
+      {
+        option: 'state',
+        from: 'mini-harness',
+        desc: 'Plan Mode 下未获批准停止时跳过代码审查',
+        patches: [
+          {
+            line: /^\s*async onStop\(\) \{$/,
+            put: 'replace',
+            comment: 'Plan Mode 下未获批准停止时跳过审查',
+            lines: [
+              'async onStop(_event: any, state?: Record<string, any>) {',
+              '  if (state?.mode === "plan") return undefined;',
+            ],
+          },
+        ],
+      },
+    ],
   },
   agentLoop: {
     kind: 'sim',

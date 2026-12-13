@@ -2542,7 +2542,8 @@
         "createHarness.onStop": "彙總所有擴充的停機門禁，合併所有攔截原因",
         "agentLoop.role": "給這一次迴圈打上子 Agent 角色標籤，顯示在巢狀軌跡裡",
         "agentLoop.signal": "取消訊號，觸發時中止串流模型請求並透傳給工具與子迴圈",
-        "agentLoop.compact": "估算 token 超過閾值時回傳壓縮後的陣列，替換持久 input"
+        "agentLoop.compact": "估算 token 超過閾值時回傳壓縮後的陣列，替換持久 input",
+        "createReviewGate.state": "Plan Mode 下未獲核准停止時跳過程式碼審查"
       },
       "sim": {
         "readTool": "讀取 billing 專案裡的檔案內容。",
@@ -2557,7 +2558,9 @@
         "toolCatalog": "12 個記憶體計費與維運工具目錄（get_invoice、issue_refund、export_ledger 等），用來模擬大型工具集。",
         "createTools": "createTools(fs) 回傳綁定到指定檔案系統的 [ls, read, grep, write, edit, bash] 基礎工具集。",
         "runProjectTests": "runProjectTests({ files?, only? }) 執行專案測試；傳入 files 時對該檔案映射執行測試。",
-        "z": "用 import { z } from \"zod\" 引入的 Zod，支援 z.object / z.boolean() / z.array(z.string()) / safeParse()。"
+        "z": "用 import { z } from \"zod\" 引入的 Zod，支援 z.object / z.boolean() / z.array(z.string()) / safeParse()。",
+        "loadContextFiles": "從 cwd 向上尋找 AGENTS.md / CLAUDE.md，回傳 { path, content }[]。",
+        "buildSystemPrompt": "把工具清單、使用規則、專案說明與目前目錄拼成固定系統提示詞。"
       },
       "sinceFormat": "{num} 起"
     }
@@ -3043,6 +3046,17 @@
     "用 Zod 约束审查输出结构：{ pass: boolean, issues: string[] }": "用 Zod 約束審查輸出結構：{ pass: boolean, issues: string[] }",
     "用干净上下文启动审查子 Agent，只提供需求与合并后的 diff": "用乾淨上下文啟動審查子 Agent，只提供需求與合併後的 diff",
     "合并独立审查结论与真实全量测试结果，两者都通过才放行": "合併獨立審查結論與真實全量測試結果，兩者都通過才放行",
-    "接入审查停机门禁，最多打回两次后强制停止": "接入審查停機門禁，最多打回兩次後強制停止"
+    "接入审查停机门禁，最多打回两次后强制停止": "接入審查停機門禁，最多打回兩次後強制停止",
+    "已提供：第 0～6 章的全部扩展与工具（点开上方「已提供」查看来源实现）": "已提供：第 0～6 章的全部擴充與工具（點開上方「已提供」查看來源實作）",
+    "TODO：写一条你自己的策略（Plan Mode 拦 merge_workers，且禁止往 src/ 写 console.log）": "TODO：寫一條你自己的策略（Plan Mode 攔 merge_workers，且禁止往 src/ 寫 console.log）",
+    "TODO：组合第 0～6 章的扩展、工具与包含 AGENTS.md 和技能索引的系统提示词": "TODO：組合第 0～6 章的擴充、工具與包含 AGENTS.md 和技能索引的系統提示詞",
+    "Plan Mode 下禁止直接合并；向 src/ 写入或编辑时禁止包含 console.log 调试语句": "Plan Mode 下禁止直接合併；向 src/ 寫入或編輯時禁止包含 console.log 除錯語句",
+    "拍下重构前的基线快照，并把第 0～6 章扩展与自定义策略组合成完整 Harness": "拍下重構前的基線快照，並把第 0～6 章擴充與自訂策略組合成完整 Harness",
+    "组装基础工具、审批工具、任务清单、按需技能和隔离并行合并工具": "組裝基礎工具、核准工具、任務清單、按需技能和隔離並行合併工具",
+    "拼出固定系统提示词：工具规则 + AGENTS.md + 技能索引": "拼出固定系統提示詞：工具規則 + AGENTS.md + 技能索引",
+    "把四条事件点钩子和最多 2 次停机续跑上限全部接入 agentLoop": "把四條事件點鉤子和最多 2 次停機續跑上限全部接入 agentLoop",
+    "平台提供的项目说明加载器（完整写法见《从零写一个 coding agent》第 4.2 课）": "平台提供的專案說明載入器（完整寫法見《從零寫一個 coding agent》第 4.2 課）",
+    "平台提供的系统提示词拼接器（完整写法见《从零写一个 coding agent》第 4.1 课）": "平台提供的系統提示詞拼接器（完整寫法見《從零寫一個 coding agent》第 4.1 課）",
+    "Plan Mode 下未获批准停止时跳过审查": "Plan Mode 下未獲核准停止時跳過審查"
   }
 }

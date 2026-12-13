@@ -159,7 +159,7 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
       bridge = createModelBridge(request.real.config);
       exposeModelBridge(bridge);
     }
-    if (request.provides.includes('z')) {
+    if (request.provides.includes('z') || request.provides.includes('createReviewGate')) {
       evalJson(zodSource, 'zod.js');
     }
     if (request.runtime) {

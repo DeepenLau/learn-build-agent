@@ -99,6 +99,15 @@ const DEFAULT_BILLING_LOCALE: BillingProjectLocale = {
   billingLogOk: '对账一致',
   billingLogWarn: '本批次存在异常需要排查',
   billingLogError: '对账失败：检测到 1 笔重复扣款，发票号与交易号见日志开头 BATCH-202612-07 标记行',
+  agentsMd: L(
+    '# billing 项目说明',
+    '',
+    '- 代码是 CommonJS，运行在 Node.js 上。',
+    '- 金额和税额统一用整数「分」（cents）计算，不要用浮点数美元直接相加。',
+    '- 跨模块修改前先制定方案等待确认，再在隔离工作区里并行修改并三方合并。',
+    '- 改完代码以后运行 npm test，全部通过再结束。',
+    '- 不要把 console.log 调试语句留在 src/ 里，不要修改 .env，也不要自己运行 git push。',
+  ),
 };
 
 export function buildBillingProjectFiles(p: BillingProjectLocale = DEFAULT_BILLING_LOCALE): {
@@ -301,6 +310,10 @@ export function buildBillingProjectFiles(p: BillingProjectLocale = DEFAULT_BILLI
       p.skillInvoiceFormatMd.endsWith('\n') ? p.skillInvoiceFormatMd : p.skillInvoiceFormatMd + '\n',
     ],
     [BILLING_CWD + '/logs/billing.log', billingLogLines.join('\n') + '\n'],
+    [
+      BILLING_CWD + '/AGENTS.md',
+      p.agentsMd.endsWith('\n') ? p.agentsMd : p.agentsMd + '\n',
+    ],
   ];
 
   return { projectFiles };

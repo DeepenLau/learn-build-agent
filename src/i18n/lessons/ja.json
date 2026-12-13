@@ -2542,7 +2542,8 @@
         "createHarness.onStop": "すべての拡張の onStop を実行し、ブロック理由を結合して返します",
         "agentLoop.role": "このループにサブ Agent の役割タグを付け、ネストされたトレースに表示します",
         "agentLoop.signal": "キャンセル信号。発火時にストリーミング要求を中断し、ツールと子ループへ伝播します",
-        "agentLoop.compact": "推定トークン数が閾値を超えたとき圧縮後の配列で永続 input を置き換える"
+        "agentLoop.compact": "推定トークン数が閾値を超えたとき圧縮後の配列で永続 input を置き換える",
+        "createReviewGate.state": "Plan Mode で未承認のまま停止する場合はコードレビューをスキップする"
       },
       "sim": {
         "readTool": "billing プロジェクト内のファイルを読み込みます。",
@@ -2557,7 +2558,9 @@
         "toolCatalog": "大規模ツールセットを模擬した 12 個のインメモリ課金・運用ツールカタログ（get_invoice、issue_refund、export_ledger など）。",
         "createTools": "createTools(fs) は指定したファイルシステムに紐づく [ls, read, grep, write, edit, bash] の基本ツール群を返します。",
         "runProjectTests": "runProjectTests({ files?, only? }) はプロジェクトのテストを実行します。files を渡すとそのファイルマップ上で実行します。",
-        "z": "import { z } from \"zod\" で読み込む Zod。z.object / z.boolean() / z.array(z.string()) / safeParse() に対応。"
+        "z": "import { z } from \"zod\" で読み込む Zod。z.object / z.boolean() / z.array(z.string()) / safeParse() に対応。",
+        "loadContextFiles": "cwd から親方向へ AGENTS.md / CLAUDE.md を探し、{ path, content }[] を返す。",
+        "buildSystemPrompt": "ツール一覧・ルール・プロジェクト説明・cwd を固定システムプロンプトにまとめる。"
       },
       "sinceFormat": "{num} から"
     }
@@ -3043,6 +3046,17 @@
     "用 Zod 约束审查输出结构：{ pass: boolean, issues: string[] }": "Zod でレビュー出力構造 { pass: boolean, issues: string[] } を検証する",
     "用干净上下文启动审查子 Agent，只提供需求与合并后的 diff": "要件と統合 diff だけのクリーンなコンテキストでレビュー子 Agent を起動する",
     "合并独立审查结论与真实全量测试结果，两者都通过才放行": "独立レビュー結果と実際の全テスト結果を統合し、両方合格したときだけ終了を許可する",
-    "接入审查停机门禁，最多打回两次后强制停止": "レビュー停止ゲートを接続し、差し戻しは最大 2 回で強制停止する"
+    "接入审查停机门禁，最多打回两次后强制停止": "レビュー停止ゲートを接続し、差し戻しは最大 2 回で強制停止する",
+    "已提供：第 0～6 章的全部扩展与工具（点开上方「已提供」查看来源实现）": "提供済み：第 0〜6 章のすべての拡張とツール（上の「提供済み」から実装を確認）",
+    "TODO：写一条你自己的策略（Plan Mode 拦 merge_workers，且禁止往 src/ 写 console.log）": "TODO：独自ポリシーを追加（Plan Mode で merge_workers を遮断し、src/ への console.log 書き込みを禁止）",
+    "TODO：组合第 0～6 章的扩展、工具与包含 AGENTS.md 和技能索引的系统提示词": "TODO：第 0〜6 章の拡張・ツールと AGENTS.md・スキル索引を含むシステムプロンプトを組み立てる",
+    "Plan Mode 下禁止直接合并；向 src/ 写入或编辑时禁止包含 console.log 调试语句": "Plan Mode では merge_workers を禁止し、src/ への console.log を含む書き込み・編集を遮断",
+    "拍下重构前的基线快照，并把第 0～6 章扩展与自定义策略组合成完整 Harness": "リファクタリング前のベースラインを取得し、第 0〜6 章の拡張と独自ポリシーを統合",
+    "组装基础工具、审批工具、任务清单、按需技能和隔离并行合并工具": "基本ツール、承認ツール、タスク一覧、オンデマンドスキル、隔離並列マージツールを組み立てる",
+    "拼出固定系统提示词：工具规则 + AGENTS.md + 技能索引": "固定システムプロンプトを生成：ツール規則 + AGENTS.md + スキル索引",
+    "把四条事件点钩子和最多 2 次停机续跑上限全部接入 agentLoop": "4 つのイベントフックと最大 2 回の停止再試行上限を agentLoop に接続",
+    "平台提供的项目说明加载器（完整写法见《从零写一个 coding agent》第 4.2 课）": "プラットフォーム提供のプロジェクト説明ローダー（完全版は「コーディングエージェント」4.2 課）",
+    "平台提供的系统提示词拼接器（完整写法见《从零写一个 coding agent》第 4.1 课）": "プラットフォーム提供のシステムプロンプト生成関数（完全版は「コーディングエージェント」4.1 課）",
+    "Plan Mode 下未获批准停止时跳过审查": "Plan Mode で未承認のまま停止する場合はレビューをスキップ"
   }
 }

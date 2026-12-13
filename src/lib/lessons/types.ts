@@ -50,6 +50,20 @@ export const PROVIDED_NAMES = [
   'createTools',
   'runProjectTests',
   'createOverlayFs',
+  'protectPaths',
+  'moduleTests',
+  'stopGate',
+  'doomLoopBreaker',
+  'planMode',
+  'createExitPlanTool',
+  'createUpdatePlanTool',
+  'planReminder',
+  'loadSkills',
+  'createLoadSkillTool',
+  'spillLargeOutput',
+  'readProjectFiles',
+  'createMergeWorkersTool',
+  'createReviewGate',
 ] as const;
 
 export type ProvidedName = (typeof PROVIDED_NAMES)[number];

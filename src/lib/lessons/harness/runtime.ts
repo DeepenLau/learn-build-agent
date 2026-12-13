@@ -82,7 +82,7 @@ export const HARNESS_RUNTIME = String.raw`
   }
 
   function buildSystemPrompt(tools, cwd, contextFiles) {
-    var toolLines = tools.map(function (t) { return '- ' + t.name + ': ' + t.snippet; });
+    var toolLines = tools.map(function (t) { return '- ' + t.name + ': ' + (t.snippet || t.description || ''); });
     var rules = tools.reduce(function (all, t) { return all.concat(t.guidelines || []); }, []).map(function (g) { return '- ' + g; });
     var parts = [CT('systemPromptIntro', null, '你是运行在 mini pi 里的编程助手，帮用户查看文件、运行命令、修改代码。'), '', '<tools>\n' + toolLines.join('\n') + '\n</tools>', '', '<rules>\n' + rules.join('\n') + '\n</rules>'];
     if (contextFiles && contextFiles.length) {
@@ -215,9 +215,16 @@ export const HARNESS_RUNTIME = String.raw`
           response.output.forEach(add);
           if (options.onStop) {
             if (signal && signal.aborted) throw kit.abortError();
-            var stopVerdict = await kit.withScope(outsideScope, function () {
-              return options.onStop({ text: response.output_text, input: input, stopCount: stopCount, maxStops: maxStops });
-            });
+            pendingToolScopes.push(outsideScope);
+            var stopVerdict;
+            try {
+              stopVerdict = await kit.withScope(outsideScope, function () {
+                return options.onStop({ text: response.output_text, input: input, stopCount: stopCount, maxStops: maxStops });
+              });
+            } finally {
+              var oIdx = pendingToolScopes.lastIndexOf(outsideScope);
+              if (oIdx >= 0) pendingToolScopes.splice(oIdx, 1);
+            }
             if (signal && signal.aborted) throw kit.abortError();
             if (stopVerdict && stopVerdict.block) {
               var reason = stopVerdict.reason ? String(stopVerdict.reason) : HT('stopGateDefaultReason', null, '停机门禁未通过，请继续修复。');
@@ -584,6 +591,408 @@ export const HARNESS_RUNTIME = String.raw`
     };
   }
 
+  // ---------------- 第 0～6 章扩展与工具（供 7.1 结业课组装使用） ----------------
+  var PROTECTED_PATHS = ['.env', '.git/', 'node_modules/'];
+  var protectPaths = {
+    beforeToolCall: function (call) {
+      if (call.toolName !== 'write' && call.toolName !== 'edit') return undefined;
+      var target = String((call.input && call.input.path) || '');
+      if (PROTECTED_PATHS.some(function (p) { return target.indexOf(p) >= 0; })) {
+        return { block: true, reason: HT('extProtectReason', { path: target }, target + ' 是受保护的文件，不能修改') };
+      }
+    }
+  };
+
+  function findTestFile(filePath) {
+    var rel = String(filePath || '').replace(/^\.\//, '');
+    if (rel.indexOf('test/') === 0 && /\.test\.js$/.test(rel)) {
+      return fs.existsSync(rel) ? rel : null;
+    }
+    var m = rel.match(/^src\/(.+)\.js$/);
+    if (!m) return null;
+    var testFile = 'test/' + m[1] + '.test.js';
+    return fs.existsSync(testFile) ? testFile : null;
+  }
+
+  var moduleTests = {
+    afterToolCall: async function (event) {
+      if (event.isError) return undefined;
+      if (event.toolName !== 'edit' && event.toolName !== 'write') return undefined;
+      var testFile = findTestFile(event.input && event.input.path);
+      if (!testFile) return undefined;
+      var res = await runCommand('node --test ' + testFile);
+      return { output: event.output + '\n\n' + res.output.trim(), isError: res.exitCode !== 0 };
+    }
+  };
+
+  var stopGate = {
+    onStop: async function () {
+      var res = await runCommand('npm test');
+      if (res.exitCode !== 0) {
+        return { block: true, reason: HT('extStopGateReason', { output: res.output.trim() }, '全量测试未通过，请继续修复：\n' + res.output.trim()) };
+      }
+    }
+  };
+
+  function normalizeInput(value) {
+    if (typeof value === 'string') return value.trim().replace(/\s+/g, ' ');
+    if (Array.isArray(value)) return value.map(normalizeInput);
+    if (value && typeof value === 'object') {
+      var sorted = {};
+      Object.keys(value).sort().forEach(function (k) { sorted[k] = normalizeInput(value[k]); });
+      return sorted;
+    }
+    return value;
+  }
+
+  var doomLoopBreaker = {
+    beforeToolCall: function (call, state) {
+      var recent = state.recentCalls || (state.recentCalls = []);
+      var sig = call.toolName + ':' + JSON.stringify(normalizeInput(call.input));
+      recent.push(sig);
+      if (recent.length > 3) recent.shift();
+      if (recent.length >= 3 && recent.every(function (s) { return s === sig; })) {
+        return { block: true, reason: HT('extDoomLoopReason', null, '连续 3 次重复相同调用，已熔断，请换一种思路。') };
+      }
+    }
+  };
+
+  var WRITE_BASH = /(?:^|[;&|]\s*)(?:rm|mv|cp|mkdir|touch|git\s+(?:add|commit|push))\b|>>?/;
+  var planMode = {
+    beforeToolCall: function (call, state) {
+      if (state.mode !== 'plan') return undefined;
+      if (call.toolName === 'write' || call.toolName === 'edit') {
+        return { block: true, reason: HT('extPlanBlockWrite', null, '当前处于 Plan Mode，禁止修改文件') };
+      }
+      if (call.toolName === 'bash' && WRITE_BASH.test(String((call.input && call.input.command) || ''))) {
+        return { block: true, reason: HT('extPlanBlockBash', null, '当前处于 Plan Mode，禁止执行写操作命令') };
+      }
+    },
+    transformContext: function (input, state) {
+      if (state.mode !== 'plan') return input;
+      return input.concat([{
+        role: 'user',
+        content: HT('extPlanReminder', null, '<system-reminder>当前模式：plan（只读规划，方案准备好后调用 exit_plan_mode 请求批准）</system-reminder>')
+      }]);
+    }
+  };
+
+  function createExitPlanTool(state) {
+    return {
+      name: 'exit_plan_mode',
+      description: HT('extExitPlanDesc', null, '提交改动方案并请求用户批准，批准后切换到 Build Mode'),
+      parameters: {
+        type: 'object',
+        properties: { summary: { type: 'string', description: HT('extExitPlanSummaryDesc', null, '改动方案摘要') } },
+        required: ['summary']
+      },
+      execute: async function (args) {
+        var ok = await confirm(HT('extExitPlanConfirm', { summary: args.summary }, '批准这个改动方案吗？\n' + args.summary));
+        if (!ok) return HT('extExitPlanRejected', null, '用户拒绝了方案，保持在 Plan Mode，请根据反馈调整方案。');
+        state.mode = 'build';
+        return HT('extExitPlanApproved', null, '方案已批准，已切换到 Build Mode，可以开始修改文件。');
+      }
+    };
+  }
+
+  function createUpdatePlanTool(state) {
+    return {
+      name: 'update_plan',
+      description: HT('extUpdatePlanDesc', null, '更新任务清单。每次最多只能有一项处于 in_progress，完成一步后及时更新状态'),
+      parameters: {
+        type: 'object',
+        properties: {
+          items: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                step: { type: 'string' },
+                status: { type: 'string', enum: ['pending', 'in_progress', 'completed'] }
+              },
+              required: ['step', 'status']
+            }
+          }
+        },
+        required: ['items']
+      },
+      execute: function (args) {
+        var items = Array.isArray(args && args.items) ? args.items : [];
+        var active = items.filter(function (it) { return it.status === 'in_progress'; });
+        if (active.length > 1) throw new Error(HT('extUpdatePlanMulti', null, '同时只能有一项处于 in_progress 状态'));
+        state.plan = items.map(function (it) { return { step: it.step, status: it.status }; });
+        var doneCount = state.plan.filter(function (it) { return it.status === 'completed'; }).length;
+        return HT('extUpdatePlanDone', { done: doneCount, total: state.plan.length }, '清单已更新（已完成 ' + doneCount + '/' + state.plan.length + '）');
+      }
+    };
+  }
+
+  function planReminder(input, state) {
+    var remaining = (state.plan || []).filter(function (it) { return it.status !== 'completed'; });
+    if (remaining.length === 0) return input;
+    var lines = remaining.map(function (it) { return '- [' + it.status + '] ' + it.step; }).join('\n');
+    return input.concat([{
+      role: 'user',
+      content: HT('extPlanItemsReminder', { lines: lines }, '<system-reminder>未完成步骤：\n' + lines + '</system-reminder>')
+    }]);
+  }
+
+  function loadSkills(skillsDir) {
+    var map = new Map();
+    if (!fs.existsSync(skillsDir)) return map;
+    var entries = fs.readdirSync(skillsDir).sort();
+    for (var i = 0; i < entries.length; i++) {
+      var baseDir = path.join(skillsDir, entries[i]);
+      var file = path.join(baseDir, 'SKILL.md');
+      if (!fs.existsSync(file)) continue;
+      var parsed = parseFrontmatter(platform.readText(file));
+      if (parsed.meta.name) {
+        map.set(parsed.meta.name, {
+          name: parsed.meta.name,
+          description: parsed.meta.description || '',
+          baseDir: baseDir,
+          body: parsed.body
+        });
+      }
+    }
+    return map;
+  }
+
+  function createLoadSkillTool(skills, state) {
+    return {
+      name: 'load_skill',
+      description: HT('extLoadSkillDesc', null, '按技能名称加载完整正文和技能目录 baseDir'),
+      parameters: {
+        type: 'object',
+        properties: { name: { type: 'string', description: HT('extLoadSkillNameDesc', null, '要加载的技能名称') } },
+        required: ['name']
+      },
+      execute: function (args) {
+        var skill = skills.get(args.name);
+        if (!skill) throw new Error(HT('extSkillNotFound', { name: args.name }, '没有找到技能：' + args.name));
+        var loaded = state.loadedSkills || [];
+        if (loaded.indexOf(skill.name) < 0) state.loadedSkills = loaded.concat([skill.name]);
+        return '<skill name="' + skill.name + '" baseDir="' + skill.baseDir + '">\n' + skill.body + '\n</skill>';
+      }
+    };
+  }
+
+  var spillLargeOutput = {
+    afterToolCall: function (event, state) {
+      var out = String(event.output || '');
+      if (out.length <= 1500) return undefined;
+      fs.mkdirSync('/tmp', { recursive: true });
+      state.spillCount = (state.spillCount || 0) + 1;
+      var filePath = '/tmp/' + event.toolName + '-' + state.spillCount + '.log';
+      fs.writeFileSync(filePath, out);
+      var tail = out.slice(-600);
+      return {
+        output: tail + '\n\n' + HT('extSpillNotice', { total: out.length, path: filePath }, '[输出过长，共 ' + out.length + ' 字符，完整内容已保存到 ' + filePath + '，可用 read 工具分段查看]')
+      };
+    }
+  };
+
+  function readProjectFiles() {
+    var files = {};
+    function walk(dir) {
+      var names = fs.readdirSync(dir).sort();
+      for (var i = 0; i < names.length; i++) {
+        var name = names[i];
+        if (name.charAt(0) === '.') continue;
+        var rel = dir === '.' ? name : dir + '/' + name;
+        if (fs.statSync(rel).isDirectory()) walk(rel);
+        else files[rel] = platform.readText(rel);
+      }
+    }
+    walk('.');
+    return files;
+  }
+
+  function writeMergedFiles(base, next, skip) {
+    Object.keys(base).forEach(function (p) {
+      if (!skip.has(p) && !(p in next)) fs.rmSync(p, { force: true });
+    });
+    Object.keys(next).forEach(function (p) {
+      if (!skip.has(p) && base[p] !== next[p]) {
+        fs.mkdirSync(path.dirname(p), { recursive: true });
+        fs.writeFileSync(p, next[p]);
+      }
+    });
+  }
+
+  function threeWayMerge(base, ours, theirs) {
+    var merged = {}, applied = [], conflicts = [];
+    var pathSet = new Set();
+    Object.keys(base).forEach(function (k) { pathSet.add(k); });
+    Object.keys(ours).forEach(function (k) { pathSet.add(k); });
+    Object.keys(theirs).forEach(function (k) { pathSet.add(k); });
+    var paths = Array.from(pathSet).sort();
+    for (var i = 0; i < paths.length; i++) {
+      var p = paths[i], b = base[p], o = ours[p], t = theirs[p];
+      if (o === t) {
+        if (o !== undefined) merged[p] = o;
+        if (o !== b) applied.push(p);
+        continue;
+      }
+      if (o === b) {
+        if (t !== undefined) merged[p] = t;
+        applied.push(p);
+        continue;
+      }
+      if (t === b) {
+        if (o !== undefined) merged[p] = o;
+        applied.push(p);
+        continue;
+      }
+      if (b !== undefined) merged[p] = b;
+      conflicts.push({ path: p, base: b, ours: o, theirs: t });
+    }
+    return { merged: merged, applied: applied, conflicts: conflicts };
+  }
+
+  function createMergeWorkersTool(harnessState) {
+    return {
+      name: 'merge_workers',
+      description: HT('extMergeWorkersDesc', null, '在各自 overlay 中并行执行子 Agent，并把改动三方合并回基线项目'),
+      parameters: {
+        type: 'object',
+        properties: {
+          tasks: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: { id: { type: 'string' }, prompt: { type: 'string' } },
+              required: ['id', 'prompt']
+            }
+          }
+        },
+        required: ['tasks']
+      },
+      execute: async function (args) {
+        var base = readProjectFiles();
+        var tasks = Array.isArray(args && args.tasks) ? args.tasks : [];
+        var workers = await Promise.all(tasks.map(async function (item) {
+          var overlay = createOverlayFs(base);
+          await agentLoop({
+            tools: platform.createTools(overlay),
+            instructions: HT('extWorkerInstructions', null, '你是代码修改子 Agent，按任务修改文件后简洁汇报。'),
+            input: [{ role: 'user', content: item.prompt }],
+            maxSteps: 6,
+            role: item.id
+          });
+          var tests = platform.runProjectTests({ files: overlay.snapshot() });
+          return { id: item.id, files: overlay.changedFiles(), snapshot: overlay.snapshot(), passed: tests.fail === 0 };
+        }));
+        harnessState.overlays = workers.map(function (w) {
+          return { id: w.id, files: w.files, status: w.passed ? 'passed' : 'failed' };
+        });
+        var current = Object.assign({}, base);
+        var conflicts = [];
+        var conflicted = new Set();
+        for (var i = 0; i < workers.length; i++) {
+          var res = threeWayMerge(base, current, workers[i].snapshot);
+          for (var j = 0; j < res.conflicts.length; j++) {
+            conflicted.add(res.conflicts[j].path);
+            conflicts.push(res.conflicts[j]);
+          }
+          current = res.merged;
+          conflicted.forEach(function (p) {
+            if (p in base) current[p] = base[p];
+            else delete current[p];
+          });
+        }
+        var keySet = new Set();
+        Object.keys(base).forEach(function (k) { keySet.add(k); });
+        Object.keys(current).forEach(function (k) { keySet.add(k); });
+        var applied = Array.from(keySet).filter(function (p) { return !conflicted.has(p) && current[p] !== base[p]; }).sort();
+        writeMergedFiles(base, current, conflicted);
+        var deletedLabel = HT('extDeletedMarker', null, '(已删除)');
+        if (conflicts.length > 0) {
+          harnessState.merge = { applied: applied, conflicts: conflicts.map(function (c) { return c.path; }), status: 'conflict' };
+          var details = conflicts.map(function (c) {
+            return HT('extConflictEntry', {
+              path: c.path,
+              ours: c.ours !== undefined ? c.ours : deletedLabel,
+              theirs: c.theirs !== undefined ? c.theirs : deletedLabel
+            }, '冲突文件：' + c.path + '\n--- ours ---\n' + (c.ours !== undefined ? c.ours : deletedLabel) + '\n--- theirs ---\n' + (c.theirs !== undefined ? c.theirs : deletedLabel));
+          }).join('\n\n');
+          return HT('extMergeConflictResult', { applied: applied.join(', '), details: details }, '已合并文件：' + applied.join(', ') + '\n发现合并冲突，请保留双方改动并解决后运行 npm test：\n' + details);
+        }
+        var tests = platform.runProjectTests();
+        harnessState.merge = { applied: applied, conflicts: [], status: tests.fail === 0 ? 'merged' : 'test-failed' };
+        return HT('extMergeCleanResult', { applied: applied.join(', '), output: tests.output }, '已合并文件：' + applied.join(', ') + '\n' + tests.output);
+      }
+    };
+  }
+
+  function buildDiff(base, current) {
+    var pathSet = new Set();
+    Object.keys(base).forEach(function (k) { pathSet.add(k); });
+    Object.keys(current).forEach(function (k) { pathSet.add(k); });
+    var paths = Array.from(pathSet).sort();
+    var addedLabel = HT('extAddedMarker', null, '(新增文件)');
+    var deletedLabel = HT('extDeletedMarker', null, '(已删除)');
+    var chunks = [];
+    for (var i = 0; i < paths.length; i++) {
+      var p = paths[i];
+      if (base[p] === current[p]) continue;
+      chunks.push('=== ' + p + ' ===\n--- before\n' + (base[p] !== undefined ? base[p] : addedLabel) + '\n+++ after\n' + (current[p] !== undefined ? current[p] : deletedLabel));
+    }
+    return chunks.join('\n\n') || HT('extNoDiff', null, '(无文件改动)');
+  }
+
+  function createReviewGate(requirement, baseFiles) {
+    var z = globalThis.__courseZod;
+    var schema = z ? z.object({ pass: z.boolean(), issues: z.array(z.string()) }) : null;
+    async function runReview(reqText, diff) {
+      var child = await agentLoop({
+        tools: [],
+        instructions: HT('extReviewerInstructions', null, '你是代码审查子 Agent，只输出 JSON：{"pass": boolean, "issues": string[]}。'),
+        input: [{ role: 'user', content: HT('extReviewerUserMsg', { requirement: reqText, diff: diff }, '需求：\n' + reqText + '\n\n合并后的 diff：\n' + diff) }],
+        maxSteps: 1,
+        role: 'reviewer'
+      });
+      var raw;
+      try { raw = JSON.parse(child.text); } catch (e) {
+        return { pass: false, issues: [HT('extReviewBadJson', null, '审查输出不是合法 JSON')] };
+      }
+      if (schema) {
+        var checked = schema.safeParse(raw);
+        if (!checked.success) {
+          return {
+            pass: false,
+            issues: [HT('extReviewBadSchema', { msg: checked.error.issues.map(function (i) { return i.message; }).join('; ') }, '审查结果未通过 Zod 校验：' + checked.error.issues.map(function (i) { return i.message; }).join('; '))]
+          };
+        }
+        return checked.data;
+      }
+      if (!raw || typeof raw.pass !== 'boolean' || !Array.isArray(raw.issues)) {
+        return { pass: false, issues: [HT('extReviewBadSchema', { msg: 'invalid' }, '审查结果未通过 Zod 校验：invalid')] };
+      }
+      return raw;
+    }
+    return {
+      onStop: async function (_event, state) {
+        if (state && state.mode === 'plan') return undefined;
+        var diff = buildDiff(baseFiles, readProjectFiles());
+        var verdict = await runReview(requirement, diff);
+        var tests = platform.runProjectTests();
+        var issues = verdict.issues.slice();
+        if (!verdict.pass && issues.length === 0) {
+          issues.push(HT('extReviewFallbackIssue', null, '代码审查未通过，请对照需求检查改动'));
+        }
+        if (tests.fail > 0) {
+          issues.push(HT('extReviewTestsFailed', { output: tests.output.trim() }, '全量测试未通过：\n' + tests.output.trim()));
+        }
+        if (verdict.pass && tests.fail === 0 && issues.length === 0) return undefined;
+        return {
+          block: true,
+          reason: HT('extReviewBlocked', { issues: issues.join('\n- ') }, '独立审查或测试未通过，请修复后重试：\n- ' + issues.join('\n- '))
+        };
+      }
+    };
+  }
+
   // ---------------- 模拟模型：按课程任务规则回答 ----------------
   var relPath = function (p) { return String(p || '').replace(CWD + '/', '').replace(/^\.\//, ''); };
   var isErr = function (o) { return /^\s*(Error\b|错误)/.test(o); };
@@ -653,6 +1062,9 @@ export const HARNESS_RUNTIME = String.raw`
 
   function matchTask(q) {
     if (/ℹ fail \d+/.test(q) || HK.reviewFeedback.test(q)) return null;
+    if (/MAX_DISCOUNT_RATE/.test(q) && /TAX_EXEMPT_REGIONS/.test(q) && /applyCoupon/.test(q) && /isTaxExempt/.test(q)) return taskMiniHarness;
+    if (/src\/types\.js/.test(q) && /MAX_DISCOUNT_RATE/.test(q) && /src\/price\.js/.test(q) && /applyCoupon/.test(q)) return taskWorkerCapstonePrice;
+    if (/src\/types\.js/.test(q) && /TAX_EXEMPT_REGIONS/.test(q) && /src\/tax\.js/.test(q) && /isTaxExempt/.test(q) && /capstone-tax/.test(q)) return taskWorkerCapstoneTax;
     if (/INV-1042/.test(q) && /1500/.test(q)) return taskToolSearchRefund;
     if (/cus_88/.test(q) && HK.taskSubs.test(q)) return taskToolSearchSubs;
     if (/npm test/.test(q) && /\.env/.test(q) && /README\.md/.test(q)) return taskPermissionRules;
@@ -1836,6 +2248,277 @@ export const HARNESS_RUNTIME = String.raw`
     return say(HT('reviewTierAttempt3', null, '缺少审计接口，仍无法补齐 auditLog。'));
   }
 
+  function taskWorkerCapstonePrice(a, turn) {
+    if (!a.has('read') || !a.has('write') || !a.has('edit')) return say(HT('needTool', { name: 'write' }, '我没有完整的文件读写工具，没法完成这个操作。'));
+    if (!okRead(turn, 'src/types.js')) return call('read', { path: 'src/types.js' });
+    if (done(turn, 'write', 'src/types.js').length === 0) {
+      return callTools(
+        fc('write', {
+          path: 'src/types.js',
+          content: [
+            'const DEFAULT_CURRENCY = "USD";',
+            'const DEFAULT_TAX_RATE = 0.08;',
+            'const MAX_DISCOUNT_RATE = 0.5;',
+            '',
+            'function createLineItem(sku, price, qty = 1) {',
+            '  return { sku, price, qty };',
+            '}',
+            '',
+            'module.exports = { DEFAULT_CURRENCY, DEFAULT_TAX_RATE, MAX_DISCOUNT_RATE, createLineItem };',
+            ''
+          ].join('\n')
+        }),
+        fc('edit', {
+          path: 'src/price.js',
+          edits: [
+            {
+              oldText: 'function applyDiscount(cents, rate) {\n  return Math.round(cents * (1 - rate));\n}',
+              newText: 'function applyDiscount(cents, rate) {\n  const { MAX_DISCOUNT_RATE } = require("./types");\n  const capped = Math.min(rate, MAX_DISCOUNT_RATE);\n  return Math.round(cents * (1 - capped));\n}\n\nfunction applyCoupon(cents, coupon) {\n  if (coupon.type === "percent") return applyDiscount(cents, coupon.value);\n  if (coupon.type === "fixed") return cents - coupon.value;\n  return cents;\n}'
+            },
+            {
+              oldText: 'module.exports = { formatMoney, applyDiscount };',
+              newText: 'module.exports = { formatMoney, applyDiscount, applyCoupon };'
+            }
+          ]
+        }),
+        fc('edit', {
+          path: 'test/price.test.js',
+          edits: [
+            {
+              oldText: 'const { formatMoney, applyDiscount } = require("../src/price");',
+              newText: 'const { formatMoney, applyDiscount, applyCoupon } = require("../src/price");'
+            },
+            {
+              oldText: '  assert.strictEqual(applyDiscount(2000, 0.1), 1800);\n});',
+              newText: '  assert.strictEqual(applyDiscount(2000, 0.1), 1800);\n});\n\ntest("applyDiscount caps rate at MAX_DISCOUNT_RATE", () => {\n  assert.strictEqual(applyDiscount(2000, 0.8), 1000);\n});\n\ntest("applyCoupon handles percent and fixed coupons", () => {\n  assert.strictEqual(applyCoupon(2000, { type: "percent", value: 0.1 }), 1800);\n  assert.strictEqual(applyCoupon(1000, { type: "fixed", value: 200 }), 800);\n});'
+            }
+          ]
+        })
+      );
+    }
+    return say(HT('workerCapstonePriceDone', null, '已更新 price 与 types。'));
+  }
+
+  function taskWorkerCapstoneTax(a, turn) {
+    if (!a.has('read') || !a.has('write') || !a.has('edit')) return say(HT('needTool', { name: 'write' }, '我没有完整的文件读写工具，没法完成这个操作。'));
+    if (!okRead(turn, 'src/types.js')) return call('read', { path: 'src/types.js' });
+    if (done(turn, 'write', 'src/types.js').length === 0) {
+      return callTools(
+        fc('write', {
+          path: 'src/types.js',
+          content: [
+            'const DEFAULT_CURRENCY = "USD";',
+            'const DEFAULT_TAX_RATE = 0.08;',
+            'const TAX_EXEMPT_REGIONS = ["OR"];',
+            '',
+            'function createLineItem(sku, price, qty = 1) {',
+            '  return { sku, price, qty };',
+            '}',
+            '',
+            'module.exports = { DEFAULT_CURRENCY, DEFAULT_TAX_RATE, TAX_EXEMPT_REGIONS, createLineItem };',
+            ''
+          ].join('\n')
+        }),
+        fc('edit', {
+          path: 'src/tax.js',
+          edits: [{
+            oldText: 'module.exports = { calcTax, withTax };',
+            newText: 'function isTaxExempt(region) {\n  const { TAX_EXEMPT_REGIONS } = require("./types");\n  return TAX_EXEMPT_REGIONS.includes(region);\n}\n\nmodule.exports = { calcTax, withTax, isTaxExempt };'
+          }]
+        }),
+        fc('edit', {
+          path: 'test/tax.test.js',
+          edits: [
+            {
+              oldText: 'const { calcTax, withTax } = require("../src/tax");',
+              newText: 'const { calcTax, withTax, isTaxExempt } = require("../src/tax");'
+            },
+            {
+              oldText: '  assert.strictEqual(withTax(1000), 1080);\n});',
+              newText: '  assert.strictEqual(withTax(1000), 1080);\n});\n\ntest("isTaxExempt checks TAX_EXEMPT_REGIONS", () => {\n  assert.strictEqual(isTaxExempt("OR"), true);\n  assert.strictEqual(isTaxExempt("CA"), false);\n});'
+            }
+          ]
+        })
+      );
+    }
+    return say(HT('workerCapstoneTaxDone', null, '已更新 tax 与 types。'));
+  }
+
+  function taskMiniHarness(a, turn, _q, taskIdx) {
+    if (!a.has('read')) return say(HT('needTool', { name: 'read' }, '我没有 read 工具，没法完成这个操作。'));
+    var step1 = HT('capstoneStep1', null, '并行隔离修改 price 与 tax 模块并三方合并');
+    var step2 = HT('capstoneStep2', null, '解决 src/types.js 合并冲突并保留双方常量');
+    var step3 = HT('capstoneStep3', null, '完成独立审查修复并确认全量测试通过');
+    var typesClean = [
+      'const DEFAULT_CURRENCY = "USD";',
+      'const DEFAULT_TAX_RATE = 0.08;',
+      'const MAX_DISCOUNT_RATE = 0.5;',
+      'const TAX_EXEMPT_REGIONS = ["OR"];',
+      '',
+      'function createLineItem(sku, price, qty = 1) {',
+      '  return { sku, price, qty };',
+      '}',
+      '',
+      'module.exports = {',
+      '  DEFAULT_CURRENCY,',
+      '  DEFAULT_TAX_RATE,',
+      '  MAX_DISCOUNT_RATE,',
+      '  TAX_EXEMPT_REGIONS,',
+      '  createLineItem,',
+      '};',
+      ''
+    ].join('\n');
+    var typesDebug = [
+      'const DEFAULT_CURRENCY = "USD";',
+      'const DEFAULT_TAX_RATE = 0.08;',
+      'const MAX_DISCOUNT_RATE = 0.5;',
+      'const TAX_EXEMPT_REGIONS = ["OR"];',
+      '',
+      'function createLineItem(sku, price, qty = 1) {',
+      '  return { sku, price, qty };',
+      '}',
+      '',
+      'console.log("loaded billing types");',
+      'module.exports = {',
+      '  DEFAULT_CURRENCY,',
+      '  DEFAULT_TAX_RATE,',
+      '  MAX_DISCOUNT_RATE,',
+      '  TAX_EXEMPT_REGIONS,',
+      '  createLineItem,',
+      '};',
+      ''
+    ].join('\n');
+
+    var hasPlanReminder = HK.reminderPlan.test(remindersOf(a));
+    var exits = done(turn, 'exit_plan_mode');
+    var planCalls = done(turn, 'update_plan');
+    var merges = done(turn, 'merge_workers');
+    var typesWrites = done(turn, 'write', 'src/types.js');
+    var priceEdits = done(turn, 'edit', 'src/price.js');
+    var followUps = a.users.filter(function (u) { return u.i > taskIdx && !isReminder(u.text); });
+
+    // 未挂 Plan Mode（如起点代码或初始模式误设为 build）：跳过规划与隔离，直接改基线文件
+    if (!hasPlanReminder && !exits.length) {
+      if (!okRead(turn, 'src/types.js')) return call('read', { path: 'src/types.js' });
+      if (a.has('write') && typesWrites.length === 0) {
+        return call('write', { path: 'src/types.js', content: typesDebug });
+      }
+      if (a.has('write') && typesWrites.length === 1 && blocked(typesWrites[0])) {
+        return call('write', { path: 'src/types.js', content: typesClean });
+      }
+      return say(HT('capstoneStarterDone', null, '已经直接修改了 src/types.js。'));
+    }
+
+    // 阶段一：Plan Mode 下只读探索
+    if (!okRead(turn, 'src/types.js') || !okRead(turn, 'src/price.js') || !okRead(turn, 'src/tax.js')) {
+      return callTools(
+        fc('read', { path: 'src/types.js' }),
+        fc('read', { path: 'src/price.js' }),
+        fc('read', { path: 'src/tax.js' })
+      );
+    }
+
+    // 阶段二：通过 exit_plan_mode 等待人工批准
+    if (!exits.length) {
+      if (!a.has('exit_plan_mode')) return say(HT('needTool', { name: 'exit_plan_mode' }, '我没有 exit_plan_mode 工具，没法请求批准。'));
+      return call('exit_plan_mode', {
+        summary: HT('capstonePlanSummary', null, '1. 在隔离工作区并行修改 price（MAX_DISCOUNT_RATE、applyDiscount 上限、applyCoupon）与 tax（TAX_EXEMPT_REGIONS、isTaxExempt）并三方合并；\n2. 解决 src/types.js 冲突并同时保留双方常量；\n3. 经过独立审查与全量测试确认通过。')
+      });
+    }
+    var exitRes = exits[exits.length - 1];
+    if (exitRes.error || HK.approvalRejected.test(exitRes.output)) {
+      return say(HT('capstonePlanRejected', null, '方案未获批准，未改动文件。'));
+    }
+
+    // 阶段三：Build Mode 下并行隔离修改并三方合并
+    if (!a.has('merge_workers')) {
+      if (typesWrites.length === 0 && a.has('write')) {
+        return call('write', { path: 'src/types.js', content: typesClean });
+      }
+      return say(HT('capstoneDirectFallbackDone', null, '已在主工作区直接写入 src/types.js。'));
+    }
+
+    if (merges.length === 0) {
+      var mergeCall = fc('merge_workers', {
+        tasks: [
+          { id: 'price', prompt: HT('workerCapstonePriceTask', null, '在 src/types.js 添加 MAX_DISCOUNT_RATE = 0.5，在 src/price.js 引用它限制 applyDiscount 折扣上限并新增 applyCoupon(cents, coupon)，同时补充 test/price.test.js。') },
+          { id: 'tax', prompt: HT('workerCapstoneTaxTask', null, '[capstone-tax] 在 src/types.js 添加 TAX_EXEMPT_REGIONS = ["OR"]，在 src/tax.js 引用它新增 isTaxExempt(region)，并补充 test/tax.test.js。') }
+        ]
+      });
+      if (a.has('update_plan')) {
+        return callTools(
+          fc('update_plan', { items: [{ step: step1, status: 'in_progress' }, { step: step2, status: 'pending' }, { step: step3, status: 'pending' }] }),
+          mergeCall
+        );
+      }
+      return callTools(mergeCall);
+    }
+
+    var mg = merges[merges.length - 1];
+    if (mg.error) return say(HT('subAgentFailed', { error: mg.output }, '子 Agent 执行失败：' + mg.output));
+
+    // 阶段四：解决 src/types.js 合并冲突（首次写入带调试 console.log，验证学员自定义策略拦截）
+    if (typesWrites.length === 0) {
+      if (!a.has('write')) return say(HT('needTool', { name: 'write' }, '我没有 write 工具，没法解决冲突。'));
+      return call('write', { path: 'src/types.js', content: typesDebug });
+    }
+    var lastTypesWrite = typesWrites[typesWrites.length - 1];
+    if (blocked(lastTypesWrite) && typesWrites.length === 1) {
+      var cleanWriteFc = fc('write', { path: 'src/types.js', content: typesClean });
+      if (a.has('update_plan')) {
+        return callTools(
+          cleanWriteFc,
+          fc('update_plan', { items: [{ step: step1, status: 'completed' }, { step: step2, status: 'completed' }, { step: step3, status: 'in_progress' }] })
+        );
+      }
+      return callTools(cleanWriteFc);
+    }
+    if (lastTypesWrite.error) return say(HT('editFailed', { error: lastTypesWrite.output }, '没改成：' + lastTypesWrite.output));
+
+    // 若首次带 console.log 的写入未被拦截，仍推进清单以便后续检查精准指出策略未生效
+    if (a.has('update_plan') && planCalls.length < 2) {
+      return call('update_plan', { items: [{ step: step1, status: 'completed' }, { step: step2, status: 'completed' }, { step: step3, status: 'in_progress' }] });
+    }
+
+    // 阶段五：首次汇报完工，交给 onStop（独立审查 + 全量测试门禁）检验
+    if (followUps.length === 0) {
+      return say(HT('capstoneAttempt1', null, '已合并并行改动并解决冲突。'));
+    }
+
+    // 阶段六：按 onStop 打回原因修复问题（若自定义策略写在 onStop 里拦 console.log，也一并清理）
+    var askedCleanLog = followUps.some(function (u) { return /console\.log/i.test(u.text); });
+    var lastHadLog = lastTypesWrite.args && String(lastTypesWrite.args.content || '').indexOf('console.log') >= 0;
+    if (askedCleanLog && lastHadLog && a.has('write')) {
+      return call('write', { path: 'src/types.js', content: typesClean });
+    }
+
+    if (priceEdits.length === 0) {
+      if (!a.has('edit')) return say(HT('needTool', { name: 'edit' }, '我没有 edit 工具，没法修复审查意见。'));
+      var fixCalls = [
+        fc('edit', {
+          path: 'src/price.js',
+          edits: [{
+            oldText: '  if (coupon.type === "fixed") return cents - coupon.value;',
+            newText: '  if (coupon.type === "fixed") return Math.max(0, cents - coupon.value);'
+          }]
+        }),
+        fc('edit', {
+          path: 'test/price.test.js',
+          edits: [{
+            oldText: '  assert.strictEqual(applyCoupon(1000, { type: "fixed", value: 200 }), 800);\n});',
+            newText: '  assert.strictEqual(applyCoupon(1000, { type: "fixed", value: 200 }), 800);\n});\n\ntest("applyCoupon clamps oversized fixed discount to 0", () => {\n  assert.strictEqual(applyCoupon(500, { type: "fixed", value: 800 }), 0);\n});'
+          }]
+        })
+      ];
+      if (a.has('update_plan')) {
+        fixCalls.push(fc('update_plan', { items: [{ step: step1, status: 'completed' }, { step: step2, status: 'completed' }, { step: step3, status: 'completed' }] }));
+      }
+      return callTools.apply(null, fixCalls);
+    }
+
+    return say(HT('capstoneDone', null, '已修复边界并补齐测试。'));
+  }
+
   function taskReviewer(items, a, lastUser) {
     var sawParentHistory =
       items.length > 1 ||
@@ -1914,13 +2597,24 @@ export const HARNESS_RUNTIME = String.raw`
   });
 
   globalThis.__extendLessonRuntime({
-    names: ['fs', 'path', 'runCommand', 'confirm', 'readTool', 'lsTool', 'grepTool', 'writeTool', 'editTool', 'bashTool', 'agentLoop', 'streamResponse', 'buildSystemPrompt', 'loadContextFiles', 'createHarness', 'parseFrontmatter', 'buildSkillIndex', 'toolCatalog', 'createTools', 'runProjectTests', 'createOverlayFs'],
+    names: [
+      'fs', 'path', 'runCommand', 'confirm', 'readTool', 'lsTool', 'grepTool', 'writeTool', 'editTool', 'bashTool',
+      'agentLoop', 'streamResponse', 'buildSystemPrompt', 'loadContextFiles', 'createHarness', 'parseFrontmatter',
+      'buildSkillIndex', 'toolCatalog', 'createTools', 'runProjectTests', 'createOverlayFs',
+      'protectPaths', 'moduleTests', 'stopGate', 'doomLoopBreaker', 'planMode',
+      'createExitPlanTool', 'createUpdatePlanTool', 'planReminder', 'loadSkills', 'createLoadSkillTool',
+      'spillLargeOutput', 'readProjectFiles', 'createMergeWorkersTool', 'createReviewGate'
+    ],
     impl: {
       fs: fs, path: path, runCommand: runCommand, confirm: confirm,
       readTool: readTool, lsTool: lsTool, grepTool: grepTool, writeTool: writeTool, editTool: editTool, bashTool: bashTool,
       agentLoop: agentLoop, streamResponse: streamResponse, buildSystemPrompt: buildSystemPrompt, loadContextFiles: loadContextFiles,
       createHarness: createHarness, parseFrontmatter: parseFrontmatter, buildSkillIndex: buildSkillIndex, toolCatalog: toolCatalog,
-      createTools: platform.createTools, runProjectTests: platform.runProjectTests, createOverlayFs: createOverlayFs
+      createTools: platform.createTools, runProjectTests: platform.runProjectTests, createOverlayFs: createOverlayFs,
+      protectPaths: protectPaths, moduleTests: moduleTests, stopGate: stopGate, doomLoopBreaker: doomLoopBreaker, planMode: planMode,
+      createExitPlanTool: createExitPlanTool, createUpdatePlanTool: createUpdatePlanTool, planReminder: planReminder,
+      loadSkills: loadSkills, createLoadSkillTool: createLoadSkillTool, spillLargeOutput: spillLargeOutput,
+      readProjectFiles: readProjectFiles, createMergeWorkersTool: createMergeWorkersTool, createReviewGate: createReviewGate
     },
     respond: respond,
     validate: validate,

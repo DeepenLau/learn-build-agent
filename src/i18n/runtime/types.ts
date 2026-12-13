@@ -86,6 +86,7 @@ export interface BillingProjectLocale {
   billingLogOk: string;
   billingLogWarn: string;
   billingLogError: string;
+  agentsMd: string;
 }
 
 export interface HarnessRuntimeLocale {
