@@ -418,13 +418,38 @@ export const harnessProvided: Record<string, ProvidedSource> = {
         patches: [],
       },
       {
+        option: 'compact',
+        from: 'compaction-state',
+        desc: '估算 token 超过阈值时返回压缩后的数组，替换持久 input',
+        type: 'compact?: (input: any[]) => any;',
+        patches: [
+          {
+            line: /^\s*const \{ tools, input, maxSteps = 20 \} = options;$/,
+            put: 'replace',
+            comment: 'input 改用 let，compact 返回新数组时会替换持久 input',
+            lines: ['let { tools, input, maxSteps = 20 } = options;'],
+          },
+          {
+            line: /^\s*const reqInput = options\.transformContext$/,
+            put: 'before',
+            comment: '先检查是否需要压缩，返回数组时替换持久 input，再交给 transformContext',
+            lines: [
+              'if (options.compact) {',
+              '  const next = await options.compact(input);',
+              '  if (Array.isArray(next)) input = next;',
+              '}',
+            ],
+          },
+        ],
+      },
+      {
         option: 'role',
         from: 'agent-types',
         desc: '给这一次循环打上子 Agent 角色标签，显示在嵌套轨迹里',
         type: 'role?: string;',
         patches: [
           {
-            line: /^\s*const \{ tools, input, maxSteps = 20 \} = options;$/,
+            line: /^\s*(const|let) \{ tools, input, maxSteps = 20 \} = options;$/,
             put: 'after',
             comment: '子 Agent 角色名会随轨迹步骤一起记录，嵌套轨迹里据此显示角色标签',
             lines: ['const role = options.role;'],

@@ -314,4 +314,1104 @@ async function main() {
       },
     ],
   },
+
+  'spill-to-tmp': {
+    num: '4.2',
+    chapter: CH4,
+    title: '超大工具输出落盘到 /tmp',
+    goal: '在 afterToolCall 里统一拦截所有工具的超大输出：完整内容写入 /tmp 文件，只把结尾片段和文件路径交回模型。',
+    body: [
+      '前置：第 1.1 课（<code>afterToolCall</code> 改写工具输出）与第 4.1 课（保持请求前缀稳定）。从这一课起，<code>billing</code> 项目新增了一份 200 行的对账日志 <code>logs/billing.log</code>。',
+      '起点代码里有一个模拟外部接口的 <code>export_logs</code> 工具，直接返回整份日志（超过 15,000 字符、约 3,900 token）。<code>spillLargeOutput.afterToolCall</code> 什么都没做，第 2 轮请求一发出去就超过了模拟模型 3,000 token 的上下文上限，直接报 400。点「运行起点代码」，在输出面板和「轨迹」里可以看到这次超限。',
+      '用真实模型运行时，两百行日志不会触发 400，只是整段输出会原样占掉大量上下文，后面每一轮请求都要反复带着它。',
+      '在《从零写一个 coding agent》第 3.2 课里，我们只在 <code>bash</code> 工具内部截断了命令输出。放到真实 Harness 里，除了 <code>bash</code>，还有 <code>grep</code>、业务工具和外部 MCP 工具，不能指望每个工具都自己截断。把规则放进 <code>afterToolCall</code>，所有工具的输出都会走同一道兜底：<ul><li>长度不超过 <code>MAX_CHARS</code>（1500）原样放行；</li><li>超过上限就把完整输出写入 <code>/tmp/&lt;toolName&gt;-&lt;n&gt;.log</code>，只把最后 <code>TAIL_CHARS</code>（600）个字符和文件路径返回给模型。</li></ul>报错和汇总大多在输出末尾，所以只留结尾；完整内容落盘到 <code>/tmp</code> 后，模型需要开头细节时还能用 <code>read</code> 按 <code>offset</code> 取回来。',
+    ],
+    task: [
+      '在 <code>spillLargeOutput.afterToolCall</code> 里先判断 <code>event.output.length &lt;= MAX_CHARS</code>，没超限直接返回 <code>undefined</code>。',
+      '超限时确保 <code>/tmp</code> 目录存在，递增 <code>state.spillCount</code>，把完整 <code>event.output</code> 写到 <code>/tmp/${event.toolName}-${state.spillCount}.log</code>。',
+      '取出最后 <code>TAIL_CHARS</code> 个字符，在后面附上总字符数、文件路径和用 <code>read</code> 分段查看的提示，作为 <code>{ output }</code> 返回。',
+    ],
+    api: [
+      ['fs.mkdirSync("/tmp", { recursive: true }) / fs.writeFileSync(p, data)', '确保临时目录存在并写入完整输出。'],
+      ['readTool', '已提供的基础读文件工具，支持读取 /tmp/... 绝对路径和 offset / limit 分段。'],
+      ['exportLogsTool', '已写好：读取整份 logs/billing.log 且自身不做截断，用来模拟外部或 MCP 工具。'],
+      ['createHarness({ extensions }) / agentLoop({ ..., afterToolCall })', '已提供：afterToolCall 返回的 { output } 会替换写进对话的工具结果。'],
+    ],
+    hints: [
+      '用 <code>event.output.slice(-TAIL_CHARS)</code> 取结尾片段，传入正数会切到开头。',
+      '文件名带上递增的 <code>state.spillCount</code>，避免同一次运行里多次落盘互相覆盖。',
+    ],
+    after: '再看「轨迹」：第 1 轮 export_logs 返回的一万五千多字符被压成几百字结尾加路径，第 2 轮模型看到路径后调用 read 读取 /tmp/export_logs-1.log 的前 10 行，第 3 轮同时答出了结尾的重复扣款报错和开头的发票号与交易号。下一课 4.3 处理多轮累积下来的旧工具输出。',
+    tryNext: '把 MAX_CHARS 调小到 300 再运行一次，看看 readTool 的输出超过阈值时是不是也会自动落盘。',
+    realCap: 10,
+    file: 'spill-to-tmp.ts',
+    provides: ['fs', 'path', 'readTool', 'agentLoop', 'createHarness'],
+    exports: ['main', 'spillLargeOutput'],
+    starter: `import fs from "node:fs";
+import path from "node:path";
+
+// 已提供：readTool、agentLoop()、createHarness()
+
+const MAX_CHARS = 1500;
+const TAIL_CHARS = 600;
+
+// 已写好：模拟未做截断的外部对账日志工具
+const exportLogsTool = {
+  name: "export_logs",
+  description: "导出最近一次计费对账的完整日志",
+  parameters: { type: "object", properties: {}, required: [] },
+  execute() {
+    return fs.readFileSync(path.resolve("logs/billing.log"), "utf8");
+  },
+};
+
+const spillLargeOutput = {
+  afterToolCall(
+    _event: { toolName: string; output: string },
+    _state: Record<string, any>,
+  ) {
+    // TODO：超大工具输出原样返回，一次调用就把上下文撑爆
+    return undefined;
+  },
+};
+
+async function main() {
+  const harness = createHarness({ extensions: [spillLargeOutput] });
+  const result = await agentLoop({
+    tools: [readTool, exportLogsTool],
+    instructions: "你是 billing 项目的代码助手，回答简洁准确。",
+    input: [
+      {
+        role: "user",
+        content:
+          "导出最近一次对账日志，说明结尾的报错原因，并查出日志开头记录的重复扣款发票号和交易号。",
+      },
+    ],
+    afterToolCall: harness.afterToolCall,
+  });
+  console.log("落盘次数：", harness.state.spillCount ?? 0);
+  return { result, state: harness.state };
+}
+`,
+    practice: `import fs from "node:fs";
+import path from "node:path";
+
+// 已提供：readTool、agentLoop()、createHarness()
+
+const MAX_CHARS = 1500;
+const TAIL_CHARS = 600;
+
+// 已写好：模拟未做截断的外部对账日志工具
+const exportLogsTool = {
+  name: "export_logs",
+  description: "导出最近一次计费对账的完整日志",
+  parameters: { type: "object", properties: {}, required: [] },
+  execute() {
+    return fs.readFileSync(path.resolve("logs/billing.log"), "utf8");
+  },
+};
+
+const spillLargeOutput = {
+  afterToolCall(
+    event: { toolName: string; output: string },
+    state: Record<string, any>,
+  ) {
+    // 任意工具输出超过 MAX_CHARS 时落盘到 /tmp，只返回结尾片段和路径
+@@    if (event.output.length <= MAX_CHARS) return undefined;
+@@    fs.mkdirSync("/tmp", { recursive: true });
+@@    state.spillCount = (state.spillCount ?? 0) + 1;
+@@    const filePath = \`/tmp/\${event.toolName}-\${state.spillCount}.log\`;
+@@    fs.writeFileSync(filePath, event.output);
+@@    const tail = event.output.slice(-TAIL_CHARS);
+@@    return {
+@@      output:
+@@        tail +
+@@        "\\n\\n" +
+@@        \`[输出过长，共 \${event.output.length} 字符，完整内容已保存到 \${filePath}，可用 read 工具分段查看]\`,
+@@    };
+  },
+};
+
+async function main() {
+  const harness = createHarness({ extensions: [spillLargeOutput] });
+  const result = await agentLoop({
+    tools: [readTool, exportLogsTool],
+    instructions: "你是 billing 项目的代码助手，回答简洁准确。",
+    input: [
+      {
+        role: "user",
+        content:
+          "导出最近一次对账日志，说明结尾的报错原因，并查出日志开头记录的重复扣款发票号和交易号。",
+      },
+    ],
+    afterToolCall: harness.afterToolCall,
+  });
+  console.log("落盘次数：", harness.state.spillCount ?? 0);
+  return { result, state: harness.state };
+}
+`,
+    checks: [
+      {
+        label: '短输出原样放行，不写入 /tmp',
+        test: async (ctx) => {
+          const state: Record<string, any> = {};
+          const patch = await ctx.exp.spillLargeOutput.afterToolCall(
+            { toolName: 'bash', output: 'all tests passed' },
+            state,
+          );
+          ctx.expect(
+            patch === undefined || patch.output === 'all tests passed',
+            `短输出应该原样放行，实际返回：${JSON.stringify(patch)}`,
+          );
+          ctx.expect(
+            !state.spillCount && !ctx.course.exists('/tmp/bash-1.log'),
+            '短输出不应触发落盘写入 /tmp。',
+          );
+        },
+      },
+      {
+        label: '任意工具的超大输出都落盘到 /tmp，只返回路径和结尾片段',
+        test: async (ctx) => {
+          const state: Record<string, any> = {};
+          const big1 = 'HEAD-ALPHA\n' + 'a'.repeat(2200) + '\nTAIL-ALPHA';
+          const big2 = 'HEAD-BETA\n' + 'b'.repeat(2200) + '\nTAIL-BETA';
+          const p1 = await ctx.exp.spillLargeOutput.afterToolCall(
+            { toolName: 'grep', output: big1 },
+            state,
+          );
+          const p2 = await ctx.exp.spillLargeOutput.afterToolCall(
+            { toolName: 'custom_mcp', output: big2 },
+            state,
+          );
+          ctx.expect(
+            p1 && typeof p1.output === 'string' && p2 && typeof p2.output === 'string',
+            `对 grep 和 custom_mcp 的超长输出都应返回 { output }，实际：p1=${JSON.stringify(p1)}, p2=${JSON.stringify(p2)}`,
+          );
+          const m1 = p1.output.match(/\/tmp\/[A-Za-z0-9._-]*[A-Za-z0-9_-]/);
+          const m2 = p2.output.match(/\/tmp\/[A-Za-z0-9._-]*[A-Za-z0-9_-]/);
+          ctx.expect(
+            !!m1 && !!m2 && m1[0] !== m2[0],
+            `两次落盘应返回不同的 /tmp 文件路径，实际：p1=${p1.output.slice(-120)}, p2=${p2.output.slice(-120)}`,
+          );
+          ctx.expect(
+            p1.output.length < 1500 && p1.output.includes('TAIL-ALPHA') && !p1.output.includes('HEAD-ALPHA'),
+            `截断输出应保留结尾片段并去掉开头，实际长度 ${p1.output.length}：${p1.output.slice(0, 120)}`,
+          );
+          ctx.expect(
+            ctx.course.read(m1[0]) === big1 && ctx.course.read(m2[0]) === big2,
+            `落盘文件内容与原始完整输出不一致：${m1[0]} / ${m2[0]}`,
+          );
+        },
+      },
+      {
+        label: '运行 main 不再超限，Agent 从 /tmp 文件读回开头记录并答出报错和发票号',
+        test: async (ctx) => {
+          const out = await ctx.exp.main();
+          const rounds = ctx.trace().filter((s: any) => s.kind === 'model');
+          ctx.expect(
+            rounds.length >= 3,
+            `至少应有 3 轮模型请求（导出日志、读 /tmp 开头、总结回答），实际只有 ${rounds.length} 轮。`,
+          );
+          const r2Input = Array.isArray(rounds[1].request?.input) ? rounds[1].request.input : [];
+          const expOut = r2Input.find((it: any) => it?.type === 'function_call_output');
+          const expText = String(expOut?.output ?? '');
+          const tmpMatch = expText.match(/\/tmp\/[A-Za-z0-9._-]*[A-Za-z0-9_-]/);
+          ctx.expect(
+            expText.length < 1500 && !!tmpMatch,
+            `传给模型的 export_logs 结果应已截断并带 /tmp 路径，实际长度 ${expText.length}`,
+          );
+          const readCalls = rounds
+            .flatMap((r: any) => (r.response?.output ?? []).filter((o: any) => o.type === 'function_call' && o.name === 'read'))
+            .map((c: any) => JSON.parse(c.arguments || '{}').path);
+          ctx.expect(
+            readCalls.includes(tmpMatch![0]),
+            `Agent 没有用 read 读取落盘文件 ${tmpMatch![0]}，实际 read 路径：${JSON.stringify(readCalls)}`,
+          );
+          const reply = String(rounds[rounds.length - 1].response?.output_text ?? '');
+          ctx.expect(
+            reply.includes('INV-202612-0088') && reply.includes('tx_9941'),
+            `最终回答缺少日志开头记录的发票号或交易号：${reply}`,
+          );
+          ctx.expect(
+            Number(out?.state?.spillCount) >= 1,
+            `state.spillCount 应至少为 1，实际是：${JSON.stringify(out?.state?.spillCount)}`,
+          );
+        },
+      },
+    ],
+    mistakes: [
+      {
+        name: '只处理 bash 工具，漏掉其他工具',
+        replace: [
+          'if (event.output.length <= MAX_CHARS) return undefined;',
+          'if (event.toolName !== "bash" || event.output.length <= MAX_CHARS)\n      return undefined;',
+        ],
+        fails: '任意工具的超大输出都落盘到 /tmp，只返回路径和结尾片段',
+      },
+      {
+        name: '只截断返回，忘了把完整内容写入 /tmp',
+        replace: ['fs.writeFileSync(filePath, event.output);', '// 忘了写入磁盘'],
+        fails: '任意工具的超大输出都落盘到 /tmp，只返回路径和结尾片段',
+      },
+      {
+        name: '保留了开头而不是结尾片段',
+        replace: [
+          'const tail = event.output.slice(-TAIL_CHARS);',
+          'const tail = event.output.slice(0, TAIL_CHARS);',
+        ],
+        fails: '任意工具的超大输出都落盘到 /tmp，只返回路径和结尾片段',
+      },
+      {
+        name: '每次落盘都写进同一个固定文件名，后一次覆盖前一次',
+        replace: [
+          'const filePath = `/tmp/${event.toolName}-${state.spillCount}.log`;',
+          'const filePath = "/tmp/output.log";',
+        ],
+        fails: '任意工具的超大输出都落盘到 /tmp，只返回路径和结尾片段',
+      },
+    ],
+  },
+
+  'batch-prune': {
+    num: '4.3',
+    chapter: CH4,
+    title: '攒到阈值再批量裁剪旧输出',
+    goal: '把每轮逐条裁剪改成攒到 token 阈值再批量推进水位线，在 harness.state 里记下水位，让裁剪导致的前缀中断整次运行只发生一次。',
+    body: [
+      '前置：第 4.1 课（保持请求前缀稳定）与第 4.2 课（超大工具输出落盘）。单条输出不会再撑爆上下文，但多轮探索读完六七段日志或文件后，旧的工具输出仍会越积越多。',
+      'OpenCode 的 <code>SessionCompaction.prune</code> 在触发完整摘要压缩前，会先把旧的 <code>function_call_output</code> 换成短占位文本，同时保留工具调用记录本身和最近的几条结果。',
+      '改写前面已发过的工具输出，会直接打断第 4.1 课保住的请求前缀。起点代码的 <code>batchPrune</code> 每轮都裁掉倒数第 <code>KEEP_RECENT</code> 条之前的所有输出。先点「运行起点代码」，切到「Harness」页签看第 2 到 7 轮的相同前缀：从第 3 轮起每轮都在改写上一轮的输出，前半段反复失效，相同前缀始终停在 792～1689 字节，每轮都会丢掉一千多字节已发过的内容。',
+      '折中办法是<strong>攒到阈值再批量裁剪</strong>，把裁剪水位线 <code>state.prunedUntil</code> 记在 <code>harness.state</code> 里：<ul><li>每轮先按已有的 <code>state.prunedUntil</code> 生成请求视图 <code>view</code>，不改持久 <code>input</code>；</li><li>按 <code>view</code> 估算 token，没超过 <code>PRUNE_THRESHOLD</code>（1550）就直接返回 <code>view</code>，水位不动，前缀原样延续；</li><li><code>view</code> 超过阈值时，把水位线推进到倒数第 <code>KEEP_RECENT</code>（1）条工具输出之前，把前面攒下的旧输出一次清空。</li></ul>前缀中断因此只发生一次，下一轮起相同前缀马上恢复增长。估算 token 时必须传入已按旧水位裁剪过的 <code>view</code>；如果传原始持久 <code>input</code>，因为持久历史从未被改写，后面每轮都会超过阈值并重复推进水位线。',
+    ],
+    task: [
+      '在 <code>batchPrune.transformContext</code> 里读取已有水位 <code>let watermark = state.prunedUntil ?? 0</code>，用 <code>applyWatermark(input, watermark)</code> 构造当前请求视图 <code>view</code>。',
+      '判断 <code>estimateTokens(view) &lt;= PRUNE_THRESHOLD</code>，没超限时直接返回 <code>view</code>，不改水位线。',
+      '超过阈值时收集所有 <code>function_call_output</code> 的下标；数量超过 <code>KEEP_RECENT</code> 就把水位线推进到倒数第 <code>KEEP_RECENT</code> 条的下标，更新 <code>state.prunedUntil</code> 和 <code>state.pruneCount</code>，再返回 <code>applyWatermark(input, watermark)</code>。',
+    ],
+    api: [
+      ['estimateTokens(items)', '已写好：按 JSON 字符串长度除以 4 向上取整，粗略估算视图的 token 数。'],
+      ['applyWatermark(input, prunedUntil)', '已写好：返回新数组，把下标小于 prunedUntil 的 function_call_output 替换成占位文本，不修改原 input。'],
+      ['createHarness({ extensions }) / agentLoop({ ..., transformContext })', '已提供：transformContext 返回本次请求的视图，持久 input 保持完整；Harness 页签会展示每轮的相同前缀字节数。'],
+    ],
+    hints: [
+      '倒数第 <code>KEEP_RECENT</code> 条工具输出的下标是 <code>outIndices[outIndices.length - KEEP_RECENT]</code>，把它设为新的 <code>watermark</code>，下标小于它的旧输出都会被替换，最后 <code>KEEP_RECENT</code> 条保持原样。',
+      '一定要对 <code>view</code> 调用 <code>estimateTokens(view)</code>，不要写 <code>estimateTokens(input)</code>。',
+    ],
+    after: '打开「Harness」页签对照每轮相同前缀：第 2～5 轮从 626 涨到 5061 字节，第 6 轮达到阈值触发一次批量裁剪，相同前缀降到 792 字节，第 7 轮水位不动，前缀立刻回到 3007 字节。下一课 4.4 看真正触发摘要压缩后怎么保住工作状态。',
+    tryNext: '把 PRUNE_THRESHOLD 改小到 800 再运行一次，观察「Harness」页签里前缀中断的次数怎样随着阈值变小而增加。',
+    harnessTab: true,
+    realCap: 16,
+    modelTip: {
+      prefer: 'mock',
+      why: '真实模型常在一轮里并行读完多段日志，轮次太少看不出逐轮裁剪与批量裁剪的前缀差异。',
+    },
+    file: 'batch-prune.ts',
+    provides: ['readTool', 'agentLoop', 'createHarness'],
+    exports: ['main', 'batchPrune', 'applyWatermark', 'estimateTokens'],
+    starter: `// 已提供：readTool、agentLoop()、createHarness()
+
+const PRUNE_THRESHOLD = 1550;
+const KEEP_RECENT = 1;
+const PRUNED_TEXT = "[旧工具输出已裁剪]";
+
+// 已写好：粗略估算当前请求视图的 token 数
+const estimateTokens = (items: any[]) =>
+  Math.ceil(JSON.stringify(items).length / 4);
+
+// 已写好：按水位线把更早的工具输出替换成占位文本，不修改原 input
+function applyWatermark(input: any[], prunedUntil: number) {
+  return input.map((item, idx) =>
+    idx < prunedUntil && item?.type === "function_call_output"
+      ? { ...item, output: PRUNED_TEXT }
+      : item,
+  );
+}
+
+const batchPrune = {
+  transformContext(input: any[], state: Record<string, any>) {
+    // TODO：每轮都立刻裁掉最新 KEEP_RECENT 条之外的旧输出，导致每轮前缀都中断
+    const outIndices: number[] = [];
+    input.forEach((item, idx) => {
+      if (item?.type === "function_call_output") outIndices.push(idx);
+    });
+    if (outIndices.length <= KEEP_RECENT) return input;
+    const cut = outIndices[outIndices.length - KEEP_RECENT];
+    state.prunedUntil = cut;
+    state.pruneCount = (state.pruneCount ?? 0) + 1;
+    return applyWatermark(input, cut);
+  },
+};
+
+async function main() {
+  const harness = createHarness({ extensions: [batchPrune] });
+  const result = await agentLoop({
+    tools: [readTool],
+    instructions: "你是 billing 项目的代码助手，回答简洁准确。",
+    input: [
+      {
+        role: "user",
+        content:
+          "依次分段读取 logs/billing.log 的第 1、31、61、91、121、187 行开始的各 14 行，检查每段状态并汇总结论。",
+      },
+    ],
+    transformContext: harness.transformContext,
+  });
+  console.log("批量裁剪次数：", harness.state.pruneCount ?? 0);
+  console.log("最终水位线：", harness.state.prunedUntil ?? 0);
+  return { result, state: harness.state };
+}
+`,
+    practice: `// 已提供：readTool、agentLoop()、createHarness()
+
+const PRUNE_THRESHOLD = 1550;
+const KEEP_RECENT = 1;
+const PRUNED_TEXT = "[旧工具输出已裁剪]";
+
+// 已写好：粗略估算当前请求视图的 token 数
+const estimateTokens = (items: any[]) =>
+  Math.ceil(JSON.stringify(items).length / 4);
+
+// 已写好：按水位线把更早的工具输出替换成占位文本，不修改原 input
+function applyWatermark(input: any[], prunedUntil: number) {
+  return input.map((item, idx) =>
+    idx < prunedUntil && item?.type === "function_call_output"
+      ? { ...item, output: PRUNED_TEXT }
+      : item,
+  );
+}
+
+const batchPrune = {
+  transformContext(input: any[], state: Record<string, any>) {
+    // 先按已有水位线生成视图；只有视图超过阈值时才批量推进水位线
+@@    let watermark = state.prunedUntil ?? 0;
+@@    const view = applyWatermark(input, watermark);
+@@    if (estimateTokens(view) <= PRUNE_THRESHOLD) return view;
+@@    const outIndices: number[] = [];
+@@    input.forEach((item, idx) => {
+@@      if (item?.type === "function_call_output") outIndices.push(idx);
+@@    });
+@@    if (outIndices.length <= KEEP_RECENT) return view;
+@@    watermark = outIndices[outIndices.length - KEEP_RECENT];
+@@    state.prunedUntil = watermark;
+@@    state.pruneCount = (state.pruneCount ?? 0) + 1;
+@@    return applyWatermark(input, watermark);
+  },
+};
+
+async function main() {
+  const harness = createHarness({ extensions: [batchPrune] });
+  const result = await agentLoop({
+    tools: [readTool],
+    instructions: "你是 billing 项目的代码助手，回答简洁准确。",
+    input: [
+      {
+        role: "user",
+        content:
+          "依次分段读取 logs/billing.log 的第 1、31、61、91、121、187 行开始的各 14 行，检查每段状态并汇总结论。",
+      },
+    ],
+    transformContext: harness.transformContext,
+  });
+  console.log("批量裁剪次数：", harness.state.pruneCount ?? 0);
+  console.log("最终水位线：", harness.state.prunedUntil ?? 0);
+  return { result, state: harness.state };
+}
+`,
+    checks: [
+      {
+        label: '未超阈值时不裁剪、不移动水位线；超阈值时批量裁剪并保留最新工具输出',
+        test: async (ctx) => {
+          const state: Record<string, any> = {};
+          const shortInput = [
+            { role: 'user', content: '查日志' },
+            { type: 'function_call', call_id: 'c1', name: 'read', arguments: '{}' },
+            { type: 'function_call_output', call_id: 'c1', output: 'line-1' },
+            { type: 'function_call', call_id: 'c2', name: 'read', arguments: '{}' },
+            { type: 'function_call_output', call_id: 'c2', output: 'line-2' },
+          ];
+          const v1 = ctx.exp.batchPrune.transformContext(shortInput, state);
+          ctx.expect(
+            v1[2].output === 'line-1' && v1[4].output === 'line-2' && !state.prunedUntil,
+            `未超阈值不应裁剪旧输出或写入水位线，实际：out1=${v1[2]?.output}, prunedUntil=${state.prunedUntil}`,
+          );
+          const bigInput = [
+            { role: 'user', content: '查日志' },
+            { type: 'function_call', call_id: 'c1', name: 'read', arguments: '{}' },
+            { type: 'function_call_output', call_id: 'c1', output: 'A'.repeat(3200) },
+            { type: 'function_call', call_id: 'c2', name: 'read', arguments: '{}' },
+            { type: 'function_call_output', call_id: 'c2', output: 'B'.repeat(3200) },
+            { type: 'function_call', call_id: 'c3', name: 'read', arguments: '{}' },
+            { type: 'function_call_output', call_id: 'c3', output: 'LATEST-KEEP' },
+          ];
+          const v2 = ctx.exp.batchPrune.transformContext(bigInput, state);
+          ctx.expect(
+            v2[2].output !== 'A'.repeat(3200) &&
+              v2[4].output !== 'B'.repeat(3200) &&
+              v2[6].output === 'LATEST-KEEP',
+            `超阈值时应批量裁剪旧输出并保留最新一条，实际：out1Len=${String(v2[2]?.output).length}, out2Len=${String(v2[4]?.output).length}, out3=${v2[6]?.output}`,
+          );
+          ctx.expect(
+            typeof state.prunedUntil === 'number' && state.prunedUntil === 6,
+            `state.prunedUntil 应记录水位 6，实际是：${JSON.stringify(state.prunedUntil)}`,
+          );
+          ctx.expect(
+            bigInput[2].output === 'A'.repeat(3200),
+            'transformContext 不应原地修改持久 input 里的工具输出。',
+          );
+        },
+      },
+      {
+        label: '水位线写入 harness.state 后，后续未超阈值的轮次复用同一水位不再重复裁剪',
+        test: async (ctx) => {
+          const state: Record<string, any> = {};
+          const bigInput: any[] = [
+            { role: 'user', content: '查日志' },
+            { type: 'function_call', call_id: 'c1', name: 'read', arguments: '{}' },
+            { type: 'function_call_output', call_id: 'c1', output: 'A'.repeat(3200) },
+            { type: 'function_call', call_id: 'c2', name: 'read', arguments: '{}' },
+            { type: 'function_call_output', call_id: 'c2', output: 'B'.repeat(3200) },
+            { type: 'function_call', call_id: 'c3', name: 'read', arguments: '{}' },
+            { type: 'function_call_output', call_id: 'c3', output: 'KEEP-3' },
+          ];
+          ctx.exp.batchPrune.transformContext(bigInput, state);
+          const wm1 = state.prunedUntil;
+          const nextInput = [
+            ...bigInput,
+            { type: 'function_call', call_id: 'c4', name: 'read', arguments: '{}' },
+            { type: 'function_call_output', call_id: 'c4', output: 'KEEP-4' },
+          ];
+          const vNext = ctx.exp.batchPrune.transformContext(nextInput, state);
+          ctx.expect(
+            state.prunedUntil === wm1,
+            `裁剪后的视图未超阈值，水位线不应继续推进：${wm1} -> ${state.prunedUntil}`,
+          );
+          ctx.expect(
+            vNext[6].output === 'KEEP-3' && vNext[8].output === 'KEEP-4',
+            `后续轮次未超阈值时应保留 c3 与 c4 的完整输出，实际：c3=${vNext[6]?.output}, c4=${vNext[8]?.output}`,
+          );
+        },
+      },
+      {
+        label: '运行 main 时由裁剪导致的相同前缀中断恰好只发生一次，随后恢复逐轮增长',
+        test: async (ctx) => {
+          const out = await ctx.exp.main();
+          const rounds = ctx.trace().filter((s: any) => s.kind === 'model');
+          ctx.expect(
+            rounds.length >= 7,
+            `应有 7 轮模型请求（依次读 6 段日志再总结），实际只有 ${rounds.length} 轮。`,
+          );
+          const breakRounds: number[] = [];
+          const prefixes: number[] = [];
+          for (let i = 1; i < rounds.length; i++) {
+            const prevBytes = ctx.course.sharedPrefixBytes(
+              rounds[i - 1].request,
+              rounds[i - 1].request,
+            );
+            const shared = rounds[i].sharedPrefixBytes;
+            ctx.expect(
+              typeof shared === 'number',
+              `第 ${i + 1} 轮缺少 sharedPrefixBytes。`,
+            );
+            prefixes.push(shared);
+            if (prevBytes - shared > 16) breakRounds.push(i + 1);
+          }
+          ctx.expect(
+            breakRounds.length === 1,
+            `由裁剪导致的前缀中断应恰好发生 1 次，实际发生在第 ${breakRounds.join(', ') || '无'} 轮（相同前缀序列：${prefixes.join(' -> ')}）。`,
+          );
+          const dropIdx = breakRounds[0] - 2;
+          ctx.expect(
+            dropIdx >= 1 && prefixes[dropIdx] < prefixes[dropIdx - 1],
+            `批量裁剪当轮（第 ${breakRounds[0]} 轮）应出现明显的相同前缀下降，实际序列：${prefixes.join(' -> ')}`,
+          );
+          ctx.expect(
+            dropIdx + 1 < prefixes.length && prefixes[dropIdx + 1] > prefixes[dropIdx],
+            `批量裁剪后的下一轮相同前缀应立刻恢复增长，实际序列：${prefixes.join(' -> ')}`,
+          );
+          const storedOutputs = (out?.result?.input ?? []).filter(
+            (it: any) => it?.type === 'function_call_output',
+          );
+          ctx.expect(
+            storedOutputs.length === 6 &&
+              storedOutputs.every((it: any) => String(it.output).includes('BATCH-202612-07')),
+            '持久 input 里的原始工具输出不应被改写。',
+          );
+          const reply = String(rounds[rounds.length - 1].response?.output_text ?? '');
+          ctx.expect(
+            reply.includes('BATCH-202612-07') && reply.includes('failed=1'),
+            `最终总结缺少最后一段的报错结论：${reply}`,
+          );
+        },
+      },
+    ],
+    mistakes: [
+      {
+        name: '按原始持久 input 而不是按已裁剪视图估算 token',
+        replace: [
+          'if (estimateTokens(view) <= PRUNE_THRESHOLD) return view;',
+          'if (estimateTokens(input) <= PRUNE_THRESHOLD) return view;',
+        ],
+        fails: '水位线写入 harness.state 后，后续未超阈值的轮次复用同一水位不再重复裁剪',
+      },
+      {
+        name: '忘了把水位线保存进 state.prunedUntil',
+        replace: ['state.prunedUntil = watermark;', '// 忘了保存水位线'],
+        fails: '未超阈值时不裁剪、不移动水位线；超阈值时批量裁剪并保留最新工具输出',
+      },
+      {
+        name: '没判断阈值，每轮都直接裁剪旧输出',
+        replace: [
+          'if (estimateTokens(view) <= PRUNE_THRESHOLD) return view;',
+          '// 忘了检查阈值',
+        ],
+        fails: '未超阈值时不裁剪、不移动水位线；超阈值时批量裁剪并保留最新工具输出',
+      },
+      {
+        name: '把最后一条工具输出也一起裁掉了',
+        replace: [
+          'watermark = outIndices[outIndices.length - KEEP_RECENT];',
+          'watermark = input.length;',
+        ],
+        fails: '未超阈值时不裁剪、不移动水位线；超阈值时批量裁剪并保留最新工具输出',
+      },
+    ],
+  },
+
+  'compaction-state': {
+    num: '4.4',
+    chapter: CH4,
+    title: '压缩后恢复工作状态',
+    goal: '通过 agentLoop 的 compact 选项在超阈值时压缩持久对话，并把当前模式、任务清单和已加载技能重新注入摘要，让长任务压缩后接着做完剩余步骤，不重做已完成项。',
+    body: [
+      '前置：《从零写一个 coding agent》第 4.4 课（摘要里记下读过和改过的文件），以及本课第 2.3 课（任务清单）、第 3.2 课（<code>load_skill</code>）和第 4.3 课（批量裁剪）。',
+      '大输出落盘和批量裁剪能延缓上下文膨胀，但长任务跑久了终究会碰到上限，需要把早期对话压成摘要。前面几课的 <code>transformContext</code> 只返回当次请求的视图，不改动持久 <code>input</code>。从这一课起，<code>agentLoop</code> 新增了 <code>compact</code> 选项：每轮请求前先调 <code>compact(input)</code>，返回数组就替换持久 <code>input</code>（点开上方「已提供」里的 <code>agentLoop</code> 能看到 4.4 新增的代码）。',
+      '压掉旧对话后，模型写的文字摘要容易漏掉结构化状态。起点代码用 <code>buildLongHistory()</code> 准备了一段长对话：第 1 步（加载 <code>tax-rules</code>、确认 CA 税率 8.25%）已经完成，后面还翻过 80 行对账日志；<code>harness.state</code> 里记着 <code>mode: "build"</code>、<code>loadedSkills: ["tax-rules"]</code> 和三步清单。起点代码的 <code>compactWithState</code> 只返回了文字摘要，没有把 <code>harness.state</code> 拼进去。点「运行起点代码」，Agent 压缩后失忆：重新调了一遍 <code>load_skill("tax-rules")</code> 和读税率表，最后因为不知道模式和剩余步骤停了下来。',
+      '和《从零写一个 coding agent》第 4.4 课用程序补文件清单一样，<code>harness.state</code> 里已有准确的当前模式、已加载技能和任务清单进度。压缩时把它们拼成 <code>&lt;working-state&gt;</code> 块接在摘要后面，模型就能看到自己处于 <code>build</code> 模式、<code>tax-rules</code> 已加载、第 1 步已完成，直接从第 2 步接着修改 <code>src/tax.js</code> 并补齐测试。',
+    ],
+    task: [
+      '实现 <code>formatWorkingState(state)</code>：把 <code>state.mode</code>、<code>state.loadedSkills</code> 和 <code>state.plan</code>（每项写明 <code>[status] step</code>）按行整理，包在 <code>&lt;working-state&gt;...&lt;/working-state&gt;</code> 里返回。',
+      '在 <code>compactWithState(input, state)</code> 里调用 <code>formatWorkingState(state)</code>，把结果拼在对话摘要后面，和 <code>...input.slice(cut)</code> 一起返回。',
+      '在 <code>main</code> 里把 <code>compact: (items) =&gt; compactWithState(items, harness.state)</code> 传给 <code>agentLoop</code>，不要挂在 <code>transformContext</code> 上。',
+    ],
+    api: [
+      ['agentLoop({ ..., compact })', '4.4 新增选项：每轮请求前调用 compact(input)，返回数组时替换持久 input，再走 transformContext。'],
+      ['summarize(items) / estimateTokens(items)', '已写好：请模型把旧对话写成摘要 / 按字符数除以 4 估算 token 数。'],
+      ['buildLongHistory()', '已写好：构造包含 80 行 logs/billing.log、超过 COMPACT_THRESHOLD（1000 token）的历史对话。'],
+      ['readTool / editTool / bashTool / createHarness()', '已提供：配合本课已写好的 load_skill 和 update_plan 工具完成剩余步骤。'],
+    ],
+    hints: [
+      '<code>formatWorkingState</code> 里用 <code>if (state.mode)</code>、<code>if (state.loadedSkills?.length)</code> 和 <code>if (state.plan?.length)</code> 分别拼出模式、已加载技能和带状态的清单项。',
+      '<code>compactWithState</code> 返回 <code>[{ role: "user", content: "之前的对话摘要：\\n" + summary + "\\n\\n" + workingState }, ...input.slice(cut)]</code>。',
+    ],
+    after: '切到「Harness」页签和「轨迹」看这次运行：第 1 轮触发一次压缩，持久对话从 80 行日志缩成摘要加 <working-state>，后面几轮不再重复压缩；模型没有重调 load_skill 或重读税率表，直接改好 src/tax.js、补上 test/tax.test.js 并跑通 npm test，清单推进到 3/3 全部完成。第 5 章把长探索拆给独立上下文的子 Agent。',
+    tryNext: '把 main 里初始的 harness.state.mode 临时删掉（或清空 loadedSkills），再运行看看缺少一项工作状态后 Agent 会卡在哪一步。',
+    harnessTab: true,
+    realCap: 16,
+    file: 'compaction-state.ts',
+    provides: [
+      'fs',
+      'path',
+      'readTool',
+      'editTool',
+      'bashTool',
+      'agentLoop',
+      'createHarness',
+    ],
+    exports: ['main', 'formatWorkingState', 'compactWithState'],
+    starter: `import fs from "node:fs";
+import path from "node:path";
+import OpenAI from "openai";
+
+// 已提供：readTool、editTool、bashTool、agentLoop()、createHarness()
+
+type PlanItem = {
+  step: string;
+  status: "pending" | "in_progress" | "completed";
+};
+
+const client = new OpenAI();
+const COMPACT_THRESHOLD = 1000;
+const KEEP_RECENT = 200;
+const SUMMARY_PROMPT =
+  "把下面这段对话写成摘要，分 ## 目标、## 进展、## 下一步 三节。";
+
+const estimateTokens = (items: any[]) =>
+  Math.ceil(JSON.stringify(items).length / 4);
+
+// 已写好：把旧消息转成纯文本并请模型写摘要
+async function summarize(items: any[]) {
+  const text = items
+    .map((it) => {
+      if (it.role === "user") return "[用户]: " + it.content;
+      if (it.type === "function_call")
+        return "[调用工具] " + it.name + " " + it.arguments;
+      if (it.type === "function_call_output")
+        return "[工具结果]: " + String(it.output).slice(0, 200);
+      if (it.type === "message")
+        return "[助手]: " + it.content.map((c: any) => c.text).join("");
+      return "";
+    })
+    .join("\\n");
+  const res = await client.responses.create({
+    model: "gpt-4.1-mini",
+    instructions: SUMMARY_PROMPT,
+    input: [{ role: "user", content: text }],
+  });
+  return res.output_text;
+}
+
+// 已写好：构造一段已完成第 1 步、包含大段对账日志的长对话
+function buildLongHistory(): any[] {
+  const logChunk = fs
+    .readFileSync(path.resolve("logs/billing.log"), "utf8")
+    .split("\\n")
+    .slice(0, 80)
+    .join("\\n");
+  return [
+    {
+      role: "user",
+      content:
+        "按 tax-rules 规范给 billing 加上 CA 州税计算并补测试，先查对账日志与税率表。",
+    },
+    {
+      type: "function_call",
+      call_id: "call_hist_1",
+      name: "read",
+      arguments: JSON.stringify({
+        path: "logs/billing.log",
+        offset: 1,
+        limit: 80,
+      }),
+    },
+    {
+      type: "function_call_output",
+      call_id: "call_hist_1",
+      output: logChunk,
+    },
+    {
+      type: "message",
+      role: "assistant",
+      content: [
+        {
+          type: "output_text",
+          text: "已完成第 1 步：加载 tax-rules 并确认 CA 税率 8.25%，接下来继续第 2 步。",
+        },
+      ],
+    },
+    { role: "user", content: "继续按清单完成剩下的工作。" },
+  ];
+}
+
+function formatWorkingState(_state: Record<string, any>) {
+  // TODO：没有整理当前模式、已加载技能和任务清单
+  return "";
+}
+
+async function compactWithState(input: any[], _state: Record<string, any>) {
+  if (estimateTokens(input) <= COMPACT_THRESHOLD) return input;
+  let cut = input.length;
+  let kept = 0;
+  for (let i = input.length - 1; i > 0; i--) {
+    kept += estimateTokens([input[i]]);
+    if (kept > KEEP_RECENT) break;
+    if (input[i].role === "user") cut = i;
+  }
+  const summary = await summarize(input.slice(0, cut));
+  // TODO：压缩后只留文字摘要，丢掉了模式、清单和已加载技能
+  return [
+    { role: "user", content: "之前的对话摘要：\\n" + summary },
+    ...input.slice(cut),
+  ];
+}
+
+async function main() {
+  const harness = createHarness({ extensions: [] });
+  harness.state.mode = "build";
+  harness.state.loadedSkills = ["tax-rules"];
+  harness.state.plan = [
+    { step: "加载 tax-rules 并确认 CA 税率 8.25%", status: "completed" },
+    { step: "在 src/tax.js 新增并导出 calcStateTax", status: "in_progress" },
+    { step: "在 test/tax.test.js 补测试并运行 npm test", status: "pending" },
+  ];
+
+  // 已写好：压缩后供模型更新清单或（失忆时）重复加载技能的工具
+  const loadSkillTool = {
+    name: "load_skill",
+    description: "按名称加载技能正文与 baseDir",
+    parameters: {
+      type: "object",
+      properties: { name: { type: "string" } },
+      required: ["name"],
+    },
+    execute(args: { name: string }) {
+      const baseDir = path.resolve(".agents/skills", args.name);
+      return (
+        \`<skill name="\${args.name}" baseDir="\${baseDir}">\\n\` +
+        fs.readFileSync(path.join(baseDir, "SKILL.md"), "utf8") +
+        "\\n</skill>"
+      );
+    },
+  };
+  const updatePlanTool = {
+    name: "update_plan",
+    description: "更新任务清单状态",
+    parameters: {
+      type: "object",
+      properties: { items: { type: "array" } },
+      required: ["items"],
+    },
+    execute(args: { items: PlanItem[] }) {
+      harness.state.plan = args.items;
+      const done = args.items.filter((it) => it.status === "completed").length;
+      return \`清单已更新（已完成 \${done}/\${args.items.length}）\`;
+    },
+  };
+
+  const result = await agentLoop({
+    tools: [readTool, editTool, bashTool, loadSkillTool, updatePlanTool],
+    instructions: "你是 billing 项目的代码助手，回答简洁准确。",
+    input: buildLongHistory(),
+    compact: (items: any[]) => compactWithState(items, harness.state),
+  });
+  console.log("压缩后持久对话条数：", result.input.length);
+  return { result, state: harness.state };
+}
+`,
+    practice: `import fs from "node:fs";
+import path from "node:path";
+import OpenAI from "openai";
+
+// 已提供：readTool、editTool、bashTool、agentLoop()、createHarness()
+
+type PlanItem = {
+  step: string;
+  status: "pending" | "in_progress" | "completed";
+};
+
+const client = new OpenAI();
+const COMPACT_THRESHOLD = 1000;
+const KEEP_RECENT = 200;
+const SUMMARY_PROMPT =
+  "把下面这段对话写成摘要，分 ## 目标、## 进展、## 下一步 三节。";
+
+const estimateTokens = (items: any[]) =>
+  Math.ceil(JSON.stringify(items).length / 4);
+
+// 已写好：把旧消息转成纯文本并请模型写摘要
+async function summarize(items: any[]) {
+  const text = items
+    .map((it) => {
+      if (it.role === "user") return "[用户]: " + it.content;
+      if (it.type === "function_call")
+        return "[调用工具] " + it.name + " " + it.arguments;
+      if (it.type === "function_call_output")
+        return "[工具结果]: " + String(it.output).slice(0, 200);
+      if (it.type === "message")
+        return "[助手]: " + it.content.map((c: any) => c.text).join("");
+      return "";
+    })
+    .join("\\n");
+  const res = await client.responses.create({
+    model: "gpt-4.1-mini",
+    instructions: SUMMARY_PROMPT,
+    input: [{ role: "user", content: text }],
+  });
+  return res.output_text;
+}
+
+// 已写好：构造一段已完成第 1 步、包含大段对账日志的长对话
+function buildLongHistory(): any[] {
+  const logChunk = fs
+    .readFileSync(path.resolve("logs/billing.log"), "utf8")
+    .split("\\n")
+    .slice(0, 80)
+    .join("\\n");
+  return [
+    {
+      role: "user",
+      content:
+        "按 tax-rules 规范给 billing 加上 CA 州税计算并补测试，先查对账日志与税率表。",
+    },
+    {
+      type: "function_call",
+      call_id: "call_hist_1",
+      name: "read",
+      arguments: JSON.stringify({
+        path: "logs/billing.log",
+        offset: 1,
+        limit: 80,
+      }),
+    },
+    {
+      type: "function_call_output",
+      call_id: "call_hist_1",
+      output: logChunk,
+    },
+    {
+      type: "message",
+      role: "assistant",
+      content: [
+        {
+          type: "output_text",
+          text: "已完成第 1 步：加载 tax-rules 并确认 CA 税率 8.25%，接下来继续第 2 步。",
+        },
+      ],
+    },
+    { role: "user", content: "继续按清单完成剩下的工作。" },
+  ];
+}
+
+function formatWorkingState(state: Record<string, any>) {
+  // 把当前模式、已加载技能和带状态的任务清单整理成 <working-state>
+@@  const lines: string[] = [];
+@@  if (state.mode) lines.push("当前模式：" + state.mode);
+@@  if (state.loadedSkills?.length) {
+@@    lines.push("已加载技能：" + state.loadedSkills.join(", "));
+@@  }
+@@  if (state.plan?.length) {
+@@    lines.push("任务清单：");
+@@    for (const item of state.plan as PlanItem[]) {
+@@      lines.push("- [" + item.status + "] " + item.step);
+@@    }
+@@  }
+@@  return "<working-state>\\n" + lines.join("\\n") + "\\n</working-state>";
+}
+
+async function compactWithState(input: any[], state: Record<string, any>) {
+  if (estimateTokens(input) <= COMPACT_THRESHOLD) return input;
+  let cut = input.length;
+  let kept = 0;
+  for (let i = input.length - 1; i > 0; i--) {
+    kept += estimateTokens([input[i]]);
+    if (kept > KEEP_RECENT) break;
+    if (input[i].role === "user") cut = i;
+  }
+  const summary = await summarize(input.slice(0, cut));
+  // 把摘要与工作状态拼成第一条消息，接上切点之后的最近原文
+@@  const workingState = formatWorkingState(state);
+@@  return [
+@@    {
+@@      role: "user",
+@@      content: "之前的对话摘要：\\n" + summary + "\\n\\n" + workingState,
+@@    },
+@@    ...input.slice(cut),
+@@  ];
+}
+
+async function main() {
+  const harness = createHarness({ extensions: [] });
+  harness.state.mode = "build";
+  harness.state.loadedSkills = ["tax-rules"];
+  harness.state.plan = [
+    { step: "加载 tax-rules 并确认 CA 税率 8.25%", status: "completed" },
+    { step: "在 src/tax.js 新增并导出 calcStateTax", status: "in_progress" },
+    { step: "在 test/tax.test.js 补测试并运行 npm test", status: "pending" },
+  ];
+
+  // 已写好：压缩后供模型更新清单或（失忆时）重复加载技能的工具
+  const loadSkillTool = {
+    name: "load_skill",
+    description: "按名称加载技能正文与 baseDir",
+    parameters: {
+      type: "object",
+      properties: { name: { type: "string" } },
+      required: ["name"],
+    },
+    execute(args: { name: string }) {
+      const baseDir = path.resolve(".agents/skills", args.name);
+      return (
+        \`<skill name="\${args.name}" baseDir="\${baseDir}">\\n\` +
+        fs.readFileSync(path.join(baseDir, "SKILL.md"), "utf8") +
+        "\\n</skill>"
+      );
+    },
+  };
+  const updatePlanTool = {
+    name: "update_plan",
+    description: "更新任务清单状态",
+    parameters: {
+      type: "object",
+      properties: { items: { type: "array" } },
+      required: ["items"],
+    },
+    execute(args: { items: PlanItem[] }) {
+      harness.state.plan = args.items;
+      const done = args.items.filter((it) => it.status === "completed").length;
+      return \`清单已更新（已完成 \${done}/\${args.items.length}）\`;
+    },
+  };
+
+  const result = await agentLoop({
+    tools: [readTool, editTool, bashTool, loadSkillTool, updatePlanTool],
+    instructions: "你是 billing 项目的代码助手，回答简洁准确。",
+    input: buildLongHistory(),
+    // 通过 compact 选项替换持久 input（不覆盖在 transformContext 里）
+@@    compact: (items: any[]) => compactWithState(items, harness.state),
+  });
+  console.log("压缩后持久对话条数：", result.input.length);
+  return { result, state: harness.state };
+}
+`,
+    checks: [
+      {
+        label: 'formatWorkingState 包含当前模式、已加载技能和带状态的任务清单',
+        test: async (ctx) => {
+          const block = String(
+            ctx.exp.formatWorkingState({
+              mode: 'build',
+              loadedSkills: ['tax-rules'],
+              plan: [
+                { step: '步骤一', status: 'completed' },
+                { step: '步骤二', status: 'in_progress' },
+                { step: '步骤三', status: 'pending' },
+              ],
+            }),
+          );
+          ctx.expect(
+            block.includes('build') &&
+              block.includes('tax-rules') &&
+              block.includes('completed') &&
+              block.includes('步骤一') &&
+              block.includes('in_progress') &&
+              block.includes('步骤二') &&
+              block.includes('pending') &&
+              block.includes('步骤三'),
+            `formatWorkingState 缺少模式、技能或带状态的清单项：\n${block}`,
+          );
+        },
+      },
+      {
+        label: 'compactWithState 在短对话时原样返回，超阈值时返回摘要并重注入工作状态',
+        test: async (ctx) => {
+          const state = {
+            mode: 'build',
+            loadedSkills: ['tax-rules'],
+            plan: [
+              { step: '加载 tax-rules 并确认 CA 税率 8.25%', status: 'completed' },
+              { step: '在 src/tax.js 新增并导出 calcStateTax', status: 'in_progress' },
+            ],
+          };
+          const short = [{ role: 'user', content: '你好' }];
+          const untouched = await ctx.exp.compactWithState(short, state);
+          ctx.expect(
+            untouched === short && ctx.course.modelCalls() === 0,
+            '短对话未超阈值，不应压缩也不应请求模型。',
+          );
+          const longInput = [
+            { role: 'user', content: '历史背景：' + '长'.repeat(4600) },
+            { role: 'user', content: '继续按清单完成剩下的工作。' },
+          ];
+          const compacted = await ctx.exp.compactWithState(longInput, state);
+          ctx.expect(
+            Array.isArray(compacted) && compacted.length === 2,
+            `压缩后应只剩摘要消息和最新用户消息共 2 条，实际：${compacted?.length}`,
+          );
+          const head = String(compacted[0]?.content ?? '');
+          ctx.expect(
+            head.includes('##') &&
+              head.includes('build') &&
+              head.includes('tax-rules') &&
+              head.includes('calcStateTax'),
+            `摘要消息里缺少压缩摘要或重注入的工作状态：\n${head}`,
+          );
+          ctx.expect(
+            compacted[1] === longInput[1],
+            '切点之后的最近用户消息没有原样保留。',
+          );
+        },
+      },
+      {
+        label: '运行 main 经 compact 替换持久对话，不重复已完成步骤并走完剩余清单',
+        test: async (ctx) => {
+          const out = await ctx.exp.main();
+          const rounds = ctx.trace().filter((s: any) => s.kind === 'model');
+          const summaryCalls = rounds.filter((r: any) => !r.agentId);
+          ctx.expect(
+            summaryCalls.length === 1,
+            `应只在超阈值时压缩 1 次，实际发起了 ${summaryCalls.length} 次摘要请求。`,
+          );
+          const stored = out?.result?.input ?? [];
+          const hasHugeLog = stored.some(
+            (it: any) => it?.type === 'function_call_output' && String(it.output ?? '').length > 3000,
+          );
+          ctx.expect(
+            !hasHugeLog && String(stored[0]?.content ?? '').includes('tax-rules'),
+            'agentLoop 的 compact 选项应替换持久 input，清除旧日志并保留摘要与工作状态。',
+          );
+
+          const calls = rounds
+            .filter((r: any) => !!r.agentId)
+            .flatMap((r: any) =>
+              (r.response?.output ?? []).filter((o: any) => o.type === 'function_call'),
+            );
+          const repeatedSkill = calls.some((c: any) => c.name === 'load_skill');
+          ctx.expect(
+            !repeatedSkill,
+            '压缩前已加载 tax-rules，压缩后不应再次调用 load_skill。',
+          );
+          const repeatedTaxTable = calls.some(
+            (c: any) =>
+              c.name === 'read' &&
+              String(JSON.parse(c.arguments || '{}').path ?? '').includes('tax-table.md'),
+          );
+          ctx.expect(
+            !repeatedTaxTable,
+            '第 1 步已完成，压缩后不应重新读取 references/tax-table.md。',
+          );
+
+          const taxCode = String(ctx.course.read('src/tax.js'));
+          ctx.expect(
+            taxCode.includes('calcStateTax'),
+            `src/tax.js 还没实现 calcStateTax，当前内容：\n${taxCode}`,
+          );
+          const testRes = ctx.course.tests();
+          ctx.expect(
+            testRes.fail === 0 && testRes.pass >= 7,
+            `压缩后继续完成的测试应全部通过（至少 7 条），实际结果：\n${testRes.output}`,
+          );
+          const finalPlan = out?.state?.plan;
+          ctx.expect(
+            Array.isArray(finalPlan) &&
+              finalPlan.length === 3 &&
+              finalPlan.every((it: any) => it.status === 'completed'),
+            `结束时清单 3 项应全部 completed，实际是：${JSON.stringify(finalPlan)}`,
+          );
+        },
+      },
+    ],
+    mistakes: [
+      {
+        name: '忘了在 formatWorkingState 里注入当前模式',
+        replace: [
+          'if (state.mode) lines.push("当前模式：" + state.mode);',
+          '// 忘了注入模式',
+        ],
+        fails: 'formatWorkingState 包含当前模式、已加载技能和带状态的任务清单',
+      },
+      {
+        name: '忘了在 formatWorkingState 里注入已加载技能',
+        replace: [
+          '  if (state.loadedSkills?.length) {\n    lines.push("已加载技能：" + state.loadedSkills.join(", "));\n  }',
+          '  // 忘了注入已加载技能',
+        ],
+        fails: 'formatWorkingState 包含当前模式、已加载技能和带状态的任务清单',
+      },
+      {
+        name: 'compactWithState 没把 workingState 拼进摘要消息',
+        replace: [
+          'content: "之前的对话摘要：\\n" + summary + "\\n\\n" + workingState,',
+          'content: "之前的对话摘要：\\n" + summary,',
+        ],
+        fails: 'compactWithState 在短对话时原样返回，超阈值时返回摘要并重注入工作状态',
+      },
+      {
+        name: '把 compact 传给了 transformContext 而不是 agentLoop 的 compact 选项',
+        replace: [
+          'compact: (items: any[]) => compactWithState(items, harness.state),',
+          'transformContext: (items: any[]) => compactWithState(items, harness.state),',
+        ],
+        fails: '运行 main 经 compact 替换持久对话，不重复已完成步骤并走完剩余清单',
+      },
+    ],
+  },
 };

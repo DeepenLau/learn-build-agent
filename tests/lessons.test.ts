@@ -373,7 +373,7 @@ test('billing 项目按课时进度加文件：之前的课里没有，从那一
     const lesson = course.lessons[id];
     const out = await runLesson({
       mode: 'run',
-      js: compile('async function main() { console.log(["package.json", ".env", "src/price.js", "src/tax.js", "test/tax.test.js", ".agents/skills/tax-rules/SKILL.md", ".agents/skills/tax-rules/references/tax-table.md", ".agents/skills/invoice-format/SKILL.md", "src/types.js", "test/types.test.js"].filter((f) => fs.existsSync(f)).join(",")); }'),
+      js: compile('async function main() { console.log(["package.json", ".env", "src/price.js", "src/tax.js", "test/tax.test.js", ".agents/skills/tax-rules/SKILL.md", ".agents/skills/tax-rules/references/tax-table.md", ".agents/skills/invoice-format/SKILL.md", "logs/billing.log", "src/types.js", "test/types.test.js"].filter((f) => fs.existsSync(f)).join(",")); }'),
       exports: ['main'],
       provides: ['fs'],
       course: 'agent-harness',
@@ -390,8 +390,16 @@ test('billing 项目按课时进度加文件：之前的课里没有，从那一
     'package.json,.env,src/price.js,src/tax.js,test/tax.test.js,.agents/skills/tax-rules/SKILL.md,.agents/skills/tax-rules/references/tax-table.md,.agents/skills/invoice-format/SKILL.md',
   );
   assert.equal(
+    await probe('stable-prefix'),
+    'package.json,.env,src/price.js,src/tax.js,test/tax.test.js,.agents/skills/tax-rules/SKILL.md,.agents/skills/tax-rules/references/tax-table.md,.agents/skills/invoice-format/SKILL.md',
+  );
+  assert.equal(
+    await probe('spill-to-tmp'),
+    'package.json,.env,src/price.js,src/tax.js,test/tax.test.js,.agents/skills/tax-rules/SKILL.md,.agents/skills/tax-rules/references/tax-table.md,.agents/skills/invoice-format/SKILL.md,logs/billing.log',
+  );
+  assert.equal(
     await probe('overlay-worktree'),
-    'package.json,.env,src/price.js,src/tax.js,test/tax.test.js,.agents/skills/tax-rules/SKILL.md,.agents/skills/tax-rules/references/tax-table.md,.agents/skills/invoice-format/SKILL.md,src/types.js,test/types.test.js',
+    'package.json,.env,src/price.js,src/tax.js,test/tax.test.js,.agents/skills/tax-rules/SKILL.md,.agents/skills/tax-rules/references/tax-table.md,.agents/skills/invoice-format/SKILL.md,logs/billing.log,src/types.js,test/types.test.js',
   );
   assert.deepEqual(billingAddedFiles(course.lessons['hook-pipeline']), []);
   assert.deepEqual(billingAddedFiles(course.lessons['tail-reminder']), ['src/tax.js', 'test/tax.test.js']);
@@ -400,6 +408,7 @@ test('billing 项目按课时进度加文件：之前的课里没有，从那一
     '.agents/skills/tax-rules/references/tax-table.md',
     '.agents/skills/invoice-format/SKILL.md',
   ]);
+  assert.deepEqual(billingAddedFiles(course.lessons['spill-to-tmp']), ['logs/billing.log']);
   assert.deepEqual(billingAddedFiles(course.lessons['overlay-worktree']), ['src/types.js', 'test/types.test.js']);
 });
 
@@ -445,11 +454,16 @@ test('agent-harness 每一课已提供的函数都能预览，卡片代码都能
   }
   const loop01 = providedPreviews(course.lessons['hook-pipeline']).find((p) => p.name === 'agentLoop')?.code ?? '';
   const loop02 = providedPreviews(course.lessons['tail-reminder']).find((p) => p.name === 'agentLoop')?.code ?? '';
+  const loop43 = providedPreviews(course.lessons['batch-prune']).find((p) => p.name === 'agentLoop')?.code ?? '';
+  const loop44 = providedPreviews(course.lessons['compaction-state']).find((p) => p.name === 'agentLoop')?.code ?? '';
   const loop51 = providedPreviews(course.lessons['spawn-agent']).find((p) => p.name === 'agentLoop')?.code ?? '';
   const loop52 = providedPreviews(course.lessons['agent-types']).find((p) => p.name === 'agentLoop')?.code ?? '';
   const loop53 = providedPreviews(course.lessons['parallel-abort']).find((p) => p.name === 'agentLoop')?.code ?? '';
   assert.doesNotMatch(loop01, /transformContext/);
   assert.match(loop02, /transformContext\?: .*; \/\/ 0\.2 起/);
+  assert.doesNotMatch(loop43, /\bcompact\?:/);
+  assert.match(loop44, /compact\?: .*; \/\/ 4\.4 起/);
+  assert.match(loop44, /\/\/ 4\.4 起：/);
   assert.doesNotMatch(loop51, /\brole\?:/);
   assert.match(loop52, /role\?: string; \/\/ 5\.2 起/);
   assert.doesNotMatch(loop52, /\bsignal\?:/);

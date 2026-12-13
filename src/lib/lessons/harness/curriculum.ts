@@ -57,9 +57,9 @@ export const harnessCurriculum: ChapterOutline[] = [
     goal: '测量相邻请求的相同前缀字节数，大输出落盘、批量裁剪旧结果、压缩后恢复状态',
     lessons: [
       ['4.1', '保持请求前缀稳定', 'stable-prefix'],
-      ['4.2', '超大工具输出落盘到 /tmp'],
-      ['4.3', '攒到阈值再批量裁剪旧输出'],
-      ['4.4', '压缩后恢复工作状态'],
+      ['4.2', '超大工具输出落盘到 /tmp', 'spill-to-tmp'],
+      ['4.3', '攒到阈值再批量裁剪旧输出', 'batch-prune'],
+      ['4.4', '压缩后恢复工作状态', 'compaction-state'],
     ],
   },
   {

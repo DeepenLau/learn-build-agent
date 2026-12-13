@@ -80,6 +80,12 @@ export interface BillingProjectLocale {
   skillTaxRulesMd: string;
   skillTaxTableMd: string;
   skillInvoiceFormatMd: string;
+  billingLogStart: string;
+  billingLogConfig: string;
+  billingLogDupNote: string;
+  billingLogOk: string;
+  billingLogWarn: string;
+  billingLogError: string;
 }
 
 export interface HarnessRuntimeLocale {
