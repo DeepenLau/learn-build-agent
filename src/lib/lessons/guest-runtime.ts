@@ -1314,6 +1314,12 @@ export const GUEST_RUNTIME = String.raw`
     },
     setActiveCall: function (id) { activeCall = id || null; },
     trackLoop: function (d) { loopDepth = Math.max(0, loopDepth + d); },
+    lastModelStep: function () {
+      for (var i = trace.length - 1; i >= 0; i--) {
+        if (trace[i] && trace[i].kind === 'model') return trace[i];
+      }
+      return null;
+    },
     log: function (k, t) { emit({ k: k, t: t }); },
     calls: function () { return calls; }
   };

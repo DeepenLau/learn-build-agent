@@ -2897,6 +2897,25 @@
     "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 3.3 课）": "Platform base tool (full implementation in Build a Coding Agent 3.3)",
     "平台提供的基础循环（简化版，逻辑和本课运行的一样）": "Platform base loop (simplified version matching what runs in this lesson)",
     "只生成本次请求的副本，不覆盖持久 input": "Build a per-request copy without overwriting persistent input",
-    "按注册顺序链式处理本次请求的 input": "Chain transformContext handlers in registration order for this request"
+    "按注册顺序链式处理本次请求的 input": "Chain transformContext handlers in registration order for this request",
+    "已提供：readTool、writeTool、editTool、bashTool、agentLoop()、createHarness()": "Provided: readTool, writeTool, editTool, bashTool, agentLoop(), createHarness()",
+    "TODO：只在提示词里叮嘱，钩子里没有拦任何写操作": "TODO: only asks in the prompt; the hook does not block any writes",
+    "TODO：没有通过尾部提醒告诉模型当前处于 Plan Mode": "TODO: does not append a tail reminder announcing Plan Mode",
+    "非 plan 模式直接放行；plan 模式下拦下写文件和写操作命令": "Allow everything outside plan mode; block file edits and write shell commands in plan mode",
+    "plan 模式下返回新数组并在末尾追加模式提醒": "In plan mode, return a new array with a mode reminder at the tail",
+    "已提供：readTool、writeTool、editTool、bashTool、confirm()、agentLoop()、createHarness()": "Provided: readTool, writeTool, editTool, bashTool, confirm(), agentLoop(), createHarness()",
+    "已写好（同 2.1）：Plan Mode 拦写与尾部提醒": "Already written (from 2.1): Plan Mode write gate and tail reminder",
+    "TODO：没有经过 confirm() 人工确认，直接就切到了 Build Mode": "TODO: switches to Build Mode immediately without calling confirm()",
+    "把方案交给人确认；拒绝则留在 Plan Mode，批准才切到 Build Mode": "Ask the user to confirm; stay in Plan Mode on rejection and switch to Build Mode on approval",
+    "TODO：没校验 in_progress 数量，也没把清单写进 state.plan": "TODO: does not validate in_progress count or save the checklist to state.plan",
+    "TODO：没有提醒未完成步骤，模型很容易漏掉中间步骤": "TODO: does not remind unfinished steps, so the model easily skips middle steps",
+    "最多只能有一项处于 in_progress，通过后再存进 state.plan": "Allow at most one in_progress item, then store the checklist in state.plan",
+    "取出未完成项，全部完成时不再提醒，否则在请求末尾追加新提醒": "Filter unfinished items; skip when all done, otherwise append a fresh tail reminder",
+    "TODO：组合 planMode、planReminder，并接上 exit_plan_mode 与 update_plan": "TODO: compose planMode and planReminder, and wire up exit_plan_mode and update_plan",
+    "1. Plan Mode 扩展：plan 模式下拦写并在请求末尾提醒模式": "1. Plan Mode extension: block writes and append a mode reminder in plan mode",
+    "2. 清单提醒扩展：每轮只把未完成步骤拼在请求末尾": "2. Checklist reminder extension: append only unfinished steps at the tail each turn",
+    "3. 组合两条扩展，初始进入 plan 模式": "3. Compose both extensions and start in plan mode",
+    "4. 经 confirm() 批准才切到 Build Mode": "4. Switch to Build Mode only after confirm() approves",
+    "5. 限制同时最多一项 in_progress，再写入 harness.state.plan": "5. Enforce at most one in_progress item before writing harness.state.plan"
   }
 }

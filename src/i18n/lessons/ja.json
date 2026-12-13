@@ -2897,6 +2897,25 @@
     "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 3.3 课）": "プラットフォーム提供の基本ツール（完全版は『ゼロから作る coding agent』3.3 を参照）",
     "平台提供的基础循环（简化版，逻辑和本课运行的一样）": "プラットフォーム提供の基本ループ（本レッスンで動くものと同じ簡易版）",
     "只生成本次请求的副本，不覆盖持久 input": "今回リクエスト用のコピーだけを作り、永続 input は上書きしない",
-    "按注册顺序链式处理本次请求的 input": "登録順に今回のリクエスト用 input を連結処理する"
+    "按注册顺序链式处理本次请求的 input": "登録順に今回のリクエスト用 input を連結処理する",
+    "已提供：readTool、writeTool、editTool、bashTool、agentLoop()、createHarness()": "提供済み：readTool、writeTool、editTool、bashTool、agentLoop()、createHarness()",
+    "TODO：只在提示词里叮嘱，钩子里没有拦任何写操作": "TODO：プロンプトで頼んでいるだけで、フックで書き込みを遮断していない",
+    "TODO：没有通过尾部提醒告诉模型当前处于 Plan Mode": "TODO：末尾リマインダーで Plan Mode であることを伝えていない",
+    "非 plan 模式直接放行；plan 模式下拦下写文件和写操作命令": "plan モード以外は許可し、plan モードではファイル書き込みと書き込みコマンドを遮断",
+    "plan 模式下返回新数组并在末尾追加模式提醒": "plan モードでは新しい配列を返し、末尾にモードのリマインダーを追加",
+    "已提供：readTool、writeTool、editTool、bashTool、confirm()、agentLoop()、createHarness()": "提供済み：readTool、writeTool、editTool、bashTool、confirm()、agentLoop()、createHarness()",
+    "已写好（同 2.1）：Plan Mode 拦写与尾部提醒": "実装済み（2.1 と同じ）：Plan Mode の書き込み遮断と末尾リマインダー",
+    "TODO：没有经过 confirm() 人工确认，直接就切到了 Build Mode": "TODO：confirm() で人間の承認を得ずに Build Mode へ切り替えている",
+    "把方案交给人确认；拒绝则留在 Plan Mode，批准才切到 Build Mode": "計画を人間に確認し、拒否なら Plan Mode のまま、承認時のみ Build Mode へ切り替え",
+    "TODO：没校验 in_progress 数量，也没把清单写进 state.plan": "TODO：in_progress の件数チェックも state.plan への保存もしていない",
+    "TODO：没有提醒未完成步骤，模型很容易漏掉中间步骤": "TODO：未完了ステップをリマインドしないため、途中手順を飛ばしやすい",
+    "最多只能有一项处于 in_progress，通过后再存进 state.plan": "in_progress は最大 1 件に制限し、問題なければ state.plan に保存",
+    "取出未完成项，全部完成时不再提醒，否则在请求末尾追加新提醒": "未完了項目を取り出し、全完了ならそのまま返し、残っていれば末尾にリマインダーを追加",
+    "TODO：组合 planMode、planReminder，并接上 exit_plan_mode 与 update_plan": "TODO：planMode と planReminder を組み合わせ、exit_plan_mode と update_plan を接続する",
+    "1. Plan Mode 扩展：plan 模式下拦写并在请求末尾提醒模式": "1. Plan Mode 拡張：plan モードで書き込みを遮断し末尾にモードを通知",
+    "2. 清单提醒扩展：每轮只把未完成步骤拼在请求末尾": "2. チェックリスト通知拡張：毎ターン未完了ステップだけを末尾に追加",
+    "3. 组合两条扩展，初始进入 plan 模式": "3. 2 つの拡張を組み合わせ、初期状態を plan モードにする",
+    "4. 经 confirm() 批准才切到 Build Mode": "4. confirm() で承認されたときだけ Build Mode に切り替える",
+    "5. 限制同时最多一项 in_progress，再写入 harness.state.plan": "5. in_progress を同時に最大 1 件に制限してから harness.state.plan に保存"
   }
 }

@@ -1,6 +1,7 @@
 import type { ChapterOutline } from '../types';
 import { defineCourse } from '../course-data';
 import { harnessChapter0 } from './chapter-0';
+import { harnessChapter2 } from './chapter-2';
 
 // 《从零写一个 Agent Harness》的目录：第三列是已上线课时的 id。
 export const harnessCurriculum: ChapterOutline[] = [
@@ -29,10 +30,10 @@ export const harnessCurriculum: ChapterOutline[] = [
     title: '模式与任务清单',
     goal: '不改工具列表实现只读规划，批准后切回执行，并用清单盯住多步任务',
     lessons: [
-      ['2.1', 'Plan Mode：不改工具列表，在钩子里拦写'],
-      ['2.2', 'exit_plan_mode：等人工批准再切换'],
-      ['2.3', 'update_plan：维护任务清单'],
-      ['2.4', '综合：先规划、批准后再执行'],
+      ['2.1', 'Plan Mode：不改工具列表，在钩子里拦写', 'plan-mode'],
+      ['2.2', 'exit_plan_mode：等人工批准再切换', 'plan-approval'],
+      ['2.3', 'update_plan：维护任务清单', 'update-plan'],
+      ['2.4', '综合：先规划、批准后再执行', 'plan-agent'],
     ],
   },
   {
@@ -97,4 +98,5 @@ export const harnessCurriculum: ChapterOutline[] = [
 /** 《从零写一个 Agent Harness》。 */
 export const agentHarness = defineCourse('agent-harness', harnessCurriculum, {
   ...harnessChapter0,
+  ...harnessChapter2,
 });

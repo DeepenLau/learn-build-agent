@@ -24,6 +24,7 @@ import { LESSON_MODEL, swapModel } from '@/lib/lessons/model-name';
 import { parsePractice, progressOf, type PendingLine } from '@/lib/lessons/practice';
 import { providedPreviews } from '@/lib/lessons/provided';
 import { courseAddedPaths, courseDisplayPath, courseHiddenFiles, courseProjectCwd, hasProjectFiles } from '@/lib/lessons/project-files';
+import { harnessSnapshots, harnessTabBadge } from '@/lib/lessons/harness-view';
 import { sessionSnapshots } from '@/lib/lessons/session-view';
 import { afterRunFiles, resolveProjectPath, startFiles } from '@/lib/lessons/coding/project-view';
 import { loadLesson, passedKey, practiceVersion, saveLesson, subscribeProgress, type SavedLesson } from '@/lib/lessons/progress';
@@ -34,6 +35,7 @@ import { AppLanguageSwitcher } from './language-switcher';
 import { RealModelButton, useRealModelConfig } from './real-model-dialog';
 import { ProvidedBar } from './provided-bar';
 import { ProjectLinkContext, ProjectPanel, useProjectLink, type ProjectSide } from './project-panel';
+import { HarnessPanel } from './harness-panel';
 import { SessionPanel } from './session-panel';
 import { ResultPanel, type ResultTab, type RunView } from './result-panel';
 
@@ -160,6 +162,14 @@ function Workspace({
     [lesson.sessionFile, sessionTrace, sessionInitial],
   );
   const sessionLines = sessionSnaps.length ? sessionSnaps[sessionSnaps.length - 1].content.split('\n').filter((l) => l.trim()).length : 0;
+  const harnessSnaps = useMemo(
+    () => (lesson.harnessTab ? harnessSnapshots(sessionTrace ?? []) : []),
+    [lesson.harnessTab, sessionTrace],
+  );
+  const harnessBadge = useMemo(
+    () => (lesson.harnessTab ? harnessTabBadge(harnessSnaps) : null),
+    [lesson.harnessTab, harnessSnaps],
+  );
   const [runCount, setRunCount] = useState(0);
   const [ask, setAsk] = useState<{ question: string; answer: (ok: boolean) => void } | null>(null);
   const projectLink = useMemo(() => {
@@ -201,7 +211,7 @@ function Workspace({
     const real = mode === 'run' && realOn && (!fromStarter || starterReal);
     setRunning(mode);
     setErrorLine(null);
-    setTab((cur) => (mode === 'run' ? (cur === 'session' && lesson.sessionFile ? 'session' : 'output') : 'checks'));
+    setTab((cur) => (mode === 'run' ? (cur === 'session' && lesson.sessionFile ? 'session' : cur === 'harness' && lesson.harnessTab ? 'harness' : 'output') : 'checks'));
     if (mode === 'run') setRunCount((n) => n + 1);
     setTraceFrom(mode === 'run' ? 'run' : 'check');
     const buffer: { lines: LogLine[]; frame: number; trace: TraceStep[] | null; traceFrame: number } = { lines: [], frame: 0, trace: null, traceFrame: 0 };
@@ -328,6 +338,8 @@ function Workspace({
               project={hasProject && <ProjectPanel course={lesson.course} start={projectStart} after={projectAfter} side={projectSide} onSide={setProjectSide} selected={projectFile} onSelect={setProjectFile} />}
               projectChanges={projectAfter?.filter((f) => f.status).length}
               onStarterReal={realOn ? () => void execute('run', true, true) : undefined}
+              harness={lesson.harnessTab && <HarnessPanel key={runCount} snapshots={harnessSnaps} running={running === 'run'} hasRun={run !== null} />}
+              harnessBadge={harnessBadge}
               session={lesson.sessionFile && <SessionPanel key={runCount} file={lesson.sessionFile} snapshots={sessionSnaps} running={running === 'run'} />}
               sessionLines={sessionLines} />}
           >

@@ -2897,6 +2897,25 @@
     "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 3.3 课）": "平台提供的基礎工具（完整寫法見《從零寫一個 coding agent》第 3.3 課）",
     "平台提供的基础循环（简化版，逻辑和本课运行的一样）": "平台提供的基礎迴圈（簡化版，邏輯與本課執行的一樣）",
     "只生成本次请求的副本，不覆盖持久 input": "只產生本次請求的副本，不覆蓋持久 input",
-    "按注册顺序链式处理本次请求的 input": "依註冊順序鏈式處理本次請求的 input"
+    "按注册顺序链式处理本次请求的 input": "依註冊順序鏈式處理本次請求的 input",
+    "已提供：readTool、writeTool、editTool、bashTool、agentLoop()、createHarness()": "已提供：readTool、writeTool、editTool、bashTool、agentLoop()、createHarness()",
+    "TODO：只在提示词里叮嘱，钩子里没有拦任何写操作": "TODO：只在提示詞裡叮嚀，鉤子裡沒有攔任何寫入操作",
+    "TODO：没有通过尾部提醒告诉模型当前处于 Plan Mode": "TODO：沒有透過尾部提醒告訴模型目前處於 Plan Mode",
+    "非 plan 模式直接放行；plan 模式下拦下写文件和写操作命令": "非 plan 模式直接放行；plan 模式下攔下寫檔與寫入型命令",
+    "plan 模式下返回新数组并在末尾追加模式提醒": "plan 模式下回傳新陣列並在末尾追加模式提醒",
+    "已提供：readTool、writeTool、editTool、bashTool、confirm()、agentLoop()、createHarness()": "已提供：readTool、writeTool、editTool、bashTool、confirm()、agentLoop()、createHarness()",
+    "已写好（同 2.1）：Plan Mode 拦写与尾部提醒": "已寫好（同 2.1）：Plan Mode 攔寫與尾部提醒",
+    "TODO：没有经过 confirm() 人工确认，直接就切到了 Build Mode": "TODO：沒有經過 confirm() 人工確認，直接就切到了 Build Mode",
+    "把方案交给人确认；拒绝则留在 Plan Mode，批准才切到 Build Mode": "把方案交給人確認；拒絕則留在 Plan Mode，核准才切到 Build Mode",
+    "TODO：没校验 in_progress 数量，也没把清单写进 state.plan": "TODO：沒校驗 in_progress 數量，也沒把清單寫進 state.plan",
+    "TODO：没有提醒未完成步骤，模型很容易漏掉中间步骤": "TODO：沒有提醒未完成步驟，模型很容易漏掉中間步驟",
+    "最多只能有一项处于 in_progress，通过后再存进 state.plan": "最多只能有一項處於 in_progress，通過後再存進 state.plan",
+    "取出未完成项，全部完成时不再提醒，否则在请求末尾追加新提醒": "取出未完成項，全部完成時不再提醒，否則在請求末尾追加新提醒",
+    "TODO：组合 planMode、planReminder，并接上 exit_plan_mode 与 update_plan": "TODO：組合 planMode、planReminder，並接上 exit_plan_mode 與 update_plan",
+    "1. Plan Mode 扩展：plan 模式下拦写并在请求末尾提醒模式": "1. Plan Mode 擴充：plan 模式下攔寫並在請求末尾提醒模式",
+    "2. 清单提醒扩展：每轮只把未完成步骤拼在请求末尾": "2. 清單提醒擴充：每輪只把未完成步驟拼在請求末尾",
+    "3. 组合两条扩展，初始进入 plan 模式": "3. 組合兩條擴充，初始進入 plan 模式",
+    "4. 经 confirm() 批准才切到 Build Mode": "4. 經 confirm() 核准才切到 Build Mode",
+    "5. 限制同时最多一项 in_progress，再写入 harness.state.plan": "5. 限制同時最多一項 in_progress，再寫入 harness.state.plan"
   }
 }
