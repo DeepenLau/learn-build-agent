@@ -12,8 +12,8 @@
     },
     "agent-harness": {
       "title": "Construye un Agent Harness desde cero",
-      "summary": "Construye la capa de ejecución alrededor de un coding agent: compuertas de tests antes de parar, planificar antes de editar, Skills bajo demanda, prefijos estables, subagentes y espacios aislados con fusiones y revisión.",
-      "catalogIntro": "Cada lección es un fragmento ejecutable con las herramientas base y el bucle proporcionados por la plataforma. El agente trabaja sobre billing, un proyecto multimódulo en memoria donde npm test se ejecuta de verdad, usando un modelo simulado sin API Key."
+      "summary": "Añade la capa de control alrededor de un coding agent: ejecutar tests antes de parar, planificar antes de editar, cargar Skills bajo demanda, mantener prefijos estables y enviar subagentes a espacios aislados para editar en paralelo, fusionar y revisar. Al final ensamblarás tu propio mini-harness.",
+      "catalogIntro": "Cada lección es un archivo pequeño y ejecutable con las herramientas base y el bucle proporcionados por la plataforma. El agente trabaja sobre billing, un proyecto multimódulo en memoria donde npm test se ejecuta de verdad. Por defecto usa el modelo simulado integrado, sin necesidad de API Key."
     }
   },
   "chapters": {

@@ -41,8 +41,8 @@ export const courses: Course[] = [
   {
     id: 'agent-harness',
     title: '从零写一个 Agent Harness',
-    summary: '在基础 coding agent 外面搭一层运行底座：停机前跑测试、先出方案再动手、按需加载 Skills、保持提示词前缀稳定、派子 Agent 分工，再在隔离工作区里并行修改并合并审查。',
-    catalogIntro: '每课是一段能直接运行的小代码，基础工具和循环由平台直接提供。Agent 操作内存里的多模块项目 billing，npm test 会真的执行；默认使用模拟模型，不需要 API Key。',
+    summary: '给基础 coding agent 加上外层控制：停机前跑测试、先出方案再动手、按需加载 Skills、保持提示词前缀稳定、派子 Agent 在隔离工作区里并行修改并合并审查，最后组装成一个 mini-harness。',
+    catalogIntro: '每课是一段能直接运行的小代码，基础工具和循环由平台提供。Agent 操作的是放在内存里的多模块项目 billing，npm test 会真的执行。模型默认是课程提供的模拟模型，不需要 API Key。',
     href: '/courses/agent-harness',
     catalogHref: '/learn/agent-harness',
     chapters: courseData['agent-harness'].chapters,

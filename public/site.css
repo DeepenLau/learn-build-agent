@@ -86,10 +86,25 @@
 .lab-bundle__cmd .c { color: var(--u-muted); }
 .lab-bundle__cmd .s { color: #1f7a4d; }
 .hero--split .frame--lit { --ratio: 0px; }
+@media (max-width: 1023px) {
+  .hero--split:has(.lab-bundle-at) { height: auto; min-height: 0; }
+  .hero--split:has(.lab-bundle-at) .hero-split > .hero-visual { flex: none; min-height: 0; height: auto; }
+  .frame:has(> .stage > .lab-bundle-at) { --ratio: 0px; aspect-ratio: auto; height: auto; }
+  .stage:has(> .lab-bundle-at) { position: static; height: auto; padding: var(--s-5); }
+  .stage > .lab-bundle-at { position: static; translate: none; width: 100%; max-width: none; }
+}
+@media (max-width: 639px) {
+  .stage:has(> .lab-bundle-at) { padding: var(--s-3); }
+  .lab-bundle .lab-out__head { flex-wrap: wrap; padding: 10px 14px; }
+  .lab-bundle__files li { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 10px 14px; }
+}
+html:not(:lang(zh)):not(:lang(ja)) .section-head h2 > .muted { margin-inline-start: 0.28em; }
 
 /* 课程目录窗口：章节表和选修表放在沙色亮画框里的窗口中，字号按界面尺寸（13～14px），颜色取窗口的 --u-* */
 .lab-syllabus-frame { --ratio: 0px; margin-top: var(--head-gap); padding: var(--s-6); }
 .lab-syllabus-frame > .lab-syllabus { width: 100%; overflow: hidden; }
+.lab-syllabus .lab-win__bar { height: auto; min-height: 40px; padding: 8px 16px; flex-wrap: wrap; row-gap: 4px; column-gap: 10px; }
+.lab-syllabus .lab-win__file { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
 .grid > div > .lab-syllabus-frame { margin-top: 0; }
 .lab-chapters, .lab-electives { margin: 0; padding: 0; list-style: none; }
 .lab-chapter-row { display: grid; grid-template-columns: 40px minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-2) var(--s-5); padding: 14px 20px; border-top: 1px solid var(--u-line); }
@@ -112,6 +127,7 @@
 /* 手机：画框收窄留白，课时一行一个，每个链接 44px 高；两段章节表各占两屏 */
 @media (max-width: 639px) {
   .lab-syllabus-frame { padding: var(--s-3); }
+  .lab-syllabus .lab-win__bar { padding: 8px 14px; }
   .lab-chapter-row { padding: 12px 14px; }
   .lab-electives li { padding: 4px 14px; }
   .lab-chapter-row__lessons { grid-template-columns: minmax(0, 1fr); }

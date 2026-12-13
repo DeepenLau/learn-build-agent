@@ -60,9 +60,9 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
         <section className="hero hero--centred" data-enter aria-labelledby="hero-h">
           <div className="wrap"><div className="hero-text">
             <div className="hero__c">
-              <a className="pill" href={coding.href}>
-                <span>{formatMessage(h.newCoursePill, { title: coding.title })}</span>
-                <span className="muted">{formatMessage(h.requiredCountShort, { count: codingStats.requiredCount })}</span>
+              <a className="pill" href={harness.href}>
+                <span>{formatMessage(h.newCoursePill, { title: harness.title })}</span>
+                <span className="muted">{formatMessage(h.requiredCountShort, { count: harnessStats.requiredCount })}</span>
               </a>
               <h1 id="hero-h">{h.heroHeading}</h1>
               <p className="hero__lead">{formatMessage(h.heroLead, { count: requiredCount })}</p>

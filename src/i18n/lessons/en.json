@@ -12,8 +12,8 @@
     },
     "agent-harness": {
       "title": "Build an Agent Harness from Scratch",
-      "summary": "Build the runtime layer around a coding agent: test gates before stopping, plan before editing, on-demand Skills, stable prompt prefixes, sub-agents, and isolated parallel workspaces with three-way merges and review.",
-      "catalogIntro": "Each lesson is a short, runnable snippet with the base tools and loop provided by the platform. Your Agent works on an in-memory multi-module project named billing where npm test runs for real, powered by a built-in mock model with no API Key required."
+      "summary": "Add the control layer around a coding agent: run tests before stopping, plan before editing, load Skills on demand, keep prompt prefixes stable, and send sub-agents into isolated workspaces to edit in parallel, merge, and review. At the end, assemble your own mini-harness.",
+      "catalogIntro": "Each lesson is a short, runnable file with the base tools and loop provided by the platform. Your agent works on billing, an in-memory multi-module project where npm test runs for real. Lessons use a built-in mock model by default, so no API Key is needed."
     }
   },
   "chapters": {
