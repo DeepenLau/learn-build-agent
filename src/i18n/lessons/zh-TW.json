@@ -392,7 +392,7 @@
         ],
         "task": [
           "在 handleCall 裡先檢查 <code>args.city</code> 是不是非空字串。",
-          "不是的話，不呼叫 getWeather，直接回傳一條 function_call_output，output 是 <code>{ error: \"参数错误：需要字符串参数 city\" }</code> 的 JSON。"
+          "不是的話，不呼叫 getWeather，直接回傳一條 function_call_output，output 是 <code>{ error: \"參數錯誤：需要字串參數 city\" }</code> 的 JSON。"
         ],
         "hints": [
           "用 <code>typeof args.city !== \"string\"</code> 判斷型別。",
@@ -1495,7 +1495,7 @@
         "task": [
           "先用 <code>memoryStore.get(userId)</code> 取出已有偏好。",
           "如果這次問題裡出現「我住在XX」就更新 <code>prefs.city</code>，出現「簡短」就更新 <code>prefs.brief = true</code>，並寫回 <code>memoryStore.set(userId, prefs)</code>。",
-          "把記住的偏好拼成 <code>instructions</code>（例如 <code>\"用户常驻城市：\" + prefs.city</code>，如果 <code>brief</code> 再加「只用一句話簡短回答」）送給模型。"
+          "把記住的偏好拼成 <code>instructions</code>（例如 <code>\"使用者常駐城市：\" + prefs.city</code>，如果 <code>brief</code> 再加「只用一句話簡短回答。」）送給模型。"
         ],
         "hints": [
           "用正規表達式提取城市：<code>question.match(/我住在([\\u4e00-\\u9fa5]{2,3})/)</code>。",

@@ -190,14 +190,14 @@
       "truncated": {
         "chapter": "Capítulo 0 · El modelo es una función",
         "title": "Qué hacer si la respuesta se corta",
-        "goal": "Cuando la respuesta salga cortada, hacer que ask añada \" (respuesta truncada)\" al final.",
+        "goal": "Cuando la respuesta salga cortada, hacer que ask añada \" (truncado)\" al final.",
         "body": [
           "<code>max_output_tokens</code> limita cuántos tokens puede generar el modelo como máximo. Al llegar al límite, se detiene a mitad de frase: el <code>status</code> de la respuesta es <code>\"incomplete\"</code> y en <code>output_text</code> solo queda la primera parte.",
           "El código inicial ignora esto y devuelve el texto como si estuviera completo. En el modelo simulado, cada carácter cuenta como un token."
         ],
         "task": [
           "Al recibir la respuesta, comprueba <code>response.status</code>.",
-          "Si es <code>\"incomplete\"</code>, añade \" (respuesta truncada)\" al final del texto antes de devolverlo; si está completa, devuélvelo tal cual."
+          "Si es <code>\"incomplete\"</code>, añade \" (truncado)\" al final del texto antes de devolverlo; si está completa, devuélvelo tal cual."
         ],
         "hints": [
           "Usa un if para comprobar <code>response.status === \"incomplete\"</code>.",
@@ -218,7 +218,7 @@
         "after": "Una respuesta truncada suele parecer completa; si el programa no lo comprueba, le entregará una frase a medias al usuario. En la API real hay otros motivos de respuesta incompleta, indicados en incomplete_details.reason.",
         "tryNext": "Imprime response.incomplete_details para ver qué indica el campo del motivo.",
         "checks": [
-          "Cuando se corta, añade \" (respuesta truncada)\"",
+          "Cuando se corta, añade \" (truncado)\"",
           "Las respuestas completas se devuelven tal cual",
           "Funciona también al cambiar de ciudad"
         ]
@@ -392,7 +392,7 @@
         ],
         "task": [
           "En handleCall, comprueba primero si <code>args.city</code> es un string no vacío.",
-          "Si no lo es, no llames a getWeather: devuelve directamente un function_call_output cuyo output sea el JSON de <code>{ error: \"Error de parámetro: se requiere el parámetro de tipo string city\" }</code>."
+          "Si no lo es, no llames a getWeather: devuelve directamente un function_call_output cuyo output sea el JSON de <code>{ error: \"Argumentos inválidos: se requiere el parámetro de texto city\" }</code>."
         ],
         "hints": [
           "Comprueba el tipo con <code>typeof args.city !== \"string\"</code>.",
@@ -1220,10 +1220,10 @@
           "Usa <code>pass: data.score >= 4</code> como umbral de aprobación."
         ],
         "api": [
-          "Cuando instructions incluye \"评分/裁判\" (puntuación/juez), el modelo simulado devuelve un JSON { score, reason } según la calidad de la respuesta."
+          "Cuando instructions pide puntuar o actuar como juez, el modelo simulado devuelve un JSON { score, reason } según la calidad de la respuesta."
         ],
         "after": "Evaluar con un modelo (LLM-as-a-Judge) también tiene sesgos, como preferir respuestas más largas. En proyectos reales se suelen ejecutar primero comprobaciones deterministas (palabras clave, trazas), reservar el modelo juez para criterios abiertos y calibrarlo periódicamente con muestras revisadas por humanos.",
-        "tryNext": "Pasa \"我不知道\" (No lo sé) y observa qué puntuación y qué motivo devuelve el modelo juez.",
+        "tryNext": "Pasa \"Lo siento, no sé\" y observa qué puntuación y qué motivo devuelve el modelo juez.",
         "checks": [
           "Llama al modelo solicitando salida en JSON Schema",
           "Las respuestas de alta calidad obtienen puntuación alta y aprueban",
@@ -1251,7 +1251,7 @@
           "Permite pasar distintas instructions para realizar evaluaciones comparativas."
         ],
         "after": "Ejecuta esta comparativa de regresión cada vez que cambies prompts, cambies de modelo o actualices descripciones de herramientas. Con esto dominas lo básico para construir, proteger y validar un Agente; la última lección es el reto de graduación.",
-        "tryNext": "Prueba a usar \"只用一句话简短回答，保留温度和建议。\" (Responde brevemente en una sola frase, manteniendo la temperatura y el consejo.) como candidate y comprueba si es seguro publicarlo.",
+        "tryNext": "Prueba a usar \"Responde brevemente en una frase manteniendo la temperatura y el consejo.\" como candidate y comprueba si es seguro publicarlo.",
         "checks": [
           "Marca que no es seguro publicar cuando empatan en puntuación total pero hay regresiones",
           "Permite publicar cuando solo hay mejoras y ninguna regresión",
@@ -1267,7 +1267,7 @@
           "Al completar esta lección podrás descargar todo el Agente mínimo en local y ejecutarlo con Bun o Node 24. El README del paquete explica cómo conectarlo a OpenAI o DeepSeek."
         ],
         "task": [
-          "Implementa <code>recommendOutfit({ temp, condition })</code> devolviendo <code>{ outfit, bringUmbrella }</code>:<ul><li>Con <code>temp &lt; 10</code> recomienda plumífero o abrigo grueso; con <code>10–20</code>, chaqueta ligera; y con <code>&gt; 20</code>, manga corta.</li><li>Si el clima incluye \"雨\" (lluvia) o \"雪\" (nieve), pon <code>bringUmbrella: true</code>; en caso contrario, <code>false</code>.</li></ul>",
+          "Implementa <code>recommendOutfit({ temp, condition })</code> devolviendo <code>{ outfit, bringUmbrella }</code>:<ul><li>Con <code>temp &lt; 10</code> recomienda plumífero o abrigo grueso; con <code>10–20</code>, chaqueta ligera; y con <code>&gt; 20</code>, manga corta.</li><li>Si el clima coincide con <code>/lluvia|nieve/i</code>, pon <code>bringUmbrella: true</code>; en caso contrario, <code>false</code>.</li></ul>",
           "Añade la definición de la herramienta <code>recommend_outfit</code> a <code>allTools</code> (con <code>temp</code> numérico y <code>condition</code> de tipo string como obligatorios).",
           "Implementa <code>runAgent(question, options?)</code>: admite <code>maxSteps</code> (por defecto 6) y <code>onConfirm</code> (confirmar antes de borrar una tarea); captura las excepciones de las herramientas y devuélvelas al modelo; devuelve <code>{ answer, steps }</code>."
         ],
@@ -1371,7 +1371,7 @@
           "Cuando <code>getWeather</code> no encuentra una ciudad devuelve <code>{ error }</code>. Haz que en ese caso el handler devuelva <code>isError: true</code> poniendo <code>error</code> en <code>text</code>."
         ],
         "hints": [
-          "<code>.describe(\"城市名\")</code> se convierte en la descripción de city dentro de <code>inputSchema</code>; el modelo se apoya en ella para saber qué valor pasar.",
+          "<code>.describe(\"Nombre de la ciudad\")</code> se convierte en la descripción de city dentro de <code>inputSchema</code>; el modelo se apoya en ella para saber qué valor pasar.",
           "Cuando no se encuentran datos, devuelve <code>{ content: [{ type: \"text\", text: data.error }], isError: true }</code>.",
           "Si el handler lanza una excepción, el SDK la convierte automáticamente en un resultado con <code>isError: true</code>. No encontrar datos no lanza excepción, así que debes devolverlo tú."
         ],
@@ -1400,7 +1400,7 @@
           "El <code>runStep</code> proporcionado llama al modelo usando <code>streamResponse</code> del principio del archivo, así que verás imprimirse cada paso mientras se genera. La línea que imprime el plan también viene escrita justo después de parsear <code>plan</code>."
         ],
         "task": [
-          "Haz primero una petición al modelo (con <code>instructions</code> que pidan \"拆解步骤/计划\" (desglosar pasos / plan) y <code>json_schema</code>) y extrae <code>plan: string[]</code>. Limita a un máximo de 3 pasos en <code>instructions</code>, asegurando que cada paso pueda completarse directamente con herramientas de clima o con resultados anteriores.",
+          "Haz primero una petición al modelo (con <code>instructions</code> que pidan dividir el objetivo en un plan paso a paso y <code>json_schema</code>) y extrae <code>plan: string[]</code>. Limita a un máximo de 3 pasos en <code>instructions</code>, asegurando que cada paso pueda completarse directamente con herramientas de clima o con resultados anteriores.",
           "Ejecuta cada paso en orden (usando la lógica de <code>runStep</code> proporcionada o un bucle con herramientas) y guarda cada salida en <code>results</code>. En el prompt al modelo incluye el paso actual, el objetivo general y los resultados previos.",
           "Devuelve <code>{ plan, results, summary }</code>, donde <code>summary</code> es el resultado del último paso."
         ],
@@ -1494,11 +1494,11 @@
         ],
         "task": [
           "Primero obtén las preferencias existentes con <code>memoryStore.get(userId)</code>.",
-          "Si la pregunta actual contiene \"我住在XX\" (vivo en XX), actualiza <code>prefs.city</code>; si contiene \"简短\" (breve), actualiza <code>prefs.brief = true</code> y guárdalo con <code>memoryStore.set(userId, prefs)</code>.",
-          "Compón <code>instructions</code> con las preferencias recordadas (por ejemplo, <code>\"用户常驻城市：\" + prefs.city</code>, y si <code>brief</code> es true añade \"只用一句话简短回答\") y envíalas al modelo."
+          "Si la pregunta actual contiene \"vivo en XX\", actualiza <code>prefs.city</code>; si contiene \"breve\", actualiza <code>prefs.brief = true</code> y guárdalo con <code>memoryStore.set(userId, prefs)</code>.",
+          "Compón <code>instructions</code> con las preferencias recordadas (por ejemplo, <code>\"Ciudad del usuario: \" + prefs.city</code>, y si <code>brief</code> es true añade \"Responde brevemente en una frase.\") y envíalas al modelo."
         ],
         "hints": [
-          "Extrae la ciudad con una expresión regular: <code>question.match(/我住在([\\u4e00-\\u9fa5]{2,3})/)</code>.",
+          "Extrae la ciudad con una expresión regular: <code>question.match(/vivo en ([^\\s.,!?;:]+)/i)</code>.",
           "Ten en cuenta que cada <code>chatSession</code> empieza con un <code>input = [{ role: \"user\", content: question }]</code> nuevo y pasa las preferencias entre sesiones a través de <code>memoryStore</code>."
         ],
         "api": [
@@ -1617,7 +1617,7 @@
         ],
         "task": [
           "Convierte el ida y vuelta en un bucle: si en un turno no hay llamadas a herramientas, añade la respuesta del modelo a <code>input</code> y devuelve <code>{ text, input }</code>; si las hay, ejecuta cada una y añade su resultado a <code>input</code>.",
-          "Haz como máximo <code>maxSteps</code> peticiones; cuando se agoten, devuelve <code>{ text: \"已达到步数上限\", input }</code>."
+          "Haz como máximo <code>maxSteps</code> peticiones; cuando se agoten, devuelve <code>{ text: \"Límite de pasos alcanzado\", input }</code>."
         ],
         "hints": [
           "La condición de salida del bucle es una sola: que no haya ningún function_call en el output de ese turno.",
@@ -1689,7 +1689,7 @@
         ],
         "task": [
           "Empezando en la línea <code>offset</code>, toma como máximo <code>MAX_LINES</code> líneas, o menos si <code>limit</code> es menor.",
-          "Si queda contenido después, añade al final <code>[显示第 a-b 行，共 n 行。用 offset=b+1 继续读。]</code>."
+          "Si queda contenido después, añade al final <code>[Mostrando líneas a-b, Total n líneas. Usa offset=b+1 para continuar.]</code>."
         ],
         "hints": [
           "offset empieza en 1, así que réstale 1 para pasarlo a índice de array.",
@@ -1751,7 +1751,7 @@
         ],
         "task": [
           "En el bucle, busca la herramienta por <code>call.name</code> y ejecútala. Si no existe o lanza una excepción al ejecutarse, devuelve como salida <code>\"Error: \" + mensajeDeError</code>.",
-          "Haz como máximo <code>maxSteps</code> peticiones; cuando se agoten, devuelve <code>{ text: \"已达到步数上限\", input }</code>."
+          "Haz como máximo <code>maxSteps</code> peticiones; cuando se agoten, devuelve <code>{ text: \"Límite de pasos alcanzado\", input }</code>."
         ],
         "hints": [
           "Envuelve todo el bloque de \"buscar herramienta + ejecutar\" en un <code>try</code> y genera la salida de error en el <code>catch</code>.",
@@ -1924,8 +1924,8 @@
           "Al ejecutar el código inicial con un modelo real, al no ver la salida suele probar distintos comandos una y otra vez hasta agotar el límite de peticiones de la lección y ser detenido por la plataforma. Una vez arreglado, le basta con ejecutar npm test una vez para ver exactamente qué tests fallaron."
         ],
         "task": [
-          "Cuando el comando tenga éxito, devuelve la salida. Si la salida está vacía, devuelve <code>(没有输出)</code> para que el modelo no crea que la herramienta no se ejecutó.",
-          "Cuando el código de salida sea distinto de 0, lanza un error cuyo mensaje sea la salida seguida de <code>命令退出码 N</code>."
+          "Cuando el comando tenga éxito, devuelve la salida. Si la salida está vacía, devuelve <code>(sin salida)</code> para que el modelo no crea que la herramienta no se ejecutó.",
+          "Cuando el código de salida sea distinto de 0, lanza un error cuyo mensaje sea la salida seguida de <code>Comando con código de salida N</code>."
         ],
         "hints": [
           "Calcula primero <code>output</code> y úsalo tanto en el camino de éxito como en el de fallo.",
@@ -1939,7 +1939,7 @@
         "tryNext": "Cambia la pregunta a \"Ejecuta npm run build y dime por qué falla, sin modificar código todavía\" para ver qué pasa cuando llegan más de cien líneas de salida al modelo. La siguiente lección resuelve ese problema.",
         "checks": [
           "Devuelve la salida del comando cuando tiene éxito",
-          "Devuelve (没有输出) cuando no hay salida",
+          "Devuelve (sin salida) cuando no hay salida",
           "Lanza error al fallar incluyendo salida y código de salida",
           "El agente indicó qué tests fallaron"
         ]
@@ -1955,7 +1955,7 @@
         ],
         "task": [
           "Cuando la salida supere las <code>MAX_LINES</code> líneas, conserva solo las últimas <code>MAX_LINES</code> líneas.",
-          "Añade una línea al final: <code>[显示第 a-b 行，共 n 行]</code> para que el modelo sepa que antes había más contenido."
+          "Añade una línea al final: <code>[Mostrando líneas a-b, Total n líneas]</code> para que el modelo sepa que antes había más contenido."
         ],
         "hints": [
           "a es <code>lines.length - MAX_LINES + 1</code>, y tanto b como n son <code>lines.length</code>."
@@ -1984,7 +1984,7 @@
         "task": [
           "Añade <code>timeout</code> (number, opcional) a los parámetros.",
           "Cuando se pase timeout, usa <code>AbortController</code> y <code>setTimeout</code> para abortar al cumplirse el tiempo, pasando <code>signal</code> a runCommand.",
-          "Cuando se aborte el comando, runCommand rechaza la promesa y la propiedad <code>output</code> del error contiene la salida acumulada hasta ese momento. Lanza un nuevo error con la salida acumulada más <code>命令超时（N 秒）</code>. Limpia el temporizador cuando el comando termine normalmente."
+          "Cuando se aborte el comando, runCommand rechaza la promesa y la propiedad <code>output</code> del error contiene la salida acumulada hasta ese momento. Lanza un nuevo error con la salida acumulada más <code>Comando con tiempo agotado (Ns)</code>. Limpia el temporizador cuando el comando termine normalmente."
         ],
         "hints": [
           "<code>const timer = args.timeout ? setTimeout(() => controller.abort(), args.timeout * 1000) : undefined;</code>",

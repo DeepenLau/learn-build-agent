@@ -1,4 +1,5 @@
 import { translateCodeComments } from '@/i18n/code-comments';
+import { translateCodeStrings, type CodeStringMaps } from '@/i18n/code-strings';
 import type { Messages } from '@/i18n/dictionaries';
 import { formatMessage } from '@/i18n/format';
 import type { LessonNavItem, ProvidedOverlay } from '@/i18n/types';
@@ -169,6 +170,7 @@ export function providedPreviews(
     overlay?: ProvidedOverlay | null;
     messages?: Messages['provided'];
     codeComments?: Record<string, string> | null;
+    codeStrings?: CodeStringMaps | null;
   },
 ): ProvidedPreview[] {
   const sources = SOURCES[lesson.course];
@@ -178,6 +180,8 @@ export function providedPreviews(
   const msg = opts?.messages;
   const ov = opts?.overlay;
   const codeComments = opts?.codeComments;
+  const codeStrings = opts?.codeStrings;
+  const localizeCode = (src: string) => translateCodeStrings(translateCodeComments(src, codeComments), codeStrings);
   const unusedTag = msg?.unusedTag ?? UNUSED;
   const sinceFormat = ov?.sinceFormat ?? '{num} 起';
   const extrasFmt = ov || codeComments ? { sinceFormat, unusedTag, comments: codeComments } : undefined;
@@ -187,7 +191,7 @@ export function providedPreviews(
     const word = new RegExp(`(^|[^\\w$])${escapeRe(name)}(?![\\w$])`);
     const desc = lesson.api.find(([api]) => word.test(api))?.[1];
     if (source.kind === 'sim') {
-      return [{ name, desc: desc ?? ov?.sim?.[name] ?? source.desc, code: source.code ? translateCodeComments(source.code, codeComments) : undefined }];
+      return [{ name, desc: desc ?? ov?.sim?.[name] ?? source.desc, code: source.code ? localizeCode(source.code) : undefined }];
     }
     // 取这一课之前最近的一版；万一来源课时排在后面，就用第一版
     const earlier = source.versions.filter((v) => course.order.indexOf(v.from) < at);
@@ -197,7 +201,7 @@ export function providedPreviews(
     const decls = [version.decl ?? name].flat();
     const parts = from ? decls.map((decl) => extractDeclaration(referenceOf(from), decl)) : [];
     const rawCode = parts.length && parts.every(Boolean) ? parts.join('\n\n') : undefined;
-    const code = rawCode ? translateCodeComments(rawCode, codeComments) : undefined;
+    const code = rawCode ? localizeCode(rawCode) : undefined;
     const extras = (source.extras ?? []).filter((x) => course.order.indexOf(x.from) <= at);
     // 这一课的参考实现里没出现的可选参数，卡片里标成「本课没用到」
     const reference = referenceOf(lesson);
@@ -234,7 +238,17 @@ export function providedPreviews(
     const fieldsDesc = ov?.fieldsDesc ?? fields?.desc ?? '';
     const fieldsNum = fields ? course.lessons[fields.from]?.num ?? '' : '';
     const fieldsPrefix = ov ? `${formatMessage(sinceFormat, { num: fieldsNum })}: ` : `${fieldsNum} 起：`;
-    const shown = fields ? insertFields(base, fieldLines(fields.values, `${fieldsPrefix}${fieldsDesc}`)) : base;
+    const localizedFields = fields
+      ? Object.fromEntries(
+          Object.entries(fields.values).map(([k, v]) => [
+            k,
+            Array.isArray(v)
+              ? v.map((item) => codeStrings?.strings?.[item] ?? item)
+              : codeStrings?.strings?.[v] ?? v,
+          ]),
+        )
+      : undefined;
+    const shown = localizedFields ? insertFields(base, fieldLines(localizedFields, `${fieldsPrefix}${fieldsDesc}`)) : base;
     return [{ name, code: shown, from: { id: from.id, num: from.num, title: fromTitle ?? from.title }, note, desc }];
   });
 }

@@ -200,6 +200,7 @@
       "previewUserMsg": "¿Qué tiempo hace hoy en Hangzhou?",
       "previewAnswer": "Ahora mismo llueve ligero en Hangzhou, 18 °C (actualizado a las 08:00).",
       "previewCity": "Hangzhou",
+      "previewCondition": "lluvia ligera",
       "previewTraceSummary": "2 peticiones al modelo · 1 llamada a herramienta",
       "previewRound1Meta": "1 elemento en input · ~3 tokens",
       "previewRound2Meta": "3 elementos en input · ~24 tokens · +2 nuevos",

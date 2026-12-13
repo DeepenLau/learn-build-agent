@@ -44,7 +44,7 @@ async function Lesson({ params }: Pick<PageProps<'/[locale]/learn/[courseId]/[le
   const { locale, courseId, lessonId } = await params;
   if (!hasLocale(routing.locales, locale) || !getLesson(courseId, lessonId)) notFound();
   setRequestLocale(locale);
-  const { translation, navItems, providedOverlay, codeComments } = await getLocalizedLessonTranslation(
+  const { translation, navItems, providedOverlay, codeComments, codeStrings, runtime } = await getLocalizedLessonTranslation(
     locale,
     courseId as CourseId,
     lessonId,
@@ -59,6 +59,8 @@ async function Lesson({ params }: Pick<PageProps<'/[locale]/learn/[courseId]/[le
       navItems={navItems}
       providedOverlay={providedOverlay}
       codeComments={codeComments}
+      codeStrings={codeStrings}
+      runtime={runtime}
     />
   );
 }

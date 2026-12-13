@@ -379,7 +379,7 @@ async function main() {
       { label: '超过阈值时换成摘要', test: async (ctx) => {
         const long: any[] = [];
         for (let i = 0; i < 10; i++) {
-          long.push({ role: 'user', content: '第 ' + i + ' 个问题：' + '问'.repeat(300) });
+          long.push({ role: 'user', content: `第 ${i} 个问题：` + '问'.repeat(300) });
           long.push({ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: '答'.repeat(300) }] });
         }
         const out = await ctx.exp.compact(long);
@@ -390,7 +390,7 @@ async function main() {
       { label: '保留最近的原文，从用户消息处切开', test: async (ctx) => {
         const long: any[] = [];
         for (let i = 0; i < 10; i++) {
-          long.push({ role: 'user', content: '第 ' + i + ' 个问题：' + '问'.repeat(300) });
+          long.push({ role: 'user', content: `第 ${i} 个问题：` + '问'.repeat(300) });
           long.push({ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: '答'.repeat(300) }] });
         }
         const out = await ctx.exp.compact(long);
@@ -600,7 +600,7 @@ async function main() {
         long.push({ type: 'function_call', call_id: 'c2', name: 'edit', arguments: JSON.stringify({ path: 'src/cart.js', edits: [] }) });
         long.push({ type: 'function_call_output', call_id: 'c2', output: '已替换' });
         for (let i = 0; i < 10; i++) {
-          long.push({ role: 'user', content: '第 ' + i + ' 个问题：' + '问'.repeat(300) });
+          long.push({ role: 'user', content: `第 ${i} 个问题：` + '问'.repeat(300) });
           long.push({ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: '答'.repeat(300) }] });
         }
         const out = await ctx.exp.compact(long);

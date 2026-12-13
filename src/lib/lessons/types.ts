@@ -72,6 +72,8 @@ export interface Check {
   label: string;
   /** 在沙箱里执行；函数会被序列化，函数体只能使用 ctx。 */
   test: (ctx: CheckContext) => Promise<void>;
+  /** 本地化后的检查函数源码（非 zh-CN 时由 applyLessonTranslation 生成）。 */
+  src?: string;
 }
 
 /** 常见错误回归：对参考实现做一次替换，期望停在 fails 指定的检查。 */

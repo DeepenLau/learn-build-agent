@@ -1,7 +1,9 @@
 import { getQuickJS, newQuickJSWASMModule, newVariant, RELEASE_SYNC, type QuickJSDeferredPromise, type QuickJSHandle, type QuickJSWASMModule } from 'quickjs-emscripten';
+import type { CourseRuntimeLocale } from '@/i18n/runtime/types';
 import { zodSource } from './generated/zod-source';
 import { GUEST_RUNTIME } from './guest-runtime';
 import { createModelBridge, REAL_CALL_CAP, type ModelBridge, type RealModelConfig } from './real-model';
+import { buildProjectFiles } from './coding/project';
 import { CODING_RUNTIME } from './coding/runtime';
 import { PROVIDED_NAMES, type CourseId, type ProvidedName, type TraceStep } from './types';
 
@@ -29,6 +31,8 @@ export interface RunRequest {
   hidden?: string[];
   /** 「运行」时 confirm() 交给页面弹出真的确认框，由学员来点；不填就是模拟用户自动回答。 */
   askUser?: boolean;
+  /** 非 zh-CN 语言时的运行时多语言词典与模拟模型规则。 */
+  runtime?: CourseRuntimeLocale | null;
 }
 export type RunOutcome =
   | { mode: 'run'; timeout: boolean; error: RunError | null; logs: LogLine[]; trace: TraceStep[]; calls: number; ms: number; files?: FileChanges | null }
@@ -154,21 +158,40 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
     if (request.provides.includes('z')) {
       evalJson(zodSource, 'zod.js');
     }
+    if (request.runtime) {
+      evalJson(`globalThis.__RUNTIME_LOCALE = ${JSON.stringify(request.runtime)};`, 'locale.js');
+    }
     evalJson(GUEST_RUNTIME, 'runtime.js');
     if (request.course === 'coding-agent') evalJson(CODING_RUNTIME, 'coding-runtime.js');
+
+    const errColon = request.runtime?.build?.text?.errColon ?? '：';
+    const checkTimeoutMsg = (
+      request.runtime?.build?.text?.checkTimeout ?? '检查超时：{sec} 秒内没有结束。'
+    ).replace('{sec}', String(Math.round(request.timeMs / 1000)));
 
     // 学员代码里的语法和声明错误在这里暴露
     const loaded = vm.evalCode(factorySource(request.js, request.exports), 'lesson.js');
     if (loaded.error) {
       const err = vm.dump(loaded.error); loaded.error.dispose();
-      const error: RunError = { message: `${err?.name ?? 'Error'}：${err?.message ?? String(err)}`, line: typeof err?.lineNumber === 'number' ? err.lineNumber : undefined };
+      const error: RunError = { message: `${err?.name ?? 'Error'}${errColon}${err?.message ?? String(err)}`, line: typeof err?.lineNumber === 'number' ? err.lineNumber : undefined };
       return request.mode === 'run'
         ? { mode: 'run', timeout: false, error, logs: [], trace: [], calls: 0, ms: Date.now() - started }
         : { mode: 'submit', timeout: false, results: (request.checks ?? []).map((c, i) => ({ label: c.label, ok: false, skipped: i > 0, error: i === 0 ? { ...error, runtime: true } : null, trace: [], calls: 0 })), ms: Date.now() - started };
     }
     loaded.value.dispose();
 
-    const payload = JSON.stringify({ mode: request.mode, provides: request.provides, checks: request.checks ?? [], hidden: request.hidden ?? [], real: request.real ? { cap: request.real.cap ?? REAL_CALL_CAP, model: (request.real.config.model ?? '').trim() } : null });
+    const localizedProject = request.course === 'coding-agent' && request.runtime?.coding?.project
+      ? buildProjectFiles(request.runtime.coding.project)
+      : null;
+    const payload = JSON.stringify({
+      mode: request.mode,
+      provides: request.provides,
+      checks: request.checks ?? [],
+      hidden: request.hidden ?? [],
+      real: request.real ? { cap: request.real.cap ?? REAL_CALL_CAP, model: (request.real.config.model ?? '').trim() } : null,
+      buildLines: localizedProject?.buildLines,
+      projectFiles: localizedProject?.projectFiles,
+    });
     const call = vm.evalCode(`__lessonRun(${payload})`, 'host.js');
     if (call.error) { const err = vm.dump(call.error); call.error.dispose(); throw new Error(String(err?.message ?? err)); }
     const promise = call.value;
@@ -197,8 +220,8 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
           // QuickJS 打断同步死循环时抛出的 interrupted 会被沙箱里的 try/catch 接住，这里还原成超时
           const interrupted = (e?: RunError | null) => !!e && /interrupted/i.test(e.message);
           if (request.mode === 'run') return { ...out, mode: 'run', timeout: interrupted(out.error), error: interrupted(out.error) ? null : out.error };
-          const results: CheckResult[] = out.results.map((r: CheckResult) => interrupted(r.error) ? { ...r, error: { message: `检查超时：${Math.round(request.timeMs / 1000)} 秒内没有结束。`, runtime: true } } : r);
-          return { mode: 'submit', timeout: results.some((r) => r.error?.message.startsWith('检查超时')), results, ms: out.ms };
+          const results: CheckResult[] = out.results.map((r: CheckResult) => interrupted(r.error) ? { ...r, error: { message: checkTimeoutMsg, runtime: true } } : r);
+          return { mode: 'submit', timeout: results.some((r) => r.error?.message === checkTimeoutMsg), results, ms: out.ms };
         }
         if (state.type === 'rejected') { const err = vm.dump(state.error); state.error.dispose(); throw new Error(String(err?.message ?? err)); }
         if (!runtime.hasPendingJob()) {
@@ -219,7 +242,7 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
     const done: CheckResult[] = snap.results;
     const results = (request.checks ?? []).map((c, i): CheckResult => {
       if (i < done.length) return done[i];
-      if (i === done.length) return { label: c.label, ok: false, error: { message: `检查超时：${Math.round(request.timeMs / 1000)} 秒内没有结束。`, runtime: true }, trace: snap.trace, calls: snap.calls };
+      if (i === done.length) return { label: c.label, ok: false, error: { message: checkTimeoutMsg, runtime: true }, trace: snap.trace, calls: snap.calls };
       return { label: c.label, ok: false, skipped: true, trace: [], calls: 0 };
     });
     return { mode: 'submit', timeout: true, results, ms };

@@ -200,6 +200,7 @@
       "previewUserMsg": "今日の杭州の天気は？",
       "previewAnswer": "現在の杭州は小雨、18°C です（08:00 更新）。",
       "previewCity": "杭州",
+      "previewCondition": "小雨",
       "previewTraceSummary": "モデル呼び出し 2 回 · ツール呼び出し 1 回",
       "previewRound1Meta": "input 1 件 · 約 3 token",
       "previewRound2Meta": "input 3 件 · 約 24 token · 追加 2",

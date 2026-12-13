@@ -285,11 +285,10 @@ type AgentEvent =
 function diffOf(before: string, edits: { oldText: string; newText: string }[]) {
   const lines: string[] = [];
   for (const edit of edits) {
-    lines.push(
-      "第 " +
-        before.slice(0, before.indexOf(edit.oldText)).split("\\n").length +
-        " 行",
-    );
+    const lineNo = before
+      .slice(0, before.indexOf(edit.oldText))
+      .split("\\n").length;
+    lines.push(\`第 \${lineNo} 行\`);
     for (const line of edit.oldText.split("\\n")) lines.push("- " + line);
     for (const line of edit.newText.split("\\n")) lines.push("+ " + line);
   }
@@ -418,11 +417,10 @@ type AgentEvent =
 function diffOf(before: string, edits: { oldText: string; newText: string }[]) {
   const lines: string[] = [];
   for (const edit of edits) {
-    lines.push(
-      "第 " +
-        before.slice(0, before.indexOf(edit.oldText)).split("\\n").length +
-        " 行",
-    );
+    const lineNo = before
+      .slice(0, before.indexOf(edit.oldText))
+      .split("\\n").length;
+    lines.push(\`第 \${lineNo} 行\`);
     for (const line of edit.oldText.split("\\n")) lines.push("- " + line);
     for (const line of edit.newText.split("\\n")) lines.push("+ " + line);
   }

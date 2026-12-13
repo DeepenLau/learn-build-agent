@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useDefaultLayout } from 'react-resizable-panels';
 import { AlignLeftIcon, ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, BotIcon, DownloadIcon, EyeIcon, FilePlusIcon, KeyboardIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon, XIcon } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
@@ -11,6 +11,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { BrandHome } from '@/components/brand-mark';
 import { useI18n } from '@/components/i18n-provider';
 import { applyLessonTranslation } from '@/i18n/lessons';
+import type { CodeStringMaps } from '@/i18n/code-strings';
+import type { CourseRuntimeLocale } from '@/i18n/runtime/types';
 import type { LessonNavItem, LessonTranslation, ProvidedOverlay } from '@/i18n/types';
 import { cn } from '@/lib/utils';
 import { setRunnerMessages, startRun, warmUpRunner } from '@/lib/lessons/client';
@@ -70,6 +72,8 @@ export function LessonWorkspace({
   navItems,
   providedOverlay,
   codeComments,
+  codeStrings,
+  runtime,
 }: {
   courseId: CourseId;
   lessonId: string;
@@ -77,17 +81,19 @@ export function LessonWorkspace({
   navItems?: Record<string, LessonNavItem>;
   providedOverlay?: ProvidedOverlay | null;
   codeComments?: Record<string, string> | null;
+  codeStrings?: CodeStringMaps | null;
+  runtime?: CourseRuntimeLocale | null;
 }) {
   const { messages } = useI18n();
   const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const baseLesson = getLesson(courseId, lessonId);
   const lesson = useMemo(
-    () => (baseLesson ? applyLessonTranslation(baseLesson, translation ?? undefined, codeComments) : undefined),
-    [baseLesson, translation, codeComments],
+    () => (baseLesson ? applyLessonTranslation(baseLesson, translation ?? undefined, codeComments, codeStrings) : undefined),
+    [baseLesson, translation, codeComments, codeStrings],
   );
   if (!lesson) return null;
   if (!isClient) return <div className="flex h-dvh items-center justify-center text-sm text-muted-foreground">{messages.common.loadingLesson}</div>;
-  return <Workspace lesson={lesson} navItems={navItems} providedOverlay={providedOverlay} codeComments={codeComments} />;
+  return <Workspace lesson={lesson} navItems={navItems} providedOverlay={providedOverlay} codeComments={codeComments} codeStrings={codeStrings} runtime={runtime} />;
 }
 
 function Workspace({
@@ -95,11 +101,15 @@ function Workspace({
   navItems,
   providedOverlay,
   codeComments,
+  codeStrings,
+  runtime,
 }: {
   lesson: Lesson;
   navItems?: Record<string, LessonNavItem>;
   providedOverlay?: ProvidedOverlay | null;
   codeComments?: Record<string, string> | null;
+  codeStrings?: CodeStringMaps | null;
+  runtime?: CourseRuntimeLocale | null;
 }) {
   const { messages, t } = useI18n();
   const wm = messages.workspace;
@@ -132,14 +142,14 @@ function Workspace({
   const starterCode = useMemo(() => swapModel(lesson.starter, LESSON_MODEL, codeModel), [lesson.starter, codeModel]);
   const previews = useMemo(
     () =>
-      providedPreviews(lesson, { navItems, overlay: providedOverlay, messages: messages.provided, codeComments }).map((p) =>
+      providedPreviews(lesson, { navItems, overlay: providedOverlay, messages: messages.provided, codeComments, codeStrings }).map((p) =>
         p.code ? { ...p, code: swapModel(p.code, LESSON_MODEL, codeModel) } : p,
       ),
-    [lesson, navItems, providedOverlay, messages.provided, codeComments, codeModel],
+    [lesson, navItems, providedOverlay, messages.provided, codeComments, codeStrings, codeModel],
   );
   const pinned = previews.find((p) => p.name === pinnedName) ?? null;
   const hasProject = lesson.course === 'coding-agent';
-  const projectStart = useMemo(() => (hasProject ? startFiles(lesson) : []), [hasProject, lesson]);
+  const projectStart = useMemo(() => (hasProject ? startFiles(lesson, runtime?.coding?.project) : []), [hasProject, lesson, runtime]);
   const projectAfter = useMemo(() => (fileChanges ? afterRunFiles(projectStart, fileChanges) : null), [projectStart, fileChanges]);
   const sessionInitial = useMemo(() => (lesson.sessionFile ? projectStart.find((f) => f.path === lesson.sessionFile)?.content : undefined), [lesson.sessionFile, projectStart]);
   const sessionTrace = running === 'run' ? liveTrace : run && run.status !== 'failure' ? run.trace : null;
@@ -215,8 +225,9 @@ function Workspace({
       timeMs: mode === 'run' ? (real ? REAL_RUN_MS : RUN_MS) : SUBMIT_MS,
       real: real && realConfig ? { config: realConfig, cap: lesson.realCap } : undefined,
       hidden: hiddenFiles(lesson),
-      checks: mode === 'submit' ? lesson.checks.map((c) => ({ label: c.label, src: c.test.toString() })) : undefined,
+      checks: mode === 'submit' ? lesson.checks.map((c) => ({ label: c.label, src: c.src ?? c.test.toString() })) : undefined,
       askUser,
+      runtime,
     }, onLog, onTrace, onConfirm);
     stopRef.current = stop;
     const reply = await result;
@@ -259,7 +270,7 @@ function Workspace({
     if (allPassed) {
       requestAnimationFrame(() => document.getElementById('done-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
     }
-  }, [running, saved, lesson, peek, realOn, realConfig, starterCode, wm.stoppedRun, wm.stoppedCheck]);
+  }, [running, saved, lesson, peek, realOn, realConfig, starterCode, runtime, wm.stoppedRun, wm.stoppedCheck]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -333,42 +344,21 @@ function Workspace({
                 onShortcut={execute}
               />
             </div>
-            <div className="flex flex-none items-center gap-1 border-t px-2 py-2 sm:gap-2 sm:px-3">
-              {running
-                ? <Button variant="outline" onClick={() => stopRef.current?.()}><SquareIcon />{wm.stop}</Button>
-                : <>
-                    <Button variant="outline" onClick={() => execute('run')}><PlayIcon />{wm.run}<kbd className="ms-1 font-mono text-[11px] opacity-70 max-sm:hidden">⌘↵</kbd></Button>
-                    <Button onClick={() => execute('submit')}><SendIcon />{wm.submit}<kbd className="ms-1 font-mono text-[11px] opacity-70 max-sm:hidden">⌘⇧↵</kbd></Button>
-                  </>}
-              <span className="min-w-0 flex-1 truncate text-[12.5px] text-muted-foreground max-sm:sr-only">{status}</span>
-              <span className="flex-1 sm:hidden" />
-              <Tooltip>
-                <TooltipTrigger render={<Button variant="ghost" className="max-sm:px-2" onClick={() => execute('run', true)} />}><PlayIcon /><span className="max-sm:sr-only">{wm.runStarter}</span></TooltipTrigger>
-                <TooltipContent>{wm.runStarterTooltip}</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger render={<Button variant="ghost" className="max-sm:px-2" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)} />}><EyeIcon /><span className="max-sm:sr-only">{wm.peekStarter}</span></TooltipTrigger>
-                <TooltipContent>{wm.peekStarterTooltip}</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger render={<Button variant="ghost" className="aria-disabled:opacity-50 max-sm:px-2" disabled={!canFormat} focusableWhenDisabled onClick={format} />}><AlignLeftIcon /><span className="max-sm:sr-only">{wm.format}</span></TooltipTrigger>
-                <TooltipContent>{canFormat ? wm.formatTooltipReady : wm.formatTooltipDisabled}</TooltipContent>
-              </Tooltip>
-              <AskDialog ask={ask} />
-              <AlertDialog open={confirmReset} onOpenChange={setConfirmReset}>
-                <AlertDialogTrigger render={<Button variant="ghost" className="max-sm:px-2" />}><RotateCcwIcon /><span className="max-sm:sr-only">{wm.reset}</span></AlertDialogTrigger>
-                <AlertDialogContent size="sm">
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>{wm.resetTitle}</AlertDialogTitle>
-                    <AlertDialogDescription>{wm.resetDesc}</AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>{wm.cancel}</AlertDialogCancel>
-                    <AlertDialogAction variant="destructive" onClick={reset}>{wm.clear}</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </div>
+            <EditorToolbar
+              running={running}
+              status={status}
+              canFormat={canFormat}
+              confirmReset={confirmReset}
+              onConfirmReset={setConfirmReset}
+              onStop={() => stopRef.current?.()}
+              onRun={() => void execute('run')}
+              onSubmit={() => void execute('submit')}
+              onRunStarter={() => void execute('run', true)}
+              onPeek={setPeek}
+              onFormat={() => void format()}
+              onReset={reset}
+            />
+            <AskDialog ask={ask} />
           </EditorSplit>
         </SplitLayout>
       </div>
@@ -460,11 +450,11 @@ function Header({
   const href = (id: string) => lessonHref(lesson.course, id, locale);
   const labelOf = (id: string) => navItems?.[id] ?? lessons[id];
   return (
-    <header className="flex h-13 flex-none items-center gap-1.5 border-b px-3 sm:gap-2.5 sm:px-4">
-      <BrandHome locale={locale} />
+    <header className="flex h-13 flex-none items-center gap-1 border-b px-2 sm:gap-2.5 sm:px-4">
+      <BrandHome locale={locale} compactLabel />
       <span className="hidden min-w-0 flex-1 truncate text-sm text-muted-foreground md:block">{lesson.chapter} / <span className="font-medium text-foreground">{lesson.num} {lesson.title}</span></span>
       <span className="flex-1 md:hidden" />
-      <span className="hidden items-center gap-0.5 xl:flex" aria-label={wm.lessonProgressAria}>
+      <span className="hidden items-center gap-0.5 min-[1420px]:flex" aria-label={wm.lessonProgressAria}>
         {order.map((id, i) => {
           const item = labelOf(id);
           return (
@@ -480,9 +470,9 @@ function Header({
       </span>
       <RealModelButton />
       <AppLanguageSwitcher compact />
-      <Button variant="ghost" size="sm" disabled={!prevId} render={prevId ? <Link href={href(prevId)} /> : undefined} nativeButton={!prevId}><ArrowLeftIcon /><span className="max-sm:sr-only">{wm.prevLesson}</span></Button>
-      <Button variant={passed.has(lesson.id) ? 'default' : 'outline'} size="sm" disabled={!nextId} render={nextId ? <Link href={href(nextId)} /> : undefined} nativeButton={!nextId}><span className="max-sm:sr-only">{wm.nextLesson}</span><ArrowRightIcon /></Button>
-      <Button variant="ghost" size="sm" render={<Link href={catalogHref(lesson.course, locale)} />} nativeButton={false}><BookOpenIcon /><span className="max-sm:sr-only">{wm.catalog}</span></Button>
+      <Button variant="ghost" size="sm" title={wm.prevLesson} disabled={!prevId} render={prevId ? <Link href={href(prevId)} /> : undefined} nativeButton={!prevId}><ArrowLeftIcon /><span className="max-lg:sr-only">{wm.prevLesson}</span></Button>
+      <Button variant={passed.has(lesson.id) ? 'default' : 'outline'} size="sm" title={wm.nextLesson} disabled={!nextId} render={nextId ? <Link href={href(nextId)} /> : undefined} nativeButton={!nextId}><span className="max-lg:sr-only">{wm.nextLesson}</span><ArrowRightIcon /></Button>
+      <Button variant="ghost" size="sm" title={wm.catalog} render={<Link href={catalogHref(lesson.course, locale)} />} nativeButton={false}><BookOpenIcon /><span className="max-lg:sr-only">{wm.catalog}</span></Button>
     </header>
   );
 }
@@ -586,17 +576,17 @@ function FileBar({ lesson, progress, formatted, peek, showGhost, onToggleGhost, 
   const { messages } = useI18n();
   const wm = messages.workspace;
   let right: React.ReactNode = null;
-  if (peek) right = wm.peekBanner;
-  else if (formatted) right = <span className="font-medium text-role-agent">{wm.doneSubmitPrompt}</span>;
+  if (peek) right = <span className="min-w-0 truncate">{wm.peekBanner}</span>;
+  else if (formatted) right = <span className="min-w-0 truncate font-medium text-role-agent">{wm.doneSubmitPrompt}</span>;
   else if (progress) {
     const full = progress.done === progress.total;
     right = (
       <>
-        {full ? <span className="font-medium text-role-agent">{wm.doneSubmitPrompt}</span> : <span>{progress.allFree ? wm.writeByComment : wm.typeGhostCode} · <b className="font-medium text-foreground">{progress.done}/{progress.total}</b> {wm.linesUnit}</span>}
-        <span className="h-1 w-20 overflow-hidden rounded-full bg-border max-sm:hidden"><span className={cn('block h-full transition-[width]', full ? 'bg-role-agent' : 'bg-primary')} style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} /></span>
-        {!progress.allFree && <Button variant="ghost" size="xs" onClick={onToggleGhost}>{showGhost ? wm.hideGhost : wm.showGhost}</Button>}
+        {full ? <span className="min-w-0 truncate font-medium text-role-agent">{wm.doneSubmitPrompt}</span> : <span className="min-w-0 truncate">{progress.allFree ? wm.writeByComment : wm.typeGhostCode} · <b className="font-medium text-foreground">{progress.done}/{progress.total}</b> {wm.linesUnit}</span>}
+        <span className="h-1 w-20 flex-none overflow-hidden rounded-full bg-border max-sm:hidden"><span className={cn('block h-full transition-[width]', full ? 'bg-role-agent' : 'bg-primary')} style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} /></span>
+        {!progress.allFree && <Button variant="ghost" size="xs" className="flex-none" onClick={onToggleGhost}>{showGhost ? wm.hideGhost : wm.showGhost}</Button>}
         <Tooltip>
-          <TooltipTrigger render={<Button variant="ghost" size="icon-xs" aria-label={wm.howToWrite} aria-pressed={legendShown} className="aria-pressed:bg-muted aria-pressed:text-foreground" onClick={onToggleLegend} />}><KeyboardIcon /></TooltipTrigger>
+          <TooltipTrigger render={<Button variant="ghost" size="icon-xs" aria-label={wm.howToWrite} aria-pressed={legendShown} className="flex-none aria-pressed:bg-muted aria-pressed:text-foreground" onClick={onToggleLegend} />}><KeyboardIcon /></TooltipTrigger>
           <TooltipContent>{legendShown ? wm.collapseLegend : wm.legendTooltip}</TooltipContent>
         </Tooltip>
       </>
@@ -604,8 +594,8 @@ function FileBar({ lesson, progress, formatted, peek, showGhost, onToggleGhost, 
   }
   return (
     <div className="flex min-h-9 flex-none items-center gap-3 border-b px-3 py-1.5 text-xs text-muted-foreground">
-      <span dir="ltr" className="truncate font-mono">{lesson.file}</span>
-      <span className="ms-auto flex items-center gap-2.5">{right}</span>
+      <span dir="ltr" className="min-w-0 flex-none truncate font-mono">{lesson.file}</span>
+      <span className="ms-auto flex min-w-0 items-center justify-end gap-2">{right}</span>
     </div>
   );
 }
@@ -633,6 +623,132 @@ function PracticeLegend({ progress, onClose }: { progress: ReturnType<typeof pro
         </>}
       </div>
       <Button variant="ghost" size="icon-xs" aria-label={wm.collapseLegend} className="-my-0.5" onClick={onClose}><XIcon /></Button>
+    </div>
+  );
+}
+
+function EditorToolbar({
+  running,
+  status,
+  canFormat,
+  confirmReset,
+  onConfirmReset,
+  onStop,
+  onRun,
+  onSubmit,
+  onRunStarter,
+  onPeek,
+  onFormat,
+  onReset,
+}: {
+  running: 'run' | 'submit' | null;
+  status: string;
+  canFormat: boolean;
+  confirmReset: boolean;
+  onConfirmReset: (open: boolean) => void;
+  onStop: () => void;
+  onRun: () => void;
+  onSubmit: () => void;
+  onRunStarter: () => void;
+  onPeek: (peek: boolean) => void;
+  onFormat: () => void;
+  onReset: () => void;
+}) {
+  const { messages } = useI18n();
+  const wm = messages.workspace;
+  const barRef = useRef<HTMLDivElement>(null);
+  // 0: all labels; 1: Format/Reset icon-only; 2: all secondary icon-only; 3: hide kbd & status, allow wrap on narrow phones
+  const [compact, setCompact] = useState<0 | 1 | 2 | 3>(0);
+  const compactRef = useRef<0 | 1 | 2 | 3>(0);
+  const needRef = useRef<{ t0: number; t1: number; t2: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const el = barRef.current;
+    if (!el) return;
+    const sum = (sel: string) =>
+      Array.from(el.querySelectorAll<HTMLElement>(sel)).reduce((acc, node) => acc + node.getBoundingClientRect().width, 0);
+    if (!needRef.current) {
+      const primary = sum('[data-tb="primary"]');
+      const starter = sum('[data-tb="starter"]');
+      const utility = sum('[data-tb="utility"]');
+      const iconW = 34;
+      const chrome = 84;
+      needRef.current = {
+        t0: Math.ceil(primary + starter + utility + chrome),
+        t1: Math.ceil(primary + starter + iconW * 2 + chrome),
+        t2: Math.ceil(primary + iconW * 4 + chrome),
+      };
+    }
+
+    const pick = (w: number, n: { t0: number; t1: number; t2: number }): 0 | 1 | 2 | 3 =>
+      w >= n.t0 ? 0 : w >= n.t1 ? 1 : w >= n.t2 ? 2 : 3;
+
+    const update = () => {
+      const need = needRef.current;
+      if (!need) return;
+      const w = el.clientWidth;
+      if (w <= 0) return;
+      if (el.scrollWidth > w + 1) {
+        const cur = compactRef.current;
+        const raised = Math.ceil(el.scrollWidth) + 16;
+        if (cur === 0) need.t0 = Math.max(need.t0, raised);
+        else if (cur === 1) need.t1 = Math.max(need.t1, raised);
+        else if (cur === 2) need.t2 = Math.max(need.t2, raised);
+      }
+      const next = pick(w, need);
+      compactRef.current = next;
+      setCompact(next);
+    };
+
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    let cancelled = false;
+    document.fonts?.ready.then(() => { if (!cancelled) update(); });
+    return () => { cancelled = true; ro.disconnect(); };
+  }, [wm]);
+
+  const hideUtility = compact >= 1;
+  const hideStarter = compact >= 2;
+  const tight = compact >= 3;
+
+  return (
+    <div ref={barRef} className={cn('flex flex-none items-center border-t py-2', tight ? 'flex-wrap gap-1 px-2' : 'gap-2 px-3')}>
+      {running
+        ? <Button data-tb="primary" variant="outline" className={cn(tight && 'px-2.5')} onClick={onStop}><SquareIcon />{wm.stop}</Button>
+        : <>
+            <Button data-tb="primary" variant="outline" className={cn(tight && 'px-2.5')} onClick={onRun}><PlayIcon />{wm.run}<kbd className={cn('ms-1 font-mono text-[11px] opacity-70', tight && 'hidden')}>⌘↵</kbd></Button>
+            <Button data-tb="primary" className={cn(tight && 'px-2.5')} onClick={onSubmit}><SendIcon />{wm.submit}<kbd className={cn('ms-1 font-mono text-[11px] opacity-70', tight && 'hidden')}>⌘⇧↵</kbd></Button>
+          </>}
+      <span className={cn('min-w-0 flex-1 truncate text-[12.5px] text-muted-foreground', tight && 'sr-only')}>{status}</span>
+      <Tooltip>
+        <TooltipTrigger render={<Button data-tb="starter" variant="ghost" className={cn(hideStarter && (tight ? 'ms-auto px-1.5' : 'px-2'))} onClick={onRunStarter} />}><PlayIcon /><span className={cn(hideStarter && 'sr-only')}>{wm.runStarter}</span></TooltipTrigger>
+        <TooltipContent>{wm.runStarterTooltip}</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger render={<Button data-tb="starter" variant="ghost" className={cn(hideStarter && (tight ? 'px-1.5' : 'px-2'))} onPointerDown={() => onPeek(true)} onPointerUp={() => onPeek(false)} onPointerLeave={() => onPeek(false)} />}><EyeIcon /><span className={cn(hideStarter && 'sr-only')}>{wm.peekStarter}</span></TooltipTrigger>
+        <TooltipContent>{wm.peekStarterTooltip}</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger render={<Button data-tb="utility" variant="ghost" className={cn('aria-disabled:opacity-50', hideUtility && (tight ? 'px-1.5' : 'px-2'))} disabled={!canFormat} focusableWhenDisabled onClick={onFormat} />}><AlignLeftIcon /><span className={cn(hideUtility && 'sr-only')}>{wm.format}</span></TooltipTrigger>
+        <TooltipContent>{canFormat ? wm.formatTooltipReady : wm.formatTooltipDisabled}</TooltipContent>
+      </Tooltip>
+      <AlertDialog open={confirmReset} onOpenChange={onConfirmReset}>
+        <Tooltip>
+          <TooltipTrigger render={<AlertDialogTrigger render={<Button data-tb="utility" variant="ghost" className={cn(hideUtility && (tight ? 'px-1.5' : 'px-2'))} />} />}><RotateCcwIcon /><span className={cn(hideUtility && 'sr-only')}>{wm.reset}</span></TooltipTrigger>
+          <TooltipContent>{wm.reset}</TooltipContent>
+        </Tooltip>
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{wm.resetTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{wm.resetDesc}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{wm.cancel}</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={onReset}>{wm.clear}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -200,6 +200,7 @@
       "previewUserMsg": "杭州今天天氣怎麼樣？",
       "previewAnswer": "杭州現在小雨，18°C（資料更新於 08:00）。",
       "previewCity": "杭州",
+      "previewCondition": "小雨",
       "previewTraceSummary": "請求模型 2 次 · 工具呼叫 1 次",
       "previewRound1Meta": "input 1 項 · 約 3 token",
       "previewRound2Meta": "input 3 項 · 約 24 token · 新增 2",

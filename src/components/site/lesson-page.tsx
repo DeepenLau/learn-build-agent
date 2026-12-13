@@ -9,8 +9,18 @@ import type { Lesson } from '@/lib/lessons/types';
 // 首页上的课时页：照着真实课时页（lesson-workspace.tsx、code-editor.tsx、result-panel.tsx、trace-flow.tsx）
 // 的结构和文案画的静态界面，内容全部取自 1.3 课（tool-result）。
 
-const WEATHER = { city: '杭州', temp: 18, condition: '小雨', updatedAt: '2026-12-06 08:00' };
-const CALL = { type: 'function_call', call_id: 'call_1k7', name: 'get_weather', arguments: JSON.stringify({ city: '杭州' }) };
+const previewWeather = (v: Messages['site']['visuals']) => ({
+  city: v.previewCity,
+  temp: 18,
+  condition: v.previewCondition,
+  updatedAt: '2026-12-06 08:00',
+});
+const previewCall = (v: Messages['site']['visuals']) => ({
+  type: 'function_call',
+  call_id: 'call_1k7',
+  name: 'get_weather',
+  arguments: JSON.stringify({ city: v.previewCity }),
+});
 
 const ICON = { size: 14, strokeWidth: 2, 'aria-hidden': true } as const;
 
@@ -124,10 +134,10 @@ function Toolbar({ messages, status }: { messages: Messages; status: string }) {
       <span className="lx-btn lx-btn--outline"><PlayIcon {...ICON} />{w.run}<kbd>⌘↵</kbd></span>
       <span className="lx-btn"><SendIcon {...ICON} />{w.submit}<kbd>⌘⇧↵</kbd></span>
       <span className="lx-tools__status">{status}</span>
-      <span className="lx-btn lx-btn--ghost"><PlayIcon {...ICON} />{w.runStarter}</span>
-      <span className="lx-btn lx-btn--ghost lx-wide"><EyeIcon {...ICON} />{w.peekStarter}</span>
-      <span className="lx-btn lx-btn--ghost lx-wide"><AlignLeftIcon {...ICON} />{w.format}</span>
-      <span className="lx-btn lx-btn--ghost lx-wide"><RotateCcwIcon {...ICON} />{w.reset}</span>
+      <span className="lx-btn lx-btn--ghost"><PlayIcon {...ICON} /><span className="lx-tools__lbl">{w.runStarter}</span></span>
+      <span className="lx-btn lx-btn--ghost lx-wide"><EyeIcon {...ICON} /><span className="lx-tools__lbl">{w.peekStarter}</span></span>
+      <span className="lx-btn lx-btn--ghost lx-wide"><AlignLeftIcon {...ICON} /><span className="lx-tools__lbl lx-tools__util">{w.format}</span></span>
+      <span className="lx-btn lx-btn--ghost lx-wide"><RotateCcwIcon {...ICON} /><span className="lx-tools__lbl lx-tools__util">{w.reset}</span></span>
     </div>
   );
 }
@@ -189,12 +199,13 @@ export function LessonWindow({ lesson, messages, state, className = '' }: { less
 
 /** 结果区的「输出」页签：起点代码跑出来，用户拿到的是一串 JSON。 */
 export function OutputCard({ lesson, messages }: { lesson: Lesson; messages: Messages }) {
+  const weather = previewWeather(messages.site.visuals);
   return (
     <div className="ui ui-lx lx lx-card">
       <Tabs lesson={lesson} messages={messages} on="output" checked={false} />
       <div className="lx-out">
         <div className="lx-out__label">{messages.workspace.runStarter}</div>
-        <pre className="lx-json" dir="ltr" dangerouslySetInnerHTML={{ __html: highlightJson(JSON.stringify(WEATHER)) }} />
+        <pre className="lx-json" dir="ltr" dangerouslySetInnerHTML={{ __html: highlightJson(JSON.stringify(weather)) }} />
       </div>
     </div>
   );
@@ -246,7 +257,9 @@ export function ChecksCard({ lesson, messages }: { lesson: Lesson; messages: Mes
 export function TraceCard({ lesson, messages }: { lesson: Lesson; messages: Messages }) {
   const v = messages.site.visuals;
   const tr = messages.trace;
-  const input = [{ role: 'user', content: v.previewUserMsg }, CALL, { type: 'function_call_output', call_id: CALL.call_id, output: JSON.stringify(WEATHER) }];
+  const weather = previewWeather(v);
+  const call = previewCall(v);
+  const input = [{ role: 'user', content: v.previewUserMsg }, call, { type: 'function_call_output', call_id: call.call_id, output: JSON.stringify(weather) }];
   const json = (val: unknown) => highlightJson('  ' + JSON.stringify(val));
   return (
     <div className="ui ui-lx lx lx-card lx-trace">
@@ -261,7 +274,7 @@ export function TraceCard({ lesson, messages }: { lesson: Lesson; messages: Mess
           <b>{formatMessage(tr.roundTitle, { n: 1 })}</b><span className="lx-meta">{v.previewRound1Meta}</span><span className="lx-link">{tr.rawRequest}</span>
           <div className="lx-tool">
             <div className="lx-tool__head"><WrenchIcon {...ICON} size={12} /><code>get_weather</code>{v.previewCity}</div>
-            <div className="lx-tool__row"><span>{tr.resultLabel}</span><code dir="ltr">{JSON.stringify(WEATHER)}</code></div>
+            <div className="lx-tool__row"><span>{tr.resultLabel}</span><code dir="ltr">{JSON.stringify(weather)}</code></div>
             <div className="lx-tool__back">{v.previewReturnedToModel}</div>
           </div>
         </div></div>

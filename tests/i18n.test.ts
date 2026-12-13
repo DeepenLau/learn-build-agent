@@ -6,6 +6,7 @@ import { DEFAULT_LOCALE, getDirection, isComplexScript, isLocale, LOCALE_META, L
 import { getMessages } from '../src/i18n/dictionaries';
 import { formatMessage } from '../src/i18n/format';
 import { getLessonOverlay, getLocalizedCourses, getLocalizedLesson } from '../src/i18n/lessons';
+import { getRuntimeLocalePack, pickCourseRuntime } from '../src/i18n/runtime';
 import type { LessonTranslation } from '../src/i18n/types';
 import {
   getLocaleFromPathname,
@@ -19,8 +20,11 @@ import {
 import { proxy } from '../src/proxy';
 import { courses } from '../src/lib/courses';
 import { courseData } from '../src/lib/lessons/catalog';
+import { hiddenFiles } from '../src/lib/lessons/coding/project-files';
 import { codingProvided } from '../src/lib/lessons/coding/provided';
-import { parsePractice } from '../src/lib/lessons/practice';
+import { compileLesson } from '../src/lib/lessons/compile';
+import { parsePractice, referenceOf } from '../src/lib/lessons/practice';
+import { runLesson } from '../src/lib/lessons/runner';
 import type { CourseId } from '../src/lib/lessons/types';
 
 const PLACEHOLDER_RE = /\{(\w+)\}/g;
@@ -64,9 +68,9 @@ function assertMessageParity(src: unknown, dst: unknown, path: string) {
   }
 }
 
-test('支持 20 种主流语言，且路由配置与元信息一致', () => {
-  assert.equal(LOCALES.length, 20);
-  assert.equal(routing.locales.length, 20);
+test('支持 6 种语言，且路由配置与元信息一致', () => {
+  assert.equal(LOCALES.length, 6);
+  assert.equal(routing.locales.length, 6);
   assert.equal(routing.defaultLocale, DEFAULT_LOCALE);
   assert.equal(DEFAULT_LOCALE, 'en');
   for (const locale of LOCALES) {
@@ -74,14 +78,9 @@ test('支持 20 种主流语言，且路由配置与元信息一致', () => {
     assert.ok(LOCALE_META[locale].nativeName.length > 0);
     assert.ok(LOCALE_META[locale].englishName.length > 0);
     assert.ok(LOCALE_META[locale].ogLocale.length > 0);
+    assert.equal(getDirection(locale), 'ltr');
+    assert.equal(isComplexScript(locale), false);
   }
-  assert.equal(getDirection('ar'), 'rtl');
-  assert.equal(getDirection('en'), 'ltr');
-  assert.equal(getDirection('zh-CN'), 'ltr');
-  assert.equal(isComplexScript('ar'), true);
-  assert.equal(isComplexScript('hi'), true);
-  assert.equal(isComplexScript('th'), true);
-  assert.equal(isComplexScript('en'), false);
 });
 
 test('语言标签规范化与协商（Cookie 优先、Accept-Language 权重排序、中文简繁区分）', () => {
@@ -90,13 +89,14 @@ test('语言标签规范化与协商（Cookie 优先、Accept-Language 权重排
   assert.equal(normalizeLocale('zh-SG'), 'zh-CN');
   assert.equal(normalizeLocale('zh'), 'zh-CN');
   assert.equal(normalizeLocale('en-US'), 'en');
-  assert.equal(normalizeLocale('pt-BR'), 'pt');
   assert.equal(normalizeLocale('es-419'), 'es');
-  assert.equal(normalizeLocale('in-ID'), 'id');
+  assert.equal(normalizeLocale('ja-JP'), 'ja');
+  assert.equal(normalizeLocale('ko-KR'), 'ko');
+  assert.equal(normalizeLocale('fr-FR'), null);
   assert.equal(normalizeLocale('xx-YY'), null);
 
   assert.equal(negotiateLocale('ja', 'en-US,en;q=0.9'), 'ja');
-  assert.equal(negotiateLocale(null, 'fr-CA;q=0.7, de-DE;q=0.9, en;q=0.5'), 'de');
+  assert.equal(negotiateLocale(null, 'fr-CA;q=0.7, es-MX;q=0.9, en;q=0.5'), 'es');
   assert.equal(negotiateLocale(null, 'zh-Hant,zh;q=0.8,en;q=0.5'), 'zh-TW');
   assert.equal(negotiateLocale(null, 'zh-CN,zh;q=0.9'), 'zh-CN');
   assert.equal(negotiateLocale(null, 'xx-YY'), 'en');
@@ -110,7 +110,7 @@ test('proxy 默认按浏览器 Accept-Language 跳转，且访问带语言前缀
     ['zh-HK,zh;q=0.9', '/zh-TW'],
     ['en-US,en;q=0.9', '/en'],
     ['ja,en;q=0.5', '/ja'],
-    ['ar-SA', '/ar'],
+    ['es-ES,es;q=0.9', '/es'],
     ['sv-SE,sv;q=0.9', '/en'],
     ['', '/en'],
   ];
@@ -141,7 +141,7 @@ test('路径本地化、前缀剥离与 hreflang alternates 生成', () => {
   assert.equal(localizedPath('en', '/'), '/en');
   assert.equal(localizedPath('en', '/courses/build-agent'), '/en/courses/build-agent');
   assert.equal(localizedPath('ja', '/zh-CN/learn/build-agent/first-call'), '/ja/learn/build-agent/first-call');
-  assert.equal(localizedPath('ar', '#courses'), '/ar#courses');
+  assert.equal(localizedPath('es', '#courses'), '/es#courses');
   assert.equal(getLocaleFromPathname('/ko/learn/coding-agent'), 'ko');
   assert.equal(getLocaleFromPathname('/unknown/page'), null);
   assert.equal(stripLocale('/zh-TW/learn/build-agent'), '/learn/build-agent');
@@ -149,10 +149,10 @@ test('路径本地化、前缀剥离与 hreflang alternates 生成', () => {
   assert.equal(stripLocale('/courses/build-agent'), '/courses/build-agent');
 
   const alts = localeAlternates('/courses/build-agent');
-  assert.equal(Object.keys(alts).length, 21); // 20 locales + x-default
+  assert.equal(Object.keys(alts).length, 7); // 6 locales + x-default
   assert.equal(alts['x-default'], '/courses/build-agent');
   assert.equal(alts.ja, '/ja/courses/build-agent');
-  assert.equal(alts.ar, '/ar/courses/build-agent');
+  assert.equal(alts.es, '/es/courses/build-agent');
 });
 
 test('模板插值 formatMessage', () => {
@@ -160,7 +160,7 @@ test('模板插值 formatMessage', () => {
   assert.equal(formatMessage('Hello {name} {missing}', { name: 'Agent' }), 'Hello Agent {missing}');
 });
 
-test('全部 20 种语言的 UI 词典与 zh-CN 结构、数组长度及占位符完全一致', async () => {
+test('全部 6 种语言的 UI 词典与 zh-CN 结构、数组长度及占位符完全一致', async () => {
   const base = await getMessages('zh-CN');
   for (const locale of LOCALES) {
     const dict = await getMessages(locale);
@@ -168,16 +168,12 @@ test('全部 20 种语言的 UI 词典与 zh-CN 结构、数组长度及占位�
   }
 
   // Spot-check scripts to guarantee genuine translations
-  assert.match((await getMessages('ar')).site.home.heroHeading, /[\u0600-\u06FF]/);
-  assert.match((await getMessages('hi')).site.home.heroHeading, /[\u0900-\u097F]/);
-  assert.match((await getMessages('th')).site.home.heroHeading, /[\u0E00-\u0E7F]/);
   assert.match((await getMessages('ja')).site.home.heroHeading, /[\u3040-\u30FF\u4E00-\u9FFF]/);
   assert.match((await getMessages('ko')).site.home.heroHeading, /[\uAC00-\uD7AF]/);
-  assert.match((await getMessages('ru')).site.home.heroHeading, /[\u0400-\u04FF]/);
-  assert.match((await getMessages('uk')).site.home.heroHeading, /[\u0400-\u04FF]/);
+  assert.match((await getMessages('es')).site.home.heroHeading, /[A-Za-záéíóúñü]/);
 });
 
-test('全部 20 种语言的课程、章节与 78 节课时翻译完整且结构一致', async () => {
+test('全部 6 种语言的课程、章节与 78 节课时翻译完整且结构一致', async () => {
   for (const locale of LOCALES) {
     const localizedCourses = await getLocalizedCourses(locale);
     assert.equal(localizedCourses.length, courses.length);
@@ -252,7 +248,7 @@ test('代码注释替换保留字符串字面量（如 URL）且不改变行数�
   assert.equal(findLineCommentIndex('const u = "https://example.com";'), -1);
 });
 
-test('全部 19 种目标语言完整翻译了所有 78 节课时及已提供预览中的代码注释', async () => {
+test('全部 5 种目标语言完整翻译了所有 78 节课时及已提供预览中的代码注释', async () => {
   const requiredComments = new Set<string>();
   const collect = (text: string) => {
     const k = text.trim();
@@ -310,6 +306,111 @@ test('全部 19 种目标语言完整翻译了所有 78 节课时及已提供预
             assert.doesNotMatch(line.slice(idx + 2), /[\u4e00-\u9fff]/, `${locale}: untranslated CJK comment in tool-result: ${line}`);
           }
         }
+      }
+    }
+  }
+});
+
+test('全部 5 种目标语言的运行时词典完整、正则合法，且在沙箱内端到端运行通过无中文残留', async () => {
+  const enPack = await getRuntimeLocalePack('en');
+  assert.ok(enPack, 'en: missing runtime pack');
+
+  for (const locale of LOCALES) {
+    if (locale === 'zh-CN') continue;
+    const pack = await getRuntimeLocalePack(locale);
+    assert.ok(pack, `${locale}: missing runtime pack`);
+
+    // Structure & key/array/placeholder parity against enPack
+    assert.deepEqual(Object.keys(pack.build.cities).sort(), Object.keys(enPack.build.cities).sort(), `${locale}: cities keys`);
+    assert.deepEqual(Object.keys(pack.build.conditions).sort(), Object.keys(enPack.build.conditions).sort(), `${locale}: conditions keys`);
+    assert.deepEqual(Object.keys(pack.build.airLevels).sort(), Object.keys(enPack.build.airLevels).sort(), `${locale}: airLevels keys`);
+    assert.deepEqual(Object.keys(pack.build.cityIntro).sort(), Object.keys(enPack.build.cityIntro).sort(), `${locale}: cityIntro keys`);
+    assert.equal(pack.build.defaultTodos.length, 3, `${locale}: defaultTodos length`);
+    assert.equal(pack.coding.project.buildStages.length, 15, `${locale}: buildStages length`);
+    assert.deepEqual(Object.keys(pack.build.kw).sort(), Object.keys(enPack.build.kw).sort(), `${locale}: build.kw keys`);
+    assert.deepEqual(Object.keys(pack.build.text).sort(), Object.keys(enPack.build.text).sort(), `${locale}: build.text keys`);
+    assert.deepEqual(Object.keys(pack.coding.kw).sort(), Object.keys(enPack.coding.kw).sort(), `${locale}: coding.kw keys`);
+    assert.deepEqual(Object.keys(pack.coding.text).sort(), Object.keys(enPack.coding.text).sort(), `${locale}: coding.text keys`);
+    assert.deepEqual(Object.keys(pack.coding.project).sort(), Object.keys(enPack.coding.project).sort(), `${locale}: coding.project keys`);
+    assert.deepEqual(Object.keys(pack.codeStrings).sort(), Object.keys(enPack.codeStrings).sort(), `${locale}: codeStrings keys`);
+    assert.deepEqual(Object.keys(pack.checkTemplates).sort(), Object.keys(enPack.checkTemplates).sort(), `${locale}: checkTemplates keys`);
+    assert.deepEqual(Object.keys(pack.codeRegexes).sort(), Object.keys(enPack.codeRegexes).sort(), `${locale}: codeRegexes keys`);
+
+    // Placeholder parity for text & templates
+    for (const [k, v] of Object.entries(enPack.build.text)) {
+      assert.deepEqual(extractPlaceholders(pack.build.text[k]), extractPlaceholders(v), `${locale}: build.text.${k} placeholders`);
+    }
+    for (const [k, v] of Object.entries(enPack.coding.text)) {
+      assert.deepEqual(extractPlaceholders(pack.coding.text[k]), extractPlaceholders(v), `${locale}: coding.text.${k} placeholders`);
+    }
+    for (const [k, v] of Object.entries(enPack.checkTemplates)) {
+      assert.deepEqual(extractPlaceholders(pack.checkTemplates[k]), extractPlaceholders(v), `${locale}: checkTemplates.${k} placeholders`);
+    }
+
+    // Valid regex compilation
+    for (const [k, src] of Object.entries(pack.build.kw)) {
+      assert.doesNotThrow(() => new RegExp(src, 'i'), `${locale}: invalid build.kw.${k}`);
+    }
+    for (const [k, src] of Object.entries(pack.coding.kw)) {
+      assert.doesNotThrow(() => new RegExp(src, 'i'), `${locale}: invalid coding.kw.${k}`);
+    }
+    for (const [k, lit] of Object.entries(pack.codeRegexes)) {
+      const m = lit.match(/^\/(.+)\/([a-z]*)$/);
+      assert.ok(m, `${locale}: malformed codeRegexes.${k}: ${lit}`);
+      assert.doesNotThrow(() => new RegExp(m[1], m[2]), `${locale}: invalid codeRegexes.${k}`);
+    }
+
+    // Zero CJK in non-CJK runtime pack values & lesson prose
+    if (locale !== 'zh-TW' && locale !== 'ja') {
+      const buildValues = [
+        ...Object.values(pack.build.cities),
+        ...Object.values(pack.build.conditions),
+        ...Object.values(pack.build.airLevels),
+        ...Object.values(pack.build.cityIntro),
+        ...pack.build.defaultTodos,
+        ...Object.values(pack.build.kw),
+        ...Object.values(pack.build.text),
+      ];
+      assert.doesNotMatch(JSON.stringify(buildValues), /[\u4e00-\u9fff]/, `${locale}: CJK in build runtime`);
+      assert.doesNotMatch(JSON.stringify(pack.coding), /[\u4e00-\u9fff]/, `${locale}: CJK in coding runtime`);
+      for (const [k, v] of Object.entries(pack.codeStrings)) {
+        assert.doesNotMatch(v, /[\u4e00-\u9fff]/, `${locale}: CJK in codeStrings[${k}]`);
+      }
+      for (const [k, v] of Object.entries(pack.checkTemplates)) {
+        assert.doesNotMatch(v, /[\u4e00-\u9fff]/, `${locale}: CJK in checkTemplates[${k}]`);
+      }
+      const overlay = await getLessonOverlay(locale);
+      assert.ok(overlay);
+      const prose = { ...overlay };
+      delete prose.codeComments;
+      assert.doesNotMatch(JSON.stringify(prose), /[\u4e00-\u9fff]/, `${locale}: CJK in lesson prose`);
+    }
+
+    // End-to-end sandbox execution on representative build-agent & coding-agent lessons
+    for (const [courseId, lessonId] of [['build-agent', 'tool-result'], ['coding-agent', 'read-tool']] as const) {
+      const lesson = await getLocalizedLesson(locale, courseId, lessonId);
+      assert.ok(lesson);
+      const compiled = compileLesson(referenceOf(lesson));
+      assert.ok(compiled.ok, `${locale} ${courseId}/${lessonId}: compile failed`);
+      const runtime = pickCourseRuntime(pack, courseId);
+      const checks = lesson.checks.map((c) => ({ label: c.label, src: c.src ?? c.test.toString() }));
+      const outcome = await runLesson({
+        mode: 'submit',
+        js: compiled.js,
+        exports: lesson.exports,
+        provides: lesson.provides,
+        course: lesson.course,
+        hidden: hiddenFiles(lesson),
+        checks,
+        timeMs: 10_000,
+        runtime,
+      });
+      assert.equal(outcome.mode, 'submit');
+      for (const r of outcome.results) {
+        assert.equal(r.ok, true, `${locale} ${courseId}/${lessonId}: check "${r.label}" failed: ${r.error?.message}`);
+      }
+      if (locale !== 'zh-TW' && locale !== 'ja') {
+        assert.doesNotMatch(JSON.stringify(outcome.results), /[\u4e00-\u9fff]/, `${locale} ${courseId}/${lessonId}: CJK leaked in trace/results`);
       }
     }
   }

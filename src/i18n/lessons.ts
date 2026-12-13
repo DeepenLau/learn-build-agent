@@ -3,7 +3,10 @@ import { courses as sourceCourses } from '@/lib/courses';
 import { courseData } from '@/lib/lessons/catalog';
 import type { ChapterOutline, CourseId, Lesson } from '@/lib/lessons/types';
 import { findLineCommentIndex, translateCodeComments } from './code-comments';
+import { pickCodeStrings, translateCodeStrings, type CodeStringMaps } from './code-strings';
 import type { Locale } from './config';
+import { getRuntimeLocalePack, pickCourseRuntime } from './runtime';
+import type { CourseRuntimeLocale } from './runtime/types';
 import type { LessonLocaleOverlay, LessonNavItem, LessonTranslation, ProvidedOverlay } from './types';
 
 const overlayLoaders: Record<Exclude<Locale, 'zh-CN'>, () => Promise<LessonLocaleOverlay>> = {
@@ -12,20 +15,6 @@ const overlayLoaders: Record<Exclude<Locale, 'zh-CN'>, () => Promise<LessonLocal
   ja: () => import('./lessons/ja.json').then((m) => m.default as unknown as LessonLocaleOverlay),
   ko: () => import('./lessons/ko.json').then((m) => m.default as unknown as LessonLocaleOverlay),
   es: () => import('./lessons/es.json').then((m) => m.default as unknown as LessonLocaleOverlay),
-  fr: () => import('./lessons/fr.json').then((m) => m.default as unknown as LessonLocaleOverlay),
-  de: () => import('./lessons/de.json').then((m) => m.default as unknown as LessonLocaleOverlay),
-  pt: () => import('./lessons/pt.json').then((m) => m.default as unknown as LessonLocaleOverlay),
-  ru: () => import('./lessons/ru.json').then((m) => m.default as unknown as LessonLocaleOverlay),
-  ar: () => import('./lessons/ar.json').then((m) => m.default as unknown as LessonLocaleOverlay),
-  hi: () => import('./lessons/hi.json').then((m) => m.default as unknown as LessonLocaleOverlay),
-  it: () => import('./lessons/it.json').then((m) => m.default as unknown as LessonLocaleOverlay),
-  nl: () => import('./lessons/nl.json').then((m) => m.default as unknown as LessonLocaleOverlay),
-  pl: () => import('./lessons/pl.json').then((m) => m.default as unknown as LessonLocaleOverlay),
-  tr: () => import('./lessons/tr.json').then((m) => m.default as unknown as LessonLocaleOverlay),
-  vi: () => import('./lessons/vi.json').then((m) => m.default as unknown as LessonLocaleOverlay),
-  th: () => import('./lessons/th.json').then((m) => m.default as unknown as LessonLocaleOverlay),
-  id: () => import('./lessons/id.json').then((m) => m.default as unknown as LessonLocaleOverlay),
-  uk: () => import('./lessons/uk.json').then((m) => m.default as unknown as LessonLocaleOverlay),
 };
 
 export async function getLessonOverlay(locale: Locale): Promise<LessonLocaleOverlay | null> {
@@ -37,8 +26,10 @@ export function applyLessonTranslation(
   lesson: Lesson,
   tr?: LessonTranslation,
   codeComments?: Record<string, string> | null,
+  codeStrings?: CodeStringMaps | null,
 ): Lesson {
-  if (!tr && !codeComments) return lesson;
+  if (!tr && !codeComments && !codeStrings) return lesson;
+  const localizeCode = (src: string) => translateCodeStrings(translateCodeComments(src, codeComments), codeStrings);
   return {
     ...lesson,
     chapter: tr?.chapter ?? lesson.chapter,
@@ -52,9 +43,13 @@ export function applyLessonTranslation(
     after: tr?.after ?? lesson.after,
     tryNext: tr?.tryNext ?? lesson.tryNext,
     modelTip: lesson.modelTip ? { ...lesson.modelTip, why: tr?.modelTipWhy ?? lesson.modelTip.why } : undefined,
-    starter: translateCodeComments(lesson.starter, codeComments),
-    practice: translateCodeComments(lesson.practice, codeComments),
-    checks: lesson.checks.map((c, i) => ({ ...c, label: tr?.checks?.[i] ?? c.label })),
+    starter: localizeCode(lesson.starter),
+    practice: localizeCode(lesson.practice),
+    checks: lesson.checks.map((c, i) => ({
+      ...c,
+      label: tr?.checks?.[i] ?? c.label,
+      src: codeStrings ? translateCodeStrings(c.test.toString(), codeStrings) : undefined,
+    })),
   };
 }
 
@@ -131,8 +126,13 @@ export async function getLocalizedLessonTranslation(
   navItems: Record<string, LessonNavItem>;
   providedOverlay: ProvidedOverlay | null;
   codeComments: Record<string, string> | null;
+  codeStrings: CodeStringMaps | null;
+  runtime: CourseRuntimeLocale | null;
 }> {
-  const overlay = await getLessonOverlay(locale);
+  const [overlay, runtimePack] = await Promise.all([
+    getLessonOverlay(locale),
+    getRuntimeLocalePack(locale),
+  ]);
   const data = courseData[courseId];
   const navItems: Record<string, LessonNavItem> = {};
   for (const id of data.order) {
@@ -145,17 +145,34 @@ export async function getLocalizedLessonTranslation(
       title: tr?.title ?? base.title,
     };
   }
+  const fullMaps: CodeStringMaps | null = runtimePack
+    ? { strings: runtimePack.codeStrings, templates: runtimePack.checkTemplates, regexes: runtimePack.codeRegexes }
+    : null;
+  const lesson = data.lessons[lessonId];
+  const codeStrings = !fullMaps || !lesson
+    ? null
+    : courseId === 'coding-agent' && lesson.provides.length > 0
+      ? fullMaps
+      : pickCodeStrings([lesson.starter, lesson.practice, ...lesson.checks.map((c) => c.test.toString())], fullMaps);
   return {
     translation: overlay?.lessons?.[courseId]?.[lessonId] ?? null,
     navItems,
     providedOverlay: overlay?.provided?.[courseId] ?? null,
     codeComments: pickLessonComments(overlay?.codeComments, courseId, lessonId),
+    codeStrings,
+    runtime: pickCourseRuntime(runtimePack, courseId),
   };
 }
 
 export async function getLocalizedLesson(locale: Locale, courseId: CourseId, lessonId: string): Promise<Lesson | undefined> {
   const base = courseData[courseId]?.lessons[lessonId];
   if (!base) return undefined;
-  const overlay = await getLessonOverlay(locale);
-  return applyLessonTranslation(base, overlay?.lessons?.[courseId]?.[lessonId], overlay?.codeComments);
+  const [overlay, runtimePack] = await Promise.all([
+    getLessonOverlay(locale),
+    getRuntimeLocalePack(locale),
+  ]);
+  const fullMaps: CodeStringMaps | null = runtimePack
+    ? { strings: runtimePack.codeStrings, templates: runtimePack.checkTemplates, regexes: runtimePack.codeRegexes }
+    : null;
+  return applyLessonTranslation(base, overlay?.lessons?.[courseId]?.[lessonId], overlay?.codeComments, fullMaps);
 }

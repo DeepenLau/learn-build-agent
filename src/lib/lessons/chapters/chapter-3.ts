@@ -113,15 +113,19 @@ async function main() {
 `,
     checks: [
       { label: '能算出普通消息列表的长度', test: async (ctx) => {
-        const n = ctx.exp.estimateTokens([{ role: 'user', content: '你好杭州' }, { role: 'assistant', content: '你好' }]);
-        ctx.expect(n === 6, `估算结果是 ${n}，这两条消息一共 6 个字。`);
+        const m1 = '你好杭州', m2 = '你好';
+        const expected = m1.length + m2.length;
+        const n = ctx.exp.estimateTokens([{ role: 'user', content: m1 }, { role: 'assistant', content: m2 }]);
+        ctx.expect(n === expected, `估算结果是 ${n}，这两条消息一共 ${expected} 个字。`);
       }},
       { label: '工具调用和工具结果也算进去', test: async (ctx) => {
+        const args = '{"city":"杭州"}', out = '{"temp":18}';
+        const expected = args.length + out.length;
         const n = ctx.exp.estimateTokens([
-          { type: 'function_call', call_id: 'c1', name: 'get_weather', arguments: '{"city":"杭州"}' },
-          { type: 'function_call_output', call_id: 'c1', output: '{"temp":18}' },
+          { type: 'function_call', call_id: 'c1', name: 'get_weather', arguments: args },
+          { type: 'function_call_output', call_id: 'c1', output: out },
         ]);
-        ctx.expect(n === 24, `估算结果是 ${n}，arguments(13) + output(11) 应该是 24。`);
+        ctx.expect(n === expected, `估算结果是 ${n}，arguments(${args.length}) + output(${out.length}) 应该是 ${expected}。`);
       }},
       { label: '超预算时直接拦截，不发请求', test: async (ctx) => {
         const a = await ctx.exp.askWithinBudget([{ role: 'user', content: '这是一段很长的消息，用来测试是否会超过预算上限。' }], 10);

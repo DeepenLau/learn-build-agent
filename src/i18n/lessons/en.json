@@ -115,7 +115,7 @@
           "Sends one request. model is the model name, input is your prompt. In the returned response object, output_text holds the reply text."
         ],
         "after": "The response's output array holds every item the model produced in order—text, tool calls, and more. output_text is a convenience field that joins the text items. You'll read output directly in Chapter 1 to handle tool calls.",
-        "tryNext": "Change the question to \"你是谁？\" (\"Who are you?\") and see if the answer changes.",
+        "tryNext": "Change the question to \"Who are you?\" and see if the answer changes.",
         "checks": [
           "ask returns a string",
           "Returns the model's actual reply",
@@ -142,7 +142,7 @@
           "instructions sets the rules for the model; input is the user's prompt."
         ],
         "after": "Keeping rules separate from user input prevents rules from drifting with what the user types. Later, when adding tools, rules like \"when to use a tool\" also go into instructions.",
-        "tryNext": "Change instructions to \"Answer in English\" (\"用英文回答\") and see how the output changes.",
+        "tryNext": "Change instructions to \"Reply in one sentence, under 20 characters.\" or try another style rule and see how the output changes.",
         "checks": [
           "Request includes instructions",
           "input is still the user's question",
@@ -156,7 +156,7 @@
         "goal": "Get the model to answer which city you live in on the second request.",
         "body": [
           "Every call to <code>client.responses.create()</code> is an independent request. The model stores no conversation state—it only sees what you pass in <code>input</code> this time.",
-          "The starter code first tells the model \"我住在杭州\" (\"I live in Hangzhou\"), then asks \"我住在哪个城市？\" (\"Which city do I live in?\")."
+          "The starter code first tells the model \"Note: I live in Hangzhou.\", then asks \"Which city do I live in?\"."
         ],
         "task": [
           "Change the second request's <code>input</code> to a message array containing, in order: your first message, the model's first reply, and your new question.",
@@ -173,13 +173,13 @@
             "Says it doesn't know",
             "Throws an error"
           ],
-          "reveal": "The model says it doesn't know. The second request only included \"我住在哪个城市？\" (\"Which city do I live in?\")."
+          "reveal": "The model says it doesn't know. The second request only included \"Which city do I live in?\"."
         },
         "api": [
           "input can be either a string or an array of messages."
         ],
         "after": "In chat apps, \"memory\" usually means the program resends the message history on every request. As conversations grow, each request gets bigger—Chapter 3 tackles that length problem.",
-        "tryNext": "Change intro to \"记一下：我住在成都。\" (\"Note: I live in Chengdu.\") and run again to confirm the answer updates.",
+        "tryNext": "Change intro to \"Note: I live in Chengdu.\" and run again to confirm the answer updates.",
         "checks": [
           "Calls the model twice",
           "Second request includes your first message",
@@ -190,14 +190,14 @@
       "truncated": {
         "chapter": "Chapter 0 · A Model Is a Function",
         "title": "Handling truncated replies",
-        "goal": "When the reply is truncated, have ask append \"（回答被截断）\" at the end.",
+        "goal": "When the reply is truncated, have ask append \" (truncated)\" at the end.",
         "body": [
           "<code>max_output_tokens</code> caps how many tokens the model can output. Once it hits the cap, it stops mid-sentence: the response <code>status</code> is <code>\"incomplete\"</code>, and <code>output_text</code> only holds the first half.",
           "The starter code ignores this and treats it as a complete answer. In the mock model, one character counts as one token."
         ],
         "task": [
           "Check <code>response.status</code> after getting the response.",
-          "When it is <code>\"incomplete\"</code>, append \"（回答被截断）\" to the text before returning; otherwise return it unchanged."
+          "When it is <code>\"incomplete\"</code>, append \" (truncated)\" to the text before returning; otherwise return it unchanged."
         ],
         "hints": [
           "Use an if check for <code>response.status === \"incomplete\"</code>.",
@@ -218,7 +218,7 @@
         "after": "Truncated replies often look complete at first glance. Without checking status, your code hands half-finished sentences to users. The real API can also return other incomplete reasons in incomplete_details.reason.",
         "tryNext": "Log response.incomplete_details to see what the reason field says.",
         "checks": [
-          "Appends \"（回答被截断）\" when truncated",
+          "Appends \" (truncated)\" when truncated",
           "Returns complete replies unchanged",
           "Works for another city too"
         ]
@@ -242,7 +242,7 @@
         "api": [
           "tools is an array of tool definitions. When the model wants to use a tool, output contains an item with type function_call."
         ],
-        "after": "The model only replied \"please call get_weather with { city: \\\"杭州\\\" }\"—it didn't look anything up itself; the tools always live in your code. The clearer the description, the better the model knows when to use the tool.",
+        "after": "The model only replied \"please call get_weather with { city: \\\"Hangzhou\\\" }\"—it didn't look anything up itself; the tools always live in your code. The clearer the description, the better the model knows when to use the tool.",
         "tryNext": "Change description to an empty string and run again to see what the model does.",
         "checks": [
           "Request includes the get_weather tool",
@@ -265,7 +265,7 @@
         ],
         "hints": [
           "Array <code>find</code> locates the first matching item.",
-          "arguments is a string like <code>'{\"city\":\"杭州\"}'</code>; parse it to get an object."
+          "arguments is a string like <code>'{\"city\":\"Hangzhou\"}'</code>; parse it to get an object."
         ],
         "predict": {
           "q": "Guess first—what will the starter code print when run?",
@@ -325,7 +325,7 @@
         "goal": "Call getWeather for weather questions and getAirQuality for air quality questions.",
         "body": [
           "Now there are two tools. The starter code ignores which one the model asked for and always calls getWeather.",
-          "When asked \"北京空气怎么样\" (\"How's the air quality in Beijing?\"), the model requests get_air_quality, yet the code sends back weather data."
+          "When asked \"How is the air quality in Beijing?\", the model requests get_air_quality, yet the code sends back weather data."
         ],
         "task": [
           "Create a <code>handlers</code> object mapping each tool name to its function.",
@@ -375,7 +375,7 @@
           "Runs the tool by name and returns { type: \"function_call_output\", call_id, output }."
         ],
         "after": "Multiple calls in one reply are independent—you can run them sequentially or in parallel. Every call needs a matching function_call_output; miss even one and the real API rejects the request.",
-        "tryNext": "Try asking \"上海和广州哪个更冷？\" (\"Which is colder, Shanghai or Guangzhou?\").",
+        "tryNext": "Try asking \"Which is colder, Shanghai or Guangzhou?\".",
         "checks": [
           "Looks up both cities",
           "Reply compares the two results",
@@ -387,12 +387,12 @@
         "title": "Send errors back when arguments are invalid",
         "goal": "When the model passes bad arguments, don't crash—return the error so the model can fix it and answer.",
         "body": [
-          "Models don't always pass valid arguments. When asked \"帝都今天冷不冷\" (\"Is it cold in the Imperial Capital today?\"), the model first passes <code>{ location: \"北京\" }</code>, while getWeather expects city and throws.",
+          "Models don't always pass valid arguments. When asked \"Is the capital cold today?\", the model first passes <code>{ location: \"Beijing\" }</code>, while getWeather expects city and throws.",
           "Notice the same handling block appears twice in runAgent because the model may need two tool turns. Only edit <code>handleCall</code> in this lesson."
         ],
         "task": [
           "In handleCall, check that <code>args.city</code> is a non-empty string.",
-          "If not, skip calling getWeather and return a function_call_output whose output is the JSON for <code>{ error: \"参数错误：需要字符串参数 city\" }</code>."
+          "If not, skip calling getWeather and return a function_call_output whose output is the JSON for <code>{ error: \"Invalid arguments: string parameter city is required\" }</code>."
         ],
         "hints": [
           "Check the type with <code>typeof args.city !== \"string\"</code>.",
@@ -1220,10 +1220,10 @@
           "Use <code>pass: data.score >= 4</code> as the passing threshold."
         ],
         "api": [
-          "When instructions contain \"评分/裁判\" (score/judge), the mock model returns { score, reason } JSON based on answer quality."
+          "When instructions mention scoring or judging, the mock model returns { score, reason } JSON based on answer quality."
         ],
         "after": "LLM-as-a-Judge has its own biases, such as favoring longer answers. Production systems usually run deterministic checks (keywords, traces) first, reserve model scoring for open-ended criteria, and calibrate periodically against human-labeled samples.",
-        "tryNext": "Pass in \"我不知道\" (I don't know) and see what score and reason the judge model returns.",
+        "tryNext": "Pass in \"I don't know\" and see what score and reason the judge model returns.",
         "checks": [
           "Calls the model with JSON Schema output requested",
           "High-quality answers get a high score and pass",
@@ -1251,7 +1251,7 @@
           "Supports passing different instructions for comparative evals."
         ],
         "after": "Run this regression check whenever you edit prompts, swap models, or update tool descriptions. You now have the core toolkit for building, guarding, and verifying an Agent—the final lesson is the capstone challenge.",
-        "tryNext": "Try using \"只用一句话简短回答，保留温度和建议。\" (Reply concisely in one sentence, keeping the temperature and advice.) as candidate and see whether it is safe to ship.",
+        "tryNext": "Try using \"Reply briefly in one sentence and keep the temperature and advice.\" as candidate and see whether it is safe to ship.",
         "checks": [
           "Marks unsafe to ship when overall score ties but regressions exist",
           "Allows shipping when there are only improvements and no regressions",
@@ -1267,7 +1267,7 @@
           "Once you pass this lesson, you can download the whole minimal Agent locally and run it with Bun or Node 24. The README in the bundle explains how to connect OpenAI or DeepSeek."
         ],
         "task": [
-          "Implement <code>recommendOutfit({ temp, condition })</code> returning <code>{ outfit, bringUmbrella }</code>:<ul><li>For <code>temp &lt; 10</code> suggest a down jacket or heavy coat, <code>10–20</code> a light jacket, and <code>&gt; 20</code> short sleeves.</li><li>When condition includes \"雨\" (rain) or \"雪\" (snow), set <code>bringUmbrella: true</code>; otherwise <code>false</code>.</li></ul>",
+          "Implement <code>recommendOutfit({ temp, condition })</code> returning <code>{ outfit, bringUmbrella }</code>:<ul><li>For <code>temp &lt; 10</code> suggest a down jacket or heavy coat, <code>10–20</code> a light jacket, and <code>&gt; 20</code> a short-sleeve shirt.</li><li>When condition matches <code>/rain|snow/i</code>, set <code>bringUmbrella: true</code>; otherwise <code>false</code>.</li></ul>",
           "Add the tool definition for <code>recommend_outfit</code> to <code>allTools</code> (requiring numeric <code>temp</code> and string <code>condition</code>).",
           "Implement <code>runAgent(question, options?)</code>: support <code>maxSteps</code> (default 6) and <code>onConfirm</code> (confirm before deleting a todo); catch tool errors and pass them back to the model; return <code>{ answer, steps }</code>."
         ],
@@ -1371,7 +1371,7 @@
           "When <code>getWeather</code> cannot find a city, it returns <code>{ error }</code>. Have the handler return <code>isError: true</code> with <code>error</code> in <code>text</code>."
         ],
         "hints": [
-          "<code>.describe(\"城市名\")</code> becomes the description for city in <code>inputSchema</code>, telling the model what value to pass.",
+          "<code>.describe(\"City name\")</code> becomes the description for city in <code>inputSchema</code>, telling the model what value to pass.",
           "When data is not found, return <code>{ content: [{ type: \"text\", text: data.error }], isError: true }</code>.",
           "If a handler throws an exception, the SDK automatically converts it into an <code>isError: true</code> result. Missing data doesn't throw, so you must return it yourself."
         ],
@@ -1400,7 +1400,7 @@
           "The provided <code>runStep</code> calls <code>streamResponse</code> from the top of the file, so you can watch each step print as it streams during execution. The line that prints the plan is already in place right after parsing <code>plan</code>."
         ],
         "task": [
-          "First make one model call (with <code>instructions</code> asking to \"拆解步骤/计划\" (break down steps / plan) and <code>json_schema</code>) and parse out <code>plan: string[]</code>. Cap it at 3 steps in <code>instructions</code>, ensuring each step can be completed directly with weather tools or prior results.",
+          "First make one model call (with <code>instructions</code> asking for a step-by-step plan and <code>json_schema</code>) and parse out <code>plan: string[]</code>. Cap it at 3 steps in <code>instructions</code>, ensuring each step can be completed directly with weather tools or prior results.",
           "Execute each step in order (using the provided <code>runStep</code> logic or a tool loop) and collect each output into <code>results</code>. Include the current step, overall goal, and prior results in the prompt sent to the model.",
           "Return <code>{ plan, results, summary }</code>, where <code>summary</code> is the final step's result."
         ],
@@ -1494,11 +1494,11 @@
         ],
         "task": [
           "First fetch existing preferences with <code>memoryStore.get(userId)</code>.",
-          "If the current question contains \"我住在XX\" (I live in XX), update <code>prefs.city</code>; if it contains \"简短\" (brief), update <code>prefs.brief = true</code>; then save back via <code>memoryStore.set(userId, prefs)</code>.",
-          "Build <code>instructions</code> from the remembered preferences (e.g., <code>\"用户常驻城市：\" + prefs.city</code>, plus \"只用一句话简短回答\" if <code>brief</code> is true) and send it to the model."
+          "If the current question contains \"I live in XX\", update <code>prefs.city</code>; if it contains \"brief\", update <code>prefs.brief = true</code>; then save back via <code>memoryStore.set(userId, prefs)</code>.",
+          "Build <code>instructions</code> from the remembered preferences (e.g., <code>\"User home city: \" + prefs.city</code>, plus \"Reply briefly in one sentence.\" if <code>brief</code> is true) and send it to the model."
         ],
         "hints": [
-          "Extract the city with a regex: <code>question.match(/我住在([\\u4e00-\\u9fa5]{2,3})/)</code>.",
+          "Extract the city with a regex: <code>question.match(/I live in ([A-Za-z']+)/)</code>.",
           "Note that every <code>chatSession</code> starts with a fresh <code>input = [{ role: \"user\", content: question }]</code>, passing preferences across sessions via <code>memoryStore</code>."
         ],
         "api": [
@@ -1617,7 +1617,7 @@
         ],
         "task": [
           "Turn the single round trip into a loop: if a turn has no tool calls, append the model's response to <code>input</code> and return <code>{ text, input }</code>; otherwise execute each call and append its result to <code>input</code>.",
-          "Allow at most <code>maxSteps</code> requests; when exhausted, return <code>{ text: \"已达到步数上限\", input }</code>."
+          "Allow at most <code>maxSteps</code> requests; when exhausted, return <code>{ text: \"Step limit reached\", input }</code>."
         ],
         "hints": [
           "There is only one exit condition: no function_call items in this turn's output.",
@@ -1689,7 +1689,7 @@
         ],
         "task": [
           "Starting at line <code>offset</code>, return at most <code>MAX_LINES</code> lines—or fewer if <code>limit</code> is smaller.",
-          "When more lines remain, append <code>[显示第 a-b 行，共 n 行。用 offset=b+1 继续读。]</code> at the end."
+          "When more lines remain, append <code>[Showing lines a-b, Total n lines. Use offset=b+1 to continue.]</code> at the end."
         ],
         "hints": [
           "offset is 1-based, so subtract 1 to convert to an array index.",
@@ -1751,7 +1751,7 @@
         ],
         "task": [
           "In the loop, find the tool by <code>call.name</code> and execute it. If the tool isn't found or throws, set the output to <code>\"Error: \" + errorMessage</code>.",
-          "Allow at most <code>maxSteps</code> requests; when exhausted, return <code>{ text: \"已达到步数上限\", input }</code>."
+          "Allow at most <code>maxSteps</code> requests; when exhausted, return <code>{ text: \"Step limit reached\", input }</code>."
         ],
         "hints": [
           "Wrap the entire \"find tool + execute\" block in <code>try</code> and produce the error output in <code>catch</code>.",
@@ -1924,8 +1924,8 @@
           "When running the starter code with a real model, having no output makes it try different commands over and over until it hits the lesson's request cap and gets stopped by the platform. Once fixed, a single npm test run shows it exactly which tests failed."
         ],
         "task": [
-          "On success, return the output. If the output is empty, return <code>(没有输出)</code> so the model doesn't think the tool failed to run.",
-          "When the exit code is non-zero, throw an error containing the output followed by <code>命令退出码 N</code>."
+          "On success, return the output. If the output is empty, return <code>(no output)</code> so the model doesn't think the tool failed to run.",
+          "When the exit code is non-zero, throw an error containing the output followed by <code>Command exit code N</code>."
         ],
         "hints": [
           "Compute <code>output</code> first and use it on both the success and failure paths.",
@@ -1939,7 +1939,7 @@
         "tryNext": "Change the question to \"Run npm run build and tell me why it failed, without editing code yet\" to see what happens when over a hundred lines of output hit the model. The next lesson handles that.",
         "checks": [
           "Returns command output on success",
-          "Returns (没有输出) when output is empty",
+          "Returns (no output) when output is empty",
           "Throws on failure with both output and exit code",
           "Agent named which tests failed"
         ]
@@ -1955,7 +1955,7 @@
         ],
         "task": [
           "When output exceeds <code>MAX_LINES</code> lines, keep only the last <code>MAX_LINES</code> lines.",
-          "Append a note: <code>[显示第 a-b 行，共 n 行]</code> so the model knows earlier lines were omitted."
+          "Append a note: <code>[Showing lines a-b, Total n lines]</code> so the model knows earlier lines were omitted."
         ],
         "hints": [
           "a is <code>lines.length - MAX_LINES + 1</code>, and both b and n are <code>lines.length</code>."
@@ -1984,7 +1984,7 @@
         "task": [
           "Add <code>timeout</code> (number, optional) to parameters.",
           "When timeout is provided, use <code>AbortController</code> and <code>setTimeout</code> to abort on expiry, passing <code>signal</code> to runCommand.",
-          "When aborted, runCommand rejects with the captured output on the error's <code>output</code> property. Throw a new error with the captured output plus <code>命令超时（N 秒）</code>. Clear the timer when the command finishes normally."
+          "When aborted, runCommand rejects with the captured output on the error's <code>output</code> property. Throw a new error with the captured output plus <code>Command timed out (Ns)</code>. Clear the timer when the command finishes normally."
         ],
         "hints": [
           "<code>const timer = args.timeout ? setTimeout(() => controller.abort(), args.timeout * 1000) : undefined;</code>",

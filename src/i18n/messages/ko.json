@@ -200,6 +200,7 @@
       "previewUserMsg": "항저우 오늘 날씨 어때?",
       "previewAnswer": "현재 항저우는 약한 비가 내리며 기온은 18°C입니다(08:00 기준).",
       "previewCity": "항저우",
+      "previewCondition": "약한 비",
       "previewTraceSummary": "모델 요청 2회 · 도구 호출 1회",
       "previewRound1Meta": "input 1개 · 약 3토큰",
       "previewRound2Meta": "input 3개 · 약 24토큰 · +2 추가",

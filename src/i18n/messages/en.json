@@ -200,6 +200,7 @@
       "previewUserMsg": "What's the weather in Hangzhou today?",
       "previewAnswer": "Hangzhou: light rain, 18°C (updated at 08:00).",
       "previewCity": "Hangzhou",
+      "previewCondition": "light rain",
       "previewTraceSummary": "2 model calls · 1 tool call",
       "previewRound1Meta": "1 input item · ~3 tokens",
       "previewRound2Meta": "3 input items · ~24 tokens · +2 new",

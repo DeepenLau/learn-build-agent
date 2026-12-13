@@ -1,7 +1,8 @@
 import { diffLines } from 'diff';
+import type { ProjectLocale } from '@/i18n/runtime/types';
 import type { FileChanges } from '../runner';
 import type { Lesson } from '../types';
-import { CWD, PROJECT_FILES } from './project';
+import { buildProjectFiles, CWD, PROJECT_FILES } from './project';
 import { addedPaths, hiddenFiles } from './project-files';
 
 // 「项目」页签用的数据：某一课起点时项目里有哪些文件、上一次运行改了哪些，以及目录树和逐行对比
@@ -21,10 +22,11 @@ export interface ProjectFile {
 const byPath = (a: ProjectFile, b: ProjectFile) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 
 /** 这一课起点时项目里的文件。 */
-export function startFiles(lesson: Lesson): ProjectFile[] {
+export function startFiles(lesson: Lesson, projectLocale?: ProjectLocale): ProjectFile[] {
   const hidden = new Set(hiddenFiles(lesson));
   const added = new Set(addedPaths(lesson));
-  return PROJECT_FILES.filter(([path]) => !hidden.has(path))
+  const baseFiles = projectLocale ? buildProjectFiles(projectLocale).projectFiles : PROJECT_FILES;
+  return baseFiles.filter(([path]) => !hidden.has(path))
     .map(([path, content]) => ({ path, content, isNew: added.has(path) || undefined }))
     .sort(byPath);
 }
