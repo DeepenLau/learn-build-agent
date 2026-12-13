@@ -118,6 +118,8 @@ export interface LessonData {
   modelTip?: { prefer: 'mock' | 'real'; why: string };
   /** 这一课读写的会话文件（绝对路径）。写了就多一个「会话文件」页签，运行时边写边显示文件内容和渲染出的对话。 */
   sessionFile?: string;
+  /** 这一课展示「Harness」页签，按轮次呈现学员代码放进 harness.state 的状态与前缀指标。 */
+  harnessTab?: boolean;
   /** 「运行」学员代码时，confirm() 在页面上弹出真的确认框，由学员来点。起点代码和「提交」仍然用模拟用户。 */
   askUser?: boolean;
 }

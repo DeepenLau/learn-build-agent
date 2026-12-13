@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { countSubAgents, groupTrace, roundCalls, splitInput, type TraceRound } from '../src/lib/lessons/trace-view';
+import { harnessSnapshots } from '../src/lib/lessons/harness-view';
 import type { TraceStep } from '../src/lib/lessons/types';
 
 const user = (content: string) => ({ role: 'user', content });
@@ -263,4 +264,52 @@ test('并行子 Agent 的步骤按时间交错时，仍然各自成组挂在对�
   assert.deepEqual(bg.calls[0].children?.map((c) => c.agentId), ['worker-1', 'worker-2']);
   assert.deepEqual((bg.calls[0].children![0].entries as TraceRound[]).map((r) => r.n), [1, 2]);
   assert.deepEqual((bg.calls[0].children![1].entries as TraceRound[]).map((r) => r.n), [1, 2]);
+});
+
+test('harnessSnapshots 只提取学员代码写进 harness.state 的字段，不伪造未写入的内容', () => {
+  assert.deepEqual(harnessSnapshots([model(1, [user('你好')])]), []);
+
+  const emptyStep: TraceStep = { ...model(1, [user('你好')]), harnessState: {} };
+  const [emptySnap] = harnessSnapshots([emptyStep]);
+  assert.equal(emptySnap.round, 1);
+  assert.equal(emptySnap.mode, undefined);
+  assert.equal(emptySnap.plan, undefined);
+  assert.equal(emptySnap.skills, undefined);
+  assert.equal(emptySnap.overlays, undefined);
+  assert.equal(emptySnap.merge, undefined);
+  assert.equal(emptySnap.sharedPrefixBytes, undefined);
+  assert.equal(emptySnap.hasContent, false);
+
+  const steps: TraceStep[] = [
+    { ...model(1, [user('先出方案')]), harnessState: { mode: 'plan' } },
+    tool(2, 'read'),
+    {
+      ...model(3, [user('先出方案')]),
+      harnessState: {
+        mode: 'build',
+        plan: [
+          { step: '修改 price.js', status: 'completed' },
+          { step: '补测试', status: 'in_progress' },
+        ],
+        loadedSkills: ['billing-tax'],
+        overlays: [{ id: 'worker-1', files: ['src/price.js'], status: 'active' }],
+        merge: { applied: ['src/price.js'], conflicts: ['src/types.js'] },
+      },
+      sharedPrefixBytes: 512,
+    },
+  ];
+  const snaps = harnessSnapshots(steps);
+  assert.equal(snaps.length, 2);
+  assert.deepEqual([snaps[0].round, snaps[0].mode, snaps[0].plan, snaps[0].hasContent], [1, 'plan', undefined, true]);
+  assert.equal(snaps[1].round, 2);
+  assert.equal(snaps[1].mode, 'build');
+  assert.deepEqual(snaps[1].plan, [
+    { step: '修改 price.js', status: 'completed' },
+    { step: '补测试', status: 'in_progress' },
+  ]);
+  assert.deepEqual(snaps[1].skills, ['billing-tax']);
+  assert.deepEqual(snaps[1].overlays, [{ id: 'worker-1', files: ['src/price.js'], status: 'active' }]);
+  assert.deepEqual(snaps[1].merge, { applied: ['src/price.js'], conflicts: ['src/types.js'] });
+  assert.equal(snaps[1].sharedPrefixBytes, 512);
+  assert.equal(snaps[1].hasContent, true);
 });
