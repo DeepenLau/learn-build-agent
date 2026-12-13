@@ -213,7 +213,7 @@ components:
 
 Agent Lab 仍然是一本摊开的实验记录本：每次运行留下记录，每一步都能翻回去复查。系统分两层，共用一套配色。展示页（`/` 和 `/courses/build-agent`）是记录本的封面和展台：白纸、墨黑大字、一种链接蓝，真实的课时界面被放在沙色的光照画框里展出，像摆在实验台上的样本。应用页（`/learn` 目录和 `/learn/<id>` 课时页）是记录本的内页：紧凑、平整，代码、执行轨迹和检查结果是正文，界面只画格线。
 
-展示页基于 design-taste-frontend 套件（`public/assets/`，原样复制，不改动），发牌结果记录在 `.taste-skill/`：software 类型，collage 首屏，white-link-blue 配色（深色为 blue-black-cornflower），Figtree 搭 DM Mono，直角，arrow 按钮，arc 标志，nav-centre 顶栏，footer-statement 页脚，close-type 收尾，dark-band 节奏，sand 光照底。页面样式在 `public/site.css`。应用页用 Tailwind v4 加基于 Base UI 的 shadcn，语义变量在 `src/app/globals.css`。
+展示页基于 design-taste-frontend 套件（`public/assets/`，原样复制，不改动；页面没有用到的 `effects/` 特效库未收录，需要时从技能目录拷回），发牌结果记录在 `.taste-skill/`：software 类型，collage 首屏，white-link-blue 配色（深色为 blue-black-cornflower），Figtree 搭 DM Mono，直角，arrow 按钮，arc 标志，nav-centre 顶栏，footer-statement 页脚，close-type 收尾，dark-band 节奏，sand 光照底。页面样式在 `public/site.css`。应用页用 Tailwind v4 加基于 Base UI 的 shadcn，语义变量在 `src/app/globals.css`。
 
 两层都默认跟随系统深浅色。深色时纸面变成蓝黑，链接蓝换成矢车菊蓝；光照画框里的界面片段始终保持浅色。
 
