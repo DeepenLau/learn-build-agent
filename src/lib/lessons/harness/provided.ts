@@ -9,13 +9,13 @@ async function agentLoop(options: {
   beforeToolCall?: (call: { toolName: string; input: any }) => any;
 }) {
   const { tools, input, maxSteps = 20 } = options;
-  const schemas = tools.map(({ name, description, parameters }) => ({
-    type: "function",
-    name,
-    description,
-    parameters,
-  }));
   for (let step = 0; step < maxSteps; step++) {
+    const schemas = tools.map(({ name, description, parameters }) => ({
+      type: "function",
+      name,
+      description,
+      parameters,
+    }));
     const reqInput = input;
     const response = await streamResponse({
       model: "gpt-4.1-mini",
@@ -126,6 +126,50 @@ const bashTool = {
   },
 };`;
 
+const TOOL_CATALOG_SKETCH = `// 平台提供的 12 个内存计费与运维工具目录（节选 2 个示例）
+const toolCatalog = [
+  {
+    name: "get_invoice",
+    description: "查询单张发票的金额、币种、客户与付款状态",
+    parameters: {
+      type: "object",
+      properties: { invoiceId: { type: "string" } },
+      required: ["invoiceId"],
+    },
+    execute(args: { invoiceId: string }) {
+      return JSON.stringify({
+        invoiceId: args.invoiceId,
+        amountCents: 4500,
+        status: "paid",
+      });
+    },
+  },
+  {
+    name: "issue_refund",
+    description: "按发票号发起全额或部分退款（refund），返回退款单号",
+    parameters: {
+      type: "object",
+      properties: {
+        invoiceId: { type: "string" },
+        amountCents: { type: "number" },
+        reason: { type: "string" },
+      },
+      required: ["invoiceId", "amountCents", "reason"],
+    },
+    execute(args: { invoiceId: string; amountCents: number; reason: string }) {
+      return JSON.stringify({
+        refundId: "re_301",
+        invoiceId: args.invoiceId,
+        amountCents: args.amountCents,
+        status: "succeeded",
+      });
+    },
+  },
+  // 其余 10 个工具：create_invoice, void_invoice, get_refund_status, get_customer,
+  // list_subscriptions, cancel_subscription, apply_coupon, check_tax_rate,
+  // export_ledger, retry_webhook
+];`;
+
 /**
  * 《从零写一个 Agent Harness》里已提供的名字及其来源。
  * 课时里自己写过的函数（如 createHarness）从来源课时的参考实现截取；
@@ -167,6 +211,11 @@ export const harnessProvided: Record<string, ProvidedSource> = {
   runCommand: {
     kind: 'sim',
     desc: 'runCommand(command, { signal }) 在模拟 shell 里运行一条命令，返回 { exitCode, output }。',
+  },
+  toolCatalog: {
+    kind: 'sim',
+    desc: '12 个内存计费与运维工具目录（get_invoice、issue_refund、export_ledger 等），用来模拟大型工具集。',
+    code: TOOL_CATALOG_SKETCH,
   },
   agentLoop: {
     kind: 'sim',

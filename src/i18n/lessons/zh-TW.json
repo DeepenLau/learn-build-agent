@@ -2545,7 +2545,8 @@
         "grepTool": "在專案檔案裡按文字搜尋。",
         "confirm": "await confirm(question) 彈出確認框，回傳 true（同意）或 false（拒絕）。",
         "runCommand": "runCommand(command, { signal }) 在模擬 shell 裡執行一條指令，回傳 { exitCode, output }。",
-        "agentLoop": "模型與工具之間的基礎迴圈，支援在事件點接入 Harness Hook。"
+        "agentLoop": "模型與工具之間的基礎迴圈，支援在事件點接入 Harness Hook。",
+        "toolCatalog": "12 個記憶體計費與維運工具目錄（get_invoice、issue_refund、export_ledger 等），用來模擬大型工具集。"
       },
       "sinceFormat": "{num} 起"
     }
@@ -2897,6 +2898,22 @@
     "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 3.3 课）": "平台提供的基礎工具（完整寫法見《從零寫一個 coding agent》第 3.3 課）",
     "平台提供的基础循环（简化版，逻辑和本课运行的一样）": "平台提供的基礎迴圈（簡化版，邏輯與本課執行的一樣）",
     "只生成本次请求的副本，不覆盖持久 input": "只產生本次請求的副本，不覆蓋持久 input",
-    "按注册顺序链式处理本次请求的 input": "依註冊順序鏈式處理本次請求的 input"
+    "按注册顺序链式处理本次请求的 input": "依註冊順序鏈式處理本次請求的 input",
+    "已提供：readTool、editTool、writeTool、bashTool、confirm()、agentLoop()、createHarness()（0.1 写过）": "已提供：readTool、editTool、writeTool、bashTool、confirm()、agentLoop()、createHarness()（0.1 寫過）",
+    "已写好：通配符匹配与目标参数提取": "已寫好：萬用字元比對與目標參數擷取",
+    "TODO：还停留在散落的正则，只拦 git push，没有按规则表判定": "TODO：還停留在散落的正則，只攔 git push，沒有按規則表判定",
+    "TODO：只处理了 deny，没有处理 ask，也没走 confirm()": "TODO：只處理了 deny，沒有處理 ask，也沒走 confirm()",
+    "收集全部命中的规则，按 deny > ask > allow 判定，都没命中则默认 ask": "收集全部命中的規則，按 deny > ask > allow 判定，都沒命中則預設 ask",
+    "allow 放行，deny 直接拦截，ask 走 confirm() 询问用户": "allow 放行，deny 直接攔截，ask 走 confirm() 詢問使用者",
+    "已提供：toolCatalog（12 个内存工具目录）、agentLoop()": "已提供：toolCatalog（12 個記憶體工具目錄）、agentLoop()",
+    "已写好：统计当前工具列表的 schema 字符数": "已寫好：統計目前工具清單的 schema 字元數",
+    "TODO：把每个工具的完整描述也拼进了系统提示词": "TODO：把每個工具的完整描述也拼進了系統提示詞",
+    "TODO：没有按关键词查找目录，也没有激活匹配的工具": "TODO：沒有按關鍵字搜尋目錄，也沒有啟用比對到的工具",
+    "TODO：一次性把 12 个工具的完整 schema 全部塞进了首轮请求": "TODO：一次性把 12 個工具的完整 schema 全部塞進了首輪請求",
+    "只列出工具名，不放 description 和参数 schema": "只列出工具名，不放 description 和參數 schema",
+    "按关键词匹配 name 或 description，激活去重后返回完整 schema": "按關鍵字比對 name 或 description，啟用去重後回傳完整 schema",
+    "初始只注册 tool_search，不再把全部工具一次性塞进请求": "初始只註冊 tool_search，不再把全部工具一次性塞進請求",
+    "平台提供的 12 个内存计费与运维工具目录（节选 2 个示例）": "平台提供的 12 個記憶體計費與維運工具目錄（節選 2 個範例）",
+    "其余 10 个工具：create_invoice, void_invoice, get_refund_status, get_customer,": "其餘 10 個工具：create_invoice, void_invoice, get_refund_status, get_customer,"
   }
 }

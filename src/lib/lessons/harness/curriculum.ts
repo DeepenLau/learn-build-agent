@@ -1,6 +1,7 @@
 import type { ChapterOutline } from '../types';
 import { defineCourse } from '../course-data';
 import { harnessChapter0 } from './chapter-0';
+import { harnessChapterE } from './chapter-e';
 
 // 《从零写一个 Agent Harness》的目录：第三列是已上线课时的 id。
 export const harnessCurriculum: ChapterOutline[] = [
@@ -86,8 +87,8 @@ export const harnessCurriculum: ChapterOutline[] = [
     title: '选修（互不依赖）',
     goal: '权限规则表、Tool Search、裸循环与 Harness 对比评测、跨子 Agent 预算汇总',
     lessons: [
-      ['E1', '权限规则表：allow / deny / ask'],
-      ['E2', 'Tool Search：按需发现工具'],
+      ['E1', '权限规则表：allow / deny / ask', 'permission-rules'],
+      ['E2', 'Tool Search：按需发现工具', 'tool-search'],
       ['E3', '裸循环与 Harness 对比评测'],
       ['E4', '跨子 Agent 预算汇总'],
     ],
@@ -97,4 +98,5 @@ export const harnessCurriculum: ChapterOutline[] = [
 /** 《从零写一个 Agent Harness》。 */
 export const agentHarness = defineCourse('agent-harness', harnessCurriculum, {
   ...harnessChapter0,
+  ...harnessChapterE,
 });
