@@ -1,5 +1,14 @@
 import type { TraceStep } from './types';
 
+/** 一个子 Agent 的执行轨迹：按它自己的轮次编号，并可递归嵌套更深层的子 Agent。 */
+export interface TraceAgentRun {
+  agentId: string;
+  parentCallId?: string;
+  role?: string;
+  entries: TraceEntry[];
+  groups: (TraceCallGroup | null)[];
+}
+
 /** 一次模型请求算一轮：它请求的工具调用挂在下面，失败后原样重发的请求并进同一轮。 */
 export interface TraceRound {
   kind: 'round';
@@ -17,6 +26,12 @@ export interface TraceRound {
   removed: number;
   /** 执行这一轮请求的工具时记下的步骤：平台工具的执行、文件读写、命令等，按发生顺序。 */
   tools: TraceStep[];
+  /** 这一轮所属的 Agent 标识（Harness 课程带子 Agent 的轨迹会写入）。 */
+  agentId?: string;
+  /** 这一轮所属的子 Agent 角色名（例如 explorer）。 */
+  agentRole?: string;
+  /** 挂在本轮各工具调用下的子 Agent 运行记录：callId -> 按启动顺序排列的子 Agent。 */
+  childrenByCall?: Record<string, TraceAgentRun[]>;
 }
 
 export type TraceEntry = TraceRound | { kind: 'tool' | 'limit'; step: TraceStep };
@@ -80,8 +95,8 @@ export function splitInput(round: TraceRound): { history: InputItem[]; users: In
   return { history, users: items.slice(tail) };
 }
 
-/** 把平铺的轨迹整理成按轮次分组的视图。 */
-export function groupTrace(steps: TraceStep[]): TraceEntry[] {
+/** 单个 Agent（或无 agentId 的平铺轨迹）按轮次分组。 */
+function groupFlat(steps: TraceStep[], meta?: { agentId?: string; agentRole?: string }): TraceEntry[] {
   const entries: TraceEntry[] = [];
   const rounds: { round: TraceRound; keys: string[] }[] = [];
   for (const step of steps) {
@@ -111,6 +126,8 @@ export function groupTrace(steps: TraceStep[]): TraceEntry[] {
         added: base ? result.added : items.map(() => false),
         removed: base ? base.keys.length - result.kept : 0,
         tools: [],
+        ...(meta?.agentId ? { agentId: meta.agentId } : {}),
+        ...(meta?.agentRole ? { agentRole: meta.agentRole } : {}),
       };
       rounds.push({ round, keys });
       entries.push(round);
@@ -135,6 +152,105 @@ export function groupTrace(steps: TraceStep[]): TraceEntry[] {
   return entries;
 }
 
+/** 把平铺的轨迹整理成按轮次（以及子 Agent）分组的视图。无 agentId 时行为完全不变。 */
+export function groupTrace(steps: TraceStep[]): TraceEntry[] {
+  const hasScoped = steps.some((s) => typeof s.agentId === 'string' && s.agentId.length > 0);
+  if (!hasScoped) return groupFlat(steps);
+
+  type Bucket = {
+    agentId: string;
+    parentCallId?: string;
+    role?: string;
+    indexed: { idx: number; step: TraceStep }[];
+  };
+  const agentOrder: string[] = [];
+  const buckets = new Map<string, Bucket>();
+  const unscoped: { idx: number; step: TraceStep }[] = [];
+
+  steps.forEach((step, idx) => {
+    const id = typeof step.agentId === 'string' && step.agentId ? step.agentId : '';
+    if (!id) {
+      unscoped.push({ idx, step });
+      return;
+    }
+    let b = buckets.get(id);
+    if (!b) {
+      b = { agentId: id, indexed: [] };
+      buckets.set(id, b);
+      agentOrder.push(id);
+    }
+    if (!b.parentCallId && typeof step.parentCallId === 'string' && step.parentCallId) {
+      b.parentCallId = step.parentCallId;
+    }
+    if (!b.role && typeof step.agentRole === 'string' && step.agentRole) {
+      b.role = step.agentRole;
+    }
+    b.indexed.push({ idx, step });
+  });
+
+  if (unscoped.length > 0 && agentOrder.length > 0) {
+    const primaryId = agentOrder.find((id) => !buckets.get(id)!.parentCallId) ?? agentOrder[0];
+    const primary = buckets.get(primaryId)!;
+    primary.indexed.push(...unscoped);
+    primary.indexed.sort((a, b) => a.idx - b.idx);
+  }
+
+  const runs = new Map<string, TraceAgentRun>();
+  const callOwner = new Map<string, { agentId: string; round: TraceRound }>();
+
+  for (const id of agentOrder) {
+    const b = buckets.get(id)!;
+    const entries = groupFlat(
+      b.indexed.map((x) => x.step),
+      { agentId: id, agentRole: b.role },
+    );
+    const run: TraceAgentRun = {
+      agentId: id,
+      ...(b.parentCallId ? { parentCallId: b.parentCallId } : {}),
+      ...(b.role ? { role: b.role } : {}),
+      entries,
+      groups: [],
+    };
+    runs.set(id, run);
+    for (const entry of entries) {
+      if (entry.kind !== 'round') continue;
+      const out = (finalAttempt(entry).response?.output ?? []) as { type?: string; call_id?: string }[];
+      for (const item of out) {
+        if (item?.type === 'function_call' && item.call_id) {
+          callOwner.set(item.call_id, { agentId: id, round: entry });
+        }
+      }
+    }
+  }
+
+  const parentOf = new Map<string, string>();
+  const isAncestor = (candidate: string, node: string): boolean => {
+    let cur: string | undefined = node;
+    while (cur) {
+      if (cur === candidate) return true;
+      cur = parentOf.get(cur);
+    }
+    return false;
+  };
+
+  for (const id of agentOrder) {
+    const run = runs.get(id)!;
+    if (!run.parentCallId) continue;
+    const owner = callOwner.get(run.parentCallId);
+    if (!owner || isAncestor(id, owner.agentId)) continue;
+    parentOf.set(id, owner.agentId);
+    if (!owner.round.childrenByCall) owner.round.childrenByCall = {};
+    (owner.round.childrenByCall[run.parentCallId] ??= []).push(run);
+  }
+
+  for (const id of agentOrder) {
+    const run = runs.get(id)!;
+    run.groups = run.entries.map((e, i) => (e.kind === 'round' ? roundCalls(run.entries, i) : null));
+  }
+
+  return agentOrder.filter((id) => !parentOf.has(id)).flatMap((id) => runs.get(id)!.entries);
+}
+
 /** 一轮里模型请求的一次工具调用，连同它执行时的步骤和交回模型的结果。 */
 export interface TraceCall {
   callId: string;
@@ -148,6 +264,8 @@ export interface TraceCall {
   /** 结果出现在第几轮的 input 里。 */
   seenIn?: number;
   status: 'ok' | 'error' | 'missing';
+  /** 这次工具调用期间派生的子 Agent 运行记录，按启动顺序排列。 */
+  children?: TraceAgentRun[];
 }
 
 export interface TraceCallGroup {
@@ -174,16 +292,20 @@ export function roundCalls(entries: TraceEntry[], index: number): TraceCallGroup
   if (!round || round.kind !== 'round') return { calls: [], loose: [] };
   const output = (finalAttempt(round).response?.output ?? []) as { type?: string; call_id?: string; name?: string; arguments?: string }[];
   const fns = output.filter((o) => o?.type === 'function_call');
-  const later = entries.slice(index + 1).filter((e): e is TraceRound => e.kind === 'round');
+  const later = entries
+    .slice(index + 1)
+    .filter((e): e is TraceRound => e.kind === 'round' && (!round.agentId || e.agentId === round.agentId));
   const calls: TraceCall[] = fns.map((fn) => {
     let args: unknown = fn.arguments ?? '';
     try { args = JSON.parse(fn.arguments || '{}'); } catch { /* 留原始字符串 */ }
     const next = later.find((r) => r.items.some((it) => (it as { type?: string; call_id?: string })?.type === 'function_call_output' && (it as { call_id?: string }).call_id === fn.call_id));
     const item = next?.items.find((it) => (it as { type?: string; call_id?: string })?.type === 'function_call_output' && (it as { call_id?: string }).call_id === fn.call_id) as { output?: unknown } | undefined;
     const text = item == null ? undefined : typeof item.output === 'string' ? item.output : JSON.stringify(item.output);
+    const children = fn.call_id ? round.childrenByCall?.[fn.call_id] : undefined;
     return {
       callId: fn.call_id ?? '', name: fn.name ?? '', args, ops: [], output: text, seenIn: next?.n,
       status: text == null ? 'missing' : isErrorOutput(text) ? 'error' : 'ok',
+      ...(children?.length ? { children } : {}),
     };
   });
   const loose: TraceStep[] = [];
@@ -201,4 +323,19 @@ export function roundCalls(entries: TraceEntry[], index: number): TraceCallGroup
     loose.push(...round.tools);
   }
   return { calls, loose };
+}
+
+/** 递归统计轨迹里一共运行了多少个嵌套子 Agent。 */
+export function countSubAgents(groups: (TraceCallGroup | null)[]): number {
+  let total = 0;
+  for (const g of groups) {
+    if (!g) continue;
+    for (const c of g.calls) {
+      if (!c.children?.length) continue;
+      for (const child of c.children) {
+        total += 1 + countSubAgents(child.groups);
+      }
+    }
+  }
+  return total;
 }

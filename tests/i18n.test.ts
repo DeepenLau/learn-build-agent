@@ -323,23 +323,27 @@ test('全部 5 种目标语言完整翻译了所有 78 节课时及已提供预�
     }
   }
 
-  // In en, provided-preview cards on agent-harness 0.2 must have zero Chinese comments or literals carried over from 0.1
+  // In en, provided-preview cards on agent-harness 0.2 and 5.2 must have zero Chinese comments or literals
   const enMessages = await getMessages('en');
-  const enTr02 = await getLocalizedLessonTranslation('en', 'agent-harness', 'tail-reminder');
-  const enLesson02 = await getLocalizedLesson('en', 'agent-harness', 'tail-reminder');
-  assert.ok(enLesson02);
-  const enPreviews02 = providedPreviews(enLesson02, {
-    navItems: enTr02.navItems,
-    overlay: enTr02.providedOverlay,
-    messages: enMessages.provided,
-    codeComments: enTr02.codeComments,
-    codeStrings: enTr02.codeStrings,
-  });
-  const harnessCard = enPreviews02.find((p) => p.name === 'createHarness');
-  assert.ok(harnessCard?.code, 'en 0.2 missing createHarness preview');
-  for (const card of enPreviews02) {
-    if (card.code) {
-      assert.doesNotMatch(card.code, /[\u4e00-\u9fff]/, `en 0.2 provided card ${card.name} leaked CJK:\n${card.code}`);
+  for (const id of ['tail-reminder', 'agent-types'] as const) {
+    const enTr = await getLocalizedLessonTranslation('en', 'agent-harness', id);
+    const enLesson = await getLocalizedLesson('en', 'agent-harness', id);
+    assert.ok(enLesson);
+    const enPreviews = providedPreviews(enLesson, {
+      navItems: enTr.navItems,
+      overlay: enTr.providedOverlay,
+      messages: enMessages.provided,
+      codeComments: enTr.codeComments,
+      codeStrings: enTr.codeStrings,
+    });
+    if (id === 'tail-reminder') {
+      const harnessCard = enPreviews.find((p) => p.name === 'createHarness');
+      assert.ok(harnessCard?.code, 'en 0.2 missing createHarness preview');
+    }
+    for (const card of enPreviews) {
+      if (card.code) {
+        assert.doesNotMatch(card.code, /[\u4e00-\u9fff]/, `en ${id} provided card ${card.name} leaked CJK:\n${card.code}`);
+      }
     }
   }
 });
@@ -435,6 +439,7 @@ test('全部 5 种目标语言的运行时词典完整、正则合法，且在�
       ['coding-agent', 'read-tool'],
       ['agent-harness', 'hook-pipeline'],
       ['agent-harness', 'tail-reminder'],
+      ['agent-harness', 'agent-types'],
     ] as const) {
       const lesson = await getLocalizedLesson(locale, courseId, lessonId);
       assert.ok(lesson);

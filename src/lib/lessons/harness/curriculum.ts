@@ -1,6 +1,7 @@
 import type { ChapterOutline } from '../types';
 import { defineCourse } from '../course-data';
 import { harnessChapter0 } from './chapter-0';
+import { harnessChapter5 } from './chapter-5';
 
 // 《从零写一个 Agent Harness》的目录：第三列是已上线课时的 id。
 export const harnessCurriculum: ChapterOutline[] = [
@@ -60,8 +61,8 @@ export const harnessCurriculum: ChapterOutline[] = [
     title: 'Sub-Agent',
     goal: '用独立上下文派发探索任务，按角色限制权限与深度，并把取消信号传下去',
     lessons: [
-      ['5.1', 'spawn_agent：用独立上下文做探索'],
-      ['5.2', '角色表：限制工具、步数和嵌套深度'],
+      ['5.1', 'spawn_agent：用独立上下文做探索', 'spawn-agent'],
+      ['5.2', '角色表：限制工具、步数和嵌套深度', 'agent-types'],
       ['5.3', '并行派发与取消传播'],
     ],
   },
@@ -97,4 +98,5 @@ export const harnessCurriculum: ChapterOutline[] = [
 /** 《从零写一个 Agent Harness》。 */
 export const agentHarness = defineCourse('agent-harness', harnessCurriculum, {
   ...harnessChapter0,
+  ...harnessChapter5,
 });

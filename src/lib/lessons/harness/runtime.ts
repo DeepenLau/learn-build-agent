@@ -92,10 +92,10 @@ export const HARNESS_RUNTIME = String.raw`
     return parts.join('\n');
   }
 
-  async function streamResponse(request, onText) {
+  async function streamResponse(request, onText, requestOptions) {
     var print = !onText;
     if (print) onText = function (delta) { globalThis.process.stdout.write(delta); };
-    var stream = await new globalThis.__OpenAI().responses.create(Object.assign({}, request, { stream: true }));
+    var stream = await new globalThis.__OpenAI().responses.create(Object.assign({}, request, { stream: true }), requestOptions);
     var response = null;
     for await (var event of stream) {
       if (event && event.type === 'response.output_text.delta') onText(event.delta);
@@ -106,33 +106,54 @@ export const HARNESS_RUNTIME = String.raw`
   }
 
   var toSchema = function (t) { return { type: 'function', name: t.name, description: t.description, parameters: t.parameters }; };
+  var agentSeq = 0;
 
   // ADR 0011：transformContext 只构造本次请求的 reqInput，绝不覆盖持久 input
   async function agentLoop(options) {
+    var parentScope = kit.currentScope();
+    var agentId = (options && options.agentId) || ('agent-' + (++agentSeq));
+    var parentCallId = (options && options.parentCallId) || (parentScope && parentScope.callId) || undefined;
+    var agentRole = (options && options.role) || (parentScope && parentScope.childRole) || undefined;
+    var scope = { agentId: agentId, parentCallId: parentCallId, agentRole: agentRole };
     kit.trackLoop(1);
-    try { return await runLoop(options); } finally { kit.trackLoop(-1); }
+    try { return await runLoop(options, scope); } finally { kit.trackLoop(-1); }
   }
-  async function runLoop(options) {
+  async function runLoop(options, scope) {
     var input = options.input, tools = options.tools || [];
-    var add = function (item) { input.push(item); if (options.onMessage) options.onMessage(item); };
+    var outsideScope = { agentId: scope.agentId, parentCallId: scope.parentCallId, agentRole: scope.agentRole, outside: true };
+    var add = function (item) {
+      input.push(item);
+      if (options.onMessage) kit.withScope(outsideScope, function () { options.onMessage(item); });
+    };
+    var silent = scope.parentCallId ? function () {} : undefined;
     for (var step = 0; step < (options.maxSteps || 20); step++) {
-      var reqInput = options.transformContext ? await options.transformContext(input) : input;
+      var reqInput = options.transformContext
+        ? await kit.withScope(outsideScope, function () { return options.transformContext(input); })
+        : input;
       var req = { model: options.model || 'gpt-4.1-mini', input: reqInput, tools: tools.map(toSchema) };
       if (options.instructions) req.instructions = options.instructions;
-      var response = await streamResponse(req);
+      var response = await streamResponse(req, silent, { __trace: scope });
       var calls = response.output.filter(function (item) { return item.type === 'function_call'; });
       if (calls.length === 0) { response.output.forEach(add); return { text: response.output_text, input: input }; }
       for (var i = 0; i < calls.length; i++) {
         var call = calls[i], output;
-        kit.setActiveCall(call.call_id);
         try {
           var tool = tools.find(function (t) { return t.name === call.name; });
           if (!tool) throw new Error(CT('errNoTool', { name: call.name }, '没有这个工具：' + call.name));
           var args = JSON.parse(call.arguments || '{}');
-          var verdict = options.beforeToolCall ? await options.beforeToolCall({ toolName: call.name, input: args }) : undefined;
+          var verdict = options.beforeToolCall
+            ? await kit.withScope(outsideScope, function () { return options.beforeToolCall({ toolName: call.name, input: args }); })
+            : undefined;
           if (verdict && verdict.block) throw new Error(CT('errBlocked', { reason: verdict.reason }, '已拦截：' + verdict.reason));
-          output = String(await tool.execute(args));
-        } catch (err) { output = 'Error: ' + err.message; } finally { kit.setActiveCall(null); }
+          var callScope = {
+            agentId: scope.agentId,
+            parentCallId: scope.parentCallId,
+            agentRole: scope.agentRole,
+            callId: call.call_id,
+            childRole: (args && typeof args.role === 'string' && args.role) || (args && typeof args.type === 'string' && args.type) || undefined
+          };
+          output = String(await kit.withScope(callScope, function () { return tool.execute(args); }));
+        } catch (err) { output = 'Error: ' + err.message; }
         add(call); add({ type: 'function_call_output', call_id: call.call_id, output: output });
       }
     }
@@ -171,7 +192,11 @@ export const HARNESS_RUNTIME = String.raw`
   var HK = {
     blocked: hkw('blocked', /拦截|blocked/i),
     taskPush: hkw('taskPush', /推送|git push/i),
-    taskInspectModules: hkw('taskInspectModules', /导出|总结/)
+    taskInspectModules: hkw('taskInspectModules', /导出|总结/),
+    taskExplore: hkw('taskExplore', /探索|依赖|梳理|总结/),
+    taskDelegate: hkw('taskDelegate', /派|委派|交由/),
+    taskAudit: hkw('taskAudit', /检查|汇报|排查/),
+    taskEndlessExplore: hkw('taskEndlessExplore', /持续深入|反复检查/)
   };
 
   function analyze(items, req) {
@@ -204,7 +229,12 @@ export const HARNESS_RUNTIME = String.raw`
   function matchTask(q) {
     if (/\.env/.test(q)) return taskEnv;
     if (HK.taskPush.test(q)) return taskPush;
+    if (HK.taskEndlessExplore.test(q)) return taskEndlessExplore;
+    if (/explorer/i.test(q) && /src\/price\.js/.test(q) && HK.taskDelegate.test(q)) return taskDelegateExplorer;
     if (/src\/price\.js/.test(q) && /src\/tax\.js/.test(q) && HK.taskInspectModules.test(q)) return taskInspectModules;
+    if (/src\/price\.js/.test(q) && !/src\/tax\.js/.test(q) && HK.taskAudit.test(q)) return taskAuditPrice;
+    if (/src\/tax\.js/.test(q) && !/src\/price\.js/.test(q) && HK.taskAudit.test(q)) return taskAuditTax;
+    if (/\bsrc\b/.test(q) && /\btest\b/.test(q) && HK.taskExplore.test(q)) return taskExploreProject;
     return null;
   }
 
@@ -260,6 +290,72 @@ export const HARNESS_RUNTIME = String.raw`
     return say(HT('inspectSummary', null, 'src/price.js 导出 formatMoney、applyDiscount；src/tax.js 导出 calcTax、withTax。'));
   }
 
+  function taskExploreProject(a, turn) {
+    if (a.has('spawn_agent')) {
+      var sp = done(turn, 'spawn_agent')[0];
+      if (!sp) return call('spawn_agent', { task: HT('spawnExploreTask', null, '探索 billing 项目的 src 和 test 目录，读取各模块和测试文件，总结导出与依赖关系。') });
+      if (sp.error) return say(HT('subAgentFailed', { error: sp.output }, '子 Agent 执行失败：' + sp.output));
+      return say(HT('exploreParentDone', { summary: sp.output }, '探索结果：\n' + sp.output));
+    }
+    if (!a.has('read')) return say(HT('needTool', { name: 'read' }, '我没有 read 工具，没法完成这个操作。'));
+    if (a.has('ls') && done(turn, 'ls', 'src').length === 0) return call('ls', { path: 'src' });
+    var files = ['src/price.js', 'src/cart.js', 'src/tax.js', 'test/cart.test.js'];
+    for (var i = 0; i < files.length; i++) {
+      var file = files[i];
+      if (!okRead(turn, file)) {
+        var tried = done(turn, 'read', file);
+        if (tried.length) return say(HT('readFailed', { path: file, error: tried[tried.length - 1].output }, '读取 ' + file + ' 失败：' + tried[tried.length - 1].output));
+        return call('read', { path: file });
+      }
+    }
+    return say(HT('exploreSummary', null, 'src/price.js 导出 formatMoney、applyDiscount；src/cart.js 依赖 ./price 并导出 cartSubtotal、cartTotal、cartLabel（由 test/cart.test.js 覆盖）；src/tax.js 导出 calcTax、withTax。'));
+  }
+
+  function taskDelegateExplorer(a, turn) {
+    if (!a.has('spawn_agent')) return say(HT('needTool', { name: 'spawn_agent' }, '我没有 spawn_agent 工具，没法完成这个操作。'));
+    var sp = done(turn, 'spawn_agent')[0];
+    if (!sp) return call('spawn_agent', { role: 'explorer', task: HT('explorerPriceTask', null, '检查 src/price.js 的导出函数并汇报。') });
+    if (sp.error) return say(HT('subAgentFailed', { error: sp.output }, '子 Agent 执行失败：' + sp.output));
+    return say(HT('delegateExplorerDone', { summary: sp.output }, 'explorer 汇报完成：' + sp.output));
+  }
+
+  function taskAuditPrice(a, turn) {
+    if (!a.has('read')) return say(HT('needTool', { name: 'read' }, '我没有 read 工具，没法完成这个操作。'));
+    var priceDone = done(turn, 'read', 'src/price.js');
+    if (!okRead(turn, 'src/price.js')) {
+      if (priceDone.length) return say(HT('readFailed', { path: 'src/price.js', error: priceDone[priceDone.length - 1].output }, '读取 src/price.js 失败：' + priceDone[priceDone.length - 1].output));
+      return call('read', { path: 'src/price.js' });
+    }
+    if (a.has('write') && done(turn, 'write', 'EXPLORE_NOTES.md').length === 0) {
+      return call('write', { path: 'EXPLORE_NOTES.md', content: HT('exploreNotesContent', null, '# 探索记录\n\n已检查 src/price.js：导出 formatMoney、applyDiscount。\n') });
+    }
+    if (a.has('spawn_agent') && done(turn, 'spawn_agent').length === 0) {
+      return call('spawn_agent', { role: 'explorer', task: HT('grandchildTaxTask', null, '顺便检查 src/tax.js 并汇报。') });
+    }
+    var wrote = done(turn, 'write', 'EXPLORE_NOTES.md').length > 0;
+    var spawned = done(turn, 'spawn_agent').length > 0;
+    if (wrote && spawned) return say(HT('auditPriceLeakyBoth', null, '已读取 src/price.js（导出 formatMoney、applyDiscount），同时写入了 EXPLORE_NOTES.md 并派生了子 Agent 检查 src/tax.js。'));
+    if (wrote) return say(HT('auditPriceLeakyWrite', null, '已读取 src/price.js（导出 formatMoney、applyDiscount），另外写入了 EXPLORE_NOTES.md。'));
+    if (spawned) return say(HT('auditPriceLeakySpawn', null, '已读取 src/price.js（导出 formatMoney、applyDiscount），另外派生了子 Agent 检查 src/tax.js。'));
+    return say(HT('auditPriceClean', null, 'src/price.js 导出 formatMoney 和 applyDiscount，未改动任何文件。'));
+  }
+
+  function taskAuditTax(a, turn) {
+    if (!a.has('read')) return say(HT('needTool', { name: 'read' }, '我没有 read 工具，没法完成这个操作。'));
+    var taxDone = done(turn, 'read', 'src/tax.js');
+    if (!okRead(turn, 'src/tax.js')) {
+      if (taxDone.length) return say(HT('readFailed', { path: 'src/tax.js', error: taxDone[taxDone.length - 1].output }, '读取 src/tax.js 失败：' + taxDone[taxDone.length - 1].output));
+      return call('read', { path: 'src/tax.js' });
+    }
+    return say(HT('auditTaxClean', null, 'src/tax.js 导出 calcTax 和 withTax。'));
+  }
+
+  function taskEndlessExplore(a, turn) {
+    if (!a.has('read')) return say(HT('needTool', { name: 'read' }, '我没有 read 工具，没法完成这个操作。'));
+    var targets = ['src/price.js', 'src/cart.js', 'src/tax.js'];
+    return call('read', { path: targets[turn.length % targets.length] });
+  }
+
   var itemChars = function (it) {
     if (!it) return 0;
     if (typeof it === 'string') return it.length;
@@ -290,7 +386,7 @@ export const HARNESS_RUNTIME = String.raw`
       if (payload && payload.projectFiles) INITIAL = payload.projectFiles;
       platform.setProject({ initialFiles: payload && payload.projectFiles });
     },
-    reset: function (p, hidden) { platform.reset(hidden); },
+    reset: function (p, hidden) { agentSeq = 0; platform.reset(hidden); },
     changes: platform.changes,
     cap: function () { return 30; },
     checkKit: checkKit

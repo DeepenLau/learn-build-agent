@@ -1,13 +1,14 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import { ArrowDownLeftIcon, ArrowUpRightIcon, BotIcon, HistoryIcon, LoaderCircleIcon, OctagonXIcon, UserRoundIcon, WrenchIcon } from 'lucide-react';
+import { ArrowDownLeftIcon, ArrowUpRightIcon, BotIcon, ChevronRightIcon, HistoryIcon, LoaderCircleIcon, OctagonXIcon, UserRoundIcon, WrenchIcon } from 'lucide-react';
 import { useI18n } from '@/components/i18n-provider';
 import type { Messages } from '@/i18n/dictionaries';
 import { formatMessage } from '@/i18n/format';
 import { cn } from '@/lib/utils';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from '@/components/ui/trace';
-import { estimateTokens, finalAttempt, groupTrace, roundCalls, splitInput, type InputItem, type TraceCall, type TraceCallGroup, type TraceRound } from '@/lib/lessons/trace-view';
+import { countSubAgents, estimateTokens, finalAttempt, groupTrace, roundCalls, splitInput, type InputItem, type TraceAgentRun, type TraceCall, type TraceCallGroup, type TraceEntry, type TraceRound } from '@/lib/lessons/trace-view';
 import type { TraceStep } from '@/lib/lessons/types';
 import { highlightJson } from './highlight';
 import { useProjectLink } from './project-panel';
@@ -43,8 +44,6 @@ function opLabel(op: TraceStep) {
 }
 
 export function TraceFlow({ steps, live = false }: { steps: TraceStep[]; live?: boolean }) {
-  const { messages } = useI18n();
-  const tr = messages.trace;
   const entries = useMemo(() => groupTrace(steps), [steps]);
   const groups = useMemo(() => entries.map((e, i) => (e.kind === 'round' ? roundCalls(entries, i) : null)), [entries]);
   const listRef = useRef<HTMLDivElement>(null);
@@ -52,35 +51,58 @@ export function TraceFlow({ steps, live = false }: { steps: TraceStep[]; live?: 
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <Overview entries={entries} groups={groups} onJump={jump} />
-      <div ref={listRef} className="relative flex min-w-0 flex-col gap-3.5 ps-7 before:absolute before:top-2 before:bottom-2 before:start-[9px] before:border-s-2 before:border-border">
-        {entries.map((entry, i) => {
-          if (entry.kind !== 'round') return entry.kind === 'limit'
-            ? <Node key={i} index={i} marker={<OctagonXIcon className="size-3 text-destructive" />} tone="bad"><span className="text-[13px] font-medium text-destructive">{tr.aborted}</span><span className="ms-2 text-[13px] text-destructive">{tr.abortedDetail}</span></Node>
-            : <Node key={i} index={i} marker={<WrenchIcon className="size-3" />}><ToolLine step={entry.step} direct /></Node>;
-          const before = entries.slice(0, i).some((e) => e.kind === 'round');
-          const prev = entries.slice(0, i).reverse().find((e): e is TraceRound => e.kind === 'round');
-          const prevIndex = prev ? entries.lastIndexOf(prev, i - 1) : -1;
-          const afterAnswer = !!prev && !finalAttempt(prev).error && (groups[prevIndex]?.calls.length ?? 0) === 0;
-          const ins = finalAttempt(entry).request?.instructions;
-          const prevIns = prev ? finalAttempt(prev).request?.instructions : undefined;
-          const insLine = typeof ins === 'string' && ins !== prevIns && (prev || entries.slice(i + 1).some((e) => e.kind === 'round')) ? firstLine(ins, 48) : undefined;
-          const { history, users } = splitInput(entry);
-          return (
-            <div key={i} className="flex min-w-0 flex-col gap-3.5">
-              {entry.fresh && before && <div className="-ms-7 border-t pt-2 text-[11px] text-muted-foreground">{tr.freshInputDivider}</div>}
-              {history.length > 0 && <HistoryNode items={history} />}
-              {users.map((u, k) => (
-                <Node key={k} marker={<UserRoundIcon className="size-3" />}>
-                  <div className="text-[13px] font-medium">{entry.fresh || afterAnswer ? tr.user : tr.userSteering}</div>
-                  <div className="text-[13px] break-words whitespace-pre-wrap">{firstLine(show((u as { content?: unknown }).content), 400)}</div>
-                </Node>
-              ))}
-              <RoundNode index={i} round={entry} group={groups[i]!} live={live} instructions={insLine} />
-            </div>
-          );
-        })}
-        {live && <div className="flex items-center gap-1.5 text-[12.5px] text-muted-foreground"><LoaderCircleIcon className="size-3.5 animate-spin" />{messages.result.running}</div>}
-      </div>
+      <TraceTimeline entries={entries} groups={groups} live={live} depth={0} listRef={listRef} />
+    </div>
+  );
+}
+
+function TraceTimeline({ entries, groups, live, depth, listRef }: {
+  entries: TraceEntry[];
+  groups: (TraceCallGroup | null)[];
+  live: boolean;
+  depth: number;
+  listRef?: React.RefObject<HTMLDivElement | null>;
+}) {
+  const { messages } = useI18n();
+  const tr = messages.trace;
+  const compact = depth > 0;
+  return (
+    <div
+      ref={listRef}
+      className={cn(
+        'relative flex min-w-0 flex-col',
+        compact
+          ? 'gap-2.5 border-s-2 border-border ps-3'
+          : 'gap-3.5 ps-7 before:absolute before:top-2 before:bottom-2 before:start-[9px] before:border-s-2 before:border-border',
+      )}
+    >
+      {entries.map((entry, i) => {
+        if (entry.kind !== 'round') return entry.kind === 'limit'
+          ? <Node key={i} index={compact ? undefined : i} compact={compact} marker={<OctagonXIcon className="size-3 text-destructive" />} tone="bad"><span className="text-[13px] font-medium text-destructive">{tr.aborted}</span><span className="ms-2 text-[13px] text-destructive">{tr.abortedDetail}</span></Node>
+          : <Node key={i} index={compact ? undefined : i} compact={compact} marker={<WrenchIcon className="size-3" />}><ToolLine step={entry.step} direct /></Node>;
+        const before = entries.slice(0, i).some((e) => e.kind === 'round');
+        const prev = entries.slice(0, i).reverse().find((e): e is TraceRound => e.kind === 'round');
+        const prevIndex = prev ? entries.lastIndexOf(prev, i - 1) : -1;
+        const afterAnswer = !!prev && !finalAttempt(prev).error && (groups[prevIndex]?.calls.length ?? 0) === 0;
+        const ins = finalAttempt(entry).request?.instructions;
+        const prevIns = prev ? finalAttempt(prev).request?.instructions : undefined;
+        const insLine = typeof ins === 'string' && ins !== prevIns && (prev || entries.slice(i + 1).some((e) => e.kind === 'round')) ? firstLine(ins, 48) : undefined;
+        const { history, users } = splitInput(entry);
+        return (
+          <div key={i} className={cn('flex min-w-0 flex-col', compact ? 'gap-2.5' : 'gap-3.5')}>
+            {entry.fresh && before && <div className={cn(compact ? 'border-t pt-1.5' : '-ms-7 border-t pt-2', 'text-[11px] text-muted-foreground')}>{tr.freshInputDivider}</div>}
+            {history.length > 0 && <HistoryNode items={history} compact={compact} />}
+            {users.map((u, k) => (
+              <Node key={k} compact={compact} marker={<UserRoundIcon className="size-3" />}>
+                <div className="text-[13px] font-medium">{entry.fresh || afterAnswer ? tr.user : tr.userSteering}</div>
+                <div className="text-[13px] break-words whitespace-pre-wrap">{firstLine(show((u as { content?: unknown }).content), 400)}</div>
+              </Node>
+            ))}
+            <RoundNode index={compact ? undefined : i} round={entry} group={groups[i]!} live={live} depth={depth} instructions={insLine} />
+          </div>
+        );
+      })}
+      {!compact && live && <div className="flex items-center gap-1.5 text-[12.5px] text-muted-foreground"><LoaderCircleIcon className="size-3.5 animate-spin" />{messages.result.running}</div>}
     </div>
   );
 }
@@ -102,16 +124,16 @@ function historyLine(it: InputItem, tr: Messages['trace']): [string, string] {
   return [it?.type ?? it?.role ?? tr.kindOther, firstLine(show(it), 60)];
 }
 
-function HistoryNode({ items }: { items: InputItem[] }) {
+function HistoryNode({ items, compact = false }: { items: InputItem[]; compact?: boolean }) {
   const { messages, t } = useI18n();
   const tr = messages.trace;
   const [open, setOpen] = useState(items.length <= 8);
   return (
-    <Node marker={<HistoryIcon className="size-3" />}>
+    <Node compact={compact} marker={<HistoryIcon className="size-3" />}>
       <div className="flex flex-wrap items-baseline gap-x-2">
         <span className="text-[13px] font-medium">{tr.previousConversation}</span>
         <span className="text-xs text-muted-foreground">{t(tr.historyCount, { count: items.length })}</span>
-        {items.length > 8 && <button type="button" className="text-xs text-primary hover:underline" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? tr.collapse : tr.expand}</button>}
+        {items.length > 8 && <button type="button" className="cursor-pointer text-xs text-primary hover:underline" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{open ? tr.collapse : tr.expand}</button>}
       </div>
       {open && (
         <ul className="m-0 mt-1 flex list-none flex-col gap-0.5 border-s-2 border-border/70 p-0 ps-2.5">
@@ -135,11 +157,13 @@ function Overview({ entries, groups, onJump }: { entries: ReturnType<typeof grou
   const tr = messages.trace;
   const rounds = entries.map((e, i) => ({ e, g: groups[i], i })).filter((x): x is { e: TraceRound; g: TraceCallGroup; i: number } => x.e.kind === 'round');
   const calls = rounds.flatMap((r) => r.g.calls);
+  const subAgents = countSubAgents(groups);
   const errors = calls.filter((c) => c.status === 'error').length + rounds.filter((r) => finalAttempt(r.e).error).length;
   const writes = rounds.flatMap((r) => r.e.tools).filter(isWrite).length;
   const stats = [
     t(tr.statModelCalls, { count: rounds.length }),
     t(tr.statToolCalls, { count: calls.length }),
+    subAgents > 0 && t(tr.statSubAgents, { count: subAgents }),
     errors > 0 && t(tr.statErrors, { count: errors }),
     writes > 0 && t(tr.statWrites, { count: writes }),
   ].filter(Boolean).join(' · ');
@@ -157,7 +181,7 @@ function Overview({ entries, groups, onJump }: { entries: ReturnType<typeof grou
             <button
               type="button"
               onClick={() => onJump(i)}
-              className={cn('rounded-full border px-2 py-px text-xs whitespace-nowrap hover:bg-muted', bad && 'border-destructive/50 text-destructive', done && 'border-role-agent/50 text-role-agent')}
+              className={cn('cursor-pointer rounded-full border px-2 py-px text-xs whitespace-nowrap hover:bg-muted', bad && 'border-destructive/50 text-destructive', done && 'border-role-agent/50 text-role-agent')}
             >
               {e.n} {label}{bad && ' ✗'}
             </button>
@@ -168,11 +192,13 @@ function Overview({ entries, groups, onJump }: { entries: ReturnType<typeof grou
   );
 }
 
-function Node({ index, marker, tone, children }: { index?: number; marker: React.ReactNode; tone?: 'bad' | 'done' | 'model'; children: React.ReactNode }) {
+function Node({ index, compact = false, marker, tone, children }: { index?: number; compact?: boolean; marker: React.ReactNode; tone?: 'bad' | 'done' | 'model'; children: React.ReactNode }) {
   return (
     <div data-entry={index} className="relative min-w-0 scroll-mt-2">
-      <span className={cn('absolute top-0.5 -start-7 grid size-5 place-items-center rounded-full border-2 bg-background text-muted-foreground',
-        tone === 'model' && 'border-primary text-primary', tone === 'done' && 'border-role-agent text-role-agent', tone === 'bad' && 'border-destructive text-destructive')}>{marker}</span>
+      {!compact && (
+        <span className={cn('absolute top-0.5 -start-7 grid size-5 place-items-center rounded-full border-2 bg-background text-muted-foreground',
+          tone === 'model' && 'border-primary text-primary', tone === 'done' && 'border-role-agent text-role-agent', tone === 'bad' && 'border-destructive text-destructive')}>{marker}</span>
+      )}
       {children}
     </div>
   );
@@ -182,15 +208,17 @@ const Tag = ({ children }: { children: React.ReactNode }) => (
   <span className="rounded-sm border border-primary/40 px-1.5 text-[11px] leading-4 text-primary">{children}</span>
 );
 
-function RoundNode({ index, round, group, live, instructions }: { index: number; round: TraceRound; group: TraceCallGroup; live: boolean; instructions?: string }) {
+function RoundNode({ index, round, group, live, depth, instructions }: { index?: number; round: TraceRound; group: TraceCallGroup; live: boolean; depth: number; instructions?: string }) {
   const { messages, t } = useI18n();
   const tr = messages.trace;
   const [raw, setRaw] = useState(false);
+  const compact = depth > 0;
   const step = finalAttempt(round);
   const output: OutputItem[] = step.response?.output ?? [];
   const reasoning = output.filter((o) => o?.type === 'reasoning').flatMap((o) => [...(o.content ?? []), ...(o.summary ?? [])]).map((c) => c?.text).filter(Boolean).join('\n');
   const text: string = step.response?.output_text ?? '';
   const answered = !step.error && !step.pending && group.calls.length === 0;
+  const tone: 'bad' | 'done' | 'model' = step.error ? 'bad' : answered ? 'done' : 'model';
   const added = round.added.filter(Boolean).length;
   const meta = [
     t(tr.inputItems, { count: round.items.length }),
@@ -200,12 +228,25 @@ function RoundNode({ index, round, group, live, instructions }: { index: number;
     round.attempts.length > 1 && t(tr.retriesCount, { count: round.attempts.length - 1 }),
   ].filter(Boolean).join(' · ');
   return (
-    <Node index={index} marker={<BotIcon className="size-3" />} tone={step.error ? 'bad' : answered ? 'done' : 'model'}>
+    <Node index={index} compact={compact} marker={<BotIcon className="size-3" />} tone={tone}>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <span className="text-[13px] font-medium">{t(tr.roundTitle, { n: round.n })}</span>
+        <span className="inline-flex items-center gap-1.5 text-[13px] font-medium">
+          {compact && (
+            <span
+              aria-hidden="true"
+              className={cn(
+                'size-2 shrink-0 rounded-full',
+                tone === 'model' && 'bg-primary',
+                tone === 'done' && 'bg-role-agent',
+                tone === 'bad' && 'bg-destructive',
+              )}
+            />
+          )}
+          {t(tr.roundTitle, { n: round.n })}
+        </span>
         {step.real && <Tag>{tr.realModelBadge}</Tag>}
         <span className="text-xs text-muted-foreground">{meta}</span>
-        <button type="button" className="text-xs text-primary hover:underline" aria-expanded={raw} onClick={() => setRaw((v) => !v)}>{raw ? tr.hideRawRequest : tr.rawRequest}</button>
+        <button type="button" className="cursor-pointer text-xs text-primary hover:underline" aria-expanded={raw} onClick={() => setRaw((v) => !v)}>{raw ? tr.hideRawRequest : tr.rawRequest}</button>
       </div>
       {instructions && <div className="mt-0.5 text-xs text-muted-foreground">{tr.instructionsPrefix}<span className="text-foreground/80">{instructions}</span></div>}
       {reasoning && <p className="mt-1 line-clamp-2 text-[12.5px] text-muted-foreground italic" title={reasoning}>{reasoning}</p>}
@@ -220,7 +261,7 @@ function RoundNode({ index, round, group, live, instructions }: { index: number;
       {!answered && text && <p className="mt-1 text-[13px] break-words whitespace-pre-wrap">{text}</p>}
       {group.calls.length > 0 && (
         <div className="mt-1.5 flex min-w-0 flex-col gap-2">
-          {group.calls.map((c) => <CallCard key={c.callId} call={c} live={live} />)}
+          {group.calls.map((c) => <CallCard key={c.callId} call={c} live={live} depth={depth} />)}
         </div>
       )}
       {group.loose.length > 0 && (
@@ -234,7 +275,66 @@ function RoundNode({ index, round, group, live, instructions }: { index: number;
   );
 }
 
-function CallCard({ call, live }: { call: TraceCall; live: boolean }) {
+function childHasError(child: TraceAgentRun): boolean {
+  for (let i = 0; i < child.entries.length; i++) {
+    const e = child.entries[i];
+    if (e.kind === 'limit') return true;
+    if (e.kind === 'round') {
+      if (finalAttempt(e).error) return true;
+      const g = child.groups[i];
+      if (g?.calls.some((c) => c.status === 'error' || c.children?.some(childHasError))) return true;
+    }
+  }
+  return false;
+}
+
+function ChildRunCard({ child, live, depth }: { child: TraceAgentRun; live: boolean; depth: number }) {
+  const { messages, t } = useI18n();
+  const tr = messages.trace;
+  const [open, setOpen] = useState(false);
+  const rounds = child.entries.filter((e): e is TraceRound => e.kind === 'round');
+  const toolCalls = child.groups.reduce((sum, g) => sum + (g?.calls.length ?? 0), 0);
+  const lastRound = rounds[rounds.length - 1];
+  const tokens = lastRound ? estimateTokens(finalAttempt(lastRound).request) : 0;
+  const hasError = childHasError(child);
+  const summary = [
+    rounds.length > 0 && t(tr.childRounds, { count: rounds.length }),
+    toolCalls > 0 && t(tr.statToolCalls, { count: toolCalls }),
+    tokens > 0 && t(tr.approxTokens, { count: tokens }),
+  ].filter(Boolean).join(' · ');
+
+  return (
+    <Collapsible
+      open={open}
+      onOpenChange={setOpen}
+      data-child-agent={child.agentId}
+      className={cn(
+        'min-w-0 overflow-hidden rounded-md border border-s-2 bg-muted/25',
+        hasError ? 'border-s-destructive' : 'border-s-primary/60',
+      )}
+    >
+      <CollapsibleTrigger
+        aria-label={open ? tr.childCollapse : tr.childExpand}
+        className="flex w-full min-w-0 cursor-pointer flex-wrap items-center gap-x-1.5 gap-y-1 px-2 py-1.5 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+      >
+        <ChevronRightIcon className={cn('size-3.5 shrink-0 text-muted-foreground transition-transform', open && 'rotate-90')} />
+        <span className="text-xs font-medium text-foreground">{tr.childRun}</span>
+        {child.role && (
+          <span className="rounded-sm border border-primary/40 bg-primary-soft px-1.5 font-mono text-[11px] leading-4 text-primary">
+            {t(tr.agentRole, { role: child.role })}
+          </span>
+        )}
+        {summary && <span className="min-w-0 text-[11.5px] text-muted-foreground">{summary}</span>}
+        <span className="ms-auto shrink-0 text-[11.5px] text-primary">{open ? tr.collapse : tr.expand}</span>
+      </CollapsibleTrigger>
+      <CollapsibleContent className="min-w-0 border-t border-border bg-background px-2 py-2">
+        <TraceTimeline entries={child.entries} groups={child.groups} live={live} depth={depth + 1} />
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}
+
+function CallCard({ call, live, depth }: { call: TraceCall; live: boolean; depth: number }) {
   const { messages, t } = useI18n();
   const tr = messages.trace;
   const [args, setArgs] = useState(false);
@@ -251,12 +351,17 @@ function CallCard({ call, live }: { call: TraceCall; live: boolean }) {
         <WrenchIcon className="size-3 self-center text-role-agent" />
         <span dir="ltr" className="font-mono text-[12.5px] font-medium">{call.name}</span>
         {target && (file
-          ? <button type="button" dir="ltr" title={tr.openInProjectTitle} className="min-w-0 text-left font-mono text-[12.5px] break-all text-primary hover:underline" onClick={() => link!.open(file)}>{target}</button>
+          ? <button type="button" dir="ltr" title={tr.openInProjectTitle} className="min-w-0 cursor-pointer text-left font-mono text-[12.5px] break-all text-primary hover:underline" onClick={() => link!.open(file)}>{target}</button>
           : <span dir="ltr" className="min-w-0 font-mono text-[12.5px] break-all">{target}</span>)}
-        {rest && <span className="min-w-0 text-xs text-muted-foreground">{rest}</span>}
-        <button type="button" className="ms-auto text-xs text-primary hover:underline" aria-expanded={args} onClick={() => setArgs((v) => !v)}>{args ? tr.hideArgs : tr.args}</button>
+        {rest && <span className="min-w-0 text-xs text-muted-foreground break-words">{rest}</span>}
+        <button type="button" className="ms-auto cursor-pointer text-xs text-primary hover:underline" aria-expanded={args} onClick={() => setArgs((v) => !v)}>{args ? tr.hideArgs : tr.args}</button>
       </div>
       {args && <div className="px-2.5 pt-2"><JsonPre><Json value={call.args} /></JsonPre></div>}
+      {call.children && call.children.length > 0 && (
+        <div className="flex min-w-0 flex-col gap-1.5 px-2.5 pt-2">
+          {call.children.map((child) => <ChildRunCard key={child.agentId} child={child} live={live} depth={depth} />)}
+        </div>
+      )}
       <dl className="grid grid-cols-[3.2rem_minmax(0,1fr)] gap-x-2 gap-y-1 px-2.5 py-2 text-[12.5px] max-sm:grid-cols-1">
         {call.ops.length > 0 && <><dt className="pt-px text-xs text-muted-foreground">{tr.execLabel}</dt><dd className="min-w-0"><OpList ops={call.ops} /></dd></>}
         <dt className="pt-px text-xs text-muted-foreground">{tr.resultLabel}</dt>
@@ -265,7 +370,7 @@ function CallCard({ call, live }: { call: TraceCall; live: boolean }) {
             ? <span className="text-muted-foreground">{!live ? tr.notReturnedToModel : call.ops.some((op) => op.name === 'runCommand' && op.result === undefined && !op.error) ? tr.commandStillRunning : tr.waitingNextModelCall}</span>
             : <>
                 <pre dir="ltr" className={cn('m-0 text-left font-mono text-[12.5px] leading-relaxed break-words whitespace-pre-wrap', call.status === 'error' && 'text-destructive')}>{shown}</pre>
-                {long && <button type="button" className="text-xs text-primary hover:underline" onClick={() => setFull((v) => !v)}>{full ? tr.collapse : t(tr.expandAllLines, { count: lines.length })}</button>}
+                {long && <button type="button" className="cursor-pointer text-xs text-primary hover:underline" onClick={() => setFull((v) => !v)}>{full ? tr.collapse : t(tr.expandAllLines, { count: lines.length })}</button>}
                 <div className="text-[11.5px] text-muted-foreground">{t(tr.returnedSeenInRound, { round: call.seenIn ?? 0 })}</div>
               </>}
         </dd>

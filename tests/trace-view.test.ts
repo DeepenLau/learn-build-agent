@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { groupTrace, roundCalls, splitInput, type TraceRound } from '../src/lib/lessons/trace-view';
+import { countSubAgents, groupTrace, roundCalls, splitInput, type TraceRound } from '../src/lib/lessons/trace-view';
 import type { TraceStep } from '../src/lib/lessons/types';
 
 const user = (content: string) => ({ role: 'user', content });
@@ -109,4 +109,158 @@ test('新开的一轮：末尾连着的用户消息单独画，前面带进来�
   assert.deepEqual(users, [q]);
   const [plain] = rounds([model(1, [user('你好'), user('在吗')])]);
   assert.deepEqual(splitInput(plain), { history: [], users: [user('你好'), user('在吗')] });
+});
+
+const scopedModel = (
+  n: number,
+  meta: { agentId: string; parentCallId?: string; agentRole?: string },
+  input: unknown,
+  out: unknown[] = [],
+  error?: string,
+): TraceStep => ({
+  ...model(n, input, out, error),
+  ...meta,
+});
+
+const scopedTool = (
+  n: number,
+  meta: { agentId: string; parentCallId?: string; agentRole?: string; callId?: string },
+  name: string,
+): TraceStep => ({
+  ...op(n, name),
+  ...meta,
+});
+
+test('子 Agent 的轮次挂在对应的 spawn_agent 调用下面，父 Agent 编号连续不中断', () => {
+  const q = user('梳理价格和税费模块');
+  const subQ = user('读取 src/price.js 并总结导出');
+  const spawn = { type: 'function_call', call_id: 'sp1', name: 'spawn_agent', arguments: '{"task":"读取 src/price.js"}' };
+  const readCall = { type: 'function_call', call_id: 'r1', name: 'read', arguments: '{"path":"src/price.js"}' };
+  const readOut = { type: 'function_call_output', call_id: 'r1', output: 'module.exports = { formatMoney };' };
+  const spawnOut = { type: 'function_call_output', call_id: 'sp1', output: 'src/price.js 导出 formatMoney' };
+
+  const entries = groupTrace([
+    scopedModel(1, { agentId: 'agent-1' }, [q], [spawn]),
+    scopedModel(2, { agentId: 'agent-2', parentCallId: 'sp1', agentRole: 'explorer' }, [subQ], [readCall]),
+    scopedTool(3, { agentId: 'agent-2', parentCallId: 'sp1', agentRole: 'explorer', callId: 'r1' }, 'fs.readFileSync'),
+    scopedModel(4, { agentId: 'agent-2', parentCallId: 'sp1', agentRole: 'explorer' }, [subQ, readCall, readOut]),
+    scopedModel(5, { agentId: 'agent-1' }, [q, spawn, spawnOut]),
+  ]);
+
+  // 顶层只有父 Agent 的 2 轮，编号连续 1 -> 2，子 Agent 步骤不混在顶层
+  assert.equal(entries.length, 2);
+  const [p1, p2] = entries as TraceRound[];
+  assert.deepEqual([p1.n, p1.fresh, p2.n, p2.fresh], [1, true, 2, false]);
+
+  const g1 = roundCalls(entries, 0);
+  assert.equal(g1.loose.length, 0);
+  assert.equal(g1.calls.length, 1);
+  assert.equal(g1.calls[0].name, 'spawn_agent');
+  assert.equal(g1.calls[0].ops.length, 0);
+  assert.equal(g1.calls[0].status, 'ok');
+  assert.equal(g1.calls[0].seenIn, 2);
+
+  const children = g1.calls[0].children;
+  assert.equal(children?.length, 1);
+  const child = children![0];
+  assert.equal(child.agentId, 'agent-2');
+  assert.equal(child.parentCallId, 'sp1');
+  assert.equal(child.role, 'explorer');
+  assert.equal(child.entries.length, 2);
+  const [c1, c2] = child.entries as TraceRound[];
+  assert.deepEqual([c1.n, c1.fresh, c2.n, c2.fresh], [1, true, 2, false]);
+  assert.equal(child.groups[0]?.calls[0].name, 'read');
+  assert.equal(child.groups[0]?.calls[0].ops.length, 1);
+  assert.equal(child.groups[0]?.calls[0].status, 'ok');
+});
+
+test('孙子 Agent 嵌套两层：父 -> 子 -> 孙各自按自己的轮次编号', () => {
+  const rootQ = user('排查计费模块');
+  const childQ = user('协调排查价格模块');
+  const grandQ = user('读取 src/price.js');
+  const sp1 = { type: 'function_call', call_id: 'sp1', name: 'spawn_agent', arguments: '{"role":"coordinator","task":"协调"}' };
+  const sp2 = { type: 'function_call', call_id: 'sp2', name: 'spawn_agent', arguments: '{"role":"explorer","task":"读文件"}' };
+  const rd = { type: 'function_call', call_id: 'rd1', name: 'read', arguments: '{"path":"src/price.js"}' };
+  const rdOut = { type: 'function_call_output', call_id: 'rd1', output: 'formatMoney' };
+  const sp2Out = { type: 'function_call_output', call_id: 'sp2', output: '已读 price.js' };
+  const sp1Out = { type: 'function_call_output', call_id: 'sp1', output: '协调完成' };
+
+  const entries = groupTrace([
+    scopedModel(1, { agentId: 'root' }, [rootQ], [sp1]),
+    scopedModel(2, { agentId: 'child', parentCallId: 'sp1', agentRole: 'coordinator' }, [childQ], [sp2]),
+    scopedModel(3, { agentId: 'grand', parentCallId: 'sp2', agentRole: 'explorer' }, [grandQ], [rd]),
+    scopedTool(4, { agentId: 'grand', parentCallId: 'sp2', agentRole: 'explorer', callId: 'rd1' }, 'fs.readFileSync'),
+    scopedModel(5, { agentId: 'grand', parentCallId: 'sp2', agentRole: 'explorer' }, [grandQ, rd, rdOut]),
+    scopedModel(6, { agentId: 'child', parentCallId: 'sp1', agentRole: 'coordinator' }, [childQ, sp2, sp2Out]),
+    scopedModel(7, { agentId: 'root' }, [rootQ, sp1, sp1Out]),
+  ]);
+
+  assert.equal(entries.length, 2);
+  const rootRounds = entries as TraceRound[];
+  assert.deepEqual(rootRounds.map((r) => r.n), [1, 2]);
+  const rootGroups = entries.map((e, i) => (e.kind === 'round' ? roundCalls(entries, i) : null));
+  assert.equal(countSubAgents(rootGroups), 2);
+
+  const child = rootGroups[0]!.calls[0].children![0];
+  assert.equal(child.agentId, 'child');
+  assert.equal(child.role, 'coordinator');
+  assert.deepEqual((child.entries as TraceRound[]).map((r) => r.n), [1, 2]);
+
+  const grand = child.groups[0]!.calls[0].children![0];
+  assert.equal(grand.agentId, 'grand');
+  assert.equal(grand.parentCallId, 'sp2');
+  assert.equal(grand.role, 'explorer');
+  assert.deepEqual((grand.entries as TraceRound[]).map((r) => r.n), [1, 2]);
+  assert.equal(grand.groups[0]!.calls[0].ops.length, 1);
+});
+
+test('并行子 Agent 的步骤按时间交错时，仍然各自成组挂在对应调用下（按启动顺序）', () => {
+  const rootQ = user('并行检查 price 和 tax');
+  const qA = user('检查 price');
+  const qB = user('检查 tax');
+  const spA = { type: 'function_call', call_id: 'spA', name: 'spawn_agent', arguments: '{"task":"检查 price"}' };
+  const spB = { type: 'function_call', call_id: 'spB', name: 'spawn_agent', arguments: '{"task":"检查 tax"}' };
+  const rdA = { type: 'function_call', call_id: 'rdA', name: 'read', arguments: '{"path":"src/price.js"}' };
+  const rdB = { type: 'function_call', call_id: 'rdB', name: 'read', arguments: '{"path":"src/tax.js"}' };
+
+  // 两个独立 spawn_agent 调用，步骤按时间完全交错
+  const entries = groupTrace([
+    scopedModel(1, { agentId: 'root' }, [rootQ], [spA, spB]),
+    scopedModel(2, { agentId: 'sub-a', parentCallId: 'spA', agentRole: 'explorer' }, [qA], [rdA]),
+    scopedModel(3, { agentId: 'sub-b', parentCallId: 'spB', agentRole: 'explorer' }, [qB], [rdB]),
+    scopedTool(4, { agentId: 'sub-b', parentCallId: 'spB', callId: 'rdB' }, 'fs.readFileSync'),
+    scopedTool(5, { agentId: 'sub-a', parentCallId: 'spA', callId: 'rdA' }, 'fs.readFileSync'),
+    scopedModel(6, { agentId: 'sub-b', parentCallId: 'spB' }, [qB, rdB, { type: 'function_call_output', call_id: 'rdB', output: 'tax' }]),
+    scopedModel(7, { agentId: 'sub-a', parentCallId: 'spA' }, [qA, rdA, { type: 'function_call_output', call_id: 'rdA', output: 'price' }]),
+    scopedModel(8, { agentId: 'root' }, [
+      rootQ, spA, spB,
+      { type: 'function_call_output', call_id: 'spA', output: 'price ok' },
+      { type: 'function_call_output', call_id: 'spB', output: 'tax ok' },
+    ]),
+  ]);
+
+  assert.equal(entries.length, 2);
+  const g1 = roundCalls(entries, 0);
+  assert.equal(g1.calls.length, 2);
+  assert.equal(g1.calls[0].children?.length, 1);
+  assert.equal(g1.calls[0].children![0].agentId, 'sub-a');
+  assert.equal(g1.calls[0].children![0].groups[0]!.calls[0].ops[0].n, 5);
+  assert.equal(g1.calls[1].children?.length, 1);
+  assert.equal(g1.calls[1].children![0].agentId, 'sub-b');
+  assert.equal(g1.calls[1].children![0].groups[0]!.calls[0].ops[0].n, 4);
+
+  // 同一个工具调用派生的两个并行子 Agent，按启动顺序排成两个独立分组
+  const batch = { type: 'function_call', call_id: 'batch1', name: 'spawn_parallel', arguments: '{}' };
+  const batchEntries = groupTrace([
+    scopedModel(1, { agentId: 'root' }, [rootQ], [batch]),
+    scopedModel(2, { agentId: 'worker-1', parentCallId: 'batch1' }, [qA], [rdA]),
+    scopedModel(3, { agentId: 'worker-2', parentCallId: 'batch1' }, [qB], [rdB]),
+    scopedModel(4, { agentId: 'worker-2', parentCallId: 'batch1' }, [qB, rdB, { type: 'function_call_output', call_id: 'rdB', output: 'tax' }]),
+    scopedModel(5, { agentId: 'worker-1', parentCallId: 'batch1' }, [qA, rdA, { type: 'function_call_output', call_id: 'rdA', output: 'price' }]),
+    scopedModel(6, { agentId: 'root' }, [rootQ, batch, { type: 'function_call_output', call_id: 'batch1', output: 'all ok' }]),
+  ]);
+  const bg = roundCalls(batchEntries, 0);
+  assert.deepEqual(bg.calls[0].children?.map((c) => c.agentId), ['worker-1', 'worker-2']);
+  assert.deepEqual((bg.calls[0].children![0].entries as TraceRound[]).map((r) => r.n), [1, 2]);
+  assert.deepEqual((bg.calls[0].children![1].entries as TraceRound[]).map((r) => r.n), [1, 2]);
 });

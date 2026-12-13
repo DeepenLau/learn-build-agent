@@ -702,15 +702,25 @@ export const GUEST_RUNTIME = String.raw`
     return s.length;
   }
 
+  function applyTraceMeta(step, meta) {
+    if (!meta) return;
+    if (meta.agentId) step.agentId = meta.agentId;
+    if (meta.parentCallId) step.parentCallId = meta.parentCallId;
+    if (meta.agentRole) step.agentRole = meta.agentRole;
+  }
+
   // 计数、记进轨迹、校验请求，再算出模拟回复。普通请求和流式请求共用
-  function prepareModel(req, signal) {
+  function prepareModel(req, requestOptions) {
+    var signal = requestOptions && (typeof requestOptions.aborted === 'boolean' ? requestOptions : requestOptions.signal);
+    var traceMeta = requestOptions && requestOptions.__trace;
     calls++;
-    if (calls > activeCap) { trace.push({ kind: 'limit', n: ++seq }); throw MockError(T('errCapReached', { cap: activeCap }, '平台中止：这次运行已经请求了 ' + activeCap + ' 次模型。循环是不是停不下来？'), true); }
+    if (calls > activeCap) { var lim = { kind: 'limit', n: ++seq }; applyTraceMeta(lim, traceMeta); trace.push(lim); throw MockError(T('errCapReached', { cap: activeCap }, '平台中止：这次运行已经请求了 ' + activeCap + ' 次模型。循环是不是停不下来？'), true); }
     if (courseExt && courseExt.onModelCall) courseExt.onModelCall(calls);
     if (!req || typeof req !== 'object' || req.input == null) throw MockError(T('err400NoInput', null, '400 请求无效：缺少 input。'), false, { status: 400 });
     var items = typeof req.input === 'string' ? [{ role: 'user', content: req.input }] : Array.isArray(req.input) ? req.input : null;
     if (!items) throw MockError(T('err400BadInput', null, '400 请求无效：input 只能是字符串或数组。'), false, { status: 400 });
     var step = { kind: 'model', n: ++seq, request: clone(req), signal: !!signal };
+    applyTraceMeta(step, traceMeta);
     trace.push(step);
     if (typeof req.model !== 'string' || req.model.trim() === '') {
       step.error = T('err400NoModel', null, '400 请求无效：缺少 model，要写明用哪个模型，例如 model: "gpt-4.1-mini"。');
@@ -777,7 +787,7 @@ export const GUEST_RUNTIME = String.raw`
 
   async function model(req, options) {
     var signal = options && options.signal;
-    var prepared = prepareModel(req, signal);
+    var prepared = prepareModel(req, options);
     var step = prepared.step, out = prepared.out;
     step.pending = true;
     try { await sleep(out.slow ? 10000 : 60, signal); }
@@ -828,7 +838,7 @@ export const GUEST_RUNTIME = String.raw`
             if (done) return { done: true, value: undefined };
             if (!started) {
               started = true;
-              var prepared = prepareModel(req, signal);
+              var prepared = prepareModel(req, options);
               var step = prepared.step;
               fullOut = prepared.out;
               if (fullOut.slow) fullOut = text(T('slowStreamReply', null, '今天全国大部分地区天气平稳，北方偏冷，南方温和，出门前建议查看当地实时预报。'));
@@ -850,6 +860,7 @@ export const GUEST_RUNTIME = String.raw`
 
   // ---------------- 真实调用（保存了真实模型以后的「运行」） ----------------
   var activeCall = null;
+  var scopeStack = [];
   var loopDepth = 0;
   var realMode = false;
   var realModelName = '';
@@ -901,14 +912,16 @@ export const GUEST_RUNTIME = String.raw`
     return { req: Object.assign({}, req, { input: input }), restored: restored, regrouped: regrouped };
   }
   function realStart(req, requestOptions) {
+    var traceMeta = requestOptions && requestOptions.__trace;
     calls++;
-    if (calls > activeCap) { trace.push({ kind: 'limit', n: ++seq }); throw MockError(T('errRealCapReached', { cap: activeCap }, '平台中止：这次运行已经请求了 ' + activeCap + ' 次真实模型。为了不一直扣费，这一课真实运行最多请求 ' + activeCap + ' 次。'), true); }
+    if (calls > activeCap) { var lim = { kind: 'limit', n: ++seq }; applyTraceMeta(lim, traceMeta); trace.push(lim); throw MockError(T('errRealCapReached', { cap: activeCap }, '平台中止：这次运行已经请求了 ' + activeCap + ' 次真实模型。为了不一直扣费，这一课真实运行最多请求 ' + activeCap + ' 次。'), true); }
     if (courseExt && courseExt.onModelCall) courseExt.onModelCall(calls);
     var signal = requestOptions && requestOptions.signal;
     if (realModelName && req && typeof req === 'object') req = Object.assign({}, req, { model: realModelName });
     var patched = restoreReasoning(req);
     req = patched.req;
     var step = { kind: 'model', n: ++seq, request: clone(req), signal: !!signal, real: true, pending: true };
+    applyTraceMeta(step, traceMeta);
     if (patched.restored) step.restoredReasoning = patched.restored;
     if (patched.regrouped) step.regroupedCalls = true;
     trace.push(step);
@@ -1252,7 +1265,7 @@ export const GUEST_RUNTIME = String.raw`
     return out;
   }
   var reset = function (provides) {
-    calls = 0; trace = []; logs = []; seq = 0; toolSeq = 0; activeCall = null; loopDepth = 0;
+    calls = 0; trace = []; logs = []; seq = 0; toolSeq = 0; activeCall = null; scopeStack = []; loopDepth = 0;
     todos = clone(DEFAULT_TODOS); nextTodoId = 4;
     faultCounts = {}; flakySeen = {}; idemStore = {};
     reasoningByCall = {};
@@ -1307,10 +1320,22 @@ export const GUEST_RUNTIME = String.raw`
     clone: clone, text: text, fc: fc, callTools: callTools, contentOf: contentOf, parse: parse, sleep: sleep, MockError: MockError,
     toolStep: function (name, args) {
       var step = { kind: 'tool', n: ++seq, name: name, args: clone(args || {}) };
-      if (activeCall) step.callId = activeCall;
-      else if (loopDepth > 0) step.outside = true;
+      var scope = scopeStack.length ? scopeStack[scopeStack.length - 1] : null;
+      if (scope) {
+        applyTraceMeta(step, scope);
+        if (scope.callId) step.callId = scope.callId;
+        else if (scope.outside) step.outside = true;
+      } else {
+        if (activeCall) step.callId = activeCall;
+        else if (loopDepth > 0) step.outside = true;
+      }
       trace.push(step);
       return step;
+    },
+    currentScope: function () { return scopeStack.length ? scopeStack[scopeStack.length - 1] : null; },
+    withScope: function (scope, fn) {
+      scopeStack.push(scope);
+      try { return fn(); } finally { scopeStack.pop(); }
     },
     setActiveCall: function (id) { activeCall = id || null; },
     trackLoop: function (d) { loopDepth = Math.max(0, loopDepth + d); },

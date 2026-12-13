@@ -110,6 +110,40 @@ const editTool = {
   },
 };`;
 
+const LS_TOOL_SKETCH = `// 平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.3 课）
+const lsTool = {
+  name: "ls",
+  description: "列出目录里的文件和子目录，子目录名后面带 /",
+  parameters: {
+    type: "object",
+    properties: { path: { type: "string" } },
+    required: [],
+  },
+  execute(args: { path?: string }) {
+    const dir = path.resolve(args.path || ".");
+    return fs
+      .readdirSync(dir)
+      .sort()
+      .map((n: string) => (fs.statSync(path.join(dir, n)).isDirectory() ? n + "/" : n))
+      .join("\\n");
+  },
+};`;
+
+const GREP_TOOL_SKETCH = `// 平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.4 课）
+const grepTool = {
+  name: "grep",
+  description: "在项目文件里搜索文字，返回 文件:行号: 内容",
+  parameters: {
+    type: "object",
+    properties: { pattern: { type: "string" }, path: { type: "string" } },
+    required: ["pattern"],
+  },
+  execute(args: { pattern: string; path?: string }) {
+    // 递归扫描目录并返回匹配行，最多返回 20 条
+    return grepFiles(path.resolve(args.path || "."), args.pattern);
+  },
+};`;
+
 const BASH_TOOL_SKETCH = `// 平台提供的基础工具（完整写法见《从零写一个 coding agent》第 3.3 课）
 const bashTool = {
   name: "bash",
@@ -155,10 +189,12 @@ export const harnessProvided: Record<string, ProvidedSource> = {
   lsTool: {
     kind: 'sim',
     desc: '列出目录里的文件和子目录。',
+    code: LS_TOOL_SKETCH,
   },
   grepTool: {
     kind: 'sim',
     desc: '在项目文件里按文字搜索。',
+    code: GREP_TOOL_SKETCH,
   },
   confirm: {
     kind: 'sim',
@@ -188,6 +224,20 @@ export const harnessProvided: Record<string, ProvidedSource> = {
               '  ? await options.transformContext(input)',
               '  : input;',
             ],
+          },
+        ],
+      },
+      {
+        option: 'role',
+        from: 'agent-types',
+        desc: '给这一次循环打上子 Agent 角色标签，显示在嵌套轨迹里',
+        type: 'role?: string;',
+        patches: [
+          {
+            line: /^\s*const \{ tools, input, maxSteps = 20 \} = options;$/,
+            put: 'after',
+            comment: '子 Agent 角色名会随轨迹步骤一起记录，嵌套轨迹里据此显示角色标签',
+            lines: ['const role = options.role;'],
           },
         ],
       },
