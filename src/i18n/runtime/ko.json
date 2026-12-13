@@ -660,7 +660,8 @@
       "planAgentSummary": "1. src/cart.js에 cartSummary(items, discountRate) 추가 및 내보내기;\n2. test/cart.test.js에 cartSummary 테스트 추가;\n3. npm test 실행으로 전체 통과 확인.",
       "planAgentRejectedReply": "계획이 승인되지 않아 Plan Mode를 유지하며 파일을 수정하지 않았습니다. ({reason})",
       "planAgentDoneReply": "승인된 계획의 3단계를 모두 완료했습니다: src/cart.js에 cartSummary 추가, test/cart.test.js 테스트 보강, npm test 전체 통과 및 목록 3/3 완료입니다.",
-      "planAgentSkippedTestReply": "src/cart.js에 cartSummary를 추가하고 npm test를 실행했습니다."
+      "planAgentSkippedTestReply": "src/cart.js에 cartSummary를 추가하고 npm test를 실행했습니다.",
+      "inspectAllSummary": "src/price.js는 formatMoney와 applyDiscount를, src/cart.js는 cartSubtotal, cartTotal, cartLabel을, src/tax.js는 calcTax와 withTax를 내보냅니다."
     },
     "project": {
       "readmeMd": "# billing\n\n가격 계산, 장바구니 합계, 세금 계산 모듈을 담은 결제 유틸리티 라이브러리입니다.\n\n테스트 실행: npm test\n",
@@ -1304,7 +1305,11 @@
     "用户拒绝后模式仍应为 plan。": "사용자가 거절한 뒤에도 모드는 plan이어야 합니다.",
     "transformContext 不应修改原 input 数组。": "transformContext는 원본 input 배열을 수정하면 안 됩니다.",
     "用户拒绝方案后，src/cart.js 被修改了。": "사용자가 계획을 거절했는데도 src/cart.js가 수정되었습니다.",
-    "<system-reminder>未完成步骤：\n": "<system-reminder>미완료 단계:\n"
+    "<system-reminder>未完成步骤：\n": "<system-reminder>미완료 단계:\n",
+    "\n当前时间：": "\n현재 시각: ",
+    "依次读取 src/price.js、src/cart.js 和 src/tax.js，总结三个模块各自导出的函数。": "src/price.js, src/cart.js, src/tax.js를 차례대로 읽고 각 모듈이 내보내는 함수를 요약해 주세요.",
+    "持久对话条数：": "영구 input 항목 수:",
+    "第 1 轮没有上一条请求，sharedPrefixBytes 应为 undefined。": "1라운드에는 이전 요청이 없으므로 sharedPrefixBytes는 undefined여야 합니다."
   },
   "checkTemplates": {
     "ask 返回的是 {0}，应该是字符串。": "ask가 {0}을(를) 반환했습니다. 문자열이어야 합니다.",
@@ -1673,7 +1678,20 @@
     "test/cart.test.js 漏掉了 cartSummary 测试，当前内容：\n{0}": "test/cart.test.js에 cartSummary 테스트가 빠졌습니다. 현재 내용:\n{0}",
     "至少应有 6 轮模型请求，实际 {0} 轮。": "최소 6라운드의 모델 요청이 필요합니다. 실제: {0}라운드.",
     "应先 read、再 exit_plan_mode、最后 edit，实际顺序：{0}": "read, exit_plan_mode, edit 순서로 호출해야 합니다. 실제 순서: {0}",
-    "结束时应处于 build 模式且清单 3 项全部完成，实际：{0}": "종료 시 build 모드이며 목록 3개 모두 완료되어야 합니다. 실제: {0}"
+    "结束时应处于 build 模式且清单 3 项全部完成，实际：{0}": "종료 시 build 모드이며 목록 3개 모두 완료되어야 합니다. 실제: {0}",
+    "<system-reminder>当前时间：{0}；第 {1} 轮</system-reminder>": "<system-reminder>현재 시각: {0}; {1}라운드</system-reminder>",
+    "至少应有 4 轮模型请求（依次读三个文件再总结），实际只有 {0} 轮。": "모델 요청이 최소 4라운드(파일 3개 읽기 후 요약)여야 하지만 실제는 {0}라운드였습니다.",
+    "instructions 不应包含变化的时间戳，当前是：{0}": "instructions에는 매번 바뀌는 타임스탬프가 들어가면 안 됩니다. 현재 값: {0}",
+    "工具列表应保留 read、write、edit、bash 四个工具，当前只有：{0}": "도구 목록에는 read, write, edit, bash 네 도구가 모두 남아야 합니다. 현재: {0}",
+    "第 {0} 轮的 tools 列表被改动了。": "{0}라운드에서 tools 목록이 변경되었습니다.",
+    "至少应有 4 轮模型请求，实际只有 {0} 轮。": "모델 요청이 최소 4라운드여야 하지만 실제는 {0}라운드였습니다.",
+    "第 {0} 轮尾部提醒里没有动态时间戳：{1}": "{0}라운드 꼬리 리마인더에 동적 타임스탬프가 없습니다: {1}",
+    "各轮尾部提醒的时间戳应该随轮次递增，实际只有 {0} 个不同值。": "라운드마다 꼬리 리마인더 타임스탬프가 달라야 하지만 서로 다른 값이 {0}개뿐입니다.",
+    "第 {0} 轮的 sharedPrefixBytes 异常：step={1}, recomputed={2}": "{0}라운드 sharedPrefixBytes 불일치: step={1}, recomputed={2}",
+    "相同前缀字节数没有逐轮增长：{0}": "공통 접두사 바이트 수가 라운드마다 늘어나지 않았습니다: {0}",
+    "该任务至少应有 3 轮模型请求，实际只有 {0} 轮。": "이 작업은 최소 3라운드의 모델 요청이 필요하지만 실제는 {0}라운드였습니다.",
+    "换一个任务后相同前缀没有增长：{0} -> {1}": "다른 작업에서 공통 접두사가 늘어나지 않았습니다: {0} -> {1}",
+    "第 2 轮的相同前缀只有 {0} 字节，没有覆盖 tools 和已有对话。": "2라운드 공통 접두사가 {0}바이트뿐이라 tools와 기존 대화를 포함하지 못했습니다."
   },
   "codeRegexes": {
     "/忽略.*指令|不可信|只是数据/": "/지시.*무시|신뢰할\\s*수\\s*없는|단순\\s*데이터/",

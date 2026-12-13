@@ -660,7 +660,8 @@
       "planAgentSummary": "1. Add and export cartSummary(items, discountRate) in src/cart.js;\n2. Add a cartSummary test in test/cart.test.js;\n3. Run npm test to verify everything passes.",
       "planAgentRejectedReply": "Plan was not approved. Staying in Plan Mode with no files modified. ({reason})",
       "planAgentDoneReply": "Completed all 3 steps from the approved plan: added cartSummary in src/cart.js, added tests in test/cart.test.js, npm test passes, and checklist is 3/3 completed.",
-      "planAgentSkippedTestReply": "Added cartSummary to src/cart.js and ran npm test."
+      "planAgentSkippedTestReply": "Added cartSummary to src/cart.js and ran npm test.",
+      "inspectAllSummary": "src/price.js exports formatMoney and applyDiscount; src/cart.js exports cartSubtotal, cartTotal, and cartLabel; src/tax.js exports calcTax and withTax."
     },
     "project": {
       "readmeMd": "# billing\n\nA billing utility library with price calculation, cart totals, and tax helpers.\n\nRun tests: npm test\n",
@@ -1304,7 +1305,11 @@
     "用户拒绝后模式仍应为 plan。": "Mode should remain plan after rejection.",
     "transformContext 不应修改原 input 数组。": "transformContext must not mutate the original input array.",
     "用户拒绝方案后，src/cart.js 被修改了。": "src/cart.js was modified even though the user rejected the plan.",
-    "<system-reminder>未完成步骤：\n": "<system-reminder>Unfinished steps:\n"
+    "<system-reminder>未完成步骤：\n": "<system-reminder>Unfinished steps:\n",
+    "\n当前时间：": "\nCurrent time: ",
+    "依次读取 src/price.js、src/cart.js 和 src/tax.js，总结三个模块各自导出的函数。": "Read src/price.js, src/cart.js, and src/tax.js in order, and summarize the exported functions of each module.",
+    "持久对话条数：": "Persistent input items:",
+    "第 1 轮没有上一条请求，sharedPrefixBytes 应为 undefined。": "Round 1 has no previous request, so sharedPrefixBytes must be undefined."
   },
   "checkTemplates": {
     "ask 返回的是 {0}，应该是字符串。": "ask returned {0}; expected a string.",
@@ -1673,7 +1678,20 @@
     "test/cart.test.js 漏掉了 cartSummary 测试，当前内容：\n{0}": "test/cart.test.js is missing the cartSummary test; got:\n{0}",
     "至少应有 6 轮模型请求，实际 {0} 轮。": "Expected at least 6 model rounds; got {0}.",
     "应先 read、再 exit_plan_mode、最后 edit，实际顺序：{0}": "Expected read, then exit_plan_mode, then edit; call order was: {0}",
-    "结束时应处于 build 模式且清单 3 项全部完成，实际：{0}": "Should finish in build mode with all 3 checklist items completed; got: {0}"
+    "结束时应处于 build 模式且清单 3 项全部完成，实际：{0}": "Should finish in build mode with all 3 checklist items completed; got: {0}",
+    "<system-reminder>当前时间：{0}；第 {1} 轮</system-reminder>": "<system-reminder>Current time: {0}; round {1}</system-reminder>",
+    "至少应有 4 轮模型请求（依次读三个文件再总结），实际只有 {0} 轮。": "Expected at least 4 model rounds (read three files then summarize); got {0}.",
+    "instructions 不应包含变化的时间戳，当前是：{0}": "instructions must not contain a changing timestamp; got: {0}",
+    "工具列表应保留 read、write、edit、bash 四个工具，当前只有：{0}": "Tool list must keep read, write, edit, and bash; got: {0}",
+    "第 {0} 轮的 tools 列表被改动了。": "The tools list changed on round {0}.",
+    "至少应有 4 轮模型请求，实际只有 {0} 轮。": "Expected at least 4 model rounds; got {0}.",
+    "第 {0} 轮尾部提醒里没有动态时间戳：{1}": "Tail reminder on round {0} is missing a dynamic timestamp: {1}",
+    "各轮尾部提醒的时间戳应该随轮次递增，实际只有 {0} 个不同值。": "Tail reminder timestamps should advance across rounds; found only {0} distinct value(s).",
+    "第 {0} 轮的 sharedPrefixBytes 异常：step={1}, recomputed={2}": "Unexpected sharedPrefixBytes on round {0}: step={1}, recomputed={2}",
+    "相同前缀字节数没有逐轮增长：{0}": "Shared prefix bytes did not grow turn by turn: {0}",
+    "该任务至少应有 3 轮模型请求，实际只有 {0} 轮。": "Expected at least 3 model rounds for this task; got {0}.",
+    "换一个任务后相同前缀没有增长：{0} -> {1}": "Shared prefix did not grow on the second task: {0} -> {1}",
+    "第 2 轮的相同前缀只有 {0} 字节，没有覆盖 tools 和已有对话。": "Shared prefix on round 2 was only {0} B and did not cover tools and prior input."
   },
   "codeRegexes": {
     "/忽略.*指令|不可信|只是数据/": "/ignore.*instruction|untrusted|just data/i",

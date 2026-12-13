@@ -1,4 +1,7 @@
+import { sharedPrefixBytes, traceSharedPrefixMap } from './shared-prefix';
 import type { TraceStep } from './types';
+
+export { sharedPrefixBytes };
 
 /** 一个子 Agent 的执行轨迹：按它自己的轮次编号，并可递归嵌套更深层的子 Agent。 */
 export interface TraceAgentRun {
@@ -32,6 +35,8 @@ export interface TraceRound {
   agentRole?: string;
   /** 挂在本轮各工具调用下的子 Agent 运行记录：callId -> 按启动顺序排列的子 Agent。 */
   childrenByCall?: Record<string, TraceAgentRun[]>;
+  /** 与同一 agentId 上一次模型请求的相同前缀字节数；该 Agent 第 1 轮为 undefined。 */
+  sharedPrefixBytes?: number;
 }
 
 export type TraceEntry = TraceRound | { kind: 'tool' | 'limit'; step: TraceStep };
@@ -96,7 +101,11 @@ export function splitInput(round: TraceRound): { history: InputItem[]; users: In
 }
 
 /** 单个 Agent（或无 agentId 的平铺轨迹）按轮次分组。 */
-function groupFlat(steps: TraceStep[], meta?: { agentId?: string; agentRole?: string }): TraceEntry[] {
+function groupFlat(
+  steps: TraceStep[],
+  meta?: { agentId?: string; agentRole?: string },
+  prefixByStep?: Map<TraceStep, number>,
+): TraceEntry[] {
   const entries: TraceEntry[] = [];
   const rounds: { round: TraceRound; keys: string[] }[] = [];
   for (const step of steps) {
@@ -117,6 +126,7 @@ function groupFlat(steps: TraceStep[], meta?: { agentId?: string; agentRole?: st
         const d = diff(rounds[i].keys, keys);
         if (d.kept > 0) { base = rounds[i]; result = d; break; }
       }
+      const spb = prefixByStep?.get(step);
       const round: TraceRound = {
         kind: 'round',
         n: base ? base.round.n + 1 : 1,
@@ -128,6 +138,7 @@ function groupFlat(steps: TraceStep[], meta?: { agentId?: string; agentRole?: st
         tools: [],
         ...(meta?.agentId ? { agentId: meta.agentId } : {}),
         ...(meta?.agentRole ? { agentRole: meta.agentRole } : {}),
+        ...(spb !== undefined ? { sharedPrefixBytes: spb } : {}),
       };
       rounds.push({ round, keys });
       entries.push(round);
@@ -154,8 +165,9 @@ function groupFlat(steps: TraceStep[], meta?: { agentId?: string; agentRole?: st
 
 /** 把平铺的轨迹整理成按轮次（以及子 Agent）分组的视图。无 agentId 时行为完全不变。 */
 export function groupTrace(steps: TraceStep[]): TraceEntry[] {
+  const prefixByStep = traceSharedPrefixMap(steps);
   const hasScoped = steps.some((s) => typeof s.agentId === 'string' && s.agentId.length > 0);
-  if (!hasScoped) return groupFlat(steps);
+  if (!hasScoped) return groupFlat(steps, undefined, prefixByStep);
 
   type Bucket = {
     agentId: string;
@@ -203,6 +215,7 @@ export function groupTrace(steps: TraceStep[]): TraceEntry[] {
     const entries = groupFlat(
       b.indexed.map((x) => x.step),
       { agentId: id, agentRole: b.role },
+      prefixByStep,
     );
     const run: TraceAgentRun = {
       agentId: id,

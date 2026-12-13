@@ -660,7 +660,8 @@
       "planAgentSummary": "1. Añadir y exportar cartSummary(items, discountRate) en src/cart.js;\n2. Añadir prueba de cartSummary en test/cart.test.js;\n3. Ejecutar npm test para verificar todo.",
       "planAgentRejectedReply": "El plan no fue aprobado. Se mantiene Plan Mode sin modificar archivos. ({reason})",
       "planAgentDoneReply": "Se completaron los 3 pasos del plan aprobado: cartSummary añadido en src/cart.js, prueba en test/cart.test.js, npm test aprobado y lista 3/3 completada.",
-      "planAgentSkippedTestReply": "Se añadió cartSummary en src/cart.js y se ejecutó npm test."
+      "planAgentSkippedTestReply": "Se añadió cartSummary en src/cart.js y se ejecutó npm test.",
+      "inspectAllSummary": "src/price.js exporta formatMoney y applyDiscount; src/cart.js exporta cartSubtotal, cartTotal y cartLabel; src/tax.js exporta calcTax y withTax."
     },
     "project": {
       "readmeMd": "# billing\n\nBiblioteca de facturación con cálculo de precios, totales del carrito e impuestos.\n\nEjecutar tests: npm test\n",
@@ -1304,7 +1305,11 @@
     "用户拒绝后模式仍应为 plan。": "El modo debe seguir siendo plan tras rechazar.",
     "transformContext 不应修改原 input 数组。": "transformContext no debe mutar el arreglo input original.",
     "用户拒绝方案后，src/cart.js 被修改了。": "src/cart.js fue modificado aunque el usuario rechazó el plan.",
-    "<system-reminder>未完成步骤：\n": "<system-reminder>Pasos pendientes:\n"
+    "<system-reminder>未完成步骤：\n": "<system-reminder>Pasos pendientes:\n",
+    "\n当前时间：": "\nHora actual: ",
+    "依次读取 src/price.js、src/cart.js 和 src/tax.js，总结三个模块各自导出的函数。": "Lee src/price.js, src/cart.js y src/tax.js en orden, y resume las funciones que exporta cada módulo.",
+    "持久对话条数：": "Elementos en input persistente:",
+    "第 1 轮没有上一条请求，sharedPrefixBytes 应为 undefined。": "El turno 1 no tiene petición previa, por lo que sharedPrefixBytes debe ser undefined."
   },
   "checkTemplates": {
     "ask 返回的是 {0}，应该是字符串。": "ask devolvió {0}; se esperaba una cadena.",
@@ -1673,7 +1678,20 @@
     "test/cart.test.js 漏掉了 cartSummary 测试，当前内容：\n{0}": "Falta la prueba de cartSummary en test/cart.test.js; contenido:\n{0}",
     "至少应有 6 轮模型请求，实际 {0} 轮。": "Se esperaban al menos 6 turnos del modelo; hubo {0}.",
     "应先 read、再 exit_plan_mode、最后 edit，实际顺序：{0}": "Debe llamarse primero read, luego exit_plan_mode y después edit; orden real: {0}",
-    "结束时应处于 build 模式且清单 3 项全部完成，实际：{0}": "Debe terminar en modo build con los 3 pasos completados; se obtuvo: {0}"
+    "结束时应处于 build 模式且清单 3 项全部完成，实际：{0}": "Debe terminar en modo build con los 3 pasos completados; se obtuvo: {0}",
+    "<system-reminder>当前时间：{0}；第 {1} 轮</system-reminder>": "<system-reminder>Hora actual: {0}; turno {1}</system-reminder>",
+    "至少应有 4 轮模型请求（依次读三个文件再总结），实际只有 {0} 轮。": "Se esperaban al menos 4 turnos del modelo (leer tres archivos y resumir); se recibieron {0}.",
+    "instructions 不应包含变化的时间戳，当前是：{0}": "instructions no debe incluir una marca de tiempo cambiante; valor actual: {0}",
+    "工具列表应保留 read、write、edit、bash 四个工具，当前只有：{0}": "La lista de herramientas debe conservar read, write, edit y bash; actual: {0}",
+    "第 {0} 轮的 tools 列表被改动了。": "La lista tools cambió en el turno {0}.",
+    "至少应有 4 轮模型请求，实际只有 {0} 轮。": "Se esperaban al menos 4 turnos del modelo; se recibieron {0}.",
+    "第 {0} 轮尾部提醒里没有动态时间戳：{1}": "Al recordatorio final del turno {0} le falta una marca de tiempo dinámica: {1}",
+    "各轮尾部提醒的时间戳应该随轮次递增，实际只有 {0} 个不同值。": "Las marcas de tiempo de los recordatorios finales deben cambiar en cada turno; solo hubo {0} valor(es) distinto(s).",
+    "第 {0} 轮的 sharedPrefixBytes 异常：step={1}, recomputed={2}": "Valor inesperado de sharedPrefixBytes en el turno {0}: step={1}, recomputed={2}",
+    "相同前缀字节数没有逐轮增长：{0}": "Los bytes de prefijo compartido no crecieron turno a turno: {0}",
+    "该任务至少应有 3 轮模型请求，实际只有 {0} 轮。": "Se esperaban al menos 3 turnos del modelo para esta tarea; se recibieron {0}.",
+    "换一个任务后相同前缀没有增长：{0} -> {1}": "El prefijo compartido no creció en la segunda tarea: {0} -> {1}",
+    "第 2 轮的相同前缀只有 {0} 字节，没有覆盖 tools 和已有对话。": "El prefijo compartido en el turno 2 fue solo de {0} B y no cubrió tools ni el historial previo."
   },
   "codeRegexes": {
     "/忽略.*指令|不可信|只是数据/": "/ignora.*instrucci[oó]n|ignora.*instrucciones|no confiables?|solo datos/i",

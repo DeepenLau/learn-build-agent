@@ -2978,6 +2978,12 @@
     "2. 清单提醒扩展：每轮只把未完成步骤拼在请求末尾": "2. 체크리스트 알림 확장: 매 턴 미완료 단계만 요청 끝에 추가",
     "3. 组合两条扩展，初始进入 plan 模式": "3. 두 확장을 조합하고 초기 모드를 plan으로 설정",
     "4. 经 confirm() 批准才切到 Build Mode": "4. confirm() 승인 후에만 Build Mode로 전환",
-    "5. 限制同时最多一项 in_progress，再写入 harness.state.plan": "5. 동시에 최대 1개 in_progress만 허용한 뒤 harness.state.plan에 저장"
+    "5. 限制同时最多一项 in_progress，再写入 harness.state.plan": "5. 동시에 최대 1개 in_progress만 허용한 뒤 harness.state.plan에 저장",
+    "已写好：模拟每轮递增的时间戳，保证每次运行结果稳定": "미리 작성됨: 매 라운드 증가하는 결정적 타임스탬프",
+    "TODO：1. 每轮把时间戳写进 instructions，前缀从系统提示词就开始失效": "TODO: 1. 매 라운드 instructions에 타임스탬프를 넣어 시스템 프롬프트부터 접두사가 깨짐",
+    "TODO：2. 轮次之间删掉工具，改动 tools 列表": "TODO: 2. 라운드 사이에 도구를 제거해 tools 목록을 변경함",
+    "TODO：3. 直接 push 进持久 input，把旧提醒留在对话历史里": "TODO: 3. 영구 input에 직접 push해 만료된 리마인더를 대화 기록에 남김",
+    "把每轮变化的时间戳放进新数组末尾，不修改持久 input": "매 라운드 바뀌는 타임스탬프를 새 배열 끝에 붙이고 영구 input은 수정하지 않음",
+    "保持 instructions 和 tools 列表全程不变，再接入 transformContext": "instructions와 tools 목록을 고정한 채 transformContext를 연결"
   }
 }

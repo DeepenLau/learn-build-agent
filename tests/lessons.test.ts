@@ -15,7 +15,7 @@ import { courseHiddenFiles } from '../src/lib/lessons/project-files';
 import { afterRunFiles, buildTree, diffFileLines, resolveProjectPath, startFiles, type TreeNode } from '../src/lib/lessons/coding/project-view';
 import { REAL_CALL_CAP } from '../src/lib/lessons/real-model';
 import { runLesson, type RunOutcome } from '../src/lib/lessons/runner';
-import { estimateTokens, groupTrace, roundCalls, splitInput, type TraceRound } from '../src/lib/lessons/trace-view';
+import { estimateTokens, groupTrace, roundCalls, sharedPrefixBytes, splitInput, type TraceRound } from '../src/lib/lessons/trace-view';
 import type { Lesson, ProvidedName } from '../src/lib/lessons/types';
 
 const compile = (source: string) => {
@@ -729,4 +729,104 @@ test('agent-harness 的 scoped roundStep 与 harnessState 在嵌套子 Agent 和
   assert.equal(stepsB.length, 2);
   assert.ok(stepsA.every((s) => s.harnessState?.owner === 'A'));
   assert.ok(stepsB.every((s) => s.harnessState?.owner === 'B'));
+});
+
+test('agent-harness 沙箱与宿主对同一对请求计算出的 sharedPrefixBytes 完全一致', async () => {
+  const toolRead = {
+    type: 'function',
+    name: 'read',
+    description: '读取文件内容',
+    parameters: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] },
+  };
+  const toolWrite = {
+    type: 'function',
+    name: 'write',
+    description: '写入文件',
+    parameters: { type: 'object', properties: { path: { type: 'string' }, content: { type: 'string' } }, required: ['path', 'content'] },
+  };
+  const pairs: [Record<string, unknown>, Record<string, unknown>][] = [
+    [
+      { instructions: '你是计费助手🚀', tools: [toolRead, toolWrite], input: [{ role: 'user', content: '查价格' }] },
+      { instructions: '你是计费助手🚀', tools: [toolRead, toolWrite], input: [{ content: '查价格', role: 'user' }] },
+    ],
+    [
+      { instructions: '系统提示 10:01', tools: [toolRead], input: [{ role: 'user', content: 'hi' }] },
+      { instructions: '系统提示 10:02', tools: [toolRead], input: [{ role: 'user', content: 'hi' }] },
+    ],
+    [
+      { instructions: '固定提示', tools: [toolRead, toolWrite], input: [{ role: 'user', content: 'hi' }] },
+      { instructions: '固定提示', tools: [toolRead], input: [{ role: 'user', content: 'hi' }] },
+    ],
+    [
+      { instructions: '固定提示', tools: [toolRead], input: [{ role: 'user', content: 'a' }] },
+      { instructions: '固定提示', tools: [toolRead], input: [{ role: 'user', content: 'a' }, { role: 'assistant', content: 'b' }] },
+    ],
+  ];
+
+  // 1. 沙箱 checkKit.sharedPrefixBytes 与宿主 sharedPrefixBytes 逐对完全一致
+  const expected = pairs.map(([a, b]) => sharedPrefixBytes(a, b));
+  const checkSrc = `async (ctx) => {
+    const pairs = ${JSON.stringify(pairs)};
+    const expected = ${JSON.stringify(expected)};
+    ctx.expect(typeof ctx.course.sharedPrefixBytes === 'function', '缺少 ctx.course.sharedPrefixBytes');
+    for (let i = 0; i < pairs.length; i++) {
+      const got = ctx.course.sharedPrefixBytes(pairs[i][0], pairs[i][1]);
+      ctx.expect(got === expected[i], '第 ' + i + ' 对不一致：guest=' + got + ' host=' + expected[i]);
+    }
+  }`;
+  const submitOut = await runLesson({
+    mode: 'submit',
+    js: compile('async function main() {}'),
+    exports: ['main'],
+    provides: [],
+    course: 'agent-harness',
+    checks: [{ label: 'guest 与 host 一致', src: checkSrc }],
+    timeMs: 3000,
+  });
+  assert.equal(submitOut.mode, 'submit');
+  if (submitOut.mode !== 'submit') return;
+  assert.equal(submitOut.results[0].ok, true, submitOut.results[0].error?.message);
+
+  // 2. 实际运行多轮与并行 Agent，轨迹上沙箱写入的 step.sharedPrefixBytes 与宿主 groupTrace 完全一致
+  const parallelJs = compile(`
+    async function main() {
+      await Promise.all([
+        agentLoop({
+          agentId: "a",
+          instructions: "固定指令 A",
+          tools: [readTool],
+          input: [{ role: "user", content: "检查 src/price.js 的导出函数并汇报。" }],
+        }),
+        agentLoop({
+          agentId: "b",
+          instructions: "固定指令 B",
+          tools: [readTool],
+          input: [{ role: "user", content: "检查 src/tax.js 的导出函数并汇报。" }],
+        }),
+      ]);
+    }
+  `);
+  const runOut = await runLesson({
+    mode: 'run',
+    js: parallelJs,
+    exports: ['main'],
+    provides: ['readTool', 'agentLoop'],
+    course: 'agent-harness',
+    timeMs: 3000,
+  });
+  assert.equal(runOut.mode, 'run');
+  if (runOut.mode !== 'run') return;
+  assert.equal(runOut.error, null);
+  const grouped = groupTrace(runOut.trace).filter((e): e is TraceRound => e.kind === 'round');
+  assert.equal(grouped.length, 4);
+  for (const r of grouped) {
+    const step = r.attempts[r.attempts.length - 1];
+    assert.equal(step.sharedPrefixBytes, r.sharedPrefixBytes, `agent=${r.agentId} round=${r.n} 的沙箱与宿主值不一致`);
+  }
+  const roundsA = grouped.filter((r) => r.agentId === 'a');
+  const roundsB = grouped.filter((r) => r.agentId === 'b');
+  assert.equal(roundsA[0].sharedPrefixBytes, undefined);
+  assert.equal(roundsB[0].sharedPrefixBytes, undefined);
+  assert.ok((roundsA[1].sharedPrefixBytes ?? 0) > 0);
+  assert.ok((roundsB[1].sharedPrefixBytes ?? 0) > 0);
 });

@@ -721,6 +721,7 @@ export const GUEST_RUNTIME = String.raw`
     if (!items) throw MockError(T('err400BadInput', null, '400 请求无效：input 只能是字符串或数组。'), false, { status: 400 });
     var step = { kind: 'model', n: ++seq, request: clone(req), signal: !!signal };
     applyTraceMeta(step, traceMeta);
+    if (courseExt && courseExt.onModelStep) courseExt.onModelStep(step);
     trace.push(step);
     if (typeof req.model !== 'string' || req.model.trim() === '') {
       step.error = T('err400NoModel', null, '400 请求无效：缺少 model，要写明用哪个模型，例如 model: "gpt-4.1-mini"。');
@@ -924,6 +925,7 @@ export const GUEST_RUNTIME = String.raw`
     applyTraceMeta(step, traceMeta);
     if (patched.restored) step.restoredReasoning = patched.restored;
     if (patched.regrouped) step.regroupedCalls = true;
+    if (courseExt && courseExt.onModelStep) courseExt.onModelStep(step);
     trace.push(step);
     if (signal && signal.aborted) { delete step.pending; step.error = T('errAbortedStep', null, '请求被取消（AbortError）'); throw realError({ name: 'AbortError', message: T('errRequestCancelled', null, '请求已取消') }); }
     var id = __hostModelStart(JSON.stringify(req === undefined ? null : req));

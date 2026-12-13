@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { countSubAgents, groupTrace, roundCalls, splitInput, type TraceRound } from '../src/lib/lessons/trace-view';
+import { countSubAgents, groupTrace, roundCalls, sharedPrefixBytes, splitInput, type TraceRound } from '../src/lib/lessons/trace-view';
 import { harnessSnapshots } from '../src/lib/lessons/harness-view';
 import type { TraceStep } from '../src/lib/lessons/types';
 
@@ -312,4 +312,126 @@ test('harnessSnapshots 只提取学员代码写进 harness.state 的字段，不
   assert.deepEqual(snaps[1].merge, { applied: ['src/price.js'], conflicts: ['src/types.js'] });
   assert.equal(snaps[1].sharedPrefixBytes, 512);
   assert.equal(snaps[1].hasContent, true);
+});
+
+test('sharedPrefixBytes 按 instructions -> tools -> input 规范序列化并计算 UTF-8 最长公共前缀字节数', () => {
+  const readSchema = {
+    type: 'function',
+    name: 'read',
+    description: '读取文件内容',
+    parameters: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] },
+  };
+  const writeSchema = {
+    type: 'function',
+    name: 'write',
+    description: '写入文件内容',
+    parameters: { type: 'object', properties: { path: { type: 'string' }, content: { type: 'string' } }, required: ['path', 'content'] },
+  };
+  const u1 = user('读取 src/price.js');
+  const c1 = { type: 'function_call', call_id: 'c1', name: 'read', arguments: '{"path":"src/price.js"}' };
+  const o1 = { type: 'function_call_output', call_id: 'c1', output: 'module.exports = { formatMoney };' };
+  const c2 = { type: 'function_call', call_id: 'c2', name: 'read', arguments: '{"path":"src/tax.js"}' };
+  const o2 = { type: 'function_call_output', call_id: 'c2', output: 'module.exports = { calcTax };' };
+
+  const baseReq = {
+    instructions: '你是 billing 助手。',
+    tools: [readSchema, writeSchema],
+    input: [u1],
+  };
+
+  // 1. 完全相同的请求（含不同属性顺序）：共享全部字节，且按 UTF-8 字节计数（非 UTF-16 字符长度）
+  const reorderedSameReq = {
+    input: [{ content: '读取 src/price.js', role: 'user' }],
+    tools: [
+      { parameters: { required: ['path'], properties: { path: { type: 'string' } }, type: 'object' }, description: '读取文件内容', name: 'read', type: 'function' },
+      { name: 'write', type: 'function', description: '写入文件内容', parameters: { required: ['path', 'content'], type: 'object', properties: { content: { type: 'string' }, path: { type: 'string' } } } },
+    ],
+    instructions: '你是 billing 助手。',
+  };
+  const identical = sharedPrefixBytes(baseReq, reorderedSameReq);
+  assert.ok(identical > Buffer.byteLength(baseReq.instructions, 'utf8'), '相同请求的共享前缀应包含完整 instructions、tools 和 input');
+  assert.equal(
+    sharedPrefixBytes({ instructions: '你好🚀', tools: [], input: [] }, { instructions: '你好🚀', tools: [], input: [] }),
+    Buffer.byteLength('你好🚀\0\0', 'utf8'),
+  );
+
+  // 2. 改动系统提示词：前缀在 instructions 内断开，不复用 tools 和 input
+  const changedIns = { ...baseReq, instructions: '你是 billing 助手。时间：10:01' };
+  const changedInsNext = { ...baseReq, instructions: '你是 billing 助手。时间：10:02' };
+  const prefixChangedIns = sharedPrefixBytes(changedIns, changedInsNext);
+  assert.equal(prefixChangedIns, Buffer.byteLength('你是 billing 助手。时间：10:0', 'utf8'));
+  assert.equal(
+    sharedPrefixBytes({ ...baseReq, instructions: 'Alpha' }, { ...baseReq, instructions: 'Beta' }),
+    0,
+  );
+
+  // 3. 改动工具列表：前缀在 tools 处断开，不复用后面的 input
+  const droppedTool = { ...baseReq, tools: [readSchema] };
+  const prefixDroppedTool = sharedPrefixBytes(baseReq, droppedTool);
+  assert.ok(prefixDroppedTool > Buffer.byteLength(baseReq.instructions, 'utf8'));
+  assert.ok(prefixDroppedTool < identical, '删掉工具后前缀不能包含 input');
+  const appendedInput = { ...baseReq, input: [u1, c1, o1] };
+  assert.ok(prefixDroppedTool < sharedPrefixBytes(baseReq, appendedInput));
+
+  // 4. 在 input 末尾追加新消息：相邻请求的共享前缀逐轮增长
+  const turn1 = { instructions: baseReq.instructions, tools: baseReq.tools, input: [u1] };
+  const turn2 = { instructions: baseReq.instructions, tools: baseReq.tools, input: [u1, c1, o1] };
+  const turn3 = { instructions: baseReq.instructions, tools: baseReq.tools, input: [u1, c1, o1, c2, o2] };
+  const p12 = sharedPrefixBytes(turn1, turn2);
+  const p23 = sharedPrefixBytes(turn2, turn3);
+  assert.equal(p12, identical);
+  assert.ok(p23 > p12, `追加 input 项后相同前缀应增长：${p12} -> ${p23}`);
+
+  // 5. 改写较早的 input 项：前缀在被改写处断开，远小于纯追加
+  const rewrittenEarlier = {
+    instructions: baseReq.instructions,
+    tools: baseReq.tools,
+    input: [u1, c1, { type: 'function_call_output', call_id: 'c1', output: '[cleared]' }, c2, o2],
+  };
+  const pRewritten = sharedPrefixBytes(turn2, rewrittenEarlier);
+  assert.ok(pRewritten < p23, `改写早期 input 项应让相同前缀塌陷：rewritten=${pRewritten}, appended=${p23}`);
+});
+
+test('groupTrace 和 harnessSnapshots 按同一 agentId 连续比较相同前缀，不同 Agent 互不比较', () => {
+  const insA = '你是父 Agent 助手。';
+  const insB = '你是子 Agent 探索员。';
+  const readSchema = { type: 'function', name: 'read', description: 'read', parameters: { type: 'object', properties: { path: { type: 'string' } } } };
+  const qA = user('梳理模块');
+  const qB = user('读取 src/price.js');
+  const sp = { type: 'function_call', call_id: 'sp1', name: 'spawn_agent', arguments: '{"task":"读 price"}' };
+  const spOut = { type: 'function_call_output', call_id: 'sp1', output: 'formatMoney' };
+  const rd = { type: 'function_call', call_id: 'r1', name: 'read', arguments: '{"path":"src/price.js"}' };
+  const rdOut = { type: 'function_call_output', call_id: 'r1', output: 'export formatMoney' };
+
+  const reqA1 = { instructions: insA, tools: [readSchema], input: [qA] };
+  const reqB1 = { instructions: insB, tools: [readSchema], input: [qB] };
+  const reqB2 = { instructions: insB, tools: [readSchema], input: [qB, rd, rdOut] };
+  const reqA2 = { instructions: insA, tools: [readSchema], input: [qA, sp, spOut] };
+
+  const steps: TraceStep[] = [
+    { kind: 'model', n: 1, agentId: 'parent', request: reqA1, response: { output: [sp], output_text: '' }, harnessState: { turn: 1 } },
+    { kind: 'model', n: 2, agentId: 'child', parentCallId: 'sp1', agentRole: 'explorer', request: reqB1, response: { output: [rd], output_text: '' } },
+    { kind: 'model', n: 3, agentId: 'child', parentCallId: 'sp1', agentRole: 'explorer', request: reqB2, response: { output: [], output_text: 'formatMoney' } },
+    { kind: 'model', n: 4, agentId: 'parent', request: reqA2, response: { output: [], output_text: '完成' }, harnessState: { turn: 2 } },
+  ];
+
+  const entries = groupTrace(steps);
+  assert.equal(entries.length, 2);
+  const [p1, p2] = entries as TraceRound[];
+  assert.equal(p1.sharedPrefixBytes, undefined, '父 Agent 第 1 轮没有上一条请求');
+  assert.equal(p2.sharedPrefixBytes, sharedPrefixBytes(reqA1, reqA2), '父 Agent 第 2 轮应与父 Agent 第 1 轮比较，而不是与子 Agent 比较');
+
+  const g1 = roundCalls(entries, 0);
+  const child = g1.calls[0].children![0];
+  const [c1, c2] = child.entries as TraceRound[];
+  assert.equal(c1.sharedPrefixBytes, undefined, '子 Agent 第 1 轮没有上一条请求，不能和父 Agent 比较');
+  assert.equal(c2.sharedPrefixBytes, sharedPrefixBytes(reqB1, reqB2), '子 Agent 第 2 轮应与子 Agent 第 1 轮比较');
+
+  // harnessSnapshots 只跟踪主 Agent，且自动用同一纯函数补出 sharedPrefixBytes
+  const snaps = harnessSnapshots(steps);
+  assert.equal(snaps.length, 2);
+  assert.equal(snaps[0].round, 1);
+  assert.equal(snaps[0].sharedPrefixBytes, undefined);
+  assert.equal(snaps[1].round, 2);
+  assert.equal(snaps[1].sharedPrefixBytes, sharedPrefixBytes(reqA1, reqA2));
 });

@@ -419,6 +419,7 @@
     "addedCount": "新增 {count}",
     "trimmedCount": "裁掉 {count}",
     "retriesCount": "重試 {count} 次",
+    "sharedPrefix": "相同前綴 {bytes} 位元組",
     "hideRawRequest": "收合原始請求",
     "rawRequest": "原始請求",
     "instructionsPrefix": "instructions：",
@@ -589,6 +590,8 @@
     "mergeConflicts": "{count} 個檔案衝突",
     "prefixLabel": "相同前綴",
     "prefixBytes": "{bytes} 位元組",
+    "prefixPerRequestLabel": "各輪相同前綴",
+    "prefixFirstRound": "首輪（無對照）",
     "rawStateToggle": "檢視原始 harness.state",
     "rawStateHide": "收起原始 harness.state"
   },

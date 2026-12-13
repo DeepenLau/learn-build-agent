@@ -419,6 +419,7 @@
     "addedCount": "+{count} nuevos",
     "trimmedCount": "-{count} recortados",
     "retriesCount": "{count} reintentos",
+    "sharedPrefix": "Prefijo compartido {bytes} B",
     "hideRawRequest": "Ocultar petición sin procesar",
     "rawRequest": "Petición sin procesar",
     "instructionsPrefix": "instructions: ",
@@ -589,6 +590,8 @@
     "mergeConflicts": "{count} conflicto(s)",
     "prefixLabel": "Prefijo compartido",
     "prefixBytes": "{bytes} B",
+    "prefixPerRequestLabel": "Prefijo compartido por petición",
+    "prefixFirstRound": "Primer turno",
     "rawStateToggle": "Ver harness.state sin formato",
     "rawStateHide": "Ocultar harness.state sin formato"
   },

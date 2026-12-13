@@ -2978,6 +2978,12 @@
     "2. 清单提醒扩展：每轮只把未完成步骤拼在请求末尾": "2. Checklist reminder extension: append only unfinished steps at the tail each turn",
     "3. 组合两条扩展，初始进入 plan 模式": "3. Compose both extensions and start in plan mode",
     "4. 经 confirm() 批准才切到 Build Mode": "4. Switch to Build Mode only after confirm() approves",
-    "5. 限制同时最多一项 in_progress，再写入 harness.state.plan": "5. Enforce at most one in_progress item before writing harness.state.plan"
+    "5. 限制同时最多一项 in_progress，再写入 harness.state.plan": "5. Enforce at most one in_progress item before writing harness.state.plan",
+    "已写好：模拟每轮递增的时间戳，保证每次运行结果稳定": "Provided helper: deterministic per-round timestamp so every run is repeatable",
+    "TODO：1. 每轮把时间戳写进 instructions，前缀从系统提示词就开始失效": "TODO: 1. Put a changing timestamp in instructions so the prefix breaks at the system prompt",
+    "TODO：2. 轮次之间删掉工具，改动 tools 列表": "TODO: 2. Drop a tool between turns, changing the tools list",
+    "TODO：3. 直接 push 进持久 input，把旧提醒留在对话历史里": "TODO: 3. Push reminders directly into persistent input, leaving stale reminders in history",
+    "把每轮变化的时间戳放进新数组末尾，不修改持久 input": "Put the changing timestamp in a new array at the tail without mutating persistent input",
+    "保持 instructions 和 tools 列表全程不变，再接入 transformContext": "Keep instructions and the tools list fixed across turns and wire in transformContext"
   }
 }

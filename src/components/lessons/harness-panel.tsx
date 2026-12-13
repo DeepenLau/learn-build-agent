@@ -51,6 +51,7 @@ export function HarnessPanel({
   const at = pick != null && pick < snapshots.length ? pick : snapshots.length - 1;
   const view = snapshots[at];
   const rawKeys = Object.keys(view.state);
+  const hasPrefixSeries = snapshots.some((s) => s.sharedPrefixBytes !== undefined);
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col text-[13px]">
@@ -89,7 +90,7 @@ export function HarnessPanel({
       </div>
 
       <div className="min-h-0 min-w-0 flex-1 overflow-auto px-3.5 py-3">
-        {!view.hasContent ? (
+        {!view.hasContent && !hasPrefixSeries ? (
           <p className="text-muted-foreground">{hm.emptyAfterRun}</p>
         ) : (
           <div className="flex min-w-0 flex-col gap-3">
@@ -97,7 +98,7 @@ export function HarnessPanel({
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 {view.mode !== undefined && <ModePill mode={view.mode} label={hm.modeLabel} />}
                 {view.sharedPrefixBytes !== undefined && (
-                  <div className="inline-flex min-w-0 items-center gap-1.5 rounded-md border bg-muted/40 px-2.5 py-1 text-xs">
+                  <div className="inline-flex max-w-full min-w-0 flex-wrap items-center gap-1.5 rounded-md border bg-muted/40 px-2.5 py-1 text-xs">
                     <GaugeIcon className="size-3.5 flex-none text-muted-foreground" />
                     <span className="text-muted-foreground">{hm.prefixLabel}</span>
                     <span dir="ltr" className="font-mono font-medium text-foreground tabular-nums">
@@ -106,6 +107,14 @@ export function HarnessPanel({
                   </div>
                 )}
               </div>
+            )}
+
+            {hasPrefixSeries && (
+              <PrefixSeriesSection
+                snapshots={snapshots}
+                activeIndex={at}
+                onSelect={(i) => setPick(i === snapshots.length - 1 ? null : i)}
+              />
             )}
 
             {view.plan !== undefined && <PlanSection items={view.plan} />}
@@ -214,6 +223,87 @@ export function HarnessPanel({
         )}
       </div>
     </div>
+  );
+}
+
+function PrefixSeriesSection({
+  snapshots,
+  activeIndex,
+  onSelect,
+}: {
+  snapshots: HarnessSnapshot[];
+  activeIndex: number;
+  onSelect: (index: number) => void;
+}) {
+  const { messages, t } = useI18n();
+  const hm = messages.harness;
+  const rows = snapshots.map((snapshot, idx) => {
+    const bytes = snapshot.sharedPrefixBytes;
+    let prevMeasured: number | undefined;
+    for (let j = idx - 1; j >= 0; j--) {
+      if (snapshots[j].sharedPrefixBytes !== undefined) {
+        prevMeasured = snapshots[j].sharedPrefixBytes;
+        break;
+      }
+    }
+    const delta =
+      bytes !== undefined && prevMeasured !== undefined ? bytes - prevMeasured : undefined;
+    return { snapshot, idx, bytes, delta };
+  });
+
+  return (
+    <section
+      data-testid="harness-prefix-series"
+      className="min-w-0 overflow-hidden rounded-md border bg-background"
+    >
+      <div className="flex min-w-0 items-center gap-1.5 border-b bg-muted/40 px-3 py-1.5 text-xs font-medium text-muted-foreground">
+        <GaugeIcon className="size-3.5 flex-none" />
+        <span className="min-w-0 truncate">{hm.prefixPerRequestLabel}</span>
+      </div>
+      <ul className="m-0 flex list-none flex-col divide-y p-0">
+        {rows.map(({ snapshot: s, idx, bytes, delta }) => {
+          const active = idx === activeIndex;
+          return (
+            <li key={`${s.round}:${s.n}`} className="min-w-0">
+              <button
+                type="button"
+                aria-pressed={active}
+                onClick={() => onSelect(idx)}
+                className={cn(
+                  'flex w-full min-w-0 cursor-pointer flex-wrap items-center gap-x-2 gap-y-0.5 px-3 py-1.5 text-left text-xs transition-colors hover:bg-muted/50',
+                  active && 'bg-muted/60 font-medium',
+                )}
+              >
+                <span dir="ltr" className="font-mono text-[11.5px] text-muted-foreground tabular-nums">
+                  #{s.round}
+                </span>
+                {bytes === undefined ? (
+                  <span className="text-muted-foreground">{hm.prefixFirstRound}</span>
+                ) : (
+                  <span dir="ltr" className="font-mono text-foreground tabular-nums">
+                    {t(hm.prefixBytes, { bytes })}
+                  </span>
+                )}
+                {delta !== undefined && (
+                  <span
+                    dir="ltr"
+                    className={cn(
+                      'ms-auto font-mono text-[11px] tabular-nums',
+                      delta > 0 && 'text-role-agent',
+                      delta < 0 && 'text-destructive',
+                      delta === 0 && 'text-muted-foreground',
+                    )}
+                  >
+                    {delta > 0 ? '+' : delta < 0 ? '-' : ''}
+                    {t(hm.prefixBytes, { bytes: Math.abs(delta) })}
+                  </span>
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

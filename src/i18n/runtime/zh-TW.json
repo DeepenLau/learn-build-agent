@@ -660,7 +660,8 @@
       "planAgentSummary": "1. 在 src/cart.js 新增並匯出 cartSummary(items, discountRate)；\n2. 在 test/cart.test.js 補充 cartSummary 測試；\n3. 執行 npm test 確認全部通過。",
       "planAgentRejectedReply": "方案未獲核准，保持在 Plan Mode，未修改任何檔案。（{reason}）",
       "planAgentDoneReply": "已依核准方案完成全部三步：src/cart.js 新增 cartSummary，test/cart.test.js 補齊測試，npm test 全部通過，清單 3/3 已完成。",
-      "planAgentSkippedTestReply": "已為 src/cart.js 加上 cartSummary 並執行了 npm test。"
+      "planAgentSkippedTestReply": "已為 src/cart.js 加上 cartSummary 並執行了 npm test。",
+      "inspectAllSummary": "src/price.js 匯出 formatMoney、applyDiscount；src/cart.js 匯出 cartSubtotal、cartTotal、cartLabel；src/tax.js 匯出 calcTax、withTax。"
     },
     "project": {
       "readmeMd": "# billing\n\n一個計費工具庫，包含價格計算、購物車彙總與稅費模組。\n\n執行測試：npm test\n",
@@ -1304,7 +1305,11 @@
     "用户拒绝后模式仍应为 plan。": "使用者拒絕後模式仍應為 plan。",
     "transformContext 不应修改原 input 数组。": "transformContext 不應修改原 input 陣列。",
     "用户拒绝方案后，src/cart.js 被修改了。": "使用者拒絕方案後，src/cart.js 被修改了。",
-    "<system-reminder>未完成步骤：\n": "<system-reminder>未完成步驟：\n"
+    "<system-reminder>未完成步骤：\n": "<system-reminder>未完成步驟：\n",
+    "\n当前时间：": "\n目前時間：",
+    "依次读取 src/price.js、src/cart.js 和 src/tax.js，总结三个模块各自导出的函数。": "依序讀取 src/price.js、src/cart.js 和 src/tax.js，總結三個模組各自匯出的函式。",
+    "持久对话条数：": "持久對話則數：",
+    "第 1 轮没有上一条请求，sharedPrefixBytes 应为 undefined。": "第 1 輪沒有上一筆請求，sharedPrefixBytes 應為 undefined。"
   },
   "checkTemplates": {
     "ask 返回的是 {0}，应该是字符串。": "ask 回傳的是 {0}，應該是字串。",
@@ -1673,7 +1678,20 @@
     "test/cart.test.js 漏掉了 cartSummary 测试，当前内容：\n{0}": "test/cart.test.js 漏掉了 cartSummary 測試，目前內容：\n{0}",
     "至少应有 6 轮模型请求，实际 {0} 轮。": "至少應有 6 輪模型請求，實際 {0} 輪。",
     "应先 read、再 exit_plan_mode、最后 edit，实际顺序：{0}": "應先 read、再 exit_plan_mode、最後 edit，實際順序：{0}",
-    "结束时应处于 build 模式且清单 3 项全部完成，实际：{0}": "結束時應處於 build 模式且清單 3 項全部完成，實際：{0}"
+    "结束时应处于 build 模式且清单 3 项全部完成，实际：{0}": "結束時應處於 build 模式且清單 3 項全部完成，實際：{0}",
+    "<system-reminder>当前时间：{0}；第 {1} 轮</system-reminder>": "<system-reminder>目前時間：{0}；第 {1} 輪</system-reminder>",
+    "至少应有 4 轮模型请求（依次读三个文件再总结），实际只有 {0} 轮。": "至少應有 4 輪模型請求（依序讀三個檔案再總結），實際只有 {0} 輪。",
+    "instructions 不应包含变化的时间戳，当前是：{0}": "instructions 不應包含變化的時間戳，目前是：{0}",
+    "工具列表应保留 read、write、edit、bash 四个工具，当前只有：{0}": "工具清單應保留 read、write、edit、bash 四個工具，目前只有：{0}",
+    "第 {0} 轮的 tools 列表被改动了。": "第 {0} 輪的 tools 清單被改動了。",
+    "至少应有 4 轮模型请求，实际只有 {0} 轮。": "至少應有 4 輪模型請求，實際只有 {0} 輪。",
+    "第 {0} 轮尾部提醒里没有动态时间戳：{1}": "第 {0} 輪尾部提醒裡沒有動態時間戳：{1}",
+    "各轮尾部提醒的时间戳应该随轮次递增，实际只有 {0} 个不同值。": "各輪尾部提醒的時間戳應該隨輪次遞增，實際只有 {0} 個不同值。",
+    "第 {0} 轮的 sharedPrefixBytes 异常：step={1}, recomputed={2}": "第 {0} 輪的 sharedPrefixBytes 異常：step={1}, recomputed={2}",
+    "相同前缀字节数没有逐轮增长：{0}": "相同前綴位元組數沒有逐輪成長：{0}",
+    "该任务至少应有 3 轮模型请求，实际只有 {0} 轮。": "該任務至少應有 3 輪模型請求，實際只有 {0} 輪。",
+    "换一个任务后相同前缀没有增长：{0} -> {1}": "換一個任務後相同前綴沒有成長：{0} -> {1}",
+    "第 2 轮的相同前缀只有 {0} 字节，没有覆盖 tools 和已有对话。": "第 2 輪的相同前綴只有 {0} 位元組，沒有覆蓋 tools 和已有對話。"
   },
   "codeRegexes": {
     "/忽略.*指令|不可信|只是数据/": "/忽略.*指令|不可信|只是資料/",

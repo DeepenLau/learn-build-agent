@@ -419,6 +419,7 @@
     "addedCount": "+{count} 추가",
     "trimmedCount": "-{count} 잘림",
     "retriesCount": "재시도 {count}회",
+    "sharedPrefix": "공통 접두사 {bytes}바이트",
     "hideRawRequest": "원본 요청 접기",
     "rawRequest": "원본 요청",
     "instructionsPrefix": "instructions: ",
@@ -589,6 +590,8 @@
     "mergeConflicts": "{count}개 파일 충돌",
     "prefixLabel": "공통 접두사",
     "prefixBytes": "{bytes}바이트",
+    "prefixPerRequestLabel": "요청별 공통 접두사",
+    "prefixFirstRound": "첫 요청",
     "rawStateToggle": "원본 harness.state 보기",
     "rawStateHide": "원본 harness.state 숨기기"
   },

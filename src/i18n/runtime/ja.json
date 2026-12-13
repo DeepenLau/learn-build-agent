@@ -660,7 +660,8 @@
       "planAgentSummary": "1. src/cart.js に cartSummary(items, discountRate) を追加・エクスポートする；\n2. test/cart.test.js に cartSummary のテストを追加する；\n3. npm test を実行して全合格を確認する。",
       "planAgentRejectedReply": "計画は承認されませんでした。Plan Mode のままファイルを変更していません。（{reason}）",
       "planAgentDoneReply": "承認された計画の 3 ステップをすべて完了しました：src/cart.js に cartSummary を追加し、test/cart.test.js にテストを補完し、npm test も全合格でリスト 3/3 完了です。",
-      "planAgentSkippedTestReply": "src/cart.js に cartSummary を追加して npm test を実行しました。"
+      "planAgentSkippedTestReply": "src/cart.js に cartSummary を追加して npm test を実行しました。",
+      "inspectAllSummary": "src/price.js は formatMoney・applyDiscount を、src/cart.js は cartSubtotal・cartTotal・cartLabel を、src/tax.js は calcTax・withTax をエクスポートしています。"
     },
     "project": {
       "readmeMd": "# billing\n\n価格計算、カート集計、税計算をまとめた課金ユーティリティです。\n\nテスト実行：npm test\n",
@@ -1304,7 +1305,11 @@
     "用户拒绝后模式仍应为 plan。": "拒否後もモードは plan のままである必要があります。",
     "transformContext 不应修改原 input 数组。": "transformContext は元の input 配列を変更してはいけません。",
     "用户拒绝方案后，src/cart.js 被修改了。": "ユーザーが計画を拒否したのに src/cart.js が変更されました。",
-    "<system-reminder>未完成步骤：\n": "<system-reminder>未完了ステップ：\n"
+    "<system-reminder>未完成步骤：\n": "<system-reminder>未完了ステップ：\n",
+    "\n当前时间：": "\n現在時刻：",
+    "依次读取 src/price.js、src/cart.js 和 src/tax.js，总结三个模块各自导出的函数。": "src/price.js、src/cart.js、src/tax.js を順に読み込み、各モジュールがエクスポートしている関数をまとめてください。",
+    "持久对话条数：": "永続 input の件数：",
+    "第 1 轮没有上一条请求，sharedPrefixBytes 应为 undefined。": "1 ターン目には直前のリクエストがないため、sharedPrefixBytes は undefined である必要があります。"
   },
   "checkTemplates": {
     "ask 返回的是 {0}，应该是字符串。": "ask の戻り値が {0} でした。文字列である必要があります。",
@@ -1673,7 +1678,20 @@
     "test/cart.test.js 漏掉了 cartSummary 测试，当前内容：\n{0}": "test/cart.test.js に cartSummary のテストが抜けています。現在の内容：\n{0}",
     "至少应有 6 轮模型请求，实际 {0} 轮。": "少なくとも 6 ターンのモデルリクエストが必要です。実際は {0} ターン。",
     "应先 read、再 exit_plan_mode、最后 edit，实际顺序：{0}": "read、exit_plan_mode、edit の順に呼ぶ必要があります。実際：{0}",
-    "结束时应处于 build 模式且清单 3 项全部完成，实际：{0}": "終了時は build モードかつリスト 3 件全完了である必要があります。実際：{0}"
+    "结束时应处于 build 模式且清单 3 项全部完成，实际：{0}": "終了時は build モードかつリスト 3 件全完了である必要があります。実際：{0}",
+    "<system-reminder>当前时间：{0}；第 {1} 轮</system-reminder>": "<system-reminder>現在時刻：{0}；ターン {1}</system-reminder>",
+    "至少应有 4 轮模型请求（依次读三个文件再总结），实际只有 {0} 轮。": "少なくとも 4 回のモデルリクエスト（3 ファイルの読み込みと要約）が必要ですが、実際は {0} 回でした。",
+    "instructions 不应包含变化的时间戳，当前是：{0}": "instructions に変化するタイムスタンプを含めないでください。現在：{0}",
+    "工具列表应保留 read、write、edit、bash 四个工具，当前只有：{0}": "ツール一覧には read・write・edit・bash の 4 つを残す必要があります。現在：{0}",
+    "第 {0} 轮的 tools 列表被改动了。": "{0} ターン目で tools 一覧が変更されました。",
+    "至少应有 4 轮模型请求，实际只有 {0} 轮。": "少なくとも 4 回のモデルリクエストが必要ですが、実際は {0} 回でした。",
+    "第 {0} 轮尾部提醒里没有动态时间戳：{1}": "{0} ターン目の末尾リマインダーに動的タイムスタンプがありません：{1}",
+    "各轮尾部提醒的时间戳应该随轮次递增，实际只有 {0} 个不同值。": "各ターンの末尾リマインダーのタイムスタンプは進む必要がありますが、異なる値は {0} 個だけでした。",
+    "第 {0} 轮的 sharedPrefixBytes 异常：step={1}, recomputed={2}": "{0} ターン目の sharedPrefixBytes が一致しません：step={1}, recomputed={2}",
+    "相同前缀字节数没有逐轮增长：{0}": "共通プレフィックスのバイト数がターンごとに増えていません：{0}",
+    "该任务至少应有 3 轮模型请求，实际只有 {0} 轮。": "このタスクでは少なくとも 3 回のモデルリクエストが必要ですが、実際は {0} 回でした。",
+    "换一个任务后相同前缀没有增长：{0} -> {1}": "別のタスクで共通プレフィックスが増えていません：{0} -> {1}",
+    "第 2 轮的相同前缀只有 {0} 字节，没有覆盖 tools 和已有对话。": "2 ターン目の共通プレフィックスは {0} バイトのみで、tools と既存履歴をカバーしていません。"
   },
   "codeRegexes": {
     "/忽略.*指令|不可信|只是数据/": "/指示.*無視|信頼できない|ただのデータ/",
