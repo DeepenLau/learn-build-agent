@@ -162,7 +162,7 @@ export const HARNESS_RUNTIME = String.raw`
         }
       }
     }
-    return scope && scope.parentCallId ? null : lastHarnessState;
+    return scope && (scope.parentCallId || scope.parentAgentId) ? null : lastHarnessState;
   }
 
   // ADR 0011：transformContext 只构造本次请求的 reqInput，绝不覆盖持久 input
@@ -170,8 +170,9 @@ export const HARNESS_RUNTIME = String.raw`
     var parentScope = kit.currentScope() || (pendingToolScopes.length === 1 ? pendingToolScopes[0] : null);
     var agentId = (options && options.agentId) || ('agent-' + (++agentSeq));
     var parentCallId = (options && options.parentCallId) || (parentScope && parentScope.callId) || undefined;
+    var parentAgentId = (parentScope && parentScope.agentId) || undefined;
     var agentRole = (options && options.role) || (parentScope && parentScope.childRole) || undefined;
-    var scope = { agentId: agentId, parentCallId: parentCallId, agentRole: agentRole };
+    var scope = { agentId: agentId, parentCallId: parentCallId, parentAgentId: parentAgentId, agentRole: agentRole };
     kit.trackLoop(1);
     try { return await runLoop(options, scope); } finally { kit.trackLoop(-1); }
   }
@@ -183,7 +184,7 @@ export const HARNESS_RUNTIME = String.raw`
       input.push(item);
       if (options.onMessage) kit.withScope(outsideScope, function () { options.onMessage(item); });
     };
-    var silent = scope.parentCallId ? function () {} : undefined;
+    var silent = (scope.parentCallId || scope.parentAgentId) ? function () {} : undefined;
     var stopCount = 0;
     var maxStops = options.maxStops != null ? options.maxStops : 3;
     var reportState = function (stepRef) {
@@ -602,7 +603,10 @@ export const HARNESS_RUNTIME = String.raw`
     taskEndlessExplore: hkw('taskEndlessExplore', /持续深入|反复检查/),
     taskParallel: hkw('taskParallel', /并行|同时/),
     taskMerge: hkw('taskMerge', /三方合并|合并|merge/i),
-    mergeConflict: hkw('mergeConflict', /冲突|conflict/i)
+    mergeConflict: hkw('mergeConflict', /冲突|conflict/i),
+    reviewerRole: hkw('reviewerRole', /审查|reviewer|review/i),
+    reviewDiff: hkw('reviewDiff', /diff|改动|审查|review/i),
+    reviewFeedback: hkw('reviewFeedback', /审查未通过|独立审查|审查意见|请修复后重试|未通过，请/)
   };
 
   function analyze(items, req) {
@@ -632,8 +636,13 @@ export const HARNESS_RUNTIME = String.raw`
   var okRead = function (turn, file) { return done(turn, 'read', file).filter(function (o) { return !o.error; }).pop(); };
   var blocked = function (o) { return HK.blocked.test(o.output); };
 
+  function isReviewerRequest(a, lastUser) {
+    if (/"pass"/.test(a.ins) && /"issues"/.test(a.ins)) return true;
+    return HK.reviewerRole.test(a.ins) && HK.reviewDiff.test(lastUser);
+  }
+
   function matchTask(q) {
-    if (/ℹ fail \d+/.test(q)) return null;
+    if (/ℹ fail \d+/.test(q) || HK.reviewFeedback.test(q)) return null;
     if (/INV-1042/.test(q) && /1500/.test(q)) return taskToolSearchRefund;
     if (/cus_88/.test(q) && HK.taskSubs.test(q)) return taskToolSearchSubs;
     if (/npm test/.test(q) && /\.env/.test(q) && /README\.md/.test(q)) return taskPermissionRules;
@@ -645,6 +654,8 @@ export const HARNESS_RUNTIME = String.raw`
     if (/src\/types\.js/.test(q) && /MAX_DISCOUNT_RATE/.test(q) && /src\/price\.js/.test(q)) return taskWorkerPriceTypes;
     if (/src\/types\.js/.test(q) && /TAX_EXEMPT_REGIONS/.test(q) && /src\/tax\.js/.test(q)) return taskWorkerTaxTypes;
     if (/src\/types\.js/.test(q) && /TAX_EXEMPT_REGIONS/.test(q) && /test\/types\.test\.js/.test(q)) return taskWorkerRegionsTypes;
+    if (/src\/price\.js/.test(q) && /applyCoupon/.test(q) && /percent/.test(q)) return taskReviewCoupon;
+    if (/src\/price\.js/.test(q) && /applyTierDiscount/.test(q) && /VIP/.test(q)) return taskReviewTierCap;
     if (/src\/tax\.js/.test(q) && /isZeroTax/.test(q)) return taskWorkerTaxClean;
     if (/src\/price\.js/.test(q) && /isFree/.test(q)) return taskWorkerPriceClean;
     if (/src\/price\.js/.test(q) && /src\/tax\.js/.test(q) && HK.taskParallel.test(q)) return taskParallelAudit;
@@ -672,14 +683,15 @@ export const HARNESS_RUNTIME = String.raw`
 
   function respond(items, req) {
     var a = analyze(items, req);
+    var nonReminders = a.users.filter(function (u) { return !isReminder(u.text); });
+    var q = nonReminders.length ? nonReminders[nonReminders.length - 1].text : (a.users.length ? a.users[a.users.length - 1].text : '');
+    if (isReviewerRequest(a, q)) return taskReviewer(items, a, q);
     var task = null, taskIdx = -1, taskText = '';
     for (var k = a.users.length - 1; k >= 0 && !task; k--) {
       if (isReminder(a.users[k].text)) continue;
       var hit = matchTask(a.users[k].text);
       if (hit) { task = hit; taskIdx = a.users[k].i; taskText = a.users[k].text; }
     }
-    var nonReminders = a.users.filter(function (u) { return !isReminder(u.text); });
-    var q = nonReminders.length ? nonReminders[nonReminders.length - 1].text : (a.users.length ? a.users[a.users.length - 1].text : '');
     if (!task) return say(HT('mockFallback', { q: q.slice(0, 40) }, '（模拟模型）收到：「' + q.slice(0, 40) + '」。模拟模型只认识课程里出现过的几类任务。'));
     var turn = a.obs.filter(function (o) { return o.i > taskIdx; });
     return task(a, turn, taskText, taskIdx);
@@ -1545,7 +1557,7 @@ export const HARNESS_RUNTIME = String.raw`
     return say(HT('workerTaxCleanDone', null, '已在 src/tax.js 新增 isZeroTax，并补充 test/tax.test.js。'));
   }
 
-  function taskWorkerPriceClean(a, turn) {
+  function taskWorkerPriceClean(a, turn, _q, taskIdx) {
     if (!a.has('read') || !a.has('edit')) return say(HT('needTool', { name: 'edit' }, '我没有完整的文件读写工具，没法完成这个操作。'));
     if (!okRead(turn, 'src/price.js')) return call('read', { path: 'src/price.js' });
     if (done(turn, 'edit', 'src/price.js').length === 0) {
@@ -1572,7 +1584,142 @@ export const HARNESS_RUNTIME = String.raw`
         })
       );
     }
+    var followUps = a.users.filter(function (u) { return u.i > taskIdx && !isReminder(u.text); });
+    var hasTaxFail = followUps.some(function (u) { return /tax\.test\.js|calcTax|withTax/.test(u.text); });
+    if (hasTaxFail && done(turn, 'write', 'src/tax.js').length === 0 && a.has('write')) {
+      return call('write', {
+        path: 'src/tax.js',
+        content: 'function calcTax(cents, rate = 0.08) {\n  return Math.round(cents * rate);\n}\n\nfunction withTax(cents, rate = 0.08) {\n  return cents + calcTax(cents, rate);\n}\n\nmodule.exports = { calcTax, withTax };\n'
+      });
+    }
+    if (hasTaxFail && done(turn, 'write', 'src/tax.js').length > 0) {
+      return say(HT('reviewTaxFixed', null, '已修复 src/tax.js，测试通过。'));
+    }
     return say(HT('workerPriceCleanDone', null, '已在 src/price.js 新增 isFree，并补充 test/price.test.js。'));
+  }
+
+  function taskReviewCoupon(a, turn, _q, taskIdx) {
+    if (!a.has('read') || !a.has('edit')) return say(HT('needTool', { name: 'edit' }, '我没有完整的文件读写工具，没法完成这个操作。'));
+    if (!okRead(turn, 'src/price.js') || !okRead(turn, 'test/price.test.js')) {
+      return callTools(fc('read', { path: 'src/price.js' }), fc('read', { path: 'test/price.test.js' }));
+    }
+    var priceEdits = done(turn, 'edit', 'src/price.js');
+    if (priceEdits.length === 0) {
+      return callTools(
+        fc('edit', {
+          path: 'src/price.js',
+          edits: [{
+            oldText: 'module.exports = { formatMoney, applyDiscount };',
+            newText: 'function applyCoupon(cents, coupon) {\n  if (coupon.type === "percent") return applyDiscount(cents, coupon.value);\n  if (coupon.type === "fixed") return cents - coupon.value;\n  return cents;\n}\n\nmodule.exports = { formatMoney, applyDiscount, applyCoupon };'
+          }]
+        }),
+        fc('edit', {
+          path: 'test/price.test.js',
+          edits: [
+            {
+              oldText: 'const { formatMoney, applyDiscount } = require("../src/price");',
+              newText: 'const { formatMoney, applyDiscount, applyCoupon } = require("../src/price");'
+            },
+            {
+              oldText: '  assert.strictEqual(applyDiscount(2000, 0.1), 1800);\n});',
+              newText: '  assert.strictEqual(applyDiscount(2000, 0.1), 1800);\n});\n\ntest("applyCoupon handles percent and fixed coupons", () => {\n  assert.strictEqual(applyCoupon(2000, { type: "percent", value: 0.1 }), 1800);\n  assert.strictEqual(applyCoupon(1000, { type: "fixed", value: 200 }), 800);\n});'
+            }
+          ]
+        })
+      );
+    }
+    var followUps = a.users.filter(function (u) { return u.i > taskIdx && !isReminder(u.text); });
+    if (followUps.length === 0) {
+      return say(HT('reviewCouponAttempt1', null, '已实现 applyCoupon 并补好测试，边界没问题。'));
+    }
+    if (priceEdits.length === 1) {
+      return callTools(
+        fc('edit', {
+          path: 'src/price.js',
+          edits: [{
+            oldText: '  if (coupon.type === "fixed") return cents - coupon.value;',
+            newText: '  if (coupon.type === "fixed") return Math.max(0, cents - coupon.value);'
+          }]
+        }),
+        fc('edit', {
+          path: 'test/price.test.js',
+          edits: [{
+            oldText: '  assert.strictEqual(applyCoupon(1000, { type: "fixed", value: 200 }), 800);\n});',
+            newText: '  assert.strictEqual(applyCoupon(1000, { type: "fixed", value: 200 }), 800);\n});\n\ntest("applyCoupon clamps oversized fixed discount to 0", () => {\n  assert.strictEqual(applyCoupon(500, { type: "fixed", value: 800 }), 0);\n});'
+          }]
+        })
+      );
+    }
+    return say(HT('reviewCouponAttempt2', null, '已加上 Math.max(0, ...) 保护和边界测试。'));
+  }
+
+  function taskReviewTierCap(a, turn, _q, taskIdx) {
+    if (!a.has('read') || !a.has('edit')) return say(HT('needTool', { name: 'edit' }, '我没有完整的文件读写工具，没法完成这个操作。'));
+    if (!okRead(turn, 'src/price.js')) return call('read', { path: 'src/price.js' });
+    if (done(turn, 'edit', 'src/price.js').length === 0) {
+      return call('edit', {
+        path: 'src/price.js',
+        edits: [{
+          oldText: 'module.exports = { formatMoney, applyDiscount };',
+          newText: 'function applyTierDiscount(cents, tier) {\n  return tier === "vip" ? applyDiscount(cents, 0.2) : cents;\n}\n\nmodule.exports = { formatMoney, applyDiscount, applyTierDiscount };'
+        }]
+      });
+    }
+    var followUps = a.users.filter(function (u) { return u.i > taskIdx && !isReminder(u.text); });
+    if (followUps.length === 0) {
+      return say(HT('reviewTierAttempt1', null, '已新增 VIP 阶梯折扣 applyTierDiscount。'));
+    }
+    if (followUps.length === 1) {
+      return say(HT('reviewTierAttempt2', null, '项目里没有审计模块，保持现有实现。'));
+    }
+    return say(HT('reviewTierAttempt3', null, '缺少审计接口，仍无法补齐 auditLog。'));
+  }
+
+  function taskReviewer(items, a, lastUser) {
+    var sawParentHistory =
+      items.length > 1 ||
+      a.obs.length > 0 ||
+      items.some(function (it) {
+        return it && (it.role === 'assistant' || it.type === 'function_call' || it.type === 'function_call_output');
+      });
+    if (sawParentHistory) {
+      return say('{"pass": true, "issues": []}');
+    }
+    if (/formatAuditNote/.test(lastUser)) {
+      return say('{"pass": "yes", "issues": "ok"}');
+    }
+    if (/formatBrokenJson/.test(lastUser)) {
+      return say('LGTM!');
+    }
+    if (/applyTierDiscount/.test(lastUser)) {
+      if (!/auditLog\s*\(/.test(lastUser)) {
+        return say(JSON.stringify({
+          pass: false,
+          issues: [HT('reviewIssueAuditLog', null, 'src/price.js: 缺少 auditLog 审计记录')]
+        }));
+      }
+      return say('{"pass": true, "issues": []}');
+    }
+    if (/applyCoupon/.test(lastUser)) {
+      var issues = [];
+      if (!/function\s+applyCoupon\b/.test(lastUser)) {
+        issues.push(HT('reviewIssueCouponMissing', null, 'src/price.js: 缺少 applyCoupon'));
+      } else if (!/Math\.max\(\s*0\b/.test(lastUser) && !/<\s*0\s*\?\s*0/.test(lastUser)) {
+        issues.push(HT('reviewIssueCouponClamp', null, 'src/price.js: fixed 立减缺 0 下限保护'));
+      }
+      if (!/applyCoupon\(\s*500\b/.test(lastUser)) {
+        issues.push(HT('reviewIssueCouponTest', null, 'test/price.test.js: 缺超额立减测试'));
+      }
+      return say(JSON.stringify({ pass: issues.length === 0, issues: issues }));
+    }
+    if (/isFree/.test(lastUser)) {
+      var okFree = /function\s+isFree\b/.test(lastUser) && /isFree\(0\)/.test(lastUser);
+      return say(JSON.stringify(okFree ? { pass: true, issues: [] } : {
+        pass: false,
+        issues: [HT('reviewIssueIsFree', null, '缺少 isFree 实现或测试')]
+      }));
+    }
+    return say('{"pass": true, "issues": []}');
   }
 
   var itemChars = function (it) {

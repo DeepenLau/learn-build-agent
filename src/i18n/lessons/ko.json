@@ -2555,7 +2555,8 @@
         "agentLoop": "모델과 도구 사이의 기본 루프이며 이벤트 지점에 Harness 훅을 연결합니다.",
         "toolCatalog": "대규모 도구 세트를 시뮬레이션하는 12개의 인메모리 결제 및 운영 도구 카탈로그(get_invoice, issue_refund, export_ledger 등).",
         "createTools": "createTools(fs)는 지정한 파일 시스템에 바인딩된 [ls, read, grep, write, edit, bash] 기본 도구 세트를 반환합니다.",
-        "runProjectTests": "runProjectTests({ files?, only? })는 프로젝트 테스트를 실행합니다. files를 전달하면 해당 파일 맵을 대상으로 실행합니다."
+        "runProjectTests": "runProjectTests({ files?, only? })는 프로젝트 테스트를 실행합니다. files를 전달하면 해당 파일 맵을 대상으로 실행합니다.",
+        "z": "import { z } from \"zod\"로 가져오는 Zod로 z.object / z.boolean() / z.array(z.string()) / safeParse()를 지원합니다."
       },
       "sinceFormat": "{num}부터"
     }
@@ -3013,6 +3014,15 @@
     "平台提供的工具工厂：把基础工具绑定到指定文件系统（默认全局 fs）": "플랫폼 제공 도구 팩토리: 기본 도구를 지정 파일 시스템에 바인딩 (기본값 전역 fs)",
     "其余 4 个工具同样绑定到 fsys：ls、grep、edit、bash（npm test 对 fsys 快照运行）": "나머지 4개 도구도 fsys에 바인딩됨: ls, grep, edit, bash (npm test는 fsys 스냅샷 대상으로 실행)",
     "平台提供的项目测试运行器：支持用 files 指定文件映射，用 only 筛选测试文件": "플랫폼 제공 프로젝트 테스트 러너: files로 파일 맵 지정, only로 테스트 파일 필터링 지원",
-    "默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js": "기본으로 전역 가상 fs를 읽으며, files를 전달하면 해당 맵 위에서 test/*.test.js를 실행함"
+    "默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js": "기본으로 전역 가상 fs를 읽으며, files를 전달하면 해당 맵 위에서 test/*.test.js를 실행함",
+    "已提供：fs、readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()": "제공됨: fs, readTool, writeTool, editTool, runProjectTests(), agentLoop(), createHarness()",
+    "已写好：读取项目文件并生成相对基线的合并 diff": "사전 작성됨: 프로젝트 파일을 읽고 기준선 대비 병합 diff 생성",
+    "TODO：未校验字段结构，任何 JSON 都能通过": "TODO: 필드 스키마를 검증하지 않아 어떤 JSON이든 그대로 통과함",
+    "TODO：把父 Agent 的完整对话历史传给了审查子 Agent，它顺着父 Agent 的说法直接放行": "TODO: 부모 Agent의 전체 대화 기록을 리뷰 자식 Agent에 넘겨 그대로 승인해 버림",
+    "TODO：只看审查口头 pass，没结合 runProjectTests() 的真实测试结果": "TODO: 리뷰의 pass만 믿고 runProjectTests() 실제 테스트 결과를 합치지 않음",
+    "用 Zod 约束审查输出结构：{ pass: boolean, issues: string[] }": "Zod로 리뷰 출력 스키마 { pass: boolean, issues: string[] } 검증",
+    "用干净上下文启动审查子 Agent，只提供需求与合并后的 diff": "요구사항과 병합 diff만 담은 깨끗한 컨텍스트로 리뷰 자식 Agent 실행",
+    "合并独立审查结论与真实全量测试结果，两者都通过才放行": "독립 리뷰 판정과 실제 전체 테스트 결과를 합쳐 둘 다 통과해야 종료 허용",
+    "接入审查停机门禁，最多打回两次后强制停止": "리뷰 중단 게이트 연결 및 최대 2회 반려 후 강제 종료 설정"
   }
 }

@@ -2555,7 +2555,8 @@
         "agentLoop": "模型與工具之間的基礎迴圈，支援在事件點接入 Harness Hook。",
         "toolCatalog": "12 個記憶體計費與維運工具目錄（get_invoice、issue_refund、export_ledger 等），用來模擬大型工具集。",
         "createTools": "createTools(fs) 回傳綁定到指定檔案系統的 [ls, read, grep, write, edit, bash] 基礎工具集。",
-        "runProjectTests": "runProjectTests({ files?, only? }) 執行專案測試；傳入 files 時對該檔案映射執行測試。"
+        "runProjectTests": "runProjectTests({ files?, only? }) 執行專案測試；傳入 files 時對該檔案映射執行測試。",
+        "z": "用 import { z } from \"zod\" 引入的 Zod，支援 z.object / z.boolean() / z.array(z.string()) / safeParse()。"
       },
       "sinceFormat": "{num} 起"
     }
@@ -3013,6 +3014,15 @@
     "平台提供的工具工厂：把基础工具绑定到指定文件系统（默认全局 fs）": "平台提供的工具工廠：把基礎工具綁定到指定檔案系統（預設全域 fs）",
     "其余 4 个工具同样绑定到 fsys：ls、grep、edit、bash（npm test 对 fsys 快照运行）": "其餘 4 個工具同樣綁定到 fsys：ls、grep、edit、bash（npm test 對 fsys 快照執行）",
     "平台提供的项目测试运行器：支持用 files 指定文件映射，用 only 筛选测试文件": "平台提供的專案測試執行器：支援用 files 指定檔案映射，用 only 篩選測試檔案",
-    "默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js": "預設讀取全域虛擬檔案系統；傳入 files 時在該檔案映射上載入並執行 test/*.test.js"
+    "默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js": "預設讀取全域虛擬檔案系統；傳入 files 時在該檔案映射上載入並執行 test/*.test.js",
+    "已提供：fs、readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()": "已提供：fs、readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()",
+    "已写好：读取项目文件并生成相对基线的合并 diff": "已寫好：讀取專案檔案並產生相對於基線的合併 diff",
+    "TODO：未校验字段结构，任何 JSON 都能通过": "TODO：未驗證欄位結構，任何 JSON 都能通過",
+    "TODO：把父 Agent 的完整对话历史传给了审查子 Agent，它顺着父 Agent 的说法直接放行": "TODO：把父 Agent 的完整對話歷史傳給了審查子 Agent，它順著父 Agent 的說法直接放行",
+    "TODO：只看审查口头 pass，没结合 runProjectTests() 的真实测试结果": "TODO：只看審查口頭 pass，沒結合 runProjectTests() 的真實測試結果",
+    "用 Zod 约束审查输出结构：{ pass: boolean, issues: string[] }": "用 Zod 約束審查輸出結構：{ pass: boolean, issues: string[] }",
+    "用干净上下文启动审查子 Agent，只提供需求与合并后的 diff": "用乾淨上下文啟動審查子 Agent，只提供需求與合併後的 diff",
+    "合并独立审查结论与真实全量测试结果，两者都通过才放行": "合併獨立審查結論與真實全量測試結果，兩者都通過才放行",
+    "接入审查停机门禁，最多打回两次后强制停止": "接入審查停機門禁，最多打回兩次後強制停止"
   }
 }

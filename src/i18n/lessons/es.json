@@ -2555,7 +2555,8 @@
         "agentLoop": "Bucle base entre el modelo y las herramientas con puntos de evento para hooks del Harness.",
         "toolCatalog": "Catálogo en memoria de 12 herramientas de facturación y operaciones (get_invoice, issue_refund, export_ledger, etc.) para simular un conjunto grande de herramientas.",
         "createTools": "createTools(fs) devuelve las herramientas base [ls, read, grep, write, edit, bash] vinculadas al sistema de archivos indicado.",
-        "runProjectTests": "runProjectTests({ files?, only? }) ejecuta las pruebas del proyecto; pasa files para probar sobre un mapa de archivos aislado."
+        "runProjectTests": "runProjectTests({ files?, only? }) ejecuta las pruebas del proyecto; pasa files para probar sobre un mapa de archivos aislado.",
+        "z": "Zod importado con import { z } from \"zod\", con soporte para z.object / z.boolean() / z.array(z.string()) / safeParse()."
       },
       "sinceFormat": "desde {num}"
     }
@@ -3013,6 +3014,15 @@
     "平台提供的工具工厂：把基础工具绑定到指定文件系统（默认全局 fs）": "Fábrica de herramientas de la plataforma: vincula las herramientas base al sistema de archivos indicado (por defecto fs global)",
     "其余 4 个工具同样绑定到 fsys：ls、grep、edit、bash（npm test 对 fsys 快照运行）": "Las otras 4 herramientas también se vinculan a fsys: ls, grep, edit, bash (npm test corre sobre la instantánea de fsys)",
     "平台提供的项目测试运行器：支持用 files 指定文件映射，用 only 筛选测试文件": "Ejecutor de pruebas de la plataforma: admite files para un mapa de archivos y only para filtrar pruebas",
-    "默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js": "Lee el fs virtual global por defecto; si se pasa files, carga y ejecuta test/*.test.js sobre ese mapa"
+    "默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js": "Lee el fs virtual global por defecto; si se pasa files, carga y ejecuta test/*.test.js sobre ese mapa",
+    "已提供：fs、readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()": "Provisto: fs, readTool, writeTool, editTool, runProjectTests(), agentLoop(), createHarness()",
+    "已写好：读取项目文件并生成相对基线的合并 diff": "Preescrito: lee los archivos del proyecto y genera el diff combinado respecto a la base",
+    "TODO：未校验字段结构，任何 JSON 都能通过": "TODO: no valida el esquema, así que cualquier JSON pasa sin control",
+    "TODO：把父 Agent 的完整对话历史传给了审查子 Agent，它顺着父 Agent 的说法直接放行": "TODO: pasa todo el historial del agente padre al revisor hijo, que aprueba sin cuestionar",
+    "TODO：只看审查口头 pass，没结合 runProjectTests() 的真实测试结果": "TODO: confía solo en pass del revisor sin combinar el resultado real de runProjectTests()",
+    "用 Zod 约束审查输出结构：{ pass: boolean, issues: string[] }": "Validar con Zod la estructura de revisión: { pass: boolean, issues: string[] }",
+    "用干净上下文启动审查子 Agent，只提供需求与合并后的 diff": "Lanzar el subagente revisor con contexto limpio: solo el requisito y el diff combinado",
+    "合并独立审查结论与真实全量测试结果，两者都通过才放行": "Combinar el veredicto independiente con las pruebas completas reales; aprobar solo si ambos pasan",
+    "接入审查停机门禁，最多打回两次后强制停止": "Conectar la puerta de revisión y limitar las devoluciones a un máximo de 2"
   }
 }

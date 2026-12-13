@@ -2555,7 +2555,8 @@
         "agentLoop": "モデルとツールをつなぐ基本ループ。イベント点で Harness フックを接続できます。",
         "toolCatalog": "大規模ツールセットを模擬した 12 個のインメモリ課金・運用ツールカタログ（get_invoice、issue_refund、export_ledger など）。",
         "createTools": "createTools(fs) は指定したファイルシステムに紐づく [ls, read, grep, write, edit, bash] の基本ツール群を返します。",
-        "runProjectTests": "runProjectTests({ files?, only? }) はプロジェクトのテストを実行します。files を渡すとそのファイルマップ上で実行します。"
+        "runProjectTests": "runProjectTests({ files?, only? }) はプロジェクトのテストを実行します。files を渡すとそのファイルマップ上で実行します。",
+        "z": "import { z } from \"zod\" で読み込む Zod。z.object / z.boolean() / z.array(z.string()) / safeParse() に対応。"
       },
       "sinceFormat": "{num} から"
     }
@@ -3013,6 +3014,15 @@
     "平台提供的工具工厂：把基础工具绑定到指定文件系统（默认全局 fs）": "プラットフォーム提供のツールファクトリ：基本ツールを指定ファイルシステムに紐づける（既定はグローバル fs）",
     "其余 4 个工具同样绑定到 fsys：ls、grep、edit、bash（npm test 对 fsys 快照运行）": "残り 4 つのツールも fsys に紐づく：ls、grep、edit、bash（npm test は fsys スナップショット上で実行）",
     "平台提供的项目测试运行器：支持用 files 指定文件映射，用 only 筛选测试文件": "プラットフォーム提供のプロジェクトテストランナー：files でファイルマップ指定、only でテスト絞り込み可能",
-    "默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js": "既定ではグローバル仮想 fs を読み込む。files を渡すとそのマップ上で test/*.test.js を実行する"
+    "默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js": "既定ではグローバル仮想 fs を読み込む。files を渡すとそのマップ上で test/*.test.js を実行する",
+    "已提供：fs、readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()": "提供済み：fs、readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()",
+    "已写好：读取项目文件并生成相对基线的合并 diff": "実装済み：プロジェクトファイルを読み込み、ベースラインとの統合 diff を生成",
+    "TODO：未校验字段结构，任何 JSON 都能通过": "TODO：フィールド構造を検証しておらず、どんな JSON でも通ってしまう",
+    "TODO：把父 Agent 的完整对话历史传给了审查子 Agent，它顺着父 Agent 的说法直接放行": "TODO：親 Agent の全会話履歴をレビュー子 Agent に渡しているため、言い分に流されて素通しする",
+    "TODO：只看审查口头 pass，没结合 runProjectTests() 的真实测试结果": "TODO：レビューの pass だけを見て、runProjectTests() の実テスト結果と組み合わせていない",
+    "用 Zod 约束审查输出结构：{ pass: boolean, issues: string[] }": "Zod でレビュー出力構造 { pass: boolean, issues: string[] } を検証する",
+    "用干净上下文启动审查子 Agent，只提供需求与合并后的 diff": "要件と統合 diff だけのクリーンなコンテキストでレビュー子 Agent を起動する",
+    "合并独立审查结论与真实全量测试结果，两者都通过才放行": "独立レビュー結果と実際の全テスト結果を統合し、両方合格したときだけ終了を許可する",
+    "接入审查停机门禁，最多打回两次后强制停止": "レビュー停止ゲートを接続し、差し戻しは最大 2 回で強制停止する"
   }
 }

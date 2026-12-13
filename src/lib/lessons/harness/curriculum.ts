@@ -79,7 +79,7 @@ export const harnessCurriculum: ChapterOutline[] = [
     lessons: [
       ['6.1', 'Overlay Worktree：隔离并行修改', 'overlay-worktree'],
       ['6.2', '文件级三方合并与冲突报告', 'three-way-merge'],
-      ['6.3', '独立审查闭环'],
+      ['6.3', '独立审查闭环', 'review-loop'],
     ],
   },
   {

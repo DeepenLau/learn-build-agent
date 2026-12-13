@@ -2555,7 +2555,8 @@
         "agentLoop": "Base loop between model and tools with event points for Harness hooks.",
         "toolCatalog": "An in-memory catalog of 12 billing and ops tools (get_invoice, issue_refund, export_ledger, etc.) simulating a large toolset.",
         "createTools": "createTools(fs) returns the base [ls, read, grep, write, edit, bash] tools bound to the given filesystem.",
-        "runProjectTests": "runProjectTests({ files?, only? }) runs project tests; pass files to test against an overlay file map."
+        "runProjectTests": "runProjectTests({ files?, only? }) runs project tests; pass files to test against an overlay file map.",
+        "z": "Zod imported via import { z } from \"zod\", supporting z.object / z.boolean() / z.array(z.string()) / safeParse()."
       },
       "sinceFormat": "since {num}"
     }
@@ -3013,6 +3014,15 @@
     "平台提供的工具工厂：把基础工具绑定到指定文件系统（默认全局 fs）": "Platform tool factory: binds base tools to the given filesystem (defaults to global fs)",
     "其余 4 个工具同样绑定到 fsys：ls、grep、edit、bash（npm test 对 fsys 快照运行）": "The other 4 tools are also bound to fsys: ls, grep, edit, bash (npm test runs against fsys snapshot)",
     "平台提供的项目测试运行器：支持用 files 指定文件映射，用 only 筛选测试文件": "Platform project test runner: pass files for an overlay map and only to filter test files",
-    "默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js": "Reads the global virtual fs by default; when files is passed, loads and runs test/*.test.js against it"
+    "默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js": "Reads the global virtual fs by default; when files is passed, loads and runs test/*.test.js against it",
+    "已提供：fs、readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()": "Provided: fs, readTool, writeTool, editTool, runProjectTests(), agentLoop(), createHarness()",
+    "已写好：读取项目文件并生成相对基线的合并 diff": "Pre-written: read project files and build the merged diff against baseline",
+    "TODO：未校验字段结构，任何 JSON 都能通过": "TODO: schema is not validated, so any JSON passes through",
+    "TODO：把父 Agent 的完整对话历史传给了审查子 Agent，它顺着父 Agent 的说法直接放行": "TODO: passes full parent conversation history to the reviewer child, so it rubber-stamps the change",
+    "TODO：只看审查口头 pass，没结合 runProjectTests() 的真实测试结果": "TODO: trusts the reviewer pass alone without combining runProjectTests() results",
+    "用 Zod 约束审查输出结构：{ pass: boolean, issues: string[] }": "Validate reviewer output shape with Zod: { pass: boolean, issues: string[] }",
+    "用干净上下文启动审查子 Agent，只提供需求与合并后的 diff": "Spawn the reviewer child with a clean context containing only the requirement and merged diff",
+    "合并独立审查结论与真实全量测试结果，两者都通过才放行": "Combine independent review verdict with real full test results; allow stop only when both pass",
+    "接入审查停机门禁，最多打回两次后强制停止": "Attach the review stop gate and cap send-backs at 2 before forcing a stop"
   }
 }

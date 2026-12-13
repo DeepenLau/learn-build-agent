@@ -487,6 +487,10 @@ test('agent-harness 每一课已提供的函数都能预览，卡片代码都能
   const overlayCard = providedPreviews(merge62).find((p) => p.name === 'createOverlayFs');
   assert.equal(overlayCard?.from?.id, 'overlay-worktree');
   assert.match(overlayCard?.code ?? '', /function createOverlayFs/);
+  const review63 = course.lessons['review-loop'];
+  assert.ok(review63, 'agent-harness 缺少 6.3 review-loop 课时');
+  const zodCard = providedPreviews(review63).find((p) => p.name === 'z');
+  assert.ok(zodCard?.desc, '6.3 review-loop 缺少 z 的已提供说明');
 });
 
 test('agent-harness 的 createHarness 链式组合 afterToolCall、合并多条 onStop 原因，并默认 3 次续跑上限', async () => {

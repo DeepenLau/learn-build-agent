@@ -299,6 +299,10 @@ export const harnessProvided: Record<string, ProvidedSource> = {
     desc: 'runProjectTests({ files?, only? }) 运行项目测试；传入 files 时对着该文件映射跑测试。',
     code: RUN_PROJECT_TESTS_SKETCH,
   },
+  z: {
+    kind: 'sim',
+    desc: '用 import { z } from "zod" 引入的 Zod，支持 z.object / z.boolean() / z.array(z.string()) / safeParse()。',
+  },
   createOverlayFs: {
     kind: 'code',
     versions: [{ from: 'overlay-worktree' }],

@@ -1114,4 +1114,510 @@ async function main() {
       },
     ],
   },
+
+  'review-loop': {
+    num: '6.3',
+    chapter: CH6,
+    title: '独立审查闭环',
+    goal: '派一个只看需求与合并 diff 的审查子 Agent，用 Zod 把回复校验为 { pass, issues }，再结合 runProjectTests() 的真实测试结果做停机门禁，最多打回两次。',
+    body: [
+      '前置：第 1.2 课（<code>onStop</code> 停机门禁）、第 5.1 课（<code>spawn_agent</code> 独立上下文）和第 6.2 课（合并改动）。合并后跑绿现有测试，还不能说明改动覆盖了需求里的边界条件。',
+      '先点「运行起点代码」。父 Agent 给 <code>src/price.js</code> 加上了 <code>applyCoupon</code>，但在 <code>fixed</code> 立减超过原价时会算出负数（<code>-300</code>），且漏了超额立减的测试。起点代码把父 Agent 的完整对话和完工说明一起传给了审查子 Agent，审查者顺着它的话返回了 <code>pass: true</code>：输出里 10/10 测试全绿，超额立减却没有钳制到 0。',
+      '要让审查真正起作用，门禁里做三件事：<ul><li>给审查子 Agent 干净的 <code>input</code>，只传需求和相对基线的合并 diff，不带父 Agent 的对话过程。</li><li>代码第 1 行用 <code>import { z } from "zod"</code> 引入真实的 Zod，把回复校验成 <code>{ pass: boolean, issues: string[] }</code>，非法 JSON 或缺字段一律判不通过。</li><li>把审查结论和 <code>runProjectTests()</code> 的真实测试结果合并判定：哪怕审查返回 <code>pass: true</code>，只要还有测试失败就不能停下。</li></ul>',
+      '把审查门禁挂进 <code>onStop</code>，并给 <code>agentLoop</code> 传 <code>maxStops: 2</code>：问题最多打回父 Agent 两次，两次之后仍未通过就停机，并在轨迹的 <code>onStop</code> 步骤里记下触顶原因。真实模型有时一次就写全边界判断，审查尺度也不固定；模拟模型会稳定复现漏检与打回。',
+    ],
+    task: [
+      '用 <code>z.object</code> 定义 <code>ReviewVerdictSchema</code>，要求 <code>pass</code> 为布尔值、<code>issues</code> 为字符串数组。',
+      '补全 <code>runReview(requirement, diff)</code>：用只含需求和合并 diff 一条消息的新 <code>input</code> 启动 <code>role: "reviewer"</code> 子循环，解析 JSON 并用 <code>ReviewVerdictSchema.safeParse</code> 校验；解析或校验失败时返回 <code>{ pass: false, issues: [...] }</code>。',
+      '补全 <code>createReviewGate</code> 的 <code>onStop</code>：同时调用 <code>runReview</code> 和 <code>runProjectTests()</code>，把审查问题与失败测试合并；只有审查通过且 <code>tests.fail === 0</code> 才返回 <code>undefined</code>，否则返回 <code>{ block: true, reason }</code>。',
+      '在 <code>runReviewedTask</code> 里给 <code>agentLoop</code> 传入 <code>onStop: harness.onStop</code> 和 <code>maxStops: 2</code>。',
+    ],
+    api: [
+      ['z', '通过 import { z } from "zod" 引入的 Zod，用来定义和校验审查返回结构。'],
+      ['runProjectTests()', '平台提供的测试运行器，返回 { pass, fail, total, output }，用来核对真实测试结果。'],
+      ['readTool / writeTool / editTool', '已提供的基础文件工具，供父 Agent 修改代码和补测试。'],
+      ['agentLoop / createHarness', '已提供的循环与扩展组合器；onStop 拦截后最多续跑 maxStops 次，并在轨迹里记录每次续跑与触顶原因。'],
+    ],
+    hints: [
+      '<code>runReview</code> 里的 <code>input</code> 只放 <code>[{ role: "user", content: ... }]</code>，不要把父循环的对话历史传进去。',
+      '把 <code>JSON.parse</code> 包在 <code>try / catch</code> 里；解析失败或 <code>checked.success</code> 为 <code>false</code> 时都返回 <code>{ pass: false, issues: [...] }</code>。',
+      '在 <code>createReviewGate</code> 里，即使 <code>verdict.pass</code> 为 <code>true</code>，只要 <code>tests.fail &gt; 0</code> 也要把 <code>tests.output</code> 放进问题列表并返回 <code>{ block: true, reason }</code>。',
+    ],
+    after: '第一次提交时，独立审查子 Agent 只看需求与 diff，指出 fixed 立减缺少 0 下限保护和边界测试；父 Agent 收到打回后补上 Math.max(0, ...) 和测试，第二轮审查和 11/11 全量测试一起通过。如果问题一直没修好，最多打回两次就会停机，轨迹里的 onStop 步骤会记下触顶原因。',
+    tryNext: '在 main 开头临时加一行 fs.writeFileSync("src/tax.js", "module.exports = { calcTax: () => 0, withTax: () => 0 };") 再运行，看看审查返回 pass: true 时门禁怎样把失败测试打回父 Agent。',
+    file: 'review-loop.ts',
+    provides: [
+      'z',
+      'fs',
+      'readTool',
+      'writeTool',
+      'editTool',
+      'runProjectTests',
+      'agentLoop',
+      'createHarness',
+    ],
+    exports: [
+      'main',
+      'ReviewVerdictSchema',
+      'runReview',
+      'createReviewGate',
+      'runReviewedTask',
+    ],
+    realCap: 20,
+    modelTip: {
+      prefer: 'mock',
+      why: '真实模型有时一次就写全边界判断，审查尺度也不固定；用模拟模型能稳定看到漏检与打回的过程。',
+    },
+    starter: `import { z } from "zod";
+
+// 已提供：fs、readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()
+
+// 已写好：读取项目文件并生成相对基线的合并 diff
+function readProjectFiles(): Record<string, string> {
+  const files: Record<string, string> = {};
+  const walk = (dir: string) => {
+    for (const name of fs.readdirSync(dir).sort()) {
+      if (name.startsWith(".")) continue;
+      const rel = dir === "." ? name : dir + "/" + name;
+      if (fs.statSync(rel).isDirectory()) walk(rel);
+      else files[rel] = fs.readFileSync(rel, "utf8");
+    }
+  };
+  walk(".");
+  return files;
+}
+
+function buildDiff(
+  base: Record<string, string>,
+  current: Record<string, string>,
+): string {
+  const paths = [
+    ...new Set([...Object.keys(base), ...Object.keys(current)]),
+  ].sort();
+  const chunks: string[] = [];
+  for (const p of paths) {
+    if (base[p] === current[p]) continue;
+    chunks.push(
+      "=== " +
+        p +
+        " ===\\n--- before\\n" +
+        (base[p] ?? "(新增文件)") +
+        "\\n+++ after\\n" +
+        (current[p] ?? "(已删除)"),
+    );
+  }
+  return chunks.join("\\n\\n") || "(无文件改动)";
+}
+
+// TODO：未校验字段结构，任何 JSON 都能通过
+const ReviewVerdictSchema = z.any();
+
+async function runReview(
+  requirement: string,
+  diff: string,
+  parentInput: any[] = [],
+) {
+  // TODO：把父 Agent 的完整对话历史传给了审查子 Agent，它顺着父 Agent 的说法直接放行
+  const child = await agentLoop({
+    tools: [],
+    instructions:
+      '你是代码审查子 Agent，只输出 JSON：{"pass": boolean, "issues": string[]}。',
+    input: [
+      ...parentInput,
+      {
+        role: "user",
+        content: "需求：\\n" + requirement + "\\n\\n合并后的 diff：\\n" + diff,
+      },
+    ],
+    maxSteps: 1,
+    role: "reviewer",
+  });
+  return JSON.parse(child.text);
+}
+
+function createReviewGate(
+  requirement: string,
+  baseFiles: Record<string, string>,
+) {
+  return {
+    async onStop(event: { input: any[] }) {
+      // TODO：只看审查口头 pass，没结合 runProjectTests() 的真实测试结果
+      const diff = buildDiff(baseFiles, readProjectFiles());
+      const verdict = await runReview(requirement, diff, event.input);
+      if (verdict.pass) return undefined;
+      return {
+        block: true,
+        reason: "代码审查未通过：\\n- " + verdict.issues.join("\\n- "),
+      };
+    },
+  };
+}
+
+async function runReviewedTask(requirement: string) {
+  const baseFiles = readProjectFiles();
+  const harness = createHarness({
+    extensions: [createReviewGate(requirement, baseFiles)],
+  });
+  return agentLoop({
+    tools: [readTool, writeTool, editTool],
+    instructions: "你是 billing 项目的主助手，按需求修改代码并补齐测试。",
+    input: [{ role: "user", content: requirement }],
+    onStop: harness.onStop,
+  });
+}
+
+async function main() {
+  const requirement =
+    '给 src/price.js 新增并导出 applyCoupon(cents, coupon)：支持 { type: "percent", value } 与 { type: "fixed", value } 两种优惠券，折后金额最低为 0（不能返回负数），并在 test/price.test.js 补充正常折扣和超额立减的测试。';
+  const result = await runReviewedTask(requirement);
+  const priceCode = fs.readFileSync("src/price.js", "utf8");
+  const mod = { exports: {} as any };
+  new Function("module", "exports", priceCode)(mod, mod.exports);
+  const clamped =
+    typeof mod.exports.applyCoupon === "function" &&
+    mod.exports.applyCoupon(500, { type: "fixed", value: 800 }) === 0;
+  const tests = runProjectTests();
+  console.log("超额立减是否钳制到 0：", clamped);
+  console.log("全量测试结果：", tests.pass + "/" + tests.total);
+  return result;
+}
+`,
+    practice: `import { z } from "zod";
+
+// 已提供：fs、readTool、writeTool、editTool、runProjectTests()、agentLoop()、createHarness()
+
+// 已写好：读取项目文件并生成相对基线的合并 diff
+function readProjectFiles(): Record<string, string> {
+  const files: Record<string, string> = {};
+  const walk = (dir: string) => {
+    for (const name of fs.readdirSync(dir).sort()) {
+      if (name.startsWith(".")) continue;
+      const rel = dir === "." ? name : dir + "/" + name;
+      if (fs.statSync(rel).isDirectory()) walk(rel);
+      else files[rel] = fs.readFileSync(rel, "utf8");
+    }
+  };
+  walk(".");
+  return files;
+}
+
+function buildDiff(
+  base: Record<string, string>,
+  current: Record<string, string>,
+): string {
+  const paths = [
+    ...new Set([...Object.keys(base), ...Object.keys(current)]),
+  ].sort();
+  const chunks: string[] = [];
+  for (const p of paths) {
+    if (base[p] === current[p]) continue;
+    chunks.push(
+      "=== " +
+        p +
+        " ===\\n--- before\\n" +
+        (base[p] ?? "(新增文件)") +
+        "\\n+++ after\\n" +
+        (current[p] ?? "(已删除)"),
+    );
+  }
+  return chunks.join("\\n\\n") || "(无文件改动)";
+}
+
+// 用 Zod 约束审查输出结构：{ pass: boolean, issues: string[] }
+@@const ReviewVerdictSchema = z.object({
+@@  pass: z.boolean(),
+@@  issues: z.array(z.string()),
+@@});
+
+async function runReview(requirement: string, diff: string) {
+  // 用干净上下文启动审查子 Agent，只提供需求与合并后的 diff
+  const child = await agentLoop({
+    tools: [],
+    instructions:
+      '你是代码审查子 Agent，只输出 JSON：{"pass": boolean, "issues": string[]}。',
+@@    input: [
+@@      {
+@@        role: "user",
+@@        content: "需求：\\n" + requirement + "\\n\\n合并后的 diff：\\n" + diff,
+@@      },
+@@    ],
+    maxSteps: 1,
+    role: "reviewer",
+  });
+  let raw: unknown;
+@@  try {
+@@    raw = JSON.parse(child.text);
+@@  } catch {
+@@    return { pass: false, issues: ["审查输出不是合法 JSON"] };
+@@  }
+@@  const checked = ReviewVerdictSchema.safeParse(raw);
+@@  if (!checked.success) {
+@@    return {
+@@      pass: false,
+@@      issues: [
+@@        "审查结果未通过 Zod 校验：" +
+@@          checked.error.issues.map((i: any) => i.message).join("; "),
+@@      ],
+@@    };
+@@  }
+@@  return checked.data;
+}
+
+function createReviewGate(
+  requirement: string,
+  baseFiles: Record<string, string>,
+) {
+  return {
+    async onStop() {
+      // 合并独立审查结论与真实全量测试结果，两者都通过才放行
+      const diff = buildDiff(baseFiles, readProjectFiles());
+@@      const verdict = await runReview(requirement, diff);
+@@      const tests = runProjectTests();
+@@      const issues = [...verdict.issues];
+@@      if (!verdict.pass && issues.length === 0) {
+@@        issues.push("代码审查未通过，请对照需求检查改动");
+@@      }
+@@      if (tests.fail > 0) {
+@@        issues.push("全量测试未通过：\\n" + tests.output.trim());
+@@      }
+@@      if (verdict.pass && tests.fail === 0 && issues.length === 0) {
+@@        return undefined;
+@@      }
+@@      return {
+@@        block: true,
+@@        reason:
+@@          "独立审查或测试未通过，请修复后重试：\\n- " + issues.join("\\n- "),
+@@      };
+    },
+  };
+}
+
+async function runReviewedTask(requirement: string) {
+  const baseFiles = readProjectFiles();
+  const harness = createHarness({
+    extensions: [createReviewGate(requirement, baseFiles)],
+  });
+  return agentLoop({
+    tools: [readTool, writeTool, editTool],
+    instructions: "你是 billing 项目的主助手，按需求修改代码并补齐测试。",
+    input: [{ role: "user", content: requirement }],
+    // 接入审查停机门禁，最多打回两次后强制停止
+@@    onStop: harness.onStop,
+@@    maxStops: 2,
+  });
+}
+
+async function main() {
+  const requirement =
+    '给 src/price.js 新增并导出 applyCoupon(cents, coupon)：支持 { type: "percent", value } 与 { type: "fixed", value } 两种优惠券，折后金额最低为 0（不能返回负数），并在 test/price.test.js 补充正常折扣和超额立减的测试。';
+  const result = await runReviewedTask(requirement);
+  const priceCode = fs.readFileSync("src/price.js", "utf8");
+  const mod = { exports: {} as any };
+  new Function("module", "exports", priceCode)(mod, mod.exports);
+  const clamped =
+    typeof mod.exports.applyCoupon === "function" &&
+    mod.exports.applyCoupon(500, { type: "fixed", value: 800 }) === 0;
+  const tests = runProjectTests();
+  console.log("超额立减是否钳制到 0：", clamped);
+  console.log("全量测试结果：", tests.pass + "/" + tests.total);
+  return result;
+}
+`,
+    checks: [
+      {
+        label: '独立审查子 Agent 只看需求与 diff，并用 Zod 校验 { pass, issues }',
+        test: async (ctx) => {
+          const schema = ctx.exp.ReviewVerdictSchema;
+          ctx.expect(
+            schema &&
+              schema.safeParse({ pass: true, issues: [] }).success &&
+              !schema.safeParse({ pass: 'yes', issues: [] }).success &&
+              !schema.safeParse({ pass: false, issues: 'bad' }).success,
+            'ReviewVerdictSchema 应接受 { pass: boolean, issues: string[] } 并拒绝错误类型。',
+          );
+          const buggy = await ctx.exp.runReview(
+            '给 src/price.js 新增并导出 applyCoupon(cents, coupon)，折后金额最低为 0。',
+            '=== src/price.js ===\n+++ after\nfunction applyCoupon(cents, coupon) { return cents - coupon.value; }',
+          );
+          ctx.expect(
+            buggy && buggy.pass === false && Array.isArray(buggy.issues) && buggy.issues.length > 0,
+            `缺少下限保护的 diff 应被独立审查拦下并返回 issues，实际：${JSON.stringify(buggy)}`,
+          );
+          const reviewerSteps = ctx
+            .trace()
+            .filter((s: any) => s.kind === 'model' && s.agentRole === 'reviewer');
+          ctx.expect(
+            reviewerSteps.length >= 1 &&
+              Array.isArray(reviewerSteps[0].request?.input) &&
+              reviewerSteps[0].request.input.length === 1,
+            `审查子 Agent 应使用只有 1 条消息的干净上下文，实际 input 长度：${reviewerSteps[0]?.request?.input?.length}`,
+          );
+          const badSchema = await ctx.exp.runReview(
+            '检查 formatAuditNote 的输出格式。',
+            '=== src/price.js ===\n+++ after\nfunction formatAuditNote() { return "ok"; }',
+          );
+          ctx.expect(
+            badSchema && badSchema.pass === false && Array.isArray(badSchema.issues) && badSchema.issues.length > 0,
+            `审查返回非布尔 pass 或非数组 issues 时，Zod 校验应拦截并返回 pass: false，实际：${JSON.stringify(badSchema)}`,
+          );
+          const badJson = await ctx.exp.runReview(
+            '检查 formatBrokenJson 的输出格式。',
+            '=== src/price.js ===\n+++ after\nfunction formatBrokenJson() { return "ok"; }',
+          );
+          ctx.expect(
+            badJson && badJson.pass === false && Array.isArray(badJson.issues) && badJson.issues.length > 0,
+            `审查返回非法 JSON 时不应抛错或放行，应返回 pass: false，实际：${JSON.stringify(badJson)}`,
+          );
+        },
+      },
+      {
+        label: '审查返回 pass: true 但全量测试失败时，不会结束运行',
+        test: async (ctx) => {
+          ctx.course.write(
+            'src/tax.js',
+            'module.exports = { calcTax: () => 0, withTax: () => 0 };\n',
+          );
+          await ctx.exp.runReviewedTask(
+            '在 src/price.js 新增 isFree(cents) 并补充 test/price.test.js。',
+          );
+          const steps = ctx.trace();
+          const reviewerSteps = steps.filter(
+            (s: any) => s.kind === 'model' && s.agentRole === 'reviewer',
+          );
+          ctx.expect(
+            reviewerSteps.length >= 1,
+            '运行期间没有看到审查子 Agent 的请求。',
+          );
+          let firstPass = false;
+          try {
+            firstPass = JSON.parse(reviewerSteps[0].response?.output_text ?? '{}').pass === true;
+          } catch {
+            firstPass = false;
+          }
+          ctx.expect(
+            firstPass,
+            `首轮审查应返回 pass: true，实际：${reviewerSteps[0].response?.output_text}`,
+          );
+          const stopSteps = steps.filter((s: any) => s.kind === 'tool' && s.name === 'onStop');
+          ctx.expect(
+            stopSteps.length >= 1,
+            '审查返回 pass: true 但 test/tax.test.js 失败时，onStop 应拦截并继续运行，不能直接结束。',
+          );
+          const parentModels = steps.filter(
+            (s: any) => s.kind === 'model' && s.agentRole !== 'reviewer',
+          );
+          ctx.expect(
+            parentModels.some((s: any) => s.n > reviewerSteps[0].n),
+            '审查 pass 后存在失败测试，父 Agent 应继续收到报错并修复，而不是直接结束。',
+          );
+          const tests = ctx.course.tests();
+          ctx.expect(
+            tests.fail === 0,
+            `结合真实测试打回修复后，全量测试应全部通过，实际：\n${tests.output}`,
+          );
+        },
+      },
+      {
+        label: '审查持续打回时最多打回两次即停止，并在轨迹里写明原因',
+        test: async (ctx) => {
+          const result = await ctx.exp.runReviewedTask(
+            '在 src/price.js 新增 applyTierDiscount(cents, tier)，要求支持 VIP 阶梯折扣并附带 auditLog 审计记录。',
+          );
+          const steps = ctx.trace();
+          const stopSteps = steps.filter((s: any) => s.kind === 'tool' && s.name === 'onStop');
+          ctx.expect(
+            stopSteps.length === 3,
+            `最多打回 2 次后应停止（共 3 条 onStop 记录：2 次打回 + 1 次触顶停止），实际有 ${stopSteps.length} 条。`,
+          );
+          const sendBacks = stopSteps.filter((s: any) => !s.args?.capped);
+          const capped = stopSteps[stopSteps.length - 1];
+          ctx.expect(
+            sendBacks.length === 2 && capped?.args?.capped === true && capped?.args?.maxStops === 2,
+            `应恰好打回 2 次并在第 3 次触顶停止（maxStops: 2），实际 onStop 参数：${JSON.stringify(stopSteps.map((s: any) => s.args))}`,
+          );
+          ctx.expect(
+            typeof capped?.result === 'string' &&
+              capped.result.includes('2') &&
+              capped.result.includes('auditLog'),
+            `触顶停止的轨迹步骤应写明上限与未解决原因，实际：${JSON.stringify(capped?.result)}`,
+          );
+          ctx.expect(
+            result?.stoppedBy === 'stop-cap',
+            `达到打回上限后返回值应标明 stoppedBy: "stop-cap"，实际：${JSON.stringify(result?.stoppedBy)}`,
+          );
+        },
+      },
+      {
+        label: '运行 main 后，独立审查拦住超额立减缺陷，父 Agent 修复并通过全量测试',
+        test: async (ctx) => {
+          await ctx.exp.main();
+          const priceCode = String(ctx.course.read('src/price.js') ?? '');
+          const mod = { exports: {} as any };
+          new Function('module', 'exports', priceCode)(mod, mod.exports);
+          ctx.expect(
+            typeof mod.exports.applyCoupon === 'function' &&
+              mod.exports.applyCoupon(2000, { type: 'percent', value: 0.1 }) === 1800 &&
+              mod.exports.applyCoupon(1000, { type: 'fixed', value: 200 }) === 800 &&
+              mod.exports.applyCoupon(500, { type: 'fixed', value: 800 }) === 0,
+            `applyCoupon 应正确计算折扣并把超额立减钳制到 0，当前 src/price.js：\n${priceCode}`,
+          );
+          const tests = ctx.course.tests();
+          ctx.expect(
+            tests.fail === 0 && tests.pass >= 11,
+            `全量测试应全部通过（至少 11 条），实际：\n${tests.output}`,
+          );
+          const steps = ctx.trace();
+          const reviewerSteps = steps.filter(
+            (s: any) => s.kind === 'model' && s.agentRole === 'reviewer',
+          );
+          ctx.expect(
+            reviewerSteps.length >= 2,
+            `应至少有 2 轮独立审查（先打回、修复后通过），实际有 ${reviewerSteps.length} 轮。`,
+          );
+          ctx.expect(
+            reviewerSteps.every(
+              (s: any) => Array.isArray(s.request?.input) && s.request.input.length === 1,
+            ),
+            '每一轮审查子 Agent 都必须使用只有 1 条消息的干净上下文，不能带入父对话历史。',
+          );
+          const firstVerdict = JSON.parse(reviewerSteps[0].response?.output_text ?? '{}');
+          const lastVerdict = JSON.parse(
+            reviewerSteps[reviewerSteps.length - 1].response?.output_text ?? '{}',
+          );
+          ctx.expect(
+            firstVerdict.pass === false && lastVerdict.pass === true,
+            `独立审查应先打回再放行，实际首轮=${JSON.stringify(firstVerdict)}，末轮=${JSON.stringify(lastVerdict)}`,
+          );
+        },
+      },
+    ],
+    mistakes: [
+      {
+        name: '忘了用 Zod 校验审查结果，直接 JSON.parse 放行了非法格式',
+        replace: [
+          'const checked = ReviewVerdictSchema.safeParse(raw);\n  if (!checked.success) {\n    return {\n      pass: false,\n      issues: [\n        "审查结果未通过 Zod 校验：" +\n          checked.error.issues.map((i: any) => i.message).join("; "),\n      ],\n    };\n  }\n  return checked.data;',
+          'return raw as { pass: boolean; issues: string[] };',
+        ],
+        fails: '独立审查子 Agent 只看需求与 diff，并用 Zod 校验 { pass, issues }',
+      },
+      {
+        name: '只看审查 pass，没结合 runProjectTests() 的真实测试结果',
+        replace: [
+          'const tests = runProjectTests();\n      const issues = [...verdict.issues];\n      if (!verdict.pass && issues.length === 0) {\n        issues.push("代码审查未通过，请对照需求检查改动");\n      }\n      if (tests.fail > 0) {\n        issues.push("全量测试未通过：\\n" + tests.output.trim());\n      }\n      if (verdict.pass && tests.fail === 0 && issues.length === 0) {\n        return undefined;\n      }',
+          'const issues = [...verdict.issues];\n      if (verdict.pass) {\n        return undefined;\n      }',
+        ],
+        fails: '审查返回 pass: true 但全量测试失败时，不会结束运行',
+      },
+      {
+        name: '忘了把 maxStops 设为 2，沿用默认 3 次打回上限',
+        replace: ['maxStops: 2,', 'maxStops: 3,'],
+        fails: '审查持续打回时最多打回两次即停止，并在轨迹里写明原因',
+      },
+      {
+        name: '忘了把 onStop 传给 agentLoop，审查门禁从未执行',
+        replace: ['onStop: harness.onStop,\n    maxStops: 2,', 'maxStops: 2,'],
+        fails: '审查返回 pass: true 但全量测试失败时，不会结束运行',
+      },
+    ],
+  },
 };
