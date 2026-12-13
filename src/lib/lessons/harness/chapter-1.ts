@@ -58,7 +58,7 @@ function findTestFile(filePath: string): string | null {
   }
   const m = rel.match(/^src\\/(.+)\\.js$/);
   if (!m) return null;
-  const testFile = \`test/\${m[1]}.test.js\`;
+  const testFile = "test/" + m[1] + ".test.js";
   return fs.existsSync(testFile) ? testFile : null;
 }
 
@@ -107,7 +107,7 @@ function findTestFile(filePath: string): string | null {
   }
   const m = rel.match(/^src\\/(.+)\\.js$/);
   if (!m) return null;
-  const testFile = \`test/\${m[1]}.test.js\`;
+  const testFile = "test/" + m[1] + ".test.js";
   return fs.existsSync(testFile) ? testFile : null;
 }
 
@@ -347,7 +347,7 @@ const moduleTests = {
       rel.startsWith("test/") && rel.endsWith(".test.js")
         ? rel
         : m
-          ? \`test/\${m[1]}.test.js\`
+          ? "test/" + m[1] + ".test.js"
           : null;
     if (!testFile || !fs.existsSync(testFile)) return undefined;
     const res = await runCommand("node --test " + testFile);
@@ -379,7 +379,10 @@ async function main() {
     afterToolCall: harness.afterToolCall,
   });
   const check = await runCommand("npm test");
-  console.log("结束时全量测试：", check.exitCode === 0 ? "全部通过" : "有测试失败");
+  console.log(
+    "结束时全量测试：",
+    check.exitCode === 0 ? "全部通过" : "有测试失败",
+  );
   return result;
 }
 `,
@@ -405,7 +408,7 @@ const moduleTests = {
       rel.startsWith("test/") && rel.endsWith(".test.js")
         ? rel
         : m
-          ? \`test/\${m[1]}.test.js\`
+          ? "test/" + m[1] + ".test.js"
           : null;
     if (!testFile || !fs.existsSync(testFile)) return undefined;
     const res = await runCommand("node --test " + testFile);
@@ -446,7 +449,10 @@ async function main() {
 @@    maxStops: 3,
   });
   const check = await runCommand("npm test");
-  console.log("结束时全量测试：", check.exitCode === 0 ? "全部通过" : "有测试失败");
+  console.log(
+    "结束时全量测试：",
+    check.exitCode === 0 ? "全部通过" : "有测试失败",
+  );
   return result;
 }
 `,
