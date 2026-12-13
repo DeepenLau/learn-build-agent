@@ -47,6 +47,9 @@ export const PROVIDED_NAMES = [
   'parseFrontmatter',
   'buildSkillIndex',
   'toolCatalog',
+  'createTools',
+  'runProjectTests',
+  'createOverlayFs',
 ] as const;
 
 export type ProvidedName = (typeof PROVIDED_NAMES)[number];

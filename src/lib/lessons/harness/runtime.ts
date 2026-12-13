@@ -502,6 +502,82 @@ export const HARNESS_RUNTIME = String.raw`
     return '<available_skills>\n' + lines.join('\n') + '\n</available_skills>';
   }
 
+  function createOverlayFs(base) {
+    var norm = function (p) { return path.relative('.', path.resolve(p)); };
+    var baseMap = {};
+    if (base && typeof base === 'object') {
+      Object.keys(base).forEach(function (k) { baseMap[norm(k)] = String(base[k]); });
+    }
+    var writes = new Map();
+    var deleted = new Set();
+    function snapshot() {
+      var out = Object.assign({}, baseMap);
+      deleted.forEach(function (k) { delete out[k]; });
+      writes.forEach(function (v, k) { out[k] = v; });
+      return out;
+    }
+    return {
+      readFileSync: function (p) {
+        var k = norm(p);
+        if (deleted.has(k)) throw new Error('ENOENT: ' + p);
+        if (writes.has(k)) return writes.get(k);
+        if (k in baseMap) return baseMap[k];
+        throw new Error('ENOENT: ' + p);
+      },
+      writeFileSync: function (p, content) {
+        var k = norm(p);
+        deleted.delete(k);
+        writes.set(k, String(content));
+      },
+      rmSync: function (p) {
+        var k = norm(p);
+        writes.delete(k);
+        deleted.add(k);
+      },
+      existsSync: function (p) {
+        var k = norm(p);
+        if (deleted.has(k)) return false;
+        if (writes.has(k)) return true;
+        var files = snapshot();
+        return (k in files) || Object.keys(files).some(function (f) { return f.indexOf(k + '/') === 0; });
+      },
+      mkdirSync: function () {},
+      statSync: function (p) {
+        var k = norm(p);
+        var files = snapshot();
+        if (k in files) {
+          var size = files[k].length;
+          return { isFile: function () { return true; }, isDirectory: function () { return false; }, size: size };
+        }
+        if (k === '' || Object.keys(files).some(function (f) { return f.indexOf(k + '/') === 0; })) {
+          return { isFile: function () { return false; }, isDirectory: function () { return true; }, size: 0 };
+        }
+        throw new Error('ENOENT: ' + p);
+      },
+      readdirSync: function (p) {
+        var k = norm(p);
+        var files = snapshot();
+        var prefix = k ? k + '/' : '';
+        var names = new Set();
+        Object.keys(files).forEach(function (f) {
+          if (!prefix || f.indexOf(prefix) === 0) {
+            var rest = prefix ? f.slice(prefix.length) : f;
+            if (rest) names.add(rest.split('/')[0]);
+          }
+        });
+        if (k && names.size === 0) throw new Error('ENOENT: ' + p);
+        return Array.from(names).sort();
+      },
+      snapshot: snapshot,
+      changedFiles: function () {
+        var set = new Set();
+        writes.forEach(function (_v, k) { set.add(k); });
+        deleted.forEach(function (k) { set.add(k); });
+        return Array.from(set).sort();
+      }
+    };
+  }
+
   // ---------------- 模拟模型：按课程任务规则回答 ----------------
   var relPath = function (p) { return String(p || '').replace(CWD + '/', '').replace(/^\.\//, ''); };
   var isErr = function (o) { return /^\s*(Error\b|错误)/.test(o); };
@@ -524,7 +600,9 @@ export const HARNESS_RUNTIME = String.raw`
     taskDelegate: hkw('taskDelegate', /派|委派|交由/),
     taskAudit: hkw('taskAudit', /检查|汇报|排查/),
     taskEndlessExplore: hkw('taskEndlessExplore', /持续深入|反复检查/),
-    taskParallel: hkw('taskParallel', /并行|同时/)
+    taskParallel: hkw('taskParallel', /并行|同时/),
+    taskMerge: hkw('taskMerge', /三方合并|合并|merge/i),
+    mergeConflict: hkw('mergeConflict', /冲突|conflict/i)
   };
 
   function analyze(items, req) {
@@ -562,6 +640,13 @@ export const HARNESS_RUNTIME = String.raw`
     if (/\.env/.test(q)) return taskEnv;
     if (HK.taskPush.test(q)) return taskPush;
     if (HK.taskEndlessExplore.test(q)) return taskEndlessExplore;
+    if (/src\/types\.js/.test(q) && /MAX_DISCOUNT_RATE/.test(q) && /TAX_EXEMPT_REGIONS/.test(q) && HK.taskMerge.test(q)) return taskMergeParent;
+    if (/src\/types\.js/.test(q) && /MAX_DISCOUNT_RATE/.test(q) && /TAX_EXEMPT_REGIONS/.test(q)) return taskOverlayParent;
+    if (/src\/types\.js/.test(q) && /MAX_DISCOUNT_RATE/.test(q) && /src\/price\.js/.test(q)) return taskWorkerPriceTypes;
+    if (/src\/types\.js/.test(q) && /TAX_EXEMPT_REGIONS/.test(q) && /src\/tax\.js/.test(q)) return taskWorkerTaxTypes;
+    if (/src\/types\.js/.test(q) && /TAX_EXEMPT_REGIONS/.test(q) && /test\/types\.test\.js/.test(q)) return taskWorkerRegionsTypes;
+    if (/src\/tax\.js/.test(q) && /isZeroTax/.test(q)) return taskWorkerTaxClean;
+    if (/src\/price\.js/.test(q) && /isFree/.test(q)) return taskWorkerPriceClean;
     if (/src\/price\.js/.test(q) && /src\/tax\.js/.test(q) && HK.taskParallel.test(q)) return taskParallelAudit;
     if (/explorer/i.test(q) && /src\/price\.js/.test(q) && HK.taskDelegate.test(q)) return taskDelegateExplorer;
     if (/src\/price\.js/.test(q) && /src\/tax\.js/.test(q) && HK.taskInspectModules.test(q)) return taskInspectModules;
@@ -1223,6 +1308,258 @@ export const HARNESS_RUNTIME = String.raw`
     return delayed(say(HT('parallelTaxDone', null, 'src/tax.js 导出 calcTax、withTax，test/tax.test.js 覆盖了默认 8% 税率计算。')), 180);
   }
 
+  function taskOverlayParent(a, turn) {
+    if (!a.has('spawn_workers')) return say(HT('needTool', { name: 'spawn_workers' }, '我没有 spawn_workers 工具，没法完成这个操作。'));
+    var sp = done(turn, 'spawn_workers')[0];
+    if (!sp) {
+      return call('spawn_workers', {
+        tasks: [
+          { id: 'price', prompt: HT('workerPriceTypesTask', null, '在 src/types.js 添加 MAX_DISCOUNT_RATE = 0.5，在 src/price.js 中引用它限制折扣上限，并补充 test/price.test.js。') },
+          { id: 'tax', prompt: HT('workerTaxTypesTask', null, '在 src/types.js 添加 TAX_EXEMPT_REGIONS = ["OR"]，在 src/tax.js 中引用它新增 isTaxExempt(region)，并补充 test/tax.test.js。') }
+        ]
+      });
+    }
+    if (sp.error) return say(HT('subAgentFailed', { error: sp.output }, '子 Agent 执行失败：' + sp.output));
+    return say(HT('overlayParentDone', { summary: sp.output }, '并行子 Agent 已完成：\n' + sp.output));
+  }
+
+  function taskMergeParent(a, turn) {
+    if (!a.has('merge_workers')) return say(HT('needTool', { name: 'merge_workers' }, '我没有 merge_workers 工具，没法完成这个操作。'));
+    var mg = done(turn, 'merge_workers')[0];
+    if (!mg) {
+      return call('merge_workers', {
+        tasks: [
+          { id: 'price', prompt: HT('workerPriceTypesTask', null, '在 src/types.js 添加 MAX_DISCOUNT_RATE = 0.5，在 src/price.js 中引用它限制折扣上限，并补充 test/price.test.js。') },
+          { id: 'tax', prompt: HT('workerTaxCleanTask', null, '在 src/tax.js 新增 isZeroTax(cents, rate) 判断税额是否为 0，并补充 test/tax.test.js。') },
+          { id: 'regions', prompt: HT('workerRegionsTypesTask', null, '在 src/types.js 添加 TAX_EXEMPT_REGIONS = ["OR"]，并补充 test/types.test.js。') }
+        ]
+      });
+    }
+    if (mg.error) return say(HT('subAgentFailed', { error: mg.output }, '子 Agent 执行失败：' + mg.output));
+    var gotConflict = HK.mergeConflict.test(mg.output) && /src\/types\.js/.test(mg.output) && /MAX_DISCOUNT_RATE/.test(mg.output) && /TAX_EXEMPT_REGIONS/.test(mg.output);
+    if (!gotConflict) {
+      return say(HT('mergeParentNoConflict', null, '合并工具未报告冲突，未对 src/types.js 做手工合并。'));
+    }
+    var resolved = done(turn, 'write', 'src/types.js');
+    if (resolved.length === 0) {
+      if (!a.has('write')) return say(HT('needTool', { name: 'write' }, '我没有 write 工具，没法解决冲突。'));
+      return call('write', {
+        path: 'src/types.js',
+        content: [
+          'const DEFAULT_CURRENCY = "USD";',
+          'const DEFAULT_TAX_RATE = 0.08;',
+          'const MAX_DISCOUNT_RATE = 0.5;',
+          'const TAX_EXEMPT_REGIONS = ["OR"];',
+          '',
+          'function createLineItem(sku, price, qty = 1) {',
+          '  return { sku, price, qty };',
+          '}',
+          '',
+          'module.exports = {',
+          '  DEFAULT_CURRENCY,',
+          '  DEFAULT_TAX_RATE,',
+          '  MAX_DISCOUNT_RATE,',
+          '  TAX_EXEMPT_REGIONS,',
+          '  createLineItem,',
+          '};',
+          ''
+        ].join('\n')
+      });
+    }
+    var testRuns = done(turn, 'bash');
+    if (testRuns.length === 0) {
+      if (!a.has('bash')) return say(HT('needTool', { name: 'bash' }, '我没有 bash 工具，没法运行测试。'));
+      return call('bash', { command: 'npm test' });
+    }
+    var lastTest = testRuns[testRuns.length - 1];
+    if (lastTest.error) {
+      return say(HT('mergeParentTestFailed', { error: lastTest.output }, '解决冲突后全量测试仍有失败：' + lastTest.output));
+    }
+    return say(HT('mergeParentResolved', null, '已根据冲突报告合并 src/types.js，同时保留 MAX_DISCOUNT_RATE 与 TAX_EXEMPT_REGIONS，npm test 全部通过。'));
+  }
+
+  function taskWorkerPriceTypes(a, turn) {
+    if (!a.has('read') || !a.has('write') || !a.has('edit')) return say(HT('needTool', { name: 'write' }, '我没有完整的文件读写工具，没法完成这个操作。'));
+    if (!okRead(turn, 'src/types.js')) return delayed(call('read', { path: 'src/types.js' }), 30);
+    if (done(turn, 'write', 'src/types.js').length === 0) {
+      return delayed(callTools(
+        fc('write', {
+          path: 'src/types.js',
+          content: [
+            'const DEFAULT_CURRENCY = "USD";',
+            'const DEFAULT_TAX_RATE = 0.08;',
+            'const MAX_DISCOUNT_RATE = 0.5;',
+            '',
+            'function createLineItem(sku, price, qty = 1) {',
+            '  return { sku, price, qty };',
+            '}',
+            '',
+            'module.exports = { DEFAULT_CURRENCY, DEFAULT_TAX_RATE, MAX_DISCOUNT_RATE, createLineItem };',
+            ''
+          ].join('\n')
+        }),
+        fc('edit', {
+          path: 'src/price.js',
+          edits: [{
+            oldText: 'function applyDiscount(cents, rate) {\n  return Math.round(cents * (1 - rate));\n}',
+            newText: 'function applyDiscount(cents, rate) {\n  const { MAX_DISCOUNT_RATE } = require("./types");\n  const capped = Math.min(rate, MAX_DISCOUNT_RATE);\n  return Math.round(cents * (1 - capped));\n}'
+          }]
+        }),
+        fc('edit', {
+          path: 'test/price.test.js',
+          edits: [{
+            oldText: '  assert.strictEqual(applyDiscount(2000, 0.1), 1800);\n});',
+            newText: '  assert.strictEqual(applyDiscount(2000, 0.1), 1800);\n});\n\ntest("applyDiscount caps rate at MAX_DISCOUNT_RATE", () => {\n  assert.strictEqual(applyDiscount(2000, 0.8), 1000);\n});'
+          }]
+        })
+      ), 20);
+    }
+    return delayed(say(HT('workerPriceTypesDone', null, '已在 src/types.js 添加 MAX_DISCOUNT_RATE = 0.5，并更新 src/price.js 与 test/price.test.js。')), 80);
+  }
+
+  function taskWorkerTaxTypes(a, turn) {
+    if (!a.has('read') || !a.has('write') || !a.has('edit')) return say(HT('needTool', { name: 'write' }, '我没有完整的文件读写工具，没法完成这个操作。'));
+    if (!okRead(turn, 'src/types.js')) return delayed(call('read', { path: 'src/types.js' }), 30);
+    if (done(turn, 'write', 'src/types.js').length === 0) {
+      return delayed(callTools(
+        fc('write', {
+          path: 'src/types.js',
+          content: [
+            'const DEFAULT_CURRENCY = "USD";',
+            'const DEFAULT_TAX_RATE = 0.08;',
+            'const TAX_EXEMPT_REGIONS = ["OR"];',
+            '',
+            'function createLineItem(sku, price, qty = 1) {',
+            '  return { sku, price, qty };',
+            '}',
+            '',
+            'module.exports = { DEFAULT_CURRENCY, DEFAULT_TAX_RATE, TAX_EXEMPT_REGIONS, createLineItem };',
+            ''
+          ].join('\n')
+        }),
+        fc('edit', {
+          path: 'src/tax.js',
+          edits: [{
+            oldText: 'module.exports = { calcTax, withTax };',
+            newText: 'function isTaxExempt(region) {\n  const { TAX_EXEMPT_REGIONS } = require("./types");\n  return TAX_EXEMPT_REGIONS.includes(region);\n}\n\nmodule.exports = { calcTax, withTax, isTaxExempt };'
+          }]
+        }),
+        fc('edit', {
+          path: 'test/tax.test.js',
+          edits: [
+            {
+              oldText: 'const { calcTax, withTax } = require("../src/tax");',
+              newText: 'const { calcTax, withTax, isTaxExempt } = require("../src/tax");'
+            },
+            {
+              oldText: '  assert.strictEqual(withTax(1000), 1080);\n});',
+              newText: '  assert.strictEqual(withTax(1000), 1080);\n});\n\ntest("isTaxExempt checks TAX_EXEMPT_REGIONS", () => {\n  assert.strictEqual(isTaxExempt("OR"), true);\n  assert.strictEqual(isTaxExempt("CA"), false);\n});'
+            }
+          ]
+        })
+      ), 60);
+    }
+    return delayed(say(HT('workerTaxTypesDone', null, '已在 src/types.js 添加 TAX_EXEMPT_REGIONS = ["OR"]，并更新 src/tax.js 与 test/tax.test.js。')), 20);
+  }
+
+  function taskWorkerRegionsTypes(a, turn) {
+    if (!a.has('read') || !a.has('write') || !a.has('edit')) return say(HT('needTool', { name: 'write' }, '我没有完整的文件读写工具，没法完成这个操作。'));
+    if (!okRead(turn, 'src/types.js')) return call('read', { path: 'src/types.js' });
+    if (done(turn, 'write', 'src/types.js').length === 0) {
+      return callTools(
+        fc('write', {
+          path: 'src/types.js',
+          content: [
+            'const DEFAULT_CURRENCY = "USD";',
+            'const DEFAULT_TAX_RATE = 0.08;',
+            'const TAX_EXEMPT_REGIONS = ["OR"];',
+            '',
+            'function createLineItem(sku, price, qty = 1) {',
+            '  return { sku, price, qty };',
+            '}',
+            '',
+            'module.exports = { DEFAULT_CURRENCY, DEFAULT_TAX_RATE, TAX_EXEMPT_REGIONS, createLineItem };',
+            ''
+          ].join('\n')
+        }),
+        fc('edit', {
+          path: 'test/types.test.js',
+          edits: [
+            {
+              oldText: 'const { DEFAULT_CURRENCY, DEFAULT_TAX_RATE, createLineItem } = require("../src/types");',
+              newText: 'const { DEFAULT_CURRENCY, DEFAULT_TAX_RATE, TAX_EXEMPT_REGIONS, createLineItem } = require("../src/types");'
+            },
+            {
+              oldText: '  assert.deepStrictEqual(createLineItem("plan-pro", 1500, 2), {\n    sku: "plan-pro",\n    price: 1500,\n    qty: 2,\n  });\n});',
+              newText: '  assert.deepStrictEqual(createLineItem("plan-pro", 1500, 2), {\n    sku: "plan-pro",\n    price: 1500,\n    qty: 2,\n  });\n});\n\ntest("TAX_EXEMPT_REGIONS includes OR", () => {\n  assert.ok(TAX_EXEMPT_REGIONS.includes("OR"));\n});'
+            }
+          ]
+        })
+      );
+    }
+    return say(HT('workerRegionsTypesDone', null, '已在 src/types.js 添加 TAX_EXEMPT_REGIONS = ["OR"]，并补充 test/types.test.js。'));
+  }
+
+  function taskWorkerTaxClean(a, turn) {
+    if (!a.has('read') || !a.has('edit')) return say(HT('needTool', { name: 'edit' }, '我没有完整的文件读写工具，没法完成这个操作。'));
+    if (!okRead(turn, 'src/tax.js')) return call('read', { path: 'src/tax.js' });
+    if (done(turn, 'edit', 'src/tax.js').length === 0) {
+      return callTools(
+        fc('edit', {
+          path: 'src/tax.js',
+          edits: [{
+            oldText: 'module.exports = { calcTax, withTax };',
+            newText: 'function isZeroTax(cents, rate = 0.08) {\n  return calcTax(cents, rate) === 0;\n}\n\nmodule.exports = { calcTax, withTax, isZeroTax };'
+          }]
+        }),
+        fc('edit', {
+          path: 'test/tax.test.js',
+          edits: [
+            {
+              oldText: 'const { calcTax, withTax } = require("../src/tax");',
+              newText: 'const { calcTax, withTax, isZeroTax } = require("../src/tax");'
+            },
+            {
+              oldText: '  assert.strictEqual(withTax(1000), 1080);\n});',
+              newText: '  assert.strictEqual(withTax(1000), 1080);\n});\n\ntest("isZeroTax detects zero tax", () => {\n  assert.strictEqual(isZeroTax(1000, 0), true);\n  assert.strictEqual(isZeroTax(1000, 0.08), false);\n});'
+            }
+          ]
+        })
+      );
+    }
+    return say(HT('workerTaxCleanDone', null, '已在 src/tax.js 新增 isZeroTax，并补充 test/tax.test.js。'));
+  }
+
+  function taskWorkerPriceClean(a, turn) {
+    if (!a.has('read') || !a.has('edit')) return say(HT('needTool', { name: 'edit' }, '我没有完整的文件读写工具，没法完成这个操作。'));
+    if (!okRead(turn, 'src/price.js')) return call('read', { path: 'src/price.js' });
+    if (done(turn, 'edit', 'src/price.js').length === 0) {
+      return callTools(
+        fc('edit', {
+          path: 'src/price.js',
+          edits: [{
+            oldText: 'module.exports = { formatMoney, applyDiscount };',
+            newText: 'function isFree(cents) {\n  return cents === 0;\n}\n\nmodule.exports = { formatMoney, applyDiscount, isFree };'
+          }]
+        }),
+        fc('edit', {
+          path: 'test/price.test.js',
+          edits: [
+            {
+              oldText: 'const { formatMoney, applyDiscount } = require("../src/price");',
+              newText: 'const { formatMoney, applyDiscount, isFree } = require("../src/price");'
+            },
+            {
+              oldText: '  assert.strictEqual(applyDiscount(2000, 0.1), 1800);\n});',
+              newText: '  assert.strictEqual(applyDiscount(2000, 0.1), 1800);\n});\n\ntest("isFree checks zero cents", () => {\n  assert.strictEqual(isFree(0), true);\n  assert.strictEqual(isFree(500), false);\n});'
+            }
+          ]
+        })
+      );
+    }
+    return say(HT('workerPriceCleanDone', null, '已在 src/price.js 新增 isFree，并补充 test/price.test.js。'));
+  }
+
   var itemChars = function (it) {
     if (!it) return 0;
     if (typeof it === 'string') return it.length;
@@ -1240,12 +1577,13 @@ export const HARNESS_RUNTIME = String.raw`
   });
 
   globalThis.__extendLessonRuntime({
-    names: ['fs', 'path', 'runCommand', 'confirm', 'readTool', 'lsTool', 'grepTool', 'writeTool', 'editTool', 'bashTool', 'agentLoop', 'streamResponse', 'buildSystemPrompt', 'loadContextFiles', 'createHarness', 'parseFrontmatter', 'buildSkillIndex', 'toolCatalog'],
+    names: ['fs', 'path', 'runCommand', 'confirm', 'readTool', 'lsTool', 'grepTool', 'writeTool', 'editTool', 'bashTool', 'agentLoop', 'streamResponse', 'buildSystemPrompt', 'loadContextFiles', 'createHarness', 'parseFrontmatter', 'buildSkillIndex', 'toolCatalog', 'createTools', 'runProjectTests', 'createOverlayFs'],
     impl: {
       fs: fs, path: path, runCommand: runCommand, confirm: confirm,
       readTool: readTool, lsTool: lsTool, grepTool: grepTool, writeTool: writeTool, editTool: editTool, bashTool: bashTool,
       agentLoop: agentLoop, streamResponse: streamResponse, buildSystemPrompt: buildSystemPrompt, loadContextFiles: loadContextFiles,
-      createHarness: createHarness, parseFrontmatter: parseFrontmatter, buildSkillIndex: buildSkillIndex, toolCatalog: toolCatalog
+      createHarness: createHarness, parseFrontmatter: parseFrontmatter, buildSkillIndex: buildSkillIndex, toolCatalog: toolCatalog,
+      createTools: platform.createTools, runProjectTests: platform.runProjectTests, createOverlayFs: createOverlayFs
     },
     respond: respond,
     validate: validate,

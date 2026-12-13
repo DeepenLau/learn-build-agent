@@ -373,7 +373,7 @@ test('billing 项目按课时进度加文件：之前的课里没有，从那一
     const lesson = course.lessons[id];
     const out = await runLesson({
       mode: 'run',
-      js: compile('async function main() { console.log(["package.json", ".env", "src/price.js", "src/tax.js", "test/tax.test.js", ".agents/skills/tax-rules/SKILL.md", ".agents/skills/tax-rules/references/tax-table.md", ".agents/skills/invoice-format/SKILL.md"].filter((f) => fs.existsSync(f)).join(",")); }'),
+      js: compile('async function main() { console.log(["package.json", ".env", "src/price.js", "src/tax.js", "test/tax.test.js", ".agents/skills/tax-rules/SKILL.md", ".agents/skills/tax-rules/references/tax-table.md", ".agents/skills/invoice-format/SKILL.md", "src/types.js", "test/types.test.js"].filter((f) => fs.existsSync(f)).join(",")); }'),
       exports: ['main'],
       provides: ['fs'],
       course: 'agent-harness',
@@ -389,6 +389,10 @@ test('billing 项目按课时进度加文件：之前的课里没有，从那一
     await probe('skill-index'),
     'package.json,.env,src/price.js,src/tax.js,test/tax.test.js,.agents/skills/tax-rules/SKILL.md,.agents/skills/tax-rules/references/tax-table.md,.agents/skills/invoice-format/SKILL.md',
   );
+  assert.equal(
+    await probe('overlay-worktree'),
+    'package.json,.env,src/price.js,src/tax.js,test/tax.test.js,.agents/skills/tax-rules/SKILL.md,.agents/skills/tax-rules/references/tax-table.md,.agents/skills/invoice-format/SKILL.md,src/types.js,test/types.test.js',
+  );
   assert.deepEqual(billingAddedFiles(course.lessons['hook-pipeline']), []);
   assert.deepEqual(billingAddedFiles(course.lessons['tail-reminder']), ['src/tax.js', 'test/tax.test.js']);
   assert.deepEqual(billingAddedFiles(course.lessons['skill-index']), [
@@ -396,6 +400,7 @@ test('billing 项目按课时进度加文件：之前的课里没有，从那一
     '.agents/skills/tax-rules/references/tax-table.md',
     '.agents/skills/invoice-format/SKILL.md',
   ]);
+  assert.deepEqual(billingAddedFiles(course.lessons['overlay-worktree']), ['src/types.js', 'test/types.test.js']);
 });
 
 test('agent-harness 运行时只为 agent-harness 课程加载，不影响另外两门课', async () => {
@@ -473,6 +478,15 @@ test('agent-harness 每一课已提供的函数都能预览，卡片代码都能
   const fmCard = providedPreviews(loadSkill).find((p) => p.name === 'parseFrontmatter');
   assert.equal(fmCard?.from?.id, 'skill-index');
   assert.match(fmCard?.code ?? '', /function parseFrontmatter/);
+  const overlay61 = course.lessons['overlay-worktree'];
+  assert.ok(overlay61, 'agent-harness 缺少 6.1 overlay-worktree 课时');
+  assert.match(providedPreviews(overlay61).find((p) => p.name === 'createTools')?.code ?? '', /function createTools/);
+  assert.match(providedPreviews(overlay61).find((p) => p.name === 'runProjectTests')?.code ?? '', /function runProjectTests/);
+  const merge62 = course.lessons['three-way-merge'];
+  assert.ok(merge62, 'agent-harness 缺少 6.2 three-way-merge 课时');
+  const overlayCard = providedPreviews(merge62).find((p) => p.name === 'createOverlayFs');
+  assert.equal(overlayCard?.from?.id, 'overlay-worktree');
+  assert.match(overlayCard?.code ?? '', /function createOverlayFs/);
 });
 
 test('agent-harness 的 createHarness 链式组合 afterToolCall、合并多条 onStop 原因，并默认 3 次续跑上限', async () => {

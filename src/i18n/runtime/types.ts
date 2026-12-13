@@ -75,6 +75,8 @@ export interface BillingProjectLocale {
   testCartLabel: string;
   testCalcTax: string;
   testWithTax: string;
+  testDefaultTypes: string;
+  testCreateLineItem: string;
   skillTaxRulesMd: string;
   skillTaxTableMd: string;
   skillInvoiceFormatMd: string;

@@ -2553,7 +2553,9 @@
         "confirm": "await confirm(question) opens a confirmation dialog and returns true (approved) or false (rejected).",
         "runCommand": "runCommand(command, { signal }) runs a command in the simulated shell and returns { exitCode, output }.",
         "agentLoop": "Base loop between model and tools with event points for Harness hooks.",
-        "toolCatalog": "An in-memory catalog of 12 billing and ops tools (get_invoice, issue_refund, export_ledger, etc.) simulating a large toolset."
+        "toolCatalog": "An in-memory catalog of 12 billing and ops tools (get_invoice, issue_refund, export_ledger, etc.) simulating a large toolset.",
+        "createTools": "createTools(fs) returns the base [ls, read, grep, write, edit, bash] tools bound to the given filesystem.",
+        "runProjectTests": "runProjectTests({ files?, only? }) runs project tests; pass files to test against an overlay file map."
       },
       "sinceFormat": "since {num}"
     }
@@ -2986,6 +2988,25 @@
     "并行启动所有子 Agent，把父级 signal 传给每一个子任务": "Start all child agents in parallel and forward the parent signal to each",
     "每轮开始前检查取消信号，已取消就立即停止": "Check the abort signal before each round and stop immediately if aborted",
     "把 signal 传给流式模型请求，取消时立即中断": "Pass signal to the streaming request so abort cancels it immediately",
-    "把 signal 透传给工具，工具再传给子循环": "Forward signal to tools so they can cancel child loops"
+    "把 signal 透传给工具，工具再传给子循环": "Forward signal to tools so they can cancel child loops",
+    "已提供：fs、path、createTools()、runProjectTests()、agentLoop()、createHarness()": "Provided: fs, path, createTools(), runProjectTests(), agentLoop(), createHarness()",
+    "已写好：读取 billing 项目基线文件（相对路径 -> 内容）": "Pre-written: read baseline billing project files (relative path -> content)",
+    "TODO：没有做写时复制，直接把读写转给全局 fs": "TODO: no copy-on-write yet; forwards reads and writes directly to global fs",
+    "TODO：所有子 Agent 共用全局 fs 和全局测试，写同一个 src/types.js 时互相覆盖": "TODO: all child agents share global fs and tests, overwriting each other on src/types.js",
+    "基于 baseMap 叠上删除和写入，生成这份 overlay 的完整文件映射": "Layer deletes and writes over baseMap to build this overlay file snapshot",
+    "先查 deleted，再查 writes，都没命中才回落到 baseMap": "Check deleted first, then writes, falling back to baseMap if untouched",
+    "写入只留在 writes 并清除删除标记，绝不修改基线文件": "Record writes only in writes and clear deleted flag without touching base files",
+    "删除只留在 deleted 并清掉写入记录，绝不删基线文件": "Record deletes only in deleted and remove any pending write without touching base files",
+    "为每个子 Agent 分配独立 overlay 和工具集，并对 overlay 快照跑测试": "Give each child its own overlay and toolset, then run tests against its snapshot",
+    "已提供：fs、path、readTool、writeTool、editTool、bashTool、createTools()、runProjectTests()、createOverlayFs()（6.1 写过）、agentLoop()、createHarness()": "Provided: fs, path, readTool, writeTool, editTool, bashTool, createTools(), runProjectTests(), createOverlayFs() (from 6.1), agentLoop(), createHarness()",
+    "已写好：读取基线文件与把无冲突结果写回基线": "Pre-written: read baseline files and write conflict-free merged files back",
+    "TODO：朴素拷回只把 theirs 改过的文件直接盖进 ours，双边改同一文件时会静默丢掉一方改动": "TODO: naive copy-back overwrites ours with theirs, silently losing one side on same-file edits",
+    "逐文件三方判定：同值保留，单边改动采纳，双边改不同内容则报冲突不覆盖": "Per-file three-way check: keep identical, take one-sided changes, report conflicts without overwriting",
+    "用 threeWayMerge 逐个合并工作区，记录冲突路径且不覆盖已冲突文件": "Merge each overlay with threeWayMerge, recording conflicts without overwriting conflicted files",
+    "有冲突时把双方原文交回模型解决；无冲突时跑全量测试验证合并结果": "Return both sides to the model on conflicts; otherwise run the full test suite",
+    "平台提供的工具工厂：把基础工具绑定到指定文件系统（默认全局 fs）": "Platform tool factory: binds base tools to the given filesystem (defaults to global fs)",
+    "其余 4 个工具同样绑定到 fsys：ls、grep、edit、bash（npm test 对 fsys 快照运行）": "The other 4 tools are also bound to fsys: ls, grep, edit, bash (npm test runs against fsys snapshot)",
+    "平台提供的项目测试运行器：支持用 files 指定文件映射，用 only 筛选测试文件": "Platform project test runner: pass files for an overlay map and only to filter test files",
+    "默认读取全局虚拟文件系统；传入 files 时在该文件映射上加载并执行 test/*.test.js": "Reads the global virtual fs by default; when files is passed, loads and runs test/*.test.js against it"
   }
 }
