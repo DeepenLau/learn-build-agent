@@ -5,6 +5,7 @@ import { GUEST_RUNTIME } from './guest-runtime';
 import { createModelBridge, REAL_CALL_CAP, type ModelBridge, type RealModelConfig } from './real-model';
 import { buildProjectFiles } from './coding/project';
 import { CODING_RUNTIME } from './coding/runtime';
+import { SHARED_CODING_RUNTIME } from './shared-coding-runtime';
 import { PROVIDED_NAMES, type CourseId, type ProvidedName, type TraceStep } from './types';
 
 export interface RunError { message: string; line?: number; mock?: boolean; limit?: boolean; runtime?: boolean }
@@ -162,7 +163,10 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
       evalJson(`globalThis.__RUNTIME_LOCALE = ${JSON.stringify(request.runtime)};`, 'locale.js');
     }
     evalJson(GUEST_RUNTIME, 'runtime.js');
-    if (request.course === 'coding-agent') evalJson(CODING_RUNTIME, 'coding-runtime.js');
+    if (request.course === 'coding-agent') {
+      evalJson(SHARED_CODING_RUNTIME, 'shared-coding-runtime.js');
+      evalJson(CODING_RUNTIME, 'coding-runtime.js');
+    }
 
     const errColon = request.runtime?.build?.text?.errColon ?? '：';
     const checkTimeoutMsg = (

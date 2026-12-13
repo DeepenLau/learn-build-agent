@@ -181,3 +181,276 @@ test('wc 按选项计数：-c 字节、-l 行、-w 单词；find 的 -delete 不
   assert.equal(del.exitCode, 1);
   assert.match(del.output, /-delete 模拟 shell 没有实现/);
 });
+
+test('runProjectTests 支持 only 只跑指定测试文件，支持 files 在独立文件映射上运行且不改动全局 fs', async () => {
+  const compiled = compileLesson('async function main() {}');
+  if (!compiled.ok) throw new Error(compiled.message);
+  const check = async (ctx: {
+    expect: (cond: unknown, msg: string) => void;
+    course: {
+      read: (p: string) => string | null;
+      tests: (opts?: { only?: string | string[]; files?: Record<string, string> }) => {
+        pass: number;
+        fail: number;
+        total: number;
+        output: string;
+      };
+    };
+  }) => {
+    const all = ctx.course.tests();
+    ctx.expect(all.total === 7 && all.pass === 3 && all.fail === 4, `默认应跑全部 7 条测试，实际：${JSON.stringify(all)}`);
+
+    const slugOnly = ctx.course.tests({ only: ['test/slug.test.js'] });
+    ctx.expect(slugOnly.total === 2 && slugOnly.pass === 2 && slugOnly.fail === 0, `only=['test/slug.test.js'] 应只跑 2 条并全通过，实际：${JSON.stringify(slugOnly)}`);
+    ctx.expect(!slugOnly.output.includes('price.test.js') && !slugOnly.output.includes('cart.test.js'), `不该跑其他测试文件：\n${slugOnly.output}`);
+
+    const byBase = ctx.course.tests({ only: ['price.test.js'] });
+    ctx.expect(byBase.total === 3 && byBase.pass === 0 && byBase.fail === 3, `only=['price.test.js'] 应只跑 price.test.js 的 3 条，实际：${JSON.stringify(byBase)}`);
+
+    const empty = ctx.course.tests({ only: [] });
+    ctx.expect(empty.total === 0 && empty.pass === 0 && empty.fail === 0, `only=[] 应跑 0 条，实际：${JSON.stringify(empty)}`);
+
+    const origPrice = ctx.course.read('src/price.js')!;
+    const fixedPrice = origPrice
+      .replace('return "¥" + cents / 100;', 'return "¥" + (cents / 100).toFixed(2);')
+      .replace('return "-¥" + cents / 100;', 'return "-¥" + (cents / 100).toFixed(2);');
+    const overlayFiles = {
+      '/workspace/shop/src/price.js': fixedPrice,
+      '/workspace/shop/test/price.test.js': ctx.course.read('test/price.test.js')!,
+    };
+    const isolated = ctx.course.tests({ files: overlayFiles });
+    ctx.expect(isolated.total === 3 && isolated.pass === 3 && isolated.fail === 0, `在独立 files 上运行应 3 条全通过，实际：${JSON.stringify(isolated)}`);
+    ctx.expect(ctx.course.read('src/price.js') === origPrice, '传入 files 不应改动全局 fs 里的 src/price.js');
+    const afterAll = ctx.course.tests();
+    ctx.expect(afterAll.total === 7 && afterAll.pass === 3 && afterAll.fail === 4, `全局测试结果不应受影响，实际：${JSON.stringify(afterAll)}`);
+
+    const bothFiles = {
+      '/workspace/shop/src/price.js': fixedPrice,
+      '/workspace/shop/test/price.test.js': ctx.course.read('test/price.test.js')!,
+      '/workspace/shop/src/slug.js': ctx.course.read('src/slug.js')!,
+      '/workspace/shop/test/slug.test.js': ctx.course.read('test/slug.test.js')!,
+    };
+    const filtered = ctx.course.tests({ files: bothFiles, only: ['/workspace/shop/test/price.test.js'] });
+    ctx.expect(filtered.total === 3 && filtered.pass === 3 && filtered.fail === 0, `files 与 only 组合应只跑 price.test.js，实际：${JSON.stringify(filtered)}`);
+  };
+
+  const out = await runLesson({
+    mode: 'submit',
+    js: compiled.js,
+    exports: ['main'],
+    provides: [],
+    course: 'coding-agent',
+    checks: [{ label: 'runProjectTests options', src: check.toString() }],
+    timeMs: 5000,
+  });
+  assert.equal(out.mode, 'submit');
+  const res = (out as Extract<RunOutcome, { mode: 'submit' }>).results[0];
+  assert.equal(res.ok, true, res.error?.message);
+});
+
+test('createTools(fs) 返回的六个工具只读写传入的 fs，不影响全局 fs', async () => {
+  const compiled = compileLesson('async function main() {}');
+  if (!compiled.ok) throw new Error(compiled.message);
+  const check = async (ctx: {
+    expect: (cond: unknown, msg: string) => void;
+    course: {
+      read: (p: string) => string | null;
+      exists: (p: string) => boolean;
+      tests: (opts?: { only?: string | string[] }) => { pass: number; fail: number; total: number; output: string };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      createTools: (targetFs: any) => any[];
+    };
+  }) => {
+    const baseFiles: Record<string, string> = {
+      '/workspace/shop/src/price.js': ctx.course.read('src/price.js')!,
+      '/workspace/shop/test/price.test.js': ctx.course.read('test/price.test.js')!,
+      '/workspace/shop/README.md': ctx.course.read('README.md')!,
+    };
+    const written: Record<string, string> = {};
+    const deleted: Record<string, boolean> = {};
+    const extraDirs: Record<string, boolean> = { '/': true, '/workspace': true, '/workspace/shop': true, '/workspace/shop/src': true, '/workspace/shop/test': true };
+    const norm = (p: string) => {
+      const parts: string[] = [];
+      for (const s of String(p).split('/')) {
+        if (!s || s === '.') continue;
+        if (s === '..') parts.pop();
+        else parts.push(s);
+      }
+      return '/' + parts.join('/');
+    };
+    const parentOf = (p: string) => { const i = p.lastIndexOf('/'); return i <= 0 ? '/' : p.slice(0, i); };
+    const hasFile = (p: string) => !deleted[p] && (p in written || p in baseFiles);
+    const getFile = (p: string) => (p in written ? written[p] : baseFiles[p]);
+    const isDir = (p: string) => !!extraDirs[p];
+    const overlayFs = {
+      existsSync: (p: string) => { const a = norm(p); return hasFile(a) || isDir(a); },
+      statSync: (p: string) => {
+        const a = norm(p);
+        if (!hasFile(a) && !isDir(a)) throw new Error(`ENOENT: ${p}`);
+        const d = isDir(a);
+        return { isDirectory: () => d, isFile: () => !d, size: d ? 0 : getFile(a).length };
+      },
+      readdirSync: (p: string) => {
+        const a = norm(p);
+        if (!isDir(a)) throw new Error(`ENOENT: ${p}`);
+        const seen: Record<string, boolean> = {};
+        const add = (full: string) => {
+          if (full !== a && parentOf(full) === a) seen[full.slice(full.lastIndexOf('/') + 1)] = true;
+        };
+        Object.keys(extraDirs).forEach((d) => { if (extraDirs[d]) add(d); });
+        Object.keys(baseFiles).forEach((f) => { if (hasFile(f)) add(f); });
+        Object.keys(written).forEach((f) => { if (hasFile(f)) add(f); });
+        return Object.keys(seen);
+      },
+      readFileSync: (p: string) => {
+        const a = norm(p);
+        if (!hasFile(a)) throw new Error(`ENOENT: ${p}`);
+        return getFile(a);
+      },
+      mkdirSync: (p: string) => {
+        let cur = norm(p);
+        while (cur && !extraDirs[cur]) { extraDirs[cur] = true; if (cur === '/') break; cur = parentOf(cur); }
+      },
+      writeFileSync: (p: string, data: string) => {
+        const a = norm(p);
+        delete deleted[a];
+        written[a] = String(data);
+      },
+      rmSync: (p: string) => {
+        const a = norm(p);
+        delete written[a];
+        deleted[a] = true;
+      },
+    };
+
+    const origPrice = ctx.course.read('src/price.js')!;
+    const bound = ctx.course.createTools(overlayFs);
+    ctx.expect(
+      bound.map((t) => t.name).join(',') === 'ls,read,grep,write,edit,bash',
+      `createTools 应返回六个基础工具，实际：${bound.map((t) => t.name).join(',')}`,
+    );
+    const byName: Record<string, { execute: (args: Record<string, unknown>) => unknown }> = {};
+    for (const t of bound) byName[t.name] = t;
+
+    await byName.write.execute({ path: 'src/extra.js', content: 'const OVERLAY_TOKEN = 42;\n' });
+    ctx.expect(overlayFs.existsSync('/workspace/shop/src/extra.js'), 'write 应写入 overlayFs');
+    ctx.expect(!ctx.course.exists('src/extra.js'), 'write 不应写入全局 fs');
+
+    const lsOut = String(await byName.ls.execute({ path: 'src' }));
+    ctx.expect(lsOut.includes('extra.js') && lsOut.includes('price.js'), `ls 应看到 overlay 里的文件，实际：${lsOut}`);
+
+    const readOut = String(await byName.read.execute({ path: 'src/extra.js' }));
+    ctx.expect(readOut.includes('OVERLAY_TOKEN = 42'), `read 应读到 overlay 里的内容，实际：${readOut}`);
+
+    const grepOut = String(await byName.grep.execute({ pattern: 'OVERLAY_TOKEN' }));
+    ctx.expect(grepOut.includes('src/extra.js:1:'), `grep 应搜到 overlay 里的内容，实际：${grepOut}`);
+
+    await byName.edit.execute({
+      path: 'src/price.js',
+      edits: [
+        { oldText: '  return "¥" + cents / 100;', newText: '  return "¥" + (cents / 100).toFixed(2);' },
+        { oldText: '  return "-¥" + cents / 100;', newText: '  return "-¥" + (cents / 100).toFixed(2);' },
+      ],
+    });
+    ctx.expect(overlayFs.readFileSync('/workspace/shop/src/price.js').includes('.toFixed(2)'), 'edit 应改写 overlayFs 里的 src/price.js');
+    ctx.expect(ctx.course.read('src/price.js') === origPrice, 'edit 不应改动全局 fs 里的 src/price.js');
+
+    const catOut = String(await byName.bash.execute({ command: 'cat src/extra.js' }));
+    ctx.expect(catOut.includes('OVERLAY_TOKEN = 42'), `bash cat 应读取 overlayFs，实际：${catOut}`);
+
+    const redirOut = String(await byName.bash.execute({ command: 'echo isolated > overlay.txt && cat overlay.txt' }));
+    ctx.expect(redirOut.trim() === 'isolated', `bash 重定向应写入 overlayFs，实际：${redirOut}`);
+    ctx.expect(!ctx.course.exists('overlay.txt'), 'bash 重定向不应写入全局 fs');
+
+    const testOut = String(await byName.bash.execute({ command: 'npm test' }));
+    ctx.expect(testOut.includes('ℹ pass 3') && testOut.includes('ℹ fail 0'), `bash npm test 应在 overlayFs 上全部通过，实际：\n${testOut}`);
+    const globalPriceTest = ctx.course.tests({ only: ['test/price.test.js'] });
+    ctx.expect(globalPriceTest.fail === 3, `全局 fs 的 price.test.js 应仍为 3 条失败，实际：${JSON.stringify(globalPriceTest)}`);
+  };
+
+  const out = await runLesson({
+    mode: 'submit',
+    js: compiled.js,
+    exports: ['main'],
+    provides: [],
+    course: 'coding-agent',
+    checks: [{ label: 'createTools isolation', src: check.toString() }],
+    timeMs: 5000,
+  });
+  assert.equal(out.mode, 'submit');
+  const res = (out as Extract<RunOutcome, { mode: 'submit' }>).results[0];
+  assert.equal(res.ok, true, res.error?.message);
+});
+
+test('共享平台接受调用方传入的 cwd、t 和 kw，不硬编码 shop 路径', async () => {
+  const compiled = compileLesson('async function main() {}');
+  if (!compiled.ok) throw new Error(compiled.message);
+  const check = async (ctx: {
+    expect: (cond: unknown, msg: string) => void;
+    course: { exists: (p: string) => boolean };
+  }) => {
+    const customText: Record<string, string> = {
+      wroteFile: 'SAVED {path}',
+      emptyDir: '(NONE)',
+    };
+    const t = (key: string, vars: Record<string, unknown> | null, fallback: string) => {
+      const tpl = customText[key] || fallback;
+      if (!vars) return tpl;
+      return tpl.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? String(vars[k]) : m));
+    };
+    const kw = (key: string) => ({
+      test: (s: string) => key === 'ping' && /custom-ping/.test(s),
+      match: (s: string) => (key === 'ping' ? s.match(/custom-ping/) : null),
+    });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const billing = (globalThis as any).__createCodingPlatform({
+      cwd: '/workspace/billing',
+      t,
+      kw,
+      setProcessCwd: false,
+      initialFiles: [
+        ['/workspace/billing/src/tax.js', 'exports.tax = (n) => Math.round(n * 0.1);\n'],
+        ['/workspace/billing/test/tax.test.js', 'const assert = require("node:assert");\nconst test = require("node:test");\nconst { tax } = require("../src/tax");\ntest("tax 10%", () => { assert.strictEqual(tax(100), 10); });\n'],
+      ],
+    });
+    billing.reset();
+
+    ctx.expect(billing.path.resolve('src/tax.js') === '/workspace/billing/src/tax.js', `path.resolve 应基于传入 cwd，实际：${billing.path.resolve('src/tax.js')}`);
+    const testRes = billing.runProjectTests();
+    ctx.expect(testRes.total === 1 && testRes.pass === 1 && testRes.fail === 0, `billing 测试应通过 1 条，实际：${JSON.stringify(testRes)}`);
+
+    const pwdRes = await billing.runCommand('pwd');
+    ctx.expect(pwdRes.output === '/workspace/billing\n', `pwd 应为 /workspace/billing，实际：${pwdRes.output}`);
+
+    const remoteRes = await billing.runCommand('git remote -v');
+    ctx.expect(remoteRes.output.includes('example/billing.git'), `git remote 应使用 billing 项目名，实际：${remoteRes.output}`);
+
+    const logRes = await billing.runCommand('git log');
+    ctx.expect(!logRes.output.includes('shop') && logRes.output.includes('billing'), `git log 默认文案不应硬编码 shop，实际：${logRes.output}`);
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const tools = billing.createTools(billing.fs) as any[];
+    const writeTool = tools.find((x) => x.name === 'write');
+    const writeRes = await writeTool.execute({ path: 'src/note.js', content: '// billing\n' });
+    ctx.expect(writeRes === 'SAVED src/note.js', `工具应使用调用方传入的 t，实际：${writeRes}`);
+    ctx.expect(!ctx.course.exists('src/note.js'), '写入 billing 平台不应影响 shop 平台');
+
+    billing.checkKit.setConfirm(true);
+    const approved = await billing.confirm('apply billing change?');
+    ctx.expect(approved === true, 'billing.confirm 应独立受自身 confirm 状态控制');
+    ctx.expect(billing.kw('ping', /nope/).test('custom-ping') === true, '平台应保留调用方传入的 kw 查找');
+  };
+
+  const out = await runLesson({
+    mode: 'submit',
+    js: compiled.js,
+    exports: ['main'],
+    provides: [],
+    course: 'coding-agent',
+    checks: [{ label: 'custom cwd and lookups', src: check.toString() }],
+    timeMs: 5000,
+  });
+  assert.equal(out.mode, 'submit');
+  const res = (out as Extract<RunOutcome, { mode: 'submit' }>).results[0];
+  assert.equal(res.ok, true, res.error?.message);
+});
