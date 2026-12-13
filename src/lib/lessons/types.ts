@@ -42,6 +42,8 @@ export const PROVIDED_NAMES = [
   'loadLongSession',
   'buildSystemPrompt',
   'loadContextFiles',
+  // 《从零写一个 Agent Harness》新增的已提供函数
+  'createHarness',
 ] as const;
 
 export type ProvidedName = (typeof PROVIDED_NAMES)[number];
@@ -118,7 +120,7 @@ export interface LessonData {
 }
 
 /** 站点上的课程。课时 id 只在一门课里唯一，路由和学习进度都按课程分开。 */
-export type CourseId = 'build-agent' | 'coding-agent';
+export type CourseId = 'build-agent' | 'coding-agent' | 'agent-harness';
 
 export interface Lesson extends LessonData { id: string; course: CourseId }
 

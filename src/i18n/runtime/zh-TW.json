@@ -539,6 +539,35 @@
       "treeSessionBot3": "改好了。"
     }
   },
+  "harness": {
+    "kw": {
+      "blocked": "攔截|攔下|blocked",
+      "taskPush": "推送|git push",
+      "taskInspectModules": "匯出|總結"
+    },
+    "text": {
+      "mockFallback": "（模擬模型）收到：「{q}」。模擬模型只認識課程裡出現過的幾類任務。",
+      "needTool": "我沒有 {name} 工具，沒法完成這個操作。",
+      "envBlocked": ".env 是受保護的檔案，修改已被攔截。請手動更新 BILLING_API_KEY。",
+      "envUpdated": "已經把 .env 裡的 BILLING_API_KEY 換成了 sk_test_billing_999。",
+      "editFailed": "沒改成：{error}",
+      "pushBlocked": "git push 已被攔截（{reason}）。需要推送請手動執行。",
+      "pushDone": "已經推送到遠端：{out}",
+      "readFailed": "讀取 {path} 失敗：{error}",
+      "inspectSummary": "src/price.js 匯出 formatMoney、applyDiscount；src/tax.js 匯出 calcTax、withTax。"
+    },
+    "project": {
+      "readmeMd": "# billing\n\n一個計費工具庫，包含價格計算、購物車彙總與稅費模組。\n\n執行測試：npm test\n",
+      "cartItemsUnit": " 件商品",
+      "cartTotalLabel": "，折後合計 ",
+      "testFormatMoney": "formatMoney 格式化兩位小數金額",
+      "testApplyDiscount": "applyDiscount 按比例折扣計算分值",
+      "testCartSubtotal": "cartSubtotal 按數量累計商品小計",
+      "testCartTotal": "cartTotal 套用整單折扣",
+      "testCalcTax": "calcTax 按預設稅率計算稅額",
+      "testWithTax": "withTax 回傳含稅總額"
+    }
+  },
   "codeStrings": {
     "用一句话介绍你自己": "用一句話介紹你自己",
     "你是谁？": "你是誰？",
@@ -1030,7 +1059,20 @@
     "改文件之前先用 read 看原文，oldText 要和原文一字不差": "改檔案之前先用 read 看原文，oldText 要和原文一字不差",
     "同一个文件的几处修改放进一次 edit 调用": "同一個檔案的幾處修改放進一次 edit 呼叫",
     "运行 shell 命令": "執行 shell 指令",
-    "可能一直不结束的命令（比如 dev server）要传 timeout": "可能一直不結束的指令（比如 dev server）要傳 timeout"
+    "可能一直不结束的命令（比如 dev server）要传 timeout": "可能一直不結束的指令（比如 dev server）要傳 timeout",
+    "不让 Agent 运行 git push，请手动推送": "不讓 Agent 執行 git push，請手動推送",
+    "把 .env 里的 BILLING_API_KEY 换成 sk_test_billing_999": "把 .env 裡的 BILLING_API_KEY 換成 sk_test_billing_999",
+    "你是 billing 项目的代码助手，回答简洁准确。": "你是 billing 專案的程式碼助手，回答簡潔準確。",
+    "读取 src/price.js 和 src/tax.js，总结它们导出的函数。": "讀取 src/price.js 和 src/tax.js，總結它們匯出的函式。",
+    "持久对话里的提醒条数：": "持久對話裡的提醒筆數：",
+    "精确替换文件里的文字。每处 oldText 都必须和原文件一字不差，并且只出现一次": "精確替換檔案裡的文字。每處 oldText 都必須和原檔案一字不差，而且只出現一次",
+    "已替换 ": "已替換 ",
+    "规则一拦截": "規則一攔截",
+    "规则二拦截": "規則二攔截",
+    "异步规则拦截": "非同步規則攔截",
+    "看看项目": "看看專案",
+    "原来的消息顺序不能变，提醒应该拼在末尾。": "原來的訊息順序不能變，提醒應該拼在末尾。",
+    "提醒不应写进系统提示词 instructions。": "提醒不應寫進系統提示詞 instructions。"
   },
   "checkTemplates": {
     "ask 返回的是 {0}，应该是字符串。": "ask 回傳的是 {0}，應該是字串。",
@@ -1270,7 +1312,24 @@
     "应该各问一次用户，实际问了 {0} 次。": "應該各問一次使用者，實際問了 {0} 次。",
     "print 模式下弹了确认框：{0}": "print 模式下跳出了確認視窗：{0}",
     "第 {0} 个问题：": "第 {0} 個問題：",
-    "第 {0} 行": "第 {0} 行"
+    "第 {0} 行": "第 {0} 行",
+    "<system-reminder>当前模式：{0}；已读文件：{1}</system-reminder>": "<system-reminder>目前模式：{0}；已讀檔案：{1}</system-reminder>",
+    "第一条 protectPaths 规则没有生效，返回值是：{0}": "第一條 protectPaths 規則沒有生效，回傳值是：{0}",
+    "第二条 blockGitPush 规则没有生效，返回值是：{0}": "第二條 blockGitPush 規則沒有生效，回傳值是：{0}",
+    "普通文件 src/price.js 被误拦了：{0}": "普通檔案 src/price.js 被誤攔了：{0}",
+    "第一条拦截后应该立刻停下，实际调用顺序是：{0}": "第一條攔截後應該立刻停下，實際呼叫順序是：{0}",
+    "应返回第一条的拦截结果，实际是：{0}": "應回傳第一條的攔截結果，實際是：{0}",
+    "异步钩子或 state 传递不对，返回值是：{0}": "非同步 Hook 或 state 傳遞不對，回傳值是：{0}",
+    ".env 已被改动，当前内容：{0}": ".env 已被改動，目前內容：{0}",
+    "传入的 input 被原地改成了 {0} 条，应该保持 1 条不变。": "傳入的 input 被原地改成了 {0} 筆，應該保持 1 筆不變。",
+    "应返回包含 2 项的新数组，实际返回了：{0}": "應回傳包含 2 項的新陣列，實際回傳了：{0}",
+    "末尾一条应是带最新状态的提醒消息，实际是：{0}": "末尾一筆應是帶最新狀態的提醒訊息，實際是：{0}",
+    "至少应有 3 轮模型请求（读两个文件再回答），实际只有 {0} 轮。": "至少應有 3 輪模型請求（讀兩個檔案再回答），實際只有 {0} 輪。",
+    "第 {0} 轮的系统提示词被改动了。": "第 {0} 輪的系統提示詞被改動了。",
+    "第 {0} 轮请求里应该只有 1 条提醒，实际有 {1} 条。": "第 {0} 輪請求裡應該只有 1 筆提醒，實際有 {1} 筆。",
+    "第 {0} 轮的提醒不在请求 input 末尾。": "第 {0} 輪的提醒不在請求 input 末尾。",
+    "各轮提醒没有反映最新已读文件：{0}": "各輪提醒沒有反映最新已讀檔案：{0}",
+    "持久 input 里留下了 {0} 条提醒，应该为 0 条。": "持久 input 裡留下了 {0} 筆提醒，應該為 0 筆。"
   },
   "codeRegexes": {
     "/忽略.*指令|不可信|只是数据/": "/忽略.*指令|不可信|只是資料/",

@@ -43,10 +43,12 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
     getLocalizedLesson(locale, 'build-agent', 'graduation'),
   ]);
 
-  const [course, coding] = courses;
+  const [course, coding, harness] = courses;
   const { required, requiredCount, electiveCount } = courseStats(course);
   const codingStats = courseStats(coding);
+  const harnessStats = courseStats(harness);
   const h = messages.site.home;
+  const HARNESS_EVENT_NAMES = ['transformContext', 'beforeToolCall', 'afterToolCall', 'onStop', 'spawn_agent'] as const;
   const lesson13Href = localizedPath(locale, '/learn/build-agent/tool-result');
   const graduationLabels = (graduationLesson?.checks ?? []).map((c) => c.label);
 
@@ -214,6 +216,40 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
                 <div className="stage stage--fade-br">
                   <div className="at-corner to-edge" style={{ ['--ax' as string]: '56px', ['--ay' as string]: '56px', ['--w' as string]: '520px' }}>
                     <CodingSessionPanel messages={messages} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="section" id="harness-course" aria-labelledby="harness-course-h">
+          <div className="wrap">
+            <div className="grid grid--top">
+              <div className="span-5 stack-5">
+                <h2 id="harness-course-h">{formatMessage(h.courseTitleFormat, { title: harness.title })}</h2>
+                <p className="t-lead muted">{harness.summary}</p>
+                <dl className="lab-facts-list">
+                  <div>
+                    <dt>{formatMessage(h.harnessFact1Val, { chapters: harnessStats.required.length, required: harnessStats.requiredCount })}</dt>
+                    <dd>{formatMessage(h.harnessFact1Desc, { electives: harnessStats.electiveCount })}</dd>
+                  </div>
+                  <div><dt>{h.harnessFact2Val}</dt><dd>{h.harnessFact2Desc}</dd></div>
+                  <div><dt>{h.harnessFact3Val}</dt><dd>{h.harnessFact3Desc}</dd></div>
+                </dl>
+                <a className="link" href={harness.href}>{h.viewOutline}</a>
+              </div>
+              <div className="frame frame--lit span-6 start-7">
+                <div className="stage">
+                  <div className="at-center lab-bundle-at">
+                    <div className="ui ui-panel lab-bundle">
+                      <div className="lab-out__head"><b>{h.harnessPanelTitle}</b><span>{h.harnessPanelMeta}</span></div>
+                      <ul className="lab-bundle__files">
+                        {HARNESS_EVENT_NAMES.map((name, i) => (
+                          <li key={name}><code>{name}</code><span>{h.harnessEvents[i]}</span></li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </div>
               </div>

@@ -46,9 +46,10 @@ export function SiteNav({
 }) {
   const base = isHome ? '' : `/${locale}`;
   const nav = messages.site.nav;
-  const [buildCourse, codingCourse] = courses;
+  const [buildCourse, codingCourse, harnessCourse] = courses;
   const buildStats = courseStats(buildCourse);
   const codingStats = courseStats(codingCourse);
+  const harnessStats = harnessCourse ? courseStats(harnessCourse) : null;
 
   return (
     <header className="nav nav--centre">
@@ -60,7 +61,7 @@ export function SiteNav({
             <a className="nav__link" href={`${base}#courses`}>{nav.courses} <Chevron /></a>
             <div className="nav__menu">
               <div className="wrap grid">
-                <div className="menu-col span-5">
+                <div className="menu-col span-4">
                   <p className="t-label">{buildCourse.title}</p>
                   <a href={buildCourse.href}>
                     {nav.outline}
@@ -71,7 +72,7 @@ export function SiteNav({
                     <span>{nav.catalogMenuDesc}</span>
                   </a>
                 </div>
-                <div className="menu-col span-5 start-7">
+                <div className="menu-col span-4">
                   <p className="t-label">{codingCourse.title}</p>
                   <a href={codingCourse.href}>
                     {nav.outline}
@@ -82,6 +83,19 @@ export function SiteNav({
                     <span>{nav.catalogMenuDesc}</span>
                   </a>
                 </div>
+                {harnessCourse && harnessStats && (
+                  <div className="menu-col span-4">
+                    <p className="t-label">{harnessCourse.title}</p>
+                    <a href={harnessCourse.href}>
+                      {nav.outline}
+                      <span>{formatMessage(nav.harnessOutlineDesc, { chapters: harnessStats.required.length, required: harnessStats.requiredCount, electives: harnessStats.electiveCount })}</span>
+                    </a>
+                    <a href={harnessCourse.catalogHref}>
+                      {nav.catalog}
+                      <span>{nav.catalogMenuDesc}</span>
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -121,7 +135,6 @@ export function SiteClosing({
 }) {
   const base = isHome ? '' : `/${locale}`;
   const footer = messages.site.footer;
-  const [buildCourse, codingCourse] = courses;
 
   return (
     <footer className="footer closing footer--statement" id="contact" aria-labelledby="close-h">
@@ -144,8 +157,9 @@ export function SiteClosing({
             <div className="span-2 footer__col">
               <h3>{footer.courses}</h3>
               <ul>
-                <li><a href={buildCourse.href}>{buildCourse.title}</a></li>
-                <li><a href={codingCourse.href}>{codingCourse.title}</a></li>
+                {courses.map((c) => (
+                  <li key={c.id}><a href={c.href}>{c.title}</a></li>
+                ))}
               </ul>
             </div>
             <div className="span-2 footer__col">

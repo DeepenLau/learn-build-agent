@@ -9,6 +9,11 @@
       "title": "Construye un coding agent desde cero",
       "summary": "Siguiendo el diseño de pi (open source), construye un agente capaz de modificar código: leer archivos, hacer reemplazos exactos, ejecutar comandos y tests, leer AGENTS.md, compactar el contexto y guardar sesiones en JSONL. Al final montarás un mini pi capaz de arreglar por sí solo los tests que fallan en un proyecto de práctica.",
       "catalogIntro": "Cada lección es un fragmento de código que se ejecuta directamente. El agente opera sobre shop, un pequeño proyecto en memoria donde npm test se ejecuta de verdad. El modelo es un modelo simulado incluido en el curso, así que no necesitas API Key."
+    },
+    "agent-harness": {
+      "title": "Construye un Agent Harness desde cero",
+      "summary": "Construye la capa de ejecución alrededor de un coding agent: compuertas de tests antes de parar, planificar antes de editar, Skills bajo demanda, prefijos estables, subagentes y espacios aislados con fusiones y revisión.",
+      "catalogIntro": "Cada lección es un fragmento ejecutable con las herramientas base y el bucle proporcionados por la plataforma. El agente trabaja sobre billing, un proyecto multimódulo en memoria donde npm test se ejecuta de verdad, usando un modelo simulado sin API Key."
     }
   },
   "chapters": {
@@ -91,7 +96,8 @@
         "title": "Optativas (independientes entre sí)",
         "goal": "Conectar el agente a una interfaz: eventos de progreso, diff solo para humanos y confirmación sin UI"
       }
-    }
+    },
+    "agent-harness": {}
   },
   "lessons": {
     "build-agent": {
@@ -2504,7 +2510,8 @@
           "No abre confirmación en modo print"
         ]
       }
-    }
+    },
+    "agent-harness": {}
   },
   "provided": {
     "coding-agent": {
@@ -2522,6 +2529,24 @@
         "loadLongSession": "loadLongSession() devuelve una conversación ya larga, con una ronda de corrección de precios y la lectura de un log de build extenso."
       },
       "fieldsDesc": "Para construir el system prompt; snippet describe el propósito en una frase y guidelines son las reglas de uso",
+      "sinceFormat": "desde {num}"
+    },
+    "agent-harness": {
+      "extras": {
+        "agentLoop.transformContext": "Construye una copia de input para cada petición sin sobrescribir el historial persistente",
+        "createHarness.transformContext": "Encadena los transformContext de las extensiones en orden de registro"
+      },
+      "sim": {
+        "readTool": "Lee el contenido de un archivo en el proyecto billing.",
+        "writeTool": "Crea o sobrescribe un archivo en el proyecto billing.",
+        "editTool": "Reemplaza texto exacto en archivos del proyecto billing.",
+        "bashTool": "Ejecuta un comando de shell dentro de /workspace/billing.",
+        "lsTool": "Lista archivos y subdirectorios de un directorio.",
+        "grepTool": "Busca texto en los archivos del proyecto.",
+        "confirm": "await confirm(question) abre un diálogo de confirmación y devuelve true (aprobado) o false (rechazado).",
+        "runCommand": "runCommand(command, { signal }) ejecuta un comando en la shell simulada y devuelve { exitCode, output }.",
+        "agentLoop": "Bucle base entre el modelo y las herramientas con puntos de evento para hooks del Harness."
+      },
       "sinceFormat": "desde {num}"
     }
   },
@@ -2856,6 +2881,22 @@
     "这里没有真人在打字，就按\"模型被请求过几次\"决定消息什么时候到": "Aquí no hay nadie escribiendo; simula la llegada de mensajes según cuántas veces se consultó al modelo",
     "streamResponse 每请求一次模型加 1": "streamResponse suma 1 en cada consulta al modelo",
     "到期的取走，没到期的留在队列里": "Extrae los vencidos y deja el resto en la cola",
-    "真实的 Agent 里，界面收到用户输入就放进队列，取的时候全部取走：": "En un agente real, la interfaz encola la entrada del usuario al recibirla y luego la vacía por completo:"
+    "真实的 Agent 里，界面收到用户输入就放进队列，取的时候全部取走：": "En un agente real, la interfaz encola la entrada del usuario al recibirla y luego la vacía por completo:",
+    "已提供：readTool、writeTool、editTool、bashTool、agentLoop()": "Proporcionado: readTool, writeTool, editTool, bashTool, agentLoop()",
+    "TODO：只保留了最后一个 beforeToolCall，前面的规则被静默覆盖": "TODO: solo conserva el último beforeToolCall y sobrescribe las reglas anteriores",
+    "已写好：两条独立的规则扩展": "Ya escrito: dos extensiones de reglas independientes",
+    "按注册顺序依次执行，第一个拦截结果直接短路返回": "Ejecuta en orden de registro y corta en el primer bloqueo",
+    "已提供：readTool、agentLoop()、createHarness()（0.1 写过）": "Proporcionado: readTool, agentLoop(), createHarness() (escrito en 0.1)",
+    "已写好：记录模型读过哪些文件": "Ya escrito: registra qué archivos ha leído el modelo",
+    "已写好：把当前状态格式化成尾部提醒": "Ya escrito: formatea el estado actual como recordatorio final",
+    "TODO：直接 push 进持久 input，每轮都会多留一条过期提醒": "TODO: hace push directo en el input persistente y acumula recordatorios obsoletos",
+    "返回新数组，把最新状态拼在末尾，不改动原来的 input": "Devuelve un array nuevo con el estado al final sin mutar input",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.2 课）": "Herramienta base de la plataforma (ver coding agent 1.2)",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 2.1 课）": "Herramienta base de la plataforma (ver coding agent 2.1)",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 2.4 课）": "Herramienta base de la plataforma (ver coding agent 2.4)",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 3.3 课）": "Herramienta base de la plataforma (ver coding agent 3.3)",
+    "平台提供的基础循环（简化版，逻辑和本课运行的一样）": "Bucle base de la plataforma (versión simplificada fiel al entorno)",
+    "只生成本次请求的副本，不覆盖持久 input": "Crea una copia por petición sin sobrescribir el input persistente",
+    "按注册顺序链式处理本次请求的 input": "Encadena el procesamiento del input de esta petición en orden de registro"
   }
 }

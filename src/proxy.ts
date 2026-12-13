@@ -29,7 +29,7 @@ export function proxy(request: NextRequest) {
       return NextResponse.redirect(url);
     }
     const legacyLesson = rest.match(/^\/learn\/([^/]+)$/);
-    if (legacyLesson && legacyLesson[1] !== 'build-agent' && legacyLesson[1] !== 'coding-agent') {
+    if (legacyLesson && legacyLesson[1] !== 'build-agent' && legacyLesson[1] !== 'coding-agent' && legacyLesson[1] !== 'agent-harness') {
       const url = request.nextUrl.clone();
       url.pathname = `/${pathnameLocale}/learn/build-agent/${legacyLesson[1]}`;
       return NextResponse.redirect(url, 308);

@@ -1,7 +1,9 @@
 import { diffLines } from 'diff';
-import type { ProjectLocale } from '@/i18n/runtime/types';
+import type { BillingProjectLocale, ProjectLocale } from '@/i18n/runtime/types';
 import type { FileChanges } from '../runner';
 import type { Lesson } from '../types';
+import { BILLING_PROJECT_FILES, buildBillingProjectFiles } from '../harness/project';
+import { billingAddedPaths, billingHiddenFiles } from '../harness/project-files';
 import { buildProjectFiles, CWD, PROJECT_FILES } from './project';
 import { addedPaths, hiddenFiles } from './project-files';
 
@@ -22,10 +24,21 @@ export interface ProjectFile {
 const byPath = (a: ProjectFile, b: ProjectFile) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 
 /** 这一课起点时项目里的文件。 */
-export function startFiles(lesson: Lesson, projectLocale?: ProjectLocale): ProjectFile[] {
+export function startFiles(lesson: Lesson, projectLocale?: ProjectLocale | BillingProjectLocale): ProjectFile[] {
+  if (lesson.course === 'agent-harness') {
+    const hidden = new Set(billingHiddenFiles(lesson));
+    const added = new Set(billingAddedPaths(lesson));
+    const baseFiles = projectLocale
+      ? buildBillingProjectFiles(projectLocale as BillingProjectLocale).projectFiles
+      : BILLING_PROJECT_FILES;
+    return baseFiles
+      .filter(([path]) => !hidden.has(path))
+      .map(([path, content]) => ({ path, content, isNew: added.has(path) || undefined }))
+      .sort(byPath);
+  }
   const hidden = new Set(hiddenFiles(lesson));
   const added = new Set(addedPaths(lesson));
-  const baseFiles = projectLocale ? buildProjectFiles(projectLocale).projectFiles : PROJECT_FILES;
+  const baseFiles = projectLocale ? buildProjectFiles(projectLocale as ProjectLocale).projectFiles : PROJECT_FILES;
   return baseFiles.filter(([path]) => !hidden.has(path))
     .map(([path, content]) => ({ path, content, isNew: added.has(path) || undefined }))
     .sort(byPath);
@@ -81,10 +94,10 @@ export function buildTree(files: ProjectFile[]): TreeNode[] {
 }
 
 /** 工具参数里的路径换成绝对路径：相对路径从项目目录算起，~ 是 /home/me。 */
-export function resolveProjectPath(target: string): string {
+export function resolveProjectPath(target: string, cwd = CWD): string {
   let p = target.trim();
   if (p === '~' || p.startsWith('~/')) p = '/home/me' + p.slice(1);
-  if (!p.startsWith('/')) p = CWD + '/' + p;
+  if (!p.startsWith('/')) p = cwd + '/' + p;
   const parts: string[] = [];
   for (const seg of p.split('/')) {
     if (!seg || seg === '.') continue;

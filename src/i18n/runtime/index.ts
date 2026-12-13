@@ -21,5 +21,8 @@ export function pickCourseRuntime(pack: RuntimeLocalePack | null, courseId: Cour
   if (courseId === 'coding-agent') {
     return { build: pack.build, coding: pack.coding };
   }
+  if (courseId === 'agent-harness') {
+    return { build: pack.build, coding: pack.coding, harness: pack.harness };
+  }
   return { build: pack.build };
 }

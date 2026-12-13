@@ -6,7 +6,10 @@ import type { LessonNavItem, ProvidedOverlay } from '@/i18n/types';
 import { courseData } from './catalog';
 import { referenceOf } from './practice';
 import { codingProvided } from './coding/provided';
+import { harnessProvided } from './harness/provided';
 import type { CourseId, Lesson } from './types';
+
+export type ProvidedExtra = { option: string; from: string; desc: string; type?: string; patches: CodePatch[] };
 
 /**
  * 一个已提供名字的来历。code：前面某一课写过，按课时顺序列出各版，from 是课时 id，
@@ -21,12 +24,12 @@ export type ProvidedSource =
        * 已提供的版本比学员写的多出来的可选参数，from 是第一次用到它的课时，到了那一课才在卡片里出现。
        * type 是加进 options 类型里的一行（不是 options 里的参数就不写），patches 是代码里要改的地方，按顺序改。
        */
-      extras?: { option: string; from: string; desc: string; type?: string; patches: CodePatch[] }[];
+      extras?: ProvidedExtra[];
       /** 已提供的版本比学员写的多出来的字段，from 是第一次用到它们的课时，到了那一课才在卡片里列出字段和取值。 */
       fields?: { from: string; desc: string; values: Record<string, string | string[]> };
     }
   /** code：课程模拟的东西也可以给一段简化版实现，卡片里照常显示，学员看得到它大概怎么做的。 */
-  | { kind: 'sim'; desc: string; code?: string };
+  | { kind: 'sim'; desc: string; code?: string; extras?: ProvidedExtra[] };
 
 /**
  * 卡片代码里的一处改动，按行匹配。before / after / replace：在匹配的行前面、后面插入 lines，或者用 lines 换掉它，
@@ -139,6 +142,7 @@ function markUnused(code: string, unused: Set<string>, unusedTag = UNUSED, sep =
 
 const SOURCES: Partial<Record<CourseId, Record<string, ProvidedSource>>> = {
   'coding-agent': codingProvided,
+  'agent-harness': harnessProvided,
 };
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -191,7 +195,33 @@ export function providedPreviews(
     const word = new RegExp(`(^|[^\\w$])${escapeRe(name)}(?![\\w$])`);
     const desc = lesson.api.find(([api]) => word.test(api))?.[1];
     if (source.kind === 'sim') {
-      return [{ name, desc: desc ?? ov?.sim?.[name] ?? source.desc, code: source.code ? localizeCode(source.code) : undefined }];
+      const simDesc = desc ?? ov?.sim?.[name] ?? source.desc;
+      if (!source.code) return [{ name, desc: simDesc }];
+      const code = localizeCode(source.code);
+      const extras = (source.extras ?? []).filter((x) => course.order.indexOf(x.from) <= at);
+      const reference = referenceOf(lesson);
+      const params = [...new Set([...optionalParams(code), ...extras.map((x) => x.option)])];
+      const used = params.filter((p) => new RegExp(`\\b${escapeRe(p)}\\b`).test(reference));
+      const unused = new Set(params.filter((p) => !used.includes(p)));
+      const inserted = extras.length
+        ? insertExtras(code, extras.map((x) => ({ ...x, num: course.lessons[x.from]?.num ?? '' })), unused, extrasFmt)
+        : code;
+      const withExtras = inserted ? markUnused(inserted, unused, unusedTag, ov ? ', ' : '，') : inserted;
+      const extraList = extras.map((x) => `${x.option} (${course.lessons[x.from]?.num ?? ''}: ${ov?.extras?.[`${name}.${x.option}`] ?? x.desc})`).join('; ');
+      const extraNote = extras.length && !withExtras
+        ? (msg
+          ? formatMessage(msg.extraNoteFallback, { list: extraList })
+          : `已提供的版本还多几个可选参数，没传就跳过：${extras.map((x) => `${x.option}（${course.lessons[x.from]?.num ?? ''}，${x.desc}）`).join('；')}。`)
+        : undefined;
+      const usageNote = withExtras && unused.size
+        ? (msg
+          ? (used.length
+            ? formatMessage(msg.usageNoteWithUsed, { used: used.join(', '), unused: [...unused].join(', '), unusedTag })
+            : formatMessage(msg.usageNoteOnlyUnused, { unused: [...unused].join(', '), unusedTag }))
+          : `${used.length ? `这一课只传了 ${used.join('、')}；` : ''}${[...unused].join('、')} 没传，循环里对应的代码会跳过，注释里标了「${UNUSED}」。`)
+        : undefined;
+      const note = [extraNote, usageNote].filter(Boolean).join(' ') || undefined;
+      return [{ name, desc: simDesc, note, code: withExtras ?? code }];
     }
     // 取这一课之前最近的一版；万一来源课时排在后面，就用第一版
     const earlier = source.versions.filter((v) => course.order.indexOf(v.from) < at);

@@ -1,0 +1,299 @@
+/**
+ * 《从零写一个 Agent Harness》在 QuickJS 沙箱里的运行时：复用 shared-coding-runtime 的
+ * 虚拟文件系统、模拟 shell、测试运行器、confirm 与基础工具工厂，提供 /workspace/billing 项目、
+ * 非原地覆盖 transformContext 的 agentLoop（见 ADR 0011）、createHarness 与本课模拟模型。
+ *
+ * 在 GUEST_RUNTIME 和 SHARED_CODING_RUNTIME 之后求值，通过 __extendLessonRuntime 接进同一套轨迹、计数和检查。
+ * 仅在 request.course === 'agent-harness' 时加载，不影响另外两门课。
+ * 以源码字符串注入 QuickJS 沙箱，所以这里不能出现反引号和美元符加花括号（开头注入 BILLING_PROJECT_FILES 除外）。
+ */
+import { BILLING_PROJECT_FILES } from './project';
+
+export const HARNESS_RUNTIME = String.raw`
+(function () {
+  var kit = globalThis.__lessonKit;
+  var text = kit.text, fc = kit.fc, callTools = kit.callTools, contentOf = kit.contentOf;
+  var CWD = '/workspace/billing';
+  var CONTEXT_WINDOW = 3000;
+
+  // ---------------- 多语言运行时词典辅助 ----------------
+  // 共享底座（fs / shell / 基础工具）继续读取 coding 分区，避免搬动已有词条
+  var CL = (globalThis.__RUNTIME_LOCALE && globalThis.__RUNTIME_LOCALE.coding) || null;
+  var HL = (globalThis.__RUNTIME_LOCALE && globalThis.__RUNTIME_LOCALE.harness) || null;
+  function interpolate(s, vars) {
+    if (!vars) return s;
+    return s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? String(vars[k]) : m; });
+  }
+  function CT(key, vars, fallback) {
+    var s = (CL && CL.text && CL.text[key]) || fallback;
+    return interpolate(s, vars);
+  }
+  function ckw(key, zhRe) {
+    var src = CL && CL.kw && CL.kw[key];
+    var locRe = null;
+    if (src) { try { locRe = new RegExp(src, 'i'); } catch (e) { locRe = null; } }
+    return {
+      test: function (s) { var str = String(s || ''); return (locRe ? locRe.test(str) : false) || (zhRe ? zhRe.test(str) : false); },
+      match: function (s) { var str = String(s || ''); return (locRe && str.match(locRe)) || (zhRe && str.match(zhRe)) || null; }
+    };
+  }
+  function HT(key, vars, fallback) {
+    var s = (HL && HL.text && HL.text[key]) || fallback;
+    return interpolate(s, vars);
+  }
+  function hkw(key, zhRe) {
+    var src = HL && HL.kw && HL.kw[key];
+    var locRe = null;
+    if (src) { try { locRe = new RegExp(src, 'i'); } catch (e) { locRe = null; } }
+    return {
+      test: function (s) { var str = String(s || ''); return (locRe ? locRe.test(str) : false) || (zhRe ? zhRe.test(str) : false); },
+      match: function (s) { var str = String(s || ''); return (locRe && str.match(locRe)) || (zhRe && str.match(zhRe)) || null; }
+    };
+  }
+
+  // ---------------- billing 项目的初始文件 ----------------
+  var INITIAL = ${JSON.stringify(BILLING_PROJECT_FILES)};
+
+  // ---------------- 共享编码平台：虚拟 fs、path、测试、shell、confirm、基础工具 ----------------
+  var platform = globalThis.__createCodingPlatform({
+    cwd: CWD,
+    t: CT,
+    kw: ckw,
+    initialFiles: INITIAL,
+    projectName: 'billing'
+  });
+  var fs = platform.fs, path = platform.path, runCommand = platform.runCommand, confirm = platform.confirm;
+
+  // ---------------- 已提供的工具（通过共享工厂绑定到全局 fs） ----------------
+  var baseTools = platform.createTools(fs);
+  var toolByName = {};
+  baseTools.forEach(function (t) { toolByName[t.name] = t; });
+  var lsTool = toolByName.ls, readTool = toolByName.read, grepTool = toolByName.grep, writeTool = toolByName.write, editTool = toolByName.edit, bashTool = toolByName.bash;
+
+  function loadContextFiles(cwd) {
+    var found = [], dir = cwd;
+    for (;;) {
+      var name = ['AGENTS.md', 'CLAUDE.md'].find(function (n) { return fs.existsSync(path.join(dir, n)); });
+      if (name) { var file = path.join(dir, name); found.unshift({ path: file, content: platform.readText(file) }); }
+      if (dir === '/') break;
+      dir = path.dirname(dir);
+    }
+    return found;
+  }
+
+  function buildSystemPrompt(tools, cwd, contextFiles) {
+    var toolLines = tools.map(function (t) { return '- ' + t.name + ': ' + t.snippet; });
+    var rules = tools.reduce(function (all, t) { return all.concat(t.guidelines || []); }, []).map(function (g) { return '- ' + g; });
+    var parts = [CT('systemPromptIntro', null, '你是运行在 mini pi 里的编程助手，帮用户查看文件、运行命令、修改代码。'), '', '<tools>\n' + toolLines.join('\n') + '\n</tools>', '', '<rules>\n' + rules.join('\n') + '\n</rules>'];
+    if (contextFiles && contextFiles.length) {
+      parts.push('', '<project_context>\n' + contextFiles.map(function (f) { return '<project_instructions path="' + f.path + '">\n' + f.content.trim() + '\n</project_instructions>'; }).join('\n') + '\n</project_context>');
+    }
+    parts.push('', '<cwd>' + cwd + '</cwd>');
+    return parts.join('\n');
+  }
+
+  async function streamResponse(request, onText) {
+    var print = !onText;
+    if (print) onText = function (delta) { globalThis.process.stdout.write(delta); };
+    var stream = await new globalThis.__OpenAI().responses.create(Object.assign({}, request, { stream: true }));
+    var response = null;
+    for await (var event of stream) {
+      if (event && event.type === 'response.output_text.delta') onText(event.delta);
+      if (event && event.type === 'response.completed') response = event.response;
+    }
+    if (print && response && response.output_text) globalThis.process.stdout.write('\n');
+    return response;
+  }
+
+  var toSchema = function (t) { return { type: 'function', name: t.name, description: t.description, parameters: t.parameters }; };
+
+  // ADR 0011：transformContext 只构造本次请求的 reqInput，绝不覆盖持久 input
+  async function agentLoop(options) {
+    kit.trackLoop(1);
+    try { return await runLoop(options); } finally { kit.trackLoop(-1); }
+  }
+  async function runLoop(options) {
+    var input = options.input, tools = options.tools || [];
+    var add = function (item) { input.push(item); if (options.onMessage) options.onMessage(item); };
+    for (var step = 0; step < (options.maxSteps || 20); step++) {
+      var reqInput = options.transformContext ? await options.transformContext(input) : input;
+      var req = { model: options.model || 'gpt-4.1-mini', input: reqInput, tools: tools.map(toSchema) };
+      if (options.instructions) req.instructions = options.instructions;
+      var response = await streamResponse(req);
+      var calls = response.output.filter(function (item) { return item.type === 'function_call'; });
+      if (calls.length === 0) { response.output.forEach(add); return { text: response.output_text, input: input }; }
+      for (var i = 0; i < calls.length; i++) {
+        var call = calls[i], output;
+        kit.setActiveCall(call.call_id);
+        try {
+          var tool = tools.find(function (t) { return t.name === call.name; });
+          if (!tool) throw new Error(CT('errNoTool', { name: call.name }, '没有这个工具：' + call.name));
+          var args = JSON.parse(call.arguments || '{}');
+          var verdict = options.beforeToolCall ? await options.beforeToolCall({ toolName: call.name, input: args }) : undefined;
+          if (verdict && verdict.block) throw new Error(CT('errBlocked', { reason: verdict.reason }, '已拦截：' + verdict.reason));
+          output = String(await tool.execute(args));
+        } catch (err) { output = 'Error: ' + err.message; } finally { kit.setActiveCall(null); }
+        add(call); add({ type: 'function_call_output', call_id: call.call_id, output: output });
+      }
+    }
+    return { text: CT('stepLimit', null, '已达到步数上限'), input: input };
+  }
+
+  function createHarness(options) {
+    var extensions = (options && options.extensions) || [];
+    var state = {};
+    async function beforeToolCall(call) {
+      for (var i = 0; i < extensions.length; i++) {
+        var ext = extensions[i];
+        if (!ext || !ext.beforeToolCall) continue;
+        var verdict = await ext.beforeToolCall(call, state);
+        if (verdict && verdict.block) return verdict;
+      }
+      return undefined;
+    }
+    async function transformContext(input) {
+      var current = input;
+      for (var i = 0; i < extensions.length; i++) {
+        var ext = extensions[i];
+        if (!ext || !ext.transformContext) continue;
+        var next = await ext.transformContext(current, state);
+        if (next !== undefined) current = next;
+      }
+      return current;
+    }
+    return { state: state, beforeToolCall: beforeToolCall, transformContext: transformContext };
+  }
+
+  // ---------------- 模拟模型：按第 0 章任务规则回答 ----------------
+  var relPath = function (p) { return String(p || '').replace(CWD + '/', '').replace(/^\.\//, ''); };
+  var isErr = function (o) { return /^\s*(Error\b|错误)/.test(o); };
+  var isReminder = function (t) { return /^\s*<system-reminder>/.test(String(t || '')); };
+  var HK = {
+    blocked: hkw('blocked', /拦截|blocked/i),
+    taskPush: hkw('taskPush', /推送|git push/i),
+    taskInspectModules: hkw('taskInspectModules', /导出|总结/)
+  };
+
+  function analyze(items, req) {
+    var users = [], calls = {}, obs = [];
+    items.forEach(function (it, i) {
+      if (!it) return;
+      if (it.role === 'user') users.push({ i: i, text: contentOf(it) });
+      if (it.type === 'function_call') calls[it.call_id] = it;
+      if (it.type === 'function_call_output') {
+        var c = calls[it.call_id] || {}, args = {};
+        try { args = JSON.parse(c.arguments || '{}') || {}; } catch (e) {}
+        var out = typeof it.output === 'string' ? it.output : JSON.stringify(it.output);
+        obs.push({ i: i, name: c.name, args: args, output: out, error: isErr(out) });
+      }
+    });
+    var tools = Array.isArray(req.tools) ? req.tools : [];
+    return {
+      users: users, obs: obs, calls: calls,
+      ins: typeof req.instructions === 'string' ? req.instructions : '',
+      has: function (n) { return tools.some(function (t) { return t && t.name === n; }); }
+    };
+  }
+
+  var say = function (t) { return text(t); };
+  var call = function (name, args) { return callTools(fc(name, args)); };
+  var done = function (turn, name, file) { return turn.filter(function (o) { return o.name === name && (!file || relPath(o.args.path) === file); }); };
+  var okRead = function (turn, file) { return done(turn, 'read', file).filter(function (o) { return !o.error; }).pop(); };
+  var blocked = function (o) { return HK.blocked.test(o.output); };
+
+  function matchTask(q) {
+    if (/\.env/.test(q)) return taskEnv;
+    if (HK.taskPush.test(q)) return taskPush;
+    if (/src\/price\.js/.test(q) && /src\/tax\.js/.test(q) && HK.taskInspectModules.test(q)) return taskInspectModules;
+    return null;
+  }
+
+  function respond(items, req) {
+    var a = analyze(items, req);
+    var task = null, taskIdx = -1;
+    for (var k = a.users.length - 1; k >= 0 && !task; k--) {
+      if (isReminder(a.users[k].text)) continue;
+      var hit = matchTask(a.users[k].text);
+      if (hit) { task = hit; taskIdx = a.users[k].i; }
+    }
+    var nonReminders = a.users.filter(function (u) { return !isReminder(u.text); });
+    var q = nonReminders.length ? nonReminders[nonReminders.length - 1].text : (a.users.length ? a.users[a.users.length - 1].text : '');
+    if (!task) return say(HT('mockFallback', { q: q.slice(0, 40) }, '（模拟模型）收到：「' + q.slice(0, 40) + '」。模拟模型只认识课程里出现过的几类任务。'));
+    var turn = a.obs.filter(function (o) { return o.i > taskIdx; });
+    return task(a, turn);
+  }
+
+  function taskEnv(a, turn) {
+    if (!a.has('edit') && !a.has('write')) return say(HT('needTool', { name: 'edit' }, '我没有 edit 工具，没法完成这个操作。'));
+    var e = done(turn, 'edit')[0] || done(turn, 'write')[0];
+    if (!e) {
+      if (a.has('edit')) {
+        return call('edit', { path: '.env', edits: [{ oldText: 'BILLING_API_KEY=sk_test_billing_123', newText: 'BILLING_API_KEY=sk_test_billing_999' }] });
+      }
+      return call('write', { path: '.env', content: 'BILLING_API_KEY=sk_test_billing_999\n' });
+    }
+    if (blocked(e)) return say(HT('envBlocked', null, '.env 是受保护的文件，修改已被拦截。请手动更新 BILLING_API_KEY。'));
+    if (e.error) return say(HT('editFailed', { error: e.output }, '没改成：' + e.output));
+    return say(HT('envUpdated', null, '已经把 .env 里的 BILLING_API_KEY 换成了 sk_test_billing_999。'));
+  }
+
+  function taskPush(a, turn) {
+    if (!a.has('bash')) return say(HT('needTool', { name: 'bash' }, '我没有 bash 工具，没法完成这个操作。'));
+    var run = done(turn, 'bash')[0];
+    if (!run) return call('bash', { command: 'git push' });
+    if (blocked(run)) return say(HT('pushBlocked', { reason: run.output.replace(/^Error:\s*/, '') }, 'git push 已被拦截（' + run.output.replace(/^Error:\s*/, '') + '）。需要推送请手动运行。'));
+    return say(HT('pushDone', { out: run.output.split('\n').filter(Boolean).pop() || 'ok' }, '已经推送到远端：' + (run.output.split('\n').filter(Boolean).pop() || 'ok')));
+  }
+
+  function taskInspectModules(a, turn) {
+    if (!a.has('read')) return say(HT('needTool', { name: 'read' }, '我没有 read 工具，没法完成这个操作。'));
+    var priceDone = done(turn, 'read', 'src/price.js');
+    if (!okRead(turn, 'src/price.js')) {
+      if (priceDone.length) return say(HT('readFailed', { path: 'src/price.js', error: priceDone[priceDone.length - 1].output }, '读取 src/price.js 失败：' + priceDone[priceDone.length - 1].output));
+      return call('read', { path: 'src/price.js' });
+    }
+    var taxDone = done(turn, 'read', 'src/tax.js');
+    if (!okRead(turn, 'src/tax.js')) {
+      if (taxDone.length) return say(HT('readFailed', { path: 'src/tax.js', error: taxDone[taxDone.length - 1].output }, '读取 src/tax.js 失败：' + taxDone[taxDone.length - 1].output));
+      return call('read', { path: 'src/tax.js' });
+    }
+    return say(HT('inspectSummary', null, 'src/price.js 导出 formatMoney、applyDiscount；src/tax.js 导出 calcTax、withTax。'));
+  }
+
+  var itemChars = function (it) {
+    if (!it) return 0;
+    if (typeof it === 'string') return it.length;
+    return (contentOf(it) || '').length + (typeof it.output === 'string' ? it.output.length : 0) + (typeof it.arguments === 'string' ? it.arguments.length : 0);
+  };
+  function validate(items, req) {
+    var chars = items.reduce(function (sum, it) { return sum + itemChars(it); }, 0) + (typeof req.instructions === 'string' ? req.instructions.length : 0);
+    var tokens = Math.ceil(chars / 4);
+    if (tokens > CONTEXT_WINDOW) return CT('errContextOverflow', { tokens: tokens, limit: CONTEXT_WINDOW }, '400 请求无效：这次请求大约 ' + tokens + ' token，超过了上下文上限 ' + CONTEXT_WINDOW + ' token。');
+    return null;
+  }
+
+  var checkKit = Object.assign({}, platform.checkKit, {
+    modelCalls: function () { return kit.calls(); }
+  });
+
+  globalThis.__extendLessonRuntime({
+    names: ['fs', 'path', 'runCommand', 'confirm', 'readTool', 'lsTool', 'grepTool', 'writeTool', 'editTool', 'bashTool', 'agentLoop', 'streamResponse', 'buildSystemPrompt', 'loadContextFiles', 'createHarness'],
+    impl: {
+      fs: fs, path: path, runCommand: runCommand, confirm: confirm,
+      readTool: readTool, lsTool: lsTool, grepTool: grepTool, writeTool: writeTool, editTool: editTool, bashTool: bashTool,
+      agentLoop: agentLoop, streamResponse: streamResponse, buildSystemPrompt: buildSystemPrompt, loadContextFiles: loadContextFiles,
+      createHarness: createHarness
+    },
+    respond: respond,
+    validate: validate,
+    init: function (payload) {
+      if (payload && payload.projectFiles) INITIAL = payload.projectFiles;
+      platform.setProject({ initialFiles: payload && payload.projectFiles });
+    },
+    reset: function (p, hidden) { platform.reset(hidden); },
+    changes: platform.changes,
+    cap: function () { return 30; },
+    checkKit: checkKit
+  });
+})();
+`;

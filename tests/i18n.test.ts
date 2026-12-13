@@ -5,7 +5,7 @@ import { findLineCommentIndex, translateCodeComments } from '../src/i18n/code-co
 import { DEFAULT_LOCALE, getDirection, isComplexScript, isLocale, LOCALE_META, LOCALES } from '../src/i18n/config';
 import { getMessages } from '../src/i18n/dictionaries';
 import { formatMessage } from '../src/i18n/format';
-import { getLessonOverlay, getLocalizedCourses, getLocalizedLesson } from '../src/i18n/lessons';
+import { getLessonOverlay, getLocalizedCourses, getLocalizedLesson, getLocalizedLessonTranslation } from '../src/i18n/lessons';
 import { getRuntimeLocalePack, pickCourseRuntime } from '../src/i18n/runtime';
 import type { LessonTranslation } from '../src/i18n/types';
 import {
@@ -20,8 +20,10 @@ import {
 import { proxy } from '../src/proxy';
 import { courses } from '../src/lib/courses';
 import { courseData } from '../src/lib/lessons/catalog';
-import { hiddenFiles } from '../src/lib/lessons/coding/project-files';
 import { codingProvided } from '../src/lib/lessons/coding/provided';
+import { harnessProvided } from '../src/lib/lessons/harness/provided';
+import { courseHiddenFiles } from '../src/lib/lessons/project-files';
+import { providedPreviews } from '../src/lib/lessons/provided';
 import { compileLesson } from '../src/lib/lessons/compile';
 import { parsePractice, referenceOf } from '../src/lib/lessons/practice';
 import { runLesson } from '../src/lib/lessons/runner';
@@ -135,6 +137,16 @@ test('proxy 默认按浏览器 Accept-Language 跳转，且访问带语言前缀
     headers: { cookie: 'agent-lab-locale=ko', 'accept-language': 'en-US,en;q=0.9' },
   });
   assert.equal(new URL(proxy(withCookie).headers.get('location')!).pathname, '/ko');
+
+  // agent-harness catalog and lesson routes must NOT be redirected to build-agent
+  const harnessCatalog = proxy(new NextRequest('http://localhost:4000/en/learn/agent-harness'));
+  assert.equal(harnessCatalog.headers.get('location'), null);
+  const harnessLesson = proxy(new NextRequest('http://localhost:4000/en/learn/agent-harness/hook-pipeline'));
+  assert.equal(harnessLesson.headers.get('location'), null);
+  const unprefixedHarnessLesson = proxy(new NextRequest('http://localhost:4000/learn/agent-harness/hook-pipeline', {
+    headers: { 'accept-language': 'zh-CN,zh;q=0.9' },
+  }));
+  assert.equal(new URL(unprefixedHarnessLesson.headers.get('location')!).pathname, '/zh-CN/learn/agent-harness/hook-pipeline');
 });
 
 test('路径本地化、前缀剥离与 hreflang alternates 生成', () => {
@@ -266,14 +278,14 @@ test('全部 5 种目标语言完整翻译了所有 78 节课时及已提供预�
       }
     }
   }
-  for (const src of Object.values(codingProvided)) {
+  for (const src of [...Object.values(codingProvided), ...Object.values(harnessProvided)]) {
     if (src.kind === 'sim' && src.code) {
       for (const line of src.code.split('\n')) {
         const idx = findLineCommentIndex(line);
         if (idx >= 0) collect(line.slice(idx + 2));
       }
     }
-    if (src.kind === 'code' && src.extras) {
+    if (src.extras) {
       for (const ex of src.extras) {
         for (const p of ex.patches) {
           if ('comment' in p && p.comment) collect(p.comment);
@@ -286,7 +298,8 @@ test('全部 5 种目标语言完整翻译了所有 78 节课时及已提供预�
     if (locale === 'zh-CN') continue;
     const overlay = await getLessonOverlay(locale);
     assert.ok(overlay?.codeComments, `${locale}: missing codeComments`);
-    assert.ok(overlay.provided?.['coding-agent']?.sinceFormat?.includes('{num}'), `${locale}: missing sinceFormat`);
+    assert.ok(overlay.provided?.['coding-agent']?.sinceFormat?.includes('{num}'), `${locale}: missing coding-agent sinceFormat`);
+    assert.ok(overlay.provided?.['agent-harness']?.sinceFormat?.includes('{num}'), `${locale}: missing agent-harness sinceFormat`);
 
     for (const key of requiredComments) {
       const val = overlay.codeComments[key];
@@ -307,6 +320,26 @@ test('全部 5 种目标语言完整翻译了所有 78 节课时及已提供预�
           }
         }
       }
+    }
+  }
+
+  // In en, provided-preview cards on agent-harness 0.2 must have zero Chinese comments or literals carried over from 0.1
+  const enMessages = await getMessages('en');
+  const enTr02 = await getLocalizedLessonTranslation('en', 'agent-harness', 'tail-reminder');
+  const enLesson02 = await getLocalizedLesson('en', 'agent-harness', 'tail-reminder');
+  assert.ok(enLesson02);
+  const enPreviews02 = providedPreviews(enLesson02, {
+    navItems: enTr02.navItems,
+    overlay: enTr02.providedOverlay,
+    messages: enMessages.provided,
+    codeComments: enTr02.codeComments,
+    codeStrings: enTr02.codeStrings,
+  });
+  const harnessCard = enPreviews02.find((p) => p.name === 'createHarness');
+  assert.ok(harnessCard?.code, 'en 0.2 missing createHarness preview');
+  for (const card of enPreviews02) {
+    if (card.code) {
+      assert.doesNotMatch(card.code, /[\u4e00-\u9fff]/, `en 0.2 provided card ${card.name} leaked CJK:\n${card.code}`);
     }
   }
 });
@@ -332,6 +365,9 @@ test('全部 5 种目标语言的运行时词典完整、正则合法，且在�
     assert.deepEqual(Object.keys(pack.coding.kw).sort(), Object.keys(enPack.coding.kw).sort(), `${locale}: coding.kw keys`);
     assert.deepEqual(Object.keys(pack.coding.text).sort(), Object.keys(enPack.coding.text).sort(), `${locale}: coding.text keys`);
     assert.deepEqual(Object.keys(pack.coding.project).sort(), Object.keys(enPack.coding.project).sort(), `${locale}: coding.project keys`);
+    assert.deepEqual(Object.keys(pack.harness.kw).sort(), Object.keys(enPack.harness.kw).sort(), `${locale}: harness.kw keys`);
+    assert.deepEqual(Object.keys(pack.harness.text).sort(), Object.keys(enPack.harness.text).sort(), `${locale}: harness.text keys`);
+    assert.deepEqual(Object.keys(pack.harness.project).sort(), Object.keys(enPack.harness.project).sort(), `${locale}: harness.project keys`);
     assert.deepEqual(Object.keys(pack.codeStrings).sort(), Object.keys(enPack.codeStrings).sort(), `${locale}: codeStrings keys`);
     assert.deepEqual(Object.keys(pack.checkTemplates).sort(), Object.keys(enPack.checkTemplates).sort(), `${locale}: checkTemplates keys`);
     assert.deepEqual(Object.keys(pack.codeRegexes).sort(), Object.keys(enPack.codeRegexes).sort(), `${locale}: codeRegexes keys`);
@@ -343,6 +379,9 @@ test('全部 5 种目标语言的运行时词典完整、正则合法，且在�
     for (const [k, v] of Object.entries(enPack.coding.text)) {
       assert.deepEqual(extractPlaceholders(pack.coding.text[k]), extractPlaceholders(v), `${locale}: coding.text.${k} placeholders`);
     }
+    for (const [k, v] of Object.entries(enPack.harness.text)) {
+      assert.deepEqual(extractPlaceholders(pack.harness.text[k]), extractPlaceholders(v), `${locale}: harness.text.${k} placeholders`);
+    }
     for (const [k, v] of Object.entries(enPack.checkTemplates)) {
       assert.deepEqual(extractPlaceholders(pack.checkTemplates[k]), extractPlaceholders(v), `${locale}: checkTemplates.${k} placeholders`);
     }
@@ -353,6 +392,9 @@ test('全部 5 种目标语言的运行时词典完整、正则合法，且在�
     }
     for (const [k, src] of Object.entries(pack.coding.kw)) {
       assert.doesNotThrow(() => new RegExp(src, 'i'), `${locale}: invalid coding.kw.${k}`);
+    }
+    for (const [k, src] of Object.entries(pack.harness.kw)) {
+      assert.doesNotThrow(() => new RegExp(src, 'i'), `${locale}: invalid harness.kw.${k}`);
     }
     for (const [k, lit] of Object.entries(pack.codeRegexes)) {
       const m = lit.match(/^\/(.+)\/([a-z]*)$/);
@@ -373,6 +415,7 @@ test('全部 5 种目标语言的运行时词典完整、正则合法，且在�
       ];
       assert.doesNotMatch(JSON.stringify(buildValues), /[\u4e00-\u9fff]/, `${locale}: CJK in build runtime`);
       assert.doesNotMatch(JSON.stringify(pack.coding), /[\u4e00-\u9fff]/, `${locale}: CJK in coding runtime`);
+      assert.doesNotMatch(JSON.stringify(pack.harness), /[\u4e00-\u9fff]/, `${locale}: CJK in harness runtime`);
       for (const [k, v] of Object.entries(pack.codeStrings)) {
         assert.doesNotMatch(v, /[\u4e00-\u9fff]/, `${locale}: CJK in codeStrings[${k}]`);
       }
@@ -386,8 +429,13 @@ test('全部 5 种目标语言的运行时词典完整、正则合法，且在�
       assert.doesNotMatch(JSON.stringify(prose), /[\u4e00-\u9fff]/, `${locale}: CJK in lesson prose`);
     }
 
-    // End-to-end sandbox execution on representative build-agent & coding-agent lessons
-    for (const [courseId, lessonId] of [['build-agent', 'tool-result'], ['coding-agent', 'read-tool']] as const) {
+    // End-to-end sandbox execution on representative lessons from all three courses
+    for (const [courseId, lessonId] of [
+      ['build-agent', 'tool-result'],
+      ['coding-agent', 'read-tool'],
+      ['agent-harness', 'hook-pipeline'],
+      ['agent-harness', 'tail-reminder'],
+    ] as const) {
       const lesson = await getLocalizedLesson(locale, courseId, lessonId);
       assert.ok(lesson);
       const compiled = compileLesson(referenceOf(lesson));
@@ -400,7 +448,7 @@ test('全部 5 种目标语言的运行时词典完整、正则合法，且在�
         exports: lesson.exports,
         provides: lesson.provides,
         course: lesson.course,
-        hidden: hiddenFiles(lesson),
+        hidden: courseHiddenFiles(lesson),
         checks,
         timeMs: 10_000,
         runtime,
@@ -410,7 +458,11 @@ test('全部 5 种目标语言的运行时词典完整、正则合法，且在�
         assert.equal(r.ok, true, `${locale} ${courseId}/${lessonId}: check "${r.label}" failed: ${r.error?.message}`);
       }
       if (locale !== 'zh-TW' && locale !== 'ja') {
-        assert.doesNotMatch(JSON.stringify(outcome.results), /[\u4e00-\u9fff]/, `${locale} ${courseId}/${lessonId}: CJK leaked in trace/results`);
+        // Note: agent-harness check labels are prose translated in Ticket 16; trace and error output must have zero CJK now.
+        const payload = courseId === 'agent-harness'
+          ? outcome.results.map(({ ok, error, trace, calls }) => ({ ok, error, trace, calls }))
+          : outcome.results;
+        assert.doesNotMatch(JSON.stringify(payload), /[\u4e00-\u9fff]/, `${locale} ${courseId}/${lessonId}: CJK leaked in trace/results`);
       }
     }
   }

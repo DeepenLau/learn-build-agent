@@ -4,8 +4,9 @@ import { createContext, useContext, useMemo, useState } from 'react';
 import { ChevronDownIcon, ChevronRightIcon, FileIcon, FolderIcon } from 'lucide-react';
 import { useI18n } from '@/components/i18n-provider';
 import { cn } from '@/lib/utils';
-import { displayPath } from '@/lib/lessons/coding/project';
+import { courseDisplayPath } from '@/lib/lessons/project-files';
 import { buildTree, diffFileLines, splitLines, type FileStatus, type ProjectFile, type TreeNode } from '@/lib/lessons/coding/project-view';
+import type { CourseId } from '@/lib/lessons/types';
 import { escapeHtml, highlightLines } from './highlight';
 
 // 「项目」页签：左边 shop 项目的目录树，右边只读查看文件。运行过以后可以切到「运行后」，看 Agent 改了哪些文件、改了哪几行
@@ -26,6 +27,7 @@ const STATUS_META: Record<FileStatus, { mark: string; className: string }> = {
 const renderLines = (path: string, text: string) => (/\.(c|m)?js$|\.json$/.test(path) ? highlightLines(text) : splitLines(text).map(escapeHtml));
 
 interface ProjectPanelProps {
+  course?: CourseId;
   start: ProjectFile[];
   /** 上一次运行之后的文件，没运行过是 null。 */
   after: ProjectFile[] | null;
@@ -35,9 +37,10 @@ interface ProjectPanelProps {
   onSelect: (path: string) => void;
 }
 
-export function ProjectPanel({ start, after, side, onSide, selected, onSelect }: ProjectPanelProps) {
+export function ProjectPanel({ course = 'coding-agent', start, after, side, onSide, selected, onSelect }: ProjectPanelProps) {
   const { messages, t } = useI18n();
   const pm = messages.project;
+  const displayPath = (path: string) => courseDisplayPath(path, course);
   const showAfter = side === 'after' && after != null;
   const files = showAfter ? after : start;
   const tree = useMemo(() => buildTree(files), [files]);
@@ -79,7 +82,7 @@ export function ProjectPanel({ start, after, side, onSide, selected, onSelect }:
         </nav>
         <div className="flex min-w-0 flex-1 flex-col">
           {current
-            ? <FileView file={current} showDiff={showAfter} />
+            ? <FileView file={current} showDiff={showAfter} formatPath={displayPath} />
             : <p className="px-3.5 py-3 text-[13px] text-muted-foreground">{showAfter ? pm.missingAfter : pm.missingStart}{selected && <> <span className="font-mono" dir="ltr">{displayPath(selected)}</span></>}</p>}
         </div>
       </div>
@@ -142,7 +145,7 @@ function FileRow({ node, depth, active, onSelect }: { node: TreeNode; depth: num
 const ROW_TONE = { same: '', add: 'bg-role-agent-soft', del: 'bg-destructive/10' } as const;
 const SIGN = { same: ' ', add: '+', del: '-' } as const;
 
-function FileView({ file, showDiff }: { file: ProjectFile; showDiff: boolean }) {
+function FileView({ file, showDiff, formatPath }: { file: ProjectFile; showDiff: boolean; formatPath: (path: string) => string }) {
   const { messages } = useI18n();
   const pm = messages.project;
   const statusLabel = (s: FileStatus) => (s === 'added' ? pm.statusAdded : s === 'modified' ? pm.statusModified : pm.statusRemoved);
@@ -163,7 +166,7 @@ function FileView({ file, showDiff }: { file: ProjectFile; showDiff: boolean }) 
   return (
     <>
       <div className="flex flex-none flex-wrap items-baseline gap-x-2 border-b px-3 py-1.5 text-xs">
-        <span dir="ltr" className={cn('font-mono text-[12.5px] text-foreground', file.status === 'removed' && showDiff && 'line-through')}>{displayPath(file.path)}</span>
+        <span dir="ltr" className={cn('font-mono text-[12.5px] text-foreground', file.status === 'removed' && showDiff && 'line-through')}>{formatPath(file.path)}</span>
         {status && file.status && <span className={status.className}>{statusLabel(file.status)}</span>}
         {status && file.status === 'modified' && <span className="text-muted-foreground"><span className="text-role-agent">+{added}</span> <span className="text-destructive">-{removed}</span></span>}
         {!status && file.isNew && <span className="text-muted-foreground">{pm.newInLesson}</span>}

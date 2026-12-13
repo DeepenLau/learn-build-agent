@@ -9,6 +9,11 @@
       "title": "처음부터 coding agent 만들기",
       "summary": "오픈소스 pi를 참고해 코드를 수정하는 Agent를 만듭니다. 파일 읽기, 정확한 문자열 치환, 명령과 테스트 실행, AGENTS.md 읽기, 컨텍스트 압축, 세션을 JSONL로 저장하기까지 구현합니다. 마지막으로 mini pi를 조립해 연습 프로젝트의 실패한 테스트를 스스로 고치게 합니다.",
       "catalogIntro": "각 레슨은 바로 실행해 볼 수 있는 작은 코드입니다. Agent는 메모리 위에 올라간 작은 프로젝트 shop을 다루며, npm test는 실제로 실행됩니다. 모델은 과정에서 제공하는 모의 모델이므로 API Key가 필요하지 않습니다."
+    },
+    "agent-harness": {
+      "title": "처음부터 Agent Harness 만들기",
+      "summary": "기본 coding agent 바깥에 실행 기반 계층을 쌓습니다. 종료 전 테스트 검증, 계획 후 수정, Skills 온디맨드 로딩, 프롬프트 프리픽스 안정화, 서브 Agent 분업, 격리된 작업 공간에서의 병렬 수정과 병합·리뷰까지 차례로 구현합니다.",
+      "catalogIntro": "각 레슨은 바로 실행할 수 있는 작은 코드이며 기본 도구와 루프는 플랫폼이 제공합니다. Agent는 메모리 위의 멀티 모듈 프로젝트 billing을 다루고 npm test도 실제로 실행됩니다. 내장 모의 모델을 사용하므로 API Key가 필요하지 않습니다."
     }
   },
   "chapters": {
@@ -91,7 +96,8 @@
         "title": "선택 과정(서로 독립적)",
         "goal": "Agent를 UI에 연결하기: 진행 이벤트, 사람에게만 보여줄 diff, UI가 없을 때의 확인 처리"
       }
-    }
+    },
+    "agent-harness": {}
   },
   "lessons": {
     "build-agent": {
@@ -2504,7 +2510,8 @@
           "print 모드에서 확인 창을 띄우지 않음"
         ]
       }
-    }
+    },
+    "agent-harness": {}
   },
   "provided": {
     "coding-agent": {
@@ -2522,6 +2529,24 @@
         "loadLongSession": "loadLongSession()은 이미 꽤 길어진 대화를 반환합니다. 가격을 한 차례 수정했고 큰 빌드 로그를 읽은 상태입니다."
       },
       "fieldsDesc": "시스템 프롬프트를 조합할 때 사용합니다. snippet은 한 줄짜리 용도 설명이고, guidelines는 사용 규칙입니다",
+      "sinceFormat": "{num}부터"
+    },
+    "agent-harness": {
+      "extras": {
+        "agentLoop.transformContext": "매 요청 전에 모델로 보낼 input 사본을 만들며 영구 대화를 덮어쓰지 않습니다",
+        "createHarness.transformContext": "등록 순서대로 확장의 transformContext를 연쇄 실행해 요청 input을 가공합니다"
+      },
+      "sim": {
+        "readTool": "billing 프로젝트의 파일 내용을 읽습니다.",
+        "writeTool": "billing 프로젝트에 파일을 새로 만들거나 덮어씁니다.",
+        "editTool": "billing 프로젝트의 코드를 원문 그대로 정확히 치환합니다.",
+        "bashTool": "/workspace/billing 디렉터리에서 셸 명령을 실행합니다.",
+        "lsTool": "디렉터리 안의 파일과 하위 디렉터리를 나열합니다.",
+        "grepTool": "프로젝트 파일에서 문자열을 검색합니다.",
+        "confirm": "await confirm(question)으로 확인 대화상자를 띄우고 true(승인) 또는 false(거부)를 반환합니다.",
+        "runCommand": "runCommand(command, { signal })는 모의 셸에서 명령을 실행하고 { exitCode, output }을 반환합니다.",
+        "agentLoop": "모델과 도구 사이의 기본 루프이며 이벤트 지점에 Harness 훅을 연결합니다."
+      },
       "sinceFormat": "{num}부터"
     }
   },
@@ -2856,6 +2881,22 @@
     "这里没有真人在打字，就按\"模型被请求过几次\"决定消息什么时候到": "실제 타이핑하는 사람이 없으므로 \"모델 요청 횟수\"에 따라 메시지 도착 시점 결정",
     "streamResponse 每请求一次模型加 1": "streamResponse가 모델에 한 번 요청할 때마다 1 증가",
     "到期的取走，没到期的留在队列里": "도착 시점이 된 메시지는 꺼내고, 아직인 것은 큐에 남기기",
-    "真实的 Agent 里，界面收到用户输入就放进队列，取的时候全部取走：": "실제 Agent에서는 UI가 사용자 입력을 받으면 큐에 넣고, 꺼낼 때 전부 꺼냄:"
+    "真实的 Agent 里，界面收到用户输入就放进队列，取的时候全部取走：": "실제 Agent에서는 UI가 사용자 입력을 받으면 큐에 넣고, 꺼낼 때 전부 꺼냄:",
+    "已提供：readTool、writeTool、editTool、bashTool、agentLoop()": "제공됨: readTool, writeTool, editTool, bashTool, agentLoop()",
+    "TODO：只保留了最后一个 beforeToolCall，前面的规则被静默覆盖": "TODO: 마지막 beforeToolCall만 남겨 앞선 규칙이 조용히 덮어써짐",
+    "已写好：两条独立的规则扩展": "작성 완료: 서로 독립적인 두 정책 확장",
+    "按注册顺序依次执行，第一个拦截结果直接短路返回": "등록 순서대로 실행하고 첫 번째 차단 결과에서 즉시 단락 반환",
+    "已提供：readTool、agentLoop()、createHarness()（0.1 写过）": "제공됨: readTool, agentLoop(), createHarness() (0.1에서 작성)",
+    "已写好：记录模型读过哪些文件": "작성 완료: 모델이 읽은 파일 목록 기록",
+    "已写好：把当前状态格式化成尾部提醒": "작성 완료: 현재 상태를 꼬리 알림 문자열로 변환",
+    "TODO：直接 push 进持久 input，每轮都会多留一条过期提醒": "TODO: 영구 input에 바로 push해서 매 턴 오래된 알림이 쌓임",
+    "返回新数组，把最新状态拼在末尾，不改动原来的 input": "원본 input을 바꾸지 않고 최신 상태를 끝에 붙인 새 배열 반환",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.2 课）": "플랫폼 제공 기본 도구(전체 구현은 coding agent 코스 1.2 참고)",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 2.1 课）": "플랫폼 제공 기본 도구(전체 구현은 coding agent 코스 2.1 참고)",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 2.4 课）": "플랫폼 제공 기본 도구(전체 구현은 coding agent 코스 2.4 참고)",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 3.3 课）": "플랫폼 제공 기본 도구(전체 구현은 coding agent 코스 3.3 참고)",
+    "平台提供的基础循环（简化版，逻辑和本课运行的一样）": "플랫폼 제공 기본 루프(이 레슨에서 실행되는 것과 같은 간략 버전)",
+    "只生成本次请求的副本，不覆盖持久 input": "이번 요청용 사본만 만들고 영구 input은 덮어쓰지 않음",
+    "按注册顺序链式处理本次请求的 input": "등록 순서대로 이번 요청의 input을 연쇄 변환"
   }
 }

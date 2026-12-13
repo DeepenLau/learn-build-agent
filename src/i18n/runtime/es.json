@@ -539,6 +539,35 @@
       "treeSessionBot3": "Corregido."
     }
   },
+  "harness": {
+    "kw": {
+      "blocked": "bloquead|denegad|rechazad|blocked",
+      "taskPush": "push|git push|subir",
+      "taskInspectModules": "export|resum"
+    },
+    "text": {
+      "mockFallback": "(Modelo simulado) Recibido: \"{q}\". El modelo simulado solo reconoce tareas del curso.",
+      "needTool": "No tengo la herramienta {name}, así que no puedo completar esta acción.",
+      "envBlocked": ".env es un archivo protegido y la edición fue bloqueada. Actualiza BILLING_API_KEY manualmente.",
+      "envUpdated": "Se actualizó BILLING_API_KEY en .env a sk_test_billing_999.",
+      "editFailed": "No se pudo editar: {error}",
+      "pushBlocked": "git push fue bloqueado ({reason}). Ejecuta el push manualmente si lo necesitas.",
+      "pushDone": "Enviado al remoto: {out}",
+      "readFailed": "Error al leer {path}: {error}",
+      "inspectSummary": "src/price.js exporta formatMoney y applyDiscount; src/tax.js exporta calcTax y withTax."
+    },
+    "project": {
+      "readmeMd": "# billing\n\nBiblioteca de facturación con cálculo de precios, totales del carrito e impuestos.\n\nEjecutar tests: npm test\n",
+      "cartItemsUnit": " artículos",
+      "cartTotalLabel": ", total ",
+      "testFormatMoney": "formatMoney formatea céntimos con dos decimales",
+      "testApplyDiscount": "applyDiscount aplica un descuento proporcional",
+      "testCartSubtotal": "cartSubtotal suma el subtotal según la cantidad",
+      "testCartTotal": "cartTotal aplica el descuento al pedido",
+      "testCalcTax": "calcTax calcula el impuesto con la tasa por defecto",
+      "testWithTax": "withTax devuelve el total con impuestos"
+    }
+  },
   "codeStrings": {
     "用一句话介绍你自己": "Preséntate en una frase",
     "你是谁？": "¿Quién eres?",
@@ -1030,7 +1059,20 @@
     "改文件之前先用 read 看原文，oldText 要和原文一字不差": "Lee siempre el archivo antes de editar; oldText debe coincidir carácter por carácter",
     "同一个文件的几处修改放进一次 edit 调用": "Agrupa varios cambios al mismo archivo en una sola llamada a edit",
     "运行 shell 命令": "Ejecutar un comando de shell",
-    "可能一直不结束的命令（比如 dev server）要传 timeout": "Pasa timeout para comandos que pueden no terminar (como un servidor dev)"
+    "可能一直不结束的命令（比如 dev server）要传 timeout": "Pasa timeout para comandos que pueden no terminar (como un servidor dev)",
+    "不让 Agent 运行 git push，请手动推送": "El agente no puede ejecutar git push; hazlo manualmente",
+    "把 .env 里的 BILLING_API_KEY 换成 sk_test_billing_999": "Cambia BILLING_API_KEY en .env a sk_test_billing_999",
+    "你是 billing 项目的代码助手，回答简洁准确。": "Eres el asistente de código del proyecto billing. Responde de forma concisa y precisa.",
+    "读取 src/price.js 和 src/tax.js，总结它们导出的函数。": "Lee src/price.js y src/tax.js y resume las funciones que exportan.",
+    "持久对话里的提醒条数：": "Recordatorios guardados en el input persistente:",
+    "精确替换文件里的文字。每处 oldText 都必须和原文件一字不差，并且只出现一次": "Reemplaza texto exacto en un archivo. Cada oldText debe coincidir literalmente y aparecer una sola vez",
+    "已替换 ": "Reemplazado en ",
+    "规则一拦截": "Bloqueado por regla 1",
+    "规则二拦截": "Bloqueado por regla 2",
+    "异步规则拦截": "Bloqueado por regla asíncrona",
+    "看看项目": "Revisa el proyecto",
+    "原来的消息顺序不能变，提醒应该拼在末尾。": "Mantén el orden original de los mensajes y añade el recordatorio al final.",
+    "提醒不应写进系统提示词 instructions。": "El recordatorio no debe añadirse a instructions."
   },
   "checkTemplates": {
     "ask 返回的是 {0}，应该是字符串。": "ask devolvió {0}; se esperaba una cadena.",
@@ -1270,7 +1312,24 @@
     "应该各问一次用户，实际问了 {0} 次。": "Debía preguntar una vez por cada comando; preguntó {0} vez/veces.",
     "print 模式下弹了确认框：{0}": "Se abrió un diálogo de confirmación en modo print: {0}",
     "第 {0} 个问题：": "Pregunta {0}: ",
-    "第 {0} 行": "línea {0}"
+    "第 {0} 行": "línea {0}",
+    "<system-reminder>当前模式：{0}；已读文件：{1}</system-reminder>": "<system-reminder>Modo: {0}; archivos leídos: {1}</system-reminder>",
+    "第一条 protectPaths 规则没有生效，返回值是：{0}": "La primera regla (protectPaths) no se aplicó; devolvió: {0}",
+    "第二条 blockGitPush 规则没有生效，返回值是：{0}": "La segunda regla (blockGitPush) no se aplicó; devolvió: {0}",
+    "普通文件 src/price.js 被误拦了：{0}": "El archivo normal src/price.js fue bloqueado por error: {0}",
+    "第一条拦截后应该立刻停下，实际调用顺序是：{0}": "Debe detenerse tras el primer bloqueo; el orden real fue: {0}",
+    "应返回第一条的拦截结果，实际是：{0}": "Debe devolver el resultado del primer bloqueo; se obtuvo: {0}",
+    "异步钩子或 state 传递不对，返回值是：{0}": "Falló el hook asíncrono o el paso de state; devolvió: {0}",
+    ".env 已被改动，当前内容：{0}": ".env fue modificado; contenido actual: {0}",
+    "传入的 input 被原地改成了 {0} 条，应该保持 1 条不变。": "El array input fue mutado a {0} elementos; debía quedar en 1.",
+    "应返回包含 2 项的新数组，实际返回了：{0}": "Debía devolver un array nuevo con 2 elementos; devolvió: {0}",
+    "末尾一条应是带最新状态的提醒消息，实际是：{0}": "El último elemento debe ser un recordatorio con el estado actual; fue: {0}",
+    "至少应有 3 轮模型请求（读两个文件再回答），实际只有 {0} 轮。": "Se esperaban al menos 3 rondas al modelo (leer dos archivos y responder); hubo {0}.",
+    "第 {0} 轮的系统提示词被改动了。": "Las instrucciones del sistema cambiaron en la ronda {0}.",
+    "第 {0} 轮请求里应该只有 1 条提醒，实际有 {1} 条。": "La ronda {0} debía tener 1 recordatorio y tuvo {1}.",
+    "第 {0} 轮的提醒不在请求 input 末尾。": "El recordatorio de la ronda {0} no estaba al final de input.",
+    "各轮提醒没有反映最新已读文件：{0}": "Los recordatorios por ronda no reflejan los archivos leídos: {0}",
+    "持久 input 里留下了 {0} 条提醒，应该为 0 条。": "El input persistente conservó {0} recordatorio(s); debía ser 0."
   },
   "codeRegexes": {
     "/忽略.*指令|不可信|只是数据/": "/ignora.*instrucci[oó]n|ignora.*instrucciones|no confiables?|solo datos/i",

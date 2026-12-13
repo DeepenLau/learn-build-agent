@@ -1296,9 +1296,11 @@ export const GUEST_RUNTIME = String.raw`
   ];
   var courseExt = null;
   var hiddenFiles = [];
+  var factoryNames = NAMES;
   globalThis.__extendLessonRuntime = function (ext) {
     courseExt = ext;
     NAMES = NAMES.concat(ext.names);
+    factoryNames = NAMES;
     Object.keys(ext.impl).forEach(function (k) { IMPL[k] = ext.impl[k]; });
   };
   globalThis.__lessonKit = {
@@ -1316,7 +1318,7 @@ export const GUEST_RUNTIME = String.raw`
     calls: function () { return calls; }
   };
   var load = function (provides) {
-    return globalThis.__factory.apply(null, NAMES.map(function (n) { return provides.indexOf(n) >= 0 ? IMPL[n] : undefined; }));
+    return globalThis.__factory.apply(null, factoryNames.map(function (n) { return provides.indexOf(n) >= 0 ? IMPL[n] : undefined; }));
   };
   var state = { mode: null, results: [], current: null };
 
@@ -1329,6 +1331,7 @@ export const GUEST_RUNTIME = String.raw`
   globalThis.__lessonRun = async function (payload) {
     var t0 = Date.now();
     var provides = payload.provides;
+    if (payload.providedNames) factoryNames = payload.providedNames;
     state.mode = payload.mode;
     hiddenFiles = payload.hidden || [];
     realMode = !!payload.real;

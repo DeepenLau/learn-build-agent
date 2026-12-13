@@ -9,6 +9,7 @@
     "courseOgTitle": "{title} · Agent Lab",
     "buildAgentOgDesc": "全 {chapters} 章・必修 {required} レッスンと選択 {electives} レッスン。各 5〜10 分、ブラウザ上で実行できます。",
     "codingAgentOgDesc": "全 {chapters} 章・必修 {required} レッスンと選択 {electives} レッスン。オープンソースの pi を参考に、コード修正とテスト実行ができる Agent をブラウザ上で作ります。",
+    "agentHarnessOgDesc": "全 {chapters} 章・必修 {required} レッスンと選択 {electives} レッスン。基礎的な coding agent の外側に Harness 層をブラウザ上で組み上げます。",
     "catalogTitle": "{title} · カリキュラム · Agent Lab",
     "courseNotFoundTitle": "コースが見つかりません · Agent Lab",
     "lessonTitle": "{num} {title} · Agent Lab",
@@ -43,6 +44,7 @@
       "catalog": "カリキュラム",
       "buildAgentOutlineDesc": "全 {chapters} 章の必修レッスンと {electives} つの選択レッスン",
       "codingAgentOutlineDesc": "全 {chapters} 章・必修 {required} レッスンと選択 {electives} レッスンの一覧",
+      "harnessOutlineDesc": "全 {chapters} 章・必修 {required} レッスンと選択 {electives} レッスンの一覧",
       "catalogMenuDesc": "章ごとのレッスン一覧と合格記録",
       "workspace": "学習画面",
       "how": "学び方",
@@ -124,6 +126,21 @@
       "codingFact2Desc": "read、write、edit、bash。pi の標準構成と同じ",
       "codingFact3Val": "7 件のテスト",
       "codingFact3Desc": "課題プロジェクトのテストがブラウザ上で実際に実行される",
+      "harnessFact1Val": "{chapters} 章 {required} 本",
+      "harnessFact1Desc": "順に Harness 全体を組み上げ、さらに独立した選択 {electives} 本を用意",
+      "harnessFact2Val": "5 つのイベント点",
+      "harnessFact2Desc": "モデルが見るもの、許される操作、終了条件、委譲先を制御",
+      "harnessFact3Val": "billing プロジェクト",
+      "harnessFact3Desc": "メモリ上の複数モジュール構成。テストと隔離ワークスペースが実際に動作",
+      "harnessPanelTitle": "createHarness({ extensions })",
+      "harnessPanelMeta": "5 つの固定イベント点",
+      "harnessEvents": [
+        "リクエストごとにモデルへ渡す input ビューを組み立てる",
+        "ツール実行前に登録順で許可・ブロックを判定する",
+        "ツール完了後にテスト結果の付与や出力の整理を行う",
+        "停止前にテストを検証し、未達ならループを続行させる",
+        "独立したコンテキストと作業領域で子 Agent を起動する"
+      ],
       "closingTitle": "最初のレッスンで書くのは 1 行だけ",
       "closingLine": "0.1 ではモデルを 1 回呼び出し、返答のテキストを取り出します。開いてすぐ実行できます。"
     },
@@ -133,6 +150,8 @@
       "electivesLabel": "選択",
       "perLessonLabel": "所要時間",
       "referenceLabel": "参考",
+      "eventPointsLabel": "イベント点",
+      "eventPointsValue": "5 つ",
       "chaptersAndLessons": "{chapters} 章 {lessons} 本",
       "electivesIndependent": "{count} 本・順不同",
       "electivesUi": "{count} 本・UI 連携",
@@ -172,6 +191,37 @@
         ],
         "closingTitle": "最初のレッスンはファイルを 1 つモデルに渡す",
         "closingLine": "0.1 では README.md を読み込み、このプロジェクトの概要をモデルに答えさせます。開いてすぐ実行できます。"
+      },
+      "harness": {
+        "definition": "Harness とはモデルループの外側に置くプログラムです。固定のイベント点で、モデルに何を見せるか、何をしてよいか、いつ完了とみなすか、どの作業を別の Agent に渡すかを決めます。",
+        "heroVisualAria": "Agent Harness の 5 つのイベント点：transformContext、beforeToolCall、afterToolCall、onStop、spawn_agent",
+        "providedHeading": "このコースから始められます",
+        "providedLead": "基本ツール（ls、read、grep、write、edit、bash）と基本の agentLoop はプラットフォームから提供されます。『ゼロから作る coding agent』を飛ばした場合でも、右側の対応レッスンから必要な箇所だけ確認できます。",
+        "providedListTitle": "提供される土台と対応レッスン",
+        "providedListMeta": "必要に応じて参照",
+        "providedLinks": [
+          "モデルとツールをつなぐ基本ループ（本コースでは transformContext が永続 input を上書きしない設計）",
+          "ファイル読み書き・検索・シェル実行ツールの完全な実装",
+          "コンテキスト圧縮で使った transformContext の元の挙動",
+          "単一の beforeToolCall フックと保護パスルール"
+        ],
+        "ch1Heading": "骨格、フィードバック、モード。",
+        "ch1Sub": "第 0〜3 章でフックパイプライン、テストゲート、Plan Mode、タスクリスト、Skills のオンデマンド読込を作ります。",
+        "ch2Heading": "第 4〜7 章。",
+        "ch2Sub": "プレフィックス安定化、コンテキスト予算、並列サブ Agent、隔離マージを経て mini-harness を組み上げます。",
+        "electivesHeading": "選択 {count} レッスン。",
+        "electivesSub": "必修のあとに順不同で学べます：権限ルール表、Tool Search、素のループとの比較評価、サブ Agent 横断の予算集計。",
+        "projectHeading": "課題プロジェクト：billing",
+        "projectLead": "全レッスンでブラウザ上のメモリ内にある複数モジュール JavaScript プロジェクト billing を使います。章の進行にあわせてモジュールやテストが増え、実行前に毎回初期状態へ戻ります。",
+        "projectResetMeta": "毎回実行前にリセット",
+        "projectFiles": [
+          "price.js、cart.js、tax.js など相互に依存する課金モジュール",
+          "各モジュールに対応するテストファイル。npm test で実際に実行される",
+          "全体テスト・モジュール単位テストを実行するための設定",
+          "ダミーのシークレットファイル。第 0 章の保護フックで変更を阻止する"
+        ],
+        "closingTitle": "最初のレッスンは 2 つのフックをパイプラインにする",
+        "closingLine": "0.1 では単一コールバックの上書きで .env が書き換わる問題を確認し、登録順に短絡する createHarness を書きます。"
       }
     },
     "visuals": {

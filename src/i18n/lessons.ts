@@ -53,7 +53,7 @@ export function applyLessonTranslation(
   };
 }
 
-/** Pick only the code-comment entries referenced by a lesson (and coding-agent provided previews). */
+/** Pick only the code-comment entries referenced by a lesson (and coding-agent / agent-harness provided previews). */
 function pickLessonComments(
   allComments: Record<string, string> | undefined,
   courseId: CourseId,
@@ -62,8 +62,8 @@ function pickLessonComments(
   if (!allComments) return null;
   const lesson = courseData[courseId]?.lessons[lessonId];
   if (!lesson) return null;
-  // For coding-agent lessons with provided previews, pass full map (only ~15KB) so extracted declarations from earlier lessons also translate cleanly.
-  if (courseId === 'coding-agent' && lesson.provides.length > 0) return allComments;
+  // For coding-agent and agent-harness lessons with provided previews, pass full map so extracted declarations from earlier lessons also translate cleanly.
+  if ((courseId === 'coding-agent' || courseId === 'agent-harness') && lesson.provides.length > 0) return allComments;
   const picked: Record<string, string> = {};
   for (const src of [lesson.starter, lesson.practice]) {
     for (const raw of src.split('\n')) {
@@ -151,7 +151,7 @@ export async function getLocalizedLessonTranslation(
   const lesson = data.lessons[lessonId];
   const codeStrings = !fullMaps || !lesson
     ? null
-    : courseId === 'coding-agent' && lesson.provides.length > 0
+    : (courseId === 'coding-agent' || courseId === 'agent-harness') && lesson.provides.length > 0
       ? fullMaps
       : pickCodeStrings([lesson.starter, lesson.practice, ...lesson.checks.map((c) => c.test.toString())], fullMaps);
   return {

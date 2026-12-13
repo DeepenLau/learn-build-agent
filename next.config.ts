@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
           return [
             // 拆分课程之前，第一门课的目录是 /learn，课时是 /learn/<课时 id>；现在 /learn 回到首页的课程列表
             { source: '/learn', destination: '/#courses', permanent: false },
-            { source: '/learn/:lessonId((?!build-agent$|coding-agent$)[^/]+)', destination: '/learn/build-agent/:lessonId', permanent: true },
+            { source: '/learn/:lessonId((?!build-agent$|coding-agent$|agent-harness$)[^/]+)', destination: '/learn/build-agent/:lessonId', permanent: true },
             { source: '/lessons', destination: '/learn', permanent: true },
             { source: '/lessons/:path*', destination: '/learn', permanent: true },
             { source: '/project', destination: '/learn', permanent: true },

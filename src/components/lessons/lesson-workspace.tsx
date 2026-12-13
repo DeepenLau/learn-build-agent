@@ -23,8 +23,7 @@ import { getRealModelConfig } from '@/lib/lessons/model-settings';
 import { LESSON_MODEL, swapModel } from '@/lib/lessons/model-name';
 import { parsePractice, progressOf, type PendingLine } from '@/lib/lessons/practice';
 import { providedPreviews } from '@/lib/lessons/provided';
-import { addedPaths, hiddenFiles } from '@/lib/lessons/coding/project-files';
-import { displayPath } from '@/lib/lessons/coding/project';
+import { courseAddedPaths, courseDisplayPath, courseHiddenFiles, courseProjectCwd, hasProjectFiles } from '@/lib/lessons/project-files';
 import { sessionSnapshots } from '@/lib/lessons/session-view';
 import { afterRunFiles, resolveProjectPath, startFiles } from '@/lib/lessons/coding/project-view';
 import { loadLesson, passedKey, practiceVersion, saveLesson, subscribeProgress, type SavedLesson } from '@/lib/lessons/progress';
@@ -148,8 +147,11 @@ function Workspace({
     [lesson, navItems, providedOverlay, messages.provided, codeComments, codeStrings, codeModel],
   );
   const pinned = previews.find((p) => p.name === pinnedName) ?? null;
-  const hasProject = lesson.course === 'coding-agent';
-  const projectStart = useMemo(() => (hasProject ? startFiles(lesson, runtime?.coding?.project) : []), [hasProject, lesson, runtime]);
+  const hasProject = hasProjectFiles(lesson.course);
+  const projectStart = useMemo(
+    () => (hasProject ? startFiles(lesson, lesson.course === 'agent-harness' ? runtime?.harness?.project : runtime?.coding?.project) : []),
+    [hasProject, lesson, runtime],
+  );
   const projectAfter = useMemo(() => (fileChanges ? afterRunFiles(projectStart, fileChanges) : null), [projectStart, fileChanges]);
   const sessionInitial = useMemo(() => (lesson.sessionFile ? projectStart.find((f) => f.path === lesson.sessionFile)?.content : undefined), [lesson.sessionFile, projectStart]);
   const sessionTrace = running === 'run' ? liveTrace : run && run.status !== 'failure' ? run.trace : null;
@@ -164,14 +166,14 @@ function Workspace({
     if (!hasProject) return null;
     const exists = (path: string, files: { path: string }[] | null) => !!files?.some((f) => f.path === path);
     return {
-      resolve: (target: string) => { const path = resolveProjectPath(target); return exists(path, projectStart) || exists(path, projectAfter) ? path : null; },
+      resolve: (target: string) => { const path = resolveProjectPath(target, courseProjectCwd(lesson.course)); return exists(path, projectStart) || exists(path, projectAfter) ? path : null; },
       open: (path: string) => {
         setProjectFile(path);
         setTab('project');
         if (!exists(path, projectStart)) setProjectSide('after');
       },
     };
-  }, [hasProject, projectStart, projectAfter]);
+  }, [hasProject, lesson.course, projectStart, projectAfter]);
   if ((saved.model ?? LESSON_MODEL) !== codeModel) setSaved(withModel(saved, codeModel));
 
   useEffect(() => { setRunnerMessages(messages.runner); }, [messages.runner]);
@@ -224,7 +226,7 @@ function Workspace({
       course: lesson.course,
       timeMs: mode === 'run' ? (real ? REAL_RUN_MS : RUN_MS) : SUBMIT_MS,
       real: real && realConfig ? { config: realConfig, cap: lesson.realCap } : undefined,
-      hidden: hiddenFiles(lesson),
+      hidden: courseHiddenFiles(lesson),
       checks: mode === 'submit' ? lesson.checks.map((c) => ({ label: c.label, src: c.src ?? c.test.toString() })) : undefined,
       askUser,
       runtime,
@@ -323,7 +325,7 @@ function Workspace({
         >
           <EditorSplit
             output={<ResultPanel tab={tab} onTab={setTab} running={running} run={run} live={live} liveTrace={liveTrace} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} course={lesson.course} pinned={pinned} onUnpin={() => { setPinnedName(null); setTab((cur) => (cur === 'provided' ? 'output' : cur)); }}
-              project={hasProject && <ProjectPanel start={projectStart} after={projectAfter} side={projectSide} onSide={setProjectSide} selected={projectFile} onSelect={setProjectFile} />}
+              project={hasProject && <ProjectPanel course={lesson.course} start={projectStart} after={projectAfter} side={projectSide} onSide={setProjectSide} selected={projectFile} onSelect={setProjectFile} />}
               projectChanges={projectAfter?.filter((f) => f.status).length}
               onStarterReal={realOn ? () => void execute('run', true, true) : undefined}
               session={lesson.sessionFile && <SessionPanel key={runCount} file={lesson.sessionFile} snapshots={sessionSnaps} running={running === 'run'} />}
@@ -482,7 +484,7 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
   const wm = messages.workspace;
   const p = lesson.predict;
   const graduation = lesson.course === 'build-agent' && lesson.id === 'graduation';
-  const added = addedPaths(lesson);
+  const added = courseAddedPaths(lesson);
   const projectLink = useProjectLink();
   return (
     <article className="px-7 pt-6 pb-10 text-sm leading-relaxed">
@@ -502,8 +504,8 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
             <span key={f}>
               {i > 0 && wm.addedFilesSeparator}
               {projectLink
-                ? <button type="button" title={wm.openFileInProject} onClick={() => projectLink.open(f)} className="rounded bg-muted px-1.5 py-px font-mono text-[0.9em] text-primary hover:underline">{displayPath(f)}</button>
-                : <code className="rounded bg-muted px-1.5 py-px font-mono text-[0.9em] text-foreground">{displayPath(f)}</code>}
+                ? <button type="button" title={wm.openFileInProject} onClick={() => projectLink.open(f)} className="rounded bg-muted px-1.5 py-px font-mono text-[0.9em] text-primary hover:underline">{courseDisplayPath(f, lesson.course)}</button>
+                : <code className="rounded bg-muted px-1.5 py-px font-mono text-[0.9em] text-foreground">{courseDisplayPath(f, lesson.course)}</code>}
             </span>
           ))}{wm.addedFilesSuffix}</span>
         </p>

@@ -5,6 +5,8 @@ import { GUEST_RUNTIME } from './guest-runtime';
 import { createModelBridge, REAL_CALL_CAP, type ModelBridge, type RealModelConfig } from './real-model';
 import { buildProjectFiles } from './coding/project';
 import { CODING_RUNTIME } from './coding/runtime';
+import { buildBillingProjectFiles } from './harness/project';
+import { HARNESS_RUNTIME } from './harness/runtime';
 import { SHARED_CODING_RUNTIME } from './shared-coding-runtime';
 import { PROVIDED_NAMES, type CourseId, type ProvidedName, type TraceStep } from './types';
 
@@ -166,6 +168,9 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
     if (request.course === 'coding-agent') {
       evalJson(SHARED_CODING_RUNTIME, 'shared-coding-runtime.js');
       evalJson(CODING_RUNTIME, 'coding-runtime.js');
+    } else if (request.course === 'agent-harness') {
+      evalJson(SHARED_CODING_RUNTIME, 'shared-coding-runtime.js');
+      evalJson(HARNESS_RUNTIME, 'harness-runtime.js');
     }
 
     const errColon = request.runtime?.build?.text?.errColon ?? '：';
@@ -184,12 +189,16 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
     }
     loaded.value.dispose();
 
-    const localizedProject = request.course === 'coding-agent' && request.runtime?.coding?.project
-      ? buildProjectFiles(request.runtime.coding.project)
-      : null;
+    const localizedProject =
+      request.course === 'coding-agent' && request.runtime?.coding?.project
+        ? buildProjectFiles(request.runtime.coding.project)
+        : request.course === 'agent-harness' && request.runtime?.harness?.project
+          ? { buildLines: undefined, ...buildBillingProjectFiles(request.runtime.harness.project) }
+          : null;
     const payload = JSON.stringify({
       mode: request.mode,
       provides: request.provides,
+      providedNames: PROVIDED_NAMES,
       checks: request.checks ?? [],
       hidden: request.hidden ?? [],
       real: request.real ? { cap: request.real.cap ?? REAL_CALL_CAP, model: (request.real.config.model ?? '').trim() } : null,

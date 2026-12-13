@@ -1,0 +1,231 @@
+import type { ProvidedSource } from '../provided';
+
+const AGENT_LOOP_SKETCH = `// 平台提供的基础循环（简化版，逻辑和本课运行的一样）
+async function agentLoop(options: {
+  tools: any[];
+  instructions?: string;
+  input: any[];
+  maxSteps?: number;
+  beforeToolCall?: (call: { toolName: string; input: any }) => any;
+}) {
+  const { tools, input, maxSteps = 20 } = options;
+  const schemas = tools.map(({ name, description, parameters }) => ({
+    type: "function",
+    name,
+    description,
+    parameters,
+  }));
+  for (let step = 0; step < maxSteps; step++) {
+    const reqInput = input;
+    const response = await streamResponse({
+      model: "gpt-4.1-mini",
+      instructions: options.instructions,
+      input: reqInput,
+      tools: schemas,
+    });
+    const calls = response.output.filter(
+      (item: any) => item.type === "function_call",
+    );
+    if (calls.length === 0) {
+      input.push(...response.output);
+      return { text: response.output_text, input };
+    }
+    for (const call of calls) {
+      let output;
+      try {
+        const tool = tools.find((t) => t.name === call.name);
+        if (!tool) throw new Error("没有这个工具：" + call.name);
+        const args = JSON.parse(call.arguments);
+        const verdict = options.beforeToolCall
+          ? await options.beforeToolCall({ toolName: call.name, input: args })
+          : undefined;
+        if (verdict && verdict.block)
+          throw new Error("已拦截：" + verdict.reason);
+        output = String(await tool.execute(args));
+      } catch (error: any) {
+        output = "Error: " + error.message;
+      }
+      input.push(call, {
+        type: "function_call_output",
+        call_id: call.call_id,
+        output,
+      });
+    }
+  }
+  return { text: "已达到步数上限", input };
+}`;
+
+const READ_TOOL_SKETCH = `// 平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.2 课）
+const readTool = {
+  name: "read",
+  description: "读取文件内容。大文件会截断，按提示用 offset 继续读",
+  parameters: {
+    type: "object",
+    properties: {
+      path: { type: "string" },
+      offset: { type: "number" },
+      limit: { type: "number" },
+    },
+    required: ["path"],
+  },
+  execute(args: { path: string; offset?: number; limit?: number }) {
+    const lines = fs.readFileSync(path.resolve(args.path), "utf8").split("\\n");
+    const start = (args.offset || 1) - 1;
+    return lines.slice(start, start + Math.min(args.limit || 40, 40)).join("\\n");
+  },
+};`;
+
+const WRITE_TOOL_SKETCH = `// 平台提供的基础工具（完整写法见《从零写一个 coding agent》第 2.1 课）
+const writeTool = {
+  name: "write",
+  description: "新建或整个覆盖一个文件，上级目录不存在时会自动创建",
+  parameters: {
+    type: "object",
+    properties: { path: { type: "string" }, content: { type: "string" } },
+    required: ["path", "content"],
+  },
+  execute(args: { path: string; content: string }) {
+    const file = path.resolve(args.path);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, args.content);
+    return "已写入 " + args.path;
+  },
+};`;
+
+const EDIT_TOOL_SKETCH = `// 平台提供的基础工具（完整写法见《从零写一个 coding agent》第 2.4 课）
+const editTool = {
+  name: "edit",
+  description: "精确替换文件里的文字。每处 oldText 都必须和原文件一字不差，并且只出现一次",
+  parameters: {
+    type: "object",
+    properties: { path: { type: "string" }, edits: { type: "array" } },
+    required: ["path", "edits"],
+  },
+  execute(args: { path: string; edits: { oldText: string; newText: string }[] }) {
+    const file = path.resolve(args.path);
+    let content = fs.readFileSync(file, "utf8");
+    for (const e of args.edits) content = content.replace(e.oldText, e.newText);
+    fs.writeFileSync(file, content);
+    return "已替换 " + args.path;
+  },
+};`;
+
+const BASH_TOOL_SKETCH = `// 平台提供的基础工具（完整写法见《从零写一个 coding agent》第 3.3 课）
+const bashTool = {
+  name: "bash",
+  description: "在项目目录里运行一条 shell 命令，返回输出",
+  parameters: {
+    type: "object",
+    properties: { command: { type: "string" }, timeout: { type: "number" } },
+    required: ["command"],
+  },
+  async execute(args: { command: string; timeout?: number }) {
+    const result = await runCommand(args.command);
+    if (result.exitCode !== 0) throw new Error(result.output);
+    return result.output;
+  },
+};`;
+
+/**
+ * 《从零写一个 Agent Harness》里已提供的名字及其来源。
+ * 课时里自己写过的函数（如 createHarness）从来源课时的参考实现截取；
+ * 平台直接提供的基础工具和循环展示简化版实现，新增的可选参数按课时打上注释。
+ */
+export const harnessProvided: Record<string, ProvidedSource> = {
+  readTool: {
+    kind: 'sim',
+    desc: '读取 billing 项目里的文件内容。',
+    code: READ_TOOL_SKETCH,
+  },
+  writeTool: {
+    kind: 'sim',
+    desc: '新建或覆盖 billing 项目里的文件。',
+    code: WRITE_TOOL_SKETCH,
+  },
+  editTool: {
+    kind: 'sim',
+    desc: '按原文精确替换 billing 项目里的代码。',
+    code: EDIT_TOOL_SKETCH,
+  },
+  bashTool: {
+    kind: 'sim',
+    desc: '在 /workspace/billing 下运行 shell 命令。',
+    code: BASH_TOOL_SKETCH,
+  },
+  lsTool: {
+    kind: 'sim',
+    desc: '列出目录里的文件和子目录。',
+  },
+  grepTool: {
+    kind: 'sim',
+    desc: '在项目文件里按文字搜索。',
+  },
+  confirm: {
+    kind: 'sim',
+    desc: 'await confirm(question) 弹确认框，返回 true（同意）或 false（拒绝）。',
+  },
+  runCommand: {
+    kind: 'sim',
+    desc: 'runCommand(command, { signal }) 在模拟 shell 里运行一条命令，返回 { exitCode, output }。',
+  },
+  agentLoop: {
+    kind: 'sim',
+    desc: '模型与工具之间的基础循环，支持在事件点接入 Harness 钩子。',
+    code: AGENT_LOOP_SKETCH,
+    extras: [
+      {
+        option: 'transformContext',
+        from: 'tail-reminder',
+        desc: '每次请求前构造发给模型的 input 副本，不覆盖持久对话',
+        type: 'transformContext?: (input: any[]) => any;',
+        patches: [
+          {
+            line: /^\s*const reqInput = input;$/,
+            put: 'replace',
+            comment: '只生成本次请求的副本，不覆盖持久 input',
+            lines: [
+              'const reqInput = options.transformContext',
+              '  ? await options.transformContext(input)',
+              '  : input;',
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  createHarness: {
+    kind: 'code',
+    versions: [{ from: 'hook-pipeline' }],
+    extras: [
+      {
+        option: 'transformContext',
+        from: 'tail-reminder',
+        desc: '按注册顺序链式处理每次请求发给模型的 input',
+        patches: [
+          {
+            line: /^\s*return \{ state, beforeToolCall \};$/,
+            put: 'before',
+            comment: '按注册顺序链式处理本次请求的 input',
+            lines: [
+              'async function transformContext(input: any[]) {',
+              '  let current = input;',
+              '  for (const ext of options.extensions) {',
+              '    if (!ext.transformContext) continue;',
+              '    const next = await ext.transformContext(current, state);',
+              '    if (next !== undefined) current = next;',
+              '  }',
+              '  return current;',
+              '}',
+            ],
+          },
+          {
+            line: /^\s*return \{ state, beforeToolCall \};$/,
+            put: 'sub',
+            from: /return \{ state, beforeToolCall \};/,
+            to: 'return { state, beforeToolCall, transformContext };',
+          },
+        ],
+      },
+    ],
+  },
+};

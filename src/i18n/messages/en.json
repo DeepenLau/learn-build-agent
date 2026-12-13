@@ -9,6 +9,7 @@
     "courseOgTitle": "{title} · Agent Lab",
     "buildAgentOgDesc": "{chapters} chapters, {required} required lessons, and {electives} electives. 5–10 minutes each, running in your browser.",
     "codingAgentOgDesc": "{chapters} chapters, {required} required lessons, and {electives} electives. Build an Agent modeled on open-source pi that edits code and runs tests in your browser.",
+    "agentHarnessOgDesc": "{chapters} chapters, {required} required lessons, and {electives} electives. Build the harness layer around a coding agent directly in your browser.",
     "catalogTitle": "{title} · Catalog · Agent Lab",
     "courseNotFoundTitle": "Course Not Found · Agent Lab",
     "lessonTitle": "{num} {title} · Agent Lab",
@@ -43,6 +44,7 @@
       "catalog": "Catalog",
       "buildAgentOutlineDesc": "All {chapters} required chapters and {electives} electives",
       "codingAgentOutlineDesc": "All {chapters} chapters ({required} required, {electives} electives)",
+      "harnessOutlineDesc": "All {chapters} chapters ({required} required, {electives} electives)",
       "catalogMenuDesc": "Lessons by chapter with your pass status",
       "workspace": "Workspace",
       "how": "Method",
@@ -124,6 +126,21 @@
       "codingFact2Desc": "read, write, edit, and bash—just like pi's defaults",
       "codingFact3Val": "7 tests",
       "codingFact3Desc": "Real tests in the practice repo that run in your browser",
+      "harnessFact1Val": "{chapters} ch · {required} lessons",
+      "harnessFact1Desc": "Build a full harness step by step, plus {electives} standalone electives",
+      "harnessFact2Val": "5 event points",
+      "harnessFact2Desc": "Control what the model sees, what it may do, when it finishes, and what it delegates",
+      "harnessFact3Val": "billing project",
+      "harnessFact3Desc": "An in-memory multi-module project with real tests and isolated workspaces in your browser",
+      "harnessPanelTitle": "createHarness({ extensions })",
+      "harnessPanelMeta": "5 fixed event points",
+      "harnessEvents": [
+        "Build the per-request input view before each model call",
+        "Allow or block tool calls in registration order",
+        "Attach test feedback or trim outputs after a tool runs",
+        "Check tests before stopping and continue when anything fails",
+        "Delegate tasks to sub-agents with isolated context and files"
+      ],
       "closingTitle": "Lesson 1 is just one line of code",
       "closingLine": "In 0.1, call the model once and read its reply text. Open it and hit run."
     },
@@ -133,6 +150,8 @@
       "electivesLabel": "Electives",
       "perLessonLabel": "Length",
       "referenceLabel": "Reference",
+      "eventPointsLabel": "Event points",
+      "eventPointsValue": "5",
       "chaptersAndLessons": "{chapters} ch · {lessons} lessons",
       "electivesIndependent": "{count} standalone lessons",
       "electivesUi": "{count} UI lessons",
@@ -172,6 +191,37 @@
         ],
         "closingTitle": "Lesson 1 hands a file to the model",
         "closingLine": "In 0.1, read README.md and ask the model what this project does. Open it and hit run."
+      },
+      "harness": {
+        "definition": "A harness is the program around the model loop: at fixed event points, it decides what the model sees, what it may do, when work counts as done, and which tasks go to another agent.",
+        "heroVisualAria": "Five event points of an Agent Harness: transformContext, beforeToolCall, afterToolCall, onStop, and spawn_agent",
+        "providedHeading": "Start right here",
+        "providedLead": "The base tools (ls, read, grep, write, edit, bash) and base agentLoop are provided by the platform. If you skipped Build a Coding Agent from Scratch, jump straight to any reference lesson on the right whenever you want the details.",
+        "providedListTitle": "Provided pieces & coding-agent lessons",
+        "providedListMeta": "Reference on demand",
+        "providedLinks": [
+          "The base model-and-tool loop (adapted here so transformContext never overwrites persistent input)",
+          "Full implementations of file reading, editing, search, and shell tools",
+          "Original use of transformContext for conversation compaction",
+          "Single beforeToolCall hook and protected-path rules"
+        ],
+        "ch1Heading": "Skeleton, feedback, and modes.",
+        "ch1Sub": "Chapters 0-3 build the hook pipeline, test gates, Plan Mode, checklists, and on-demand Skills.",
+        "ch2Heading": "Chapters 4-7.",
+        "ch2Sub": "Prefix stability, context budgets, parallel sub-agents, isolated merges, and the mini-harness capstone.",
+        "electivesHeading": "{count} electives.",
+        "electivesSub": "Standalone lessons after the core track: permission rule tables, Tool Search, bare-loop vs. harness evals, and cross-agent budgets.",
+        "projectHeading": "Practice repo: billing",
+        "projectLead": "Every lesson runs on the same in-browser multi-module JavaScript project named billing. New modules, tests, and skill files appear as chapters progress, resetting cleanly before every run.",
+        "projectResetMeta": "Resets before every run",
+        "projectFiles": [
+          "Multiple billing modules including price.js, cart.js, and tax.js",
+          "One test file per module, executed for real by npm test in the sandbox",
+          "Project scripts supporting full and per-module test runs",
+          "A dummy secret file protected by Chapter 0's hook pipeline"
+        ],
+        "closingTitle": "Lesson 1 turns two hooks into a pipeline",
+        "closingLine": "In 0.1, watch a second callback overwrite the protected-path rule on .env, then write createHarness."
       }
     },
     "visuals": {

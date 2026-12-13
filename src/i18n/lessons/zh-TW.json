@@ -9,6 +9,11 @@
       "title": "從零寫一個 coding agent",
       "summary": "照著開源的 pi 寫一個能改程式碼的 Agent：讀檔案、精確替換、跑指令與測試、讀 AGENTS.md、壓縮上下文、將工作階段存成 JSONL。最後組裝成一個 mini pi，它能自己把練習專案裡沒通過的測試修好。",
       "catalogIntro": "每堂課都是一段能直接執行的小程式碼。Agent 操作的是放在記憶體裡的小專案 shop，npm test 會真的執行。模型是課程提供的模擬模型，不需要 API Key。"
+    },
+    "agent-harness": {
+      "title": "從零寫一個 Agent Harness",
+      "summary": "在基礎 coding agent 外面搭一層執行底座：停機前跑測試、先出方案再動手、按需載入 Skills、保持提示詞前綴穩定、派子 Agent 分工，再在隔離工作區裡並行修改並合併審查。",
+      "catalogIntro": "每堂課都是一段能直接執行的小程式碼，基礎工具與迴圈由平台直接提供。Agent 操作記憶體裡的多模組專案 billing，npm test 會真的執行；預設使用模擬模型，不需要 API Key。"
     }
   },
   "chapters": {
@@ -91,7 +96,8 @@
         "title": "選修（互不依賴）",
         "goal": "把 Agent 接到介面上：進度事件、只給人看的 diff、沒有介面時的確認"
       }
-    }
+    },
+    "agent-harness": {}
   },
   "lessons": {
     "build-agent": {
@@ -2504,7 +2510,8 @@
           "print 模式下不跳出確認視窗"
         ]
       }
-    }
+    },
+    "agent-harness": {}
   },
   "provided": {
     "coding-agent": {
@@ -2522,6 +2529,24 @@
         "loadLongSession": "loadLongSession() 回傳一段已經很長的對話，修過一輪價格，讀過一大段建置紀錄。"
       },
       "fieldsDesc": "組系統提示詞用，snippet 是一句話用途，guidelines 是使用規則",
+      "sinceFormat": "{num} 起"
+    },
+    "agent-harness": {
+      "extras": {
+        "agentLoop.transformContext": "每次請求前建構傳給模型的 input 副本，不覆蓋持久對話",
+        "createHarness.transformContext": "依註冊順序鏈式處理每次請求傳給模型的 input"
+      },
+      "sim": {
+        "readTool": "讀取 billing 專案裡的檔案內容。",
+        "writeTool": "新建或覆蓋 billing 專案裡的檔案。",
+        "editTool": "按原文精確替換 billing 專案裡的程式碼。",
+        "bashTool": "在 /workspace/billing 下執行 shell 指令。",
+        "lsTool": "列出目錄裡的檔案與子目錄。",
+        "grepTool": "在專案檔案裡按文字搜尋。",
+        "confirm": "await confirm(question) 彈出確認框，回傳 true（同意）或 false（拒絕）。",
+        "runCommand": "runCommand(command, { signal }) 在模擬 shell 裡執行一條指令，回傳 { exitCode, output }。",
+        "agentLoop": "模型與工具之間的基礎迴圈，支援在事件點接入 Harness Hook。"
+      },
       "sinceFormat": "{num} 起"
     }
   },
@@ -2856,6 +2881,22 @@
     "这里没有真人在打字，就按\"模型被请求过几次\"决定消息什么时候到": "這裡沒有真人在打字，就依\"模型被請求過幾次\"決定訊息什麼時候到",
     "streamResponse 每请求一次模型加 1": "streamResponse 每請求一次模型加 1",
     "到期的取走，没到期的留在队列里": "到期的取走，沒到期的留在佇列裡",
-    "真实的 Agent 里，界面收到用户输入就放进队列，取的时候全部取走：": "真實的 Agent 裡，介面收到使用者輸入就放進佇列，取的時候全部取走："
+    "真实的 Agent 里，界面收到用户输入就放进队列，取的时候全部取走：": "真實的 Agent 裡，介面收到使用者輸入就放進佇列，取的時候全部取走：",
+    "已提供：readTool、writeTool、editTool、bashTool、agentLoop()": "已提供：readTool、writeTool、editTool、bashTool、agentLoop()",
+    "TODO：只保留了最后一个 beforeToolCall，前面的规则被静默覆盖": "TODO：只保留了最後一個 beforeToolCall，前面的規則被靜默覆蓋",
+    "已写好：两条独立的规则扩展": "已寫好：兩條獨立的規則擴充",
+    "按注册顺序依次执行，第一个拦截结果直接短路返回": "依註冊順序執行，第一個攔截結果直接短路回傳",
+    "已提供：readTool、agentLoop()、createHarness()（0.1 写过）": "已提供：readTool、agentLoop()、createHarness()（0.1 寫過）",
+    "已写好：记录模型读过哪些文件": "已寫好：記錄模型讀過哪些檔案",
+    "已写好：把当前状态格式化成尾部提醒": "已寫好：把目前狀態格式化成尾部提醒",
+    "TODO：直接 push 进持久 input，每轮都会多留一条过期提醒": "TODO：直接 push 進持久 input，每輪都會多留一條過期提醒",
+    "返回新数组，把最新状态拼在末尾，不改动原来的 input": "回傳新陣列，把最新狀態拼在末尾，不改動原來的 input",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.2 课）": "平台提供的基礎工具（完整寫法見《從零寫一個 coding agent》第 1.2 課）",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 2.1 课）": "平台提供的基礎工具（完整寫法見《從零寫一個 coding agent》第 2.1 課）",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 2.4 课）": "平台提供的基礎工具（完整寫法見《從零寫一個 coding agent》第 2.4 課）",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 3.3 课）": "平台提供的基礎工具（完整寫法見《從零寫一個 coding agent》第 3.3 課）",
+    "平台提供的基础循环（简化版，逻辑和本课运行的一样）": "平台提供的基礎迴圈（簡化版，邏輯與本課執行的一樣）",
+    "只生成本次请求的副本，不覆盖持久 input": "只產生本次請求的副本，不覆蓋持久 input",
+    "按注册顺序链式处理本次请求的 input": "依註冊順序鏈式處理本次請求的 input"
   }
 }

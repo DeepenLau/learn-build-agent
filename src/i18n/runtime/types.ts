@@ -64,16 +64,39 @@ export interface CodingRuntimeLocale {
   project: ProjectLocale;
 }
 
+export interface BillingProjectLocale {
+  readmeMd: string;
+  cartItemsUnit: string;
+  cartTotalLabel: string;
+  testFormatMoney: string;
+  testApplyDiscount: string;
+  testCartSubtotal: string;
+  testCartTotal: string;
+  testCalcTax: string;
+  testWithTax: string;
+}
+
+export interface HarnessRuntimeLocale {
+  /** Case-insensitive regex source strings for harness mock model task matching. */
+  kw: Record<string, string>;
+  /** Localized replies, errors, and harness runtime messages with `{var}` placeholders. */
+  text: Record<string, string>;
+  /** Localized virtual /workspace/billing files. */
+  project: BillingProjectLocale;
+}
+
 /** Compact runtime subset passed to the client workspace and QuickJS worker for a single course. */
 export interface CourseRuntimeLocale {
   build?: BuildRuntimeLocale;
   coding?: CodingRuntimeLocale;
+  harness?: HarnessRuntimeLocale;
 }
 
 /** Full per-locale runtime pack stored in `src/i18n/runtime/<locale>.json`. */
 export interface RuntimeLocalePack {
   build: BuildRuntimeLocale;
   coding: CodingRuntimeLocale;
+  harness: HarnessRuntimeLocale;
   codeStrings: Record<string, string>;
   checkTemplates: Record<string, string>;
   codeRegexes: Record<string, string>;

@@ -7,8 +7,8 @@ import { format } from 'prettier';
 
 // 和 src/lib/lessons/format.ts 里的 PRETTIER_OPTIONS 保持一致
 const PRETTIER_OPTIONS = { parser: 'typescript', printWidth: 80 };
-// 两门课的课时文件：第一门在 chapters/，coding agent 课在 coding/chapter-*.ts
-const DIRS = ['src/lib/lessons/chapters', 'src/lib/lessons/coding'];
+// 三门课的课时文件：第一门在 chapters/，coding agent 在 coding/，agent harness 在 harness/
+const DIRS = ['src/lib/lessons/chapters', 'src/lib/lessons/coding', 'src/lib/lessons/harness'];
 const BLOCK = /^( {4}(starter|practice): `)([^`]*)(`,)$/gm;
 const MARK = /^@[@?]/;
 

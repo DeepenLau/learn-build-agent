@@ -9,6 +9,11 @@
       "title": "Build a Coding Agent from Scratch",
       "summary": "Build a coding Agent modeled on open-source pi: read files, make exact edits, run commands and tests, load AGENTS.md, compact context, and persist sessions as JSONL. At the end, assemble your own mini pi that fixes failing tests in the practice repo.",
       "catalogIntro": "Each lesson is a short, runnable snippet. Your Agent operates on an in-memory practice project named shop where npm test runs for real. A built-in mock model powers the lessons—no API Key required."
+    },
+    "agent-harness": {
+      "title": "Build an Agent Harness from Scratch",
+      "summary": "Build the runtime layer around a coding agent: test gates before stopping, plan before editing, on-demand Skills, stable prompt prefixes, sub-agents, and isolated parallel workspaces with three-way merges and review.",
+      "catalogIntro": "Each lesson is a short, runnable snippet with the base tools and loop provided by the platform. Your Agent works on an in-memory multi-module project named billing where npm test runs for real, powered by a built-in mock model with no API Key required."
     }
   },
   "chapters": {
@@ -91,7 +96,8 @@
         "title": "Electives (Standalone)",
         "goal": "Connect the Agent to a UI: progress events, human-only diffs, and headless confirmation"
       }
-    }
+    },
+    "agent-harness": {}
   },
   "lessons": {
     "build-agent": {
@@ -2504,7 +2510,8 @@
           "Does not prompt in print mode"
         ]
       }
-    }
+    },
+    "agent-harness": {}
   },
   "provided": {
     "coding-agent": {
@@ -2522,6 +2529,24 @@
         "loadLongSession": "loadLongSession() returns a long pre-built conversation with a price-fixing turn and a large build log."
       },
       "fieldsDesc": "Used to assemble the system prompt: snippet is a one-line summary, guidelines are usage rules",
+      "sinceFormat": "since {num}"
+    },
+    "agent-harness": {
+      "extras": {
+        "agentLoop.transformContext": "Builds a per-request copy of input before each model call without overwriting persistent history",
+        "createHarness.transformContext": "Chains extension transformContext handlers in registration order for each request"
+      },
+      "sim": {
+        "readTool": "Reads file contents in the billing project.",
+        "writeTool": "Creates or overwrites a file in the billing project.",
+        "editTool": "Replaces exact text snippets in the billing project.",
+        "bashTool": "Runs a shell command inside /workspace/billing.",
+        "lsTool": "Lists files and subdirectories in a directory.",
+        "grepTool": "Searches project files for matching text.",
+        "confirm": "await confirm(question) opens a confirmation dialog and returns true (approved) or false (rejected).",
+        "runCommand": "runCommand(command, { signal }) runs a command in the simulated shell and returns { exitCode, output }.",
+        "agentLoop": "Base loop between model and tools with event points for Harness hooks."
+      },
       "sinceFormat": "since {num}"
     }
   },
@@ -2856,6 +2881,22 @@
     "这里没有真人在打字，就按\"模型被请求过几次\"决定消息什么时候到": "No real user is typing here, so use the model call count to decide when messages arrive",
     "streamResponse 每请求一次模型加 1": "Incremented by 1 on each streamResponse model call",
     "到期的取走，没到期的留在队列里": "Pop due messages and leave the rest in the queue",
-    "真实的 Agent 里，界面收到用户输入就放进队列，取的时候全部取走：": "In a real Agent, the UI queues user input on arrival and drains it all when read:"
+    "真实的 Agent 里，界面收到用户输入就放进队列，取的时候全部取走：": "In a real Agent, the UI queues user input on arrival and drains it all when read:",
+    "已提供：readTool、writeTool、editTool、bashTool、agentLoop()": "Provided: readTool, writeTool, editTool, bashTool, agentLoop()",
+    "TODO：只保留了最后一个 beforeToolCall，前面的规则被静默覆盖": "TODO: keeps only the last beforeToolCall, silently dropping earlier rules",
+    "已写好：两条独立的规则扩展": "Already written: two independent policy extensions",
+    "按注册顺序依次执行，第一个拦截结果直接短路返回": "Run in registration order; short-circuit on the first block result",
+    "已提供：readTool、agentLoop()、createHarness()（0.1 写过）": "Provided: readTool, agentLoop(), createHarness() (written in 0.1)",
+    "已写好：记录模型读过哪些文件": "Already written: record which files the model has read",
+    "已写好：把当前状态格式化成尾部提醒": "Already written: format current state as a tail reminder",
+    "TODO：直接 push 进持久 input，每轮都会多留一条过期提醒": "TODO: pushes straight into persistent input, piling up stale reminders every turn",
+    "返回新数组，把最新状态拼在末尾，不改动原来的 input": "Return a new array with fresh state at the tail without mutating input",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.2 课）": "Platform base tool (full implementation in Build a Coding Agent 1.2)",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 2.1 课）": "Platform base tool (full implementation in Build a Coding Agent 2.1)",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 2.4 课）": "Platform base tool (full implementation in Build a Coding Agent 2.4)",
+    "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 3.3 课）": "Platform base tool (full implementation in Build a Coding Agent 3.3)",
+    "平台提供的基础循环（简化版，逻辑和本课运行的一样）": "Platform base loop (simplified version matching what runs in this lesson)",
+    "只生成本次请求的副本，不覆盖持久 input": "Build a per-request copy without overwriting persistent input",
+    "按注册顺序链式处理本次请求的 input": "Chain transformContext handlers in registration order for this request"
   }
 }

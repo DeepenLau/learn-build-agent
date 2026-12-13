@@ -9,6 +9,7 @@
     "courseOgTitle": "{title} · Agent Lab",
     "buildAgentOgDesc": "{chapters} capítulos, {required} lecciones obligatorias y {electives} optativas; 5–10 minutos cada una, directamente en el navegador.",
     "codingAgentOgDesc": "{chapters} capítulos, {required} obligatorias y {electives} optativas: implementa un Agent basado en pi de código abierto capaz de editar código y ejecutar tests en el navegador.",
+    "agentHarnessOgDesc": "{chapters} capítulos, {required} obligatorias y {electives} optativas: construye la capa de harness alrededor de un coding agent en el navegador.",
     "catalogTitle": "{title} · Catálogo del curso · Agent Lab",
     "courseNotFoundTitle": "Curso no encontrado · Agent Lab",
     "lessonTitle": "{num} {title} · Agent Lab",
@@ -43,6 +44,7 @@
       "catalog": "Catálogo",
       "buildAgentOutlineDesc": "Todas las lecciones de los {chapters} capítulos obligatorios y las {electives} optativas",
       "codingAgentOutlineDesc": "Todas las lecciones de los {chapters} capítulos ({required} obligatorias y {electives} optativas)",
+      "harnessOutlineDesc": "Todas las lecciones de los {chapters} capítulos ({required} obligatorias y {electives} optativas)",
       "catalogMenuDesc": "Lecciones agrupadas por capítulo y tu registro de aprobadas",
       "workspace": "Espacio de trabajo",
       "how": "Método",
@@ -124,6 +126,21 @@
       "codingFact2Desc": "read, write, edit y bash, las mismas que trae pi por defecto",
       "codingFact3Val": "7 tests",
       "codingFact3Desc": "Los tests del proyecto de práctica se ejecutan de verdad en el navegador",
+      "harnessFact1Val": "{chapters} cap. · {required} lecc.",
+      "harnessFact1Desc": "En orden hasta ensamblar un harness completo, más {electives} optativas independientes",
+      "harnessFact2Val": "5 puntos de evento",
+      "harnessFact2Desc": "Controlan qué ve el modelo, qué puede hacer, cuándo termina y qué delega",
+      "harnessFact3Val": "Proyecto billing",
+      "harnessFact3Desc": "Un proyecto multimódulo en memoria con tests reales y espacios de trabajo aislados",
+      "harnessPanelTitle": "createHarness({ extensions })",
+      "harnessPanelMeta": "5 puntos de evento fijos",
+      "harnessEvents": [
+        "Construye el input de cada petición antes de llamar al modelo",
+        "Permite o bloquea herramientas en orden de registro",
+        "Añade resultados de tests o recorta salidas tras ejecutar una herramienta",
+        "Verifica los tests antes de detenerse y continúa si alguno falla",
+        "Delega tareas a subagentes con contexto y archivos aislados"
+      ],
       "closingTitle": "La primera lección es una sola línea",
       "closingLine": "En la lección 0.1 llamas una vez al modelo y lees el texto de respuesta. Abre y ejecuta."
     },
@@ -133,6 +150,8 @@
       "electivesLabel": "Optativas",
       "perLessonLabel": "Por lección",
       "referenceLabel": "Referencia",
+      "eventPointsLabel": "Puntos de evento",
+      "eventPointsValue": "5",
       "chaptersAndLessons": "{chapters} cap. · {lessons} lecciones",
       "electivesIndependent": "{count} lecciones independientes",
       "electivesUi": "{count} lecciones de interfaz",
@@ -172,6 +191,37 @@
         ],
         "closingTitle": "La primera lección le pasa un archivo al modelo",
         "closingLine": "En la lección 0.1 lees README.md y pides al modelo que explique qué hace el proyecto. Abre y ejecuta."
+      },
+      "harness": {
+        "definition": "Un harness es el programa que rodea al bucle del modelo: en puntos de evento fijos decide qué ve el modelo, qué puede hacer, cuándo el trabajo cuenta como terminado y qué tareas delegar a otro agente.",
+        "heroVisualAria": "Cinco puntos de evento del Agent Harness: transformContext, beforeToolCall, afterToolCall, onStop y spawn_agent",
+        "providedHeading": "Puedes empezar directamente aquí",
+        "providedLead": "Las herramientas base (ls, read, grep, write, edit, bash) y el agentLoop base vienen proporcionados por la plataforma. Si no hiciste el curso de coding agent, abre la lección de referencia correspondiente a la derecha cuando lo necesites.",
+        "providedListTitle": "Base proporcionada y lecciones de referencia",
+        "providedListMeta": "Consulta bajo demanda",
+        "providedLinks": [
+          "El bucle base entre modelo y herramientas (adaptado aquí para que transformContext no sobrescriba el input persistente)",
+          "Implementación completa de lectura, edición, búsqueda y shell",
+          "Uso original de transformContext para compactar conversaciones",
+          "Hook único beforeToolCall y reglas para rutas protegidas"
+        ],
+        "ch1Heading": "Esqueleto, feedback y modos.",
+        "ch1Sub": "En los capítulos 0 al 3 construyes la cadena de hooks, compuertas de tests, Plan Mode, listas de tareas y Skills bajo demanda.",
+        "ch2Heading": "Capítulos 4 al 7.",
+        "ch2Sub": "Prefijo estable, presupuesto de contexto, subagentes en paralelo y fusiones aisladas hasta ensamblar mini-harness.",
+        "electivesHeading": "{count} optativas.",
+        "electivesSub": "Independientes para ver tras las obligatorias: tabla de permisos, Tool Search, evaluación comparativa y presupuesto entre subagentes.",
+        "projectHeading": "Proyecto de práctica: billing",
+        "projectLead": "Todas las lecciones usan el mismo proyecto JavaScript multimódulo en memoria llamado billing. A medida que avanzan los capítulos aparecen nuevos módulos y tests; todo vuelve a su estado inicial antes de cada ejecución.",
+        "projectResetMeta": "Se restaura antes de cada ejecución",
+        "projectFiles": [
+          "Varios módulos de facturación interdependientes: price.js, cart.js y tax.js",
+          "Un archivo de tests por módulo, ejecutados de verdad con npm test en el sandbox",
+          "Scripts del proyecto para ejecutar toda la suite o un solo módulo",
+          "Un archivo de claves ficticias protegido por los hooks del capítulo 0"
+        ],
+        "closingTitle": "La primera lección encadena dos hooks en un pipeline",
+        "closingLine": "En la lección 0.1 ves cómo un segundo callback sobrescribe la regla de .env y luego escribes createHarness."
       }
     },
     "visuals": {

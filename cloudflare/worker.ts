@@ -103,7 +103,7 @@ const worker = {
       }
 
       const legacyLesson = rest.match(/^\/learn\/([^/]+)\/?$/);
-      if (legacyLesson && legacyLesson[1] !== 'build-agent' && legacyLesson[1] !== 'coding-agent') {
+      if (legacyLesson && legacyLesson[1] !== 'build-agent' && legacyLesson[1] !== 'coding-agent' && legacyLesson[1] !== 'agent-harness') {
         const target = new URL(url);
         target.pathname = `/${pathnameLocale}/learn/build-agent/${legacyLesson[1]}`;
         return redirect(target, 308, false);
@@ -135,7 +135,7 @@ const worker = {
     }
 
     const legacyLesson = pathname.match(/^\/learn\/([^/]+)\/?$/);
-    if (legacyLesson && legacyLesson[1] !== 'build-agent' && legacyLesson[1] !== 'coding-agent') {
+    if (legacyLesson && legacyLesson[1] !== 'build-agent' && legacyLesson[1] !== 'coding-agent' && legacyLesson[1] !== 'agent-harness') {
       const target = new URL(url);
       target.pathname = `/${locale}/learn/build-agent/${legacyLesson[1]}`;
       return redirect(target, 308, true);

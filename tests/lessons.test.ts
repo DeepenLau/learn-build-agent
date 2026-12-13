@@ -6,9 +6,12 @@ import { PRETTIER_OPTIONS } from '../src/lib/lessons/format';
 import { courseData } from '../src/lib/lessons/catalog';
 import { lessonOrder, lessons } from '../src/lib/lessons/curriculum';
 import { parsePractice, realign, referenceOf } from '../src/lib/lessons/practice';
+import { clearLesson, loadLesson, saveLesson, type SavedLesson } from '../src/lib/lessons/progress';
 import { providedPreviews } from '../src/lib/lessons/provided';
 import { codingProvided } from '../src/lib/lessons/coding/provided';
 import { addedFiles, filesSince, hiddenFiles } from '../src/lib/lessons/coding/project-files';
+import { billingAddedFiles, billingFilesSince, billingHiddenFiles } from '../src/lib/lessons/harness/project-files';
+import { courseHiddenFiles } from '../src/lib/lessons/project-files';
 import { afterRunFiles, buildTree, diffFileLines, resolveProjectPath, startFiles, type TreeNode } from '../src/lib/lessons/coding/project-view';
 import { REAL_CALL_CAP } from '../src/lib/lessons/real-model';
 import { runLesson, type RunOutcome } from '../src/lib/lessons/runner';
@@ -21,9 +24,9 @@ const compile = (source: string) => {
   return out.js;
 };
 const run = (lesson: Lesson, source: string) =>
-  runLesson({ mode: 'run', js: compile(source), exports: lesson.exports, provides: lesson.provides, course: lesson.course, hidden: hiddenFiles(lesson), timeMs: 3000 });
+  runLesson({ mode: 'run', js: compile(source), exports: lesson.exports, provides: lesson.provides, course: lesson.course, hidden: courseHiddenFiles(lesson), timeMs: 3000 });
 const submit = async (lesson: Lesson, source: string) => {
-  const out = await runLesson({ mode: 'submit', js: compile(source), exports: lesson.exports, provides: lesson.provides, course: lesson.course, hidden: hiddenFiles(lesson), timeMs: 10_000, checks: lesson.checks.map((c) => ({ label: c.label, src: c.test.toString() })) });
+  const out = await runLesson({ mode: 'submit', js: compile(source), exports: lesson.exports, provides: lesson.provides, course: lesson.course, hidden: courseHiddenFiles(lesson), timeMs: 10_000, checks: lesson.checks.map((c) => ({ label: c.label, src: c.test.toString() })) });
   assert.equal(out.mode, 'submit');
   return (out as Extract<RunOutcome, { mode: 'submit' }>).results;
 };
@@ -358,4 +361,121 @@ test('E3 askUser：interactive 模式下 confirm 交给页面回答，等待时�
   const mock = await runLesson({ mode: 'run', js, exports: lesson.exports, provides: lesson.provides, course: 'coding-agent', hidden: hiddenFiles(lesson), timeMs: 3000 });
   assert.equal(mock.mode, 'run');
   if (mock.mode === 'run') assert.match(mock.logs.map((l) => l.t).join('\n'), /模拟用户选了「拒绝」/, '没传 askUser 时还是模拟用户回答');
+});
+
+test('billing 项目按课时进度加文件：之前的课里没有，从那一课起一直在', async () => {
+  const course = courseData['agent-harness'];
+  assert.ok(course, 'agent-harness 课程未注册');
+  for (const since of new Set(Object.values(billingFilesSince()))) {
+    assert.ok(course.order.includes(since), `${since} 不是 agent-harness 的已上线课时`);
+  }
+  const probe = async (id: string) => {
+    const lesson = course.lessons[id];
+    const out = await runLesson({
+      mode: 'run',
+      js: compile('async function main() { console.log(["package.json", ".env", "src/price.js", "src/tax.js", "test/tax.test.js"].filter((f) => fs.existsSync(f)).join(",")); }'),
+      exports: ['main'],
+      provides: ['fs'],
+      course: 'agent-harness',
+      hidden: billingHiddenFiles(lesson),
+      timeMs: 3000,
+    });
+    assert.equal(out.mode, 'run');
+    return (out as Extract<RunOutcome, { mode: 'run' }>).logs.map((l) => l.t).join('').trim();
+  };
+  assert.equal(await probe('hook-pipeline'), 'package.json,.env,src/price.js');
+  assert.equal(await probe('tail-reminder'), 'package.json,.env,src/price.js,src/tax.js,test/tax.test.js');
+  assert.deepEqual(billingAddedFiles(course.lessons['hook-pipeline']), []);
+  assert.deepEqual(billingAddedFiles(course.lessons['tail-reminder']), ['src/tax.js', 'test/tax.test.js']);
+});
+
+test('agent-harness 运行时只为 agent-harness 课程加载，不影响另外两门课', async () => {
+  const probeJs = compile('async function main() { console.log(typeof createHarness + ":" + (typeof process.cwd === "function" ? process.cwd() : "none")); }');
+  for (const [course, expected] of [
+    ['build-agent', 'undefined:none'],
+    ['coding-agent', 'undefined:/workspace/shop'],
+    ['agent-harness', 'function:/workspace/billing'],
+  ] as const) {
+    const out = await runLesson({
+      mode: 'run',
+      js: probeJs,
+      exports: ['main'],
+      provides: ['createHarness'],
+      course,
+      timeMs: 3000,
+    });
+    assert.equal(out.mode, 'run');
+    if (out.mode !== 'run') return;
+    assert.equal(out.error, null);
+    assert.equal(out.logs.map((l) => l.t).join('').trim(), expected, `${course} 加载了错误的运行时`);
+  }
+});
+
+test('agent-harness 每一课已提供的函数都能预览，卡片代码都能编译，新参数带课时注释', () => {
+  const course = courseData['agent-harness'];
+  const skip = new Set(['fs', 'path']);
+  for (const id of course.order) {
+    const lesson = course.lessons[id];
+    const previews = providedPreviews(lesson);
+    for (const name of lesson.provides.filter((n) => !skip.has(n))) {
+      const preview = previews.find((p) => p.name === name);
+      assert.ok(preview, `${lesson.num} 已提供的 ${name} 不在 harness/provided.ts 里`);
+      assert.ok(preview.code || preview.desc, `${lesson.num} 的 ${name} 既没有代码也没有说明`);
+      assert.doesNotMatch(preview.note ?? '', /还多几个/, `${lesson.num} 的 ${name}：可选参数没能写进卡片代码`);
+      if (preview.from) {
+        assert.ok(course.order.indexOf(preview.from.id) < course.order.indexOf(id), `${lesson.num} 的 ${name} 来自后面的课 ${preview.from.num}`);
+        assert.match(preview.code!, /^(\/\/.*\n)*(async function|function|const) /);
+      }
+      if (preview.code) compile(preview.code);
+    }
+  }
+  const loop01 = providedPreviews(course.lessons['hook-pipeline']).find((p) => p.name === 'agentLoop')?.code ?? '';
+  const loop02 = providedPreviews(course.lessons['tail-reminder']).find((p) => p.name === 'agentLoop')?.code ?? '';
+  assert.doesNotMatch(loop01, /transformContext/);
+  assert.match(loop02, /transformContext\?: .*; \/\/ 0\.2 起/);
+  const harness02 = providedPreviews(course.lessons['tail-reminder']).find((p) => p.name === 'createHarness');
+  assert.equal(harness02?.from?.id, 'hook-pipeline');
+  assert.match(harness02?.code ?? '', /\/\/ 0\.2 起：/);
+});
+
+test('agent-harness 进度存在 agent-lab:lesson:agent-harness/<id> 下，不影响另外两门课', () => {
+  const prevStorage = globalThis.localStorage;
+  const store = new Map<string, string>();
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, v); },
+      removeItem: (k: string) => { store.delete(k); },
+      clear: () => { store.clear(); },
+      get length() { return store.size; },
+      key: (i: number) => [...store.keys()][i] ?? null,
+    },
+  });
+  try {
+    const sample = (code: string): SavedLesson => ({
+      phase: 'write',
+      code,
+      pending: null,
+      ran: true,
+      submitted: true,
+      passed: true,
+      hints: 0,
+    });
+    saveLesson('build-agent', 'hook-pipeline', sample('build'));
+    saveLesson('coding-agent', 'hook-pipeline', sample('coding'));
+    saveLesson('agent-harness', 'hook-pipeline', sample('harness'));
+
+    assert.ok(store.has('agent-lab:lesson:agent-harness/hook-pipeline'));
+    assert.equal(loadLesson('agent-harness', 'hook-pipeline')?.code, 'harness');
+    assert.equal(loadLesson('build-agent', 'hook-pipeline')?.code, 'build');
+    assert.equal(loadLesson('coding-agent', 'hook-pipeline')?.code, 'coding');
+
+    clearLesson('agent-harness', 'hook-pipeline');
+    assert.equal(loadLesson('agent-harness', 'hook-pipeline'), null);
+    assert.equal(loadLesson('build-agent', 'hook-pipeline')?.code, 'build');
+    assert.equal(loadLesson('coding-agent', 'hook-pipeline')?.code, 'coding');
+  } finally {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: prevStorage });
+  }
 });

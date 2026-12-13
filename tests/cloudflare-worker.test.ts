@@ -79,6 +79,25 @@ test('Cloudflare Worker 兼容带语言前缀与无前缀的旧版课程和课�
     'https://agentlab.deepen.dev/ko/learn/build-agent/tool-result',
   );
 
+  const unprefixedHarnessCatalog = await worker.fetch(
+    new Request('https://agentlab.deepen.dev/learn/agent-harness', {
+      headers: { 'accept-language': 'en-US,en;q=0.9' },
+    }),
+    env,
+  );
+  assert.equal(unprefixedHarnessCatalog.status, 307);
+  assert.equal(
+    unprefixedHarnessCatalog.headers.get('location'),
+    'https://agentlab.deepen.dev/en/learn/agent-harness',
+  );
+
+  const localizedHarnessCatalog = await worker.fetch(
+    new Request('https://agentlab.deepen.dev/en/learn/agent-harness'),
+    env,
+  );
+  assert.equal(localizedHarnessCatalog.status, 404);
+  assert.equal(localizedHarnessCatalog.headers.get('location'), null);
+
   const legacyArchive = await worker.fetch(
     new Request('https://agentlab.deepen.dev/archive/v1', {
       headers: { 'accept-language': 'zh-TW,zh;q=0.9' },
