@@ -52,7 +52,7 @@
 
 <br />
 
-<img src="docs/images/home.jpg" alt="Page d'accueil d'Agent Lab : présentation des cours et aperçu d'une leçon" width="840" />
+<img src="docs/images/fr/home.jpg" alt="Page d'accueil d'Agent Lab : présentation des cours et aperçu d'une leçon" width="840" />
 
 </div>
 
@@ -120,9 +120,9 @@ Le site propose actuellement **2 cours indépendants regroupant 78 leçons** (5 
 
 | Vérifications détaillées après validation | Trace d'exécution dépliable pour chaque lancement |
 | --- | --- |
-| <img src="docs/images/lesson-checks.jpg" alt="Page de leçon : code grisé complété et validé avec les 4 vérifications réussies" /> | <img src="docs/images/lesson-trace.jpg" alt="Panneau Trace de la leçon : requête au modèle, appel de l'outil get_weather et résultat" /> |
+| <img src="docs/images/fr/lesson-checks.jpg" alt="Page de leçon : code grisé complété et validé avec les 4 vérifications réussies" /> | <img src="docs/images/fr/lesson-trace.jpg" alt="Panneau Trace de la leçon : requête au modèle, appel de l'outil get_weather et résultat" /> |
 
-<img src="docs/images/coding-agent.jpg" alt="Page du cours « Écrire un coding agent à partir de zéro » : mini pi répare les tests en échec dans le projet shop" width="840" />
+<img src="docs/images/fr/coding-agent.jpg" alt="Page du cours « Écrire un coding agent à partir de zéro » : mini pi répare les tests en échec dans le projet shop" width="840" />
 
 ---
 

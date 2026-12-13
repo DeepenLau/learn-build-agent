@@ -52,7 +52,7 @@
 
 <br />
 
-<img src="docs/images/home.jpg" alt="Agent Lab ana sayfası: kurs tanıtımı ve ders çalışma alanı önizlemesi" width="840" />
+<img src="docs/images/tr/home.jpg" alt="Agent Lab ana sayfası: kurs tanıtımı ve ders çalışma alanı önizlemesi" width="840" />
 
 </div>
 
@@ -120,9 +120,9 @@ Sitede şu anda **2 bağımsız kurs ve toplam 78 ders** yer alıyor (her biri 5
 
 | Gönderim sonrası kontrol sonuçlarını tek tek inceleyin | Her çalıştırmanın yürütme izini açın |
 | --- | --- |
-| <img src="docs/images/lesson-checks.jpg" alt="Ders sayfası: yer tutucu kod tamamlanıp gönderildikten sonra 4 kontrolün tamamı geçti" /> | <img src="docs/images/lesson-trace.jpg" alt="Ders İz paneli: model isteği, get_weather tool çağrısı ve sonucu" /> |
+| <img src="docs/images/tr/lesson-checks.jpg" alt="Ders sayfası: yer tutucu kod tamamlanıp gönderildikten sonra 4 kontrolün tamamı geçti" /> | <img src="docs/images/tr/lesson-trace.jpg" alt="Ders İz paneli: model isteği, get_weather tool çağrısı ve sonucu" /> |
 
-<img src="docs/images/coding-agent.jpg" alt="Sıfırdan Bir Coding Agent Yaz kurs sayfası: mini pi, shop projesindeki başarısız testleri düzeltiyor" width="840" />
+<img src="docs/images/tr/coding-agent.jpg" alt="Sıfırdan Bir Coding Agent Yaz kurs sayfası: mini pi, shop projesindeki başarısız testleri düzeltiyor" width="840" />
 
 ---
 

@@ -52,7 +52,7 @@
 
 <br />
 
-<img src="docs/images/home.jpg" alt="Homepage di Agent Lab: presentazione dei corsi e anteprima dell'area di lavoro delle lezioni" width="840" />
+<img src="docs/images/it/home.jpg" alt="Homepage di Agent Lab: presentazione dei corsi e anteprima dell'area di lavoro delle lezioni" width="840" />
 
 </div>
 
@@ -120,9 +120,9 @@ Il sito include attualmente **2 corsi indipendenti per un totale di 78 lezioni**
 
 | Verifica ogni controllo dopo l'invio | Esplora la traccia completa di ogni esecuzione |
 | --- | --- |
-| <img src="docs/images/lesson-checks.jpg" alt="Pagina della lezione: dopo aver completato il codice segnaposto e inviato, tutte e 4 le verifiche sono superate" /> | <img src="docs/images/lesson-trace.jpg" alt="Pannello Traccia della lezione: richiesta al modello, chiamata al tool get_weather e risultato" /> |
+| <img src="docs/images/it/lesson-checks.jpg" alt="Pagina della lezione: dopo aver completato il codice segnaposto e inviato, tutte e 4 le verifiche sono superate" /> | <img src="docs/images/it/lesson-trace.jpg" alt="Pannello Traccia della lezione: richiesta al modello, chiamata al tool get_weather e risultato" /> |
 
-<img src="docs/images/coding-agent.jpg" alt="Pagina del corso Costruire un coding agent da zero: mini pi ripara i test falliti nel progetto shop" width="840" />
+<img src="docs/images/it/coding-agent.jpg" alt="Pagina del corso Costruire un coding agent da zero: mini pi ripara i test falliti nel progetto shop" width="840" />
 
 ---
 

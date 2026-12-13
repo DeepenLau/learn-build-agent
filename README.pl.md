@@ -52,7 +52,7 @@
 
 <br />
 
-<img src="docs/images/home.jpg" alt="Strona główna Agent Lab: przegląd kursów i podgląd widoku lekcji" width="840" />
+<img src="docs/images/pl/home.jpg" alt="Strona główna Agent Lab: przegląd kursów i podgląd widoku lekcji" width="840" />
 
 </div>
 
@@ -120,9 +120,9 @@ Serwis zawiera obecnie **2 niezależne kursy i łącznie 78 lekcji** (po 5–10 
 
 | Przeglądaj wyniki każdego sprawdzenia po wysłaniu | Rozwijaj pełny ślad każdego uruchomienia |
 | --- | --- |
-| <img src="docs/images/lesson-checks.jpg" alt="Widok lekcji: po uzupełnieniu szarego kodu i wysłaniu wszystkie 4 sprawdzenia przechodzą" /> | <img src="docs/images/lesson-trace.jpg" alt="Panel Ślad w lekcji: żądanie do modelu, wywołanie narzędzia get_weather i wynik" /> |
+| <img src="docs/images/pl/lesson-checks.jpg" alt="Widok lekcji: po uzupełnieniu szarego kodu i wysłaniu wszystkie 4 sprawdzenia przechodzą" /> | <img src="docs/images/pl/lesson-trace.jpg" alt="Panel Ślad w lekcji: żądanie do modelu, wywołanie narzędzia get_weather i wynik" /> |
 
-<img src="docs/images/coding-agent.jpg" alt="Strona kursu Napisz coding agenta od podstaw: mini pi naprawia nieprzechodzące testy w projekcie shop" width="840" />
+<img src="docs/images/pl/coding-agent.jpg" alt="Strona kursu Napisz coding agenta od podstaw: mini pi naprawia nieprzechodzące testy w projekcie shop" width="840" />
 
 ---
 

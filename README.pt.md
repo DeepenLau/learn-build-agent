@@ -52,7 +52,7 @@
 
 <br />
 
-<img src="docs/images/home.jpg" alt="Página inicial do Agent Lab: apresentação dos cursos e prévia da página de aula" width="840" />
+<img src="docs/images/pt/home.jpg" alt="Página inicial do Agent Lab: apresentação dos cursos e prévia da página de aula" width="840" />
 
 </div>
 
@@ -120,9 +120,9 @@ O site conta atualmente com **2 cursos independentes e 78 aulas no total** (5 a 
 
 | Verificações detalhadas após o envio | Rastro de execução expansível em cada rodada |
 | --- | --- |
-| <img src="docs/images/lesson-checks.jpg" alt="Página de aula: após preencher o código em cinza e enviar, todas as 4 verificações passam" /> | <img src="docs/images/lesson-trace.jpg" alt="Painel Rastro da aula: requisição ao modelo, chamada da ferramenta get_weather e resultado" /> |
+| <img src="docs/images/pt/lesson-checks.jpg" alt="Página de aula: após preencher o código em cinza e enviar, todas as 4 verificações passam" /> | <img src="docs/images/pt/lesson-trace.jpg" alt="Painel Rastro da aula: requisição ao modelo, chamada da ferramenta get_weather e resultado" /> |
 
-<img src="docs/images/coding-agent.jpg" alt="Página do curso Escreva um coding agent do zero: mini pi corrigindo testes que falham no projeto shop" width="840" />
+<img src="docs/images/pt/coding-agent.jpg" alt="Página do curso Escreva um coding agent do zero: mini pi corrigindo testes que falham no projeto shop" width="840" />
 
 ---
 

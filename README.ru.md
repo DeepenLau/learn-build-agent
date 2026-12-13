@@ -52,7 +52,7 @@
 
 <br />
 
-<img src="docs/images/home.jpg" alt="Главная страница Agent Lab: описание курсов и предпросмотр страницы урока" width="840" />
+<img src="docs/images/ru/home.jpg" alt="Главная страница Agent Lab: описание курсов и предпросмотр страницы урока" width="840" />
 
 </div>
 
@@ -120,9 +120,9 @@
 
 | Пошаговые результаты проверок после отправки | Раскрываемая трассировка каждого запуска |
 | --- | --- |
-| <img src="docs/images/lesson-checks.jpg" alt="Страница урока: код по подсказкам написан и отправлен, все 4 проверки пройдены" /> | <img src="docs/images/lesson-trace.jpg" alt="Панель трассировки урока: запрос к модели, вызов инструмента get_weather и результат" /> |
+| <img src="docs/images/ru/lesson-checks.jpg" alt="Страница урока: код по подсказкам написан и отправлен, все 4 проверки пройдены" /> | <img src="docs/images/ru/lesson-trace.jpg" alt="Панель трассировки урока: запрос к модели, вызов инструмента get_weather и результат" /> |
 
-<img src="docs/images/coding-agent.jpg" alt="Страница курса «Пишем coding agent с нуля»: mini pi чинит падающие тесты в проекте shop" width="840" />
+<img src="docs/images/ru/coding-agent.jpg" alt="Страница курса «Пишем coding agent с нуля»: mini pi чинит падающие тесты в проекте shop" width="840" />
 
 ---
 

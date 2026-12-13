@@ -52,7 +52,7 @@
 
 <br />
 
-<img src="docs/images/home.jpg" alt="Agent Lab होमपेज: कोर्स का परिचय और पाठ वर्कस्पेस की झलक" width="840" />
+<img src="docs/images/hi/home.jpg" alt="Agent Lab होमपेज: कोर्स का परिचय और पाठ वर्कस्पेस की झलक" width="840" />
 
 </div>
 
@@ -120,9 +120,9 @@
 
 | सबमिट के बाद हर जांच का परिणाम देखें | हर रन का पूरा निष्पादन ट्रेस खोलें |
 | --- | --- |
-| <img src="docs/images/lesson-checks.jpg" alt="पाठ पेज: प्लेसहोल्डर कोड लिखकर सबमिट करने के बाद सभी 4 चेक पास" /> | <img src="docs/images/lesson-trace.jpg" alt="पाठ ट्रेस पैनल: मॉडल अनुरोध, get_weather टूल कॉल और उसका परिणाम" /> |
+| <img src="docs/images/hi/lesson-checks.jpg" alt="पाठ पेज: प्लेसहोल्डर कोड लिखकर सबमिट करने के बाद सभी 4 चेक पास" /> | <img src="docs/images/hi/lesson-trace.jpg" alt="पाठ ट्रेस पैनल: मॉडल अनुरोध, get_weather टूल कॉल और उसका परिणाम" /> |
 
-<img src="docs/images/coding-agent.jpg" alt="शुरू से एक coding agent बनाएं कोर्स पेज: shop प्रोजेक्ट में फेल हो रहे टेस्ट ठीक करता mini pi" width="840" />
+<img src="docs/images/hi/coding-agent.jpg" alt="शुरू से एक coding agent बनाएं कोर्स पेज: shop प्रोजेक्ट में फेल हो रहे टेस्ट ठीक करता mini pi" width="840" />
 
 ---
 

@@ -52,7 +52,7 @@
 
 <br />
 
-<img src="docs/images/home.jpg" alt="Agent Lab 首頁：課程介紹與實作頁預覽" width="840" />
+<img src="docs/images/zh-TW/home.jpg" alt="Agent Lab 首頁：課程介紹與實作頁預覽" width="840" />
 
 </div>
 
@@ -120,9 +120,9 @@
 
 | 送出後逐條查看檢查結果 | 展開每次執行的執行軌跡 |
 | --- | --- |
-| <img src="docs/images/lesson-checks.jpg" alt="實作頁：預留程式碼寫完後送出，4 項檢查全部通過" /> | <img src="docs/images/lesson-trace.jpg" alt="實作頁軌跡面板：模型請求、get_weather 工具呼叫與結果" /> |
+| <img src="docs/images/zh-TW/lesson-checks.jpg" alt="實作頁：預留程式碼寫完後送出，4 項檢查全部通過" /> | <img src="docs/images/zh-TW/lesson-trace.jpg" alt="實作頁軌跡面板：模型請求、get_weather 工具呼叫與結果" /> |
 
-<img src="docs/images/coding-agent.jpg" alt="《從零寫一個 coding agent》課程頁：mini pi 在 shop 專案中修復失敗的測試" width="840" />
+<img src="docs/images/zh-TW/coding-agent.jpg" alt="《從零寫一個 coding agent》課程頁：mini pi 在 shop 專案中修復失敗的測試" width="840" />
 
 ---
 

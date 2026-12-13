@@ -52,7 +52,7 @@
 
 <br />
 
-<img src="docs/images/home.jpg" alt="หน้าแรก Agent Lab: แนะนำคอร์สเรียนและตัวอย่างหน้าบทเรียน" width="840" />
+<img src="docs/images/th/home.jpg" alt="หน้าแรก Agent Lab: แนะนำคอร์สเรียนและตัวอย่างหน้าบทเรียน" width="840" />
 
 </div>
 
@@ -120,9 +120,9 @@
 
 | ตรวจดูผลการทดสอบทีละข้อหลังกดส่ง | ขยายดูเทรซการทำงานในแต่ละรอบที่รัน |
 | --- | --- |
-| <img src="docs/images/lesson-checks.jpg" alt="หน้าบทเรียน: ส่งตรวจหลังพิมพ์โค้ดไกด์ครบแล้ว ผ่านครบทั้ง 4 ข้อ" /> | <img src="docs/images/lesson-trace.jpg" alt="แท็บเทรซในหน้าบทเรียน: คำขอไปยังโมเดล การเรียกใช้ tool get_weather และผลลัพธ์" /> |
+| <img src="docs/images/th/lesson-checks.jpg" alt="หน้าบทเรียน: ส่งตรวจหลังพิมพ์โค้ดไกด์ครบแล้ว ผ่านครบทั้ง 4 ข้อ" /> | <img src="docs/images/th/lesson-trace.jpg" alt="แท็บเทรซในหน้าบทเรียน: คำขอไปยังโมเดล การเรียกใช้ tool get_weather และผลลัพธ์" /> |
 
-<img src="docs/images/coding-agent.jpg" alt="หน้าคอร์ส สร้าง coding agent จากศูนย์: mini pi ซ่อมเทสต์ที่พังในโปรเจกต์ shop" width="840" />
+<img src="docs/images/th/coding-agent.jpg" alt="หน้าคอร์ส สร้าง coding agent จากศูนย์: mini pi ซ่อมเทสต์ที่พังในโปรเจกต์ shop" width="840" />
 
 ---
 

@@ -52,7 +52,7 @@
 
 <br />
 
-<img src="docs/images/home.jpg" alt="Beranda Agent Lab: pengenalan kursus dan pratinjau ruang kerja pelajaran" width="840" />
+<img src="docs/images/id/home.jpg" alt="Beranda Agent Lab: pengenalan kursus dan pratinjau ruang kerja pelajaran" width="840" />
 
 </div>
 
@@ -120,9 +120,9 @@ Situs ini saat ini menyediakan **2 kursus mandiri dengan total 78 pelajaran** (m
 
 | Periksa hasil tiap pengujian setelah mengirim | Buka jejak eksekusi dari setiap percobaan |
 | --- | --- |
-| <img src="docs/images/lesson-checks.jpg" alt="Ruang kerja pelajaran: dikirim setelah menyelesaikan kode abu-abu, seluruh 4 pemeriksaan lulus" /> | <img src="docs/images/lesson-trace.jpg" alt="Panel Jejak ruang kerja: permintaan model, pemanggilan tool get_weather, dan hasilnya" /> |
+| <img src="docs/images/id/lesson-checks.jpg" alt="Ruang kerja pelajaran: dikirim setelah menyelesaikan kode abu-abu, seluruh 4 pemeriksaan lulus" /> | <img src="docs/images/id/lesson-trace.jpg" alt="Panel Jejak ruang kerja: permintaan model, pemanggilan tool get_weather, dan hasilnya" /> |
 
-<img src="docs/images/coding-agent.jpg" alt="Halaman kursus Bangun Coding Agent dari Nol: mini pi memperbaiki tes yang gagal di proyek shop" width="840" />
+<img src="docs/images/id/coding-agent.jpg" alt="Halaman kursus Bangun Coding Agent dari Nol: mini pi memperbaiki tes yang gagal di proyek shop" width="840" />
 
 ---
 

@@ -52,7 +52,7 @@
 
 <br />
 
-<img src="docs/images/home.jpg" alt="Agent Lab homepage: course overview and lesson workspace preview" width="840" />
+<img src="docs/images/en/home.jpg" alt="Agent Lab homepage: course overview and lesson workspace preview" width="840" />
 
 </div>
 
@@ -120,9 +120,9 @@ The site currently includes **2 standalone courses totaling 78 lessons** (5–10
 
 | Inspect checks line by line after submitting | Expand the execution trace for every run |
 | --- | --- |
-| <img src="docs/images/lesson-checks.jpg" alt="Lesson page: submitting after completing ghost code with all 4 checks passing" /> | <img src="docs/images/lesson-trace.jpg" alt="Lesson trace panel: model requests, get_weather tool call, and result" /> |
+| <img src="docs/images/en/lesson-checks.jpg" alt="Lesson page: submitting after completing ghost code with all 4 checks passing" /> | <img src="docs/images/en/lesson-trace.jpg" alt="Lesson trace panel: model requests, get_weather tool call, and result" /> |
 
-<img src="docs/images/coding-agent.jpg" alt="Build a Coding Agent from Scratch course page: mini pi fixing failing tests in the shop project" width="840" />
+<img src="docs/images/en/coding-agent.jpg" alt="Build a Coding Agent from Scratch course page: mini pi fixing failing tests in the shop project" width="840" />
 
 ---
 

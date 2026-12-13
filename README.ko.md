@@ -52,7 +52,7 @@
 
 <br />
 
-<img src="docs/images/home.jpg" alt="Agent Lab 홈 화면: 코스 소개 및 레슨 화면 미리보기" width="840" />
+<img src="docs/images/ko/home.jpg" alt="Agent Lab 홈 화면: 코스 소개 및 레슨 화면 미리보기" width="840" />
 
 </div>
 
@@ -120,9 +120,9 @@
 
 | 제출 후 검사 결과 항목별 확인 | 실행할 때마다 트레이스 펼쳐 보기 |
 | --- | --- |
-| <img src="docs/images/lesson-checks.jpg" alt="레슨 화면: 플레이스홀더 코드를 모두 작성하고 제출해 4개 검사 모두 통과" /> | <img src="docs/images/lesson-trace.jpg" alt="레슨 화면 트레이스 패널: 모델 요청, get_weather 도구 호출 및 결과" /> |
+| <img src="docs/images/ko/lesson-checks.jpg" alt="레슨 화면: 플레이스홀더 코드를 모두 작성하고 제출해 4개 검사 모두 통과" /> | <img src="docs/images/ko/lesson-trace.jpg" alt="레슨 화면 트레이스 패널: 모델 요청, get_weather 도구 호출 및 결과" /> |
 
-<img src="docs/images/coding-agent.jpg" alt="《처음부터 coding agent 만들기》 코스 페이지: shop 프로젝트의 실패한 테스트를 수정하는 mini pi" width="840" />
+<img src="docs/images/ko/coding-agent.jpg" alt="《처음부터 coding agent 만들기》 코스 페이지: shop 프로젝트의 실패한 테스트를 수정하는 mini pi" width="840" />
 
 ---
 

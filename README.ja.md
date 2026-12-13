@@ -52,7 +52,7 @@
 
 <br />
 
-<img src="docs/images/home.jpg" alt="Agent Lab トップページ：コース紹介と学習画面のプレビュー" width="840" />
+<img src="docs/images/ja/home.jpg" alt="Agent Lab トップページ：コース紹介と学習画面のプレビュー" width="840" />
 
 </div>
 
@@ -120,9 +120,9 @@
 
 | 提出後にチェック結果を 1 項目ずつ確認 | 毎回の実行トレースを展開して確認 |
 | --- | --- |
-| <img src="docs/images/lesson-checks.jpg" alt="学習画面：プレースホルダーを書き終えて提出し、4 つのチェックにすべて合格" /> | <img src="docs/images/lesson-trace.jpg" alt="学習画面のトレースパネル：モデルリクエスト、get_weather ツール呼び出しとその結果" /> |
+| <img src="docs/images/ja/lesson-checks.jpg" alt="学習画面：プレースホルダーを書き終えて提出し、4 つのチェックにすべて合格" /> | <img src="docs/images/ja/lesson-trace.jpg" alt="学習画面のトレースパネル：モデルリクエスト、get_weather ツール呼び出しとその結果" /> |
 
-<img src="docs/images/coding-agent.jpg" alt="『ゼロから作る coding agent』コースページ：mini pi が shop プロジェクトの失敗したテストを修復する様子" width="840" />
+<img src="docs/images/ja/coding-agent.jpg" alt="『ゼロから作る coding agent』コースページ：mini pi が shop プロジェクトの失敗したテストを修復する様子" width="840" />
 
 ---
 

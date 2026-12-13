@@ -52,7 +52,7 @@
 
 <br />
 
-<img src="docs/images/home.jpg" alt="Startpagina van Agent Lab: cursusoverzicht en voorbeeld van de leswerkruimte" width="840" />
+<img src="docs/images/nl/home.jpg" alt="Startpagina van Agent Lab: cursusoverzicht en voorbeeld van de leswerkruimte" width="840" />
 
 </div>
 
@@ -120,9 +120,9 @@ De site bevat momenteel **2 zelfstandige cursussen met in totaal 78 lessen** (5â
 
 | Controleer elke test na het indienen | Bekijk de volledige trace van elke uitvoering |
 | --- | --- |
-| <img src="docs/images/lesson-checks.jpg" alt="Lespagina: na het invullen en indienen van de placeholder-code slagen alle 4 controles" /> | <img src="docs/images/lesson-trace.jpg" alt="Trace-paneel van een les: modelaanroep, aanroep van tool get_weather en resultaat" /> |
+| <img src="docs/images/nl/lesson-checks.jpg" alt="Lespagina: na het invullen en indienen van de placeholder-code slagen alle 4 controles" /> | <img src="docs/images/nl/lesson-trace.jpg" alt="Trace-paneel van een les: modelaanroep, aanroep van tool get_weather en resultaat" /> |
 
-<img src="docs/images/coding-agent.jpg" alt="Cursuspagina Een coding agent vanaf nul bouwen: mini pi repareert falende tests in het project shop" width="840" />
+<img src="docs/images/nl/coding-agent.jpg" alt="Cursuspagina Een coding agent vanaf nul bouwen: mini pi repareert falende tests in het project shop" width="840" />
 
 ---
 

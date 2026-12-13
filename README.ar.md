@@ -54,7 +54,7 @@
 
 <br />
 
-<img src="docs/images/home.jpg" alt="الصفحة الرئيسية لـ Agent Lab: التعريف بالدورات ومعاينة صفحة الدرس" width="840" />
+<img src="docs/images/ar/home.jpg" alt="الصفحة الرئيسية لـ Agent Lab: التعريف بالدورات ومعاينة صفحة الدرس" width="840" />
 
 </div>
 
@@ -122,9 +122,9 @@
 
 | استعراض نتائج الفحوصات عنصرًا بعنصر بعد الإرسال | توسيع مسار التنفيذ لكل تشغيل |
 | --- | --- |
-| <img src="docs/images/lesson-checks.jpg" alt="صفحة الدرس: بعد إكمال الكود الرمادي والإرسال، نجحت الفحوصات الأربعة جميعها" /> | <img src="docs/images/lesson-trace.jpg" alt="لوحة التتبّع في صفحة الدرس: طلب النموذج واستدعاء أداة get_weather والنتيجة" /> |
+| <img src="docs/images/ar/lesson-checks.jpg" alt="صفحة الدرس: بعد إكمال الكود الرمادي والإرسال، نجحت الفحوصات الأربعة جميعها" /> | <img src="docs/images/ar/lesson-trace.jpg" alt="لوحة التتبّع في صفحة الدرس: طلب النموذج واستدعاء أداة get_weather والنتيجة" /> |
 
-<img src="docs/images/coding-agent.jpg" alt="صفحة دورة «اكتب coding agent من الصفر»: mini pi يصلح الاختبارات الفاشلة في مشروع shop" width="840" />
+<img src="docs/images/ar/coding-agent.jpg" alt="صفحة دورة «اكتب coding agent من الصفر»: mini pi يصلح الاختبارات الفاشلة في مشروع shop" width="840" />
 
 ---
 

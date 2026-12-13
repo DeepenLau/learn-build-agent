@@ -52,7 +52,7 @@
 
 <br />
 
-<img src="docs/images/home.jpg" alt="Startseite von Agent Lab: Kursvorstellung und Vorschau einer Lektion" width="840" />
+<img src="docs/images/de/home.jpg" alt="Startseite von Agent Lab: Kursvorstellung und Vorschau einer Lektion" width="840" />
 
 </div>
 
@@ -120,9 +120,9 @@ Die Plattform umfasst derzeit **2 eigenständige Kurse mit insgesamt 78 Lektione
 
 | Einzelne Check-Ergebnisse nach dem Einreichen | Aufklappbarer Execution-Trace für jeden Lauf |
 | --- | --- |
-| <img src="docs/images/lesson-checks.jpg" alt="Lektionsseite: Platzhaltercode fertig ausgefüllt und eingereicht, alle 4 Checks bestanden" /> | <img src="docs/images/lesson-trace.jpg" alt="Trace-Panel der Lektion: Modell-Request, Aufruf von get_weather und Ergebnis" /> |
+| <img src="docs/images/de/lesson-checks.jpg" alt="Lektionsseite: Platzhaltercode fertig ausgefüllt und eingereicht, alle 4 Checks bestanden" /> | <img src="docs/images/de/lesson-trace.jpg" alt="Trace-Panel der Lektion: Modell-Request, Aufruf von get_weather und Ergebnis" /> |
 
-<img src="docs/images/coding-agent.jpg" alt="Kursseite „Einen Coding Agent von Grund auf bauen“: mini pi behebt fehlgeschlagene Tests im Projekt shop" width="840" />
+<img src="docs/images/de/coding-agent.jpg" alt="Kursseite „Einen Coding Agent von Grund auf bauen“: mini pi behebt fehlgeschlagene Tests im Projekt shop" width="840" />
 
 ---
 

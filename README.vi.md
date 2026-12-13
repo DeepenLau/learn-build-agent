@@ -52,7 +52,7 @@
 
 <br />
 
-<img src="docs/images/home.jpg" alt="Trang chủ Agent Lab: giới thiệu khóa học và xem trước trang bài học" width="840" />
+<img src="docs/images/vi/home.jpg" alt="Trang chủ Agent Lab: giới thiệu khóa học và xem trước trang bài học" width="840" />
 
 </div>
 
@@ -120,9 +120,9 @@ Trang web hiện có **2 khóa học độc lập với tổng cộng 78 bài h�
 
 | Xem từng kết quả kiểm tra sau khi nộp bài | Mở rộng trace thực thi của từng lần chạy |
 | --- | --- |
-| <img src="docs/images/lesson-checks.jpg" alt="Trang bài học: nộp bài sau khi hoàn thành code mờ, cả 4 mục kiểm tra đều đạt" /> | <img src="docs/images/lesson-trace.jpg" alt="Bảng Trace trên trang bài học: yêu cầu tới model, lệnh gọi tool get_weather và kết quả" /> |
+| <img src="docs/images/vi/lesson-checks.jpg" alt="Trang bài học: nộp bài sau khi hoàn thành code mờ, cả 4 mục kiểm tra đều đạt" /> | <img src="docs/images/vi/lesson-trace.jpg" alt="Bảng Trace trên trang bài học: yêu cầu tới model, lệnh gọi tool get_weather và kết quả" /> |
 
-<img src="docs/images/coding-agent.jpg" alt="Trang khóa học Viết một coding agent từ đầu: mini pi sửa các bài test lỗi trong dự án shop" width="840" />
+<img src="docs/images/vi/coding-agent.jpg" alt="Trang khóa học Viết một coding agent từ đầu: mini pi sửa các bài test lỗi trong dự án shop" width="840" />
 
 ---
 
