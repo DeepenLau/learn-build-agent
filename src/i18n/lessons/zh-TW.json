@@ -2557,7 +2557,8 @@
           "前置：《從零寫一個 coding agent》第 5.1 課（工具鉤子）和第 5.3 課（受保護路徑）。這門課直接提供 <code>readTool</code>、<code>writeTool</code>、<code>editTool</code>、<code>bashTool</code> 和 <code>agentLoop</code>，不用自己重寫。",
           "Harness 是模型迴圈外面的程式，在固定事件點上決定模型看到什麼、能做什麼、什麼時候算做完，以及把哪些工作交給別的 Agent。這一課先搭起它的第一個事件點 <code>beforeToolCall</code>。",
           "檔案裡已經寫好兩條互不相干的規則：<code>protectPaths</code> 禁止修改 <code>.env</code>、<code>.git/</code> 和 <code>node_modules/</code>，<code>blockGitPush</code> 禁止執行 <code>git push</code>。兩條規則分開寫，是因為真實專案裡的規則來自不同的人和設定檔：各寫成一個擴充，就能單獨開關、調整順序、單獨測試，把它們組合起來是 Harness 的事。起始程式碼的 <code>createHarness</code> 只保留了一個回呼變數，後註冊的 <code>blockGitPush</code> 把前面的 <code>protectPaths</code> 蓋掉了。先點「執行起始程式碼」，Agent 會直接把 <code>.env</code> 裡的金鑰改掉。",
-          "參照 pi 的擴充組合規則，<code>beforeToolCall</code> 是一條門禁管線：依註冊順序逐一呼叫每個擴充的 <code>beforeToolCall(call, state)</code>，只要某一條回傳 <code>{ block: true, reason }</code>，就立刻短路回傳，後面的擴充和工具都不再執行；全部放行才回傳 <code>undefined</code>。"
+          "參照 pi 的擴充組合規則，<code>beforeToolCall</code> 是一條門禁管線：依註冊順序逐一呼叫每個擴充的 <code>beforeToolCall(call, state)</code>，只要某一條回傳 <code>{ block: true, reason }</code>，就立刻短路回傳，後面的擴充和工具都不再執行；全部放行才回傳 <code>undefined</code>。",
+          "第二個參數 <code>state</code> 是 <code>createHarness</code> 建立時建好的一個普通物件，也就是回傳值裡的 <code>harness.state</code>，整次執行只有這一份：所有擴充的鉤子拿到的都是它，<code>main</code> 也能透過 <code>harness.state</code> 預先寫入。它沒有固定欄位，擴充需要記什麼就自己往裡寫，後面的課會用它記目前模式、已讀檔案、計畫進度等。這一課的兩條規則還用不到它。"
         ],
         "task": [
           "在 <code>createHarness</code> 的 <code>beforeToolCall</code> 裡走訪 <code>options.extensions</code>。",
@@ -2571,7 +2572,8 @@
         "api": [
           "已提供的基礎檔案與指令工具，操作記憶體裡的 billing 專案。",
           "已提供的模型迴圈；beforeToolCall 回傳 { block: true, reason } 時攔截這次工具呼叫。",
-          "單一擴充的門禁鉤子，可以是同步或非同步函式；放行時回傳 undefined。"
+          "單一擴充的門禁鉤子，可以是同步或非同步函式；放行時回傳 undefined。",
+          "createHarness 建立的共享物件，和傳給每個鉤子的 state 是同一個；main 可以預先寫入，擴充在鉤子裡讀寫。"
         ],
         "after": "兩條規則不再互相覆蓋，依註冊順序都能生效；第一條攔下後立刻短路，後面的擴充和工具都不會執行。後面的章節會把更多事件點掛進 createHarness。",
         "tryNext": "把 main 裡的使用者訊息換成 \"把改動推送到遠端\"，看看第二條規則 blockGitPush 是否照常攔下 git push。",
@@ -2587,7 +2589,7 @@
         "title": "把狀態拼在請求尾端",
         "goal": "在 transformContext 裡回傳新陣列，把目前 harness.state 作為尾部提醒送給模型，不改系統提示詞，也不寫進持久對話。",
         "body": [
-          "模型每一輪只看得到本次請求裡的內容。<code>harness.state</code>（目前模式、已讀檔案、計畫進度）存在迴圈外面的 Harness 裡，模型看不到，Harness 必須每輪把它放進請求裡。到了第 2.1 課的 Plan Mode，模型就是靠這條提醒知道自己目前只能讀檔案、不能修改。",
+          "模型每一輪只看得到本次請求裡的內容。<code>harness.state</code>（目前模式、已讀檔案、計畫進度）存在迴圈外面的 Harness 裡，模型看不到，Harness 必須每輪把它放進請求裡。這一課的 <code>main</code> 先寫好 <code>harness.state.mode</code>，<code>trackReads</code> 擴充每次讀檔案前把路徑追加到 <code>state.readFiles</code>。到了第 2.1 課的 Plan Mode，模型就是靠這條提醒知道自己目前只能讀檔案、不能修改。",
           "把狀態放進請求有三個地方可選：<ul><li>寫進系統提示詞 <code>instructions</code>：它排在整次請求最前面。服務商的提示詞快取依前綴比對，開頭每輪都變，後面的全部內容每輪都無法命中快取。第 4.1 課會專門量測這件事。</li><li>直接 <code>push</code> 進持久 <code>input</code>（起始程式碼的做法）：每輪多一條提醒。到第 3 輪時，歷史裡會留著 3 條提醒，其中 2 條已經過期，模型看到互相衝突的狀態，也浪費 token。</li><li>用 <code>transformContext</code> 只拼在本次請求尾端：前面所有內容和上一輪完全一致，快取能命中；模型只看到一條最新狀態，持久對話保持乾淨；尾端也離模型開始生成最近。</li></ul>",
           "持久 <code>input</code> 就是 <code>main</code> 傳給 <code>agentLoop</code> 的那個陣列，只存在這次執行的記憶體裡，模型回覆和工具結果每輪追加到它後面。每次請求模型前，<code>agentLoop</code> 先呼叫 <code>transformContext(input)</code>，拿回傳值組成這一次的請求；<code>createHarness</code> 再依註冊順序呼叫各擴充的 <code>transformContext(input, state)</code>，第二個參數就是 <code>harness.state</code>。所以 <code>tailReminder</code> 回傳一個新陣列就夠了：提醒只進這一次請求，從不進持久 <code>input</code>，下一輪重新產生請求時自然沒有它，不用特地刪除。",
           "前置：《從零寫一個 coding agent》第 4.3 課（壓縮上下文）。那門課的迴圈會用 <code>transformContext</code> 的回傳值取代持久 <code>input</code>，本課的 <code>agentLoop</code> 不取代。點開上方「已提供」裡的 <code>agentLoop</code> 和 <code>createHarness</code>，可以看到這兩處實作。",
@@ -2753,7 +2755,7 @@
           "前置：第 0.1 課（<code>beforeToolCall</code> 門禁管線）與第 0.2 課（<code>transformContext</code> 尾部提醒）。",
           "讓 Agent 先出方案再動手，只寫在提示詞裡往往靠不住。起始程式碼在系統提示詞和使用者訊息裡都寫了「不要直接改檔案」，但 <code>planMode</code> 擴充裡什麼都沒攔。先點「執行起始程式碼」，再到「專案」頁籤裡看：<code>src/price.js</code> 已經被直接改掉了。",
           "實作唯讀規劃有兩條路線。pi 的 <code>plan-mode</code> 擴充範例在進入 Plan Mode 時呼叫 <code>setActiveTools</code> 把 <code>write</code> 和 <code>edit</code> 從工具清單裡拿掉；代價是切換模式時工具定義變化，會導致服務商的提示詞前綴快取失效一次（第 4.1 課會專門量測這件事）。Claude Code 走另一條路：全程保持 <code>tools</code> 清單不變，把寫入攔截放進 <code>beforeToolCall</code>，再用 <code>transformContext</code> 在請求尾端附上目前模式提醒。",
-          "這一課走後一條路：不改工具清單，用鉤子和尾部提醒實作唯讀規劃。執行後切到下方的「Harness」頁籤，能看到你寫進 <code>harness.state</code> 的目前模式。"
+          "這一課走後一條路：不改工具清單，用鉤子和尾部提醒實作唯讀規劃。目前模式存在 <code>state.mode</code> 裡：起始程式碼的 <code>main</code> 已經用 <code>harness.state.mode = \"plan\"</code> 設好，鉤子只需要讀它。執行後切到下方的「Harness」頁籤，能看到每一輪的 <code>harness.state</code>。"
         ],
         "task": [
           "在 <code>planMode.beforeToolCall</code> 裡判斷 <code>state.mode === \"plan\"</code>：攔下 <code>write</code>、<code>edit</code>，以及命中 <code>isWriteBash(call.input.command)</code> 的 <code>bash</code> 指令，回傳 <code>{ block: true, reason }</code>；其他情況回傳 <code>undefined</code>。",

@@ -15,7 +15,7 @@ export const harnessChapter2: Record<string, LessonData> = {
       '前置：第 0.1 课（<code>beforeToolCall</code> 门禁管线）与第 0.2 课（<code>transformContext</code> 尾部提醒）。',
       '让 Agent 先出方案再动手，只写在提示词里往往靠不住。起点代码在系统提示词和用户消息里都写了「不要直接改文件」，但 <code>planMode</code> 扩展里什么都没拦。先点「运行起点代码」，再到「项目」页签里看：<code>src/price.js</code> 已经被直接改掉了。',
       '实现只读规划有两条路线。pi 的 <code>plan-mode</code> 扩展示例在进入 Plan Mode 时调用 <code>setActiveTools</code> 把 <code>write</code> 和 <code>edit</code> 从工具列表里拿掉；代价是切换模式时工具定义变化，会导致服务商的提示词前缀缓存失效一次（第 4.1 课会专门测量这件事）。Claude Code 走另一条路：全程保持 <code>tools</code> 列表不变，把写拦截放进 <code>beforeToolCall</code>，再用 <code>transformContext</code> 在请求末尾附上当前模式提醒。',
-      '这一课走后一条路：不改工具列表，用钩子和尾部提醒实现只读规划。运行后切到下方的「Harness」页签，能看到你写进 <code>harness.state</code> 的当前模式。',
+      '这一课走后一条路：不改工具列表，用钩子和尾部提醒实现只读规划。当前模式存在 <code>state.mode</code> 里：起点代码的 <code>main</code> 已经用 <code>harness.state.mode = "plan"</code> 设好，钩子只需要读它。运行后切到下方的「Harness」页签，能看到每一轮的 <code>harness.state</code>。',
     ],
     task: [
       '在 <code>planMode.beforeToolCall</code> 里判断 <code>state.mode === "plan"</code>：拦下 <code>write</code>、<code>edit</code>，以及命中 <code>isWriteBash(call.input.command)</code> 的 <code>bash</code> 命令，返回 <code>{ block: true, reason }</code>；其他情况返回 <code>undefined</code>。',

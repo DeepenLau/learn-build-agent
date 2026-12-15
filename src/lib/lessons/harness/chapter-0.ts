@@ -16,6 +16,7 @@ export const harnessChapter0: Record<string, LessonData> = {
       'Harness 是模型循环外面的程序，在固定事件点上决定模型看到什么、能做什么、什么时候算做完，以及把哪些工作交给别的 Agent。这一课先搭起它的第一个事件点 <code>beforeToolCall</code>。',
       '文件里已经写好两条互不相干的规则：<code>protectPaths</code> 禁止修改 <code>.env</code>、<code>.git/</code> 和 <code>node_modules/</code>，<code>blockGitPush</code> 禁止运行 <code>git push</code>。两条规则分开写，是因为真实项目里的规则来自不同的人和配置文件：各写成一个扩展，就能单独开关、调整顺序、单独测试，把它们组合起来是 Harness 的事。起点代码的 <code>createHarness</code> 只保留了一个回调变量，后注册的 <code>blockGitPush</code> 把前面的 <code>protectPaths</code> 盖掉了。先点「运行起点代码」，Agent 会直接把 <code>.env</code> 里的密钥改掉。',
       '参照 pi 的扩展组合规则，<code>beforeToolCall</code> 是一条门禁管线：按注册顺序依次调用每个扩展的 <code>beforeToolCall(call, state)</code>，只要某一条返回 <code>{ block: true, reason }</code>，就立刻短路返回，后面的扩展和工具都不再执行；全部放行才返回 <code>undefined</code>。',
+      '第二个参数 <code>state</code> 是 <code>createHarness</code> 创建时建好的一个普通对象，也就是返回值里的 <code>harness.state</code>，整次运行只有这一份：所有扩展的钩子拿到的都是它，<code>main</code> 也能通过 <code>harness.state</code> 预先写入。它没有固定字段，扩展需要记什么就自己往里写，后面的课会用它记当前模式、已读文件、计划进度等。这一课的两条规则还用不到它。',
     ],
     task: [
       '在 <code>createHarness</code> 的 <code>beforeToolCall</code> 里遍历 <code>options.extensions</code>。',
@@ -26,6 +27,7 @@ export const harnessChapter0: Record<string, LessonData> = {
       ['readTool / writeTool / editTool / bashTool', '已提供的基础文件与命令工具，操作内存里的 billing 项目。'],
       ['agentLoop({ tools, input, beforeToolCall })', '已提供的模型循环；beforeToolCall 返回 { block: true, reason } 时拦截本次工具调用。'],
       ['ext.beforeToolCall(call, state)', '单个扩展的门禁钩子，可以是同步或异步函数；放行时返回 undefined。'],
+      ['harness.state', 'createHarness 创建的共享对象，和传给每个钩子的 state 是同一个；main 可以预先写入，扩展在钩子里读写。'],
     ],
     hints: [
       '扩展的钩子可能是异步函数，调用时加上 <code>await</code>。',
@@ -277,7 +279,7 @@ async function main() {
     title: '把状态拼在请求末尾',
     goal: '在 transformContext 里返回新数组，把当前 harness.state 作为尾部提醒发给模型，不改系统提示词，也不写进持久对话。',
     body: [
-      '模型每一轮只看得到本次请求里的内容。<code>harness.state</code>（当前模式、已读文件、计划进度）存在循环外面的 Harness 里，模型看不到，Harness 必须每轮把它放进请求里。到了第 2.1 课的 Plan Mode，模型就是靠这条提醒知道自己当前只能读文件、不能修改。',
+      '模型每一轮只看得到本次请求里的内容。<code>harness.state</code>（当前模式、已读文件、计划进度）存在循环外面的 Harness 里，模型看不到，Harness 必须每轮把它放进请求里。这一课的 <code>main</code> 先写好 <code>harness.state.mode</code>，<code>trackReads</code> 扩展每次读文件前把路径追加到 <code>state.readFiles</code>。到了第 2.1 课的 Plan Mode，模型就是靠这条提醒知道自己当前只能读文件、不能修改。',
       '把状态放进请求有三个地方可选：<ul><li>写进系统提示词 <code>instructions</code>：它排在整次请求最前面。服务商的提示词缓存按前缀匹配，开头每轮都变，后面的全部内容每轮都无法命中缓存。第 4.1 课会专门测量这件事。</li><li>直接 <code>push</code> 进持久 <code>input</code>（起点代码的做法）：每轮多一条提醒。到第 3 轮时，历史里会留着 3 条提醒，其中 2 条已经过期，模型看到互相冲突的状态，也浪费 token。</li><li>用 <code>transformContext</code> 只拼在本次请求末尾：前面所有内容和上一轮完全一致，缓存能命中；模型只看到一条最新状态，持久对话保持干净；末尾也离模型开始生成最近。</li></ul>',
       '持久 <code>input</code> 就是 <code>main</code> 传给 <code>agentLoop</code> 的那个数组，只存在这次运行的内存里，模型回复和工具结果每轮追加到它后面。每次请求模型前，<code>agentLoop</code> 先调用 <code>transformContext(input)</code>，拿返回值组成这一次的请求；<code>createHarness</code> 再按注册顺序调用各扩展的 <code>transformContext(input, state)</code>，第二个参数就是 <code>harness.state</code>。所以 <code>tailReminder</code> 返回一个新数组就够了：提醒只进这一次请求，从不进持久 <code>input</code>，下一轮重新生成请求时自然没有它，不用专门删除。',
       '前置：《从零写一个 coding agent》第 4.3 课（压缩上下文）。那门课的循环会用 <code>transformContext</code> 的返回值替换持久 <code>input</code>，本课的 <code>agentLoop</code> 不替换。点开上方「已提供」里的 <code>agentLoop</code> 和 <code>createHarness</code>，可以看到这两处实现。',

@@ -2557,7 +2557,8 @@
           "前提：『ゼロから作る coding agent』第 5.1 課（ツールフック）と第 5.3 課（保護パス）。このコースでは <code>readTool</code>、<code>writeTool</code>、<code>editTool</code>、<code>bashTool</code>、<code>agentLoop</code> をそのまま提供するため、書き直す必要はありません。",
           "Harness とはモデルループの外側に置くプログラムで、決まったイベントポイントごとに「モデルに何を見せるか」「何を許可するか」「いつ完了とみなすか」「どの作業を別 Agent へ任せるか」を制御します。まずは最初のイベントポイント <code>beforeToolCall</code> を組み立てます。",
           "ファイルにはすでに独立した 2 つのルールが書いてあります。<code>protectPaths</code> は <code>.env</code>・<code>.git/</code>・<code>node_modules/</code> の変更を禁止し、<code>blockGitPush</code> は <code>git push</code> を止めます。2 つを分けて書いているのは、実際のプロジェクトではルールが別々の人や設定ファイルから来るからです。拡張ごとに分けておけば、個別にオン・オフしたり、順序を変えたり、単体でテストしたりでき、組み合わせるのは Harness の役目になります。スターターの <code>createHarness</code> はコールバック変数を 1 つしか持たないため、後から登録した <code>blockGitPush</code> が <code>protectPaths</code> を上書きしてしまいます。まず「スターターを実行」を押すと、Agent がそのまま <code>.env</code> の秘密鍵を書き換えてしまいます。",
-          "pi の拡張合成ルールにならい、<code>beforeToolCall</code> はゲートパイプラインとして動かします。各拡張の <code>beforeToolCall(call, state)</code> を登録順に呼び出し、どれかが <code>{ block: true, reason }</code> を返した時点で即座に短絡リターンして後続の拡張とツール実行を止めます。すべて通過した場合だけ <code>undefined</code> を返します。"
+          "pi の拡張合成ルールにならい、<code>beforeToolCall</code> はゲートパイプラインとして動かします。各拡張の <code>beforeToolCall(call, state)</code> を登録順に呼び出し、どれかが <code>{ block: true, reason }</code> を返した時点で即座に短絡リターンして後続の拡張とツール実行を止めます。すべて通過した場合だけ <code>undefined</code> を返します。",
+          "2 番目の引数 <code>state</code> は、<code>createHarness</code> が作成時に用意する普通のオブジェクトで、戻り値の <code>harness.state</code> と同じものです。1 回の実行につき 1 つだけで、すべての拡張のフックが同じオブジェクトを受け取り、<code>main</code> も <code>harness.state</code> を通じて事前に値を書き込めます。決まったフィールドはなく、拡張が覚えておきたいものを自分で書き込みます。後の課では現在のモード、読み込み済みファイル、計画の進捗などの記録に使います。この課の 2 つのルールではまだ使いません。"
         ],
         "task": [
           "<code>createHarness</code> の <code>beforeToolCall</code> 内で <code>options.extensions</code> を順に走査します。",
@@ -2571,7 +2572,8 @@
         "api": [
           "提供コードの基本ファイル・コマンドツール。メモリ上の billing プロジェクトを操作します。",
           "提供コードのモデルループ。beforeToolCall が { block: true, reason } を返すと今回のツール呼び出しを遮断します。",
-          "1 つの拡張のゲートフック（同期・非同期の両対応）。許可するときは undefined を返します。"
+          "1 つの拡張のゲートフック（同期・非同期の両対応）。許可するときは undefined を返します。",
+          "createHarness が作る共有オブジェクトで、各フックに渡される state と同じものです。main が事前に書き込め、拡張はフックの中で読み書きします。"
         ],
         "after": "2 つのルールが上書きし合わず、登録順にどちらも機能します。最初のブロックで短絡するため、後続の拡張やツールは実行されません。以降の章でさらに多くのイベントポイントを createHarness に追加していきます。",
         "tryNext": "main のユーザーメッセージを \"変更をリモートへプッシュして\" に書き換え、2 番目のルール blockGitPush が git push を止めることを確認しましょう。",
@@ -2587,7 +2589,7 @@
         "title": "リクエスト末尾に状態を添える",
         "goal": "transformContext で新しい配列を返し、システムプロンプトも永続会話も変えずに最新の harness.state を末尾リマインダーとして渡す。",
         "body": [
-          "モデルは毎ターン、その回のリクエストに含まれる内容しか見られません。現在のモード・読み込み済みファイル・計画の進捗を持つ <code>harness.state</code> はループの外側の Harness にあり、モデルからは見えないため、Harness が毎ターンリクエストに含める必要があります。第 2.1 課の Plan Mode では、モデルはこのリマインダーで現在はファイルの読み取りだけが許可され、編集はできないと知ります。",
+          "モデルは毎ターン、その回のリクエストに含まれる内容しか見られません。現在のモード・読み込み済みファイル・計画の進捗を持つ <code>harness.state</code> はループの外側の Harness にあり、モデルからは見えないため、Harness が毎ターンリクエストに含める必要があります。この課では、<code>main</code> が先に <code>harness.state.mode</code> を設定し、<code>trackReads</code> 拡張がファイルを読む前にそのパスを <code>state.readFiles</code> に追加します。第 2.1 課の Plan Mode では、モデルはこのリマインダーで現在はファイルの読み取りだけが許可され、編集はできないと知ります。",
           "状態をリクエストに入れる場所は 3 つ考えられます。<ul><li>システムプロンプトの <code>instructions</code> に書く：リクエストのいちばん先頭にあります。プロバイダーのプロンプトキャッシュは先頭一致で働くため、先頭が毎ターン変わると後ろ全体が毎ターンキャッシュミスします。第 4.1 課でこれを実測します。</li><li>永続 <code>input</code> に直接 <code>push</code> する（スターターの実装）：ターンごとにリマインダーが 1 件ずつ増えます。第 3 ターンには履歴に 3 件溜まり、そのうち 2 件は古いため、モデルは矛盾した状態を見せられトークンも無駄にします。</li><li><code>transformContext</code> で今回のリクエスト末尾だけに添える：それより前の内容が前のターンと一致するためキャッシュがヒットし、モデルには最新の状態 1 件だけが届きます。永続会話もきれいなままで、末尾はモデルが生成を始める位置にも最も近くなります。</li></ul>",
           "永続 <code>input</code> は <code>main</code> が <code>agentLoop</code> に渡す配列そのもので、この実行中のメモリにだけ存在し、毎ターンのモデルの返答とツール結果が末尾に追加されていきます。モデルにリクエストする前に、<code>agentLoop</code> は毎回 <code>transformContext(input)</code> を呼び、その戻り値で今回のリクエストを組み立てます。<code>createHarness</code> は登録順に各拡張の <code>transformContext(input, state)</code> を呼び、第 2 引数として <code>harness.state</code> を渡します。そのため <code>tailReminder</code> は新しい配列を返すだけで十分です。リマインダーは今回のリクエストにだけ入り、永続 <code>input</code> には入らないので、次のターンでリクエストを組み立て直すと自然に含まれなくなり、わざわざ削除する必要はありません。",
           "前提：『ゼロから作る coding agent』第 4.3 課（コンテキスト圧縮）。前のコースのループは <code>transformContext</code> の戻り値で永続 <code>input</code> を置き換えますが、このコースの <code>agentLoop</code> は置き換えません。上部の「提供コード」から <code>agentLoop</code> と <code>createHarness</code> の実装を確認できます。",
@@ -2753,7 +2755,7 @@
           "前提：第 0.1 課（<code>beforeToolCall</code> ゲートパイプライン）と第 0.2 課（<code>transformContext</code> 末尾リマインダー）。",
           "「先に案を出してから編集して」とプロンプトに書くだけでは守られないことがよくあります。スターターはシステムプロンプトにもユーザーメッセージにも「まだファイルを編集しないで」と書いていますが、<code>planMode</code> 拡張は何も止めていません。「スターターを実行」して「プロジェクト」タブを見ると、<code>src/price.js</code> がすでに書き換わっています。",
           "読み取り専用の計画モードには 2 つの設計があります。pi の <code>plan-mode</code> 拡張サンプルは Plan Mode に入るとき <code>setActiveTools</code> で <code>write</code> と <code>edit</code> をツール一覧から外します。ただしモード切替のたびにツール定義が変わるため、プロバイダーのプロンプトプレフィックスキャッシュが 1 回切れます（第 4.1 課で実測します）。一方 Claude Code は <code>tools</code> 一覧をずっと固定し、書き込み遮断は <code>beforeToolCall</code> に任せ、<code>transformContext</code> の末尾で現在のモードを伝えます。",
-          "この課では後者を作ります。ツール一覧は変えず、フックと末尾リマインダーで読み取り専用計画を実現します。実行後に下の「Harness」タブを開くと、<code>harness.state</code> に書き込んだ現在のモードが表示されます。"
+          "この課では後者を作ります。ツール一覧は変えず、フックと末尾リマインダーで読み取り専用計画を実現します。現在のモードは <code>state.mode</code> に入っています。スターターコードの <code>main</code> がすでに <code>harness.state.mode = \"plan\"</code> で設定しているので、フックは読むだけです。実行後に下の「Harness」タブを開くと、ターンごとの <code>harness.state</code> が表示されます。"
         ],
         "task": [
           "<code>planMode.beforeToolCall</code> で <code>state.mode === \"plan\"</code> のとき、<code>write</code>・<code>edit</code> および <code>isWriteBash(call.input.command)</code> に一致する <code>bash</code> コマンドを <code>{ block: true, reason }</code> で遮断し、それ以外は <code>undefined</code> を返します。",
