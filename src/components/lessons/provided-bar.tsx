@@ -5,6 +5,7 @@ import { useMemo } from 'react';
 import { PinIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useI18n } from '@/components/i18n-provider';
 import { lessonHref } from '@/lib/lessons/catalog';
 import type { ProvidedPreview } from '@/lib/lessons/provided';
@@ -51,6 +52,14 @@ export function ProvidedView({ course, preview, codeClassName }: { course: Cours
               ? <>{messages.provided.fromLesson} <Link href={lessonHref(course, preview.from.id, locale)} className="text-primary hover:underline">{preview.from.num} {preview.from.title}</Link></>
               : preview.code ? messages.provided.simWithCode : messages.provided.simNoCode}
           </span>
+          {preview.code && (
+            <Tooltip>
+              <TooltipTrigger render={<span tabIndex={0} className="ms-auto cursor-help rounded-sm border px-1.5 text-[11px] leading-4 text-muted-foreground" />}>
+                {messages.provided.readOnly}
+              </TooltipTrigger>
+              <TooltipContent>{messages.provided.readOnlyHint}</TooltipContent>
+            </Tooltip>
+          )}
         </div>
         {preview.desc && <p className="mt-1 text-muted-foreground">{preview.desc}</p>}
         {preview.note && <p className="mt-1 text-muted-foreground">{preview.note}</p>}

@@ -7,6 +7,7 @@ import type { Messages } from '@/i18n/dictionaries';
 import { formatMessage } from '@/i18n/format';
 import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from '@/components/ui/trace';
 import { countSubAgents, estimateTokens, finalAttempt, groupTrace, roundCalls, splitInput, type InputItem, type TraceAgentRun, type TraceCall, type TraceCallGroup, type TraceEntry, type TraceRound } from '@/lib/lessons/trace-view';
 import type { TraceStep } from '@/lib/lessons/types';
@@ -204,6 +205,16 @@ function Node({ index, compact = false, marker, tone, children }: { index?: numb
   );
 }
 
+/** 「新增 / 裁掉」只是和上一轮请求逐项对比的结果，悬停说明这一点，免得误以为代码删了东西。 */
+function DiffHint({ hint, children }: { hint: string; children: React.ReactNode }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger render={<span tabIndex={0} className="cursor-help underline decoration-dotted underline-offset-2" />}>{children}</TooltipTrigger>
+      <TooltipContent>{hint}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 const Tag = ({ children }: { children: React.ReactNode }) => (
   <span className="rounded-sm border border-primary/40 px-1.5 text-[11px] leading-4 text-primary">{children}</span>
 );
@@ -220,13 +231,13 @@ function RoundNode({ index, round, group, live, depth, instructions }: { index?:
   const answered = !step.error && !step.pending && group.calls.length === 0;
   const tone: 'bad' | 'done' | 'model' = step.error ? 'bad' : answered ? 'done' : 'model';
   const added = round.added.filter(Boolean).length;
-  const meta = [
+  const meta: React.ReactNode[] = [
     t(tr.inputItems, { count: round.items.length }),
     t(tr.approxTokens, { count: estimateTokens(step.request) }),
-    added > 0 && t(tr.addedCount, { count: added }),
-    round.removed > 0 && t(tr.trimmedCount, { count: round.removed }),
+    added > 0 && <DiffHint key="added" hint={tr.addedHint}>{t(tr.addedCount, { count: added })}</DiffHint>,
+    round.removed > 0 && <DiffHint key="removed" hint={tr.trimmedHint}>{t(tr.trimmedCount, { count: round.removed })}</DiffHint>,
     round.attempts.length > 1 && t(tr.retriesCount, { count: round.attempts.length - 1 }),
-  ].filter(Boolean).join(' · ');
+  ].filter(Boolean).flatMap((part, i) => (i === 0 ? [part] : [' · ', part]));
   return (
     <Node index={index} compact={compact} marker={<BotIcon className="size-3" />} tone={tone}>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
