@@ -2,14 +2,16 @@
 // practice 里的 @@ / @? 标记按字符对齐跟到新行上：拆开的灰色行每一行都还是灰色行。
 // 用法：pnpm format:lessons（只检查：pnpm format:lessons --check）
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { format } from 'prettier';
 
 // 和 src/lib/lessons/format.ts 里的 PRETTIER_OPTIONS 保持一致
 const PRETTIER_OPTIONS = { parser: 'typescript', printWidth: 80 };
 // 三门课的课时文件：第一门在 chapters/，coding agent 在 coding/，agent harness 在 harness/
 const DIRS = ['src/lib/lessons/chapters', 'src/lib/lessons/coding', 'src/lib/lessons/harness'];
-const BLOCK = /^( {4}(starter|practice): `)([^`]*)(`,)$/gm;
+// 匹配整段 starter / practice 模板字面量，允许内部包含转义反引号 \` 与反斜杠
+export const BLOCK = /^( {4}(starter|practice): `)((?:\\.|[^`\\])*)(`,)$/gm;
 const MARK = /^@[@?]/;
 
 /** 模板字符串的源码转成它的值（课时文件是我们自己写的，可以直接求值）。 */
@@ -68,12 +70,10 @@ async function formatPractice(source, where) {
   return { text: lines.join('\n'), problems };
 }
 
-const check = process.argv.includes('--check');
-const problems = [], changed = [];
-for (const path of DIRS.flatMap((dir) => readdirSync(dir).filter((f) => f.startsWith('chapter-') && f.endsWith('.ts')).sort().map((f) => join(dir, f)))) {
-  const file = path;
-  const source = readFileSync(path, 'utf8');
+export async function formatLessonSource(source, file) {
   const parts = [];
+  const changed = [];
+  const problems = [];
   let last = 0;
   for (const m of source.matchAll(BLOCK)) {
     const [, open, kind, code, close] = m;
@@ -87,10 +87,25 @@ for (const path of DIRS.flatMap((dir) => readdirSync(dir).filter((f) => f.starts
     last = m.index + m[0].length;
   }
   parts.push(source.slice(last));
-  if (!check) writeFileSync(path, parts.join(''));
+  return { output: parts.join(''), changed, problems };
 }
 
-for (const p of problems) console.error(p);
-console.log(`${check ? '需要格式化' : '已格式化'}：${changed.length} 段代码`);
-if (check && changed.length) { for (const c of changed) console.log('  ' + c); process.exitCode = 1; }
-if (problems.length) process.exitCode = 1;
+async function main() {
+  const check = process.argv.includes('--check');
+  const problems = [], changed = [];
+  for (const path of DIRS.flatMap((dir) => readdirSync(dir).filter((f) => f.startsWith('chapter-') && f.endsWith('.ts')).sort().map((f) => join(dir, f)))) {
+    const source = readFileSync(path, 'utf8');
+    const r = await formatLessonSource(source, path);
+    changed.push(...r.changed);
+    problems.push(...r.problems);
+    if (!check) writeFileSync(path, r.output);
+  }
+
+  for (const p of problems) console.error(p);
+  console.log(`${check ? '需要格式化' : '已格式化'}：${changed.length} 段代码`);
+  if (check && changed.length) { for (const c of changed) console.log('  ' + c); process.exitCode = 1; }
+  if (problems.length) process.exitCode = 1;
+}
+
+const isCli = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isCli) void main();

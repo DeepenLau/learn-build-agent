@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import ts from 'typescript';
 import { format } from 'prettier';
 import { compileLesson } from '../src/lib/lessons/compile';
 import { PRETTIER_OPTIONS } from '../src/lib/lessons/format';
@@ -1078,4 +1079,285 @@ test('agent-harness 4.4 和 7.1 实际运行的 Harness 页签轮次从 1 开始
   const snaps71 = harnessSnapshots(trace71);
   assert.ok(snaps71.length >= 6, `7.1 应至少有 6 轮快照，实际 ${snaps71.length}`);
   assert.deepEqual(snaps71.map((s) => s.round), snaps71.map((_, i) => i + 1));
+});
+
+const PREVIEW_JS_GLOBALS = new Set([
+  'Array', 'Boolean', 'Date', 'Error', 'Function', 'JSON', 'Map', 'Math', 'Number', 'Object', 'Promise', 'RegExp', 'Set', 'String', 'Symbol', 'URL', 'URLSearchParams',
+  'AbortController', 'AbortSignal', 'TextEncoder', 'TextDecoder', 'Uint8Array', 'Int32Array', 'BigInt', 'WeakMap', 'WeakSet', 'Proxy', 'Reflect',
+  'console', 'fetch', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'queueMicrotask', 'structuredClone',
+  'parseInt', 'parseFloat', 'isNaN', 'isFinite', 'Infinity', 'NaN', 'undefined', 'globalThis', 'process', 'Buffer', 'require',
+  'encodeURIComponent', 'decodeURIComponent', 'encodeURI', 'decodeURI', 'atob', 'btoa',
+]);
+
+function collectFreeIdentifiers(code: string): string[] {
+  const sf = ts.createSourceFile('preview.ts', code, ts.ScriptTarget.Latest, true);
+  const scopes: Set<string>[] = [new Set()];
+  const free = new Set<string>();
+
+  const declareBinding = (name: ts.BindingName, scope: Set<string>) => {
+    if (ts.isIdentifier(name)) scope.add(name.text);
+    else if (ts.isObjectBindingPattern(name) || ts.isArrayBindingPattern(name)) {
+      for (const el of name.elements) if (ts.isBindingElement(el)) declareBinding(el.name, scope);
+    }
+  };
+
+  const hoistDecls = (node: ts.Node, scope: Set<string>) => {
+    ts.forEachChild(node, (child) => {
+      if (ts.isFunctionDeclaration(child) && child.name) scope.add(child.name.text);
+      else if (ts.isClassDeclaration(child) && child.name) scope.add(child.name.text);
+      else if (ts.isVariableStatement(child)) {
+        for (const d of child.declarationList.declarations) declareBinding(d.name, scope);
+      } else if (ts.isImportDeclaration(child) && child.importClause) {
+        if (child.importClause.name) scope.add(child.importClause.name.text);
+        if (child.importClause.namedBindings) {
+          if (ts.isNamespaceImport(child.importClause.namedBindings)) scope.add(child.importClause.namedBindings.name.text);
+          else child.importClause.namedBindings.elements.forEach((e) => scope.add(e.name.text));
+        }
+      }
+    });
+  };
+
+  const isBound = (id: string) => PREVIEW_JS_GLOBALS.has(id) || scopes.some((s) => s.has(id));
+
+  const walk = (node: ts.Node) => {
+    if (ts.isTypeNode(node) || ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node) || ts.isTypeParameterDeclaration(node)) return;
+    if (ts.isSourceFile(node)) {
+      hoistDecls(node, scopes[0]);
+      ts.forEachChild(node, walk);
+      return;
+    }
+    if (ts.isBlock(node)) {
+      const s = new Set<string>();
+      hoistDecls(node, s);
+      scopes.push(s);
+      ts.forEachChild(node, walk);
+      scopes.pop();
+      return;
+    }
+    if (ts.isFunctionLike(node)) {
+      const s = new Set<string>();
+      if ('name' in node && node.name && ts.isIdentifier(node.name)) s.add(node.name.text);
+      for (const p of node.parameters) declareBinding(p.name, s);
+      const body = 'body' in node ? node.body : undefined;
+      if (body && ts.isBlock(body)) hoistDecls(body, s);
+      scopes.push(s);
+      for (const p of node.parameters) if (p.initializer) walk(p.initializer);
+      if (body) walk(body);
+      scopes.pop();
+      return;
+    }
+    if (ts.isCatchClause(node)) {
+      const s = new Set<string>();
+      if (node.variableDeclaration) declareBinding(node.variableDeclaration.name, s);
+      scopes.push(s);
+      walk(node.block);
+      scopes.pop();
+      return;
+    }
+    if (ts.isForStatement(node) || ts.isForOfStatement(node) || ts.isForInStatement(node)) {
+      const s = new Set<string>();
+      if (node.initializer && ts.isVariableDeclarationList(node.initializer)) {
+        for (const d of node.initializer.declarations) declareBinding(d.name, s);
+      }
+      scopes.push(s);
+      ts.forEachChild(node, walk);
+      scopes.pop();
+      return;
+    }
+    if (ts.isVariableDeclaration(node)) {
+      if (node.initializer) walk(node.initializer);
+      return;
+    }
+    if (ts.isPropertyAssignment(node)) {
+      if (ts.isComputedPropertyName(node.name)) walk(node.name.expression);
+      walk(node.initializer);
+      return;
+    }
+    if (ts.isShorthandPropertyAssignment(node)) {
+      if (!isBound(node.name.text)) free.add(node.name.text);
+      return;
+    }
+    if (ts.isPropertyAccessExpression(node)) {
+      walk(node.expression);
+      return;
+    }
+    if (ts.isLabeledStatement(node)) {
+      walk(node.statement);
+      return;
+    }
+    if (ts.isBreakOrContinueStatement(node)) return;
+    if (ts.isIdentifier(node)) {
+      if (!isBound(node.text)) free.add(node.text);
+      return;
+    }
+    ts.forEachChild(node, walk);
+  };
+
+  walk(sf);
+  return [...free].sort();
+}
+
+test('门禁：全部课程学员代码调用 fs/path/z 必须显式 import，且 // 已提供：注释不与 import 重复', () => {
+  for (const course of Object.values(courseData)) {
+    for (const id of course.order) {
+      const lesson = course.lessons[id];
+      for (const [kind, code] of [['starter', lesson.starter], ['reference', referenceOf(lesson)]] as const) {
+        const sf = ts.createSourceFile(`${lesson.id}.${kind}.ts`, code, ts.ScriptTarget.Latest, true);
+        const imported = new Set<string>();
+        const declared = new Set<string>();
+        const usedRoots = new Set<string>();
+        const visit = (n: ts.Node) => {
+          if (ts.isImportDeclaration(n) && n.importClause) {
+            if (n.importClause.name) imported.add(n.importClause.name.text);
+            if (n.importClause.namedBindings) {
+              if (ts.isNamespaceImport(n.importClause.namedBindings)) imported.add(n.importClause.namedBindings.name.text);
+              else n.importClause.namedBindings.elements.forEach((e) => imported.add(e.name.text));
+            }
+          }
+          if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name)) declared.add(n.name.text);
+          if (ts.isParameter(n) && ts.isIdentifier(n.name)) declared.add(n.name.text);
+          if (ts.isPropertyAccessExpression(n) && ts.isIdentifier(n.expression)) usedRoots.add(n.expression.text);
+          ts.forEachChild(n, visit);
+        };
+        visit(sf);
+        for (const req of ['fs', 'path', 'z']) {
+          if (usedRoots.has(req) && !declared.has(req)) {
+            assert.ok(imported.has(req), `${course.id} ${lesson.num} (${lesson.id}) ${kind} 使用了 ${req} 却缺少显式 import`);
+          }
+        }
+        for (const line of code.split('\n')) {
+          if (!line.trim().startsWith('// 已提供：')) continue;
+          const names = line.replace(/^.*已提供：/, '').split(/[、，,\s]+/).filter(Boolean);
+          for (const name of names) {
+            assert.ok(!imported.has(name), `${course.id} ${lesson.num} (${lesson.id}) ${kind} 已 import ${name}，不应重复写在「${line.trim()}」`);
+          }
+        }
+      }
+    }
+  }
+});
+
+test('门禁：已提供函数预览卡片无未声明自由变量、跨课课号准确且 agent-harness 不沿用 mini pi 人设', () => {
+  for (const courseId of ['coding-agent', 'agent-harness'] as const) {
+    const course = courseData[courseId];
+    const allowed = new Set<string>(['client', 'fs', 'path', 'z', 'OpenAI', 'streamResponse', 'runCommand']);
+    for (const id of course.order) {
+      for (const name of course.lessons[id].provides) allowed.add(name);
+    }
+    for (const id of course.order) {
+      const lesson = course.lessons[id];
+      for (const p of providedPreviews(lesson)) {
+        if (!p.code) continue;
+        const unknown = collectFreeIdentifiers(p.code).filter((ident) => !allowed.has(ident));
+        assert.deepEqual(unknown, [], `${courseId} ${lesson.num} 的 ${p.name} 预览卡片引用了未声明标识符：${unknown.join(', ')}`);
+        if (courseId === 'agent-harness') {
+          assert.doesNotMatch(p.code, /mini pi/i, `agent-harness ${lesson.num} 的 ${p.name} 预览卡片不应沿用 mini pi 文案`);
+        }
+      }
+    }
+  }
+
+  // 核对 agent-harness 基础工具预览指向的 coding-agent 课号与实际目录完全一致
+  const coding = courseData['coding-agent'].lessons;
+  const expectedRefs: Record<string, string> = {
+    lsTool: coding['ls-tool'].num,
+    readTool: coding['read-range'].num,
+    grepTool: coding['grep-tool'].num,
+    writeTool: coding['write-tool'].num,
+    editTool: coding['multi-edit'].num,
+    bashTool: coding['bash-timeout'].num,
+  };
+  const harness = courseData['agent-harness'];
+  for (const [toolName, expectedNum] of Object.entries(expectedRefs)) {
+    const owner = harness.order.map((id) => harness.lessons[id]).find((l) => l.provides.includes(toolName as ProvidedName));
+    assert.ok(owner, `应至少有一节 agent-harness 课提供 ${toolName}`);
+    const card = providedPreviews(owner).find((p) => p.name === toolName);
+    assert.ok(card?.code?.includes(`第 ${expectedNum} 课`), `agent-harness 的 ${toolName} 预览应指向 coding-agent 第 ${expectedNum} 课`);
+  }
+});
+
+test('门禁：全课程 modelTip 规范、harnessTab 开启一致性且旧课不开启 Harness 页签', () => {
+  for (const course of Object.values(courseData)) {
+    for (const id of course.order) {
+      const l = course.lessons[id];
+      assert.doesNotMatch([...l.body, l.after ?? ''].join(''), /关掉顶栏/, `${course.id} ${l.num} 的正文不应引导学员关掉顶栏真实模型开关`);
+      if (l.modelTip) {
+        assert.match(l.modelTip.why, /^[^<]{10,120}。$/, `${course.id} ${l.num} 的 modelTip.why 应为不含 HTML 的一句话`);
+      }
+      if (course.id !== 'agent-harness') {
+        assert.ok(!l.harnessTab, `旧课程 ${course.id} ${l.num} 不应开启 harnessTab`);
+      }
+    }
+  }
+
+  const harness = courseData['agent-harness'];
+  const expectedTips = ['1.2', '1.4', '2.4', '4.1', '4.2', '5.1', '5.2', '5.3', '6.1', '6.2', '6.3', '7.1', 'E1', 'E2', 'E3', 'E4'];
+  const actualTips = harness.order.map((id) => harness.lessons[id]).filter((l) => l.modelTip).map((l) => l.num);
+  for (const num of expectedTips) {
+    assert.ok(actualTips.includes(num), `agent-harness ${num} 应配置 modelTip`);
+  }
+
+  const harnessTabIntroIndex = harness.order.indexOf('plan-mode');
+  for (let i = harnessTabIntroIndex; i < harness.order.length; i++) {
+    const l = harness.lessons[harness.order[i]];
+    const ref = referenceOf(l);
+    const writesPanelState = /\b(?:harness\.)?state\.(mode|plan|loadedSkills|overlays|merge)\b/.test(ref);
+    if (writesPanelState) {
+      assert.equal(l.harnessTab, true, `agent-harness ${l.num} (${l.id}) 写入了 Harness 面板展示字段，必须开启 harnessTab: true`);
+    }
+  }
+});
+
+test('门禁：旧课程真实轨迹不泄漏 sharedPrefixBytes，且全部开启 harnessTab 的课时轮次从 1 严格连续', async () => {
+  // 1. 旧课程 build-agent & coding-agent（含 summarize 插入对话）经 groupTrace 后不应出现 sharedPrefixBytes
+  const b01 = courseData['build-agent'].lessons['first-call'];
+  const bOut = await run(b01, referenceOf(b01));
+  assert.equal(bOut.mode, 'run');
+  if (bOut.mode === 'run') {
+    assert.equal(bOut.error, null);
+    for (const entry of groupTrace(bOut.trace)) {
+      if (entry.kind === 'round') {
+        assert.equal(entry.sharedPrefixBytes, undefined, 'build-agent 轨迹不应计算 sharedPrefixBytes');
+      }
+    }
+  }
+
+  const c43 = courseData['coding-agent'].lessons['compaction'];
+  const cOut = await run(c43, referenceOf(c43));
+  assert.equal(cOut.mode, 'run');
+  if (cOut.mode === 'run') {
+    assert.equal(cOut.error, null);
+    for (const entry of groupTrace(cOut.trace)) {
+      if (entry.kind === 'round') {
+        assert.equal(entry.sharedPrefixBytes, undefined, 'coding-agent 含 summarize 的轨迹不应计算 sharedPrefixBytes');
+      }
+    }
+  }
+
+  // 2. 全部开启 harnessTab 的 agent-harness 课时：参考实现运行后 Harness 轮次严格为 1..N
+  const harness = courseData['agent-harness'];
+  for (const id of harness.order) {
+    const l = harness.lessons[id];
+    if (!l.harnessTab) continue;
+    const sub = await runLesson({
+      mode: 'submit',
+      js: compile(referenceOf(l)),
+      exports: l.exports,
+      provides: l.provides,
+      course: l.course,
+      hidden: courseHiddenFiles(l),
+      timeMs: 10_000,
+      checks: [{ label: 'run-ref', src: 'async (ctx) => { ctx.course?.setConfirm?.(true); await ctx.exp.main(); }' }],
+    });
+    assert.equal(sub.mode, 'submit');
+    if (sub.mode !== 'submit') continue;
+    assert.equal(sub.results[0].ok, true, `${l.num} (${l.id}) 参考运行失败：${sub.results[0].error?.message}`);
+    const snaps = harnessSnapshots(sub.results[0].trace);
+    assert.ok(snaps.length >= 1, `${l.num} (${l.id}) 开启了 harnessTab，运行后应产出至少 1 轮快照`);
+    assert.deepEqual(
+      snaps.map((s) => s.round),
+      snaps.map((_, i) => i + 1),
+      `${l.num} (${l.id}) 的 Harness 页签轮次编号应从 1 连续递增`,
+    );
+  }
 });
