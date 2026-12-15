@@ -3500,8 +3500,7 @@
         "agentLoop.signal": "Cancellation signal that aborts streaming model calls and passes down to tools and child loops",
         "agentLoop.compact": "Replaces persistent input with a compacted array when estimated tokens exceed the threshold",
         "createReviewGate.state": "Skips code review when stopping unapproved in Plan Mode",
-        "agentLoop.onResponse": "Reports agentId, role, turn, usage, and sharedPrefixBytes after each model response",
-        "createHarness.tools": "Collects optional ext.tools from extensions in registration order as a flat tool array"
+        "agentLoop.onResponse": "Reports agentId, role, turn, usage, and sharedPrefixBytes after each model response"
       },
       "sim": {
         "readTool": "Reads file contents in the billing project.",
@@ -4025,7 +4024,6 @@
     "汇总父子每一轮的 token 与相同前缀字节数，并在总用量达到上限时中止全部循环": "Roll up tokens and shared prefix bytes across every parent and child turn, aborting all loops at the limit",
     "把共享 tracker.record 和取消信号传给每个子 Agent，让子用量进入总预算并可被中止": "Pass the shared tracker.record and abort signal to every child agent so child usage counts toward the total budget",
     "每轮响应后上报用量和相同前缀字节数，回调里触发 abort 会立刻中止": "Report usage and shared prefix bytes after each response; aborting inside the callback stops immediately",
-    "按注册顺序收集扩展自带的可选 tools": "Collect optional ext.tools from extensions in registration order",
     "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.1 课）": "Platform base tool (see Build a Coding Agent from Scratch, Lesson 1.1)",
     "已提供：lsTool、readTool、grepTool、writeTool、editTool、agentLoop()": "Provided: lsTool, readTool, grepTool, writeTool, editTool, agentLoop()",
     "已提供：createTools()、runProjectTests()、agentLoop()、createHarness()": "Provided: createTools(), runProjectTests(), agentLoop(), createHarness()",

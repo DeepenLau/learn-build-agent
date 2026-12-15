@@ -3500,8 +3500,7 @@
         "agentLoop.signal": "취소 신호로, 발동 시 스트리밍 모델 요청을 중단하고 도구와 하위 루프로 전달합니다",
         "agentLoop.compact": "예상 토큰이 임계값을 넘으면 압축된 배열로 영구 input을 교체합니다",
         "createReviewGate.state": "Plan Mode에서 미승인 상태로 종료할 때 코드 리뷰를 건너뜁니다",
-        "agentLoop.onResponse": "각 모델 응답 후 agentId, role, turn, usage, sharedPrefixBytes를 보고합니다",
-        "createHarness.tools": "확장의 선택적 tools를 등록 순서대로 하나의 배열로 모읍니다"
+        "agentLoop.onResponse": "각 모델 응답 후 agentId, role, turn, usage, sharedPrefixBytes를 보고합니다"
       },
       "sim": {
         "readTool": "billing 프로젝트의 파일 내용을 읽습니다.",
@@ -4025,7 +4024,6 @@
     "汇总父子每一轮的 token 与相同前缀字节数，并在总用量达到上限时中止全部循环": "부모와 자식의 매 턴 토큰과 공통 접두사 바이트 수를 합산하고, 상한에 도달하면 모든 루프를 중단",
     "把共享 tracker.record 和取消信号传给每个子 Agent，让子用量进入总预算并可被中止": "공유 tracker.record와 취소 신호를 각 자식 Agent에 전달해 자식 사용량을 총 예산에 합산하고 중단 가능하게 함",
     "每轮响应后上报用量和相同前缀字节数，回调里触发 abort 会立刻中止": "매 응답 후 사용량과 공통 접두사 바이트 수를 보고하며, 콜백에서 abort하면 즉시 중단",
-    "按注册顺序收集扩展自带的可选 tools": "등록 순서대로 확장의 선택적 tools 수집",
     "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.1 课）": "플랫폼 제공 기본 도구 (전체 코드는 coding agent 코스 1.1 참고)",
     "已提供：lsTool、readTool、grepTool、writeTool、editTool、agentLoop()": "제공됨: lsTool, readTool, grepTool, writeTool, editTool, agentLoop()",
     "已提供：createTools()、runProjectTests()、agentLoop()、createHarness()": "제공됨: createTools(), runProjectTests(), agentLoop(), createHarness()",

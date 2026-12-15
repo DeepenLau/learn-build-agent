@@ -897,29 +897,6 @@ export const harnessProvided: Record<string, ProvidedSource> = {
           },
         ],
       },
-      {
-        option: 'tools',
-        from: 'tail-reminder',
-        desc: '按注册顺序收集扩展自带的可选 tools，扁平拼成一个工具数组',
-        patches: [
-          {
-            line: /^\s*const state: Record<string, any> = \{\};$/,
-            put: 'after',
-            comment: '按注册顺序收集扩展自带的可选 tools',
-            lines: [
-              'const tools = options.extensions.flatMap((ext: any) =>',
-              '  Array.isArray(ext?.tools) ? ext.tools : [],',
-              ');',
-            ],
-          },
-          {
-            line: /^\s*return \{ state, /,
-            put: 'sub',
-            from: /return \{ state, /,
-            to: 'return { state, tools, ',
-          },
-        ],
-      },
     ],
   },
   parseFrontmatter: {

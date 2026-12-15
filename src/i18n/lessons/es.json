@@ -3500,8 +3500,7 @@
         "agentLoop.signal": "Señal de cancelación que detiene las peticiones en streaming y se propaga a herramientas y subbucles",
         "agentLoop.compact": "Reemplaza el input persistente por un arreglo compactado cuando los tokens estimados superan el umbral",
         "createReviewGate.state": "Omite la revisión de código al detenerse sin aprobación en Plan Mode",
-        "agentLoop.onResponse": "Informa agentId, role, turn, usage y sharedPrefixBytes tras cada respuesta del modelo",
-        "createHarness.tools": "Recopila los tools opcionales de las extensiones en orden de registro en un arreglo plano"
+        "agentLoop.onResponse": "Informa agentId, role, turn, usage y sharedPrefixBytes tras cada respuesta del modelo"
       },
       "sim": {
         "readTool": "Lee el contenido de un archivo en el proyecto billing.",
@@ -4025,7 +4024,6 @@
     "汇总父子每一轮的 token 与相同前缀字节数，并在总用量达到上限时中止全部循环": "Suma los tokens y bytes de prefijo compartido de cada turno padre e hijo, abortando todos los bucles al alcanzar el límite",
     "把共享 tracker.record 和取消信号传给每个子 Agent，让子用量进入总预算并可被中止": "Pasa tracker.record y la señal de cancelación a cada subagente para sumar su uso al presupuesto total y poder detenerlos",
     "每轮响应后上报用量和相同前缀字节数，回调里触发 abort 会立刻中止": "Informa el uso y los bytes de prefijo compartido tras cada respuesta; abortar en el callback detiene el bucle al instante",
-    "按注册顺序收集扩展自带的可选 tools": "Recopilar los tools opcionales de las extensiones en orden de registro",
     "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.1 课）": "Herramienta base de la plataforma (ver curso de coding agent, lección 1.1)",
     "已提供：lsTool、readTool、grepTool、writeTool、editTool、agentLoop()": "Provistos: lsTool, readTool, grepTool, writeTool, editTool, agentLoop()",
     "已提供：createTools()、runProjectTests()、agentLoop()、createHarness()": "Provisto: createTools(), runProjectTests(), agentLoop(), createHarness()",

@@ -3500,8 +3500,7 @@
         "agentLoop.signal": "キャンセル信号。発火時にストリーミング要求を中断し、ツールと子ループへ伝播します",
         "agentLoop.compact": "推定トークン数が閾値を超えたとき圧縮後の配列で永続 input を置き換える",
         "createReviewGate.state": "Plan Mode で未承認のまま停止する場合はコードレビューをスキップする",
-        "agentLoop.onResponse": "各モデル応答の後に agentId、role、turn、usage、sharedPrefixBytes を通知する",
-        "createHarness.tools": "各拡張が持つ任意の tools を登録順にフラットな配列へ集約します"
+        "agentLoop.onResponse": "各モデル応答の後に agentId、role、turn、usage、sharedPrefixBytes を通知する"
       },
       "sim": {
         "readTool": "billing プロジェクト内のファイルを読み込みます。",
@@ -4025,7 +4024,6 @@
     "汇总父子每一轮的 token 与相同前缀字节数，并在总用量达到上限时中止全部循环": "親子すべてのターンのトークン数と共通プレフィックスを集計し、上限に達したら全ループを中止する",
     "把共享 tracker.record 和取消信号传给每个子 Agent，让子用量进入总预算并可被中止": "共有の tracker.record とキャンセル信号を各子 Agent に渡し、子の使用量を総予算に含めて中止可能にする",
     "每轮响应后上报用量和相同前缀字节数，回调里触发 abort 会立刻中止": "各応答の後に使用量と共通プレフィックスバイト数を通知し、コールバック内で abort すると即座に停止する",
-    "按注册顺序收集扩展自带的可选 tools": "拡張が持つ任意の tools を登録順に集約する",
     "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.1 课）": "プラットフォーム提供の基本ツール（完全版は『ゼロから作る coding agent』1.1 を参照）",
     "已提供：lsTool、readTool、grepTool、writeTool、editTool、agentLoop()": "提供済み：lsTool、readTool、grepTool、writeTool、editTool、agentLoop()",
     "已提供：createTools()、runProjectTests()、agentLoop()、createHarness()": "提供済み：createTools()、runProjectTests()、agentLoop()、createHarness()",

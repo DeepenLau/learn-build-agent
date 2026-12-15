@@ -3500,8 +3500,7 @@
         "agentLoop.signal": "取消訊號，觸發時中止串流模型請求並透傳給工具與子迴圈",
         "agentLoop.compact": "估算 token 超過閾值時回傳壓縮後的陣列，替換持久 input",
         "createReviewGate.state": "Plan Mode 下未獲核准停止時跳過程式碼審查",
-        "agentLoop.onResponse": "每輪模型回應後回報 agentId、role、turn、usage 與 sharedPrefixBytes",
-        "createHarness.tools": "依註冊順序收集擴充自帶的可選 tools，扁平拼成一個工具陣列"
+        "agentLoop.onResponse": "每輪模型回應後回報 agentId、role、turn、usage 與 sharedPrefixBytes"
       },
       "sim": {
         "readTool": "讀取 billing 專案裡的檔案內容。",
@@ -4025,7 +4024,6 @@
     "汇总父子每一轮的 token 与相同前缀字节数，并在总用量达到上限时中止全部循环": "彙總父子每一輪的 token 與相同前綴位元組數，並在總用量達到上限時中止全部迴圈",
     "把共享 tracker.record 和取消信号传给每个子 Agent，让子用量进入总预算并可被中止": "把共享 tracker.record 和取消訊號傳給每個子 Agent，讓子用量進入總預算並可被中止",
     "每轮响应后上报用量和相同前缀字节数，回调里触发 abort 会立刻中止": "每輪回應後回報用量和相同前綴位元組數，回呼裡觸發 abort 會立刻中止",
-    "按注册顺序收集扩展自带的可选 tools": "依註冊順序收集擴充自帶的可選 tools",
     "平台提供的基础工具（完整写法见《从零写一个 coding agent》第 1.1 课）": "平台提供的基礎工具（完整寫法見《從零寫一個 coding agent》第 1.1 課）",
     "已提供：lsTool、readTool、grepTool、writeTool、editTool、agentLoop()": "已提供：lsTool、readTool、grepTool、writeTool、editTool、agentLoop()",
     "已提供：createTools()、runProjectTests()、agentLoop()、createHarness()": "已提供：createTools()、runProjectTests()、agentLoop()、createHarness()",

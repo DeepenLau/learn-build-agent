@@ -1028,9 +1028,11 @@ test('agent-harness 的 createHarness 按注册顺序收集扩展自带的 tools
   assert.equal(actual.hasMiniPi, false);
 
   const course = courseData['agent-harness'];
-  const harnessCard = providedPreviews(course.lessons['tail-reminder']).find((p) => p.name === 'createHarness')?.code ?? '';
-  assert.match(harnessCard, /ext\??\.tools/);
-  assert.match(harnessCard, /return \{ state, tools,/);
+  // 运行时支持 ext.tools（spec 要求），但没有一课讲到或用到它，卡片上不展示，免得学员看到没学过的代码
+  for (const id of course.order) {
+    const harnessCard = providedPreviews(course.lessons[id]).find((p) => p.name === 'createHarness')?.code ?? '';
+    assert.doesNotMatch(harnessCard, /ext\??\.tools|state, tools/, `${id} 的 createHarness 卡片不应展示 ext.tools`);
+  }
   const lsCard = providedPreviews(course.lessons['spawn-agent']).find((p) => p.name === 'lsTool')?.code ?? '';
   assert.match(lsCard, /第 1\.1 课/);
   const grepCard = providedPreviews(course.lessons['spawn-agent']).find((p) => p.name === 'grepTool')?.code ?? '';
