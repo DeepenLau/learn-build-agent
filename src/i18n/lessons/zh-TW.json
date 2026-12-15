@@ -2587,8 +2587,9 @@
         "title": "把狀態拼在請求尾端",
         "goal": "在 transformContext 裡回傳新陣列，把目前 harness.state 作為尾部提醒送給模型，不改系統提示詞，也不寫進持久對話。",
         "body": [
+          "模型每一輪只看得到本次請求裡的內容。<code>harness.state</code>（目前模式、已讀檔案、計畫進度）存在迴圈外面的 Harness 裡，模型看不到，Harness 必須每輪把它放進請求裡。到了第 2.1 課的 Plan Mode，模型就是靠這條提醒知道自己目前只能讀檔案、不能修改。",
+          "把狀態放進請求有三個地方可選：<ul><li>寫進系統提示詞 <code>instructions</code>：它排在整次請求最前面。服務商的提示詞快取依前綴比對，開頭每輪都變，後面的全部內容每輪都無法命中快取。第 4.1 課會專門量測這件事。</li><li>直接 <code>push</code> 進持久 <code>input</code>（起始程式碼的做法）：每輪多一條提醒。到第 3 輪時，歷史裡會留著 3 條提醒，其中 2 條已經過期，模型看到互相衝突的狀態，也浪費 token。</li><li>用 <code>transformContext</code> 只拼在本次請求尾端：前面所有內容和上一輪完全一致，快取能命中；模型只看到一條最新狀態，持久對話保持乾淨；尾端也離模型開始生成最近。</li></ul>",
           "前置：《從零寫一個 coding agent》第 4.3 課（壓縮上下文）。兩門課都用 <code>transformContext</code>，但行為不同：那門課的迴圈會用回傳值取代原來的 <code>input</code>，本課的 <code>agentLoop</code> 只把回傳值用於這一次模型請求，持久對話保持原樣。點開上方「已提供」裡的 <code>agentLoop</code> 和 <code>createHarness</code>，可以看到這兩處實作。",
-          "執行過程中，<code>harness.state</code> 會隨著每一步變化，例如目前模式和已經讀過的檔案。把動態狀態寫進 <code>instructions</code> 會每輪改動系統提示詞；直接 <code>push</code> 進持久 <code>input</code> 則是起始程式碼的做法：第 1 輪塞一條，第 2 輪再塞一條，到第 3 輪時歷史裡堆著 3 條提醒，前兩條已經過期。",
           "先點「執行起始程式碼」，看輸出面板裡的提醒計數，再切到「軌跡」點開第 3 輪的原始請求，能看到 3 條 <code>&lt;system-reminder&gt;</code> 夾在歷史訊息裡。",
           "讓 <code>transformContext</code> 回傳一個新陣列，把最新狀態拼在尾端，模型每輪只看到一條最新提醒，系統提示詞不變，持久 <code>input</code> 裡也不留任何提醒。"
         ],
