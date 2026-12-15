@@ -20,27 +20,27 @@
     "build-agent": {
       "0": {
         "title": "A Model Is a Function",
-        "goal": "Call a model and understand what it can see"
+        "goal": "The model forgets the previous message, needs you to set how it answers, and may cut off mid-reply"
       },
       "1": {
         "title": "Let the Model Request Tools",
-        "goal": "When the model asks for a tool, your code runs it and sends back the result"
+        "goal": "The model can't look up live information itself; it can only say which tool it wants and with what arguments"
       },
       "2": {
         "title": "The Agent Loop",
-        "goal": "Put the back-and-forth into a loop and guarantee it terminates"
+        "goal": "Returning one result isn't enough: the model may need several rounds of tool calls, and it may never stop"
       },
       "3": {
         "title": "Context",
-        "goal": "Decide what to show the model on each turn as conversations grow"
+        "goal": "Conversations keep growing until requests get too long, and cutting early turns breaks the thread"
       },
       "4": {
         "title": "Structured Output",
-        "goal": "Make the model's replies reliably parseable by your code"
+        "goal": "The model answers in free text that code can't parse reliably, and its numbers may be wrong"
       },
       "5": {
         "title": "Errors and Retries",
-        "goal": "Distinguish retryable errors and avoid side effects on retry"
+        "goal": "A flaky network makes requests fail, and careless retries can do the same thing twice"
       },
       "6": {
         "title": "Safety Boundaries",
@@ -48,7 +48,7 @@
       },
       "7": {
         "title": "Evaluation",
-        "goal": "Use tests to tell objectively whether your Agent got better or worse"
+        "goal": "After changing a prompt or code, you can't tell whether the Agent got better or worse"
       },
       "8": {
         "title": "Capstone",
@@ -62,31 +62,31 @@
     "coding-agent": {
       "0": {
         "title": "From Chat to Coding Agent",
-        "goal": "Pass a file to the model, let it ask for more files, and loop until it finishes"
+        "goal": "The model can't see your files, won't ask for them, and stops after one reply"
       },
       "1": {
         "title": "Read: Inspecting the Project",
-        "goal": "Build ls, read, and grep so the Agent can find the code it needs"
+        "goal": "In a bigger project the Agent can't find the code it needs, and large files are too long to read in one go"
       },
       "2": {
         "title": "Edit: write and edit",
-        "goal": "Create files, replace exact text matches, and fail clearly when a match isn't exact"
+        "goal": "When the model edits files it can hit the wrong spot or stop halfway, and the failure goes unreported"
       },
       "3": {
         "title": "Run: bash and Tests",
-        "goal": "Run commands and return output, exit codes, and timeouts honestly to the model"
+        "goal": "If command errors aren't returned, output runs too long, or a command hangs, the model can't get the tests green"
       },
       "4": {
         "title": "Prompts and Context",
-        "goal": "Build the system prompt, load AGENTS.md, and compact long conversations"
+        "goal": "The model doesn't know which tools it has or the project's rules, and long conversations overflow the context"
       },
       "5": {
         "title": "Hooks and Control",
-        "goal": "Intercept tools before execution, confirm risky actions, and let users steer mid-run"
+        "goal": "Tool calls run immediately, nobody checks risky actions, and the user can't cut in"
       },
       "6": {
         "title": "Sessions",
-        "goal": "Save conversations as JSONL, resume them later, and branch from any turn"
+        "goal": "Close the program and the conversation is gone, and you can't go back to a middle turn to try another approach"
       },
       "7": {
         "title": "Capstone",
@@ -100,39 +100,39 @@
     "agent-harness": {
       "0": {
         "title": "Harness Skeleton",
-        "goal": "Compose hooks into a pipeline and append live state to the end of each request"
+        "goal": "One hook slot has to carry several rules, and state outside the loop must reach the model every turn"
       },
       "1": {
         "title": "Feedback, Stop Gate, and Rollback",
-        "goal": "Run module tests after edits, run the full suite before stopping, roll back on failure, and break doom loops"
+        "goal": "The model breaks code without noticing, quits with failing tests, and leaves bad edits or spins in place when it can't fix them"
       },
       "2": {
         "title": "Modes and Checklists",
-        "goal": "Enforce read-only planning without changing the tool list, switch after approval, and track multi-step work with a checklist"
+        "goal": "The model edits files before you approve, and skips steps in the middle of multi-step tasks"
       },
       "3": {
         "title": "Skills",
-        "goal": "Keep only a skill index in the system prompt and load bodies and reference files on demand"
+        "goal": "Putting every skill in the system prompt wastes context on every turn, even for unrelated tasks"
       },
       "4": {
         "title": "Context Budget and Prefix Stability",
-        "goal": "Measure shared prefix bytes across turns, spill huge outputs to disk, batch-prune old results, and restore state after compaction"
+        "goal": "Changing the start of a request breaks the cache, huge outputs blow the context, and compaction loses track of progress"
       },
       "5": {
         "title": "Sub-Agents",
-        "goal": "Delegate exploration to isolated contexts, cap tools and nesting depth by role, and propagate cancellation"
+        "goal": "Exploration floods the main conversation, and sub-agents may overstep their role, spawn more agents, or ignore cancellation"
       },
       "6": {
         "title": "Isolation, Merge, and Review",
-        "goal": "Give parallel sub-agents isolated workspaces, run a file-level three-way merge, and close the loop with an independent reviewer"
+        "goal": "Parallel edits overwrite each other, merges drop changes, and a reviewer who sees the original conversation lets defects through"
       },
       "7": {
         "title": "Capstone",
-        "goal": "Assemble a mini-harness from requirements and checks alone, and add one policy of your own"
+        "goal": "Requirements and checks only—assemble a mini-harness and add one policy of your own"
       },
       "E": {
         "title": "Electives (Standalone)",
-        "goal": "Permission rule tables, Tool Search, bare-loop vs. Harness evals, and sub-agent token budgets"
+        "goal": "Permission rule tables, on-demand tool discovery, Harness evals, and sub-agent budgets"
       }
     }
   },

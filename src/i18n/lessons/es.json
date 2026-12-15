@@ -20,27 +20,27 @@
     "build-agent": {
       "0": {
         "title": "El modelo es una función",
-        "goal": "Saber llamar al modelo y entender qué es lo que ve"
+        "goal": "El modelo no recuerda el mensaje anterior, hay que indicarle cómo responder y la respuesta puede cortarse a medias"
       },
       "1": {
         "title": "Hacer que el modelo pida herramientas",
-        "goal": "El modelo solicita una herramienta, el programa la ejecuta y le devuelve el resultado"
+        "goal": "El modelo no puede consultar información en tiempo real; solo dice qué herramienta quiere usar y con qué argumentos"
       },
       "2": {
         "title": "El bucle del agente",
-        "goal": "Meter el ida y vuelta en un bucle y asegurarse de que siempre pueda detenerse"
+        "goal": "Devolver un resultado no basta: el modelo puede necesitar varias rondas de llamadas y quizá nunca se detenga"
       },
       "3": {
         "title": "Contexto",
-        "goal": "Decidir qué contenido mostrar al modelo en cada llamada cuando la conversación crece"
+        "goal": "La conversación crece hasta que la petición es demasiado larga, y recortar lo antiguo rompe el hilo"
       },
       "4": {
         "title": "Salida estructurada",
-        "goal": "Hacer que el programa pueda leer las respuestas del modelo de forma fiable"
+        "goal": "El modelo responde en texto libre que el programa no lee con fiabilidad, y los números pueden estar mal"
       },
       "5": {
         "title": "Errores y reintentos",
-        "goal": "Distinguir qué errores conviene reintentar sin provocar efectos secundarios"
+        "goal": "Una red inestable hace fallar las peticiones, y reintentar sin cuidado puede hacer lo mismo dos veces"
       },
       "6": {
         "title": "Límites de seguridad",
@@ -48,7 +48,7 @@
       },
       "7": {
         "title": "Evaluación",
-        "goal": "Medir con tests si el agente ha mejorado o empeorado"
+        "goal": "Tras cambiar un prompt o el código, no sabes si el Agent mejoró o empeoró"
       },
       "8": {
         "title": "Proyecto final",
@@ -62,31 +62,31 @@
     "coding-agent": {
       "0": {
         "title": "Del chat al coding agent",
-        "goal": "Entregar archivos al modelo y dejar que pida más en bucle hasta que termine"
+        "goal": "El modelo no ve tus archivos, no los pide y se detiene tras una respuesta"
       },
       "1": {
         "title": "Leer: inspeccionar el proyecto",
-        "goal": "Implementar ls, read y grep para que el agente encuentre por sí mismo el código que necesita ver"
+        "goal": "En un proyecto más grande el Agent no encuentra el código que necesita ni puede leer enteros los archivos grandes"
       },
       "2": {
         "title": "Editar: write y edit",
-        "goal": "Crear archivos nuevos, reemplazar texto con exactitud y devolver un error claro si no coincide"
+        "goal": "Al editar archivos el modelo puede tocar el sitio equivocado o quedarse a medias, y el fallo no se informa"
       },
       "3": {
         "title": "Ejecutar: bash y tests",
-        "goal": "Ejecutar comandos y devolver al modelo la salida, el código de salida y los timeouts tal como ocurrieron"
+        "goal": "Si los errores de los comandos no vuelven, la salida es demasiado larga o un comando se cuelga, el modelo no logra poner los tests en verde"
       },
       "4": {
         "title": "Prompts y contexto",
-        "goal": "Generar el system prompt, incluir AGENTS.md y compactar la conversación cuando sea demasiado larga"
+        "goal": "El modelo no sabe qué herramientas tiene ni las reglas del proyecto, y las conversaciones largas desbordan el contexto"
       },
       "5": {
         "title": "Hooks y control",
-        "goal": "Interceptar antes de ejecutar una herramienta, pedir confirmación en acciones peligrosas y dejar que el usuario intervenga en cualquier momento"
+        "goal": "Las llamadas a herramientas se ejecutan al instante, nadie revisa las acciones peligrosas y el usuario no puede intervenir"
       },
       "6": {
         "title": "Sesiones",
-        "goal": "Guardar la conversación en JSONL para retomarla después o bifurcarla desde un punto intermedio"
+        "goal": "Al cerrar el programa la conversación desaparece, y no puedes volver a un turno intermedio para probar otro enfoque"
       },
       "7": {
         "title": "Proyecto final",
@@ -100,39 +100,39 @@
     "agent-harness": {
       "0": {
         "title": "Esqueleto del Harness",
-        "goal": "Componer varios hooks en una tubería y añadir el estado dinámico al final de cada petición"
+        "goal": "Un solo punto de enganche debe cargar varias reglas, y el estado de fuera del bucle tiene que llegar al modelo en cada turno"
       },
       "1": {
         "title": "Feedback, puerta de parada y rollback",
-        "goal": "Ejecutar tests del módulo tras editar, correr toda la suite antes de parar, revertir si falla y cortar bucles repetitivos"
+        "goal": "El modelo rompe código sin darse cuenta, termina con tests en rojo y, si no logra arreglarlo, deja cambios rotos o se queda dando vueltas"
       },
       "2": {
         "title": "Modos y listas de tareas",
-        "goal": "Planificar en solo lectura sin cambiar la lista de herramientas, cambiar tras aprobación y seguir tareas multipaso con una lista"
+        "goal": "El modelo edita archivos antes de que lo apruebes y se salta pasos intermedios en tareas de varios pasos"
       },
       "3": {
         "title": "Skills",
-        "goal": "Dejar solo un índice de skills en el prompt del sistema y cargar su contenido y referencias bajo demanda"
+        "goal": "Meter todas las skills en el prompt del sistema gasta contexto en cada turno, incluso en tareas que no las usan"
       },
       "4": {
         "title": "Presupuesto de contexto y prefijo estable",
-        "goal": "Medir los bytes de prefijo compartido entre turnos, volcar salidas enormes a disco, podar por lotes y restaurar estado tras compactar"
+        "goal": "Si cambia el inicio de la petición se pierde la caché, las salidas enormes desbordan el contexto y al compactar se pierde el progreso"
       },
       "5": {
         "title": "Subagentes",
-        "goal": "Delegar exploración en contextos aislados, limitar herramientas y profundidad por rol y propagar la cancelación"
+        "goal": "Explorar llena la conversación principal, y los subagentes pueden excederse en permisos, lanzar más agentes o no atender la cancelación"
       },
       "6": {
         "title": "Aislamiento, fusión y revisión",
-        "goal": "Dar workspaces aislados a subagentes en paralelo, hacer fusión a tres bandas por archivo y cerrar con revisión independiente"
+        "goal": "Las ediciones en paralelo se pisan, las fusiones pierden cambios y una revisión que ve la conversación original deja pasar fallos"
       },
       "7": {
         "title": "Proyecto final",
-        "goal": "Ensamblar mini-harness solo con requisitos y comprobaciones, y añadir una política propia"
+        "goal": "Solo requisitos y comprobaciones: arma un mini-harness y añade una política propia"
       },
       "E": {
         "title": "Optativas (independientes entre sí)",
-        "goal": "Tabla de permisos, Tool Search, evaluación bucle base frente a Harness y presupuesto agregado entre subagentes"
+        "goal": "Tablas de reglas de permisos, descubrimiento de herramientas bajo demanda, evaluación del Harness y presupuesto de subagentes"
       }
     }
   },

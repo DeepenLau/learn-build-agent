@@ -15,7 +15,7 @@ export const harnessCurriculum: ChapterOutline[] = [
   {
     n: 0,
     title: 'Harness 骨架',
-    goal: '把多条钩子组合成管线，再把动态状态拼在每次请求的末尾',
+    goal: '一个钩子口要挂多条规则，循环外的状态也得每轮让模型知道',
     lessons: [
       ['0.1', '组合多条钩子', 'hook-pipeline'],
       ['0.2', '把状态拼在请求末尾', 'tail-reminder'],
@@ -24,7 +24,7 @@ export const harnessCurriculum: ChapterOutline[] = [
   {
     n: 1,
     title: '反馈、停机与回退',
-    goal: '改完自动跑模块测试、停机前跑全量测试、失败时回退快照并拦住重复调用',
+    goal: '模型改坏代码也不知道，测试没过就收工，修不好时留下坏改动或原地打转',
     lessons: [
       ['1.1', '改完自动跑对应模块测试', 'module-tests'],
       ['1.2', '停机门禁：全量测试通过才算做完', 'stop-gate'],
@@ -35,7 +35,7 @@ export const harnessCurriculum: ChapterOutline[] = [
   {
     n: 2,
     title: '模式与任务清单',
-    goal: '不改工具列表实现只读规划，批准后切回执行，并用清单盯住多步任务',
+    goal: '模型没等批准就改文件，多步任务还会漏掉中间的步骤',
     lessons: [
       ['2.1', 'Plan Mode：不改工具列表，在钩子里拦写', 'plan-mode'],
       ['2.2', 'exit_plan_mode：等人工批准再切换', 'plan-approval'],
@@ -46,7 +46,7 @@ export const harnessCurriculum: ChapterOutline[] = [
   {
     n: 3,
     title: 'Skills',
-    goal: '系统提示词里只放技能索引，命中任务时再按需加载正文与参考文件',
+    goal: '技能说明全塞进系统提示词，不相关的任务每轮也白占上下文',
     lessons: [
       ['3.1', '扫描 frontmatter 生成技能索引', 'skill-index'],
       ['3.2', 'load_skill：按需返回正文与 baseDir', 'load-skill'],
@@ -55,7 +55,7 @@ export const harnessCurriculum: ChapterOutline[] = [
   {
     n: 4,
     title: '上下文预算与前缀稳定',
-    goal: '测量相邻请求的相同前缀字节数，大输出落盘、批量裁剪旧结果、压缩后恢复状态',
+    goal: '请求开头一变缓存就失效，大输出撑爆上下文，压缩后还会丢进度',
     lessons: [
       ['4.1', '保持请求前缀稳定', 'stable-prefix'],
       ['4.2', '超大工具输出落盘到 /tmp', 'spill-to-tmp'],
@@ -66,7 +66,7 @@ export const harnessCurriculum: ChapterOutline[] = [
   {
     n: 5,
     title: 'Sub-Agent',
-    goal: '用独立上下文派发探索任务，按角色限制权限与深度，并把取消信号传下去',
+    goal: '探索会撑满主对话，派出的子 Agent 还可能越权、层层再派或取消不掉',
     lessons: [
       ['5.1', 'spawn_agent：用独立上下文做探索', 'spawn-agent'],
       ['5.2', '角色表：限制工具、步数和嵌套深度', 'agent-types'],
@@ -76,7 +76,7 @@ export const harnessCurriculum: ChapterOutline[] = [
   {
     n: 6,
     title: '隔离、合并与审查',
-    goal: '给并行子 Agent 分配隔离工作区，做文件级三方合并，再加一轮独立审查',
+    goal: '并行改代码会互相覆盖、合并时丢改动，带着原对话审查也容易放过缺陷',
     lessons: [
       ['6.1', 'Overlay Worktree：隔离并行修改', 'overlay-worktree'],
       ['6.2', '文件级三方合并与冲突报告', 'three-way-merge'],
@@ -86,13 +86,13 @@ export const harnessCurriculum: ChapterOutline[] = [
   {
     n: 7,
     title: '结业',
-    goal: '只给需求和检查，组装 mini-harness 并补上一条你自己的策略',
+    goal: '只给需求和检查，组装 mini-harness 并补一条自己的策略',
     lessons: [['7.1', '组装 mini-harness', 'mini-harness']],
   },
   {
     n: 'E',
     title: '选修（互不依赖）',
-    goal: '权限规则表、Tool Search、裸循环与 Harness 对比评测、跨子 Agent 预算汇总',
+    goal: '权限规则表、工具按需发现、Harness 效果评测、子 Agent 预算',
     lessons: [
       ['E1', '权限规则表：allow / deny / ask', 'permission-rules'],
       ['E2', 'Tool Search：按需发现工具', 'tool-search'],
