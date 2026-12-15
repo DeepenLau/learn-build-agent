@@ -10,6 +10,7 @@
   从 `01` 编号，每个任务独立成文件。
 - 分诊状态写在任务文件顶部的 `Status:` 行，取值见 `triage-labels.md`。
 - 评论和讨论追加到文件末尾的 `## Comments` 下。
+- `.scratch/` 与 `docs/research/` 都在 `.gitignore` 中，git worktree 检出后不存在；给 worktree 子 agent 的上下文指针一律写主仓库的绝对路径。
 
 ## 技能操作映射
 

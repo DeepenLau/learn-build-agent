@@ -33,11 +33,14 @@ Open [http://localhost:4000](http://localhost:4000) to preview the site locally.
 
 ## Before Opening a Pull Request
 
-Run all checks locally and ensure they pass cleanly:
+Run the full verification gate locally and ensure it passes cleanly:
 
 ```sh
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
+pnpm verify
+```
+
+For UI changes, also run the narrow-viewport browser smoke check on affected routes:
+
+```sh
+pnpm smoke:ui -- /zh-CN/courses/agent-harness /en/learn/agent-harness/load-skill
 ```
