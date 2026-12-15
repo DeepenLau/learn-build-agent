@@ -280,6 +280,7 @@ async function main() {
       '前置：第 2.1 课（Plan Mode）与《从零写一个 coding agent》第 5.2 课（<code>confirm()</code> 确认框）。',
       '如果模型自己就能切出 Plan Mode，只读门禁就成了摆设。起点代码的 <code>exit_plan_mode</code> 工具直接把 <code>state.mode</code> 改成 <code>"build"</code>，根本没问人。点「运行起点代码」，模型先读了 <code>src/price.js</code>，随后自己解锁并直接把文件改掉了。',
       '把模式切换卡在 <code>confirm()</code> 上：模型调用 <code>exit_plan_mode({ summary })</code> 提交方案，工具把 <code>summary</code> 拿给用户确认。只有 <code>confirm()</code> 返回 <code>true</code> 时才把 <code>state.mode</code> 改成 <code>"build"</code>；用户拒绝时保持 <code>"plan"</code>，把拒绝原因作为工具结果交回模型。',
+      '<code>exit_plan_mode</code> 是工具，<code>planMode</code> 是扩展，区别在于谁来调用。工具放进 <code>agentLoop</code> 的 <code>tools</code>，名字、描述和参数每轮都发给模型，只有模型决定调用时才运行；扩展注册到 <code>createHarness</code>，模型不知道它存在，Harness 在每个事件点都会调用它。所以方案什么时候想好、要不要申请批准，由模型通过工具发起；每次写操作能不能执行，由扩展把关。两者靠同一份 <code>harness.state</code> 配合：工具写 <code>state.mode</code>，扩展读它。',
       '点「运行」跑你自己的代码时，页面会弹出真实的确认框，可以分别点「拒绝」和「同意」，再到「Harness」页签按轮次看模式怎么变化。「提交」检查会用模拟用户把两条路径都测一遍。',
     ],
     task: [
@@ -896,7 +897,7 @@ async function main() {
     title: '综合：先规划、批准后再执行',
     goal: '把 Plan Mode、exit_plan_mode 人工审批和 update_plan 任务清单拼成完整的 createPlanHarness，让 Agent 先只读探索、获批后再按清单完成修改与测试。',
     body: [
-      '前置：第 2.1～2.3 课。这一课把本章写过的三块拼进同一个 <code>createPlanHarness</code>：工具的 JSON Schema 和写命令正则已经写好，你要补上两条扩展和两个工具的 <code>execute</code> 实现。想检验自己，可以先点「隐藏灰色提示」，卡住了再打开。',
+      '前置：第 2.1～2.3 课。这一课把本章写过的三块拼进同一个 <code>createPlanHarness</code>：工具的 JSON Schema 和写命令正则已经写好，你要补上两条扩展和两个工具的 <code>execute</code> 实现。两条扩展负责执行规则，两个工具让模型推进状态，它们共享同一份 <code>state</code>。想检验自己，可以先点「隐藏灰色提示」，卡住了再打开。',
       '起点代码里 <code>extensions</code> 是空的，两个工具也只是占位实现。点「运行起点代码」，Agent 不规划也不问确认，直接改了 <code>src/cart.js</code>，把补测试的步骤也漏掉了。',
       '拼好之后点「运行」，先在弹窗里点「同意」，再到「Harness」页签按轮次翻看：前几轮在 <code>plan</code> 模式下只读探索，获批之后切到 <code>build</code>，随后任务清单一步步推进到 3/3 全部完成。',
     ],

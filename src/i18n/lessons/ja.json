@@ -2788,6 +2788,7 @@
           "前提：第 2.1 課（Plan Mode）と『ゼロから作る coding agent』第 5.2 課（<code>confirm()</code> 確認ダイアログ）。",
           "モデルが自分で Plan Mode を解除できるなら、読み取り専用ゲートは形だけになります。スターターの <code>exit_plan_mode</code> ツールは人に聞かず即座に <code>state.mode</code> を <code>\"build\"</code> に変えてしまいます。「スターターを実行」すると、モデルは <code>src/price.js</code> を読んだあと自分でロックを外してファイルを書き換えてしまいます。",
           "モード切替の前に <code>confirm()</code> を挟みます。モデルが <code>exit_plan_mode({ summary })</code> で計画を出すと、ツールは <code>summary</code> をユーザーへ提示して確認を求めます。<code>confirm()</code> が <code>true</code> を返したときだけ <code>state.mode = \"build\"</code> に切り替え、拒否されたら <code>\"plan\"</code> のまま拒否理由をツール結果として返します。",
+          "<code>exit_plan_mode</code> はツール、<code>planMode</code> は拡張です。違いは誰が呼び出すかです。ツールは <code>agentLoop</code> の <code>tools</code> に入れ、名前・説明・パラメータが毎ターンモデルに送られ、モデルが呼ぶと決めたときだけ実行されます。拡張は <code>createHarness</code> に登録し、モデルはその存在を知らず、Harness が各イベントポイントで必ず呼び出します。そのため、計画がいつ固まったか、承認を求めるかはモデルがツールで伝え、各書き込みを実行してよいかは拡張が判断します。両者は同じ <code>harness.state</code> を通じて連携します。ツールが <code>state.mode</code> を書き、拡張がそれを読みます。",
           "自分のコードで「実行」を押すと画面に本物の確認ダイアログが出ます。「拒否」と「許可」をそれぞれ試し、「Harness」タブでターンごとのモード推移を見比べてみましょう。「提出」チェックでは模擬ユーザーが両方の経路をテストします。"
         ],
         "task": [
@@ -2851,7 +2852,7 @@
         "title": "総合：計画し、承認を得てから実行する",
         "goal": "Plan Mode・exit_plan_mode 承認・update_plan タスクリストを 1 つの createPlanHarness にまとめ、読み取り専用探索から承認・計画通りの編集とテストまで通しで動かす。",
         "body": [
-          "前提：第 2.1〜2.3 課。この章で作った 3 つの部品を 1 つの <code>createPlanHarness</code> に組み上げます。ツールの JSON Schema と書き込みコマンド正規表現は用意済みなので、2 つの拡張と 2 つのツールの <code>execute</code> を実装します。腕試しをしたい場合は「グレーのガイドを隠す」を押し、詰まったら戻せます。",
+          "前提：第 2.1〜2.3 課。この章で作った 3 つの部品を 1 つの <code>createPlanHarness</code> に組み上げます。ツールの JSON Schema と書き込みコマンド正規表現は用意済みなので、2 つの拡張と 2 つのツールの <code>execute</code> を実装します。2 つの拡張がルールを守らせ、2 つのツールでモデルが状態を進め、すべて同じ <code>state</code> を共有します。腕試しをしたい場合は「グレーのガイドを隠す」を押し、詰まったら戻せます。",
           "スターターは <code>extensions</code> が空で、2 つのツールも仮実装です。「スターターを実行」すると、Agent は計画も確認も飛ばしていきなり <code>src/cart.js</code> を書き換え、テスト追加も落とします。",
           "組み上げたら「実行」を押し、確認ダイアログで「許可」を選んだあと「Harness」タブでターンごとに辿りましょう。最初の数ターンは <code>plan</code> モードで読み取り専用探索、承認を得ると <code>build</code> へ切り替わり、タスクリストが 3/3 まで進みます。"
         ],

@@ -2788,6 +2788,7 @@
           "前置：第 2.1 課（Plan Mode）與《從零寫一個 coding agent》第 5.2 課（<code>confirm()</code> 確認視窗）。",
           "如果模型自己就能切出 Plan Mode，唯讀門禁就成了擺設。起始程式碼的 <code>exit_plan_mode</code> 工具直接把 <code>state.mode</code> 改成 <code>\"build\"</code>，根本沒問人。點「執行起始程式碼」，模型先讀了 <code>src/price.js</code>，隨後自己解鎖並直接把檔案改掉了。",
           "把模式切換卡在 <code>confirm()</code> 上：模型呼叫 <code>exit_plan_mode({ summary })</code> 送出方案，工具把 <code>summary</code> 交給使用者確認。只有 <code>confirm()</code> 回傳 <code>true</code> 時才把 <code>state.mode</code> 改成 <code>\"build\"</code>；使用者拒絕時保持 <code>\"plan\"</code>，把拒絕原因作為工具結果交回模型。",
+          "<code>exit_plan_mode</code> 是工具，<code>planMode</code> 是擴充，差別在於誰來呼叫。工具放進 <code>agentLoop</code> 的 <code>tools</code>，名稱、描述和參數每輪都送給模型，只有模型決定呼叫時才執行；擴充註冊到 <code>createHarness</code>，模型不知道它存在，Harness 在每個事件點都會呼叫它。所以方案什麼時候想好、要不要申請批准，由模型透過工具發起；每次寫入操作能不能執行，由擴充把關。兩者靠同一份 <code>harness.state</code> 配合：工具寫 <code>state.mode</code>，擴充讀它。",
           "點「執行」跑你自己的程式碼時，頁面會跳出真實的確認視窗，可以分別點「拒絕」和「同意」，再到「Harness」頁籤依輪次看模式怎麼變化。「送出」檢查會用模擬使用者把兩條路徑都測一遍。"
         ],
         "task": [
@@ -2851,7 +2852,7 @@
         "title": "綜合：先規劃、核准後再執行",
         "goal": "把 Plan Mode、exit_plan_mode 人工審批與 update_plan 任務清單拼成完整的 createPlanHarness，讓 Agent 先唯讀探索、獲准後再依清單完成修改與測試。",
         "body": [
-          "前置：第 2.1～2.3 課。這一課把本章寫過的三塊拼進同一個 <code>createPlanHarness</code>：工具的 JSON Schema 和寫指令正規表示式已經寫好，你要補上兩條擴充和兩個工具的 <code>execute</code> 實作。想檢驗自己，可以先點「隱藏灰色提示」，卡住了再打開。",
+          "前置：第 2.1～2.3 課。這一課把本章寫過的三塊拼進同一個 <code>createPlanHarness</code>：工具的 JSON Schema 和寫指令正規表示式已經寫好，你要補上兩條擴充和兩個工具的 <code>execute</code> 實作。兩條擴充負責執行規則，兩個工具讓模型推進狀態，它們共用同一份 <code>state</code>。想檢驗自己，可以先點「隱藏灰色提示」，卡住了再打開。",
           "起始程式碼裡 <code>extensions</code> 是空的，兩個工具也只是預留實作。點「執行起始程式碼」，Agent 不規劃也不問確認，直接改了 <code>src/cart.js</code>，把補測試的步驟也漏掉了。",
           "拼好之後點「執行」，先在確認視窗裡點「同意」，再到「Harness」頁籤依輪次翻看：前幾輪在 <code>plan</code> 模式下唯讀探索，獲准之後切到 <code>build</code>，隨後任務清單一步步推進到 3/3 全部完成。"
         ],
