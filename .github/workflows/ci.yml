@@ -34,6 +34,9 @@ jobs:
       - name: Prepare runtime
         run: pnpm prepare:runtime
 
+      - name: Format lessons check
+        run: pnpm format:lessons --check
+
       - name: Lint
         run: pnpm lint
 

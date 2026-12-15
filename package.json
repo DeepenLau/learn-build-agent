@@ -1,7 +1,7 @@
 {
   "name": "learn-build-agent",
   "version": "0.1.0",
-  "description": "Agent Lab — Interactive browser-based TypeScript courses for building AI Agents and Coding Agents from scratch, in 20 languages.",
+  "description": "Agent Lab — Interactive browser-based TypeScript courses for building AI Agents, Coding Agents, and Agent Harnesses from scratch, in 6 languages.",
   "license": "MIT",
   "private": true,
   "repository": {
@@ -27,7 +27,9 @@
     "typecheck": "next typegen && tsc --noEmit -p .",
     "format:lessons": "node scripts/format-lessons.mjs",
     "prepare:runtime": "node scripts/prepare-runtime.mjs",
-    "test": "pnpm prepare:runtime && tsx --test tests/*.test.ts"
+    "smoke:ui": "node scripts/smoke-browser.mjs",
+    "test": "pnpm prepare:runtime && tsx --test tests/*.test.ts",
+    "verify": "pnpm prepare:runtime && pnpm format:lessons --check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
