@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useDefaultLayout } from 'react-resizable-panels';
-import { AlignLeftIcon, ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, BotIcon, DownloadIcon, EyeIcon, FilePlusIcon, KeyboardIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon, XIcon } from 'lucide-react';
+import { AlignLeftIcon, ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, BotIcon, CircleHelpIcon, DownloadIcon, EyeIcon, FilePlusIcon, KeyboardIcon, PlayIcon, RotateCcwIcon, SendIcon, SquareIcon, XIcon } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { BrandHome } from '@/components/brand-mark';
@@ -17,6 +18,7 @@ import type { LessonNavItem, LessonTranslation, ProvidedOverlay } from '@/i18n/t
 import { cn } from '@/lib/utils';
 import { setRunnerMessages, startRun, warmUpRunner } from '@/lib/lessons/client';
 import { catalogHref, courseData, getLesson, lessonHref } from '@/lib/lessons/catalog';
+import type { ChapterProblem } from '@/lib/lessons/course-data';
 import { downloadMiniAgentZip } from '@/lib/lessons/export/bundle';
 import { formatCode, FormatError } from '@/lib/lessons/format';
 import { getRealModelConfig } from '@/lib/lessons/model-settings';
@@ -86,7 +88,7 @@ export function LessonWorkspace({
   codeStrings?: CodeStringMaps | null;
   runtime?: CourseRuntimeLocale | null;
   /** 本课是一章的第一课时，这一章要解决的问题；其余课时为 null。 */
-  chapterProblem?: string | null;
+  chapterProblem?: ChapterProblem | null;
 }) {
   const { messages } = useI18n();
   const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
@@ -115,7 +117,7 @@ function Workspace({
   codeComments?: Record<string, string> | null;
   codeStrings?: CodeStringMaps | null;
   runtime?: CourseRuntimeLocale | null;
-  chapterProblem?: string | null;
+  chapterProblem?: ChapterProblem | null;
 }) {
   const { messages, t } = useI18n();
   const wm = messages.workspace;
@@ -501,7 +503,7 @@ function Header({
   );
 }
 
-function LessonText({ lesson, chapterProblem, saved, guess, onGuess, onHint, nextId }: { lesson: Lesson; chapterProblem?: string | null; saved: SavedLesson; guess: number | null; onGuess: (i: number) => void; onHint: () => void; nextId?: string }) {
+function LessonText({ lesson, chapterProblem, saved, guess, onGuess, onHint, nextId }: { lesson: Lesson; chapterProblem?: ChapterProblem | null; saved: SavedLesson; guess: number | null; onGuess: (i: number) => void; onHint: () => void; nextId?: string }) {
   const { locale, messages, t } = useI18n();
   const wm = messages.workspace;
   const p = lesson.predict;
@@ -510,11 +512,28 @@ function LessonText({ lesson, chapterProblem, saved, guess, onGuess, onHint, nex
   const projectLink = useProjectLink();
   return (
     <article className="px-7 pt-6 pb-10 text-sm leading-relaxed">
-      <div className="text-xs text-muted-foreground">{lesson.chapter} · {lesson.num}</div>
+      <div className="text-xs text-muted-foreground">
+        {lesson.chapter} · {lesson.num}
+        {chapterProblem && !chapterProblem.first && (
+          <Popover>
+            <PopoverTrigger
+              openOnHover
+              delay={150}
+              aria-label={wm.chapterProblemAria}
+              className="ms-1 inline-flex size-5 cursor-pointer items-center justify-center rounded-sm align-middle hover:bg-muted hover:text-foreground"
+            >
+              <CircleHelpIcon className="size-3.5" />
+            </PopoverTrigger>
+            <PopoverContent align="start" className="max-w-[calc(100vw-2rem)] text-[13px] leading-relaxed">
+              <p><span className="font-medium">{wm.chapterProblemLabel}</span>{chapterProblem.text}</p>
+            </PopoverContent>
+          </Popover>
+        )}
+      </div>
       <h1 className="mt-1 mb-3.5 text-2xl leading-snug font-medium tracking-tight">{lesson.title}</h1>
-      {chapterProblem && (
+      {chapterProblem?.first && (
         <p className="mb-3 text-[13px] text-muted-foreground">
-          <span className="font-medium text-foreground">{wm.chapterProblemLabel}</span>{chapterProblem}
+          <span className="font-medium text-foreground">{wm.chapterProblemLabel}</span>{chapterProblem.text}
         </p>
       )}
       <div className="mb-4 rounded-e-md border-s-[3px] border-primary bg-primary-soft px-3 py-2 text-primary-soft-foreground">{lesson.goal}</div>

@@ -304,6 +304,7 @@
     "modelTipReal": "実モデルでの実行を推奨：{why}",
     "addedFilesPrefix": "このレッスンからプロジェクトに ",
     "chapterProblemLabel": "この章で解決する問題：",
+    "chapterProblemAria": "この章で解決する問題を表示",
     "addedFilesSeparator": "、",
     "addedFilesSuffix": " が追加されます。",
     "openFileInProject": "「プロジェクト」タブでこのファイルを開く",

@@ -304,6 +304,7 @@
     "modelTipReal": "Recommended to run with a real model: {why}",
     "addedFilesPrefix": "Starting in this lesson, the project adds ",
     "chapterProblemLabel": "What this chapter solves: ",
+    "chapterProblemAria": "Show what this chapter solves",
     "addedFilesSeparator": ", ",
     "addedFilesSuffix": ".",
     "openFileInProject": "Open this file in Project",

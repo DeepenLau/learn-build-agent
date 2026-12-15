@@ -304,6 +304,7 @@
     "modelTipReal": "Se recomienda ejecutar tu código con el modelo real: {why}",
     "addedFilesPrefix": "A partir de esta lección, el proyecto añade ",
     "chapterProblemLabel": "Qué resuelve este capítulo: ",
+    "chapterProblemAria": "Ver qué resuelve este capítulo",
     "addedFilesSeparator": ", ",
     "addedFilesSuffix": ".",
     "openFileInProject": "Abrir este archivo en «Proyecto»",

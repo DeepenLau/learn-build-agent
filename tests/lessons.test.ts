@@ -1365,7 +1365,7 @@ test('门禁：旧课程真实轨迹不泄漏 sharedPrefixBytes，且全部开�
   }
 });
 
-test('门禁：章节 goal 一句话说清问题，不超过 35 字、不带句末标点；只在每章第一课开头显示', () => {
+test('门禁：章节 goal 一句话说清问题，不超过 35 字、不带句末标点；每章第一课开头完整显示，其余课时只给悬停入口', () => {
   for (const course of Object.values(courseData)) {
     for (const chapter of course.chapters) {
       const where = `${course.id} 第 ${chapter.n} 章`;
@@ -1380,8 +1380,8 @@ test('门禁：章节 goal 一句话说清问题，不超过 35 字、不带句�
       const ids = chapter.lessons.flatMap(([, , id]) => (id ? [id] : []));
       ids.forEach((id, i) => {
         const shown = chapterProblemFor(course.chapters, id);
-        const expected = i === 0 && typeof chapter.n === 'number' && chapter !== capstone ? chapter.goal : null;
-        assert.equal(shown, expected, `${course.id} ${id}：章节问题显示不对`);
+        const expected = typeof chapter.n === 'number' && chapter !== capstone ? { text: chapter.goal, first: i === 0 } : null;
+        assert.deepEqual(shown, expected, `${course.id} ${id}：章节问题显示不对`);
       });
     }
   }

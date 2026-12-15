@@ -1,7 +1,7 @@
 import type { Course } from '@/lib/courses';
 import { courses as sourceCourses } from '@/lib/courses';
 import { courseData } from '@/lib/lessons/catalog';
-import { chapterProblemFor } from '@/lib/lessons/course-data';
+import { chapterProblemFor, type ChapterProblem } from '@/lib/lessons/course-data';
 import type { ChapterOutline, CourseId, Lesson } from '@/lib/lessons/types';
 import { findLineCommentIndex, translateCodeComments } from './code-comments';
 import { pickCodeStrings, translateCodeStrings, type CodeStringMaps } from './code-strings';
@@ -129,7 +129,7 @@ export async function getLocalizedLessonTranslation(
   codeComments: Record<string, string> | null;
   codeStrings: CodeStringMaps | null;
   runtime: CourseRuntimeLocale | null;
-  chapterProblem: string | null;
+  chapterProblem: ChapterProblem | null;
 }> {
   const [overlay, runtimePack] = await Promise.all([
     getLessonOverlay(locale),
