@@ -1387,6 +1387,7 @@ export const GUEST_RUNTIME = String.raw`
 
   var fileChanges = function () { return courseExt && courseExt.changes ? courseExt.changes() : null; };
   globalThis.__lessonTrace = function () { return JSON.stringify(trace); };
+  globalThis.__lessonFiles = function () { return JSON.stringify(fileChanges()); };
   globalThis.__lessonSnapshot = function () {
     return JSON.stringify({ logs: logs, trace: trace, calls: Math.min(calls, activeCap), results: state.results, current: state.current, files: fileChanges() });
   };

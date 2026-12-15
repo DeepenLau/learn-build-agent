@@ -219,8 +219,8 @@ function Workspace({
     setTab((cur) => (mode === 'run' ? (cur === 'session' && lesson.sessionFile ? 'session' : cur === 'harness' && lesson.harnessTab ? 'harness' : 'output') : 'checks'));
     if (mode === 'run') setRunCount((n) => n + 1);
     setTraceFrom(mode === 'run' ? 'run' : 'check');
-    const buffer: { lines: LogLine[]; frame: number; trace: TraceStep[] | null; traceFrame: number } = { lines: [], frame: 0, trace: null, traceFrame: 0 };
-    if (mode === 'run') { setRun(null); setLive(null); setLiveTrace(null); }
+    const buffer: { lines: LogLine[]; frame: number; trace: TraceStep[] | null; traceFrame: number; files: FileChanges | null; filesFrame: number } = { lines: [], frame: 0, trace: null, traceFrame: 0, files: null, filesFrame: 0 };
+    if (mode === 'run') { setRun(null); setLive(null); setLiveTrace(null); setFileChanges(null); setProjectSide('after'); }
     const onLog = mode === 'run' ? (line: LogLine) => {
       buffer.lines.push(line);
       buffer.frame ||= requestAnimationFrame(() => { buffer.frame = 0; setLive(buffer.lines.slice()); });
@@ -228,6 +228,11 @@ function Workspace({
     const onTrace = mode === 'run' ? (trace: TraceStep[]) => {
       buffer.trace = trace;
       buffer.traceFrame ||= requestAnimationFrame(() => { buffer.traceFrame = 0; setLiveTrace(buffer.trace); });
+    } : undefined;
+    // 运行中项目文件的改动也边跑边显示；中途停止或出错时，留下最后一份
+    const onFiles = mode === 'run' ? (files: FileChanges) => {
+      buffer.files = files;
+      buffer.filesFrame ||= requestAnimationFrame(() => { buffer.filesFrame = 0; setFileChanges(buffer.files); });
     } : undefined;
     const askUser = mode === 'run' && !fromStarter && !!lesson.askUser;
     const onConfirm = askUser ? (question: string) => new Promise<boolean>((resolve) => {
@@ -245,13 +250,14 @@ function Workspace({
       checks: mode === 'submit' ? lesson.checks.map((c) => ({ label: c.label, src: c.src ?? c.test.toString() })) : undefined,
       askUser,
       runtime,
-    }, onLog, onTrace, onConfirm);
+    }, { onLog, onTrace, onFiles, onConfirm });
     stopRef.current = stop;
     const reply = await result;
     stopRef.current = null;
     setAsk(null);
     cancelAnimationFrame(buffer.frame);
     cancelAnimationFrame(buffer.traceFrame);
+    cancelAnimationFrame(buffer.filesFrame);
     setLive(null);
     setLiveTrace(null);
     setRunning(null);
@@ -266,8 +272,7 @@ function Workspace({
         ? { status: 'timeout', logs: reply.outcome.logs, trace: reply.outcome.trace, calls: reply.outcome.calls, ms: reply.outcome.ms }
         : { status: reply.outcome.error ? 'error' : 'ok', error: reply.outcome.error, logs: reply.outcome.logs, trace: reply.outcome.trace, calls: reply.outcome.calls, ms: reply.outcome.ms };
       setRun(view.status === 'failure' ? view : { ...view, fromStarter, real });
-      setFileChanges(reply.kind === 'outcome' && reply.outcome.mode === 'run' ? reply.outcome.files ?? null : null);
-      setProjectSide('after');
+      setFileChanges(reply.kind === 'outcome' && reply.outcome.mode === 'run' ? reply.outcome.files ?? null : buffer.files);
       if (!fromStarter && view.status === 'error' && view.error?.line) setErrorLine(view.error.line);
       if (fromStarter) setSaved((s) => ({ ...s, ran: true }));
       return;
@@ -340,7 +345,7 @@ function Workspace({
         >
           <EditorSplit
             output={<ResultPanel tab={tab} onTab={setTab} running={running} run={run} live={live} liveTrace={liveTrace} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} course={lesson.course} pinned={pinned} onUnpin={() => { setPinnedName(null); setTab((cur) => (cur === 'provided' ? 'output' : cur)); }}
-              project={hasProject && <ProjectPanel course={lesson.course} start={projectStart} after={projectAfter} side={projectSide} onSide={setProjectSide} selected={projectFile} onSelect={setProjectFile} />}
+              project={hasProject && <ProjectPanel course={lesson.course} start={projectStart} after={projectAfter} live={running === 'run'} side={projectSide} onSide={setProjectSide} selected={projectFile} onSelect={setProjectFile} />}
               projectChanges={projectAfter?.filter((f) => f.status).length}
               onStarterReal={realOn ? () => void execute('run', true, true) : undefined}
               harness={lesson.harnessTab && <HarnessPanel key={runCount} snapshots={harnessSnaps} running={running === 'run'} hasRun={run !== null} />}

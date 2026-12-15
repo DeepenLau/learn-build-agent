@@ -57,9 +57,9 @@ function factorySource(js: string, exportsList: string[]) {
 }
 
 /** 在一个全新的 QuickJS 环境里运行一次课时代码或一组检查。 */
-/** onLog：「运行」时每输出一条就回调一次，界面可以边跑边显示。onTrace：「运行」时轨迹有变化就回调，最多每 TRACE_EVERY_MS 一次。 */
+/** onLog：「运行」时每输出一条就回调一次，界面可以边跑边显示。onTrace / onFiles：「运行」时轨迹或项目文件改动有变化就回调，最多每 TRACE_EVERY_MS 一次。 */
 /** onConfirm：askUser 时，沙箱里的 confirm(question) 交给它，等学员点完再接着跑；等待的时间不算进运行时限。 */
-export async function runLesson(request: RunRequest, hooks: { onLog?: (line: LogLine) => void; onTrace?: (trace: TraceStep[]) => void; onConfirm?: (question: string) => Promise<boolean> } = {}): Promise<RunOutcome> {
+export async function runLesson(request: RunRequest, hooks: { onLog?: (line: LogLine) => void; onTrace?: (trace: TraceStep[]) => void; onFiles?: (files: FileChanges) => void; onConfirm?: (question: string) => Promise<boolean> } = {}): Promise<RunOutcome> {
   const QuickJS = await loadEngine();
   const started = Date.now();
   let deadline = started + request.timeMs;
@@ -210,16 +210,24 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
     const call = vm.evalCode(`__lessonRun(${payload})`, 'host.js');
     if (call.error) { const err = vm.dump(call.error); call.error.dispose(); throw new Error(String(err?.message ?? err)); }
     const promise = call.value;
-    // 轨迹里的步骤会被后来的结果补全（比如工具结果、模型回复），所以每次交出整份快照，内容没变就不交
+    // 轨迹里的步骤会被后来的结果补全（比如工具结果、模型回复），所以每次交出整份快照，内容没变就不交。项目文件改动同样整份交出
     const onTrace = request.mode === 'run' ? hooks.onTrace : undefined;
-    let traceAt = 0, lastTrace = '';
-    const flushTrace = () => {
-      if (!onTrace || Date.now() - traceAt < TRACE_EVERY_MS) return;
-      traceAt = Date.now();
+    const onFiles = request.mode === 'run' ? hooks.onFiles : undefined;
+    const live = !!(onTrace || onFiles);
+    let liveAt = 0, lastTrace = '', lastFiles = '';
+    const flushLive = () => {
+      if (!live || Date.now() - liveAt < TRACE_EVERY_MS) return;
+      liveAt = Date.now();
       snapshotting = true;
       try {
-        const text = evalJson('__lessonTrace()', 'host.js') as string;
-        if (text !== lastTrace) { lastTrace = text; onTrace(JSON.parse(text)); }
+        if (onTrace) {
+          const text = evalJson('__lessonTrace()', 'host.js') as string;
+          if (text !== lastTrace) { lastTrace = text; onTrace(JSON.parse(text)); }
+        }
+        if (onFiles) {
+          const text = evalJson('__lessonFiles()', 'host.js') as string;
+          if (text !== lastFiles) { lastFiles = text; const files = JSON.parse(text) as FileChanges | null; if (files) onFiles(files); }
+        }
       } catch { /* 取不到就等下一次 */ } finally { snapshotting = false; }
     };
     try {
@@ -227,7 +235,7 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
         if (!asking && Date.now() > deadline) break;
         const jobs = runtime.executePendingJobs(64);
         if (jobs.error) { jobs.error.dispose(); if (!asking && Date.now() > deadline) break; }
-        flushTrace();
+        flushLive();
         const state = vm.getPromiseState(promise);
         if (state.type === 'fulfilled') {
           const text = vm.getString(state.value); state.value.dispose();
@@ -241,7 +249,7 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
         if (state.type === 'rejected') { const err = vm.dump(state.error); state.error.dispose(); throw new Error(String(err?.message ?? err)); }
         if (!runtime.hasPendingJob()) {
           await new Promise<void>((resolve) => {
-            const t = setTimeout(done, asking ? 1000 : Math.max(1, Math.min(deadline - Date.now() + 1, onTrace ? TRACE_EVERY_MS : 1000)));
+            const t = setTimeout(done, asking ? 1000 : Math.max(1, Math.min(deadline - Date.now() + 1, live ? TRACE_EVERY_MS : 1000)));
             function done() { clearTimeout(t); if (wake === done) wake = undefined; resolve(); }
             wake = done;
           });

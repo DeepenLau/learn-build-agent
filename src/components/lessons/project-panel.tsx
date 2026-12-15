@@ -9,7 +9,7 @@ import { buildTree, diffFileLines, splitLines, type FileStatus, type ProjectFile
 import type { CourseId } from '@/lib/lessons/types';
 import { escapeHtml, highlightLines } from './highlight';
 
-// 「项目」页签：左边 shop 项目的目录树，右边只读查看文件。运行过以后可以切到「运行后」，看 Agent 改了哪些文件、改了哪几行
+// 「项目」页签：左边 shop 项目的目录树，右边只读查看文件。运行中和运行过以后可以切到「运行中 / 运行后」，看 Agent 改了哪些文件、改了哪几行
 
 export type ProjectSide = 'start' | 'after';
 
@@ -29,15 +29,17 @@ const renderLines = (path: string, text: string) => (/\.(c|m)?js$|\.json$/.test(
 interface ProjectPanelProps {
   course?: CourseId;
   start: ProjectFile[];
-  /** 上一次运行之后的文件，没运行过是 null。 */
+  /** 上一次运行之后的文件，没运行过是 null。运行中是到目前为止的文件。 */
   after: ProjectFile[] | null;
+  /** 正在运行：after 还会变。 */
+  live?: boolean;
   side: ProjectSide;
   onSide: (side: ProjectSide) => void;
   selected: string | null;
   onSelect: (path: string) => void;
 }
 
-export function ProjectPanel({ course = 'coding-agent', start, after, side, onSide, selected, onSelect }: ProjectPanelProps) {
+export function ProjectPanel({ course = 'coding-agent', start, after, live = false, side, onSide, selected, onSelect }: ProjectPanelProps) {
   const { messages, t } = useI18n();
   const pm = messages.project;
   const displayPath = (path: string) => courseDisplayPath(path, course);
@@ -56,7 +58,7 @@ export function ProjectPanel({ course = 'coding-agent', start, after, side, onSi
           <div role="group" aria-label={pm.sideGroupAria} className="flex rounded-md border p-0.5">
             {(['start', 'after'] as const).map((s) => (
               <button key={s} type="button" aria-pressed={side === s} onClick={() => onSide(s)} className="rounded-sm px-2 py-0.5 hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground">
-                {s === 'start' ? pm.sideStart : pm.sideAfter}
+                {s === 'start' ? pm.sideStart : live ? pm.sideLive : pm.sideAfter}
               </button>
             ))}
           </div>
@@ -64,6 +66,7 @@ export function ProjectPanel({ course = 'coding-agent', start, after, side, onSi
         <span className="min-w-0 truncate">
           {!after ? pm.descInitial
             : !showAfter ? pm.descStart
+            : live ? (changed.length ? t(pm.descLive, { count: changed.length }) : pm.descLiveUnchanged)
             : changed.length ? t(pm.descChanged, { count: changed.length }) : pm.descUnchanged}
         </span>
         <select

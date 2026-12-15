@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import { compileLesson } from './compile';
-import { runLesson, type LogLine, type RunRequest } from './runner';
+import { runLesson, type FileChanges, type LogLine, type RunRequest } from './runner';
 import type { TraceStep } from './types';
 
 export type WorkerRequest =
@@ -31,12 +31,13 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   try {
     const onLog = (line: LogLine) => self.postMessage({ id, log: line });
     const onTrace = (trace: TraceStep[]) => self.postMessage({ id, trace });
+    const onFiles = (files: FileChanges) => self.postMessage({ id, files });
     const onConfirm = (question: string) => new Promise<boolean>((resolve) => {
       const qid = nextQid++;
       answers.set(qid, resolve);
       self.postMessage({ id, confirm: { qid, question } });
     });
-    self.postMessage({ id, outcome: await runLesson({ ...request, js: compiled.js }, { onLog, onTrace, onConfirm }) });
+    self.postMessage({ id, outcome: await runLesson({ ...request, js: compiled.js }, { onLog, onTrace, onFiles, onConfirm }) });
   } catch (error) {
     self.postMessage({ id, failure: error instanceof Error ? error.message : String(error) });
   }

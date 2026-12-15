@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { compileLesson } from '../src/lib/lessons/compile';
-import { runLesson } from '../src/lib/lessons/runner';
+import { runLesson, type FileChanges } from '../src/lib/lessons/runner';
 import type { TraceStep } from '../src/lib/lessons/types';
 
 test('「运行」进行中，轨迹边跑边交出来：能看到还在运行的命令，最后一份和结果一致', async () => {
@@ -29,4 +29,18 @@ test('「提交」的检查不交实时轨迹', async () => {
     { onTrace: () => count++ },
   );
   assert.equal(count, 0);
+});
+
+test('「运行」进行中，项目文件改动边跑边交出来：中途能看到已写的文件，还没写的不在里面', async () => {
+  const compiled = compileLesson('async function main() { fs.writeFileSync("src/first.js", "1"); await runCommand("sleep 0.5"); fs.writeFileSync("src/second.js", "2"); }');
+  if (!compiled.ok) throw new Error(compiled.message);
+  const snapshots: FileChanges[] = [];
+  const out = await runLesson(
+    { mode: 'run', js: compiled.js, exports: ['main'], provides: ['fs', 'runCommand'], course: 'agent-harness', timeMs: 5000 },
+    { onFiles: (files) => snapshots.push(files) },
+  );
+  const has = (files: FileChanges, name: string) => Object.keys(files.changed).some((p) => p.endsWith('/' + name));
+  const midway = snapshots.find((f) => has(f, 'first.js') && !has(f, 'second.js'));
+  assert.ok(midway, `中途应该有一份只含 first.js 的改动，实际交出 ${snapshots.length} 份`);
+  assert.ok(out.mode === 'run' && out.files && has(out.files, 'second.js'), '最后的结果里有 second.js');
 });
