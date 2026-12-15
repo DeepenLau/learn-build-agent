@@ -303,6 +303,7 @@
     "modelTipMock": "Se recomienda ejecutar tu código con el modelo simulado: {why}",
     "modelTipReal": "Se recomienda ejecutar tu código con el modelo real: {why}",
     "addedFilesPrefix": "A partir de esta lección, el proyecto añade ",
+    "chapterProblemLabel": "Qué resuelve este capítulo: ",
     "addedFilesSeparator": ", ",
     "addedFilesSuffix": ".",
     "openFileInProject": "Abrir este archivo en «Proyecto»",

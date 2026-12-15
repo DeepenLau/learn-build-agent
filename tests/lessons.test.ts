@@ -5,6 +5,7 @@ import { format } from 'prettier';
 import { compileLesson } from '../src/lib/lessons/compile';
 import { PRETTIER_OPTIONS } from '../src/lib/lessons/format';
 import { courseData } from '../src/lib/lessons/catalog';
+import { chapterProblemFor } from '../src/lib/lessons/course-data';
 import { lessonOrder, lessons } from '../src/lib/lessons/curriculum';
 import { parsePractice, realign, referenceOf } from '../src/lib/lessons/practice';
 import { clearLesson, loadLesson, saveLesson, type SavedLesson } from '../src/lib/lessons/progress';
@@ -1359,5 +1360,27 @@ test('门禁：旧课程真实轨迹不泄漏 sharedPrefixBytes，且全部开�
       snaps.map((_, i) => i + 1),
       `${l.num} (${l.id}) 的 Harness 页签轮次编号应从 1 连续递增`,
     );
+  }
+});
+
+test('门禁：章节 goal 一句话说清问题，不超过 35 字、不带句末标点；只在每章第一课开头显示', () => {
+  for (const course of Object.values(courseData)) {
+    for (const chapter of course.chapters) {
+      const where = `${course.id} 第 ${chapter.n} 章`;
+      // 英文单词和数字按一个字算，空格不计，和目录页一行的视觉长度大致对应
+      const size = [...chapter.goal.replace(/[A-Za-z0-9][A-Za-z0-9.-]*/g, 'W').replace(/\s/g, '')].length;
+      assert.ok(size <= 35, `${where} 的 goal 超过 35 字（${size}）：${chapter.goal}`);
+      assert.ok(!/[。.！？!?]$/.test(chapter.goal), `${where} 的 goal 不要带句末标点：${chapter.goal}`);
+    }
+    const numbered = course.chapters.filter((ch) => typeof ch.n === 'number');
+    const capstone = numbered[numbered.length - 1];
+    for (const chapter of course.chapters) {
+      const ids = chapter.lessons.flatMap(([, , id]) => (id ? [id] : []));
+      ids.forEach((id, i) => {
+        const shown = chapterProblemFor(course.chapters, id);
+        const expected = i === 0 && typeof chapter.n === 'number' && chapter !== capstone ? chapter.goal : null;
+        assert.equal(shown, expected, `${course.id} ${id}：章节问题显示不对`);
+      });
+    }
   }
 });

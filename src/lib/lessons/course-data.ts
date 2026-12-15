@@ -15,3 +15,14 @@ export function defineCourse(id: CourseId, chapters: ChapterOutline[], data: Rec
   const order = chapters.flatMap((chapter) => chapter.lessons.flatMap(([, , key]) => (key && lessons[key] ? [key] : [])));
   return { id, chapters, lessons, order };
 }
+
+/**
+ * 每章第一节已上线课时的开头，显示这一章要解决的问题（章节 goal）。
+ * 结业（最后一个编号章）只有需求和检查，选修（编号不是数字）各课互不相关，这两类不显示。
+ */
+export function chapterProblemFor(chapters: ChapterOutline[], lessonId: string): string | null {
+  const numbered = chapters.filter((chapter) => typeof chapter.n === 'number');
+  const capstone = numbered[numbered.length - 1];
+  const chapter = numbered.find((ch) => ch.lessons.find(([, , id]) => id)?.[2] === lessonId);
+  return chapter && chapter !== capstone ? chapter.goal : null;
+}

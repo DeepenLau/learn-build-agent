@@ -75,6 +75,7 @@ export function LessonWorkspace({
   codeComments,
   codeStrings,
   runtime,
+  chapterProblem,
 }: {
   courseId: CourseId;
   lessonId: string;
@@ -84,6 +85,8 @@ export function LessonWorkspace({
   codeComments?: Record<string, string> | null;
   codeStrings?: CodeStringMaps | null;
   runtime?: CourseRuntimeLocale | null;
+  /** 本课是一章的第一课时，这一章要解决的问题；其余课时为 null。 */
+  chapterProblem?: string | null;
 }) {
   const { messages } = useI18n();
   const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
@@ -94,7 +97,7 @@ export function LessonWorkspace({
   );
   if (!lesson) return null;
   if (!isClient) return <div className="flex h-dvh items-center justify-center text-sm text-muted-foreground">{messages.common.loadingLesson}</div>;
-  return <Workspace lesson={lesson} navItems={navItems} providedOverlay={providedOverlay} codeComments={codeComments} codeStrings={codeStrings} runtime={runtime} />;
+  return <Workspace lesson={lesson} navItems={navItems} providedOverlay={providedOverlay} codeComments={codeComments} codeStrings={codeStrings} runtime={runtime} chapterProblem={chapterProblem} />;
 }
 
 function Workspace({
@@ -104,6 +107,7 @@ function Workspace({
   codeComments,
   codeStrings,
   runtime,
+  chapterProblem,
 }: {
   lesson: Lesson;
   navItems?: Record<string, LessonNavItem>;
@@ -111,6 +115,7 @@ function Workspace({
   codeComments?: Record<string, string> | null;
   codeStrings?: CodeStringMaps | null;
   runtime?: CourseRuntimeLocale | null;
+  chapterProblem?: string | null;
 }) {
   const { messages, t } = useI18n();
   const wm = messages.workspace;
@@ -331,7 +336,7 @@ function Workspace({
       <div className="flex h-dvh flex-col bg-background text-foreground">
         <Header lesson={lesson} navItems={navItems} passed={passed} prevId={prevId} nextId={nextId} />
         <SplitLayout
-          lessonPane={<LessonText lesson={lesson} saved={saved} guess={guess} onGuess={setGuess} onHint={() => setSaved((s) => ({ ...s, hints: Math.min(lesson.hints.length, s.hints + 1) }))} nextId={nextId} />}
+          lessonPane={<LessonText lesson={lesson} chapterProblem={chapterProblem} saved={saved} guess={guess} onGuess={setGuess} onHint={() => setSaved((s) => ({ ...s, hints: Math.min(lesson.hints.length, s.hints + 1) }))} nextId={nextId} />}
         >
           <EditorSplit
             output={<ResultPanel tab={tab} onTab={setTab} running={running} run={run} live={live} liveTrace={liveTrace} checks={checks} traceFrom={traceFrom} onTraceFrom={setTraceFrom} course={lesson.course} pinned={pinned} onUnpin={() => { setPinnedName(null); setTab((cur) => (cur === 'provided' ? 'output' : cur)); }}
@@ -491,7 +496,7 @@ function Header({
   );
 }
 
-function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson: Lesson; saved: SavedLesson; guess: number | null; onGuess: (i: number) => void; onHint: () => void; nextId?: string }) {
+function LessonText({ lesson, chapterProblem, saved, guess, onGuess, onHint, nextId }: { lesson: Lesson; chapterProblem?: string | null; saved: SavedLesson; guess: number | null; onGuess: (i: number) => void; onHint: () => void; nextId?: string }) {
   const { locale, messages, t } = useI18n();
   const wm = messages.workspace;
   const p = lesson.predict;
@@ -502,6 +507,11 @@ function LessonText({ lesson, saved, guess, onGuess, onHint, nextId }: { lesson:
     <article className="px-7 pt-6 pb-10 text-sm leading-relaxed">
       <div className="text-xs text-muted-foreground">{lesson.chapter} · {lesson.num}</div>
       <h1 className="mt-1 mb-3.5 text-2xl leading-snug font-medium tracking-tight">{lesson.title}</h1>
+      {chapterProblem && (
+        <p className="mb-3 text-[13px] text-muted-foreground">
+          <span className="font-medium text-foreground">{wm.chapterProblemLabel}</span>{chapterProblem}
+        </p>
+      )}
       <div className="mb-4 rounded-e-md border-s-[3px] border-primary bg-primary-soft px-3 py-2 text-primary-soft-foreground">{lesson.goal}</div>
       {lesson.modelTip && (
         <p className="mb-3 flex items-start gap-1.5 text-[13px] text-muted-foreground">

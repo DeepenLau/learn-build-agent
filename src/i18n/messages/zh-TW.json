@@ -303,6 +303,7 @@
     "modelTipMock": "建議用模擬模型執行你的程式碼：{why}",
     "modelTipReal": "建議用真實模型執行你的程式碼：{why}",
     "addedFilesPrefix": "從這一課起，專案裡多了 ",
+    "chapterProblemLabel": "本章要解決的問題：",
     "addedFilesSeparator": "、",
     "addedFilesSuffix": "。",
     "openFileInProject": "在「專案」裡開啟這個檔案",

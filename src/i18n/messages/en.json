@@ -303,6 +303,7 @@
     "modelTipMock": "Recommended to run with the mock model: {why}",
     "modelTipReal": "Recommended to run with a real model: {why}",
     "addedFilesPrefix": "Starting in this lesson, the project adds ",
+    "chapterProblemLabel": "What this chapter solves: ",
     "addedFilesSeparator": ", ",
     "addedFilesSuffix": ".",
     "openFileInProject": "Open this file in Project",
