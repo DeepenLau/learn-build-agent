@@ -2589,9 +2589,9 @@
         "body": [
           "On each turn, the model only sees what is inside that request. <code>harness.state</code> (current mode, files already read, plan progress) lives in the Harness outside the loop, where the model cannot read it, so the Harness has to include it in every request. In lesson 2.1 (Plan Mode), this reminder is how the model knows it can only read files and cannot edit them.",
           "There are three places you could put that state:<ul><li>In the system prompt <code>instructions</code>: it sits at the very start of the request. Provider prompt caches match by prefix, so changing the front causes everything after it to miss the cache on every turn. Lesson 4.1 measures this.</li><li>Pushed into persistent <code>input</code> (what the starter code does): each turn adds another reminder. By turn 3, the history holds 3 reminders with 2 of them stale, so the model sees conflicting states and wastes tokens.</li><li>Appended only to the end of the current request via <code>transformContext</code>: everything before it stays identical to the previous turn so the cache hits, the model sees one current state, persistent history stays clean, and the tail sits closest to where the model starts generating.</li></ul>",
-          "Prerequisite: Build a Coding Agent from Scratch, lesson 4.3 (context compaction). Both courses use <code>transformContext</code>, with one difference: the coding-agent loop overwrites its stored <code>input</code> with the returned array, whereas this course's <code>agentLoop</code> uses the return value for the current request only and leaves persistent history untouched. Open \"Provided\" above to inspect <code>agentLoop</code> and <code>createHarness</code>.",
-          "Click \"Run starter\" first. Check the reminder count in Output, then open Trace and inspect the raw request for the last turn: a <code>&lt;system-reminder&gt;</code> follows every file read, and only the one at the very end is current. The mock model reads one file per turn, 3 turns in total; a real model may read both files in one turn and finish in 2, leaving one reminder fewer.",
-          "Have <code>transformContext</code> return a new array with the latest state appended at the tail. On each turn the model sees one fresh reminder, the system prompt stays fixed, and zero reminders leak into persistent <code>input</code>."
+          "Persistent <code>input</code> is the array <code>main</code> passes to <code>agentLoop</code>. It lives only in memory for this run, and each turn appends the model reply and tool results to it. Before every model request, <code>agentLoop</code> calls <code>transformContext(input)</code> and builds this request from the return value; <code>createHarness</code> in turn calls each extension's <code>transformContext(input, state)</code> in registration order, passing <code>harness.state</code> as the second argument. So <code>tailReminder</code> only has to return a new array: the reminder goes into this one request and never into persistent <code>input</code>, so the next turn's rebuilt request simply does not have it, and nothing needs deleting.",
+          "Prerequisite: Build a Coding Agent from Scratch, lesson 4.3 (context compaction). The coding-agent loop replaces persistent <code>input</code> with what <code>transformContext</code> returns; this course's <code>agentLoop</code> does not. Open \"Provided\" above to inspect <code>agentLoop</code> and <code>createHarness</code>.",
+          "Click \"Run starter\" first. Check the reminder count in Output, then open Trace and inspect the raw request for the last turn: a <code>&lt;system-reminder&gt;</code> follows every file read, and only the one at the very end is current. The mock model reads one file per turn, 3 turns in total; a real model may read both files in one turn and finish in 2, leaving one reminder fewer."
         ],
         "task": [
           "Update <code>tailReminder(input, state)</code> so it never mutates the incoming <code>input</code> array.",
@@ -2602,11 +2602,11 @@
           "Put the reminder at the end of the array, not the beginning, so existing messages stay in order."
         ],
         "api": [
-          "Composer from 0.1; starting in this lesson it also chains transformContext handlers in registration order.",
+          "Composer from 0.1; starting in this lesson it also chains each extension's transformContext(input, state) in registration order, passing harness.state as the second argument.",
           "Provided loop; transformContext's return value applies only to the current request and never replaces persistent input.",
           "Provided tool for reading files in the billing project."
         ],
-        "after": "Open the raw requests for turn 2 and later in Trace: the stale reminder from the previous turn is gone, those turns show \"-1 trimmed\" after the title, each request ends with a single reminder reflecting the latest readFiles, and persistent history holds 0 reminders. Editing the request view instead of writing temporary state into history is also what makes prefix stability work in Chapter 4.",
+        "after": "Open the raw requests for turn 2 and later in Trace: each request ends with a single reminder reflecting the latest readFiles, and persistent history holds 0 reminders. The \"-1 trimmed\" after those turn titles comes from Trace comparing each request with the previous one item by item: last turn's reminder never entered persistent input, so the rebuilt request does not contain it. Editing the request view instead of writing temporary state into history is also what makes prefix stability work in Chapter 4.",
         "tryNext": "Move the reminder in tailReminder to the front of the array and watch how the added and trimmed counts change on each turn in Trace.",
         "checks": [
           "Does not mutate the incoming input array",
@@ -2937,7 +2937,7 @@
           "Composer from 0.1; this lesson stores loaded skill names in harness.state.loadedSkills.",
           "Provided file reader and model loop."
         ],
-        "after": "Inspect Trace again: instructions is identical across all 3 turns, load_skill loads only tax-rules and never touches invoice-format, the model reads references/tax-table.md via baseDir to calculate 825 cents for CA, and harness.state.loadedSkills records [\"tax-rules\"].",
+        "after": "Inspect Trace again: instructions is identical across every turn, load_skill loads only tax-rules and never touches invoice-format, the model reads references/tax-table.md via baseDir to calculate 825 cents for CA, and harness.state.loadedSkills records [\"tax-rules\"].",
         "tryNext": "Replace CA with OR or NY in the user prompt inside main and see how the model uses the same tax table for tax-exempt or different-rate states.",
         "checks": [
           "load_skill returns the skill body and baseDir and throws on unknown skills",
@@ -3317,7 +3317,7 @@
           "Approval, checklist, on-demand skill, and isolated parallel merge tools from 2.2, 2.3, 3.2, and 6.2.",
           "Helpers for loading AGENTS.md, building a fixed system prompt, scanning skills, snapshotting base files, and running the full test suite."
         ],
-        "after": "Your mini-harness works end to end: the system prompt loads AGENTS.md and the skill index, the prefix stays stable across all 8 turns with zero drops, Plan Mode blocks unapproved writes, and two parallel workers edit in isolated overlays before a three-way merge with zero pre-merge base mutations. Your custom policy blocks the console.log write, the clean-context reviewer catches the missing 0 clamp and edge-case test in applyCoupon, and after the fix all 13/13 tests pass. A real model may follow AGENTS.md up front or clamp on the first try; all five Submit checks use the mock model so every gate and policy gets verified.",
+        "after": "Your mini-harness works end to end: the system prompt loads AGENTS.md and the skill index, the prefix stays stable across every turn with zero drops, Plan Mode blocks unapproved writes, and two parallel workers edit in isolated overlays before a three-way merge with zero pre-merge base mutations. Your custom policy blocks the console.log write, the clean-context reviewer catches the missing 0 clamp and edge-case test in applyCoupon, and after the fix all 13/13 tests pass. A real model may follow AGENTS.md up front or clamp on the first try; all five Submit checks use the mock model so every gate and policy gets verified.",
         "tryNext": "Run again and click \"Reject\" to confirm zero edits, or add another rule of your own to customPolicy (for example blocking test.skip in test/ or edits to package.json).",
         "modelTipWhy": "Try your assembled mini-harness with a real model to see it handle the refactor; the mock model reliably exercises every gate and your custom policy.",
         "checks": [
@@ -3524,6 +3524,9 @@
     }
   },
   "codeComments": {
+    "input 就是 main 传进来的数组，整次运行都往它后面追加，这就是持久 input": "input is the array main passed in; the whole run appends to it, and that is persistent input",
+    "工具调用和结果追加到持久 input，下一轮请求从它重新生成": "Tool calls and results are appended to persistent input; the next request is rebuilt from it",
+    "这个数组就是持久 input，agentLoop 每轮往它后面追加": "This array is persistent input; agentLoop appends to it every turn",
     "TODO：这里把整个响应对象都返回了": "TODO: returns the entire response object here",
     "回复的文字在 output_text 里": "Reply text is in output_text",
     "TODO：模型不知道你想要多长的回答": "TODO: the model doesn't know how long an answer you want",

@@ -2589,9 +2589,9 @@
         "body": [
           "En cada turno el modelo solo ve lo que viaja en esa petición. <code>harness.state</code> (el modo actual, los archivos ya leídos, el avance del plan) vive en el Harness fuera del bucle, donde el modelo no puede verlo, así que el Harness debe incluirlo en cada petición. En la lección 2.1 (Plan Mode), este recordatorio es la forma en que el modelo sabe que solo puede leer archivos y no editarlos.",
           "Hay tres sitios donde poner ese estado:<ul><li>En el prompt del sistema <code>instructions</code>: va al principio de toda la petición. La caché de prompt de los proveedores coincide por prefijo, así que cambiar el inicio hace que todo lo posterior falle la caché en cada turno. La lección 4.1 mide esto directamente.</li><li>Con <code>push</code> en el <code>input</code> persistente (lo que hace el código inicial): añade un recordatorio más en cada turno. Al llegar al turno 3 el historial acumula 3 recordatorios, 2 de ellos obsoletos, así que el modelo recibe estados contradictorios y malgasta tokens.</li><li>Al final solo de la petición actual mediante <code>transformContext</code>: todo lo anterior queda idéntico al turno previo y la caché acierta, el modelo ve un único estado vigente, el historial persistente queda limpio y el final está lo más cerca posible de donde el modelo empieza a generar.</li></ul>",
-          "Requisito previo: Construye un coding agent desde cero, lección 4.3 (compactación de contexto). Ambos cursos usan <code>transformContext</code>, pero con un matiz: en el otro curso el bucle sustituye el <code>input</code> guardado por el valor devuelto, mientras que aquí <code>agentLoop</code> usa el valor devuelto solo para la petición actual y deja intacto el historial persistente. Abre «Proporcionado» arriba para ver <code>agentLoop</code> y <code>createHarness</code>.",
-          "Pulsa primero «Ejecutar código inicial», mira el contador de recordatorios en Salida y abre en Traza la petición sin formato del último turno: después de cada lectura de archivo hay un <code>&lt;system-reminder&gt;</code>, y solo el del final está al día. El modelo simulado lee un archivo por turno, 3 turnos en total; un modelo real puede leer los dos archivos en un mismo turno y terminar en 2, con un recordatorio menos.",
-          "Haz que <code>transformContext</code> devuelva un arreglo nuevo con el estado más reciente al final. En cada turno el modelo verá un único recordatorio vigente, el prompt del sistema no cambiará y el <code>input</code> persistente quedará limpio."
+          "El <code>input</code> persistente es el arreglo que <code>main</code> pasa a <code>agentLoop</code>. Solo vive en memoria durante esta ejecución, y en cada turno se le añaden al final la respuesta del modelo y los resultados de las herramientas. Antes de cada petición al modelo, <code>agentLoop</code> llama a <code>transformContext(input)</code> y arma la petición con lo que devuelve; <code>createHarness</code>, a su vez, llama al <code>transformContext(input, state)</code> de cada extensión en orden de registro y le pasa <code>harness.state</code> como segundo argumento. Por eso a <code>tailReminder</code> le basta con devolver un arreglo nuevo: el recordatorio entra solo en esta petición y nunca en el <code>input</code> persistente, así que la petición del turno siguiente, que se vuelve a armar, ya no lo trae y no hace falta borrar nada.",
+          "Requisito previo: Construye un coding agent desde cero, lección 4.3 (compactación de contexto). En el otro curso el bucle sustituye el <code>input</code> persistente por lo que devuelve <code>transformContext</code>; el <code>agentLoop</code> de este curso no lo hace. Abre «Proporcionado» arriba para ver <code>agentLoop</code> y <code>createHarness</code>.",
+          "Pulsa primero «Ejecutar código inicial», mira el contador de recordatorios en Salida y abre en Traza la petición sin formato del último turno: después de cada lectura de archivo hay un <code>&lt;system-reminder&gt;</code>, y solo el del final está al día. El modelo simulado lee un archivo por turno, 3 turnos en total; un modelo real puede leer los dos archivos en un mismo turno y terminar en 2, con un recordatorio menos."
         ],
         "task": [
           "Modifica <code>tailReminder(input, state)</code> para que nunca mute el arreglo <code>input</code> recibido.",
@@ -2602,11 +2602,11 @@
           "Coloca el recordatorio al final del arreglo y no al principio para mantener el orden de los mensajes previos."
         ],
         "api": [
-          "Compositor de 0.1; desde esta lección también encadena transformContext en orden de registro.",
+          "Compositor de 0.1; desde esta lección también encadena el transformContext(input, state) de cada extensión en orden de registro y le pasa harness.state como segundo argumento.",
           "Bucle proporcionado; el valor de transformContext se aplica solo a la petición actual sin sobrescribir el input persistente.",
           "Herramienta proporcionada para leer archivos del proyecto billing."
         ],
-        "after": "Abre ahora en Traza las peticiones sin formato del turno 2 en adelante: el recordatorio viejo desapareció, esos turnos muestran «-1 recortados» junto al título, cada petición acaba con un único recordatorio actualizado con readFiles y el historial persistente tiene 0 recordatorios. Modificar solo la vista de petición sin meter estado temporal en el historial es además la base para estabilizar el prefijo en el capítulo 4.",
+        "after": "Abre ahora en Traza las peticiones sin formato del turno 2 en adelante: cada petición acaba con un único recordatorio actualizado con readFiles y el historial persistente tiene 0 recordatorios. El «-1 recortados» junto al título de esos turnos sale de que Traza compara cada petición con la anterior elemento por elemento: el recordatorio del turno anterior nunca entró en el input persistente, así que la petición rearmada no lo incluye. Modificar solo la vista de petición sin meter estado temporal en el historial es además la base para estabilizar el prefijo en el capítulo 4.",
         "tryNext": "Mueve el recordatorio de tailReminder al inicio del arreglo y observa en Traza cómo cambian los contadores de elementos nuevos y recortados en cada turno.",
         "checks": [
           "No muta el arreglo input recibido",
@@ -2937,7 +2937,7 @@
           "Compositor de 0.1; en esta lección guarda las skills cargadas en harness.state.loadedSkills.",
           "Herramienta de lectura de archivos y bucle del modelo."
         ],
-        "after": "Vuelve a abrir Traza: instructions es idéntico en los 3 turnos, load_skill solo cargó tax-rules sin tocar invoice-format, el modelo leyó references/tax-table.md mediante baseDir para calcular 825 céntimos para CA y harness.state.loadedSkills registró [\"tax-rules\"].",
+        "after": "Vuelve a abrir Traza: instructions es idéntico en todos los turnos, load_skill solo cargó tax-rules sin tocar invoice-format, el modelo leyó references/tax-table.md mediante baseDir para calcular 825 céntimos para CA y harness.state.loadedSkills registró [\"tax-rules\"].",
         "tryNext": "Cambia CA por OR o NY en la pregunta del usuario dentro de main y observa cómo usa la misma tabla fiscal para estados exentos o con otra tasa.",
         "checks": [
           "load_skill devuelve cuerpo y baseDir, y falla si la skill no existe",
@@ -3317,7 +3317,7 @@
           "Herramientas de aprobación, lista de tareas, skills bajo demanda y fusión paralela aislada de 2.2, 2.3, 3.2 y 6.2.",
           "Helpers para cargar AGENTS.md, armar el prompt fijo del sistema, escanear skills, tomar la base y ejecutar todos los tests."
         ],
-        "after": "Tu mini-harness funciona de punta a punta: el prompt del sistema carga AGENTS.md y el índice de skills, el prefijo se mantiene estable durante los 8 turnos sin caer ni una vez, Plan Mode bloquea escrituras sin permiso y dos subagentes paralelos editan en overlays antes de la fusión a tres bandas con cero cambios previos en la base. Tu política bloquea el console.log, el revisor en contexto limpio detecta que falta el límite en 0 y el test de applyCoupon, y tras arreglarlo pasan los 13/13 tests. Con un modelo real puede que siga AGENTS.md desde el principio o acote a la primera; las cinco comprobaciones usan el modelo simulado para verificar cada puerta y tu política.",
+        "after": "Tu mini-harness funciona de punta a punta: el prompt del sistema carga AGENTS.md y el índice de skills, el prefijo se mantiene estable en todos los turnos sin caer ni una vez, Plan Mode bloquea escrituras sin permiso y dos subagentes paralelos editan en overlays antes de la fusión a tres bandas con cero cambios previos en la base. Tu política bloquea el console.log, el revisor en contexto limpio detecta que falta el límite en 0 y el test de applyCoupon, y tras arreglarlo pasan los 13/13 tests. Con un modelo real puede que siga AGENTS.md desde el principio o acote a la primera; las cinco comprobaciones usan el modelo simulado para verificar cada puerta y tu política.",
         "tryNext": "Vuelve a ejecutar y pulsa «Rechazar» para verificar cero cambios, o añade otra regla propia a customPolicy (por ejemplo prohibir test.skip en test/ o cambios en package.json).",
         "modelTipWhy": "Prueba tu mini-harness con un modelo real para ver si completa la refactorización; el modelo simulado dispara de forma estable todas las puertas y tu política.",
         "checks": [
@@ -3524,6 +3524,9 @@
     }
   },
   "codeComments": {
+    "input 就是 main 传进来的数组，整次运行都往它后面追加，这就是持久 input": "input es el arreglo que pasó main; toda la ejecución le va añadiendo elementos, y eso es el input persistente",
+    "工具调用和结果追加到持久 input，下一轮请求从它重新生成": "Las llamadas a herramientas y sus resultados se añaden al input persistente; la siguiente petición se arma de nuevo a partir de él",
+    "这个数组就是持久 input，agentLoop 每轮往它后面追加": "Este arreglo es el input persistente; agentLoop le añade elementos en cada turno",
     "TODO：这里把整个响应对象都返回了": "TODO: aquí se devolvió todo el objeto de respuesta",
     "回复的文字在 output_text 里": "El texto de la respuesta está en output_text",
     "TODO：模型不知道你想要多长的回答": "TODO: el modelo no sabe qué longitud de respuesta quieres",

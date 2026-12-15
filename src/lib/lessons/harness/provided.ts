@@ -8,6 +8,7 @@ async function agentLoop(options: {
   maxSteps?: number;
   beforeToolCall?: (call: { toolName: string; input: any }) => any;
 }) {
+  // input 就是 main 传进来的数组，整次运行都往它后面追加，这就是持久 input
   const { tools, input, maxSteps = 20 } = options;
   for (let step = 0; step < maxSteps; step++) {
     const schemas = tools.map(({ name, description, parameters }) => ({
@@ -46,6 +47,7 @@ async function agentLoop(options: {
       } catch (error: any) {
         output = "Error: " + error.message;
       }
+      // 工具调用和结果追加到持久 input，下一轮请求从它重新生成
       input.push(call, {
         type: "function_call_output",
         call_id: call.call_id,

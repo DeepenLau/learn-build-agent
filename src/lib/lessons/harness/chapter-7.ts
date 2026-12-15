@@ -36,7 +36,7 @@ export const harnessChapter7: Record<string, LessonData> = {
       '别忘了在 <code>createHarness</code> 之后设置 <code>harness.state.mode = "plan"</code>，并在调用 <code>createReviewGate(requirement, baseFiles)</code> 前先用 <code>readProjectFiles()</code> 记下重构前的基线。',
       '检查 <code>edit</code> 的新内容时，要把 <code>call.input.edits</code> 里每一项的 <code>newText</code> 拼起来一起判断是否含 <code>console.log(</code>；<code>write</code> 则检查 <code>call.input.content</code>。',
     ],
-    after: 'mini-harness 已经跑通：系统提示词带上了 AGENTS.md 和技能索引，8 轮请求前缀保持稳定，没有一次回退；Plan Mode 拦住了未批准的写入；两个并行子 Agent 在各自 overlay 里改完后再三方合并，合并前基线零改动。你写的策略拦下了带 console.log 的写入，独立审查子 Agent 只看需求与 diff 找出了 applyCoupon 缺 0 下限保护和边界测试的问题，打回修好后 13/13 测试全绿。换真实模型时，模型可能一开始就照着 AGENTS.md 不写 console.log，或者一次写全边界保护；五项检查统一用模拟模型跑，确保每条门禁和策略都能测到。',
+    after: 'mini-harness 已经跑通：系统提示词带上了 AGENTS.md 和技能索引，每轮请求的前缀保持稳定，没有一次回退；Plan Mode 拦住了未批准的写入；两个并行子 Agent 在各自 overlay 里改完后再三方合并，合并前基线零改动。你写的策略拦下了带 console.log 的写入，独立审查子 Agent 只看需求与 diff 找出了 applyCoupon 缺 0 下限保护和边界测试的问题，打回修好后 13/13 测试全绿。换真实模型时，模型可能一开始就照着 AGENTS.md 不写 console.log，或者一次写全边界保护；五项检查统一用模拟模型跑，确保每条门禁和策略都能测到。',
     tryNext: '再运行一次，在确认框里点「拒绝」验证零改动；也可以往 customPolicy 里再加一条你自己的规则，比如禁止在 test/ 里写入 test.skip 或禁止修改 package.json。',
     modelTip: {
       prefer: 'real',

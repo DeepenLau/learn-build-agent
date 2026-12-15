@@ -259,7 +259,7 @@ async function main() {
       '先写 <code>const loaded: string[] = state.loadedSkills ?? [];</code>，判断 <code>!loaded.includes(skill.name)</code> 后再更新 <code>state.loadedSkills</code>。',
       '返回结果里带上 <code>skill.baseDir</code> 和 <code>skill.body</code>，这样模型可以把 <code>references/tax-table.md</code> 拼到 <code>baseDir</code> 下面。',
     ],
-    after: '再点开「轨迹」：3 轮请求的 instructions 完全相同，load_skill 只加载了 tax-rules，没有加载 invoice-format。模型通过 baseDir 读到了 references/tax-table.md，算出 CA 的 825 分税额，harness.state.loadedSkills 也记下了 ["tax-rules"]。',
+    after: '再点开「轨迹」：各轮请求的 instructions 完全相同，load_skill 只加载了 tax-rules，没有加载 invoice-format。模型通过 baseDir 读到了 references/tax-table.md，算出 CA 的 825 分税额，harness.state.loadedSkills 也记下了 ["tax-rules"]。',
     tryNext: '把 main 里用户问题中的 CA 换成 OR 或 NY，运行看看模型怎么用同一张税率表算出免税或不同税率的税额。',
     harnessTab: true,
     file: 'load-skill.ts',

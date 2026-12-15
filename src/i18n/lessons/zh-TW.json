@@ -2589,9 +2589,9 @@
         "body": [
           "模型每一輪只看得到本次請求裡的內容。<code>harness.state</code>（目前模式、已讀檔案、計畫進度）存在迴圈外面的 Harness 裡，模型看不到，Harness 必須每輪把它放進請求裡。到了第 2.1 課的 Plan Mode，模型就是靠這條提醒知道自己目前只能讀檔案、不能修改。",
           "把狀態放進請求有三個地方可選：<ul><li>寫進系統提示詞 <code>instructions</code>：它排在整次請求最前面。服務商的提示詞快取依前綴比對，開頭每輪都變，後面的全部內容每輪都無法命中快取。第 4.1 課會專門量測這件事。</li><li>直接 <code>push</code> 進持久 <code>input</code>（起始程式碼的做法）：每輪多一條提醒。到第 3 輪時，歷史裡會留著 3 條提醒，其中 2 條已經過期，模型看到互相衝突的狀態，也浪費 token。</li><li>用 <code>transformContext</code> 只拼在本次請求尾端：前面所有內容和上一輪完全一致，快取能命中；模型只看到一條最新狀態，持久對話保持乾淨；尾端也離模型開始生成最近。</li></ul>",
-          "前置：《從零寫一個 coding agent》第 4.3 課（壓縮上下文）。兩門課都用 <code>transformContext</code>，但行為不同：那門課的迴圈會用回傳值取代原來的 <code>input</code>，本課的 <code>agentLoop</code> 只把回傳值用於這一次模型請求，持久對話保持原樣。點開上方「已提供」裡的 <code>agentLoop</code> 和 <code>createHarness</code>，可以看到這兩處實作。",
-          "先點「執行起始程式碼」，看輸出面板裡的提醒計數，再切到「軌跡」點開最後一輪的原始請求，能看到每次讀完檔案都夾著一條 <code>&lt;system-reminder&gt;</code>，只有最末尾那條是最新的。模擬模型每輪讀一個檔案，一共 3 輪；真實模型可能一輪同時讀兩個檔案，只跑 2 輪，提醒也少一條。",
-          "讓 <code>transformContext</code> 回傳一個新陣列，把最新狀態拼在尾端，模型每輪只看到一條最新提醒，系統提示詞不變，持久 <code>input</code> 裡也不留任何提醒。"
+          "持久 <code>input</code> 就是 <code>main</code> 傳給 <code>agentLoop</code> 的那個陣列，只存在這次執行的記憶體裡，模型回覆和工具結果每輪追加到它後面。每次請求模型前，<code>agentLoop</code> 先呼叫 <code>transformContext(input)</code>，拿回傳值組成這一次的請求；<code>createHarness</code> 再依註冊順序呼叫各擴充的 <code>transformContext(input, state)</code>，第二個參數就是 <code>harness.state</code>。所以 <code>tailReminder</code> 回傳一個新陣列就夠了：提醒只進這一次請求，從不進持久 <code>input</code>，下一輪重新產生請求時自然沒有它，不用特地刪除。",
+          "前置：《從零寫一個 coding agent》第 4.3 課（壓縮上下文）。那門課的迴圈會用 <code>transformContext</code> 的回傳值取代持久 <code>input</code>，本課的 <code>agentLoop</code> 不取代。點開上方「已提供」裡的 <code>agentLoop</code> 和 <code>createHarness</code>，可以看到這兩處實作。",
+          "先點「執行起始程式碼」，看輸出面板裡的提醒計數，再切到「軌跡」點開最後一輪的原始請求，能看到每次讀完檔案都夾著一條 <code>&lt;system-reminder&gt;</code>，只有最末尾那條是最新的。模擬模型每輪讀一個檔案，一共 3 輪；真實模型可能一輪同時讀兩個檔案，只跑 2 輪，提醒也少一條。"
         ],
         "task": [
           "修改 <code>tailReminder(input, state)</code>：不要修改傳入的 <code>input</code> 陣列。",
@@ -2602,11 +2602,11 @@
           "把提醒放在陣列尾端而不是開頭，保持前面已有的訊息順序不變。"
         ],
         "api": [
-          "0.1 寫過的組合器；從這一課起額外依序鏈式組合 transformContext。",
+          "0.1 寫過的組合器；從這一課起還依註冊順序串起各擴充的 transformContext(input, state)，第二個參數是 harness.state。",
           "已提供的迴圈；transformContext 的回傳值只用於本次請求，不覆蓋持久 input。",
           "已提供，讀取 billing 專案裡的檔案。"
         ],
-        "after": "現在點開「軌跡」裡第 2 輪及之後各輪的原始請求：上一輪的舊提醒已經消失，這些輪次標題後面都會顯示「裁掉 1」，每次請求尾端只有一條反映最新 readFiles 的提醒，持久對話裡的提醒條數是 0。只改請求檢視、不往歷史裡塞臨時狀態，也是第 4 章保持前綴穩定的前提。",
+        "after": "現在點開「軌跡」裡第 2 輪及之後各輪的原始請求：每次請求尾端只有一條反映最新 readFiles 的提醒，持久對話裡的提醒條數是 0。這些輪次標題後面的「裁掉 1」，是軌跡拿這一輪請求和上一輪逐項對照得出的：上一輪那條提醒沒進持久 input，這一輪重新產生請求時就沒有它。只改請求檢視、不往歷史裡塞臨時狀態，也是第 4 章保持前綴穩定的前提。",
         "tryNext": "把 tailReminder 改成把提醒放在陣列開頭，再看軌跡裡每一輪的「新增」和「裁掉」發生了什麼變化。",
         "checks": [
           "不修改傳入的 input 陣列",
@@ -2937,7 +2937,7 @@
           "0.1 寫過的組合器；本課把已載入技能名存在 harness.state.loadedSkills 裡。",
           "已提供的讀檔工具與模型迴圈。"
         ],
-        "after": "再點開「軌跡」：3 輪請求的 instructions 完全相同，load_skill 只載入了 tax-rules，沒有載入 invoice-format。模型透過 baseDir 讀到了 references/tax-table.md，算出 CA 的 825 分稅額，harness.state.loadedSkills 也記下了 [\"tax-rules\"]。",
+        "after": "再點開「軌跡」：各輪請求的 instructions 完全相同，load_skill 只載入了 tax-rules，沒有載入 invoice-format。模型透過 baseDir 讀到了 references/tax-table.md，算出 CA 的 825 分稅額，harness.state.loadedSkills 也記下了 [\"tax-rules\"]。",
         "tryNext": "把 main 裡使用者問題中的 CA 換成 OR 或 NY，執行看看模型怎麼用同一張稅率表算出免稅或不同稅率的稅額。",
         "checks": [
           "load_skill 回傳技能內文與 baseDir，未知技能回報錯誤",
@@ -3317,7 +3317,7 @@
           "2.2、2.3、3.2、6.2 寫過的審批、任務清單、按需技能與隔離並行合併工具。",
           "載入 AGENTS.md、拼固定系統提示詞、掃描技能索引、拍基線快照與跑全量測試。"
         ],
-        "after": "mini-harness 已經跑通：系統提示詞帶上了 AGENTS.md 與技能索引，8 輪請求前綴保持穩定，沒有一次回退；Plan Mode 攔住了未核准的寫入；兩個並行子 Agent 在各自 overlay 裡改完後再三方合併，合併前基線零改動。你寫的策略攔下了帶 console.log 的寫入，獨立審查子 Agent 只看需求與 diff 找出了 applyCoupon 缺 0 下限保護與邊界測試的問題，打回修好後 13/13 測試全綠。換真實模型時，模型可能一開始就照著 AGENTS.md 不寫 console.log，或者一次寫全邊界保護；五項檢查統一用模擬模型跑，確保每條門禁與策略都能測到。",
+        "after": "mini-harness 已經跑通：系統提示詞帶上了 AGENTS.md 與技能索引，每輪請求的前綴保持穩定，沒有一次回退；Plan Mode 攔住了未核准的寫入；兩個並行子 Agent 在各自 overlay 裡改完後再三方合併，合併前基線零改動。你寫的策略攔下了帶 console.log 的寫入，獨立審查子 Agent 只看需求與 diff 找出了 applyCoupon 缺 0 下限保護與邊界測試的問題，打回修好後 13/13 測試全綠。換真實模型時，模型可能一開始就照著 AGENTS.md 不寫 console.log，或者一次寫全邊界保護；五項檢查統一用模擬模型跑，確保每條門禁與策略都能測到。",
         "tryNext": "再執行一次，在確認視窗裡點「拒絕」驗證零改動；也可以往 customPolicy 裡再加一條你自己的規則，例如禁止在 test/ 裡寫入 test.skip 或禁止修改 package.json。",
         "modelTipWhy": "換真實模型試試組裝好的 mini-harness 能否走完重構；模擬模型會穩定觸發每條門禁與自訂策略。",
         "checks": [
@@ -3524,6 +3524,9 @@
     }
   },
   "codeComments": {
+    "input 就是 main 传进来的数组，整次运行都往它后面追加，这就是持久 input": "input 就是 main 傳進來的陣列，整次執行都往它後面追加，這就是持久 input",
+    "工具调用和结果追加到持久 input，下一轮请求从它重新生成": "工具呼叫和結果追加到持久 input，下一輪請求從它重新產生",
+    "这个数组就是持久 input，agentLoop 每轮往它后面追加": "這個陣列就是持久 input，agentLoop 每輪往它後面追加",
     "TODO：这里把整个响应对象都返回了": "TODO：這裡把整個回應物件都回傳了",
     "回复的文字在 output_text 里": "回覆的文字在 output_text 裡",
     "TODO：模型不知道你想要多长的回答": "TODO：模型不知道你想要多長的回答",
