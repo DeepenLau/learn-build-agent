@@ -2590,7 +2590,7 @@
           "En cada turno el modelo solo ve lo que viaja en esa petición. <code>harness.state</code> (el modo actual, los archivos ya leídos, el avance del plan) vive en el Harness fuera del bucle, donde el modelo no puede verlo, así que el Harness debe incluirlo en cada petición. En la lección 2.1 (Plan Mode), este recordatorio es la forma en que el modelo sabe que solo puede leer archivos y no editarlos.",
           "Hay tres sitios donde poner ese estado:<ul><li>En el prompt del sistema <code>instructions</code>: va al principio de toda la petición. La caché de prompt de los proveedores coincide por prefijo, así que cambiar el inicio hace que todo lo posterior falle la caché en cada turno. La lección 4.1 mide esto directamente.</li><li>Con <code>push</code> en el <code>input</code> persistente (lo que hace el código inicial): añade un recordatorio más en cada turno. Al llegar al turno 3 el historial acumula 3 recordatorios, 2 de ellos obsoletos, así que el modelo recibe estados contradictorios y malgasta tokens.</li><li>Al final solo de la petición actual mediante <code>transformContext</code>: todo lo anterior queda idéntico al turno previo y la caché acierta, el modelo ve un único estado vigente, el historial persistente queda limpio y el final está lo más cerca posible de donde el modelo empieza a generar.</li></ul>",
           "Requisito previo: Construye un coding agent desde cero, lección 4.3 (compactación de contexto). Ambos cursos usan <code>transformContext</code>, pero con un matiz: en el otro curso el bucle sustituye el <code>input</code> guardado por el valor devuelto, mientras que aquí <code>agentLoop</code> usa el valor devuelto solo para la petición actual y deja intacto el historial persistente. Abre «Proporcionado» arriba para ver <code>agentLoop</code> y <code>createHarness</code>.",
-          "Pulsa primero «Ejecutar código inicial», mira el contador de recordatorios en Salida y abre en Traza la petición sin formato del turno 3: verás 3 bloques <code>&lt;system-reminder&gt;</code> incrustados en el historial.",
+          "Pulsa primero «Ejecutar código inicial», mira el contador de recordatorios en Salida y abre en Traza la petición sin formato del último turno: después de cada lectura de archivo hay un <code>&lt;system-reminder&gt;</code>, y solo el del final está al día. El modelo simulado lee un archivo por turno, 3 turnos en total; un modelo real puede leer los dos archivos en un mismo turno y terminar en 2, con un recordatorio menos.",
           "Haz que <code>transformContext</code> devuelva un arreglo nuevo con el estado más reciente al final. En cada turno el modelo verá un único recordatorio vigente, el prompt del sistema no cambiará y el <code>input</code> persistente quedará limpio."
         ],
         "task": [
@@ -2606,7 +2606,7 @@
           "Bucle proporcionado; el valor de transformContext se aplica solo a la petición actual sin sobrescribir el input persistente.",
           "Herramienta proporcionada para leer archivos del proyecto billing."
         ],
-        "after": "Abre ahora en Traza las peticiones sin formato de los turnos 2 y 3: el recordatorio viejo desapareció, cada petición acaba con un único recordatorio actualizado con readFiles y el historial persistente tiene 0 recordatorios. Modificar solo la vista de petición sin meter estado temporal en el historial es además la base para estabilizar el prefijo en el capítulo 4.",
+        "after": "Abre ahora en Traza las peticiones sin formato del turno 2 en adelante: el recordatorio viejo desapareció, esos turnos muestran «-1 recortados» junto al título, cada petición acaba con un único recordatorio actualizado con readFiles y el historial persistente tiene 0 recordatorios. Modificar solo la vista de petición sin meter estado temporal en el historial es además la base para estabilizar el prefijo en el capítulo 4.",
         "tryNext": "Mueve el recordatorio de tailReminder al inicio del arreglo y observa en Traza cómo cambian los contadores de elementos nuevos y recortados en cada turno.",
         "checks": [
           "No muta el arreglo input recibido",
@@ -2641,7 +2641,7 @@
           "Herramientas base de archivos sobre el proyecto billing en memoria."
         ],
         "after": "Ahora cada edit o write incluye en línea el resultado del test del módulo correspondiente. Al olvidarse el 1 -, el modelo ve el fallo dentro del propio edit, corrige la fórmula y pasa el test. En la siguiente lección verás por qué el feedback de un solo módulo no basta para detectar regresiones en otros módulos.",
-        "tryNext": "Abre Traza y despliega las llamadas a edit de los turnos 2 y 3 para comparar la salida de tests fallida con la exitosa.",
+        "tryNext": "Abre Traza, busca la llamada a edit cuyos tests fallaron y la que pasó, y compara la salida de tests de cada una. Si el modelo acertó al primer intento, solo verás la que pasó.",
         "checks": [
           "Tras edit/write ejecuta solo el test del módulo correspondiente, adjunta la salida y marca isError en true si falla",
           "No ejecuta tests para read, llamadas con error previo ni archivos sin test asociado",
@@ -2803,7 +2803,7 @@
           "Proporcionado; la lista tools se mantiene igual en los modos Plan y Build."
         ],
         "after": "Ahora pasar de Plan a Build exige aprobación humana: al rechazar, state.mode sigue en plan y el modelo no toca el código; al aprobar, pasa a build, planMode deja pasar edit y la lista tools no cambia en ningún turno.",
-        "tryNext": "Pulsa «Ejecutar» y elige primero «Rechazar»; vuelve a ejecutar y elige «Aprobar», comparando el modo de los turnos 2 y 3 en la pestaña Harness.",
+        "tryNext": "Pulsa «Ejecutar» y elige primero «Rechazar»; vuelve a ejecutar y elige «Aprobar», y compara en la pestaña Harness el modo del turno que sigue al diálogo en cada ejecución.",
         "checks": [
           "Mantiene Plan Mode al rechazar y devuelve el motivo de rechazo al modelo",
           "Cambia a Build Mode tras la aprobación",
@@ -2851,7 +2851,7 @@
         "body": [
           "Requisitos previos: lecciones 2.1 a 2.3. Esta lección une las tres piezas del capítulo dentro de <code>createPlanHarness</code>: los esquemas JSON de las herramientas y la expresión regular de comandos de escritura ya están hechos; completa ambas extensiones y los dos <code>execute</code>. Si quieres ponerte a prueba, pulsa «Ocultar guía en gris» y vuelve a mostrarla si te atascas.",
           "En el código inicial <code>extensions</code> está vacío y ambas herramientas son cascarones. Pulsa «Ejecutar código inicial»: el agente salta el plan y la confirmación, edita <code>src/cart.js</code> de golpe y olvida añadir tests.",
-          "Cuando lo tengas montado, pulsa «Ejecutar», elige «Aprobar» en el diálogo y recorre la pestaña Harness por turnos: el turno 1 explora en modo <code>plan</code>, el turno 2 recibe aprobación y pasa a <code>build</code>, y la lista avanza paso a paso hasta 3/3."
+          "Cuando lo tengas montado, pulsa «Ejecutar», elige «Aprobar» en el diálogo y recorre la pestaña Harness por turnos: los primeros turnos exploran en modo <code>plan</code>, tras la aprobación pasa a <code>build</code>, y la lista avanza paso a paso hasta 3/3."
         ],
         "task": [
           "Completa <code>planMode</code>: bloquea <code>write</code>, <code>edit</code> y comandos <code>bash</code> de escritura en <code>state.mode === \"plan\"</code>, y añade el recordatorio de modo al final en <code>transformContext</code>.",

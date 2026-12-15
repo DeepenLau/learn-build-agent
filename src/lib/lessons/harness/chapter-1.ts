@@ -33,7 +33,7 @@ export const harnessChapter1: Record<string, LessonData> = {
       '只有 <code>edit</code> 和 <code>write</code> 会改文件，别忘了跳过 <code>read</code> 和 <code>event.isError</code> 为 true 的调用。',
     ],
     after: '现在每次 edit/write 之后，对应模块的测试结果直接跟着工具返回。第一次写漏 1 - 时，模型立刻在 edit 结果里看到失败断言，接着把公式修对并让测试通过。下一课会看到单模块反馈还拦不住跨模块回归。',
-    tryNext: '切到「轨迹」点开第 2 轮和第 3 轮的 edit 调用，对比失败和通过两次附带的测试输出。',
+    tryNext: '切到「轨迹」找到测试失败和测试通过的那两次 edit 调用，对比它们附带的测试输出。如果模型一次就改对了，就只有通过的那一次。',
     file: 'module-tests.ts',
     provides: [
       'fs',

@@ -280,7 +280,7 @@ async function main() {
       '模型每一轮只看得到本次请求里的内容。<code>harness.state</code>（当前模式、已读文件、计划进度）存在循环外面的 Harness 里，模型看不到，Harness 必须每轮把它放进请求里。到了第 2.1 课的 Plan Mode，模型就是靠这条提醒知道自己当前只能读文件、不能修改。',
       '把状态放进请求有三个地方可选：<ul><li>写进系统提示词 <code>instructions</code>：它排在整次请求最前面。服务商的提示词缓存按前缀匹配，开头每轮都变，后面的全部内容每轮都无法命中缓存。第 4.1 课会专门测量这件事。</li><li>直接 <code>push</code> 进持久 <code>input</code>（起点代码的做法）：每轮多一条提醒。到第 3 轮时，历史里会留着 3 条提醒，其中 2 条已经过期，模型看到互相冲突的状态，也浪费 token。</li><li>用 <code>transformContext</code> 只拼在本次请求末尾：前面所有内容和上一轮完全一致，缓存能命中；模型只看到一条最新状态，持久对话保持干净；末尾也离模型开始生成最近。</li></ul>',
       '前置：《从零写一个 coding agent》第 4.3 课（压缩上下文）。两门课都用 <code>transformContext</code>，但行为不同：那门课的循环会用返回值替换原来的 <code>input</code>，本课的 <code>agentLoop</code> 只把返回值用于当前这一次模型请求，持久对话保持原样。点开上方「已提供」里的 <code>agentLoop</code> 和 <code>createHarness</code>，可以看到这两处实现。',
-      '先点「运行起点代码」，看输出面板里的提醒计数，再切到「轨迹」点开第 3 轮的原始请求，能看到 3 条 <code>&lt;system-reminder&gt;</code> 夹在历史消息里。',
+      '先点「运行起点代码」，看输出面板里的提醒计数，再切到「轨迹」点开最后一轮的原始请求，能看到每次读完文件都夹着一条 <code>&lt;system-reminder&gt;</code>，只有最末尾那条是最新的。模拟模型每轮读一个文件，一共 3 轮；真实模型可能一轮同时读两个文件，只跑 2 轮，提醒也少一条。',
       '让 <code>transformContext</code> 返回一个新数组，把最新状态拼在末尾，模型每轮只看到一条最新提醒，系统提示词不变，持久 <code>input</code> 里也不留任何提醒。',
     ],
     task: [
@@ -296,7 +296,7 @@ async function main() {
       '用展开语法 <code>[...input, { role: "user", content: formatReminder(state) }]</code> 可以构造新数组而不改原数组。',
       '把提醒放在数组末尾而不是开头，保持前面已有的消息顺序不变。',
     ],
-    after: '现在点开「轨迹」里第 2 轮和第 3 轮的原始请求：上一轮的旧提醒已经消失，每次请求末尾只有一条反映最新 readFiles 的提醒，持久对话里的提醒条数是 0。只改请求视图、不往历史里塞临时状态，也是第 4 章保持前缀稳定的前提。',
+    after: '现在点开「轨迹」里第 2 轮及之后各轮的原始请求：上一轮的旧提醒已经消失，这些轮次标题后面都会显示「裁掉 1」，每次请求末尾只有一条反映最新 readFiles 的提醒，持久对话里的提醒条数是 0。只改请求视图、不往历史里塞临时状态，也是第 4 章保持前缀稳定的前提。',
     tryNext: '把 tailReminder 改成把提醒放在数组开头，再看轨迹里每一轮的「新增」和「裁掉」发生了什么变化。',
     file: 'tail-reminder.ts',
     provides: ['readTool', 'agentLoop', 'createHarness'],

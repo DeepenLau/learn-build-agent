@@ -2590,7 +2590,7 @@
           "On each turn, the model only sees what is inside that request. <code>harness.state</code> (current mode, files already read, plan progress) lives in the Harness outside the loop, where the model cannot read it, so the Harness has to include it in every request. In lesson 2.1 (Plan Mode), this reminder is how the model knows it can only read files and cannot edit them.",
           "There are three places you could put that state:<ul><li>In the system prompt <code>instructions</code>: it sits at the very start of the request. Provider prompt caches match by prefix, so changing the front causes everything after it to miss the cache on every turn. Lesson 4.1 measures this.</li><li>Pushed into persistent <code>input</code> (what the starter code does): each turn adds another reminder. By turn 3, the history holds 3 reminders with 2 of them stale, so the model sees conflicting states and wastes tokens.</li><li>Appended only to the end of the current request via <code>transformContext</code>: everything before it stays identical to the previous turn so the cache hits, the model sees one current state, persistent history stays clean, and the tail sits closest to where the model starts generating.</li></ul>",
           "Prerequisite: Build a Coding Agent from Scratch, lesson 4.3 (context compaction). Both courses use <code>transformContext</code>, with one difference: the coding-agent loop overwrites its stored <code>input</code> with the returned array, whereas this course's <code>agentLoop</code> uses the return value for the current request only and leaves persistent history untouched. Open \"Provided\" above to inspect <code>agentLoop</code> and <code>createHarness</code>.",
-          "Click \"Run starter\" first. Check the reminder count in Output, then open Trace and inspect the raw request for turn 3: 3 <code>&lt;system-reminder&gt;</code> entries are baked into the conversation history.",
+          "Click \"Run starter\" first. Check the reminder count in Output, then open Trace and inspect the raw request for the last turn: a <code>&lt;system-reminder&gt;</code> follows every file read, and only the one at the very end is current. The mock model reads one file per turn, 3 turns in total; a real model may read both files in one turn and finish in 2, leaving one reminder fewer.",
           "Have <code>transformContext</code> return a new array with the latest state appended at the tail. On each turn the model sees one fresh reminder, the system prompt stays fixed, and zero reminders leak into persistent <code>input</code>."
         ],
         "task": [
@@ -2606,7 +2606,7 @@
           "Provided loop; transformContext's return value applies only to the current request and never replaces persistent input.",
           "Provided tool for reading files in the billing project."
         ],
-        "after": "Open the raw requests for turns 2 and 3 in Trace: the stale reminder from the previous turn is gone, each request ends with a single reminder reflecting the latest readFiles, and persistent history holds 0 reminders. Editing the request view instead of writing temporary state into history is also what makes prefix stability work in Chapter 4.",
+        "after": "Open the raw requests for turn 2 and later in Trace: the stale reminder from the previous turn is gone, those turns show \"-1 trimmed\" after the title, each request ends with a single reminder reflecting the latest readFiles, and persistent history holds 0 reminders. Editing the request view instead of writing temporary state into history is also what makes prefix stability work in Chapter 4.",
         "tryNext": "Move the reminder in tailReminder to the front of the array and watch how the added and trimmed counts change on each turn in Trace.",
         "checks": [
           "Does not mutate the incoming input array",
@@ -2641,7 +2641,7 @@
           "Provided base file tools operating on the in-memory billing project."
         ],
         "after": "Now every edit or write returns the matching module test result inline. When the agent drops 1 -, it sees the failing assertion right inside the edit output, fixes the formula, and turns the test green. The next lesson shows why single-module feedback cannot catch cross-module regressions.",
-        "tryNext": "Open Trace and expand the edit calls in turns 2 and 3 to compare the failing and passing test outputs attached to each tool result.",
+        "tryNext": "Open Trace, find the edit call whose tests failed and the one whose tests passed, and compare the test output attached to each. If the model got it right on the first try, you will only see the passing one.",
         "checks": [
           "Runs only the matching module test after edit/write, appends output, and sets isError to true on failure",
           "Skips read, already-failed calls, and files without a matching test",
@@ -2803,7 +2803,7 @@
           "Provided; the tools list stays identical across Plan and Build modes."
         ],
         "after": "Switching from Plan to Build now requires human sign-off. On rejection, state.mode stays plan and the model leaves files untouched; on approval, state.mode flips to build, planMode allows edits, and the tools list never changes.",
-        "tryNext": "Click \"Run\" and choose \"Reject\" first, then run again and choose \"Approve\", comparing mode in turns 2 and 3 of the Harness tab.",
+        "tryNext": "Click \"Run\" and choose \"Reject\" first, then run again and choose \"Approve\", then compare mode on the turn right after the dialog in each run in the Harness tab.",
         "checks": [
           "Stays in Plan Mode on rejection and returns the rejection reason to the model",
           "Switches to Build Mode after approval",
@@ -2851,7 +2851,7 @@
         "body": [
           "Prerequisites: lessons 2.1 to 2.3. Put all three pieces from this chapter into one <code>createPlanHarness</code>. The tool JSON schemas and write-command regex are already written; fill in both extensions and both tool <code>execute</code> functions. Click \"Hide ghost hints\" if you want to build it from memory, and turn them back on if you get stuck.",
           "In the starter code <code>extensions</code> is empty and both tools are stubs. Click \"Run starter\": the agent skips planning and approval, edits <code>src/cart.js</code> right away, and forgets to add tests.",
-          "Once wired up, click \"Run\", choose \"Approve\" in the dialog, and step through the Harness tab: turn 1 explores in <code>plan</code> mode, turn 2 gets approval and flips to <code>build</code>, and the checklist progresses cleanly to 3/3."
+          "Once wired up, click \"Run\", choose \"Approve\" in the dialog, and step through the Harness tab: the first turns explore in <code>plan</code> mode, approval flips it to <code>build</code>, and the checklist progresses cleanly to 3/3."
         ],
         "task": [
           "Complete <code>planMode</code>: block <code>write</code>, <code>edit</code>, and write <code>bash</code> calls when <code>state.mode === \"plan\"</code>, and append a mode reminder in <code>transformContext</code>.",

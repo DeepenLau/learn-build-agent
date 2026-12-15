@@ -297,7 +297,7 @@ async function main() {
       '把 <code>args.summary</code> 放进确认框文字里，人才能看懂模型打算改什么。',
     ],
     after: '现在 Plan 到 Build 的切换必须经过人工确认：拒绝时 state.mode 仍是 plan，模型收到原因后不会动代码；批准后切到 build，planMode 钩子自动放行后续 edit，整个过程 tools 列表没有增删。',
-    tryNext: '点「运行」，先在弹窗里点一次「拒绝」，再运行一次点「同意」，对比「Harness」页签里第 2 轮和第 3 轮的 mode。',
+    tryNext: '点「运行」，先在弹窗里点一次「拒绝」，再运行一次点「同意」，在「Harness」页签里对比两次运行中弹窗之后那一轮的 mode。',
     harnessTab: true,
     askUser: true,
     realCap: 16,
@@ -898,7 +898,7 @@ async function main() {
     body: [
       '前置：第 2.1～2.3 课。这一课把本章写过的三块拼进同一个 <code>createPlanHarness</code>：工具的 JSON Schema 和写命令正则已经写好，你要补上两条扩展和两个工具的 <code>execute</code> 实现。想检验自己，可以先点「隐藏灰色提示」，卡住了再打开。',
       '起点代码里 <code>extensions</code> 是空的，两个工具也只是占位实现。点「运行起点代码」，Agent 不规划也不问确认，直接改了 <code>src/cart.js</code>，把补测试的步骤也漏掉了。',
-      '拼好之后点「运行」，先在弹窗里点「同意」，再到「Harness」页签按轮次翻看：第 1 轮在 <code>plan</code> 模式下只读探索，第 2 轮获批切到 <code>build</code>，随后任务清单一步步推进到 3/3 全部完成。',
+      '拼好之后点「运行」，先在弹窗里点「同意」，再到「Harness」页签按轮次翻看：前几轮在 <code>plan</code> 模式下只读探索，获批之后切到 <code>build</code>，随后任务清单一步步推进到 3/3 全部完成。',
     ],
     task: [
       '补全 <code>planMode</code>：<code>state.mode === "plan"</code> 时拦下 <code>write</code>、<code>edit</code> 和写操作 <code>bash</code>，并在 <code>transformContext</code> 末尾追加模式提醒。',
