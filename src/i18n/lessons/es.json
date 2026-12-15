@@ -2556,7 +2556,7 @@
         "body": [
           "Requisitos previos: Construye un coding agent desde cero, lecciones 5.1 (hooks de herramientas) y 5.3 (rutas protegidas). Este curso ya proporciona <code>readTool</code>, <code>writeTool</code>, <code>editTool</code>, <code>bashTool</code> y <code>agentLoop</code>.",
           "Un Harness es el programa que rodea al bucle del modelo y decide, en puntos de evento fijos, qué ve el modelo, qué puede hacer, cuándo se da por terminado un trabajo y qué tareas pasan a otro agente. Empieza construyendo su primer punto de evento: <code>beforeToolCall</code>.",
-          "El archivo ya trae dos reglas independientes: <code>protectPaths</code> prohíbe modificar <code>.env</code>, <code>.git/</code> y <code>node_modules/</code>, y <code>blockGitPush</code> prohíbe ejecutar <code>git push</code>. El <code>createHarness</code> inicial guarda una sola variable de callback, así que registrar <code>blockGitPush</code> sobrescribe a <code>protectPaths</code>. Pulsa primero «Ejecutar código inicial» y verás que el agente sobrescribe la clave en <code>.env</code>.",
+          "El archivo ya trae dos reglas independientes: <code>protectPaths</code> prohíbe modificar <code>.env</code>, <code>.git/</code> y <code>node_modules/</code>, y <code>blockGitPush</code> prohíbe ejecutar <code>git push</code>. Van por separado porque, en un proyecto real, las reglas vienen de personas y archivos de configuración distintos. Si cada una es su propia extensión, se puede activar o desactivar, cambiar de orden y probar por separado; combinarlas es tarea del Harness. El <code>createHarness</code> inicial guarda una sola variable de callback, así que registrar <code>blockGitPush</code> sobrescribe a <code>protectPaths</code>. Pulsa primero «Ejecutar código inicial» y verás que el agente sobrescribe la clave en <code>.env</code>.",
           "Siguiendo las reglas de composición de extensiones de pi, <code>beforeToolCall</code> es una tubería de control: llama al <code>beforeToolCall(call, state)</code> de cada extensión en orden de registro. En cuanto una devuelve <code>{ block: true, reason }</code>, corta y devuelve ese resultado sin ejecutar el resto de extensiones ni la herramienta; solo devuelve <code>undefined</code> si todas permiten la llamada."
         ],
         "task": [
@@ -3856,7 +3856,7 @@
     "真实的 Agent 里，界面收到用户输入就放进队列，取的时候全部取走：": "En un agente real, la interfaz encola la entrada del usuario al recibirla y luego la vacía por completo:",
     "已提供：readTool、writeTool、editTool、bashTool、agentLoop()": "Proporcionado: readTool, writeTool, editTool, bashTool, agentLoop()",
     "TODO：只保留了最后一个 beforeToolCall，前面的规则被静默覆盖": "TODO: solo conserva el último beforeToolCall y sobrescribe las reglas anteriores",
-    "已写好：两条独立的规则扩展": "Ya escrito: dos extensiones de reglas independientes",
+    "已写好：两条独立的规则扩展，各管一件事，由 createHarness 组合": "Ya escrito: dos extensiones de reglas independientes, cada una con una sola tarea, combinadas por createHarness",
     "按注册顺序依次执行，第一个拦截结果直接短路返回": "Ejecuta en orden de registro y corta en el primer bloqueo",
     "已提供：readTool、agentLoop()、createHarness()（0.1 写过）": "Proporcionado: readTool, agentLoop(), createHarness() (escrito en 0.1)",
     "已写好：记录模型读过哪些文件": "Ya escrito: registra qué archivos ha leído el modelo",

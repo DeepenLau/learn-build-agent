@@ -2556,7 +2556,7 @@
         "body": [
           "前提：『ゼロから作る coding agent』第 5.1 課（ツールフック）と第 5.3 課（保護パス）。このコースでは <code>readTool</code>、<code>writeTool</code>、<code>editTool</code>、<code>bashTool</code>、<code>agentLoop</code> をそのまま提供するため、書き直す必要はありません。",
           "Harness とはモデルループの外側に置くプログラムで、決まったイベントポイントごとに「モデルに何を見せるか」「何を許可するか」「いつ完了とみなすか」「どの作業を別 Agent へ任せるか」を制御します。まずは最初のイベントポイント <code>beforeToolCall</code> を組み立てます。",
-          "ファイルにはすでに独立した 2 つのルールが書いてあります。<code>protectPaths</code> は <code>.env</code>・<code>.git/</code>・<code>node_modules/</code> の変更を禁止し、<code>blockGitPush</code> は <code>git push</code> を止めます。スターターの <code>createHarness</code> はコールバック変数を 1 つしか持たないため、後から登録した <code>blockGitPush</code> が <code>protectPaths</code> を上書きしてしまいます。まず「スターターを実行」を押すと、Agent がそのまま <code>.env</code> の秘密鍵を書き換えてしまいます。",
+          "ファイルにはすでに独立した 2 つのルールが書いてあります。<code>protectPaths</code> は <code>.env</code>・<code>.git/</code>・<code>node_modules/</code> の変更を禁止し、<code>blockGitPush</code> は <code>git push</code> を止めます。2 つを分けて書いているのは、実際のプロジェクトではルールが別々の人や設定ファイルから来るからです。拡張ごとに分けておけば、個別にオン・オフしたり、順序を変えたり、単体でテストしたりでき、組み合わせるのは Harness の役目になります。スターターの <code>createHarness</code> はコールバック変数を 1 つしか持たないため、後から登録した <code>blockGitPush</code> が <code>protectPaths</code> を上書きしてしまいます。まず「スターターを実行」を押すと、Agent がそのまま <code>.env</code> の秘密鍵を書き換えてしまいます。",
           "pi の拡張合成ルールにならい、<code>beforeToolCall</code> はゲートパイプラインとして動かします。各拡張の <code>beforeToolCall(call, state)</code> を登録順に呼び出し、どれかが <code>{ block: true, reason }</code> を返した時点で即座に短絡リターンして後続の拡張とツール実行を止めます。すべて通過した場合だけ <code>undefined</code> を返します。"
         ],
         "task": [
@@ -3856,7 +3856,7 @@
     "真实的 Agent 里，界面收到用户输入就放进队列，取的时候全部取走：": "実際の Agent では、UI がユーザー入力を受けるとキューに入れ、取得時にすべて取り出す:",
     "已提供：readTool、writeTool、editTool、bashTool、agentLoop()": "提供済み：readTool、writeTool、editTool、bashTool、agentLoop()",
     "TODO：只保留了最后一个 beforeToolCall，前面的规则被静默覆盖": "TODO：最後の beforeToolCall だけを残し、前のルールを黙って上書きしている",
-    "已写好：两条独立的规则扩展": "記述済み：独立した 2 つのルール拡張",
+    "已写好：两条独立的规则扩展，各管一件事，由 createHarness 组合": "記述済み：独立した 2 つのルール拡張。それぞれ 1 つの役割だけを持ち、createHarness が組み合わせる",
     "按注册顺序依次执行，第一个拦截结果直接短路返回": "登録順に実行し、最初のブロック結果で即座に短絡リターンする",
     "已提供：readTool、agentLoop()、createHarness()（0.1 写过）": "提供済み：readTool、agentLoop()、createHarness()（0.1 で実装）",
     "已写好：记录模型读过哪些文件": "記述済み：モデルが読んだファイルを記録する",

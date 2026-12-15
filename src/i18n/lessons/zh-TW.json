@@ -2556,7 +2556,7 @@
         "body": [
           "前置：《從零寫一個 coding agent》第 5.1 課（工具鉤子）和第 5.3 課（受保護路徑）。這門課直接提供 <code>readTool</code>、<code>writeTool</code>、<code>editTool</code>、<code>bashTool</code> 和 <code>agentLoop</code>，不用自己重寫。",
           "Harness 是模型迴圈外面的程式，在固定事件點上決定模型看到什麼、能做什麼、什麼時候算做完，以及把哪些工作交給別的 Agent。這一課先搭起它的第一個事件點 <code>beforeToolCall</code>。",
-          "檔案裡已經寫好兩條互不相干的規則：<code>protectPaths</code> 禁止修改 <code>.env</code>、<code>.git/</code> 和 <code>node_modules/</code>，<code>blockGitPush</code> 禁止執行 <code>git push</code>。起始程式碼的 <code>createHarness</code> 只保留了一個回呼變數，後註冊的 <code>blockGitPush</code> 把前面的 <code>protectPaths</code> 蓋掉了。先點「執行起始程式碼」，Agent 會直接把 <code>.env</code> 裡的金鑰改掉。",
+          "檔案裡已經寫好兩條互不相干的規則：<code>protectPaths</code> 禁止修改 <code>.env</code>、<code>.git/</code> 和 <code>node_modules/</code>，<code>blockGitPush</code> 禁止執行 <code>git push</code>。兩條規則分開寫，是因為真實專案裡的規則來自不同的人和設定檔：各寫成一個擴充，就能單獨開關、調整順序、單獨測試，把它們組合起來是 Harness 的事。起始程式碼的 <code>createHarness</code> 只保留了一個回呼變數，後註冊的 <code>blockGitPush</code> 把前面的 <code>protectPaths</code> 蓋掉了。先點「執行起始程式碼」，Agent 會直接把 <code>.env</code> 裡的金鑰改掉。",
           "參照 pi 的擴充組合規則，<code>beforeToolCall</code> 是一條門禁管線：依註冊順序逐一呼叫每個擴充的 <code>beforeToolCall(call, state)</code>，只要某一條回傳 <code>{ block: true, reason }</code>，就立刻短路回傳，後面的擴充和工具都不再執行；全部放行才回傳 <code>undefined</code>。"
         ],
         "task": [
@@ -3856,7 +3856,7 @@
     "真实的 Agent 里，界面收到用户输入就放进队列，取的时候全部取走：": "真實的 Agent 裡，介面收到使用者輸入就放進佇列，取的時候全部取走：",
     "已提供：readTool、writeTool、editTool、bashTool、agentLoop()": "已提供：readTool、writeTool、editTool、bashTool、agentLoop()",
     "TODO：只保留了最后一个 beforeToolCall，前面的规则被静默覆盖": "TODO：只保留了最後一個 beforeToolCall，前面的規則被靜默覆蓋",
-    "已写好：两条独立的规则扩展": "已寫好：兩條獨立的規則擴充",
+    "已写好：两条独立的规则扩展，各管一件事，由 createHarness 组合": "已寫好：兩條獨立的規則擴充，各管一件事，由 createHarness 組合",
     "按注册顺序依次执行，第一个拦截结果直接短路返回": "依註冊順序執行，第一個攔截結果直接短路回傳",
     "已提供：readTool、agentLoop()、createHarness()（0.1 写过）": "已提供：readTool、agentLoop()、createHarness()（0.1 寫過）",
     "已写好：记录模型读过哪些文件": "已寫好：記錄模型讀過哪些檔案",

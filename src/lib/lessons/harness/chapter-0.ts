@@ -14,7 +14,7 @@ export const harnessChapter0: Record<string, LessonData> = {
     body: [
       '前置：《从零写一个 coding agent》第 5.1 课（工具钩子）和第 5.3 课（受保护路径）。这门课直接提供 <code>readTool</code>、<code>writeTool</code>、<code>editTool</code>、<code>bashTool</code> 和 <code>agentLoop</code>，不用自己重写。',
       'Harness 是模型循环外面的程序，在固定事件点上决定模型看到什么、能做什么、什么时候算做完，以及把哪些工作交给别的 Agent。这一课先搭起它的第一个事件点 <code>beforeToolCall</code>。',
-      '文件里已经写好两条互不相干的规则：<code>protectPaths</code> 禁止修改 <code>.env</code>、<code>.git/</code> 和 <code>node_modules/</code>，<code>blockGitPush</code> 禁止运行 <code>git push</code>。起点代码的 <code>createHarness</code> 只保留了一个回调变量，后注册的 <code>blockGitPush</code> 把前面的 <code>protectPaths</code> 盖掉了。先点「运行起点代码」，Agent 会直接把 <code>.env</code> 里的密钥改掉。',
+      '文件里已经写好两条互不相干的规则：<code>protectPaths</code> 禁止修改 <code>.env</code>、<code>.git/</code> 和 <code>node_modules/</code>，<code>blockGitPush</code> 禁止运行 <code>git push</code>。两条规则分开写，是因为真实项目里的规则来自不同的人和配置文件：各写成一个扩展，就能单独开关、调整顺序、单独测试，把它们组合起来是 Harness 的事。起点代码的 <code>createHarness</code> 只保留了一个回调变量，后注册的 <code>blockGitPush</code> 把前面的 <code>protectPaths</code> 盖掉了。先点「运行起点代码」，Agent 会直接把 <code>.env</code> 里的密钥改掉。',
       '参照 pi 的扩展组合规则，<code>beforeToolCall</code> 是一条门禁管线：按注册顺序依次调用每个扩展的 <code>beforeToolCall(call, state)</code>，只要某一条返回 <code>{ block: true, reason }</code>，就立刻短路返回，后面的扩展和工具都不再执行；全部放行才返回 <code>undefined</code>。',
     ],
     task: [
@@ -54,7 +54,7 @@ function createHarness(options: { extensions: Extension[] }) {
   return { state, beforeToolCall };
 }
 
-// 已写好：两条独立的规则扩展
+// 已写好：两条独立的规则扩展，各管一件事，由 createHarness 组合
 const PROTECTED = [".env", ".git/", "node_modules/"];
 const protectPaths: Extension = {
   beforeToolCall(call) {
@@ -111,7 +111,7 @@ function createHarness(options: { extensions: Extension[] }) {
   return { state, beforeToolCall };
 }
 
-// 已写好：两条独立的规则扩展
+// 已写好：两条独立的规则扩展，各管一件事，由 createHarness 组合
 const PROTECTED = [".env", ".git/", "node_modules/"];
 const protectPaths: Extension = {
   beforeToolCall(call) {

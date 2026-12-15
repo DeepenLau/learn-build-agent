@@ -2556,7 +2556,7 @@
         "body": [
           "Prerequisites: Build a Coding Agent from Scratch, lessons 5.1 (tool hooks) and 5.3 (protected paths). This course provides <code>readTool</code>, <code>writeTool</code>, <code>editTool</code>, <code>bashTool</code>, and <code>agentLoop</code> out of the box.",
           "A harness is the program around the model loop that decides, at fixed event points, what the model sees, what it may do, when the task counts as done, and which work goes to another agent. Start by wiring its first event point: <code>beforeToolCall</code>.",
-          "Two independent rules are already in the file: <code>protectPaths</code> blocks writes to <code>.env</code>, <code>.git/</code>, and <code>node_modules/</code>, and <code>blockGitPush</code> blocks <code>git push</code>. The starter <code>createHarness</code> stores only a single callback variable, so registering <code>blockGitPush</code> overwrites <code>protectPaths</code>. Click \"Run starter\" first and watch the agent overwrite the secret in <code>.env</code>.",
+          "Two independent rules are already in the file: <code>protectPaths</code> blocks writes to <code>.env</code>, <code>.git/</code>, and <code>node_modules/</code>, and <code>blockGitPush</code> blocks <code>git push</code>. They are separate because, in a real project, rules come from different people and config files. As separate extensions, each one can be switched on or off, reordered, and tested on its own, and combining them is the harness's job. The starter <code>createHarness</code> stores only a single callback variable, so registering <code>blockGitPush</code> overwrites <code>protectPaths</code>. Click \"Run starter\" first and watch the agent overwrite the secret in <code>.env</code>.",
           "Following pi's extension composition rules, <code>beforeToolCall</code> is a gate pipeline: invoke each extension's <code>beforeToolCall(call, state)</code> in registration order. As soon as one returns <code>{ block: true, reason }</code>, return that verdict immediately and skip the remaining extensions and the tool. Return <code>undefined</code> only if every extension lets the call through."
         ],
         "task": [
@@ -3856,7 +3856,7 @@
     "真实的 Agent 里，界面收到用户输入就放进队列，取的时候全部取走：": "In a real Agent, the UI queues user input on arrival and drains it all when read:",
     "已提供：readTool、writeTool、editTool、bashTool、agentLoop()": "Provided: readTool, writeTool, editTool, bashTool, agentLoop()",
     "TODO：只保留了最后一个 beforeToolCall，前面的规则被静默覆盖": "TODO: keeps only the last beforeToolCall, silently dropping earlier rules",
-    "已写好：两条独立的规则扩展": "Already written: two independent policy extensions",
+    "已写好：两条独立的规则扩展，各管一件事，由 createHarness 组合": "Already written: two independent rule extensions, each with one job, combined by createHarness",
     "按注册顺序依次执行，第一个拦截结果直接短路返回": "Run in registration order; short-circuit on the first block result",
     "已提供：readTool、agentLoop()、createHarness()（0.1 写过）": "Provided: readTool, agentLoop(), createHarness() (written in 0.1)",
     "已写好：记录模型读过哪些文件": "Already written: record which files the model has read",
