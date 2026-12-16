@@ -201,8 +201,8 @@ test('4.3 起点代码用模拟模型运行会超过上下文上限，token 数�
   assert.equal(out.mode, 'run');
   if (out.mode !== 'run') return;
   const tokens = Number(out.error?.message.match(/大约 (\d+) token，超过了上下文上限/)?.[1]);
-  assert.ok(tokens >= 1700 && tokens < 1800, `起点代码应该被 400 拒绝，大约一千七百多 token，实际：${out.error?.message ?? '没有报错'}`);
-  assert.match(lesson.body.join(''), /这次请求有一千七百多 token/);
+  assert.ok(tokens >= 2200 && tokens < 2300, `起点代码应该被 400 拒绝，大约两千二百多 token，实际：${out.error?.message ?? '没有报错'}`);
+  assert.match(lesson.body.join(''), /这次请求有两千二百多 token/);
 });
 
 test('已提供函数多出来的可选参数直接写进卡片代码，标出从哪一课起，代码能编译', () => {

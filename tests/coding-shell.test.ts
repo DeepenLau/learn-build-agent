@@ -63,7 +63,7 @@ test('构建日志里提到的文件项目里都有，coupon.js 第 12 行正是
     const [r] = await shell([`cat ${file}`]);
     assert.equal(r.exitCode, 0, `构建日志提到了 ${file}，项目里却没有`);
   }
-  assert.ok(/检查语法\nERROR 打包失败：src\/legacy\/coupon\.js 第 12 行/.test(build.output), build.output.slice(-200));
+  assert.ok(/检查语法  \(\d+ms\)\nERROR 打包失败：src\/legacy\/coupon\.js 第 12 行/.test(build.output), build.output.slice(-200));
   assert.equal(coupon.output.split('\n')[11], '  }');
   assert.ok(lsMany.output.startsWith('src:\n') && lsMany.output.includes('\ntest:\n'), lsMany.output);
   assert.match(catN.output, /^ {5}1\t\/\/ 逐个检查/);
