@@ -580,17 +580,20 @@ async function main() {
     num: '4.3',
     chapter: CH4,
     title: '攒到阈值再批量裁剪旧输出',
-    goal: '把每轮逐条裁剪改成攒到 token 阈值再批量推进水位线，在 harness.state 里记下水位，让裁剪导致的前缀中断整次运行只发生一次。',
+    goal: '把每轮都裁旧工具输出，改成攒到阈值再批量裁掉一批，用 harness.state 记住裁到了哪里，让请求前缀整次运行只断一次。',
     body: [
-      '前置：第 4.1 课（保持请求前缀稳定）与第 4.2 课（超大工具输出落盘）。单条输出不会再撑爆上下文，但多轮探索读完六七段日志或文件后，旧的工具输出仍会越积越多。',
-      'OpenCode 的 <code>SessionCompaction.prune</code> 在触发完整摘要压缩前，会先把旧的 <code>function_call_output</code> 换成短占位文本，同时保留工具调用记录本身和最近的几条结果。',
-      '改写前面已发过的工具输出，会直接打断第 4.1 课保住的请求前缀。起点代码的 <code>batchPrune</code> 每轮都裁掉倒数第 <code>KEEP_RECENT</code> 条之前的所有输出。先点「运行起点代码」，切到「Harness」页签看第 2 到 7 轮的相同前缀：从第 3 轮起每轮都在改写上一轮的输出，前半段反复失效，相同前缀始终停在 792～1689 字节，每轮都会丢掉一千多字节已发过的内容。',
-      '折中办法是<strong>攒到阈值再批量裁剪</strong>，把裁剪水位线 <code>state.prunedUntil</code> 记在 <code>harness.state</code> 里：<ul><li>每轮先按已有的 <code>state.prunedUntil</code> 生成请求视图 <code>view</code>，不改持久 <code>input</code>；</li><li>按 <code>view</code> 估算 token，没超过 <code>PRUNE_THRESHOLD</code>（1550）就直接返回 <code>view</code>，水位不动，前缀原样延续；</li><li><code>view</code> 超过阈值时，把水位线推进到倒数第 <code>KEEP_RECENT</code>（1）条工具输出之前，把前面攒下的旧输出一次清空。</li></ul>前缀中断因此只发生一次，下一轮起相同前缀马上恢复增长。估算 token 时必须传入已按旧水位裁剪过的 <code>view</code>；如果传原始持久 <code>input</code>，因为持久历史从未被改写，后面每轮都会超过阈值并重复推进水位线。',
+      '前置：第 4.1 课（保持请求前缀稳定）与第 4.2 课（超大工具输出落盘）。Agent 连续读完几段日志后，旧的工具输出会一直留在每轮请求里，越积越多。',
+      '删掉旧输出能省 token，但删除就要改写已经发过的内容，第 4.1 课保住的缓存前缀会从改动处断开。每轮都删，就每轮都断。',
+      '起点代码的 <code>batchPrune</code> 就是每轮都删：只留最新一条，其余换成占位文本。先点「运行起点代码」，输出面板显示裁剪了 5 次。再切到「Harness」页签看相同前缀字节数，也就是这一轮请求和上一轮开头完全相同的部分：每轮新增约 1400 字节日志，相同前缀却只涨 200 多字节，因为上一轮刚发出的日志这一轮就被换掉了。',
+      '改法是攒到阈值再一次裁完。请求估算没超过 <code>PRUNE_THRESHOLD</code>（1550 token）时不动旧输出；超过时，一次把最新一条之前的旧输出全部换掉。前缀只在这一轮断一次，下一轮就能复用裁剪后的整段请求。OpenCode 的 <code>SessionCompaction.prune</code> 也会这样把旧的 <code>function_call_output</code> 换成占位文本。',
+      '<code>transformContext</code> 不改持久 <code>input</code>，下一轮拿到的仍是原文，所以要把裁到的位置记在 <code>state.prunedUntil</code> 里，这个位置叫水位线：下标小于它的工具输出都换成占位文本。每轮先按水位线生成请求视图 <code>view</code>，再用 <code>view</code> 判断有没有超阈值。注意要估算 <code>view</code>，不能估算 <code>input</code>：<code>input</code> 从没被裁过，拿它估算会让每轮都超阈值，又回到每轮都断的老问题。',
+      '裁剪的前提是模型已经用完了旧输出。本课的任务是找出出现 ERROR 的那一段，前面没报错的段落读完就用不上了；要是任务需要同时对照所有段落，裁掉之后模型只能反复重读，反而更费。',
+      '裁剪只换掉工具输出，前面的工具调用（工具名和参数）还留在请求里。模型之后需要旧内容时，可以按原参数再调一次工具，新结果追加在末尾，不影响已经稳定的前缀。前提是被裁的输出能便宜地重新拿到，<code>read</code>、<code>grep</code> 这类只读工具都满足；外部接口这类不能重放的工具，应该排除在裁剪之外，或者像第 4.2 课那样先落盘，在占位文本里留下文件路径。',
     ],
     task: [
-      '在 <code>batchPrune.transformContext</code> 里读取已有水位 <code>let watermark = state.prunedUntil ?? 0</code>，用 <code>applyWatermark(input, watermark)</code> 构造当前请求视图 <code>view</code>。',
+      '在 <code>batchPrune.transformContext</code> 里读取已有水位线 <code>let watermark = state.prunedUntil ?? 0</code>，用 <code>applyWatermark(input, watermark)</code> 构造当前请求视图 <code>view</code>。',
       '判断 <code>estimateTokens(view) &lt;= PRUNE_THRESHOLD</code>，没超限时直接返回 <code>view</code>，不改水位线。',
-      '超过阈值时收集所有 <code>function_call_output</code> 的下标；数量超过 <code>KEEP_RECENT</code> 就把水位线推进到倒数第 <code>KEEP_RECENT</code> 条的下标，更新 <code>state.prunedUntil</code> 和 <code>state.pruneCount</code>，再返回 <code>applyWatermark(input, watermark)</code>。',
+      '超过阈值时收集所有 <code>function_call_output</code> 的下标；不多于 <code>KEEP_RECENT</code> 条就直接返回 <code>view</code>，否则把水位线推进到倒数第 <code>KEEP_RECENT</code> 条的下标，写回 <code>state.prunedUntil</code>、把 <code>state.pruneCount</code> 加 1，再返回 <code>applyWatermark(input, watermark)</code>。',
     ],
     api: [
       ['estimateTokens(items)', '已写好：按 JSON 字符串长度除以 4 向上取整，粗略估算视图的 token 数。'],
@@ -601,7 +604,7 @@ async function main() {
       '倒数第 <code>KEEP_RECENT</code> 条工具输出的下标是 <code>outIndices[outIndices.length - KEEP_RECENT]</code>，把它设为新的 <code>watermark</code>，下标小于它的旧输出都会被替换，最后 <code>KEEP_RECENT</code> 条保持原样。',
       '一定要对 <code>view</code> 调用 <code>estimateTokens(view)</code>，不要写 <code>estimateTokens(input)</code>。',
     ],
-    after: '打开「Harness」页签对照每轮相同前缀：第 2～5 轮从 626 涨到 5061 字节，第 6 轮达到阈值触发一次批量裁剪，相同前缀降到 792 字节，第 7 轮水位不动，前缀立刻回到 3007 字节。下一课 4.4 看真正触发摘要压缩后怎么保住工作状态。',
+    after: '打开「Harness」页签对照每轮相同前缀：第 2～5 轮从 690 涨到 5125 字节，第 6 轮达到阈值触发一次批量裁剪，相同前缀降到 856 字节；第 7 轮水位线不动，直接复用第 6 轮裁剪后的整段请求，相同前缀立刻回到 3071 字节。输出面板里的裁剪次数也从 5 次降到 1 次。下一课 4.4 看真正触发摘要压缩后怎么保住工作状态。',
     tryNext: '把 PRUNE_THRESHOLD 改小到 800 再运行一次，观察「Harness」页签里前缀中断的次数怎样随着阈值变小而增加。',
     harnessTab: true,
     realCap: 16,
@@ -655,7 +658,7 @@ async function main() {
       {
         role: "user",
         content:
-          "依次分段读取 logs/billing.log 的第 1、31、61、91、121、187 行开始的各 14 行，检查每段状态并汇总结论。",
+          "依次分段读取 logs/billing.log 的第 1、31、61、91、121、187 行开始的各 14 行，每次只读一段；读到出现 ERROR 的那一段就停下，报告它的批次号和失败数。",
       },
     ],
     transformContext: harness.transformContext,
@@ -711,7 +714,7 @@ async function main() {
       {
         role: "user",
         content:
-          "依次分段读取 logs/billing.log 的第 1、31、61、91、121、187 行开始的各 14 行，检查每段状态并汇总结论。",
+          "依次分段读取 logs/billing.log 的第 1、31、61、91、121、187 行开始的各 14 行，每次只读一段；读到出现 ERROR 的那一段就停下，报告它的批次号和失败数。",
       },
     ],
     transformContext: harness.transformContext,

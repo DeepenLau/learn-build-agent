@@ -1282,7 +1282,7 @@ export const HARNESS_RUNTIME = String.raw`
     if (!lastRead || !/ERROR|failed=1/.test(lastRead.output)) {
       return say(HT('batchPruneMissingTail', null, '6 段日志都读过了，但最新一段输出已被清空，看不到结尾的报错详情。'));
     }
-    return say(HT('batchPruneDone', null, '已检查 logs/billing.log 的全部 6 个区段：前几段账单记录正常，最后一段（第 187 行起）显示 BATCH-202612-07 存在 1 笔重复扣款失败（failed=1）。'));
+    return say(HT('batchPruneDone', null, '前 5 段没有 ERROR，第 187 行起的一段出现 ERROR：批次 BATCH-202612-07 有 1 笔重复扣款失败（failed=1）。'));
   }
 
   function taskCompactionState(a, turn) {

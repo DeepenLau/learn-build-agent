@@ -3022,17 +3022,20 @@
       "batch-prune": {
         "chapter": "第 4 章 · 上下文預算與前綴穩定",
         "title": "累積到閾值再批次裁剪舊輸出",
-        "goal": "把每輪逐條裁剪改成累積到 token 閾值再批次推進水位線，在 harness.state 裡記下水位，讓裁剪導致的前綴中斷整次執行只發生一次。",
+        "goal": "把每輪都裁舊工具輸出，改成累積到閾值再批次裁掉一批，用 harness.state 記住裁到了哪裡，讓請求前綴整次執行只斷一次。",
         "body": [
-          "前置：第 4.1 課（保持請求前綴穩定）與第 4.2 課（超大工具輸出落盤）。單條輸出不會再撐爆上下文，但多輪探索讀完六七段日誌或檔案後，舊的工具輸出仍會越積越多。",
-          "OpenCode 的 <code>SessionCompaction.prune</code> 在觸發完整摘要壓縮前，會先把舊的 <code>function_call_output</code> 換成短佔位文字，同時保留工具呼叫紀錄本身與最近的幾條結果。",
-          "改寫前面已發送過的工具輸出，會直接打斷第 4.1 課保住的請求前綴。起始程式碼的 <code>batchPrune</code> 每輪都裁掉倒數第 <code>KEEP_RECENT</code> 條之前的所有輸出。先點「執行起始程式碼」，切到「Harness」頁籤看第 2 到 7 輪的相同前綴：從第 3 輪起每輪都在改寫上一輪的輸出，前半段反覆失效，相同前綴始終停在 792～1689 位元組，每輪都會丟掉一千多位元組已發送過的內容。",
-          "折衷辦法是<strong>累積到閾值再批次裁剪</strong>，把裁剪水位線 <code>state.prunedUntil</code> 記在 <code>harness.state</code> 裡：<ul><li>每輪先依已有的 <code>state.prunedUntil</code> 產生請求檢視 <code>view</code>，不改持久 <code>input</code>；</li><li>依 <code>view</code> 估算 token，沒超過 <code>PRUNE_THRESHOLD</code>（1550）就直接回傳 <code>view</code>，水位不動，前綴原樣延續；</li><li><code>view</code> 超過閾值時，把水位線推進到倒數第 <code>KEEP_RECENT</code>（1）條工具輸出之前，把前面累積的舊輸出一次清空。</li></ul>前綴中斷因此只發生一次，下一輪起相同前綴馬上恢復成長。估算 token 時必須傳入已依舊水位裁剪過的 <code>view</code>；如果傳原始持久 <code>input</code>，因為持久歷史從未被改寫，後面每輪都會超過閾值並重複推進水位線。"
+          "前置：第 4.1 課（保持請求前綴穩定）與第 4.2 課（超大工具輸出落盤）。Agent 連續讀完幾段日誌後，舊的工具輸出會一直留在每輪請求裡，越積越多。",
+          "刪掉舊輸出能省 token，但刪除就要改寫已經送出的內容，第 4.1 課保住的快取前綴會從改動處斷開。每輪都刪，就每輪都斷。",
+          "起始程式碼的 <code>batchPrune</code> 就是每輪都刪：只留最新一條，其餘換成佔位文字。先點「執行起始程式碼」，輸出面板顯示裁剪了 5 次。再切到「Harness」頁籤看相同前綴位元組數，也就是這一輪請求和上一輪開頭完全相同的部分：每輪新增約 1400 位元組日誌，相同前綴卻只漲 200 多位元組，因為上一輪剛送出的日誌這一輪就被換掉了。",
+          "改法是累積到閾值再一次裁完。請求估算沒超過 <code>PRUNE_THRESHOLD</code>（1550 token）時不動舊輸出；超過時，一次把最新一條之前的舊輸出全部換掉。前綴只在這一輪斷一次，下一輪就能重用裁剪後的整段請求。OpenCode 的 <code>SessionCompaction.prune</code> 也會這樣把舊的 <code>function_call_output</code> 換成佔位文字。",
+          "<code>transformContext</code> 不改持久 <code>input</code>，下一輪拿到的仍是原文，所以要把裁到的位置記在 <code>state.prunedUntil</code> 裡，這個位置叫水位線：索引小於它的工具輸出都換成佔位文字。每輪先依水位線產生請求檢視 <code>view</code>，再用 <code>view</code> 判斷有沒有超過閾值。注意要估算 <code>view</code>，不能估算 <code>input</code>：<code>input</code> 從沒被裁過，拿它估算會讓每輪都超過閾值，又回到每輪都斷的老問題。",
+          "裁剪的前提是模型已經用完了舊輸出。本課的任務是找出出現 ERROR 的那一段，前面沒報錯的段落讀完就用不上了；要是任務需要同時對照所有段落，裁掉之後模型只能反覆重讀，反而更費。",
+          "裁剪只換掉工具輸出，前面的工具呼叫（工具名稱和參數）還留在請求裡。模型之後需要舊內容時，可以依原參數再呼叫一次工具，新結果附加在末尾，不影響已經穩定的前綴。前提是被裁的輸出能便宜地重新取得，<code>read</code>、<code>grep</code> 這類唯讀工具都符合；外部介面這類不能重放的工具，應該排除在裁剪之外，或者像第 4.2 課那樣先落地成檔案，在佔位文字裡留下檔案路徑。"
         ],
         "task": [
-          "在 <code>batchPrune.transformContext</code> 裡讀取已有水位 <code>let watermark = state.prunedUntil ?? 0</code>，用 <code>applyWatermark(input, watermark)</code> 建構目前請求檢視 <code>view</code>。",
+          "在 <code>batchPrune.transformContext</code> 裡讀取已有水位線 <code>let watermark = state.prunedUntil ?? 0</code>，用 <code>applyWatermark(input, watermark)</code> 建構目前請求檢視 <code>view</code>。",
           "判斷 <code>estimateTokens(view) &lt;= PRUNE_THRESHOLD</code>，沒超限時直接回傳 <code>view</code>，不改水位線。",
-          "超過閾值時收集所有 <code>function_call_output</code> 的索引；數量超過 <code>KEEP_RECENT</code> 就把水位線推進到倒數第 <code>KEEP_RECENT</code> 條的索引，更新 <code>state.prunedUntil</code> 與 <code>state.pruneCount</code>，再回傳 <code>applyWatermark(input, watermark)</code>。"
+          "超過閾值時收集所有 <code>function_call_output</code> 的索引；不多於 <code>KEEP_RECENT</code> 條就直接回傳 <code>view</code>，否則把水位線推進到倒數第 <code>KEEP_RECENT</code> 條的索引，寫回 <code>state.prunedUntil</code>、把 <code>state.pruneCount</code> 加 1，再回傳 <code>applyWatermark(input, watermark)</code>。"
         ],
         "hints": [
           "倒數第 <code>KEEP_RECENT</code> 條工具輸出的索引是 <code>outIndices[outIndices.length - KEEP_RECENT]</code>，把它設為新的 <code>watermark</code>，索引小於它的舊輸出都會被取代，最後 <code>KEEP_RECENT</code> 條保持原樣。",
@@ -3043,7 +3046,7 @@
           "已寫好：回傳新陣列，把索引小於 prunedUntil 的 function_call_output 取代成佔位文字，不修改原 input。",
           "已提供：transformContext 回傳本次請求的檢視，持久 input 保持完整；Harness 頁籤會顯示每輪的相同前綴位元組數。"
         ],
-        "after": "打開「Harness」頁籤對照每輪相同前綴：第 2～5 輪從 626 漲到 5061 位元組，第 6 輪達到閾值觸發一次批次裁剪，相同前綴降到 792 位元組，第 7 輪水位不動，前綴立刻回到 3007 位元組。下一課 4.4 看真正觸發摘要壓縮後怎麼保住工作狀態。",
+        "after": "打開「Harness」頁籤對照每輪相同前綴：第 2～5 輪從 690 漲到 5125 位元組，第 6 輪達到閾值觸發一次批次裁剪，相同前綴降到 856 位元組；第 7 輪水位線不動，直接重用第 6 輪裁剪後的整段請求，相同前綴立刻回到 3071 位元組。輸出面板裡的裁剪次數也從 5 次降到 1 次。下一課 4.4 看真正觸發摘要壓縮後怎麼保住工作狀態。",
         "tryNext": "把 PRUNE_THRESHOLD 調小到 800 再執行一次，觀察「Harness」頁籤裡前綴中斷的次數怎樣隨著閾值變小而增加。",
         "modelTipWhy": "真實模型常在一輪裡並行讀完多段日誌，輪次太少看不出逐輪裁剪與批次裁剪的前綴差異。",
         "checks": [

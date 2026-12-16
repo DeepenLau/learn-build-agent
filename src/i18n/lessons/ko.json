@@ -3022,17 +3022,20 @@
       "batch-prune": {
         "chapter": "4장 · 컨텍스트 예산과 접두사 안정성",
         "title": "임곗값까지 모아 오래된 출력 일괄 정리하기",
-        "goal": "매 턴 하나씩 지우는 대신 토큰 임곗값에 도달했을 때만 워터마크를 일괄 전진시켜 harness.state에 기록함으로써 정리로 인한 접두사 끊김을 실행 중 한 번으로 줄입니다.",
+        "goal": "오래된 도구 출력을 매 턴 정리하지 말고 임곗값까지 모았다가 한 번에 정리하고, 어디까지 정리했는지 harness.state에 기록해 요청 접두사가 실행 중 한 번만 끊기게 합니다.",
         "body": [
-          "선수 지식: 4.1강(요청 접두사 안정적으로 유지하기)과 4.2강(초대형 도구 출력을 /tmp로 저장하기). 단일 출력이 컨텍스트를 터뜨리지는 않더라도 여러 턴 탐색하며 로그나 파일을 예닐곱 번 읽으면 오래된 도구 출력이 계속 쌓입니다.",
-          "OpenCode의 <code>SessionCompaction.prune</code>은 전체 요약 압축에 들어가기 전에 오래된 <code>function_call_output</code>만 짧은 자리표시자로 바꾸고 도구 호출 기록 자체와 최근 결과 몇 개는 유지합니다.",
-          "이미 보낸 앞쪽 도구 출력을 고치면 4.1강에서 지킨 요청 접두사가 바로 끊어집니다. 시작 코드의 <code>batchPrune</code>은 매 턴 뒤에서 <code>KEEP_RECENT</code>번째 이전의 모든 출력을 잘라 냅니다. '시작 코드 실행' 후 'Harness' 탭에서 2~7턴 공통 접두사를 보면 3턴부터 매 턴 직전 출력을 고쳐 앞부분이 반복 무효화되며 공통 접두사가 792~1689바이트에 갇혀 매 턴 천 바이트 넘게 버려집니다.",
-          "절충안은 <strong>임곗값에 닿을 때 일괄 정리</strong>하는 것입니다. 정리 워터마크 <code>state.prunedUntil</code>을 <code>harness.state</code>에 기록합니다.<ul><li>매 턴 기존 <code>state.prunedUntil</code>로 요청 뷰 <code>view</code>를 만듭니다(영구 <code>input</code>은 건드리지 않음).</li><li><code>view</code> 기준으로 토큰을 추정해 <code>PRUNE_THRESHOLD</code>(1550) 이하면 그대로 <code>view</code>를 반환해 워터마크와 접두사를 유지합니다.</li><li><code>view</code>가 임곗값을 넘으면 워터마크를 뒤에서 <code>KEEP_RECENT</code>(1)번째 도구 출력 앞까지 한 번에 밀어 쌓여 있던 오래된 출력을 한꺼번에 비웁니다.</li></ul>이렇게 하면 접두사 끊김이 한 번만 발생하고 다음 턴부터 곧바로 다시 늘어납니다. 토큰 추정은 반드시 기존 워터마크가 적용된 <code>view</code>로 해야 합니다. 원본 영구 <code>input</code>을 넘기면 영구 기록이 바뀌지 않으므로 이후 매 턴 임곗값을 넘어 워터마크가 계속 밀립니다."
+          "선수 지식: 4.1강(요청 접두사 안정적으로 유지)과 4.2강(큰 도구 출력을 디스크에 저장). Agent가 로그를 여러 구간 연달아 읽으면 오래된 도구 출력이 매 턴 요청에 그대로 남아 계속 쌓입니다.",
+          "오래된 출력을 지우면 토큰은 아끼지만, 지우려면 이미 보낸 내용을 고쳐 써야 해서 4.1강에서 지킨 캐시 접두사가 고친 지점에서 끊깁니다. 매 턴 지우면 매 턴 끊깁니다.",
+          "시작 코드의 <code>batchPrune</code>이 바로 매 턴 지웁니다. 가장 최근 1개만 남기고 나머지는 자리 표시 텍스트로 바꿉니다. '시작 코드 실행'을 누르면 출력에 정리가 5번 일어났다고 나옵니다. 이어서 'Harness' 탭에서 공통 접두사 바이트 수, 즉 이번 요청 중 지난 요청의 앞부분과 똑같은 부분을 보세요. 매 턴 로그가 약 1,400바이트씩 늘어나는데 공통 접두사는 200바이트 남짓만 늘어납니다. 지난 턴에 막 보낸 로그가 이번 턴에 바로 바뀌기 때문입니다.",
+          "고치는 방법은 임곗값까지 모았다가 한 번에 정리하는 것입니다. 요청 추정치가 <code>PRUNE_THRESHOLD</code>(1550토큰) 이하인 동안에는 오래된 출력을 건드리지 않고, 넘으면 최신 1개보다 앞선 오래된 출력을 한 번에 모두 바꿉니다. 접두사는 그 턴에만 한 번 끊기고, 다음 턴에는 정리된 요청 전체를 재사용할 수 있습니다. OpenCode의 <code>SessionCompaction.prune</code>도 이렇게 오래된 <code>function_call_output</code>을 자리 표시 텍스트로 바꿉니다.",
+          "<code>transformContext</code>는 영구 <code>input</code>을 바꾸지 않으므로 다음 턴에는 다시 원문이 들어옵니다. 그래서 어디까지 정리했는지 <code>state.prunedUntil</code>에 기록해 둡니다. 이를 워터마크라고 하며, 이보다 인덱스가 작은 도구 출력은 모두 자리 표시 텍스트로 바뀝니다. 매 턴 먼저 워터마크로 요청 뷰 <code>view</code>를 만들고, 그 <code>view</code>로 임곗값을 넘었는지 판단합니다. 추정할 대상은 <code>view</code>이지 <code>input</code>이 아닙니다. <code>input</code>은 한 번도 정리되지 않아서 이걸로 추정하면 매 턴 임곗값을 넘고, 매 턴 끊기던 원래 문제로 돌아갑니다.",
+          "정리는 모델이 오래된 출력을 다 쓴 뒤라는 전제에서만 통합니다. 이 강의의 과제는 ERROR가 나오는 구간을 찾는 것이라서, 오류가 없는 구간은 읽고 나면 더 필요 없습니다. 모든 구간을 함께 대조해야 하는 과제라면 정리한 뒤 모델이 계속 다시 읽게 되어 오히려 비용이 더 듭니다.",
+          "정리는 도구 출력만 바꾸고, 그 앞의 도구 호출(도구 이름과 인자)은 요청에 그대로 남습니다. 나중에 예전 내용이 필요하면 모델은 같은 인자로 도구를 다시 호출할 수 있고, 새 결과는 끝에 추가되므로 안정된 접두사는 깨지지 않습니다. 단, 정리된 출력을 싸게 다시 얻을 수 있어야 합니다. <code>read</code>, <code>grep</code> 같은 읽기 전용 도구는 괜찮습니다. 외부 API처럼 다시 실행할 수 없는 도구는 정리 대상에서 빼거나, 4.2강처럼 먼저 파일로 저장하고 자리 표시 텍스트에 파일 경로를 남깁니다."
         ],
         "task": [
           "<code>batchPrune.transformContext</code>에서 기존 워터마크 <code>let watermark = state.prunedUntil ?? 0</code>을 읽고 <code>applyWatermark(input, watermark)</code>로 현재 요청 뷰 <code>view</code>를 만듭니다.",
           "<code>estimateTokens(view) &lt;= PRUNE_THRESHOLD</code>면 워터마크를 바꾸지 않고 <code>view</code>를 바로 반환합니다.",
-          "임곗값을 넘으면 모든 <code>function_call_output</code> 인덱스를 모으고, 개수가 <code>KEEP_RECENT</code>를 넘으면 뒤에서 <code>KEEP_RECENT</code>번째 인덱스로 워터마크를 전진시켜 <code>state.prunedUntil</code>과 <code>state.pruneCount</code>를 갱신한 뒤 <code>applyWatermark(input, watermark)</code>를 반환합니다."
+          "임곗값을 넘으면 모든 <code>function_call_output</code>의 인덱스를 모읍니다. <code>KEEP_RECENT</code>개 이하라면 <code>view</code>를 그대로 반환하고, 아니라면 워터마크를 뒤에서 <code>KEEP_RECENT</code>번째 인덱스로 옮겨 <code>state.prunedUntil</code>에 다시 기록하고 <code>state.pruneCount</code>를 1 늘린 뒤 <code>applyWatermark(input, watermark)</code>를 반환합니다."
         ],
         "hints": [
           "뒤에서 <code>KEEP_RECENT</code>번째 도구 출력 인덱스는 <code>outIndices[outIndices.length - KEEP_RECENT]</code>입니다. 이를 새 <code>watermark</code>로 삼으면 그보다 작은 인덱스의 옛 출력이 치환되고 마지막 <code>KEEP_RECENT</code>개는 그대로 남습니다.",
@@ -3043,7 +3046,7 @@
           "미리 작성됨: 원본 input을 수정하지 않고 인덱스가 prunedUntil 미만인 function_call_output을 자리표시자로 바꾼 새 배열을 반환합니다.",
           "기본 제공: transformContext는 이번 요청용 뷰를 반환하며 영구 input은 유지되고, Harness 탭에 매 턴의 공통 접두사 바이트 수가 표시됩니다."
         ],
-        "after": "'Harness' 탭에서 턴별 공통 접두사를 보면 2~5턴은 626에서 5061바이트까지 늘어나고, 6턴에 임곗값에 닿아 일괄 정리가 한 번 실행되면서 792바이트로 떨어졌다가, 7턴에는 워터마크가 유지되어 즉시 3007바이트로 회복됩니다. 다음 4.4강에서는 실제 요약 압축이 일어났을 때 작업 상태를 보존하는 법을 다룹니다.",
+        "after": "'Harness' 탭에서 턴별 공통 접두사를 비교해 보세요. 2~5턴은 690에서 5125바이트까지 늘어나고, 6턴에 임곗값을 넘어 일괄 정리가 한 번 실행되면서 공통 접두사가 856바이트로 떨어집니다. 7턴에는 워터마크가 움직이지 않으므로 6턴에 정리된 요청 전체를 그대로 재사용해 공통 접두사가 곧바로 3071바이트로 돌아갑니다. 출력의 정리 횟수도 5번에서 1번으로 줄었습니다. 다음 4.4강에서는 실제 요약 압축이 일어났을 때 작업 상태를 보존하는 법을 다룹니다.",
         "tryNext": "PRUNE_THRESHOLD를 800으로 낮춰 다시 실행하고 임곗값이 작아질수록 'Harness' 탭의 접두사 끊김 횟수가 어떻게 늘어나는지 살펴보세요.",
         "modelTipWhy": "실제 모델은 한 턴에 로그 여러 구간을 병렬로 읽어 턴 수가 적어지므로 턴별 정리와 일괄 정리의 접두사 차이를 보기 어렵습니다.",
         "checks": [
