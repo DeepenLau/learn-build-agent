@@ -15,8 +15,7 @@ export const harnessChapter6: Record<string, LessonData> = {
       '前置：第 5.3 课（并行派发与取消传播）。从这一课起，<code>billing</code> 项目新增了共享模块 <code>src/types.js</code> 和测试 <code>test/types.test.js</code>，可以在「项目」页签里查看。',
       '只读探索子 Agent 不改文件，共用同一份文件系统没问题。换成两个并行修改代码的子 Agent，它们同时 <code>read</code> 基线 <code>src/types.js</code> 再 <code>write</code> 写回，后写入的会把先写入的整篇盖掉。',
       '先点「运行起点代码」。两个子 Agent 共用全局 <code>fs</code>，<code>price</code> 先把 <code>MAX_DISCOUNT_RATE</code> 写进 <code>src/types.js</code>，随后 <code>tax</code> 写回自己的 <code>src/types.js</code> 把它盖掉。共享工作区里的 <code>price</code> 和 <code>cart</code> 测试一起变红，两个子 Agent 跑全量测试都失败，切到「项目」页签也能看到 5 个基线文件被直接改写。',
-      'Claude Code 的子 Agent 用 <code>isolation: worktree</code> 隔离并发修改。在内存文件系统里，可以写一个写时复制（copy-on-write）的 <code>createOverlayFs(base)</code>：读文件先查 <code>deleted</code> 和 <code>writes</code>，没命中再回落到基线 <code>baseMap</code>；写和删只记在 overlay 内部，不碰基线 <code>fs</code>。',
-      '给每个子 Agent 用 <code>createTools(overlay)</code> 生成绑定到自身 overlay 的工具集，跑完后用 <code>runProjectTests({ files: overlay.snapshot() })</code> 对该 overlay 的快照跑测试，再把改动文件和状态写进 <code>harness.state.overlays</code>。运行后切到「Harness」页签能看到两个隔离工作区，切到「项目」页签能看到基线文件没有被改动。',
+      '解决办法是给每个子 Agent 一层只属于自己的改动层（overlay）：所有子 Agent 共用同一份基线文件，谁改了或删了文件，只记在自己那一层；读文件时先看自己这层改没改过，没有再去读基线。这种平时共享、写的时候才各存一份的做法叫写时复制（copy-on-write）。Claude Code 给子 Agent 设 <code>isolation: worktree</code> 也是为了隔离并发修改，只是它用的是真实的 <code>git worktree</code>。',
     ],
     task: [
       '补全 <code>createOverlayFs(base)</code> 中的 <code>snapshot</code>、<code>readFileSync</code>、<code>writeFileSync</code> 和 <code>rmSync</code>：读回落基线，写和删只留在 <code>writes</code> / <code>deleted</code>，写入时清掉删除标记，删除时清掉写入记录。',
@@ -534,7 +533,7 @@ async function main() {
       '前置：第 6.1 课（<code>createOverlayFs</code>）。上一课让每个并行子 Agent 在各自的 overlay 里改完代码并通过测试，改动还留在内存里，最终要合回基线项目。',
       '起点代码在 <code>threeWayMerge</code> 里用了朴素拷回：把每个 overlay 改过的文件直接往后盖，永远返回空冲突列表。先点「运行起点代码」：三个子 Agent 并行修改 <code>price</code>、<code>tax</code> 和 <code>regions</code>，其中 <code>price</code> 和 <code>regions</code> 都改了 <code>src/types.js</code>。朴素拷回把 <code>price</code> 写进 <code>src/types.js</code> 的 <code>MAX_DISCOUNT_RATE</code> 静默盖掉，父 Agent 没收到冲突报告，全量测试在 <code>test/price.test.js</code> 和 <code>test/cart.test.js</code> 失败。',
       '补上文件级三方合并 <code>threeWayMerge(base, ours, theirs)</code>，对所有出现过的路径逐文件比较三份内容：双方相同（未改、改得一样或都删了）直接保留；只有一边偏离 <code>base</code>（修改或删除）就采纳改了的那一边；两边都偏离 <code>base</code> 且内容不同时，保留基线内容不覆盖任何一方，把 <code>{ path, base, ours, theirs }</code> 记进 <code>conflicts</code>。',
-      '在 <code>merge_workers</code> 里把无冲突改动写回基线后，分两条路走：没有冲突就直接运行 <code>runProjectTests()</code> 全量测试；有冲突就把各冲突文件的 <code>ours</code> 与 <code>theirs</code> 原文作为工具结果交回父模型，由模型合并双方意图并跑 <code>npm test</code>。同时把合并结果记进 <code>harness.state.merge</code>，方便在「Harness」页签查看。',
+      '有冲突时不替模型做决定：把冲突文件双方的原文交回父模型，由它合并两边的意图并跑 <code>npm test</code>；没有冲突就直接跑全量测试。',
       '这一课做的是<strong>文件级</strong>三方合并，和 Git 的<strong>行级</strong>三方合并（<code>diff3</code>）不同：只要两个工作区改了同一个文件且内容不同，哪怕一处改在文件开头、一处加在文件末尾，也会标成整文件冲突交回模型。真实的 <code>git merge</code> 按行对照共同祖先，改动落在不同行区域时自动合进同一文件，只有同一行或相邻行都改了才生成冲突标记。真实仓库里并行子 Agent 通常跑在各自的 <code>git worktree</code> 中，行级合并交给 Git 处理。',
     ],
     task: [
@@ -1136,7 +1135,7 @@ async function main() {
       '前置：第 1.2 课（<code>onStop</code> 停机门禁）、第 5.1 课（<code>spawn_agent</code> 独立上下文）和第 6.2 课（合并改动）。合并后跑绿现有测试，还不能说明改动覆盖了需求里的边界条件。',
       '先点「运行起点代码」。父 Agent 给 <code>src/price.js</code> 加上了 <code>applyCoupon</code>，但在 <code>fixed</code> 立减超过原价时会算出负数（<code>-300</code>），且漏了超额立减的测试。起点代码把父 Agent 的完整对话和完工说明一起传给了审查子 Agent，审查者顺着它的话返回了 <code>pass: true</code>：输出里 10/10 测试全绿，超额立减却没有钳制到 0。',
       '要让审查真正起作用，门禁里做三件事：<ul><li>给审查子 Agent 干净的 <code>input</code>，只传需求和相对基线的合并 diff，不带父 Agent 的对话过程。</li><li>代码第 1 行用 <code>import { z } from "zod"</code> 引入真实的 Zod，把回复校验成 <code>{ pass: boolean, issues: string[] }</code>，非法 JSON 或缺字段一律判不通过。</li><li>把审查结论和 <code>runProjectTests()</code> 的真实测试结果合并判定：哪怕审查返回 <code>pass: true</code>，只要还有测试失败就不能停下。</li></ul>',
-      '把审查门禁挂进 <code>onStop</code>，并给 <code>agentLoop</code> 传 <code>maxStops: 2</code>：问题最多打回父 Agent 两次，两次之后仍未通过就停机，并在轨迹的 <code>onStop</code> 步骤里记下触顶原因。真实模型有时一次就写全边界判断，审查尺度也不固定；模拟模型会稳定复现漏检与打回。',
+      '把审查门禁挂进 <code>onStop</code>，并给 <code>agentLoop</code> 传 <code>maxStops: 2</code>：问题最多打回父 Agent 两次，两次之后仍未通过就停机。真实模型有时一次就写全边界判断，审查尺度也不固定；模拟模型会稳定复现漏检与打回。',
     ],
     task: [
       '用 <code>z.object</code> 定义 <code>ReviewVerdictSchema</code>，要求 <code>pass</code> 为布尔值、<code>issues</code> 为字符串数组。',

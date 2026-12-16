@@ -14,8 +14,8 @@ export const harnessChapter4: Record<string, LessonData> = {
     body: [
       '前置：第 0.2 课（把状态拼在请求末尾）和第 2.1 课（Plan Mode：不改工具列表，在钩子里拦写）。',
       '模型服务商（如 OpenAI、Anthropic）的 Prompt Cache 按请求开头逐字节匹配：只要 <code>instructions</code>、<code>tools</code> 和前面已发过的 <code>input</code> 原封不动，前半段就能直接复用缓存。前面哪怕改了一个字节，它后面的内容都会重新计算。',
+      '「轨迹」和「Harness」页签会显示每轮的<strong>相同前缀</strong>：同一个 Agent 这一轮请求和上一轮从开头起完全一样的字节数（平台把 <code>instructions</code>、<code>tools</code>、<code>input</code> 按固定顺序拼成文本，再逐字节比较）。数字越大，能复用缓存的部分越多。它只用来看前缀稳不稳，和真实服务商的缓存有三处不同：<ul><li>这里只比较文本，没有真的缓存任何东西；</li><li>真实服务商有起缓存门槛，例如 OpenAI 要求请求至少 1024 token 才会自动缓存，教学里的小请求常常达不到；</li><li>各家报告缓存命中的字段和计费规则不同，有的自动缓存，有的要在请求里显式标记缓存位置。</li></ul>',
       '起点代码的 <code>runWithHarness</code> 里有三处问题：<ul><li>每轮把变化的时间戳拼进 <code>instructions</code>；</li><li>轮次之间用 <code>tools.pop()</code> 删掉工具，改动 <code>tools</code> 列表；</li><li>把提醒直接 <code>push</code> 进持久 <code>input</code>，让过期提醒留在对话历史里。</li></ul>先点「运行起点代码」，再切到「轨迹」或「Harness」页签看第 2 到 4 轮的相同前缀：每一轮都停在 94 字节（刚到系统提示词里时间戳之前），持久对话也被塞进了 4 条过期提醒。',
-      '平台按固定顺序把每次请求的 <code>instructions</code>、<code>tools</code>、<code>input</code> 规范序列化，计算同一 Agent 相邻两次请求的 UTF-8 最长公共前缀字节数。这个数字只反映前缀稳不稳定，和真实服务商的缓存有三处不同：<ul><li>模拟模型没有真正的 KV Cache，这里算出的是确定性的字节对照结果；</li><li>教学小请求常低于服务商的起缓存门槛（例如 OpenAI 需要至少 1024 token 才触发自动缓存）；</li><li>不同服务商报告缓存命中的响应字段和计费规则各不相同，有的自动匹配，有的需要显式标记缓存断点。</li></ul>',
       '第 2.1 课的 Plan Mode 保持 <code>tools</code> 不变，靠钩子拦写；开源的 pi 在 <code>plan-mode</code> 扩展里走的是另一条路，切换模式时调用 <code>setActiveTools</code> 删掉写工具。因为 <code>tools</code> 排在 <code>input</code> 前面，每切换一次模式前缀就会断一次，切完后留在同一模式内再恢复稳定。像起点代码这样每轮删工具，前缀每轮都会断。',
     ],
     task: [

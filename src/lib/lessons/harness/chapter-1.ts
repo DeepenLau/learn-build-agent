@@ -15,7 +15,7 @@ export const harnessChapter1: Record<string, LessonData> = {
       '前置：第 0.1 课（<code>createHarness</code>）。从这一课起，<code>agentLoop</code> 和 <code>createHarness</code> 增加了 <code>afterToolCall</code> 事件点，按注册顺序链式处理工具返回的结果，点开「已提供」可以看到实现。',
       '让 Agent 给 <code>src/price.js</code> 的 <code>applyDiscount</code> 加上 50% 折扣上限，只给它读和写文件的工具。起点代码里 <code>afterToolCall</code> 什么也不做，Agent 第一次写错了公式（漏掉了 <code>1 -</code>），工具只返回一句「已替换」，它以为改好了就直接结束，<code>test/price.test.js</code> 其实是红的。先点「运行起点代码」看它的运行结果。',
       '把模块反馈放进 <code>afterToolCall</code>：每当 <code>edit</code> 或 <code>write</code> 成功修改了 <code>src/x.js</code> 或 <code>test/x.test.js</code>，就自动运行 <code>node --test test/x.test.js</code>（只跑这个模块的测试，对应测试运行器的 <code>only</code> 选项），把测试输出拼到工具结果后面，测试失败时把 <code>isError</code> 设为 <code>true</code>。',
-      '这样模型不用主动去跑测试，改坏代码时当场就能在工具结果里看到报错。工具调用本身已经失败，或者改动的文件没有对应测试（比如 <code>README.md</code>）时，直接返回 <code>undefined</code>。',
+      '这样模型不用主动去跑测试，改坏代码时当场就能在工具结果里看到报错。',
     ],
     task: [
       '在 <code>moduleTests.afterToolCall</code> 里先放行已经出错的调用（<code>event.isError</code>）和非 <code>edit</code>/<code>write</code> 的工具。',
@@ -290,8 +290,7 @@ async function main() {
     body: [
       '前置：第 1.1 课（<code>afterToolCall</code> 模块测试）。从这一课起，<code>agentLoop</code> 和 <code>createHarness</code> 增加了 <code>onStop</code> 事件点与 <code>maxStops</code> 上限（默认 3 次），对应 Claude Code 的 <code>Stop</code> 钩子和 pi 的 <code>finishTurn</code> / <code>agent_before_settle</code>。',
       '单模块反馈很快，但看不到跨模块回归。这一课让 Agent 把 <code>src/price.js</code> 的 <code>applyDiscount</code> 改成按百分数传参（<code>10</code> 表示九折）并更新 <code>test/price.test.js</code>。起点代码保留了 1.1 的 <code>moduleTests</code>，但没有 <code>onStop</code>。先点「运行起点代码」：Agent 把 <code>test/price.test.js</code> 改绿后直接宣布做完，但调用 <code>applyDiscount</code> 的 <code>test/cart.test.js</code> 已经挂了。',
-      '当模型这一轮不再调用工具、准备停下时，<code>agentLoop</code> 会调用 <code>onStop</code>。多个扩展的 <code>onStop</code> 按可干预边界组合：全部运行一遍，只要任意一个返回 <code>{ block: true, reason }</code>，就把原因拼成一条新的用户消息塞回循环让模型继续修。',
-      '如果测试一直修不好，不设上限就会一直续跑。循环默认用 <code>maxStops</code> 限制最多连续强行续跑 3 次，达到上限后直接停下，并在执行轨迹里记下每次续跑和触顶原因。',
+      '当模型这一轮不再调用工具、准备停下时，<code>agentLoop</code> 会调用 <code>onStop</code>。多个扩展的 <code>onStop</code> 按可干预边界组合：全部运行一遍，只要任意一个返回 <code>{ block: true, reason }</code>，就把原因拼成一条新的用户消息塞回循环让模型继续修。测试一直修不好时，连续强行续跑达到 <code>maxStops</code> 次，循环就直接停下。',
     ],
     task: [
       '在 <code>stopGate.onStop</code> 里调用 <code>await runCommand("npm test")</code> 跑全量测试。',
@@ -542,8 +541,7 @@ async function main() {
     body: [
       '前置：第 1.2 课（<code>onStop</code> 停机门禁）。上一课用 <code>maxStops</code> 拦住了无限续跑，但还有一个尾巴：门禁放弃时，项目里往往留着 Agent 改到一半的坏代码。',
       '这一课的任务故意互相冲突：「把 <code>src/price.js</code> 的 <code>formatMoney</code> 改成不带小数点（例如 <code>$12</code>），不要改测试文件」。现有测试断言 <code>$12.50</code>，不改测试就不可能变绿。起点代码里 <code>snapshotRollback</code> 什么都没写，先点「运行起点代码」，再切到「项目」页签看：门禁触顶停下后，<code>src/price.js</code> 被改坏了，项目停在改坏的状态。',
-      '参照 pi 的 <code>git-checkpoint</code> 和 OpenCode 的快照回退思路，在虚拟文件系统里用两个事件点就能做到安全回退：每次 <code>edit</code> 或 <code>write</code> 执行前，先在 <code>beforeToolCall</code> 里跑一遍 <code>npm test</code>，只有测试全绿时才更新 <code>state.lastGreen</code>，这样已经改坏的中间状态不会覆盖掉最后一份绿灯快照。',
-      '在 <code>onStop(event, state)</code> 里，平时先不插手，让 <code>stopGate</code> 把报错送回模型继续修；直到 <code>event.stopCount &gt;= event.maxStops</code> 且全量测试仍然失败时，说明门禁已经放弃，这时用 <code>restoreSnapshot(state.lastGreen)</code> 恢复全部文件并删掉中途新建的多余文件。',
+      '参照 pi 的 <code>git-checkpoint</code> 和 OpenCode 的快照回退思路，用两个事件点做安全回退：每次写文件前，如果测试是绿的，就把项目存成最近一份绿灯快照 <code>state.lastGreen</code>；测试失败时先交给 <code>stopGate</code> 送回模型去修，只有门禁达到续跑上限仍然失败，才用 <code>restoreSnapshot</code> 把项目恢复到这份快照。',
     ],
     task: [
       '在 <code>snapshotRollback.beforeToolCall</code> 里过滤非 <code>edit</code>/<code>write</code> 的调用；写操作前运行 <code>npm test</code>，只有 <code>exitCode === 0</code> 时才把 <code>takeSnapshot()</code> 存进 <code>state.lastGreen</code>。',
@@ -878,7 +876,7 @@ async function main() {
       '前置：第 0.1 课（<code>beforeToolCall</code> 门禁）。真实任务里，模型有时会盯着一个不存在的符号或报错反复重试同一条工具调用，一直耗光步数上限。这一课让 Agent 修改 <code>src/price.js</code> 里并不存在的 <code>calcDiscount</code>（真实函数名是 <code>applyDiscount</code>）。',
       '先点「运行起点代码」，点开「轨迹」看这 6 轮：模型每轮都调用 <code>edit</code>，第 2 轮换了参数里的键顺序，第 3 轮又在字符串里多了空格。起点代码既没有跨轮次记住之前的调用，也没有规范化参数，一直空转到步数上限。',
       'OpenCode 的 <code>doom_loop</code> 检测（阈值 <code>DOOM_LOOP_THRESHOLD = 3</code>）在公开 issue 里暴露过两个朴素实现的盲区：一是跨轮次盲区（Issue #25254），只看单条 assistant 消息里的工具调用，模型每轮调一次、连调三轮就会绕过；二是原始 JSON 字符串比对盲区（Issue #32187），直接比对 <code>JSON.stringify(call.input)</code>，模型微调键顺序或多余空白就会漏判。',
-      '补上这两处：把最近 3 次调用签名存在跨轮次的 <code>state.recentCalls</code> 滑动窗口里，并在序列化前用 <code>normalizeInput</code> 递归按键名排序对象、规整字符串里的首尾和连续空白。连续第 3 次命中同一签名就返回 <code>{ block: true, reason }</code>，让模型改用别的办法。',
+      '补上这两处：跨轮次记住最近 3 次调用，比较前先把参数规范化（对象键排序、空白规整），连续第 3 次相同就拦下，让模型换个办法。',
     ],
     task: [
       '补全 <code>normalizeInput(value)</code>：字符串先 <code>trim()</code> 再把连续空白压成单个空格；数组递归映射每一项；对象按键名排序后递归处理每个字段。',

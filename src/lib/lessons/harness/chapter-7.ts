@@ -13,10 +13,10 @@ export const harnessChapter7: Record<string, LessonData> = {
     goal: '把第 0～6 章的扩展和工具组装成 mini-harness，再写一条你自己的策略，让 Agent 走完带规划审批、隔离并行修改、合并、审查和全量测试门禁的跨模块重构。',
     body: [
       '前置：第 0～6 章全部主线课时。从这一课起，<code>billing</code> 项目多了根目录下的 <code>AGENTS.md</code>（可在「项目」页签查看），里面写明了项目约定。',
-      '前六章写过的扩展和工具都已由平台提供，点开上方「已提供」能看到每一项出自哪一课以及源码实现，包括安全与反馈扩展、Plan Mode 与任务清单、Skills、隔离并行合并和独立审查门禁，加上基础工具与 <code>loadContextFiles</code> / <code>buildSystemPrompt</code>。',
+      '前六章写过的扩展和工具都已由平台提供，点开上方「已提供」能看到每一项出自哪一课和源码。',
       '这一课只给需求和检查，不拆步骤。想自己从头组装，先点编辑器上方的「隐藏灰色提示」，写完后点「提交」跑五项行为检查。',
       '先点「运行起点代码」。起点里没挂任何扩展，工具列表里也只有基础读写工具。Agent 不出方案、不走隔离工作区，直接把带 <code>console.log</code> 的改动写进基线 <code>src/types.js</code> 就停了，输出面板里甚至能看到测试跑出的 <code>loaded billing types</code>。',
-      '拼好后点「运行」，在弹窗里点「同意」，再翻看「Harness」和「轨迹」页签。Agent 会先在 <code>plan</code> 模式下只读探索并等审批，再派两个子 Agent 在各自 overlay 里并行改 <code>price</code> 与 <code>tax</code> 并三方合并。接着你写的策略会拦下带 <code>console.log</code> 的写入；最后独立审查子 Agent 会找出 <code>applyCoupon</code> 缺下限保护的问题，打回修好后全量测试全绿。',
+      '拼好后点「运行」，在弹窗里点「同意」，再翻看「Harness」和「轨迹」页签。',
     ],
     task: [
       '写一条新策略 <code>customPolicy</code>（挂在 <code>beforeToolCall</code> 上）：<code>plan</code> 模式下拦住 <code>merge_workers</code>；<code>write</code> 或 <code>edit</code> 改 <code>src/</code> 里的文件时，新内容含 <code>console.log(</code> 就拦截，并把拦截次数记进 <code>state.policyBlocks</code>。',

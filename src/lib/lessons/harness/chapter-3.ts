@@ -239,7 +239,7 @@ async function main() {
     title: 'load_skill：按需返回正文与 baseDir',
     goal: '用 load_skill 工具把技能正文和 baseDir 作为工具结果返回，系统提示词全程不变，并把已加载技能名存进 harness.state。',
     body: [
-      '前置：第 3.1 课（扫描 frontmatter 生成技能索引）与第 0.2 课（把状态拼在请求末尾）。这一课直接提供上一课写过的 <code>parseFrontmatter</code> 和 <code>buildSkillIndex</code>，点开上方「已提供」可以看到原代码。',
+      '前置：第 3.1 课（扫描 frontmatter 生成技能索引）与第 0.2 课（把状态拼在请求末尾）。',
       '系统提示词里现在只有两行技能索引。这一课让 Agent "按项目里的计税规范，计算 10000 分商品发往 CA 的税额"。起点代码的 <code>load_skill</code> 有两个问题：它把 <code>tax-rules</code> 正文直接拼进 <code>loopOptions.instructions</code>，导致第 2 轮的系统提示词从 191 字符涨到 720 字符（第 4 章会看到这会破坏前缀缓存）；它也没把技能目录 <code>baseDir</code> 告诉模型，模型按正文里的相对路径去读 <code>references/tax-table.md</code>，落到了 <code>/workspace/billing/references/tax-table.md</code>，直接报 ENOENT。',
       '先点「运行起点代码」，在「轨迹」里对照第 1 轮和第 2 轮的 <code>instructions</code>，再看第 2 轮 <code>read</code> 的报错。',
       'Agent Skills 的后两层在这一课一起完成。第二层是激活：<code>load_skill</code> 把 <code>SKILL.md</code> 的正文和技能目录 <code>baseDir</code> 作为工具结果返回，系统提示词保持不变。正文只写步骤和规则，税率表放在技能目录里的另一个文件 <code>references/tax-table.md</code>，正文只给出它的相对路径。第三层是资源：模型用 <code>baseDir</code> 拼出完整路径，要查税率时才用 <code>read</code> 读这个文件。表格这类体积大、会单独更新、不是每次都用得到的内容放进资源文件，正文就能保持短小。',

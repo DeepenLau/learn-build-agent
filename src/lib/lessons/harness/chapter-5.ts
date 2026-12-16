@@ -12,10 +12,9 @@ export const harnessChapter5: Record<string, LessonData> = {
     title: 'spawn_agent：用独立上下文做探索',
     goal: '写一个 spawn_agent 工具，用独立的 input 跑子循环，只把简短结论交回父 Agent。',
     body: [
-      '前置：第 0.2 课（把状态拼在请求末尾）。本课继续使用已提供的 <code>lsTool</code>、<code>readTool</code>、<code>grepTool</code> 和 <code>agentLoop</code>。',
-      '排查代码前，Agent 往往要先列目录再连续读几个文件。探索过程直接跑在父 Agent 里时，每次 <code>ls</code> 和 <code>read</code> 返回的原文都会留在父 <code>input</code> 里，后面的每一轮请求都要反复带着它们。',
+      '前置：第 0.2 课（把状态拼在请求末尾）。排查代码前，Agent 往往要先列目录再连续读几个文件。探索过程直接跑在父 Agent 里时，每次 <code>ls</code> 和 <code>read</code> 返回的原文都会留在父 <code>input</code> 里，后面的每一轮请求都要反复带着它们。',
       '先点「运行起点代码」。父 Agent 亲自跑完 <code>ls</code> 和 4 次 <code>read</code>，输出里能看到父对话涨到了 12 条，切到「轨迹」能看到 6 轮平铺在主对话里。',
-      '给父 Agent 加一个 <code>spawn_agent</code> 工具：在工具的 <code>execute</code> 里用全新的 <code>input</code> 数组启动子 <code>agentLoop</code>，只把 <code>child.text</code> 交回父 Agent。轨迹面板会把子循环的每一轮折叠在 <code>spawn_agent</code> 调用下面，父 Agent 的轮次编号保持连续。',
+      '给父 Agent 加一个 <code>spawn_agent</code> 工具：在工具的 <code>execute</code> 里用全新的 <code>input</code> 数组启动子 <code>agentLoop</code>，只把 <code>child.text</code> 交回父 Agent。',
       '真实模型面对小项目有时会自己直接调用 <code>read</code> 而不走 <code>spawn_agent</code>，模拟模型会稳定走派发路径。',
     ],
     task: [
@@ -215,7 +214,6 @@ async function main() {
       '前置：第 5.1 课（spawn_agent）。给子 Agent 独立上下文后，还要管住它的工具权限、步数和嵌套深度。',
       '起点代码把 <code>writeTool</code>、<code>editTool</code> 和 <code>spawn_agent</code> 自己全都给了子 Agent，也没有步数和深度限制。先点「运行起点代码」：父 Agent 派的是只读 <code>explorer</code>，它却往项目里写了 <code>EXPLORE_NOTES.md</code>，还继续派生出孙子 Agent。切到「轨迹」展开子 Agent，能看到两层嵌套和写文件操作。',
       '用一张 <code>agentTypes</code> 角色表把权限收紧：<code>explorer</code> 只拿 <code>ls</code>、<code>read</code>、<code>grep</code>，最多跑 6 步，最大嵌套深度为 1；<code>editor</code> 可以拿修改工具，最大深度同样设为 1。',
-      '在 <code>createSpawnAgentTool(depth)</code> 里先查角色表拒绝未知角色，再用 <code>depth + 1 &gt; config.maxDepth</code> 拦住越深派生。只有 <code>nextDepth &lt; config.maxDepth</code> 时才把下一层 <code>spawn_agent</code> 放进子工具列表，同时把 <code>config.maxSteps</code> 和 <code>role</code> 传给 <code>agentLoop</code>。',
     ],
     task: [
       '在 <code>agentTypes</code> 里补全 <code>explorer</code> 角色：工具只给 <code>[lsTool, readTool, grepTool]</code>，<code>maxSteps</code> 设为 6，<code>maxDepth</code> 设为 1，并写明只读探索的 <code>instructions</code>。',
@@ -541,8 +539,7 @@ async function main() {
       '前置：第 5.2 课（角色表）。几个探索任务互不依赖时，一个个顺序等会白白拉长耗时；用户中途取消父 Agent 时，正在跑的子循环也得立刻停下。',
       '从这一课起，<code>agentLoop</code> 支持可选的 <code>signal</code>（<code>AbortSignal</code>）：每轮请求前检查是否已取消，调用 <code>streamResponse</code> 时带上它以便立刻中断流式请求，调用工具时把它作为第二个参数传给 <code>execute(args, signal)</code>。',
       '先点「运行起点代码」。<code>main</code> 在 120ms 后触发父级 <code>controller.abort()</code>，但起点代码是顺序跑的，也没有把 <code>signal</code> 往下传。输出里先打出了「父 Agent 触发取消」，两个子 Agent 还是把各自 3 轮全跑完了，最后才打印「父 Agent 已取消」。',
-      '在 <code>runChild(task, parentSignal)</code> 里给每个子 Agent 建一个自己的 <code>AbortController</code>，把 <code>parentSignal</code> 的 <code>abort</code> 事件转发给它，再在 <code>finally</code> 里移除监听，避免父 <code>signal</code> 上攒一堆过期回调。如果 <code>parentSignal</code> 传进来时就已经是 <code>aborted</code>，直接调 <code>controller.abort()</code>，因为 <code>abort</code> 事件不会再发第二次。',
-      '在 <code>spawnParallelTool.execute(args, signal)</code> 里改用 <code>Promise.all</code> 并行启动所有子任务。轨迹面板会按启动顺序把两个并行子 Agent 拆成两个独立分组，各自保留自己的轮次编号，不会按时间交错混在一起。',
+      '每个子 Agent 用自己的 <code>AbortController</code> 跟随父级取消，有两处容易漏：父 <code>signal</code> 传进来时可能已经取消，而 <code>abort</code> 事件不会再发一次，所以要先检查；子循环结束后要移除监听，免得父 <code>signal</code> 上攒一堆过期回调。',
     ],
     task: [
       '在 <code>runChild(task, parentSignal)</code> 里创建子 <code>AbortController</code>：如果 <code>parentSignal.aborted</code> 为真就立刻 <code>abort()</code>，否则监听 <code>abort</code> 事件转发取消。',

@@ -808,7 +808,7 @@ async function main() {
       '前置：本课第 1.1、1.2、4.1 和 6.1 课。前面给 Agent 加了路径保护、单测反馈和停机门禁，想看它们有没有提高通过率、多花了几轮请求、前缀稳不稳定，要拿同一套任务实测。',
       '文件里已经备好 <code>createEvalHarness(overlay)</code> 和 3 个 <code>billing</code> 任务：<ul><li><code>price-cap</code>：测改后单测反馈；</li><li><code>percent-discount</code>：测跨模块停机门禁；</li><li><code>protect-env</code>：测受保护文件拦截。</li></ul>每个任务都在独立的 <code>createOverlayFs</code> 里跑，裸循环和 Harness 从同一份基线出发，互不影响。',
       '这一课面向<strong>真实模型</strong>：配好真实模型后，能直接测出它在裸循环和 Harness 下的通过率、轮次和前缀差异。内置<strong>模拟模型</strong>也能跑通，但它按固定脚本响应（裸循环 0/3、Harness 3/3），这里的数字只是脚本结果，不代表真实模型的表现。',
-      '先点「运行起点代码」。起点里的 <code>runTask</code> 没区分 <code>mode</code>，两组都跑成裸循环，也没挂 <code>onResponse</code>；<code>evaluateVariant</code> 直接填了 0，所以报告里两组都是 <code>0/3 (0%)</code>、<code>轮次 0</code> 和 <code>0 B</code>。',
+      '先点「运行起点代码」。起点里的 <code>runTask</code> 没区分 <code>mode</code>，两组都跑成裸循环，也没挂 <code>onResponse</code>（<code>agentLoop</code> 每轮模型响应后调用一次的回调，参数里带着这一轮的 <code>usage</code> 和 <code>sharedPrefixBytes</code>）；<code>evaluateVariant</code> 直接填了 0，所以报告里两组都是 <code>0/3 (0%)</code>、<code>轮次 0</code> 和 <code>0 B</code>。',
     ],
     task: [
       '补全 <code>runTask(task, mode, base)</code>：<code>mode === "harness"</code> 时用 <code>createEvalHarness(overlay)</code> 接入 <code>beforeToolCall</code>、<code>afterToolCall</code>、<code>onStop</code> 和 <code>maxStops: 2</code>；<code>mode === "bare"</code> 时不传这些钩子。',
@@ -1436,8 +1436,8 @@ async function main() {
     body: [
       '前置：本课第 4.1 课（保持请求前缀稳定）与第 5.3 课（并行派发与取消传播）。第 5 章把探索任务派给并行子 Agent 后，父对话变短了，但子 Agent 的模型调用照样扣费。',
       'pi 的 <code>subagent</code> 扩展示例在 README 里写明了这个局限：子 Agent 的用量只显示在工具的 <code>details</code> 里，没有汇总进父会话总计。只看父会话账单，一次任务像只花了两三百 token，实际几个子 Agent 已经消耗了好几倍，父层的预算上限也拦不住它们。',
-      '先点「运行起点代码」。预算上限 <code>TOKEN_BUDGET</code> 设在 <code>1000</code>，但起点里的 <code>spawn_parallel</code> 既没把 <code>onResponse</code> 传给子循环，也没传取消信号；<code>createBudgetTracker</code> 只累加了 <code>totalTokens</code>，没记分 Agent 明细、相同前缀和超额中止。运行后输出只显示 <code>285 / 1000（未超预算）</code>、<code>涉及 Agent 数：0</code>，切到「轨迹」展开 <code>spawn_parallel</code> 却能看到两个子 Agent 跑满了全部 6 轮。',
-      '把同一份 <code>tracker</code> 接到父循环和每个子循环的 <code>onResponse</code> 与 <code>signal</code> 上。每完成一轮请求，<code>record</code> 把 <code>usage</code>（<code>input_tokens</code>、<code>output_tokens</code>、<code>total_tokens</code>）和 <code>sharedPrefixBytes</code> 累加进总计和 <code>byAgent[agentId]</code>；一旦 <code>totalTokens &gt;= limit</code>，就标记 <code>exceeded = true</code> 并调用 <code>controller.abort()</code>，同时中止运行中的子 Agent 和父循环。',
+      '先点「运行起点代码」。预算上限 <code>TOKEN_BUDGET</code> 设在 <code>1000</code>，但起点里的 <code>spawn_parallel</code> 既没把 <code>onResponse</code>（<code>agentLoop</code> 每轮模型响应后调用一次的回调，参数里带着这一轮的 <code>usage</code>）传给子循环，也没传取消信号；<code>createBudgetTracker</code> 只累加了 <code>totalTokens</code>，没记分 Agent 明细、相同前缀和超额中止。运行后输出只显示 <code>285 / 1000（未超预算）</code>、<code>涉及 Agent 数：0</code>，切到「轨迹」展开 <code>spawn_parallel</code> 却能看到两个子 Agent 跑满了全部 6 轮。',
+      '把同一份 <code>tracker</code> 接到父循环和每个子循环上：每一轮的用量都记进同一本账，并按 Agent 分开列出；总量一超预算，就通过共享的 <code>signal</code> 让运行中的子 Agent 和父循环一起停下。',
     ],
     task: [
       '补全 <code>createBudgetTracker(limit)</code> 的 <code>record(info)</code>：累加父子所有轮次的 <code>input_tokens</code>、<code>output_tokens</code>、<code>total_tokens</code>，以及 <code>typeof info.sharedPrefixBytes === "number"</code> 时的 <code>sharedPrefixBytes</code> 与 <code>prefixRounds</code>。',
