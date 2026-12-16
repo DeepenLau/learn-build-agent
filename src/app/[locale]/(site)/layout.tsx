@@ -78,9 +78,7 @@ export default async function SiteLayout({
       </head>
       <body>
         {children}
-        <Script type="module" src="/assets/system.js" strategy="afterInteractive" />
-        <Script type="module" src="/assets/motion/motion.js" strategy="afterInteractive" />
-        <Script type="module" src="/assets/layout/layout.js" strategy="afterInteractive" />
+        {/* system.js、motion.js、layout.js 由 SiteNav 里的 SiteScripts 在 hydration 之后加载 */}
       </body>
     </html>
   );

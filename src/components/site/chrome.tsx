@@ -6,6 +6,7 @@ import type { Course } from '@/lib/courses';
 import { courseStats } from '@/lib/courses';
 import type { CourseId } from '@/lib/lessons/types';
 import { SiteLanguageSwitcher } from './language-switcher';
+import { SiteScripts } from './site-scripts';
 import { StartLink } from './start-link';
 
 export function Arrow() {
@@ -53,6 +54,7 @@ export function SiteNav({
 
   return (
     <header className="nav nav--centre">
+      <SiteScripts />
       <div className="wrap nav__bar">
         <a className="skip-link" href="#top">{nav.skipToContent}</a>
         <Logo locale={locale} isHome={isHome} />
