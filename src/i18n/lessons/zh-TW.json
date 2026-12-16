@@ -3092,17 +3092,16 @@
         "body": [
           "前置：第 0.2 課（把狀態拼在請求尾端）。排查程式碼前，Agent 往往要先列目錄再連續讀幾個檔案。探索過程直接跑在父 Agent 裡時，每次 <code>ls</code> 和 <code>read</code> 回傳的原文都會留在父 <code>input</code> 裡，後面的每一輪請求都要反覆帶著它們。",
           "先點「執行起始程式碼」。父 Agent 親自跑完 <code>ls</code> 和 4 次 <code>read</code>，輸出裡能看到父對話漲到了 12 條，切到「軌跡」能看到 6 輪平鋪在主對話裡。",
-          "替父 Agent 加一個 <code>spawn_agent</code> 工具：在工具的 <code>execute</code> 裡用全新的 <code>input</code> 陣列啟動子 <code>agentLoop</code>，只把 <code>child.text</code> 交回父 Agent。",
-          "真實模型面對小專案有時會自己直接呼叫 <code>read</code> 而不走 <code>spawn_agent</code>，模擬模型會穩定走派發路徑。"
+          "寫一個 <code>spawn_agent</code> 工具：在工具的 <code>execute</code> 裡用全新的 <code>input</code> 陣列啟動子 <code>agentLoop</code>，只把 <code>child.text</code> 交回父 Agent。父 Agent 的工具只留 <code>spawn_agent</code>：手裡還有 <code>read</code> 的話，真實模型面對小專案常會自己去讀，繞過派發。"
         ],
         "task": [
           "在 <code>spawnAgentTool.execute</code> 裡呼叫 <code>agentLoop</code>，傳入 <code>[lsTool, readTool, grepTool]</code>、唯讀探索提示詞、只含 <code>args.task</code> 一條訊息的新 <code>input</code> 陣列，以及 <code>maxSteps: 10</code>。",
           "只回傳 <code>child.text</code>，不要把子迴圈的整段 <code>input</code> 塞回父對話。",
-          "在 <code>main</code> 裡把 <code>spawnAgentTool</code> 加進父 Agent 的 <code>tools</code> 清單。"
+          "在 <code>main</code> 裡把父 Agent 的 <code>tools</code> 換成只有 <code>[spawnAgentTool]</code>。"
         ],
         "hints": [
           "子迴圈的 <code>input</code> 寫成 <code>[{ role: \"user\", content: args.task }]</code>，不要沿用父對話陣列。",
-          "記得把 <code>spawnAgentTool</code> 加進 <code>main</code> 的 <code>tools</code> 陣列，父模型才看得到這個工具。"
+          "父 Agent 的 <code>tools</code> 裡去掉 <code>lsTool</code>、<code>readTool</code>、<code>grepTool</code>，這些工具只交給子 Agent。"
         ],
         "api": [
           "已提供的唯讀工具，用來列目錄、讀檔案與搜尋文字。",
@@ -3110,7 +3109,6 @@
         ],
         "after": "現在父對話從 12 條降到 4 條。點開「軌跡」裡第 1 輪的 spawn_agent 卡片，可以看到折疊的子 Agent 摘要；點「展開子執行」就能把子 Agent 內部的 6 輪探索和父 Agent 精簡後的上下文放在一起對照。",
         "tryNext": "把 return child.text 暫時改成 return JSON.stringify(child.input) 執行一次，看第 2 輪父請求的 token 估算漲了多少。",
-        "modelTipWhy": "專案只有幾個小檔案，真實模型常會直接呼叫 read；用模擬模型能穩定看到子 Agent 巢狀軌跡。",
         "checks": [
           "spawn_agent 在獨立上下文裡跑完探索，只回傳簡短結論",
           "main 裡父 Agent 把探索派給子 Agent，父對話保持精簡",
@@ -3141,7 +3139,7 @@
         ],
         "after": "現在 explorer 沒有寫入工具也沒有 spawn_agent，EXPLORE_NOTES.md 不會被建立，軌跡裡的子 Agent 帶著 explorer 角色標籤跑完 2 輪就回傳，不再產生孫子 Agent。",
         "tryNext": "把 agentTypes 裡 explorer 的 maxDepth 暫時改成 2 再執行一次，在軌跡裡觀察兩層巢狀折疊，改完記得還原。",
-        "modelTipWhy": "真實模型有時會直接讀檔案而不依角色派生；用模擬模型能穩定驗證工具、步數與深度限制。",
+        "modelTipWhy": "真實模型拿到寫入工具也未必真去寫檔案或繼續派生；用模擬模型能穩定重現越權，並驗證工具、步數和深度限制。",
         "checks": [
           "角色表定義完整，未知角色會被拒絕",
           "超過最大巢狀深度時直接拒絕，不能繼續層層派生",
@@ -3919,7 +3917,7 @@
     "汇总所有扩展的停机门禁，合并所有拦截原因": "彙總所有擴充的停機門禁，合併所有攔截原因",
     "TODO：写一个 spawnAgentTool，把探索放进独立上下文的子循环里": "TODO：寫一個 spawnAgentTool，把探索放進獨立上下文的子迴圈裡",
     "用全新的 input 数组启动子循环，只把最终文本结论交回父 Agent": "用全新的 input 陣列啟動子迴圈，只把最終文字結論交回父 Agent",
-    "把 spawnAgentTool 放进父 Agent 的工具列表，让它把探索派出去": "把 spawnAgentTool 放進父 Agent 的工具列表，讓它把探索派出去",
+    "父 Agent 只拿 spawnAgentTool，探索只能派给子 Agent": "父 Agent 只拿 spawnAgentTool，探索只能派給子 Agent",
     "TODO：没有按角色限制工具、步数和嵌套深度，explorer 能写文件也能继续派生": "TODO：沒有按角色限制工具、步數和巢狀深度，explorer 能寫檔案也能繼續派生",
     "定义角色表：为每个角色指定工具白名单、步数上限和最大嵌套深度": "定義角色表：為每個角色指定工具白名單、步數上限和最大巢狀深度",
     "查角色表、拦截越深派生，并只下发白名单工具和步数上限": "查角色表、攔截越深派生，並只下發白名單工具和步數上限",

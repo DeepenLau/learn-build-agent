@@ -3092,17 +3092,16 @@
         "body": [
           "Requisito previo: lección 0.2 (añadir el estado al final de cada petición). Antes de cambiar código, un agente suele listar directorios y leer varios archivos seguidos. Si explora dentro del propio agente padre, todas las salidas crudas de <code>ls</code> y <code>read</code> quedan en el <code>input</code> padre y se reenvían en cada turno posterior.",
           "Pulsa primero «Ejecutar código inicial». El agente padre ejecuta él mismo <code>ls</code> y 4 <code>read</code>; Salida muestra que su historial creció a 12 elementos y Traza despliega 6 turnos planos en la conversación principal.",
-          "Añade una herramienta <code>spawn_agent</code> cuyo <code>execute</code> lance un <code>agentLoop</code> hijo con un arreglo <code>input</code> nuevo y devuelva solo <code>child.text</code>.",
-          "En proyectos pequeños un modelo real a veces llama directo a <code>read</code> sin usar <code>spawn_agent</code>; el modelo simulado siempre sigue la delegación."
+          "Escribe una herramienta <code>spawn_agent</code> cuyo <code>execute</code> inicie un <code>agentLoop</code> hijo con un array <code>input</code> completamente nuevo y devuelva solo <code>child.text</code>. Deja al padre únicamente con <code>spawn_agent</code>: si conserva <code>read</code>, un modelo real suele leer los archivos por su cuenta en un proyecto pequeño y se salta la delegación."
         ],
         "task": [
           "En <code>spawnAgentTool.execute</code>, llama a <code>agentLoop</code> con <code>[lsTool, readTool, grepTool]</code>, instrucciones de exploración de solo lectura, un nuevo <code>input</code> que contenga solo <code>args.task</code> y <code>maxSteps: 10</code>.",
           "Devuelve únicamente <code>child.text</code>; nunca metas el <code>input</code> completo del hijo en el padre.",
-          "Añade <code>spawnAgentTool</code> al arreglo <code>tools</code> del agente padre en <code>main</code>."
+          "En <code>main</code>, sustituye las <code>tools</code> del agente padre por solo <code>[spawnAgentTool]</code>."
         ],
         "hints": [
           "Crea el <code>input</code> del hijo como <code>[{ role: \"user\", content: args.task }]</code> sin reutilizar el arreglo del padre.",
-          "Incluye <code>spawnAgentTool</code> en <code>tools</code> dentro de <code>main</code> para que el modelo padre pueda verlo y llamarlo."
+          "Quita <code>lsTool</code>, <code>readTool</code> y <code>grepTool</code> de las <code>tools</code> del padre; solo el hijo las recibe."
         ],
         "api": [
           "Herramientas de solo lectura para listar directorios, leer archivos y buscar texto.",
@@ -3110,7 +3109,6 @@
         ],
         "after": "El historial del padre baja de 12 elementos a 4. Abre la tarjeta spawn_agent del turno 1 en Traza para ver el resumen plegado del subagente y pulsa «Expandir subejecución» para comparar los 6 turnos internos del hijo con el contexto compacto del padre.",
         "tryNext": "Cambia temporalmente return child.text a return JSON.stringify(child.input) y observa cuánto suben los tokens estimados del padre en el turno 2.",
-        "modelTipWhy": "Con pocos archivos pequeños, un modelo real suele llamar directamente a read; el modelo simulado muestra de forma estable la traza anidada del subagente.",
         "checks": [
           "spawn_agent completa la exploración en un contexto aislado y devuelve solo una conclusión breve",
           "En main el agente padre delega la exploración a un subagente y mantiene su historial compacto",
@@ -3141,7 +3139,7 @@
         ],
         "after": "Ahora explorer no tiene herramientas de escritura ni spawn_agent: EXPLORE_NOTES.md no se crea, el subagente corre 2 turnos con su etiqueta explorer y no lanza ningún nieto.",
         "tryNext": "Sube temporalmente maxDepth de explorer a 2 en agentTypes para observar dos niveles plegados en Traza y luego restaura el valor.",
-        "modelTipWhy": "Un modelo real a veces lee archivos directamente sin delegar por rol; el modelo simulado verifica de forma estable los límites de herramientas, pasos y profundidad.",
+        "modelTipWhy": "Un modelo real con herramientas de escritura puede no llegar a escribir archivos ni a volver a delegar; el modelo simulado reproduce el exceso de permisos de forma estable y verifica los límites de herramientas, pasos y profundidad.",
         "checks": [
           "La tabla de roles está completa y rechaza roles desconocidos",
           "Rechaza delegar por encima de maxDepth para evitar recursión sin fin",
@@ -3919,7 +3917,7 @@
     "汇总所有扩展的停机门禁，合并所有拦截原因": "Reúne todos los onStop y une los motivos de bloqueo",
     "TODO：写一个 spawnAgentTool，把探索放进独立上下文的子循环里": "TODO: escribe spawnAgentTool para ejecutar la exploración en un bucle hijo aislado",
     "用全新的 input 数组启动子循环，只把最终文本结论交回父 Agent": "Inicia un bucle hijo con un arreglo input nuevo y devuelve solo la conclusión final",
-    "把 spawnAgentTool 放进父 Agent 的工具列表，让它把探索派出去": "Agrega spawnAgentTool a las herramientas del padre para delegar la exploración",
+    "父 Agent 只拿 spawnAgentTool，探索只能派给子 Agent": "El padre solo recibe spawnAgentTool, así que la exploración debe delegarse",
     "TODO：没有按角色限制工具、步数和嵌套深度，explorer 能写文件也能继续派生": "TODO: sin límites por rol de herramientas, pasos ni profundidad, explorer escribe archivos y lanza nietos",
     "定义角色表：为每个角色指定工具白名单、步数上限和最大嵌套深度": "Define la tabla de roles: herramientas permitidas, límite de pasos y profundidad máxima",
     "查角色表、拦截越深派生，并只下发白名单工具和步数上限": "Consulta el rol, bloquea el exceso de profundidad y pasa solo herramientas permitidas y maxSteps",

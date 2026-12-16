@@ -1294,7 +1294,7 @@ test('门禁：全课程 modelTip 规范、harnessTab 开启一致性且旧课�
   }
 
   const harness = courseData['agent-harness'];
-  const expectedTips = ['1.2', '1.4', '2.4', '4.1', '4.2', '5.1', '5.2', '5.3', '6.1', '6.2', '6.3', '7.1', 'E1', 'E2', 'E3', 'E4'];
+  const expectedTips = ['1.2', '1.4', '2.4', '4.1', '4.2', '5.2', '5.3', '6.1', '6.2', '6.3', '7.1', 'E1', 'E2', 'E3', 'E4'];
   const actualTips = harness.order.map((id) => harness.lessons[id]).filter((l) => l.modelTip).map((l) => l.num);
   for (const num of expectedTips) {
     assert.ok(actualTips.includes(num), `agent-harness ${num} 应配置 modelTip`);

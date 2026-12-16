@@ -3092,17 +3092,16 @@
         "body": [
           "前提：第 0.2 課（リクエスト末尾に状態を添える）。コードを調べる際、Agent はまずディレクトリ一覧を取り数ファイルを続けて読み込みます。この探索を親 Agent 自身が直接行うと、<code>ls</code> や <code>read</code> の生出力がすべて親の <code>input</code> に残り、後続の全ターンで運び続けることになります。",
           "まず「スターターを実行」してください。親 Agent が自分で <code>ls</code> と 4 回の <code>read</code> を実行し、出力では親の会話項目が 12 件まで増え、「トレース」では 6 ターンがメイン会話にそのまま並びます。",
-          "親 Agent に <code>spawn_agent</code> ツールを追加し、<code>execute</code> 内で新しい <code>input</code> 配列を使って子 <code>agentLoop</code> を起動して <code>child.text</code> だけを返します。",
-          "ファイル数の少ないプロジェクトでは実モデルが <code>spawn_agent</code> を通さず直接 <code>read</code> を呼ぶことがありますが、モックモデルなら安定して委譲ルートを通ります。"
+          "<code>spawn_agent</code> ツールを書きます。<code>execute</code> の中でまっさらな <code>input</code> 配列を使って子の <code>agentLoop</code> を起動し、<code>child.text</code> だけを親 Agent に返します。親 Agent のツールは <code>spawn_agent</code> だけにします。<code>read</code> が残っていると、小さなプロジェクトでは実モデルが自分でファイルを読み、委任を飛ばしがちです。"
         ],
         "task": [
           "<code>spawnAgentTool.execute</code> で <code>agentLoop</code> を呼び、<code>[lsTool, readTool, grepTool]</code>・読み取り専用探索用の指示・<code>args.task</code> 1 件だけを入れた新しい <code>input</code> 配列・<code>maxSteps: 10</code> を渡します。",
           "子ループの <code>input</code> 全体は戻さず、<code>child.text</code> だけを返します。",
-          "<code>main</code> で親 Agent の <code>tools</code> 一覧に <code>spawnAgentTool</code> を追加します。"
+          "<code>main</code> で親 Agent の <code>tools</code> を <code>[spawnAgentTool]</code> だけに置き換えます。"
         ],
         "hints": [
           "子ループの <code>input</code> は親の配列を使い回さず <code>[{ role: \"user\", content: args.task }]</code> とします。",
-          "親モデルから見えるよう、<code>main</code> の <code>tools</code> 配列に <code>spawnAgentTool</code> を必ず入れてください。"
+          "親 Agent の <code>tools</code> から <code>lsTool</code>、<code>readTool</code>、<code>grepTool</code> を外し、子 Agent にだけ渡します。"
         ],
         "api": [
           "提供コードの読み取り専用ツール。ディレクトリ一覧・ファイル読み込み・テキスト検索に使います。",
@@ -3110,7 +3109,6 @@
         ],
         "after": "親の会話項目が 12 件から 4 件へ減りました。「トレース」の第 1 ターンにある spawn_agent カードを開くと折りたたまれたサブ Agent の要約が表示され、「子実行を展開」を押せばサブ Agent 内部の 6 ターン探索と親の簡潔なコンテキストを並べて比べられます。",
         "tryNext": "return child.text を一時的に return JSON.stringify(child.input) に変えて実行し、第 2 ターンの親リクエストの推定トークン数がどれだけ増えるか確認しましょう。",
-        "modelTipWhy": "小さなファイルが数個しかないプロジェクトでは実モデルが直接 read を呼びやすいため、モックモデルのほうがサブ Agent のネストトレースを安定して確認できます。",
         "checks": [
           "spawn_agent が独立コンテキストで探索を終え、短い結論だけを返す",
           "main で親 Agent が探索をサブ Agent へ委譲し、親の会話を簡潔に保つ",
@@ -3141,7 +3139,7 @@
         ],
         "after": "これで explorer は書き込みツールも spawn_agent も持たず、EXPLORE_NOTES.md は作られません。トレースでは explorer ラベル付きのサブ Agent が 2 ターンで完了し、孫 Agent も生みません。",
         "tryNext": "agentTypes で explorer の maxDepth を一時的に 2 にして実行し、トレースの 2 層ネスト折りたたみを確認したあと元に戻しましょう。",
-        "modelTipWhy": "実モデルはロール委譲をせず自分でファイルを読むことがあるため、ツール・ステップ・深度の制限検証にはモックモデルが安定しています。",
+        "modelTipWhy": "実モデルは書き込みツールを渡されても、実際にファイルを書いたり再委任したりするとは限りません。モックモデルなら権限の逸脱を安定して再現し、ツール・ステップ数・深さの制限を検証できます。",
         "checks": [
           "ロール表が揃っており、未知のロールを拒否する",
           "最大ネスト深度を超える起動を拒否し、再帰暴走を防ぐ",
@@ -3919,7 +3917,7 @@
     "汇总所有扩展的停机门禁，合并所有拦截原因": "全拡張の onStop を集約し、ブロック理由を結合して返す",
     "TODO：写一个 spawnAgentTool，把探索放进独立上下文的子循环里": "TODO: 探索を独立したコンテキストの子ループで実行する spawnAgentTool を書く",
     "用全新的 input 数组启动子循环，只把最终文本结论交回父 Agent": "新しい input 配列で子ループを起動し、最終的な要約テキストだけを親 Agent に返す",
-    "把 spawnAgentTool 放进父 Agent 的工具列表，让它把探索派出去": "親 Agent のツール一覧に spawnAgentTool を追加し、探索を委任できるようにする",
+    "父 Agent 只拿 spawnAgentTool，探索只能派给子 Agent": "親 Agent には spawnAgentTool だけを渡し、探索は必ず子 Agent に委任する",
     "TODO：没有按角色限制工具、步数和嵌套深度，explorer 能写文件也能继续派生": "TODO: ロールごとのツール・ステップ・深さ制限がなく、explorer が書き込みや孫の起動をしてしまう",
     "定义角色表：为每个角色指定工具白名单、步数上限和最大嵌套深度": "ロール表を定義：ロールごとにツール許可リスト・最大ステップ数・最大ネスト深さを指定する",
     "查角色表、拦截越深派生，并只下发白名单工具和步数上限": "ロール表を引いて深さ超過を拒否し、許可ツールと maxSteps だけを渡す",

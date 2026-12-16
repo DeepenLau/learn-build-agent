@@ -14,13 +14,12 @@ export const harnessChapter5: Record<string, LessonData> = {
     body: [
       '前置：第 0.2 课（把状态拼在请求末尾）。排查代码前，Agent 往往要先列目录再连续读几个文件。探索过程直接跑在父 Agent 里时，每次 <code>ls</code> 和 <code>read</code> 返回的原文都会留在父 <code>input</code> 里，后面的每一轮请求都要反复带着它们。',
       '先点「运行起点代码」。父 Agent 亲自跑完 <code>ls</code> 和 4 次 <code>read</code>，输出里能看到父对话涨到了 12 条，切到「轨迹」能看到 6 轮平铺在主对话里。',
-      '给父 Agent 加一个 <code>spawn_agent</code> 工具：在工具的 <code>execute</code> 里用全新的 <code>input</code> 数组启动子 <code>agentLoop</code>，只把 <code>child.text</code> 交回父 Agent。',
-      '真实模型面对小项目有时会自己直接调用 <code>read</code> 而不走 <code>spawn_agent</code>，模拟模型会稳定走派发路径。',
+      '写一个 <code>spawn_agent</code> 工具：在工具的 <code>execute</code> 里用全新的 <code>input</code> 数组启动子 <code>agentLoop</code>，只把 <code>child.text</code> 交回父 Agent。父 Agent 的工具只留 <code>spawn_agent</code>：手里还有 <code>read</code> 的话，真实模型面对小项目常会自己去读，绕过派发。',
     ],
     task: [
       '在 <code>spawnAgentTool.execute</code> 里调用 <code>agentLoop</code>，传入 <code>[lsTool, readTool, grepTool]</code>、只读探索提示词、只含 <code>args.task</code> 一条消息的新 <code>input</code> 数组，以及 <code>maxSteps: 10</code>。',
       '只返回 <code>child.text</code>，不要把子循环的整段 <code>input</code> 塞回父对话。',
-      '在 <code>main</code> 里把 <code>spawnAgentTool</code> 加进父 Agent 的 <code>tools</code> 列表。',
+      '在 <code>main</code> 里把父 Agent 的 <code>tools</code> 换成只有 <code>[spawnAgentTool]</code>。',
     ],
     api: [
       ['lsTool / readTool / grepTool', '已提供的只读工具，用来列目录、读文件和搜索文字。'],
@@ -28,7 +27,7 @@ export const harnessChapter5: Record<string, LessonData> = {
     ],
     hints: [
       '子循环的 <code>input</code> 写成 <code>[{ role: "user", content: args.task }]</code>，不要复用父对话数组。',
-      '记得把 <code>spawnAgentTool</code> 加进 <code>main</code> 的 <code>tools</code> 数组，父模型才能看到这个工具。',
+      '父 Agent 的 <code>tools</code> 里去掉 <code>lsTool</code>、<code>readTool</code>、<code>grepTool</code>，这些工具只交给子 Agent。',
     ],
     after: '现在父对话从 12 条降到 4 条。点开「轨迹」里第 1 轮的 spawn_agent 卡片，可以看到折叠的子 Agent 摘要；点「展开」就能把子 Agent 内部的 6 轮探索和父 Agent 精简后的上下文放在一起对照。',
     tryNext: '把 return child.text 临时改成 return JSON.stringify(child.input) 运行一次，看第 2 轮父请求的 token 估算涨了多少。',
@@ -36,10 +35,6 @@ export const harnessChapter5: Record<string, LessonData> = {
     provides: ['lsTool', 'readTool', 'grepTool', 'agentLoop'],
     exports: ['main', 'spawnAgentTool'],
     realCap: 24,
-    modelTip: {
-      prefer: 'mock',
-      why: '项目只有几个小文件，真实模型常会直接调用 read；用模拟模型能稳定看到子 Agent 嵌套轨迹。',
-    },
     starter: `// 已提供：lsTool、readTool、grepTool、agentLoop()
 
 // TODO：写一个 spawnAgentTool，把探索放进独立上下文的子循环里
@@ -85,8 +80,8 @@ const spawnAgentTool = {
 
 async function main() {
   const result = await agentLoop({
-    // 把 spawnAgentTool 放进父 Agent 的工具列表，让它把探索派出去
-@@    tools: [lsTool, readTool, grepTool, spawnAgentTool],
+    // 父 Agent 只拿 spawnAgentTool，探索只能派给子 Agent
+@@    tools: [spawnAgentTool],
     instructions: "你是 billing 项目的主助手，先摸清代码结构再回答。",
     input: [
       {
@@ -139,6 +134,13 @@ async function main() {
             (m: any) => m?.type === 'function_call' && m?.name === 'spawn_agent',
           );
           ctx.expect(spawned, '父 Agent 没有调用 spawn_agent，请检查 tools 里是否包含 spawnAgentTool。');
+          const parentTools = (
+            ctx.trace().find((s: any) => s.kind === 'model' && !s.parentCallId)?.request?.tools ?? []
+          ).map((t: any) => t?.name);
+          ctx.expect(
+            !parentTools.some((n: string) => n === 'ls' || n === 'read' || n === 'grep'),
+            `父 Agent 的工具里还有 ${parentTools.join(', ')}，真实模型可能绕过 spawn_agent 自己读文件；父 Agent 只保留 spawnAgentTool。`,
+          );
           const directReads = input.filter(
             (m: any) => m?.type === 'function_call' && (m?.name === 'read' || m?.name === 'ls'),
           );
@@ -186,10 +188,12 @@ async function main() {
     mistakes: [
       {
         name: '忘了把 spawnAgentTool 放进父 Agent 的 tools',
-        replace: [
-          'tools: [lsTool, readTool, grepTool, spawnAgentTool],',
-          'tools: [lsTool, readTool, grepTool],',
-        ],
+        replace: ['tools: [spawnAgentTool],', 'tools: [lsTool, readTool, grepTool],'],
+        fails: 'main 里父 Agent 把探索派给子 Agent，父对话保持精简',
+      },
+      {
+        name: '父 Agent 同时保留了读文件工具，真实模型可以绕过派发',
+        replace: ['tools: [spawnAgentTool],', 'tools: [lsTool, readTool, grepTool, spawnAgentTool],'],
         fails: 'main 里父 Agent 把探索派给子 Agent，父对话保持精简',
       },
       {
@@ -244,7 +248,7 @@ async function main() {
     realCap: 16,
     modelTip: {
       prefer: 'mock',
-      why: '真实模型有时会直接读文件而不按角色派生；用模拟模型能稳定验证工具、步数和深度限制。',
+      why: '真实模型拿到写工具也未必真去写文件或继续派生；用模拟模型能稳定复现越权，并验证工具、步数和深度限制。',
     },
     starter: `import fs from "node:fs";
 
@@ -285,7 +289,7 @@ function createSpawnAgentTool(depth = 0) {
 
 async function main() {
   const result = await agentLoop({
-    tools: [lsTool, readTool, grepTool, createSpawnAgentTool(0)],
+    tools: [createSpawnAgentTool(0)],
     instructions: "你是 billing 项目的主助手，按角色把探索任务派给子 Agent。",
     input: [
       {
@@ -368,7 +372,7 @@ function createSpawnAgentTool(depth = 0) {
 
 async function main() {
   const result = await agentLoop({
-    tools: [lsTool, readTool, grepTool, createSpawnAgentTool(0)],
+    tools: [createSpawnAgentTool(0)],
     instructions: "你是 billing 项目的主助手，按角色把探索任务派给子 Agent。",
     input: [
       {

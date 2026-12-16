@@ -1888,6 +1888,7 @@
     "explorer.maxSteps 应设为不超过 6 的正整数，当前是：{0}": "explorer.maxSteps는 6 이하의 양의 정수여야 합니다. 현재: {0}",
     "explorer.maxDepth 应设为 1，当前是：{0}": "explorer.maxDepth는 1이어야 합니다. 현재: {0}",
     "在 depth={0} 时再次派生 explorer 应抛出超深错误，实际被放行了。": "depth={0}에서 explorer를 다시 생성하면 깊이 초과 오류를 던져야 하지만 허용되었습니다.",
+    "父 Agent 的工具里还有 {0}，真实模型可能绕过 spawn_agent 自己读文件；父 Agent 只保留 spawnAgentTool。": "상위 Agent의 도구에 아직 {0}이(가) 있어 실제 모델이 spawn_agent를 건너뛰고 직접 파일을 읽을 수 있습니다. 상위 Agent에는 spawnAgentTool만 남기세요.",
     "explorer 收到了越权工具：{0}": "explorer에 허용되지 않은 도구가 전달되었습니다: {0}",
     "子 Agent 轨迹应带上角色 explorer，实际是：{0}": "하위 Agent 추적에는 explorer 역할이 포함되어야 하지만 실제 값은 {0}입니다.",
     "不应出现孙子 Agent，实际记录到 {0} 轮更深层请求。": "손자 Agent가 실행되면 안 되지만 더 깊은 요청이 {0}라운드 기록되었습니다.",

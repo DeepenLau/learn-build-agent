@@ -3092,17 +3092,16 @@
         "body": [
           "Prerequisite: lesson 0.2 (appending state at the end of each request). Before editing code, an agent often lists directories and reads several files. When that exploration runs inside the parent agent, every raw <code>ls</code> and <code>read</code> output stays in parent <code>input</code> and gets resent on every turn that follows.",
           "Click \"Run starter\" first. The parent runs <code>ls</code> and 4 <code>read</code> calls itself; Output shows parent history growing to 12 items, and Trace shows 6 flat turns in the main conversation.",
-          "Add a <code>spawn_agent</code> tool whose <code>execute</code> starts a child <code>agentLoop</code> with a brand-new <code>input</code> array and returns only <code>child.text</code>.",
-          "On a small project a real model sometimes calls <code>read</code> directly instead of <code>spawn_agent</code>; the mock model reliably takes the delegation path."
+          "Write a <code>spawn_agent</code> tool whose <code>execute</code> starts a child <code>agentLoop</code> with a brand-new <code>input</code> array and returns only <code>child.text</code>. Give the parent nothing but <code>spawn_agent</code>: if it still holds <code>read</code>, a real model on a small project often reads the files itself and skips delegation."
         ],
         "task": [
           "Inside <code>spawnAgentTool.execute</code>, call <code>agentLoop</code> with <code>[lsTool, readTool, grepTool]</code>, read-only exploration instructions, a fresh <code>input</code> containing only <code>args.task</code>, and <code>maxSteps: 10</code>.",
           "Return only <code>child.text</code>; never dump the child's full <code>input</code> back into the parent conversation.",
-          "Add <code>spawnAgentTool</code> to the parent agent's <code>tools</code> array in <code>main</code>."
+          "In <code>main</code>, replace the parent agent's <code>tools</code> with just <code>[spawnAgentTool]</code>."
         ],
         "hints": [
           "Build the child's <code>input</code> as <code>[{ role: \"user\", content: args.task }]</code> rather than reusing the parent's array.",
-          "Include <code>spawnAgentTool</code> in <code>main</code>'s <code>tools</code> list so the parent model can see and call it."
+          "Drop <code>lsTool</code>, <code>readTool</code>, and <code>grepTool</code> from the parent's <code>tools</code>; only the child gets them."
         ],
         "api": [
           "Provided read-only tools for listing directories, reading files, and searching text.",
@@ -3110,7 +3109,6 @@
         ],
         "after": "Parent history drops from 12 items to 4. Open turn 1's spawn_agent card in Trace to see the collapsed child summary, then click \"Expand child run\" to compare the child's 6 exploration turns side by side with the parent's compact context.",
         "tryNext": "Temporarily change return child.text to return JSON.stringify(child.input) and watch how much the parent's turn 2 token estimate jumps.",
-        "modelTipWhy": "With only a few small files, a real model often calls read directly; the mock model reliably demonstrates nested sub-agent traces.",
         "checks": [
           "spawn_agent runs exploration in an isolated context and returns only a concise conclusion",
           "Parent in main delegates exploration to a sub-agent and keeps its own history compact",
@@ -3141,7 +3139,7 @@
         ],
         "after": "Now explorer has neither write tools nor spawn_agent: EXPLORE_NOTES.md is never created, and the explorer child finishes in 2 turns with its role badge and zero grandchildren.",
         "tryNext": "Temporarily raise explorer's maxDepth to 2 in agentTypes and run once to observe two-level nesting in Trace, then revert it.",
-        "modelTipWhy": "A real model sometimes reads files directly instead of spawning by role; the mock model reliably exercises tool, step, and depth limits.",
+        "modelTipWhy": "A real model given write tools may never actually write files or spawn again; the mock model reliably reproduces the overreach and checks the tool, step, and depth limits.",
         "checks": [
           "Role table is complete and rejects unknown roles",
           "Rejects spawning beyond maxDepth to prevent unbounded recursion",
@@ -3919,7 +3917,7 @@
     "汇总所有扩展的停机门禁，合并所有拦截原因": "Collect all extension onStop verdicts and join their block reasons",
     "TODO：写一个 spawnAgentTool，把探索放进独立上下文的子循环里": "TODO: write spawnAgentTool to run exploration in an isolated child loop",
     "用全新的 input 数组启动子循环，只把最终文本结论交回父 Agent": "Start a child loop with a fresh input array and return only the final summary",
-    "把 spawnAgentTool 放进父 Agent 的工具列表，让它把探索派出去": "Add spawnAgentTool to the parent tools so it can delegate exploration",
+    "父 Agent 只拿 spawnAgentTool，探索只能派给子 Agent": "The parent gets only spawnAgentTool, so exploration must be delegated",
     "TODO：没有按角色限制工具、步数和嵌套深度，explorer 能写文件也能继续派生": "TODO: no per-role limits on tools, steps, or depth — explorer writes files and spawns grandchildren",
     "定义角色表：为每个角色指定工具白名单、步数上限和最大嵌套深度": "Define the role table: tool allowlist, step limit, and max nesting depth per role",
     "查角色表、拦截越深派生，并只下发白名单工具和步数上限": "Look up the role, block excessive depth, and pass only allowed tools and maxSteps",

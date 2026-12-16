@@ -1888,6 +1888,7 @@
     "explorer.maxSteps 应设为不超过 6 的正整数，当前是：{0}": "explorer.maxSteps 應設為不超過 6 的正整數，目前是：{0}",
     "explorer.maxDepth 应设为 1，当前是：{0}": "explorer.maxDepth 應設為 1，目前是：{0}",
     "在 depth={0} 时再次派生 explorer 应抛出超深错误，实际被放行了。": "在 depth={0} 時再次派生 explorer 應拋出超深錯誤，實際被放行了。",
+    "父 Agent 的工具里还有 {0}，真实模型可能绕过 spawn_agent 自己读文件；父 Agent 只保留 spawnAgentTool。": "父 Agent 的工具裡還有 {0}，真實模型可能繞過 spawn_agent 自己讀檔案；父 Agent 只保留 spawnAgentTool。",
     "explorer 收到了越权工具：{0}": "explorer 收到了越權工具：{0}",
     "子 Agent 轨迹应带上角色 explorer，实际是：{0}": "子 Agent 軌跡應帶上角色 explorer，實際是：{0}",
     "不应出现孙子 Agent，实际记录到 {0} 轮更深层请求。": "不應出現孫子 Agent，實際記錄到 {0} 輪更深層請求。",

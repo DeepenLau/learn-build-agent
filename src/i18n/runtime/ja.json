@@ -1888,6 +1888,7 @@
     "explorer.maxSteps 应设为不超过 6 的正整数，当前是：{0}": "explorer.maxSteps は 6 以下の正の整数にしてください。現在：{0}",
     "explorer.maxDepth 应设为 1，当前是：{0}": "explorer.maxDepth は 1 に設定してください。現在：{0}",
     "在 depth={0} 时再次派生 explorer 应抛出超深错误，实际被放行了。": "depth={0} で explorer をさらに起動したら深さ超過エラーを投げるべきですが、通過してしまいました。",
+    "父 Agent 的工具里还有 {0}，真实模型可能绕过 spawn_agent 自己读文件；父 Agent 只保留 spawnAgentTool。": "親 Agent のツールにまだ {0} があるため、実モデルは spawn_agent を使わずに自分でファイルを読めます。親 Agent には spawnAgentTool だけを渡してください。",
     "explorer 收到了越权工具：{0}": "explorer に許可外のツールが渡されました：{0}",
     "子 Agent 轨迹应带上角色 explorer，实际是：{0}": "サブ Agent のトレースにはロール explorer が付くべきですが、実際は：{0}",
     "不应出现孙子 Agent，实际记录到 {0} 轮更深层请求。": "孫 Agent は実行されないはずですが、さらに深いリクエストが {0} ターン記録されました。",
