@@ -18,7 +18,7 @@ export const codingChapter0: Record<string, LessonData> = {
     api: [['streamResponse(request)', '已写好：流式请求模型，边生成边打印回答，返回完整回复。'], ['fs.readFileSync(path, "utf8")', '读出项目里的一个文件。相对路径从项目目录 /workspace/shop 算起。']],
     hints: ['README.md 就在项目根目录，路径直接写 <code>"README.md"</code>。', '<code>input</code> 可以是数组：先放一条带文件内容的 user 消息，再放问题。'],
     after: 'coding agent 做任何事，第一步都是把需要的文件内容放进请求。这一课由你挑文件，下一课让模型自己决定要看哪个。',
-    tryNext: '把问题换成"怎么运行测试？"再运行。',
+    tryNext: '把放 README.md 内容的那条消息从 input 里删掉再运行，看看模型拿不到文件内容时怎么回答。',
     file: 'ask.ts', provides: ['fs'], exports: ['main', 'ask'],
     starter: `import OpenAI from "openai";
 import fs from "node:fs";

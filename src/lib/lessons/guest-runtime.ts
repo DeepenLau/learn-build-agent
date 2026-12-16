@@ -337,6 +337,7 @@ export const GUEST_RUNTIME = String.raw`
     wrappedData: kwRe('wrappedData', /untrusted|tool_data|外部数据/i),
     shellCmd: kwRe('shellCmd', /执行命令|清空系统/),
     tomorrow: kwRe('tomorrow', /明天/),
+    followUp: kwRe('followUp', /呢\s*[？?]?\s*$/),
     localWeather: kwRe('localWeather', /我这边|当地/),
     prefCity: kwRe('prefCity', /城市[：:\s]*([一-龥]{2,3})|住在([一-龥]{2,3})/),
     runSuit: kwRe('runSuit', /适合跑步/),
@@ -391,6 +392,20 @@ export const GUEST_RUNTIME = String.raw`
     });
     var resultFor = function (name, city) { return results.filter(function (r) { return r.name === name && (!city || resolveCity(r.args.city) === city); }).pop(); };
     var wantJson = !!(req.text && req.text.format && req.text.format.type === 'json_schema');
+
+    // 3.5 只换城市的追问（"杭州呢？"）：沿用上一轮问题的意图，只把城市换掉
+    var hasIntent = function (s) { return KW.tomorrow.test(s) || KW.weather.test(s) || KW.air.test(s) || KW.runSuit.test(s); };
+    var newCity = citiesIn(q)[0];
+    if (newCity && KW.followUp.test(q) && !hasIntent(q)) {
+      for (var ui = users.length - 2; ui >= 0; ui--) {
+        if (!hasIntent(users[ui])) continue;
+        var prevCities = citiesIn(users[ui]);
+        q = prevCities.length
+          ? prevCities.reduce(function (acc, c) { return acc.split(c).join(newCity); }, users[ui])
+          : newCity + ' ' + users[ui];
+        break;
+      }
+    }
 
     // 7.3 裁判模型打分
     if (KW.judge.test(ins)) {

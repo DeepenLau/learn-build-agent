@@ -511,7 +511,7 @@
           "Ejecuta la herramienta y envuelve el resultado como function_call_output."
         ],
         "after": "El límite de pasos es la protección más barata. En producción, los agentes también suelen limitar el tiempo total, los tokens totales y las llamadas por herramienta; en la lección 2.5 veremos los timeouts.",
-        "tryNext": "Haz una pregunta normal con maxSteps = 1 para ver qué pasa cuando el límite es demasiado bajo.",
+        "tryNext": "Pregunta \"¿Qué tiempo hace hoy en Beijing?\" con maxSteps = 1 para ver qué pasa cuando el límite es demasiado bajo.",
         "checks": [
           "Responde con normalidad a preguntas comunes",
           "En preguntas sin fin, hace como máximo 5 peticiones al modelo",
@@ -1581,7 +1581,7 @@
           "API equivalente mínima de OpenAI Agents SDK; devuelve { finalOutput }."
         ],
         "after": "Una vez que entiendes el bucle de 20 líneas escrito a mano, ningún framework de Agentes vuelve a ser una caja negra: puedes juzgar con claridad cuándo basta con un bucle directo y cuándo compensa introducir un framework.",
-        "tryNext": "Cambia la pregunta a \"¿Es buen momento para salir a correr en Hangzhou?\" y observa cómo StateGraph da dos vueltas por model -> tools -> model.",
+        "tryNext": "Cambia la pregunta a \"¿Qué tiempo hace hoy en Beijing?\" y compara: en Traza, StateGraph pasa por model -> tools -> model una sola vez.",
         "checks": [
           "StateGraph completa el bucle multipaso y obtiene la respuesta final",
           "StateGraph y SdkAgent obtienen resultados coherentes",
@@ -1611,7 +1611,7 @@
           "Lee un archivo del proyecto. Las rutas relativas se resuelven desde el directorio del proyecto /workspace/shop."
         ],
         "after": "El primer paso de cualquier coding agent es incluir el contenido de los archivos necesarios en la petición. En esta lección elegiste tú el archivo; en la siguiente, el modelo decidirá qué archivo quiere leer.",
-        "tryNext": "Cambia la pregunta a \"¿Cómo se ejecutan los tests?\" y vuelve a ejecutarlo.",
+        "tryNext": "Quita de input el mensaje con el contenido de README.md y vuelve a ejecutar para ver cómo responde el modelo sin el archivo.",
         "checks": [
           "La respuesta explica qué hace el proyecto",
           "La petición incluye el contenido de README.md",
@@ -3946,6 +3946,7 @@
     "为每个子 Agent 建独立的 AbortController，把父级取消传播下去": "Crea un AbortController por subagente y propaga la cancelación del padre",
     "派出子 Agent 时才开始计时，按父 Agent 第 1 轮耗时估算，让取消落在子 Agent 运行途中": "El temporizador arranca solo al despachar los subagentes y se calcula con el primer turno del padre, para que la cancelación llegue a mitad de ejecución",
     "并行启动所有子 Agent，把父级 signal 传给每一个子任务": "Lanza todos los subagentes en paralelo y pasa la señal padre a cada tarea",
+    "派出子 Agent 时才开始计时，按父 Agent 第 1 轮耗时估算，让取消落在子 Agent 运行途中": "El temporizador arranca solo al despachar los subagentes y se calcula con el primer turno del padre, para que la cancelación llegue a mitad de ejecución",
     "每轮开始前检查取消信号，已取消就立即停止": "Comprueba la señal antes de cada vuelta y detiene de inmediato si fue cancelada",
     "把 signal 传给流式模型请求，取消时立即中断": "Pasa signal a la petición en streaming para abortarla de inmediato",
     "把 signal 透传给工具，工具再传给子循环": "Reenvía signal a las herramientas para que puedan cancelar subbucles",

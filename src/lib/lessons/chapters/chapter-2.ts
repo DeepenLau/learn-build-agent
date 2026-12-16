@@ -116,7 +116,7 @@ async function main() {
     api: [['tools', '两个工具说明。'], ['runTool(call)', '调用工具并包装成 function_call_output。']],
     hints: ['把 <code>while (true)</code> 换成 <code>for (let step = 0; step &lt; maxSteps; step++)</code>。', '循环自己结束了，就说明步数用完了，在循环后面 return。'],
     after: '步数上限是最便宜的一道保险。真实的 Agent 通常还会限制总时长、Token 总量和单个工具的调用次数，2.5 课处理超时。',
-    tryNext: '用 maxSteps = 1 问一个普通问题，看看上限太小会怎样。',
+    tryNext: '用 maxSteps = 1 问"北京今天天气怎么样？"，看看上限太小会怎样。',
     file: 'max-steps.ts', provides: ['tools', 'runTool'], exports: ['main', 'runAgent'],
     realCap: 10,
     starter: `import OpenAI from "openai";

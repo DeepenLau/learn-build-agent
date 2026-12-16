@@ -1267,7 +1267,7 @@ async function main() {
       '工具执行完要回到模型：<code>.addEdge("tools", "model")</code>。',
     ],
     after: '看懂了手写的 20 行循环，再看任何 Agent 框架都不再是黑盒：你可以清楚判断什么时候该直接手写循环，什么时候才值得引入框架。',
-    tryNext: '把问题换成"杭州现在适合跑步吗？"，观察 StateGraph 的 model -> tools -> model 走了两圈。',
+    tryNext: '把问题换成"北京今天天气怎么样？"，对比轨迹里 StateGraph 的 model -> tools -> model 只走一圈。',
     file: 'framework-loop.ts', provides: ['tools', 'runTool', 'StateGraph', 'START', 'END', 'SdkAgent', 'runSdkAgent'], exports: ['main', 'compareFrameworks'],
     realCap: 12,
     starter: `import OpenAI from "openai";

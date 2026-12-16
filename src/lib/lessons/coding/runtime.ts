@@ -183,6 +183,7 @@ export const CODING_RUNTIME = String.raw`
     summaryToolCall: ckw('summaryToolCall', /\[调用工具\]\s*(edit|write)\s+[^\n]*price/i),
     steerSkip: ckw('steerSkip', /先别动|别动 formatDiscount/),
     taskIntro: ckw('taskIntro', /这个项目是做什么的|介绍一下这个项目/),
+    taskScripts: ckw('taskScripts', /脚本|scripts?/i),
     taskTestsWhat: ckw('taskTestsWhat', /formatPrice 的测试/),
     taskWhereTests: ckw('taskWhereTests', /测试文件.*哪/),
     taskWhereFormatPrice: ckw('taskWhereFormatPrice', /formatPrice 在哪|哪些文件用到了 formatPrice/),
@@ -261,6 +262,7 @@ export const CODING_RUNTIME = String.raw`
   function matchTask(q) {
     if (CK.steerSkip.test(q)) return null;
     if (CK.taskIntro.test(q)) return taskIntro;
+    if (/package\.json/.test(q) && CK.taskScripts.test(q)) return taskScripts;
     if (CK.taskTestsWhat.test(q)) return taskTestsWhat;
     if (CK.taskWhereTests.test(q)) return taskWhereTests;
     if (/build\.log/.test(q)) return taskBuildLog;
@@ -305,6 +307,23 @@ export const CODING_RUNTIME = String.raw`
     if (a.has('read') && tried.length === 0) return call('read', { path: 'README.md' });
     if (tried.length) return say(CT('introReadErr', { error: last(tried).output }, '我读 README.md 的时候出错了：' + last(tried).output));
     return say(CT('introNoFile', null, '我看不到你的项目文件。把 README.md 的内容发给我，或者给我一个读文件的工具，我才能回答。'));
+  }
+
+  function taskScripts(a, turn) {
+    if (!a.has('read')) return needTool('read', 'whyReadPackage', '看 package.json');
+    var pk = okRead(turn, 'package.json');
+    if (!pk) {
+      var tried = done(turn, 'read', 'package.json');
+      if (tried.length) return say(CT('readPackageErr', { error: last(tried).output }, '读 package.json 出错了：' + last(tried).output));
+      return call('read', { path: 'package.json' });
+    }
+    var block = (pk.output.match(/"scripts"\s*:\s*\{([^}]*)\}/) || [])[1] || '';
+    var items = (block.match(/"[^"]+"\s*:\s*"[^"]*"/g) || []).map(function (pair) {
+      var m = pair.match(/"([^"]+)"\s*:\s*"([^"]*)"/);
+      return CT('scriptItem', { name: m[1], cmd: m[2] }, m[1] + '（' + m[2] + '）');
+    });
+    if (!items.length) return say(CT('scriptsNone', null, 'package.json 里没有 scripts。'));
+    return say(CT('scriptsReply', { count: items.length, list: items.join(commaSep) }, 'package.json 里有 ' + items.length + ' 个脚本：' + items.join(commaSep) + '。'));
   }
 
   function taskTestsWhat(a, turn) {

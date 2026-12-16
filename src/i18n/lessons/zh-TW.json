@@ -511,7 +511,7 @@
           "呼叫工具並包裝成 function_call_output。"
         ],
         "after": "步數上限是最便宜的一道保險。真實的 Agent 通常還會限制總時長、Token 總量和單一工具的呼叫次數，2.5 課會處理逾時。",
-        "tryNext": "用 maxSteps = 1 問一個普通問題，看看上限太小會怎樣。",
+        "tryNext": "用 maxSteps = 1 問「北京今天天氣怎麼樣？」，看看上限太小會怎樣。",
         "checks": [
           "普通問題照常回答",
           "停不下來的問題，最多請求 5 次模型",
@@ -1581,7 +1581,7 @@
           "極簡 OpenAI Agents SDK 等價介面，回傳 { finalOutput }。"
         ],
         "after": "看懂了手寫的 20 行迴圈，再看任何 Agent 框架都不再是黑箱：你可以清楚判斷什麼時候該直接手寫迴圈，什麼時候才值得引入框架。",
-        "tryNext": "把問題換成「杭州現在適合跑步嗎？」，觀察 StateGraph 的 model -> tools -> model 走了兩圈。",
+        "tryNext": "把問題換成「北京今天天氣怎麼樣？」，對比軌跡裡 StateGraph 的 model -> tools -> model 只走一圈。",
         "checks": [
           "StateGraph 走完多步迴圈並得到最終回答",
           "StateGraph 和 SdkAgent 得出一致的結果",
@@ -1611,7 +1611,7 @@
           "讀出專案裡的一個檔案。相對路徑從專案目錄 /workspace/shop 算起。"
         ],
         "after": "coding agent 做任何事，第一步都是把需要的檔案內容放進請求。這一課由你挑檔案，下一課讓模型自己決定要看哪個。",
-        "tryNext": "把問題換成「怎麼執行測試？」再執行一次。",
+        "tryNext": "把放 README.md 內容的那條訊息從 input 裡刪掉再執行，看看模型拿不到檔案內容時怎麼回答。",
         "checks": [
           "回答說出了專案是做什麼的",
           "請求裡帶上了 README.md 的內容",
@@ -3946,6 +3946,7 @@
     "为每个子 Agent 建独立的 AbortController，把父级取消传播下去": "為每個子 Agent 建獨立的 AbortController，把父級取消傳播下去",
     "派出子 Agent 时才开始计时，按父 Agent 第 1 轮耗时估算，让取消落在子 Agent 运行途中": "派出子 Agent 時才開始計時，按父 Agent 第 1 輪耗時估算，讓取消落在子 Agent 執行途中",
     "并行启动所有子 Agent，把父级 signal 传给每一个子任务": "並行啟動所有子 Agent，把父級 signal 傳給每一個子任務",
+    "派出子 Agent 时才开始计时，按父 Agent 第 1 轮耗时估算，让取消落在子 Agent 运行途中": "派出子 Agent 時才開始計時，按父 Agent 第 1 輪耗時估算，讓取消落在子 Agent 執行途中",
     "每轮开始前检查取消信号，已取消就立即停止": "每輪開始前檢查取消訊號，已取消就立即停止",
     "把 signal 传给流式模型请求，取消时立即中断": "把 signal 傳給串流模型請求，取消時立即中斷",
     "把 signal 透传给工具，工具再传给子循环": "把 signal 透傳給工具，工具再傳給子迴圈",

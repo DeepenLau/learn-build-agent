@@ -511,7 +511,7 @@
           "Executes a tool call and wraps the result as a function_call_output."
         ],
         "after": "A step limit is the cheapest safety net. Production agents also cap total duration, total tokens, and per-tool call counts—we'll handle timeouts in Lesson 2.5.",
-        "tryNext": "Ask a normal question with maxSteps = 1 to see what happens when the limit is too tight.",
+        "tryNext": "Ask \"What is the weather in Beijing today?\" with maxSteps = 1 to see what happens when the limit is too tight.",
         "checks": [
           "Answers normal questions as expected",
           "Stops runaway loops after at most 5 model requests",
@@ -1581,7 +1581,7 @@
           "Minimal OpenAI Agents SDK-equivalent API; returns { finalOutput }."
         ],
         "after": "Once you understand the hand-written 20-line loop, no Agent framework is a black box anymore—you can clearly judge when a plain loop is all you need and when a framework earns its keep.",
-        "tryNext": "Change the question to \"Is Hangzhou good for running right now?\" and watch StateGraph take two trips through model -> tools -> model.",
+        "tryNext": "Change the question to \"What is the weather in Beijing today?\" and compare: in Trace, StateGraph goes through model -> tools -> model only once.",
         "checks": [
           "StateGraph completes the multi-step loop and produces a final answer",
           "StateGraph and SdkAgent produce consistent results",
@@ -1611,7 +1611,7 @@
           "Read a file from the project. Relative paths resolve from the project directory /workspace/shop."
         ],
         "after": "The first step for any coding agent is putting the needed file contents into the request. In this lesson, you picked the file; in the next lesson, the model decides which file it wants to read.",
-        "tryNext": "Change the question to \"How do I run the tests?\" and run it again.",
+        "tryNext": "Remove the message carrying README.md from input and run again to see how the model answers without the file contents.",
         "checks": [
           "Answer explains what the project does",
           "Request includes the contents of README.md",
@@ -3946,6 +3946,7 @@
     "为每个子 Agent 建独立的 AbortController，把父级取消传播下去": "Create a per-child AbortController and propagate parent cancellation",
     "派出子 Agent 时才开始计时，按父 Agent 第 1 轮耗时估算，让取消落在子 Agent 运行途中": "Start the timer only when children are dispatched, sized from the parent's first turn so the cancel lands mid-run",
     "并行启动所有子 Agent，把父级 signal 传给每一个子任务": "Start all child agents in parallel and forward the parent signal to each",
+    "派出子 Agent 时才开始计时，按父 Agent 第 1 轮耗时估算，让取消落在子 Agent 运行途中": "Start the timer only when children are dispatched, sized from the parent's first turn so the cancel lands mid-run",
     "每轮开始前检查取消信号，已取消就立即停止": "Check the abort signal before each round and stop immediately if aborted",
     "把 signal 传给流式模型请求，取消时立即中断": "Pass signal to the streaming request so abort cancels it immediately",
     "把 signal 透传给工具，工具再传给子循环": "Forward signal to tools so they can cancel child loops",
