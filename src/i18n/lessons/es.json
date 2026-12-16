@@ -3189,7 +3189,7 @@
           "Requisito previo: lección 5.3 (lanzamiento en paralelo y propagación de cancelación). A partir de aquí el proyecto <code>billing</code> añade el módulo compartido <code>src/types.js</code> y su test <code>test/types.test.js</code> (visibles en la pestaña Proyecto).",
           "Los exploradores de solo lectura pueden compartir sistema de archivos sin problema. Dos subagentes que editan en paralelo no: ambos hacen <code>read</code> del <code>src/types.js</code> base y luego <code>write</code>, de modo que la segunda escritura borra entera la primera.",
           "Pulsa primero «Ejecutar código inicial». Ambos hijos comparten el <code>fs</code> global: <code>price</code> escribe <code>MAX_DISCOUNT_RATE</code> en <code>src/types.js</code> y enseguida <code>tax</code> lo sobrescribe con su propio <code>src/types.js</code>. Los tests de <code>price</code> y <code>cart</code> fallan en el workspace compartido, ambos subagentes fallan la suite completa y la pestaña Proyecto muestra 5 archivos base modificados.",
-          "La solución es dar a cada subagente su propia capa de cambios (un overlay): todos los subagentes comparten los mismos archivos base, y lo que un subagente edita o borra solo queda registrado en su capa; al leer, primero mira si su capa cambió ese archivo y, si no, lee la base. Compartir por defecto y guardar una copia aparte solo al escribir se llama copia en escritura (copy-on-write). El <code>isolation: worktree</code> de Claude Code para subagentes persigue lo mismo, pero con un <code>git worktree</code> real."
+          "La solución es dar a cada subagente su propia capa de cambios (un overlay): todos los subagentes comparten los mismos archivos base, y lo que un subagente edita o borra solo queda registrado en su capa; al leer, primero mira si su capa cambió ese archivo y, si no, lee la base. Compartir por defecto y guardar una copia aparte solo al escribir se llama copia en escritura (copy-on-write). El <code>isolation: worktree</code> de Claude Code para subagentes persigue lo mismo, pero con un <code>git worktree</code> real. Los comentarios del código de referencia indican el comando de git worktree que corresponde a cada paso."
         ],
         "task": [
           "Completa <code>snapshot</code>, <code>readFileSync</code>, <code>writeFileSync</code> y <code>rmSync</code> en <code>createOverlayFs(base)</code>: las lecturas caen a la base, escrituras y borrados se quedan en <code>writes</code> / <code>deleted</code>, escribir limpia marcas de borrado y borrar limpia escrituras.",
@@ -3978,11 +3978,19 @@
     "已写好：读取 billing 项目基线文件（相对路径 -> 内容）": "Ya escrito: leer los archivos base del proyecto billing (ruta relativa -> contenido)",
     "TODO：没有做写时复制，直接把读写转给全局 fs": "TODO: sin copy-on-write; reenvía lecturas y escrituras directamente al fs global",
     "TODO：所有子 Agent 共用全局 fs 和全局测试，写同一个 src/types.js 时互相覆盖": "TODO: todos los subagentes comparten el fs global y las pruebas, sobrescribiendo src/types.js",
+    "相当于 git status 里的 M/??/D；git 是事后对比 HEAD 算出来的，overlay 在写的时候就记下了": "Equivale a las entradas M/??/D de git status; git las calcula después comparando con HEAD, el overlay las anota en el momento de escribir",
+    "真实环境：worktree 目录本身就是这份完整快照": "En un repo real: el propio directorio del worktree es esta instantánea completa",
     "基于 baseMap 叠上删除和写入，生成这份 overlay 的完整文件映射": "Aplica borrados y escrituras sobre baseMap para generar el mapa completo del overlay",
+    "这里实现的是 createTools 要用的 fs 接口，不是工具本身：工具还是那 6 个，只是换了底下的存储": "Aquí se implementa la interfaz fs que usa createTools, no las herramientas: siguen siendo las mismas 6, solo cambia el almacenamiento de debajo",
     "先查 deleted，再查 writes，都没命中才回落到 baseMap": "Comprueba primero deleted, luego writes, y si no hay cambios recurre a baseMap",
     "写入只留在 writes 并清除删除标记，绝不修改基线文件": "Guarda la escritura solo en writes y limpia la marca de borrado sin tocar los archivos base",
     "删除只留在 deleted 并清掉写入记录，绝不删基线文件": "Registra el borrado solo en deleted y elimina la escritura pendiente sin tocar los archivos base",
     "为每个子 Agent 分配独立 overlay 和工具集，并对 overlay 快照跑测试": "Asigna a cada subagente su propio overlay y herramientas, y ejecuta las pruebas sobre su instantánea",
+    "真实环境对应 git worktree add .worktrees/<id> -b agent/<id> HEAD：基线就是 HEAD；worktree 检出整份项目，overlay 只记改过的文件": "En un repo real equivale a git worktree add .worktrees/<id> -b agent/<id> HEAD: la base es HEAD; un worktree extrae todo el proyecto, el overlay solo guarda los archivos cambiados",
+    "真实环境：git status --porcelain（比 git diff --name-only 多列出新建的文件）": "En un repo real: git status --porcelain (a diferencia de git diff --name-only, también lista archivos nuevos)",
+    "真实环境：每个子 Agent 先建自己的 worktree 目录，工具都以这个目录为根": "En un repo real: cada subagente crea primero su propio directorio de worktree y sus herramientas parten de ahí",
+    "真实环境：在 worktree 目录里跑 npm test": "En un repo real: ejecuta npm test dentro del directorio del worktree",
+    "真实环境：合并完再用 git worktree remove 清理目录": "En un repo real: tras fusionar, limpia con git worktree remove",
     "已写好：读取基线文件与把无冲突结果写回基线": "Ya escrito: leer archivos base y escribir los cambios sin conflicto",
     "TODO：朴素拷回只把 theirs 改过的文件直接盖进 ours，双边改同一文件时会静默丢掉一方改动": "TODO: la copia directa sobrescribe ours con theirs y pierde silenciosamente un lado si ambos editan el mismo archivo",
     "逐文件三方判定：同值保留，单边改动采纳，双边改不同内容则报冲突不覆盖": "Fusión por archivo: mantiene valores iguales, toma cambios de un solo lado y reporta conflictos sin sobrescribir",

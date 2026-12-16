@@ -15,7 +15,7 @@ export const harnessChapter6: Record<string, LessonData> = {
       '前置：第 5.3 课（并行派发与取消传播）。从这一课起，<code>billing</code> 项目新增了共享模块 <code>src/types.js</code> 和测试 <code>test/types.test.js</code>，可以在「项目」页签里查看。',
       '只读探索子 Agent 不改文件，共用同一份文件系统没问题。换成两个并行修改代码的子 Agent，它们同时 <code>read</code> 基线 <code>src/types.js</code> 再 <code>write</code> 写回，后写入的会把先写入的整篇盖掉。',
       '先点「运行起点代码」。两个子 Agent 共用全局 <code>fs</code>，<code>price</code> 先把 <code>MAX_DISCOUNT_RATE</code> 写进 <code>src/types.js</code>，随后 <code>tax</code> 写回自己的 <code>src/types.js</code> 把它盖掉。共享工作区里的 <code>price</code> 和 <code>cart</code> 测试一起变红，两个子 Agent 跑全量测试都失败，切到「项目」页签也能看到 5 个基线文件被直接改写。',
-      '解决办法是给每个子 Agent 一层只属于自己的改动层（overlay）：所有子 Agent 共用同一份基线文件，谁改了或删了文件，只记在自己那一层；读文件时先看自己这层改没改过，没有再去读基线。这种平时共享、写的时候才各存一份的做法叫写时复制（copy-on-write）。Claude Code 给子 Agent 设 <code>isolation: worktree</code> 也是为了隔离并发修改，只是它用的是真实的 <code>git worktree</code>。',
+      '解决办法是给每个子 Agent 一层只属于自己的改动层（overlay）：所有子 Agent 共用同一份基线文件，谁改了或删了文件，只记在自己那一层；读文件时先看自己这层改没改过，没有再去读基线。这种平时共享、写的时候才各存一份的做法叫写时复制（copy-on-write）。Claude Code 给子 Agent 设 <code>isolation: worktree</code> 也是为了隔离并发修改，只是它用的是真实的 <code>git worktree</code>。参考代码的注释里标出了每一步对应的 git worktree 命令。',
     ],
     task: [
       '补全 <code>createOverlayFs(base)</code> 中的 <code>snapshot</code>、<code>readFileSync</code>、<code>writeFileSync</code> 和 <code>rmSync</code>：读回落基线，写和删只留在 <code>writes</code> / <code>deleted</code>，写入时清掉删除标记，删除时清掉写入记录。',
@@ -191,13 +191,16 @@ function readProjectFiles(): Record<string, string> {
   return files;
 }
 
+// 真实环境对应 git worktree add .worktrees/<id> -b agent/<id> HEAD：基线就是 HEAD；worktree 检出整份项目，overlay 只记改过的文件
 function createOverlayFs(base: Record<string, string>) {
   const norm = (p: string) => path.relative(".", path.resolve(p));
   const baseMap: Record<string, string> = {};
   for (const [k, v] of Object.entries(base)) baseMap[norm(k)] = v;
+  // 相当于 git status 里的 M/??/D；git 是事后对比 HEAD 算出来的，overlay 在写的时候就记下了
   const writes = new Map<string, string>();
   const deleted = new Set<string>();
 
+  // 真实环境：worktree 目录本身就是这份完整快照
   function snapshot(): Record<string, string> {
     // 基于 baseMap 叠上删除和写入，生成这份 overlay 的完整文件映射
 @@    const files: Record<string, string> = { ...baseMap };
@@ -206,6 +209,7 @@ function createOverlayFs(base: Record<string, string>) {
 @@    return files;
   }
 
+  // 这里实现的是 createTools 要用的 fs 接口，不是工具本身：工具还是那 6 个，只是换了底下的存储
   return {
     readFileSync(p: string) {
       // 先查 deleted，再查 writes，都没命中才回落到 baseMap
@@ -267,6 +271,7 @@ function createOverlayFs(base: Record<string, string>) {
       return [...names].sort();
     },
     snapshot,
+    // 真实环境：git status --porcelain（比 git diff --name-only 多列出新建的文件）
     changedFiles() {
       return [...new Set([...writes.keys(), ...deleted])].sort();
     },
@@ -281,6 +286,7 @@ async function runIsolatedWorkers(
   const results = await Promise.all(
     tasks.map(async (item) => {
       // 为每个子 Agent 分配独立 overlay 和工具集，并对 overlay 快照跑测试
+      // 真实环境：每个子 Agent 先建自己的 worktree 目录，工具都以这个目录为根
 @@      const overlay = createOverlayFs(base);
 @@      const workerTools = createTools(overlay);
       const child = await agentLoop({
@@ -290,6 +296,7 @@ async function runIsolatedWorkers(
         maxSteps: 6,
         role: item.id,
       });
+      // 真实环境：在 worktree 目录里跑 npm test
 @@      const tests = runProjectTests({ files: overlay.snapshot() });
       return {
         id: item.id,
@@ -307,6 +314,7 @@ async function runIsolatedWorkers(
       status: r.tests.fail === 0 ? "passed" : "failed",
     }));
   }
+  // 真实环境：合并完再用 git worktree remove 清理目录
   return results;
 }
 

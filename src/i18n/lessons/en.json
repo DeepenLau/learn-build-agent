@@ -3189,7 +3189,7 @@
           "Prerequisite: lesson 5.3 (parallel dispatch and abort propagation). Starting here, the <code>billing</code> project adds a shared module <code>src/types.js</code> and test <code>test/types.test.js</code> (visible in the Project tab).",
           "Read-only explorers can share one filesystem safely. Parallel writers cannot: when two workers read base <code>src/types.js</code> and each calls <code>write</code>, the second write clobbers the first.",
           "Click \"Run starter\" first. Both children share the global <code>fs</code>: <code>price</code> writes <code>MAX_DISCOUNT_RATE</code> into <code>src/types.js</code>, then <code>tax</code> writes its own <code>src/types.js</code> right over it. Both <code>price</code> and <code>cart</code> tests turn red in the shared workspace, both workers fail the full suite, and the Project tab shows 5 modified base files.",
-          "The fix is to give each sub-agent its own layer of changes (an overlay): all sub-agents share one set of base files, and whatever a sub-agent edits or deletes is recorded only in its own layer; a read checks that layer first and falls back to the base if the file was not changed there. Sharing by default and keeping a separate copy only on write is called copy-on-write. Claude Code's <code>isolation: worktree</code> for sub-agents serves the same purpose, using a real <code>git worktree</code>."
+          "The fix is to give each sub-agent its own layer of changes (an overlay): all sub-agents share one set of base files, and whatever a sub-agent edits or deletes is recorded only in its own layer; a read checks that layer first and falls back to the base if the file was not changed there. Sharing by default and keeping a separate copy only on write is called copy-on-write. Claude Code's <code>isolation: worktree</code> for sub-agents serves the same purpose, using a real <code>git worktree</code>. The comments in the reference code map each step to its git worktree command."
         ],
         "task": [
           "Complete <code>snapshot</code>, <code>readFileSync</code>, <code>writeFileSync</code>, and <code>rmSync</code> in <code>createOverlayFs(base)</code>: reads fall back to base, writes and deletes stay in <code>writes</code> / <code>deleted</code>, writing clears any delete marker, and deleting clears any write entry.",
@@ -3978,11 +3978,19 @@
     "已写好：读取 billing 项目基线文件（相对路径 -> 内容）": "Pre-written: read baseline billing project files (relative path -> content)",
     "TODO：没有做写时复制，直接把读写转给全局 fs": "TODO: no copy-on-write yet; forwards reads and writes directly to global fs",
     "TODO：所有子 Agent 共用全局 fs 和全局测试，写同一个 src/types.js 时互相覆盖": "TODO: all child agents share global fs and tests, overwriting each other on src/types.js",
+    "相当于 git status 里的 M/??/D；git 是事后对比 HEAD 算出来的，overlay 在写的时候就记下了": "Like the M/??/D entries in git status; git works them out afterwards by comparing against HEAD, while the overlay records them as writes happen",
+    "真实环境：worktree 目录本身就是这份完整快照": "In a real repo: the worktree directory itself is this full snapshot",
     "基于 baseMap 叠上删除和写入，生成这份 overlay 的完整文件映射": "Layer deletes and writes over baseMap to build this overlay file snapshot",
+    "这里实现的是 createTools 要用的 fs 接口，不是工具本身：工具还是那 6 个，只是换了底下的存储": "This implements the fs interface createTools needs, not the tools themselves: the same 6 tools, just with different storage underneath",
     "先查 deleted，再查 writes，都没命中才回落到 baseMap": "Check deleted first, then writes, falling back to baseMap if untouched",
     "写入只留在 writes 并清除删除标记，绝不修改基线文件": "Record writes only in writes and clear deleted flag without touching base files",
     "删除只留在 deleted 并清掉写入记录，绝不删基线文件": "Record deletes only in deleted and remove any pending write without touching base files",
     "为每个子 Agent 分配独立 overlay 和工具集，并对 overlay 快照跑测试": "Give each child its own overlay and toolset, then run tests against its snapshot",
+    "真实环境对应 git worktree add .worktrees/<id> -b agent/<id> HEAD：基线就是 HEAD；worktree 检出整份项目，overlay 只记改过的文件": "In a real repo this is git worktree add .worktrees/<id> -b agent/<id> HEAD: HEAD is the base; a worktree checks out the whole project, an overlay records only changed files",
+    "真实环境：git status --porcelain（比 git diff --name-only 多列出新建的文件）": "In a real repo: git status --porcelain (unlike git diff --name-only, it also lists new files)",
+    "真实环境：每个子 Agent 先建自己的 worktree 目录，工具都以这个目录为根": "In a real repo: each child first gets its own worktree directory, and its tools are rooted there",
+    "真实环境：在 worktree 目录里跑 npm test": "In a real repo: run npm test inside the worktree directory",
+    "真实环境：合并完再用 git worktree remove 清理目录": "In a real repo: after merging, clean up with git worktree remove",
     "已写好：读取基线文件与把无冲突结果写回基线": "Pre-written: read baseline files and write conflict-free merged files back",
     "TODO：朴素拷回只把 theirs 改过的文件直接盖进 ours，双边改同一文件时会静默丢掉一方改动": "TODO: naive copy-back overwrites ours with theirs, silently losing one side on same-file edits",
     "逐文件三方判定：同值保留，单边改动采纳，双边改不同内容则报冲突不覆盖": "Per-file three-way check: keep identical, take one-sided changes, report conflicts without overwriting",

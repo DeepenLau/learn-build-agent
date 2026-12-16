@@ -3189,7 +3189,7 @@
           "선수 지식: 5.3강(병렬 파견과 취소 전파). 이번 강의부터 <code>billing</code> 프로젝트에 공유 모듈 <code>src/types.js</code>와 테스트 <code>test/types.test.js</code>가 추가되며 '프로젝트' 탭에서 확인할 수 있습니다.",
           "읽기 전용 탐색 하위 Agent는 파일을 바꾸지 않으므로 같은 파일 시스템을 써도 문제가 없습니다. 하지만 코드를 병렬로 고치는 두 하위 Agent가 동시에 기준 <code>src/types.js</code>를 <code>read</code>한 뒤 <code>write</code>로 덮어쓰면 나중에 쓴 쪽이 먼저 쓴 내용을 통째로 지워 버립니다.",
           "먼저 '시작 코드 실행'을 누르세요. 두 하위 Agent가 전역 <code>fs</code>를 공유해 <code>price</code>가 <code>src/types.js</code>에 쓴 <code>MAX_DISCOUNT_RATE</code>를 뒤이어 <code>tax</code>가 자기 <code>src/types.js</code>로 덮어씁니다. 공유 작업 공간에서 <code>price</code>와 <code>cart</code> 테스트가 함께 깨지고 두 하위 Agent의 전체 테스트가 모두 실패하며, '프로젝트' 탭에서도 기준 파일 5개가 직접 바뀌어 있습니다.",
-          "해결책은 하위 Agent마다 자기만의 변경 레이어(overlay)를 주는 것입니다. 모든 하위 Agent는 같은 기준 파일을 함께 쓰고, 누가 파일을 수정하거나 삭제하면 그 기록은 자기 레이어에만 남습니다. 읽을 때는 먼저 자기 레이어에서 바뀐 적이 있는지 보고, 없으면 기준 파일을 읽습니다. 평소에는 공유하다가 쓸 때만 따로 보관하는 이 방식을 쓰기 시 복사(copy-on-write)라고 합니다. Claude Code가 하위 Agent에 <code>isolation: worktree</code>를 설정하는 것도 병렬 수정을 격리하기 위해서이며, 이쪽은 실제 <code>git worktree</code>를 사용합니다."
+          "해결책은 하위 Agent마다 자기만의 변경 레이어(overlay)를 주는 것입니다. 모든 하위 Agent는 같은 기준 파일을 함께 쓰고, 누가 파일을 수정하거나 삭제하면 그 기록은 자기 레이어에만 남습니다. 읽을 때는 먼저 자기 레이어에서 바뀐 적이 있는지 보고, 없으면 기준 파일을 읽습니다. 평소에는 공유하다가 쓸 때만 따로 보관하는 이 방식을 쓰기 시 복사(copy-on-write)라고 합니다. Claude Code가 하위 Agent에 <code>isolation: worktree</code>를 설정하는 것도 병렬 수정을 격리하기 위해서이며, 이쪽은 실제 <code>git worktree</code>를 사용합니다. 참고 코드의 주석에 각 단계에 대응하는 git worktree 명령을 적어 두었습니다."
         ],
         "task": [
           "<code>createOverlayFs(base)</code>의 <code>snapshot</code>, <code>readFileSync</code>, <code>writeFileSync</code>, <code>rmSync</code>를 완성합니다. 읽기는 기준으로 폴백하고 쓰기와 삭제는 <code>writes</code> / <code>deleted</code>에만 남기며, 쓸 때 삭제 표시를 지우고 삭제할 때 쓰기 기록을 지웁니다.",
@@ -3978,11 +3978,19 @@
     "已写好：读取 billing 项目基线文件（相对路径 -> 内容）": "이미 작성됨: billing 프로젝트 기준 파일 읽기 (상대 경로 -> 내용)",
     "TODO：没有做写时复制，直接把读写转给全局 fs": "TODO: copy-on-write 미구현; 읽기와 쓰기를 전역 fs로 그대로 전달함",
     "TODO：所有子 Agent 共用全局 fs 和全局测试，写同一个 src/types.js 时互相覆盖": "TODO: 모든 하위 에이전트가 전역 fs와 테스트를 공유해 src/types.js를 덮어씀",
+    "相当于 git status 里的 M/??/D；git 是事后对比 HEAD 算出来的，overlay 在写的时候就记下了": "git status의 M/??/D에 해당. git은 나중에 HEAD와 비교해 계산하고, overlay는 쓰는 시점에 바로 기록",
+    "真实环境：worktree 目录本身就是这份完整快照": "실제 환경: worktree 디렉터리 자체가 이 전체 스냅숏",
     "基于 baseMap 叠上删除和写入，生成这份 overlay 的完整文件映射": "baseMap 위에 삭제와 쓰기를 겹쳐 이 overlay의 전체 파일 맵을 생성",
+    "这里实现的是 createTools 要用的 fs 接口，不是工具本身：工具还是那 6 个，只是换了底下的存储": "여기서 구현하는 것은 createTools가 쓰는 fs 인터페이스이지 도구 자체가 아님: 도구는 그대로 6개이고 아래 저장소만 바뀜",
     "先查 deleted，再查 writes，都没命中才回落到 baseMap": "deleted와 writes를 먼저 확인하고, 없을 때만 baseMap으로 폴백",
     "写入只留在 writes 并清除删除标记，绝不修改基线文件": "쓰기는 writes에만 기록하고 삭제 표시를 지우며 기준 파일은 건드리지 않음",
     "删除只留在 deleted 并清掉写入记录，绝不删基线文件": "삭제는 deleted에만 기록하고 writes 항목을 제거하며 기준 파일은 삭제하지 않음",
     "为每个子 Agent 分配独立 overlay 和工具集，并对 overlay 快照跑测试": "각 하위 에이전트에 독립 overlay와 도구 세트를 할당하고 스냅샷 대상으로 테스트 실행",
+    "真实环境对应 git worktree add .worktrees/<id> -b agent/<id> HEAD：基线就是 HEAD；worktree 检出整份项目，overlay 只记改过的文件": "실제 환경에서는 git worktree add .worktrees/<id> -b agent/<id> HEAD에 해당: 기준선은 HEAD. worktree는 프로젝트 전체를 체크아웃하고 overlay는 바뀐 파일만 기록",
+    "真实环境：git status --porcelain（比 git diff --name-only 多列出新建的文件）": "실제 환경: git status --porcelain (git diff --name-only와 달리 새로 만든 파일도 나열)",
+    "真实环境：每个子 Agent 先建自己的 worktree 目录，工具都以这个目录为根": "실제 환경: 하위 Agent마다 먼저 자기 worktree 디렉터리를 만들고, 도구는 그 디렉터리를 루트로 사용",
+    "真实环境：在 worktree 目录里跑 npm test": "실제 환경: worktree 디렉터리 안에서 npm test 실행",
+    "真实环境：合并完再用 git worktree remove 清理目录": "실제 환경: 병합 후 git worktree remove로 디렉터리 정리",
     "已写好：读取基线文件与把无冲突结果写回基线": "이미 작성됨: 기준 파일 읽기 및 충돌 없는 병합 결과 반영",
     "TODO：朴素拷回只把 theirs 改过的文件直接盖进 ours，双边改同一文件时会静默丢掉一方改动": "TODO: 단순 복사 덮어쓰기는 theirs로 ours를 덮어 같은 파일 수정 시 한쪽 변경이 사라짐",
     "逐文件三方判定：同值保留，单边改动采纳，双边改不同内容则报冲突不覆盖": "파일 단위 3-way 판정: 동일하면 유지, 한쪽 변경은 채택, 양쪽이 다르면 덮어쓰지 않고 충돌 보고",

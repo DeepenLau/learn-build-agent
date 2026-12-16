@@ -3189,7 +3189,7 @@
           "前提：第 5.3 課（並列ディスパッチとキャンセル伝播）。この課から <code>billing</code> プロジェクトに共有モジュール <code>src/types.js</code> とテスト <code>test/types.test.js</code> が追加されます（「プロジェクト」タブで確認できます）。",
           "読み取り専用の探索サブ Agent なら同じファイルシステムを共有しても安全です。しかしコードを並列編集する 2 つのサブ Agent が同時にベースの <code>src/types.js</code> を <code>read</code> して <code>write</code> で書き戻すと、後勝ちで先の変更が丸ごと消えます。",
           "まず「スターターを実行」しましょう。2 つのサブ Agent がグローバル <code>fs</code> を共有しているため、<code>price</code> が <code>src/types.js</code> へ書いた <code>MAX_DISCOUNT_RATE</code> を、直後に <code>tax</code> が自分の <code>src/types.js</code> で上書きします。共有ワークスペース上で <code>price</code> と <code>cart</code> のテストが落ち、両サブ Agent の全テストが失敗し、「プロジェクト」タブでも 5 つのベースファイルが書き換わっています。",
-          "解決策は、サブ Agent ごとに自分専用の変更レイヤー（overlay）を持たせることです。すべてのサブ Agent は同じベースファイルを共有し、誰かがファイルを変更・削除しても、その記録は自分のレイヤーにだけ残ります。読み取りではまず自分のレイヤーで変更されていないかを見て、なければベースを読みます。普段は共有し、書き込むときだけ別に持つこのやり方をコピーオンライト（copy-on-write）と呼びます。Claude Code がサブ Agent に <code>isolation: worktree</code> を設定するのも並列編集を分離するためで、こちらは本物の <code>git worktree</code> を使います。"
+          "解決策は、サブ Agent ごとに自分専用の変更レイヤー（overlay）を持たせることです。すべてのサブ Agent は同じベースファイルを共有し、誰かがファイルを変更・削除しても、その記録は自分のレイヤーにだけ残ります。読み取りではまず自分のレイヤーで変更されていないかを見て、なければベースを読みます。普段は共有し、書き込むときだけ別に持つこのやり方をコピーオンライト（copy-on-write）と呼びます。Claude Code がサブ Agent に <code>isolation: worktree</code> を設定するのも並列編集を分離するためで、こちらは本物の <code>git worktree</code> を使います。参考コードのコメントに、各ステップに対応する git worktree コマンドを書いてあります。"
         ],
         "task": [
           "<code>createOverlayFs(base)</code> の <code>snapshot</code>・<code>readFileSync</code>・<code>writeFileSync</code>・<code>rmSync</code> を完成させます。読み取りはベースへフォールバック、書き・削除は <code>writes</code> / <code>deleted</code> に留め、書き込み時は削除印を消し、削除時は書き込み記録を消します。",
@@ -3978,11 +3978,19 @@
     "已写好：读取 billing 项目基线文件（相对路径 -> 内容）": "実装済み：billing プロジェクトのベースラインファイルを読み込む（相対パス -> 内容）",
     "TODO：没有做写时复制，直接把读写转给全局 fs": "TODO：コピーオンライト未実装。読み書きをそのままグローバル fs に転送している",
     "TODO：所有子 Agent 共用全局 fs 和全局测试，写同一个 src/types.js 时互相覆盖": "TODO：全サブエージェントがグローバル fs とテストを共有し、src/types.js を上書きし合う",
+    "相当于 git status 里的 M/??/D；git 是事后对比 HEAD 算出来的，overlay 在写的时候就记下了": "git status の M/??/D に相当。git は後から HEAD と比較して求めるが、overlay は書き込み時点で記録する",
+    "真实环境：worktree 目录本身就是这份完整快照": "実環境では、worktree ディレクトリそのものがこの完全なスナップショット",
     "基于 baseMap 叠上删除和写入，生成这份 overlay 的完整文件映射": "baseMap に削除と書き込みを重ね、この overlay の完全なファイルマップを返す",
+    "这里实现的是 createTools 要用的 fs 接口，不是工具本身：工具还是那 6 个，只是换了底下的存储": "ここで実装しているのは createTools が使う fs インターフェースで、ツール自体ではない。ツールは同じ 6 つのままで、下のストレージだけを差し替える",
     "先查 deleted，再查 writes，都没命中才回落到 baseMap": "deleted、writes の順に確認し、未変更なら baseMap にフォールバックする",
     "写入只留在 writes 并清除删除标记，绝不修改基线文件": "書き込みは writes のみに記録し削除フラグを解除。ベースラインは触らない",
     "删除只留在 deleted 并清掉写入记录，绝不删基线文件": "削除は deleted のみに記録し書き込みを消去。ベースラインは削除しない",
     "为每个子 Agent 分配独立 overlay 和工具集，并对 overlay 快照跑测试": "各サブエージェントに独立した overlay とツール群を渡し、スナップショット上でテストを実行する",
+    "真实环境对应 git worktree add .worktrees/<id> -b agent/<id> HEAD：基线就是 HEAD；worktree 检出整份项目，overlay 只记改过的文件": "実環境では git worktree add .worktrees/<id> -b agent/<id> HEAD に相当：ベースは HEAD。worktree はプロジェクト全体をチェックアウトし、overlay は変更したファイルだけを記録する",
+    "真实环境：git status --porcelain（比 git diff --name-only 多列出新建的文件）": "実環境では git status --porcelain（git diff --name-only と違い、新規ファイルも列挙される）",
+    "真实环境：每个子 Agent 先建自己的 worktree 目录，工具都以这个目录为根": "実環境では、各サブ Agent がまず自分の worktree ディレクトリを作り、ツールはそのディレクトリを起点にする",
+    "真实环境：在 worktree 目录里跑 npm test": "実環境では、worktree ディレクトリの中で npm test を実行する",
+    "真实环境：合并完再用 git worktree remove 清理目录": "実環境では、マージ後に git worktree remove でディレクトリを片付ける",
     "已写好：读取基线文件与把无冲突结果写回基线": "実装済み：ベースラインの読み込みと競合のない変更の書き戻し",
     "TODO：朴素拷回只把 theirs 改过的文件直接盖进 ours，双边改同一文件时会静默丢掉一方改动": "TODO：単純コピーバックは theirs の変更で ours を上書きし、同一ファイル変更時に片方を失う",
     "逐文件三方判定：同值保留，单边改动采纳，双边改不同内容则报冲突不覆盖": "ファイル単位の3方向判定：一致なら保持、片側変更は採用、両側が異なる変更なら上書きせず競合報告",

@@ -3189,7 +3189,7 @@
           "前置：第 5.3 課（並行派發與取消傳播）。從這一課起，<code>billing</code> 專案新增了共享模組 <code>src/types.js</code> 與測試 <code>test/types.test.js</code>，可以在「專案」頁籤裡查看。",
           "唯讀探索子 Agent 不改檔案，共用同一份檔案系統沒問題。換成兩個並行修改程式碼的子 Agent，它們同時 <code>read</code> 基線 <code>src/types.js</code> 再 <code>write</code> 寫回，後寫入的會把先寫入的整篇蓋掉。",
           "先點「執行起始程式碼」。兩個子 Agent 共用全域 <code>fs</code>，<code>price</code> 先把 <code>MAX_DISCOUNT_RATE</code> 寫進 <code>src/types.js</code>，隨後 <code>tax</code> 寫回自己的 <code>src/types.js</code> 把它蓋掉。共享工作區裡的 <code>price</code> 和 <code>cart</code> 測試一起變紅，兩個子 Agent 跑全量測試都失敗，切到「專案」頁籤也能看到 5 個基線檔案被直接改寫。",
-          "解決辦法是給每個子 Agent 一層只屬於自己的改動層（overlay）：所有子 Agent 共用同一份基線檔案，誰改了或刪了檔案，只記在自己那一層；讀檔案時先看自己這層改沒改過，沒有再去讀基線。這種平時共享、寫的時候才各存一份的做法叫寫時複製（copy-on-write）。Claude Code 給子 Agent 設 <code>isolation: worktree</code> 也是為了隔離並發修改，只是它用的是真實的 <code>git worktree</code>。"
+          "解決辦法是給每個子 Agent 一層只屬於自己的改動層（overlay）：所有子 Agent 共用同一份基線檔案，誰改了或刪了檔案，只記在自己那一層；讀檔案時先看自己這層改沒改過，沒有再去讀基線。這種平時共享、寫的時候才各存一份的做法叫寫時複製（copy-on-write）。Claude Code 給子 Agent 設 <code>isolation: worktree</code> 也是為了隔離並發修改，只是它用的是真實的 <code>git worktree</code>。參考程式碼的註解裡標出了每一步對應的 git worktree 命令。"
         ],
         "task": [
           "補全 <code>createOverlayFs(base)</code> 中的 <code>snapshot</code>、<code>readFileSync</code>、<code>writeFileSync</code> 與 <code>rmSync</code>：讀回落基線，寫和刪只留在 <code>writes</code> / <code>deleted</code>，寫入時清掉刪除標記，刪除時清掉寫入紀錄。",
@@ -3978,11 +3978,19 @@
     "已写好：读取 billing 项目基线文件（相对路径 -> 内容）": "已寫好：讀取 billing 專案基線檔案（相對路徑 -> 內容）",
     "TODO：没有做写时复制，直接把读写转给全局 fs": "TODO：沒有做寫時複製，直接把讀寫轉給全域 fs",
     "TODO：所有子 Agent 共用全局 fs 和全局测试，写同一个 src/types.js 时互相覆盖": "TODO：所有子 Agent 共用全域 fs 和全域測試，寫同一個 src/types.js 時互相覆蓋",
+    "相当于 git status 里的 M/??/D；git 是事后对比 HEAD 算出来的，overlay 在写的时候就记下了": "相當於 git status 裡的 M/??/D；git 是事後比對 HEAD 算出來的，overlay 在寫的時候就記下了",
+    "真实环境：worktree 目录本身就是这份完整快照": "真實環境：worktree 目錄本身就是這份完整快照",
     "基于 baseMap 叠上删除和写入，生成这份 overlay 的完整文件映射": "基於 baseMap 疊上刪除和寫入，產生這份 overlay 的完整檔案映射",
+    "这里实现的是 createTools 要用的 fs 接口，不是工具本身：工具还是那 6 个，只是换了底下的存储": "這裡實作的是 createTools 要用的 fs 介面，不是工具本身：工具還是那 6 個，只是換了底下的儲存",
     "先查 deleted，再查 writes，都没命中才回落到 baseMap": "先查 deleted，再查 writes，都沒命中才回落到 baseMap",
     "写入只留在 writes 并清除删除标记，绝不修改基线文件": "寫入只留在 writes 並清除刪除標記，絕不修改基線檔案",
     "删除只留在 deleted 并清掉写入记录，绝不删基线文件": "刪除只留在 deleted 並清掉寫入記錄，絕不刪基線檔案",
     "为每个子 Agent 分配独立 overlay 和工具集，并对 overlay 快照跑测试": "為每個子 Agent 分配獨立 overlay 和工具集，並對 overlay 快照跑測試",
+    "真实环境对应 git worktree add .worktrees/<id> -b agent/<id> HEAD：基线就是 HEAD；worktree 检出整份项目，overlay 只记改过的文件": "真實環境對應 git worktree add .worktrees/<id> -b agent/<id> HEAD：基線就是 HEAD；worktree 檢出整份專案，overlay 只記改過的檔案",
+    "真实环境：git status --porcelain（比 git diff --name-only 多列出新建的文件）": "真實環境：git status --porcelain（比 git diff --name-only 多列出新建的檔案）",
+    "真实环境：每个子 Agent 先建自己的 worktree 目录，工具都以这个目录为根": "真實環境：每個子 Agent 先建自己的 worktree 目錄，工具都以這個目錄為根",
+    "真实环境：在 worktree 目录里跑 npm test": "真實環境：在 worktree 目錄裡跑 npm test",
+    "真实环境：合并完再用 git worktree remove 清理目录": "真實環境：合併完再用 git worktree remove 清理目錄",
     "已写好：读取基线文件与把无冲突结果写回基线": "已寫好：讀取基線檔案與把無衝突結果寫回基線",
     "TODO：朴素拷回只把 theirs 改过的文件直接盖进 ours，双边改同一文件时会静默丢掉一方改动": "TODO：樸素拷回只把 theirs 改過的檔案直接蓋進 ours，雙邊改同一檔案時會靜默丟掉一方改動",
     "逐文件三方判定：同值保留，单边改动采纳，双边改不同内容则报冲突不覆盖": "逐檔案三方判定：同值保留，單邊改動採納，雙邊改不同內容則報衝突不覆蓋",
