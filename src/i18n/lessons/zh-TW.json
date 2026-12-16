@@ -3219,14 +3219,13 @@
         "title": "檔案級三方合併與衝突報告",
         "goal": "依 base / ours / theirs 逐檔案三方合併多個 overlay：單邊改動直接採納，同檔案雙邊衝突回傳給模型解決、不靜默覆蓋，合併後執行全量測試。",
         "body": [
-          "前置：第 6.1 課（<code>createOverlayFs</code>）。上一課讓每個並行子 Agent 在各自的 overlay 裡改完程式碼並通過測試，改動還留在記憶體裡，最終要合回基線專案。",
-          "起始程式碼在 <code>threeWayMerge</code> 裡用了樸素拷回：把每個 overlay 改過的檔案直接往後蓋，永遠回傳空衝突清單。先點「執行起始程式碼」：三個子 Agent 並行修改 <code>price</code>、<code>tax</code> 與 <code>regions</code>，其中 <code>price</code> 和 <code>regions</code> 都改了 <code>src/types.js</code>。樸素拷回把 <code>price</code> 寫進 <code>src/types.js</code> 的 <code>MAX_DISCOUNT_RATE</code> 靜默蓋掉，父 Agent 沒收到衝突報告，全量測試在 <code>test/price.test.js</code> 與 <code>test/cart.test.js</code> 失敗。",
-          "補上檔案級三方合併 <code>threeWayMerge(base, ours, theirs)</code>，對所有出現過的路徑逐檔比較三份內容：雙方相同（未改、改得一樣或都刪了）直接保留；只有一邊偏離 <code>base</code>（修改或刪除）就採納改了的那一邊；兩邊都偏離 <code>base</code> 且內容不同時，保留基線內容不覆蓋任何一方，把 <code>{ path, base, ours, theirs }</code> 記進 <code>conflicts</code>。",
-          "有衝突時不替模型做決定：把衝突檔案雙方的原文交回父模型，由它合併兩邊的意圖並跑 <code>npm test</code>；沒有衝突就直接跑全量測試。",
-          "這一課做的是<strong>檔案級</strong>三方合併，和 Git 的<strong>行級</strong>三方合併（<code>diff3</code>）不同：只要兩個工作區改了同一個檔案且內容不同，哪怕一處改在檔案開頭、一處加在檔案尾端，也會標成整檔衝突交回模型。真實的 <code>git merge</code> 逐行對照共同祖先，改動落在不同行區域時自動合進同一檔案，只有同一行或相鄰行都改了才產生衝突標記。真實儲存庫裡並行子 Agent 通常跑在各自的 <code>git worktree</code> 中，行級合併交給 Git 處理。"
+          "前置：第 6.1 課（<code>createOverlayFs</code>）。上一課讓並行子 Agent 在各自的 overlay 裡改完並通過測試，改動還留在記憶體裡，這一課把它們合回基線專案。",
+          "先點「執行起始程式碼」。起始程式碼的 <code>threeWayMerge</code> 把各 overlay 改過的檔案按順序往後蓋，從不報衝突。三個並行子 Agent 裡，<code>price</code> 和 <code>regions</code> 都改了 <code>src/types.js</code>，後合併的 <code>regions</code> 把 <code>price</code> 加的 <code>MAX_DISCOUNT_RATE</code> 靜默蓋掉；父 Agent 收不到衝突報告，全量測試在 <code>test/price.test.js</code> 和 <code>test/cart.test.js</code> 失敗。",
+          "只拿兩份結果比對，分不清哪邊改了、哪邊沒動；對照共同基線 <code>base</code> 做三方合併，才能區分單邊改動和真正的雙邊衝突。遇到衝突時保留基線內容，把雙方原文交回父模型決定怎麼合併。",
+          "這一課做的是<strong>檔案級</strong>三方合併：兩個工作區只要改了同一檔案且內容不同，哪怕改在不同行，也會整檔報衝突。真實的 <code>git merge</code> 用<strong>行級</strong>合併（<code>diff3</code>），不同行的改動會自動合進同一檔案，只有同一行或相鄰行都改了才標出衝突。"
         ],
         "task": [
-          "補全 <code>threeWayMerge(base, ours, theirs)</code>：逐檔比較 <code>b</code>、<code>o</code>、<code>t</code>，處理雙方一致、僅 <code>theirs</code> 變動、僅 <code>ours</code> 變動與雙邊衝突四種情況，衝突時不靜默覆蓋並記錄 <code>{ path, base, ours, theirs }</code>。",
+          "補全 <code>threeWayMerge(base, ours, theirs)</code>：逐檔比較 <code>b</code>、<code>o</code>、<code>t</code>，處理雙方一致、僅 <code>theirs</code> 變動、僅 <code>ours</code> 變動（含刪除）與雙邊衝突四種情況，衝突時保留基線內容不覆蓋並記錄 <code>{ path, base, ours, theirs }</code>。",
           "在 <code>createMergeWorkersTool</code> 裡用 <code>threeWayMerge</code> 逐個合併 overlay，把已合併檔案與衝突清單寫進 <code>harnessState.merge</code>。",
           "有衝突時回傳每個衝突路徑與 <code>ours</code>、<code>theirs</code> 原文給模型；沒有衝突時執行 <code>runProjectTests()</code> 全量測試並回傳結果。"
         ],
@@ -3240,8 +3239,8 @@
           "父 Agent 用來解決衝突並執行 npm test 的基礎工具。",
           "已提供的迴圈與狀態容器；harness.state.overlays 與 harness.state.merge 會顯示在「Harness」頁籤。"
         ],
-        "after": "無衝突的 price 和 tax 改動直接寫回基線，src/types.js 的衝突帶著 ours 和 theirs 原文交回父模型。父模型把 MAX_DISCOUNT_RATE 和 TAX_EXEMPT_REGIONS 合併寫回 src/types.js，跑 npm test 全部 12 條測試通過。切到「Harness」頁籤可以看到 3 個工作區和合併衝突狀態。",
-        "tryNext": "試著只派 price（新增 isFree）和 tax（新增 isZeroTax）兩個不碰 src/types.js 的任務，觀察無衝突路徑直接合併並通過全量測試。",
+        "after": "沒有衝突的檔案直接寫回基線，src/types.js 的衝突帶著 ours 和 theirs 原文交回父模型。父模型把 MAX_DISCOUNT_RATE 和 TAX_EXEMPT_REGIONS 合併寫回 src/types.js，跑 npm test 全部 12 條測試通過。切到「Harness」頁籤可以看到 3 個工作區和合併衝突狀態。",
+        "tryNext": "在 main 開頭暫時直接呼叫 createMergeWorkersTool(harness.state).execute，只傳 price（在 src/price.js 新增 isFree）和 tax（在 src/tax.js 新增 isZeroTax）兩個任務並印出回傳值：兩邊都不碰 src/types.js，會直接合併並跑通全量測試。",
         "modelTipWhy": "模擬模型會穩定建構三路修改與 src/types.js 衝突，便於觀察三方合併與衝突解決。",
         "checks": [
           "threeWayMerge 採納單邊修改與刪除，雙邊改同一檔案時回報衝突而不覆蓋",

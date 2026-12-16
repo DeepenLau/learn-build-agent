@@ -3219,14 +3219,13 @@
         "title": "ファイル単位の 3-way マージと競合レポート",
         "goal": "base / ours / theirs で複数 overlay をファイル単位に 3-way マージし、片側変更はそのまま取り込み、同一ファイルの両側競合は黙って上書きせずモデルへ返して全テストを実行する。",
         "body": [
-          "前提：第 6.1 課（<code>createOverlayFs</code>）。並列サブ Agent が各自の overlay 内で編集とテストを終えましたが、変更はまだメモリ上にあり、ベースプロジェクトへ安全に戻す必要があります。",
-          "スターターの <code>threeWayMerge</code> は素朴な上書きコピーをしており、常に空の競合リストを返します。「スターターを実行」すると、3 つのサブ Agent が <code>price</code>・<code>tax</code>・<code>regions</code> を並列編集し、<code>price</code> と <code>regions</code> の両方が <code>src/types.js</code> を変更します。素朴コピーは <code>price</code> が追加した <code>MAX_DISCOUNT_RATE</code> を黙って消し、親 Agent には競合が伝わらず、<code>test/price.test.js</code> と <code>test/cart.test.js</code> が落ちます。",
-          "ファイル単位の <code>threeWayMerge(base, ours, theirs)</code> を実装します。登場した全パスについて 3 者の内容を比較し、両者が同じ（未変更・同一変更・双方削除）ならそれを採用、片方だけ <code>base</code> と異なる（変更または削除）なら変わった側を採用、両方とも <code>base</code> と異なりかつ互いに不一致ならベースを残して上書きせず <code>{ path, base, ours, theirs }</code> を <code>conflicts</code> へ入れます。",
-          "競合があるときはモデルの代わりに決めません。競合したファイルの双方の原文を親モデルに返し、親モデルが両方の意図をマージして <code>npm test</code> を走らせます。競合がなければそのまま全テストを実行します。",
-          "この課で作るのは<strong>ファイル単位</strong>の 3-way マージであり、Git の<strong>行単位</strong> 3-way マージ（<code>diff3</code>）とは異なります。2 つのワークスペースが同じファイルを異なる内容へ変えた場合、片方が先頭、もう片方が末尾への追記であってもファイル全体の競合としてモデルへ返します。本物の <code>git merge</code> は共通祖先と行単位で比較し、別々の行領域なら自動統合して同じ行・隣接行の衝突だけ競合マーカーを出します。実リポジトリの並列サブ Agent は各自の <code>git worktree</code> で動かし、行単位マージを Git に任せるのが一般的です。"
+          "前提：第 6.1 課（<code>createOverlayFs</code>）。前の課では並列サブ Agent がそれぞれの overlay で変更を終えてテストも通しましたが、変更はまだメモリ上にあります。この課ではそれをベースのプロジェクトへマージします。",
+          "まず「スターターを実行」しましょう。スターターの <code>threeWayMerge</code> は各 overlay で変更されたファイルを順番に上書きするだけで、競合を一度も報告しません。3 つの並列サブ Agent のうち <code>price</code> と <code>regions</code> がどちらも <code>src/types.js</code> を変更し、後からマージされる <code>regions</code> が <code>price</code> の追加した <code>MAX_DISCOUNT_RATE</code> を黙って消します。親 Agent には競合の報告が届かず、全テストは <code>test/price.test.js</code> と <code>test/cart.test.js</code> で失敗します。",
+          "2 つの結果を比べるだけでは、どちらが変更しどちらが手つかずかを区別できません。共通の <code>base</code> と照らし合わせる 3-way マージで初めて、片側だけの変更と本当の両側競合を分けられます。競合したらベースの内容を残し、両側の原文を親モデルに返してどうまとめるかを任せます。",
+          "この課で作るのは<strong>ファイル単位</strong>の 3-way マージです。2 つのワークスペースが同じファイルを異なる内容に変えると、変更箇所が別の行でもファイル全体が競合になります。実際の <code>git merge</code> は<strong>行単位</strong>のマージ（<code>diff3</code>）で、別の行への変更は同じファイルに自動で取り込まれ、同じ行や隣接行を両方が変えたときだけ競合マーカーが付きます。"
         ],
         "task": [
-          "<code>threeWayMerge(base, ours, theirs)</code> を完成させ、パスごとに <code>b</code>・<code>o</code>・<code>t</code> を比較して「双方一致」「<code>theirs</code> のみ変更」「<code>ours</code> のみ変更」「両側競合」の 4 通りを処理し、競合時は黙って上書きせず <code>{ path, base, ours, theirs }</code> を記録します。",
+          "<code>threeWayMerge(base, ours, theirs)</code> を完成させ、パスごとに <code>b</code>・<code>o</code>・<code>t</code> を比較して「双方一致」「<code>theirs</code> のみ変更」「<code>ours</code> のみ変更（削除を含む）」「両側競合」の 4 通りを処理し、競合時は上書きせずベースの内容を残して <code>{ path, base, ours, theirs }</code> を記録します。",
           "<code>createMergeWorkersTool</code> で各 overlay を <code>threeWayMerge</code> で順にマージし、反映ファイルと競合一覧を <code>harnessState.merge</code> へ書き込みます。",
           "競合があれば各競合パスと <code>ours</code>・<code>theirs</code> の原文をモデルへ返し、なければ <code>runProjectTests()</code> で全テストを実行して結果を返します。"
         ],
@@ -3240,8 +3239,8 @@
           "親 Agent が競合を解消し npm test を実行するための基本ツール。",
           "提供コードのループと状態コンテナ。harness.state.overlays と harness.state.merge が「Harness」タブに表示されます。"
         ],
-        "after": "競合のない price と tax の変更はベースへ直接反映され、src/types.js の競合は ours と theirs 原文付きで親モデルへ返りました。親モデルが MAX_DISCOUNT_RATE と TAX_EXEMPT_REGIONS を両方残して src/types.js を統合し、npm test は全 12 件通過します。「Harness」タブで 3 つのワークスペースとマージ競合状態を確認できます。",
-        "tryNext": "src/types.js に触れない price（isFree 追加）と tax（isZeroTax 追加）の 2 タスクだけを実行し、競合なし経路で自動マージと全テスト通過になる様子を確認しましょう。",
+        "after": "競合のないファイルはベースへ直接反映され、src/types.js の競合は ours と theirs 原文付きで親モデルへ返りました。親モデルが MAX_DISCOUNT_RATE と TAX_EXEMPT_REGIONS を両方残して src/types.js を統合し、npm test は全 12 件通過します。「Harness」タブで 3 つのワークスペースとマージ競合状態を確認できます。",
+        "tryNext": "main の先頭で一時的に createMergeWorkersTool(harness.state).execute を直接呼び、price（src/price.js に isFree を追加）と tax（src/tax.js に isZeroTax を追加）の 2 タスクだけを渡して戻り値を表示してみましょう。どちらも src/types.js に触れないので、そのままマージされて全テストが通ります。",
         "modelTipWhy": "モックモデルが 3 並列の変更と src/types.js 競合を安定して再現するため、3-way マージと競合解決を観察しやすいからです。",
         "checks": [
           "threeWayMerge が片側の編集・削除を取り込み、両側変更の同一ファイルは上書きせず競合報告する",
