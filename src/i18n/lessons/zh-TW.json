@@ -3060,10 +3060,10 @@
         "title": "壓縮後恢復工作狀態",
         "goal": "透過 agentLoop 的 compact 選項在超閾值時壓縮持久對話，並把目前模式、任務清單與已載入技能重新注入摘要，讓長任務壓縮後接著做完剩餘步驟，不重做已完成項。",
         "body": [
-          "前置：《從零寫一個 coding agent》第 4.4 課（摘要裡記下讀過和改過的檔案），以及本課第 2.3 課（任務清單）、第 3.2 課（<code>load_skill</code>）與第 4.3 課（批次裁剪）。",
-          "大輸出落盤和批次裁剪能延緩上下文膨脹，但長任務跑久了終究會碰到上限，需要把早期對話壓成摘要。前面幾課的 <code>transformContext</code> 只回傳當次請求的檢視，不動到持久 <code>input</code>。從這一課起，<code>agentLoop</code> 新增了 <code>compact</code> 選項：每輪請求前先呼叫 <code>compact(input)</code>，回傳陣列就取代持久 <code>input</code>（點開上方「已提供」裡的 <code>agentLoop</code> 能看到 4.4 新增的程式碼）。",
-          "壓掉舊對話後，模型寫的文字摘要容易漏掉結構化狀態。起始程式碼用 <code>buildLongHistory()</code> 準備了一段長對話：第 1 步（載入 <code>tax-rules</code>、確認 CA 稅率 8.25%）已經完成，後面還翻過 80 行對帳日誌；<code>harness.state</code> 裡記著 <code>mode: \"build\"</code>、<code>loadedSkills: [\"tax-rules\"]</code> 和三步清單。起始程式碼的 <code>compactWithState</code> 只回傳了文字摘要，沒有把 <code>harness.state</code> 拼進去。點「執行起始程式碼」，Agent 壓縮後失憶：重新呼叫了一遍 <code>load_skill(\"tax-rules\")</code> 和讀稅率表，最後因為不知道模式和剩餘步驟停了下來。",
-          "和《從零寫一個 coding agent》第 4.4 課用程式補檔案清單一樣，<code>harness.state</code> 裡已有準確的目前模式、已載入技能與任務清單進度。壓縮時把它們拼成 <code>&lt;working-state&gt;</code> 區塊接在摘要後面，模型就能看到自己處於 <code>build</code> 模式、<code>tax-rules</code> 已載入、第 1 步已完成，直接從第 2 步接著修改 <code>src/tax.js</code> 並補齊測試。"
+          "前置：《從零寫一個 coding agent》第 4.4 課（摘要裡記下讀過和改過的檔案），以及本課第 2.3 課（任務清單）、第 3.2 課（<code>load_skill</code>）和第 4.3 課（批次裁剪）。大輸出落地成檔案和批次裁剪只能延緩上下文膨脹，長任務跑久了終究要把早期對話壓成摘要。",
+          "壓掉舊對話後，模型寫的文字摘要容易漏掉結構化狀態。起始程式碼準備了一段長對話，第 1 步（載入 <code>tax-rules</code>、確認 CA 稅率）已經完成，但 <code>compactWithState</code> 只回傳文字摘要，沒把 <code>harness.state</code> 拼進去。點「執行起始程式碼」，Agent 壓縮後失憶：重新呼叫了 <code>load_skill(\"tax-rules\")</code>、重讀了稅率表，最後因為不知道目前模式和剩餘步驟停了下來。",
+          "能用程式準確取得的狀態，就別指望摘要模型自己記。目前模式、已載入技能和任務清單本來就記在 <code>harness.state</code> 裡，壓縮時把它們整理成 <code>&lt;working-state&gt;</code> 區塊附在摘要後面，模型就能依已有進度接著做。",
+          "壓縮不能掛在 <code>transformContext</code> 上：它只回傳當次請求的檢視，不改持久 <code>input</code>，持久對話會一直超過閾值，每輪都要重新摘要一次。所以本課起 <code>agentLoop</code> 新增了 <code>compact</code> 選項，用它的回傳值取代持久 <code>input</code>，壓縮一次後，後面幾輪都從新歷史繼續（點開上方「已提供」裡的 <code>agentLoop</code> 能看到新增的程式碼）。"
         ],
         "task": [
           "實作 <code>formatWorkingState(state)</code>：把 <code>state.mode</code>、<code>state.loadedSkills</code> 與 <code>state.plan</code>（每項寫明 <code>[status] step</code>）按行整理，包在 <code>&lt;working-state&gt;...&lt;/working-state&gt;</code> 裡回傳。",
@@ -3077,10 +3077,10 @@
         "api": [
           "4.4 新增選項：每輪請求前呼叫 compact(input)，回傳陣列時取代持久 input，再走 transformContext。",
           "已寫好：請模型把舊對話寫成摘要 / 依字元數除以 4 估算 token 數。",
-          "已寫好：建構包含 80 行 logs/billing.log、超過 COMPACT_THRESHOLD（1000 token）的歷史對話。",
+          "已寫好：建構包含整份 200 行 logs/billing.log、超過 COMPACT_THRESHOLD（3000 token）的歷史對話。",
           "已提供：搭配本課已寫好的 load_skill 與 update_plan 工具完成剩餘步驟。"
         ],
-        "after": "切到「Harness」頁籤和「軌跡」看這次執行：第 1 輪觸發一次壓縮，持久對話從 80 行日誌縮成摘要加 <working-state>，後面幾輪不再重複壓縮；模型沒有重叫 load_skill 或重讀稅率表，直接改好 src/tax.js、補上 test/tax.test.js 並跑通 npm test，清單推進到 3/3 全部完成。第 5 章把長探索拆給獨立上下文的子 Agent。",
+        "after": "切到「Harness」頁籤和「軌跡」看這次執行：第 1 輪觸發一次壓縮，持久對話從 200 行日誌縮成摘要加 <working-state>，後面幾輪不再重複壓縮；模型沒有重叫 load_skill 或重讀稅率表，直接改好 src/tax.js、補上 test/tax.test.js 並跑通 npm test，清單推進到 3/3 全部完成。第 5 章把長探索拆給獨立上下文的子 Agent。",
         "tryNext": "把 main 裡初始的 harness.state.mode 暫時刪掉（或清空 loadedSkills），再執行看看缺少一項工作狀態後 Agent 會卡在哪一步。",
         "checks": [
           "formatWorkingState 包含目前模式、已載入技能與帶狀態的任務清單",

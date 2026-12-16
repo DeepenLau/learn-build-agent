@@ -890,10 +890,10 @@ async function main() {
     title: '压缩后恢复工作状态',
     goal: '通过 agentLoop 的 compact 选项在超阈值时压缩持久对话，并把当前模式、任务清单和已加载技能重新注入摘要，让长任务压缩后接着做完剩余步骤，不重做已完成项。',
     body: [
-      '前置：《从零写一个 coding agent》第 4.4 课（摘要里记下读过和改过的文件），以及本课第 2.3 课（任务清单）、第 3.2 课（<code>load_skill</code>）和第 4.3 课（批量裁剪）。',
-      '大输出落盘和批量裁剪能延缓上下文膨胀，但长任务跑久了终究会碰到上限，需要把早期对话压成摘要。前面几课的 <code>transformContext</code> 只返回当次请求的视图，不改动持久 <code>input</code>。从这一课起，<code>agentLoop</code> 新增了 <code>compact</code> 选项：每轮请求前先调 <code>compact(input)</code>，返回数组就替换持久 <code>input</code>（点开上方「已提供」里的 <code>agentLoop</code> 能看到 4.4 新增的代码）。',
-      '压掉旧对话后，模型写的文字摘要容易漏掉结构化状态。起点代码用 <code>buildLongHistory()</code> 准备了一段长对话：第 1 步（加载 <code>tax-rules</code>、确认 CA 税率 8.25%）已经完成，后面还翻过 80 行对账日志；<code>harness.state</code> 里记着 <code>mode: "build"</code>、<code>loadedSkills: ["tax-rules"]</code> 和三步清单。起点代码的 <code>compactWithState</code> 只返回了文字摘要，没有把 <code>harness.state</code> 拼进去。点「运行起点代码」，Agent 压缩后失忆：重新调了一遍 <code>load_skill("tax-rules")</code> 和读税率表，最后因为不知道模式和剩余步骤停了下来。',
-      '和《从零写一个 coding agent》第 4.4 课用程序补文件清单一样，<code>harness.state</code> 里已有准确的当前模式、已加载技能和任务清单进度。压缩时把它们拼成 <code>&lt;working-state&gt;</code> 块接在摘要后面，模型就能看到自己处于 <code>build</code> 模式、<code>tax-rules</code> 已加载、第 1 步已完成，直接从第 2 步接着修改 <code>src/tax.js</code> 并补齐测试。',
+      '前置：《从零写一个 coding agent》第 4.4 课（摘要里记下读过和改过的文件），以及本课第 2.3 课（任务清单）、第 3.2 课（<code>load_skill</code>）和第 4.3 课（批量裁剪）。大输出落盘和批量裁剪只能延缓上下文膨胀，长任务跑久了终究要把早期对话压成摘要。',
+      '压掉旧对话后，模型写的文字摘要容易漏掉结构化状态。起点代码准备了一段长对话，第 1 步（加载 <code>tax-rules</code>、确认 CA 税率）已经完成，但 <code>compactWithState</code> 只返回文字摘要，没把 <code>harness.state</code> 拼进去。点「运行起点代码」，Agent 压缩后失忆：重调了 <code>load_skill("tax-rules")</code>、重读了税率表，最后因为不知道当前模式和剩余步骤停了下来。',
+      '能用程序准确取到的状态，就别指望摘要模型自己记。当前模式、已加载技能和任务清单本来就记在 <code>harness.state</code> 里，压缩时把它们整理成 <code>&lt;working-state&gt;</code> 块附在摘要后面，模型就能按已有进度接着做。',
+      '压缩不能挂在 <code>transformContext</code> 上：它只返回当次请求的视图，不改持久 <code>input</code>，持久对话会一直超阈值，每轮都要重新摘要一次。所以本课起 <code>agentLoop</code> 新增了 <code>compact</code> 选项，用它的返回值替换持久 <code>input</code>，压缩一次后，后面几轮都从新历史继续（点开上方「已提供」里的 <code>agentLoop</code> 能看到新增的代码）。',
     ],
     task: [
       '实现 <code>formatWorkingState(state)</code>：把 <code>state.mode</code>、<code>state.loadedSkills</code> 和 <code>state.plan</code>（每项写明 <code>[status] step</code>）按行整理，包在 <code>&lt;working-state&gt;...&lt;/working-state&gt;</code> 里返回。',
@@ -903,14 +903,14 @@ async function main() {
     api: [
       ['agentLoop({ ..., compact })', '4.4 新增选项：每轮请求前调用 compact(input)，返回数组时替换持久 input，再走 transformContext。'],
       ['summarize(items) / estimateTokens(items)', '已写好：请模型把旧对话写成摘要 / 按字符数除以 4 估算 token 数。'],
-      ['buildLongHistory()', '已写好：构造包含 80 行 logs/billing.log、超过 COMPACT_THRESHOLD（1000 token）的历史对话。'],
+      ['buildLongHistory()', '已写好：构造包含整份 200 行 logs/billing.log、超过 COMPACT_THRESHOLD（3000 token）的历史对话。'],
       ['readTool / editTool / bashTool / createHarness()', '已提供：配合本课已写好的 load_skill 和 update_plan 工具完成剩余步骤。'],
     ],
     hints: [
       '<code>formatWorkingState</code> 里用 <code>if (state.mode)</code>、<code>if (state.loadedSkills?.length)</code> 和 <code>if (state.plan?.length)</code> 分别拼出模式、已加载技能和带状态的清单项。',
       '<code>compactWithState</code> 返回 <code>[{ role: "user", content: "之前的对话摘要：\\n" + summary + "\\n\\n" + workingState }, ...input.slice(cut)]</code>。',
     ],
-    after: '切到「Harness」页签和「轨迹」看这次运行：第 1 轮触发一次压缩，持久对话从 80 行日志缩成摘要加 <working-state>，后面几轮不再重复压缩；模型没有重调 load_skill 或重读税率表，直接改好 src/tax.js、补上 test/tax.test.js 并跑通 npm test，清单推进到 3/3 全部完成。第 5 章把长探索拆给独立上下文的子 Agent。',
+    after: '切到「Harness」页签和「轨迹」看这次运行：第 1 轮触发一次压缩，持久对话从 200 行日志缩成摘要加 <working-state>，后面几轮不再重复压缩；模型没有重调 load_skill 或重读税率表，直接改好 src/tax.js、补上 test/tax.test.js 并跑通 npm test，清单推进到 3/3 全部完成。第 5 章把长探索拆给独立上下文的子 Agent。',
     tryNext: '把 main 里初始的 harness.state.mode 临时删掉（或清空 loadedSkills），再运行看看缺少一项工作状态后 Agent 会卡在哪一步。',
     harnessTab: true,
     realCap: 16,
@@ -937,7 +937,7 @@ type PlanItem = {
 };
 
 const client = new OpenAI();
-const COMPACT_THRESHOLD = 1000;
+const COMPACT_THRESHOLD = 3000;
 const KEEP_RECENT = 200;
 const SUMMARY_PROMPT =
   "把下面这段对话写成摘要，分 ## 目标、## 进展、## 下一步 三节。";
@@ -969,11 +969,7 @@ async function summarize(items: any[]) {
 
 // 已写好：构造一段已完成第 1 步、包含大段对账日志的长对话
 function buildLongHistory(): any[] {
-  const logChunk = fs
-    .readFileSync(path.resolve("logs/billing.log"), "utf8")
-    .split("\\n")
-    .slice(0, 80)
-    .join("\\n");
+  const fullLog = fs.readFileSync(path.resolve("logs/billing.log"), "utf8");
   return [
     {
       role: "user",
@@ -987,13 +983,13 @@ function buildLongHistory(): any[] {
       arguments: JSON.stringify({
         path: "logs/billing.log",
         offset: 1,
-        limit: 80,
+        limit: 200,
       }),
     },
     {
       type: "function_call_output",
       call_id: "call_hist_1",
-      output: logChunk,
+      output: fullLog,
     },
     {
       type: "message",
@@ -1096,7 +1092,7 @@ type PlanItem = {
 };
 
 const client = new OpenAI();
-const COMPACT_THRESHOLD = 1000;
+const COMPACT_THRESHOLD = 3000;
 const KEEP_RECENT = 200;
 const SUMMARY_PROMPT =
   "把下面这段对话写成摘要，分 ## 目标、## 进展、## 下一步 三节。";
@@ -1128,11 +1124,7 @@ async function summarize(items: any[]) {
 
 // 已写好：构造一段已完成第 1 步、包含大段对账日志的长对话
 function buildLongHistory(): any[] {
-  const logChunk = fs
-    .readFileSync(path.resolve("logs/billing.log"), "utf8")
-    .split("\\n")
-    .slice(0, 80)
-    .join("\\n");
+  const fullLog = fs.readFileSync(path.resolve("logs/billing.log"), "utf8");
   return [
     {
       role: "user",
@@ -1146,13 +1138,13 @@ function buildLongHistory(): any[] {
       arguments: JSON.stringify({
         path: "logs/billing.log",
         offset: 1,
-        limit: 80,
+        limit: 200,
       }),
     },
     {
       type: "function_call_output",
       call_id: "call_hist_1",
-      output: logChunk,
+      output: fullLog,
     },
     {
       type: "message",
@@ -1305,7 +1297,9 @@ async function main() {
             '短对话未超阈值，不应压缩也不应请求模型。',
           );
           const longInput = [
-            { role: 'user', content: '历史背景：' + '长'.repeat(4600) },
+            { role: 'user', content: '历史背景：' },
+            { type: 'function_call', call_id: 'c1', name: 'read', arguments: '{}' },
+            { type: 'function_call_output', call_id: 'c1', output: '长'.repeat(12400) },
             { role: 'user', content: '继续按清单完成剩下的工作。' },
           ];
           const compacted = await ctx.exp.compactWithState(longInput, state);
@@ -1322,7 +1316,7 @@ async function main() {
             `摘要消息里缺少压缩摘要或重注入的工作状态：\n${head}`,
           );
           ctx.expect(
-            compacted[1] === longInput[1],
+            compacted[1] === longInput[3],
             '切点之后的最近用户消息没有原样保留。',
           );
         },

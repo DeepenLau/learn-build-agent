@@ -3060,10 +3060,10 @@
         "title": "圧縮後に作業状態を復元する",
         "goal": "agentLoop の compact オプションで閾値超過時に永続会話を圧縮し、現在のモード・タスクリスト・読み込み済みスキルを要約へ再注入して、長タスクが完了済み手順をやり直さず続きを進められるようにする。",
         "body": [
-          "前提：『ゼロから作る coding agent』第 4.4 課（要約に既読・変更ファイルを添える）、および本コース第 2.3 課（タスクリスト）、第 3.2 課（<code>load_skill</code>）、第 4.3 課（バッチ削減）。",
-          "出力退避やバッチ削減で膨張は遅らせられますが、長いタスクはいずれ上限に当たり古い会話を要約圧縮する必要があります。これまでの <code>transformContext</code> は今回用のビューを返すだけで永続 <code>input</code> は変えませんでした。この課から <code>agentLoop</code> に <code>compact</code> オプションが追加され、毎ターン前に <code>compact(input)</code> を呼び、配列が返れば永続 <code>input</code> を置き換えます（上部の「提供コード」で 4.4 の追加コードを確認できます）。",
-          "古い会話を圧縮すると、モデルが書く文章要約は構造化された状態を落としがちです。スターターの <code>buildLongHistory()</code> は、手順 1（<code>tax-rules</code> を読み込み CA 税率 8.25% を確認）が完了済みで、その後に 80 行の照合ログを読んだ長い履歴を作ります。<code>harness.state</code> には <code>mode: \"build\"</code>・<code>loadedSkills: [\"tax-rules\"]</code>・3 ステップのタスクリストが入っています。ところがスターターの <code>compactWithState</code> は文章要約だけを返し <code>harness.state</code> を添えていません。「スターターを実行」すると Agent は圧縮後に記憶を失い、<code>load_skill(\"tax-rules\")</code> と税率表読み込みをやり直し、モードと残り手順が分からず止まってしまいます。",
-          "『ゼロから作る coding agent』第 4.4 課でプログラムからファイル一覧を補ったのと同じように、<code>harness.state</code> の正確なモード・読み込み済みスキル・タスクリスト進捗を <code>&lt;working-state&gt;</code> ブロックに整形して要約の後ろへ連結します。これでモデルは <code>build</code> モードかつ <code>tax-rules</code> 読み込み済み・手順 1 完了を把握し、手順 2 の <code>src/tax.js</code> 修正とテスト追加へ直行できます。"
+          "前提：『ゼロから作る coding agent』第 4.4 課（要約に既読・変更ファイルを添える）、および本コース第 2.3 課（タスクリスト）、第 3.2 課（<code>load_skill</code>）、第 4.3 課（バッチ削減）。出力退避やバッチ削減は膨張を遅らせるだけで、長いタスクはいずれ古い会話を要約に圧縮する必要があります。",
+          "古い会話を圧縮すると、モデルが書く文章要約は構造化された状態を落としがちです。スターターは手順 1（<code>tax-rules</code> の読み込みと CA 税率の確認）が完了済みの長い履歴を用意していますが、<code>compactWithState</code> は文章要約だけを返し、<code>harness.state</code> を添えていません。「スターターを実行」すると Agent は圧縮後に記憶を失い、<code>load_skill(\"tax-rules\")</code> と税率表の読み込みをやり直し、モードと残り手順が分からず止まってしまいます。",
+          "プログラムで正確に取れる状態は、要約モデルの記憶に頼らないことです。モード・読み込み済みスキル・タスクリストはもともと <code>harness.state</code> にあるので、圧縮時に <code>&lt;working-state&gt;</code> ブロックに整形して要約の後ろに付ければ、モデルはそれまでの進捗から続けられます。",
+          "圧縮を <code>transformContext</code> に掛けてはいけません。これは今回のリクエスト用のビューを返すだけで永続 <code>input</code> を変えないため、保存された履歴はずっと閾値を超えたままになり、毎ターン要約し直すことになります。そこでこの課から <code>agentLoop</code> に <code>compact</code> オプションが加わりました。その戻り値で永続 <code>input</code> を置き換えるので、一度圧縮すれば以降のターンは新しい履歴から続きます（上部の「提供コード」で <code>agentLoop</code> の追加コードを確認できます）。"
         ],
         "task": [
           "<code>formatWorkingState(state)</code> を実装し、<code>state.mode</code>・<code>state.loadedSkills</code>・<code>state.plan</code>（各項は <code>[status] step</code>）を行単位でまとめて <code>&lt;working-state&gt;...&lt;/working-state&gt;</code> で囲んで返します。",
@@ -3077,10 +3077,10 @@
         "api": [
           "4.4 で追加されたオプション。毎ターン前に compact(input) を呼び、配列が返れば永続 input を置き換えてから transformContext へ進みます。",
           "用意済み。古い会話をモデルに要約させる関数と、文字数÷4 でトークン数を推定する関数。",
-          "用意済み。80 行の logs/billing.log を含み COMPACT_THRESHOLD（1000 トークン）を超える履歴を生成します。",
+          "用意済み。200 行ある logs/billing.log 全体を含み COMPACT_THRESHOLD（3000 トークン）を超える履歴を生成します。",
           "提供コード。この課で用意済みの load_skill と update_plan と組み合わせて残りの手順を進めます。"
         ],
-        "after": "「Harness」と「トレース」を見ると、第 1 ターンで 1 回だけ圧縮が走り、80 行ログの永続履歴が要約＋<working-state> に縮まり、以降のターンでは再圧縮されません。モデルは load_skill や税率表を再読せず、src/tax.js と test/tax.test.js を直して npm test を通し、リストを 3/3 完了しています。第 5 章では長い探索作業を独立コンテキストのサブ Agent へ分けます。",
+        "after": "「Harness」と「トレース」を見ると、第 1 ターンで 1 回だけ圧縮が走り、200 行ログの永続履歴が要約＋<working-state> に縮まり、以降のターンでは再圧縮されません。モデルは load_skill や税率表を再読せず、src/tax.js と test/tax.test.js を直して npm test を通し、リストを 3/3 完了しています。第 5 章では長い探索作業を独立コンテキストのサブ Agent へ分けます。",
         "tryNext": "main で初期の harness.state.mode を一時的に消すか loadedSkills を空にして実行し、作業状態が 1 つ欠けるとどこで詰まるか見てみましょう。",
         "checks": [
           "formatWorkingState が現在のモード・読み込み済みスキル・状態付きタスクリストを含む",
