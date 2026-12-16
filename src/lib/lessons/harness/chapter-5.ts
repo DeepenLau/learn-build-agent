@@ -542,7 +542,7 @@ async function main() {
     body: [
       '前置：第 5.2 课（角色表）。几个探索任务互不依赖时，一个个顺序等会白白拉长耗时；用户中途取消父 Agent 时，正在跑的子循环也得立刻停下。',
       '从这一课起，<code>agentLoop</code> 支持可选的 <code>signal</code>（<code>AbortSignal</code>）：每轮请求前检查是否已取消，调用 <code>streamResponse</code> 时带上它以便立刻中断流式请求，调用工具时把它作为第二个参数传给 <code>execute(args, signal)</code>。',
-      '先点「运行起点代码」。<code>main</code> 在 120ms 后触发父级 <code>controller.abort()</code>，但起点代码是顺序跑的，也没有把 <code>signal</code> 往下传。输出里先打出了「父 Agent 触发取消」，两个子 Agent 还是把各自 3 轮全跑完了，最后才打印「父 Agent 已取消」。',
+      '先点「运行起点代码」。<code>main</code> 在父 Agent 调用 <code>spawn_parallel</code> 时开始计时，稍后触发父级 <code>controller.abort()</code>；时长按父 Agent 第 1 轮的耗时估算，真实模型下也会落在子 Agent 运行途中。起点代码是顺序跑的，也没有把 <code>signal</code> 往下传。输出里先打出了「父 Agent 触发取消」，两个子 Agent 还是把各自 3 轮全跑完了，最后才打印「父 Agent 已取消」。',
       '每个子 Agent 用自己的 <code>AbortController</code> 跟随父级取消，有两处容易漏：父 <code>signal</code> 传进来时可能已经取消，而 <code>abort</code> 事件不会再发一次，所以要先检查；子循环结束后要移除监听，免得父 <code>signal</code> 上攒一堆过期回调。',
     ],
     task: [
@@ -560,14 +560,14 @@ async function main() {
       '子循环无论正常结束还是抛错，都要在 <code>finally</code> 里执行 <code>parentSignal?.removeEventListener("abort", onAbort)</code>。',
     ],
     after: '现在「父 Agent 触发取消」后面紧跟着就是「父 Agent 已取消」，两个子 Agent 都没跑到完成。切到「轨迹」展开 spawn_parallel，能看到按启动顺序排好的两个子 Agent 分组，都在第 2 轮收到 AbortError 停下。',
-    tryNext: '把 main 里的 120ms 定时器临时注释掉再运行一次，切到「轨迹」看两个并行子 Agent 完整跑完并按启动顺序各自成组。',
+    tryNext: '把 main 里的 beforeToolCall 临时注释掉再运行一次，切到「轨迹」看两个并行子 Agent 完整跑完并按启动顺序各自成组。',
     file: 'parallel-abort.ts',
     provides: ['lsTool', 'readTool', 'grepTool', 'agentLoop'],
     exports: ['main', 'spawnParallelTool'],
     realCap: 20,
     modelTip: {
       prefer: 'mock',
-      why: '真实模型有时会自己顺序读文件，响应耗时也不固定；用模拟模型能稳定看到并行派发与取消传播。',
+      why: '真实模型每轮耗时不固定，取消落在子 Agent 第几轮每次都不一样；用模拟模型能稳定看到并行派发与取消传播。',
     },
     starter: `// 已提供：lsTool、readTool、grepTool、agentLoop()
 
@@ -610,10 +610,8 @@ const spawnParallelTool = {
 
 async function main() {
   const controller = new AbortController();
-  const timer = setTimeout(() => {
-    console.log("父 Agent 触发取消");
-    controller.abort();
-  }, 120);
+  const startedAt = Date.now();
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const result = await agentLoop({
       tools: [spawnParallelTool],
@@ -626,6 +624,15 @@ async function main() {
         },
       ],
       signal: controller.signal,
+      beforeToolCall: ({ toolName }: { toolName: string }) => {
+        if (toolName !== "spawn_parallel" || timer) return;
+        // 派出子 Agent 时才开始计时，按父 Agent 第 1 轮耗时估算，让取消落在子 Agent 运行途中
+        const delay = Math.max(120, (Date.now() - startedAt) * 1.5);
+        timer = setTimeout(() => {
+          console.log("父 Agent 触发取消");
+          controller.abort();
+        }, delay);
+      },
     });
     return result;
   } catch (err: any) {
@@ -690,10 +697,8 @@ const spawnParallelTool = {
 
 async function main() {
   const controller = new AbortController();
-  const timer = setTimeout(() => {
-    console.log("父 Agent 触发取消");
-    controller.abort();
-  }, 120);
+  const startedAt = Date.now();
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const result = await agentLoop({
       tools: [spawnParallelTool],
@@ -706,6 +711,15 @@ async function main() {
         },
       ],
       signal: controller.signal,
+      beforeToolCall: ({ toolName }: { toolName: string }) => {
+        if (toolName !== "spawn_parallel" || timer) return;
+        // 派出子 Agent 时才开始计时，按父 Agent 第 1 轮耗时估算，让取消落在子 Agent 运行途中
+        const delay = Math.max(120, (Date.now() - startedAt) * 1.5);
+        timer = setTimeout(() => {
+          console.log("父 Agent 触发取消");
+          controller.abort();
+        }, delay);
+      },
     });
     return result;
   } catch (err: any) {

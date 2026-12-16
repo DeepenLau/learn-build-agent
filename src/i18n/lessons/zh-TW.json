@@ -3154,7 +3154,7 @@
         "body": [
           "前置：第 5.2 課（角色表）。幾個探索任務互不相依時，一個個循序等待會白白拉長耗時；使用者中途取消父 Agent 時，正在跑的子迴圈也得立刻停下。",
           "從這一課起，<code>agentLoop</code> 支援可選的 <code>signal</code>（<code>AbortSignal</code>）：每輪請求前檢查是否已取消，呼叫 <code>streamResponse</code> 時帶上它以便立刻中斷串流請求，呼叫工具時把它作為第二個參數傳給 <code>execute(args, signal)</code>。",
-          "先點「執行起始程式碼」。<code>main</code> 在 120ms 後觸發父層 <code>controller.abort()</code>，但起始程式碼是循序跑的，也沒有把 <code>signal</code> 往下傳。輸出裡先印出了「父 Agent 觸發取消」，兩個子 Agent 還是把各自 3 輪全跑完了，最後才印出「父 Agent 已取消」。",
+          "先點「執行起始程式碼」。<code>main</code> 在父 Agent 呼叫 <code>spawn_parallel</code> 時開始計時，稍後觸發父層 <code>controller.abort()</code>；時長按父 Agent 第 1 輪的耗時估算，真實模型下也會落在子 Agent 執行途中。起始程式碼是循序跑的，也沒有把 <code>signal</code> 往下傳。輸出裡先印出了「父 Agent 觸發取消」，兩個子 Agent 還是把各自 3 輪全跑完了，最後才印出「父 Agent 已取消」。",
           "每個子 Agent 用自己的 <code>AbortController</code> 跟隨父級取消，有兩處容易漏：父 <code>signal</code> 傳進來時可能已經取消，而 <code>abort</code> 事件不會再發一次，所以要先檢查；子迴圈結束後要移除監聽，免得父 <code>signal</code> 上攢一堆過期回呼。"
         ],
         "task": [
@@ -3172,8 +3172,8 @@
           "標準取消控制器：呼叫 controller.abort() 會把 controller.signal.aborted 設為 true 並觸發 abort 事件。"
         ],
         "after": "現在「父 Agent 觸發取消」後面緊跟著就是「父 Agent 已取消」，兩個子 Agent 都沒跑到完成。切到「軌跡」展開 spawn_parallel，能看到依啟動順序排好的兩個子 Agent 分組，都在第 2 輪收到 AbortError 停下。",
-        "tryNext": "把 main 裡的 120ms 計時器暫時註解掉再執行一次，切到「軌跡」看兩個並行子 Agent 完整跑完並依啟動順序各自成組。",
-        "modelTipWhy": "真實模型有時會自己循序讀檔案，回應耗時也不固定；用模擬模型能穩定看到並行派發與取消傳播。",
+        "tryNext": "把 main 裡的 beforeToolCall 暫時註解掉再執行一次，切到「軌跡」看兩個並行子 Agent 完整跑完並依啟動順序各自成組。",
+        "modelTipWhy": "真實模型每輪耗時不固定，取消落在子 Agent 第幾輪每次都不一樣；用模擬模型能穩定看到並行派發與取消傳播。",
         "checks": [
           "多個子 Agent 並行執行並彙總各自結論",
           "父層 signal 取消後，所有執行中的子 Agent 立刻中止且不再發起模型請求",
@@ -3945,6 +3945,7 @@
     "TODO：没有接收父级 signal，父 Agent 取消后子循环还会继续跑完": "TODO：沒有接收父級 signal，父 Agent 取消後子迴圈還會繼續跑完",
     "TODO：逐个顺序等待，既没有并行，也没有把父级 signal 传下去": "TODO：逐個順序等待，既沒有並行，也沒有把父級 signal 傳下去",
     "为每个子 Agent 建独立的 AbortController，把父级取消传播下去": "為每個子 Agent 建獨立的 AbortController，把父級取消傳播下去",
+    "派出子 Agent 时才开始计时，按父 Agent 第 1 轮耗时估算，让取消落在子 Agent 运行途中": "派出子 Agent 時才開始計時，按父 Agent 第 1 輪耗時估算，讓取消落在子 Agent 執行途中",
     "并行启动所有子 Agent，把父级 signal 传给每一个子任务": "並行啟動所有子 Agent，把父級 signal 傳給每一個子任務",
     "每轮开始前检查取消信号，已取消就立即停止": "每輪開始前檢查取消訊號，已取消就立即停止",
     "把 signal 传给流式模型请求，取消时立即中断": "把 signal 傳給串流模型請求，取消時立即中斷",

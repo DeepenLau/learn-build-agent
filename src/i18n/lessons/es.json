@@ -3154,7 +3154,7 @@
         "body": [
           "Requisito previo: lección 5.2 (tabla de roles). Ejecutar en secuencia tareas de exploración independientes alarga la espera sin necesidad, y si el usuario cancela al agente padre, los subbucles activos deben detenerse al instante.",
           "Desde esta lección, <code>agentLoop</code> admite un <code>signal</code> opcional (<code>AbortSignal</code>): comprueba la cancelación antes de cada turno, lo pasa a <code>streamResponse</code> para cortar el streaming al instante y lo reenvía como segundo argumento a <code>execute(args, signal)</code>.",
-          "Pulsa primero «Ejecutar código inicial». <code>main</code> dispara <code>controller.abort()</code> en el padre a los 120ms, pero el código inicial corre en serie y no propaga <code>signal</code>. Salida imprime primero «El agente padre disparó la cancelación», ambos subagentes terminan sus 3 turnos igualmente y «Agente padre cancelado» aparece solo al final.",
+          "Pulsa primero «Ejecutar código inicial». <code>main</code> inicia un temporizador cuando el padre llama a <code>spawn_parallel</code> y poco después dispara <code>controller.abort()</code> en el padre; la espera se estima a partir del primer turno del padre, así que incluso con un modelo real la cancelación llega con los subagentes en marcha. El código inicial corre en serie y no propaga <code>signal</code>. Salida imprime primero «El agente padre disparó la cancelación», ambos subagentes terminan sus 3 turnos igualmente y «Agente padre cancelado» aparece solo al final.",
           "Cada subagente sigue la cancelación del padre con su propio <code>AbortController</code>. Hay dos detalles fáciles de olvidar: la <code>signal</code> del padre puede llegar ya cancelada y el evento <code>abort</code> no se vuelve a disparar, así que compruébalo primero; y quita el listener cuando termine el bucle hijo para que no se acumulen callbacks caducados en la <code>signal</code> del padre."
         ],
         "task": [
@@ -3172,8 +3172,8 @@
           "Controlador estándar de cancelación: llamar a controller.abort() pone controller.signal.aborted en true y emite abort."
         ],
         "after": "Ahora «Agente padre cancelado» sale justo después de «El agente padre disparó la cancelación» y ninguno de los dos subagentes llega al final. Despliega spawn_parallel en Traza para ver los dos grupos en orden de inicio, ambos detenidos en el turno 2 con AbortError.",
-        "tryNext": "Comenta temporalmente el temporizador de 120ms en main y vuelve a ejecutar para ver ambos subagentes paralelos terminar por completo como grupos hermanos en Traza.",
-        "modelTipWhy": "Un modelo real a veces lee archivos en serie y tiene latencia variable; el modelo simulado permite comprobar de forma estable el paralelismo y la propagación de cancelación.",
+        "tryNext": "Comenta temporalmente beforeToolCall en main y vuelve a ejecutar para ver ambos subagentes paralelos terminar por completo como grupos hermanos en Traza.",
+        "modelTipWhy": "Con un modelo real la duración de cada turno varía, así que la cancelación cae en un turno distinto del subagente en cada ejecución; el modelo simulado permite comprobar de forma estable el paralelismo y la propagación de cancelación.",
         "checks": [
           "Ejecuta varios subagentes en paralelo y reúne sus conclusiones",
           "Al cancelar el signal del padre, todos los subagentes activos se detienen al instante sin emitir más peticiones",
@@ -3945,6 +3945,7 @@
     "TODO：没有接收父级 signal，父 Agent 取消后子循环还会继续跑完": "TODO: no recibe la señal padre, así que los subbucles siguen corriendo tras cancelar",
     "TODO：逐个顺序等待，既没有并行，也没有把父级 signal 传下去": "TODO: ejecuta en serie sin paralelismo y sin reenviar la señal padre",
     "为每个子 Agent 建独立的 AbortController，把父级取消传播下去": "Crea un AbortController por subagente y propaga la cancelación del padre",
+    "派出子 Agent 时才开始计时，按父 Agent 第 1 轮耗时估算，让取消落在子 Agent 运行途中": "El temporizador arranca solo al despachar los subagentes y se calcula con el primer turno del padre, para que la cancelación llegue a mitad de ejecución",
     "并行启动所有子 Agent，把父级 signal 传给每一个子任务": "Lanza todos los subagentes en paralelo y pasa la señal padre a cada tarea",
     "每轮开始前检查取消信号，已取消就立即停止": "Comprueba la señal antes de cada vuelta y detiene de inmediato si fue cancelada",
     "把 signal 传给流式模型请求，取消时立即中断": "Pasa signal a la petición en streaming para abortarla de inmediato",

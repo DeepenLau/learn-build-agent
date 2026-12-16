@@ -3154,7 +3154,7 @@
         "body": [
           "Prerequisite: lesson 5.2 (role table). Running independent exploration tasks one after another wastes time, and when the user cancels the parent agent, every active child loop must stop right away.",
           "Starting here, <code>agentLoop</code> accepts an optional <code>signal</code> (<code>AbortSignal</code>): it checks for cancellation before each turn, passes the signal to <code>streamResponse</code> so in-flight streams stop immediately, and forwards it as the second argument to <code>execute(args, signal)</code>.",
-          "Click \"Run starter\" first. <code>main</code> fires the parent <code>controller.abort()</code> after 120ms, yet the starter runs children sequentially and never forwards <code>signal</code>. Output prints \"Parent agent triggered abort\" first, both children still run all 3 of their turns to completion, and \"Parent agent aborted\" appears only at the very end.",
+          "Click \"Run starter\" first. <code>main</code> starts a timer when the parent calls <code>spawn_parallel</code> and fires the parent <code>controller.abort()</code> shortly after; the delay is estimated from the parent's first turn, so even with a real model it lands while the children are running. The starter runs children sequentially and never forwards <code>signal</code>. Output prints \"Parent agent triggered abort\" first, both children still run all 3 of their turns to completion, and \"Parent agent aborted\" appears only at the very end.",
           "Each sub-agent follows the parent's cancellation through its own <code>AbortController</code>. Two things are easy to miss: the parent <code>signal</code> may already be aborted when it is passed in, and the <code>abort</code> event will not fire again, so check it first; and remove the listener when the child loop ends, so stale callbacks do not pile up on the parent <code>signal</code>."
         ],
         "task": [
@@ -3172,8 +3172,8 @@
           "Standard AbortController: calling controller.abort() sets controller.signal.aborted to true and fires the abort event."
         ],
         "after": "\"Parent agent aborted\" now follows right after \"Parent agent triggered abort\", and neither child runs to completion. Expand spawn_parallel in Trace to see both parallel child groups ordered by start time, each stopping on turn 2 with AbortError.",
-        "tryNext": "Comment out the 120ms timer in main temporarily and run again to watch both parallel children finish completely as separate sibling groups in Trace.",
-        "modelTipWhy": "A real model sometimes reads files sequentially on its own and has variable latency; the mock model makes parallel dispatch and abort propagation reproducible.",
+        "tryNext": "Comment out beforeToolCall in main temporarily and run again to watch both parallel children finish completely as separate sibling groups in Trace.",
+        "modelTipWhy": "Real-model turn latency varies, so the cancel lands in a different child turn each run; the mock model makes parallel dispatch and abort propagation reproducible.",
         "checks": [
           "Runs multiple sub-agents in parallel and collects their summaries",
           "Aborting the parent signal immediately stops all active children with no further model calls",
@@ -3945,6 +3945,7 @@
     "TODO：没有接收父级 signal，父 Agent 取消后子循环还会继续跑完": "TODO: ignores parent signal, so child loops keep running after parent aborts",
     "TODO：逐个顺序等待，既没有并行，也没有把父级 signal 传下去": "TODO: runs sequentially and never forwards the parent signal",
     "为每个子 Agent 建独立的 AbortController，把父级取消传播下去": "Create a per-child AbortController and propagate parent cancellation",
+    "派出子 Agent 时才开始计时，按父 Agent 第 1 轮耗时估算，让取消落在子 Agent 运行途中": "Start the timer only when children are dispatched, sized from the parent's first turn so the cancel lands mid-run",
     "并行启动所有子 Agent，把父级 signal 传给每一个子任务": "Start all child agents in parallel and forward the parent signal to each",
     "每轮开始前检查取消信号，已取消就立即停止": "Check the abort signal before each round and stop immediately if aborted",
     "把 signal 传给流式模型请求，取消时立即中断": "Pass signal to the streaming request so abort cancels it immediately",
