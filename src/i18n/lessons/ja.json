@@ -2923,7 +2923,8 @@
           "前提：第 3.1 課（frontmatter からスキル索引を生成）と第 0.2 課（リクエスト末尾に状態を添える）。前の課で書いた <code>parseFrontmatter</code> と <code>buildSkillIndex</code> はそのまま提供されています。上部の「提供コード」から元のコードを見られます。",
           "システムプロンプトには今、2 行のスキル索引だけが入っています。今回の依頼は「プロジェクトの課税規約に従って、CA 宛て 10000 セントの商品の税額を計算してください」です。スターターの <code>load_skill</code> には 2 つの問題があります。1 つ目は <code>tax-rules</code> 本文を <code>loopOptions.instructions</code> に直接追記してしまい、第 2 ターンでシステムプロンプトが 191 文字から 720 文字に変わること（第 4 章で見るようにプレフィックスキャッシュを壊します）。2 つ目はスキルのディレクトリ <code>baseDir</code> を返していないため、モデルが本文内の相対パス <code>references/tax-table.md</code> を <code>/workspace/billing/references/tax-table.md</code> として読みに行って ENOENT になることです。",
           "まず「スターターを実行」し、「トレース」で第 1 ターンと第 2 ターンの <code>instructions</code> を見比べ、第 2 ターンの <code>read</code> エラーを確認しましょう。",
-          "Agent Skills の残り 2 段階を実装します。<code>load_skill</code> はシステムプロンプトに触れず、<code>baseDir</code> と本文をツール結果として返します（第 2 段階：有効化）。モデルはその <code>baseDir</code> から <code>references/tax-table.md</code> のフルパスを組んで <code>read</code> で必要なときだけ読みます（第 3 段階：オンデマンド実行）。無関係な <code>invoice-format</code> は読み込みません。また第 4.4 課の圧縮後復元に向けて、読み込んだスキル名を重複なしで <code>harness.state.loadedSkills</code> に保存します。"
+          "この課で Agent Skills の残り 2 段階をまとめて実装します。第 2 段階は有効化です。<code>load_skill</code> は <code>SKILL.md</code> の本文とスキルディレクトリ <code>baseDir</code> をツール結果として返し、システムプロンプトは変えません。本文には手順とルールだけを書き、税率表はスキルディレクトリ内の別ファイル <code>references/tax-table.md</code> に置き、本文にはその相対パスだけを書きます。第 3 段階はリソースです。モデルは <code>baseDir</code> からフルパスを組み、税率が必要になったときだけ <code>read</code> でそのファイルを読みます。表のように大きい、単独で更新される、毎回は必要ない内容をリソースファイルに分けることで、本文を短く保てます。",
+          "無関係な <code>invoice-format</code> は読み込みません。また第 4.4 課の圧縮後復元に向けて、読み込んだスキル名を重複なしで <code>harness.state.loadedSkills</code> に保存します。"
         ],
         "task": [
           "<code>createLoadSkillTool</code> の <code>execute(args)</code> を修正し、システムプロンプトを変更しないようにします。",

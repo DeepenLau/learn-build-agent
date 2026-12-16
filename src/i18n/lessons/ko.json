@@ -2923,7 +2923,8 @@
           "선수 지식: 3.1강(frontmatter 스캔으로 스킬 색인 생성)과 0.2강(요청 끝에 상태 덧붙이기). 이전 강의에서 만든 <code>parseFrontmatter</code>와 <code>buildSkillIndex</code>가 기본 제공되며 위쪽 '기본 제공'에서 원본 코드를 볼 수 있습니다.",
           "이제 시스템 프롬프트에는 두 줄짜리 스킬 색인만 들어 있습니다. 이번 요청은 \"프로젝트의 세금 규칙에 따라 CA로 배송되는 10000센트 상품의 세액을 계산하세요\"입니다. 시작 코드의 <code>load_skill</code>에는 두 가지 문제가 있습니다. 첫째, <code>tax-rules</code> 본문을 <code>loopOptions.instructions</code>에 직접 이어 붙여 2턴 시스템 프롬프트가 191자에서 720자로 변합니다(4장에서 보듯 접두사 캐시를 깨뜨립니다). 둘째, 스킬 디렉터리 <code>baseDir</code>을 알려 주지 않아 모델이 본문 속 상대 경로 <code>references/tax-table.md</code>를 <code>/workspace/billing/references/tax-table.md</code>로 읽으려다 ENOENT 오류가 납니다.",
           "먼저 '시작 코드 실행'을 누르고 '트레이스'에서 1턴과 2턴의 <code>instructions</code>를 비교한 뒤 2턴의 <code>read</code> 오류를 확인하세요.",
-          "Agent Skills의 나머지 두 단계를 구현합니다. <code>load_skill</code>은 시스템 프롬프트를 건드리지 않고 <code>baseDir</code>과 본문을 도구 결과로 반환하고(2단계: 활성화), 모델은 이를 바탕으로 <code>references/tax-table.md</code> 전체 경로를 조합해 <code>read</code>로 필요할 때만 읽습니다(3단계: 온디맨드 실행). 무관한 <code>invoice-format</code>은 끝까지 불러오지 않습니다. 아울러 4.4강 압축 후 복원을 위해 로드한 스킬 이름을 중복 없이 <code>harness.state.loadedSkills</code>에 저장합니다."
+          "이번 강의에서 Agent Skills의 나머지 두 단계를 함께 구현합니다. 2단계는 활성화입니다. <code>load_skill</code>은 <code>SKILL.md</code> 본문과 스킬 디렉터리 <code>baseDir</code>를 도구 결과로 돌려주고, 시스템 프롬프트는 그대로 둡니다. 본문에는 절차와 규칙만 쓰고, 세율표는 스킬 디렉터리 안의 별도 파일 <code>references/tax-table.md</code>에 두며 본문에는 그 상대 경로만 적습니다. 3단계는 리소스입니다. 모델은 <code>baseDir</code>로 전체 경로를 만들고, 세율이 필요할 때만 <code>read</code>로 그 파일을 읽습니다. 표처럼 크거나 따로 갱신되거나 매번 필요하지 않은 내용을 리소스 파일로 분리하면 본문을 짧게 유지할 수 있습니다.",
+          "관련 없는 <code>invoice-format</code>은 끝까지 불러오지 않습니다. 또한 4.4강에서 압축 후 복원할 수 있도록, 불러온 스킬 이름을 중복 없이 <code>harness.state.loadedSkills</code>에 기록합니다."
         ],
         "task": [
           "<code>createLoadSkillTool</code>의 <code>execute(args)</code>를 수정해 시스템 프롬프트를 변경하지 않도록 합니다.",

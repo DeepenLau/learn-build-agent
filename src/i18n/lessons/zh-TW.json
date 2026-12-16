@@ -2923,7 +2923,8 @@
           "前置：第 3.1 課（掃描 frontmatter 產生技能索引）與第 0.2 課（把狀態拼在請求尾端）。這一課直接提供上一課寫過的 <code>parseFrontmatter</code> 和 <code>buildSkillIndex</code>，點開上方「已提供」可以看到原程式碼。",
           "系統提示詞裡現在只有兩行技能索引。這一課讓 Agent 「按專案裡的計稅規範，計算 10000 分商品發往 CA 的稅額」。起始程式碼的 <code>load_skill</code> 有兩個問題：它把 <code>tax-rules</code> 內文直接拼進 <code>loopOptions.instructions</code>，導致第 2 輪的系統提示詞從 191 字元漲到 720 字元（第 4 章會看到這會破壞前綴快取）；它也沒把技能目錄 <code>baseDir</code> 告訴模型，模型按內文裡的相對路徑去讀 <code>references/tax-table.md</code>，落到了 <code>/workspace/billing/references/tax-table.md</code>，直接報 ENOENT。",
           "先點「執行起始程式碼」，在「軌跡」裡對照第 1 輪和第 2 輪的 <code>instructions</code>，再看第 2 輪 <code>read</code> 的錯誤訊息。",
-          "依 Agent Skills 的後兩層，<code>load_skill</code> 保持系統提示詞不變，把 <code>baseDir</code> 與內文作為工具結果回傳（第二層：啟用）；模型據此拼出 <code>references/tax-table.md</code> 的完整路徑，再用 <code>read</code> 按需讀取（第三層：按需執行）。無關的 <code>invoice-format</code> 始終不載入。同時把已載入的技能名去重記進 <code>harness.state.loadedSkills</code>，留給第 4.4 課在壓縮上下文後恢復。"
+          "Agent Skills 的後兩層在這一課一起完成。第二層是啟用：<code>load_skill</code> 把 <code>SKILL.md</code> 的正文和技能目錄 <code>baseDir</code> 作為工具結果回傳，系統提示詞保持不變。正文只寫步驟和規則，稅率表放在技能目錄裡的另一個檔案 <code>references/tax-table.md</code>，正文只給出它的相對路徑。第三層是資源：模型用 <code>baseDir</code> 拼出完整路徑，要查稅率時才用 <code>read</code> 讀這個檔案。表格這類體積大、會單獨更新、不是每次都用得到的內容放進資源檔案，正文就能保持精簡。",
+          "無關的 <code>invoice-format</code> 始終不載入。同時把已載入的技能名稱去重記進 <code>harness.state.loadedSkills</code>，留給第 4.4 課在壓縮上下文後恢復。"
         ],
         "task": [
           "修改 <code>createLoadSkillTool</code> 裡的 <code>execute(args)</code>：不再修改系統提示詞。",
