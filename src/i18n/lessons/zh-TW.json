@@ -3350,8 +3350,8 @@
           "已寫好的輔助函式：依工具名與 * 萬用字元比對規則，擷取指令或路徑作為目標。",
           "已提供的基礎工具與迴圈。"
         ],
-        "after": "權限策略收攏成了設定表 RULES：npm test 命中 allow 直接執行，.env 同時命中寬泛的 edit allow 與具體的 deny 仍被直接攔截，rm README.md 命中 ask 走 confirm() 後被拒絕。以後增刪權限只需改規則表，不用重寫鉤子程式碼。換用真實模型時，它可能會先 read .env，或在刪 README.md 前直接向使用者確認，但規則表對 allow / deny / ask 的判定不變。",
-        "tryNext": "把 RULES 裡 rm * 的 action 從 ask 改成 deny，再執行一次，看看 confirm() 還會不會跳出來。",
+        "after": "權限策略收攏成了設定表 RULES：npm test 命中 allow 直接執行，.env 同時命中寬泛的 edit allow 與具體的 deny 仍被直接攔截，rm README.md 命中 ask 走 confirm() 後被拒絕。以後增刪權限只需改規則表，不用重寫鉤子程式碼。注意 pattern 比對的是整條命令：git status --short && rm README.md 這樣的組合命令以 git 開頭，不會命中 rm *，只是因為沒有規則命中才落到預設的 ask。Claude Code 會先按 &&、||、;、| 把組合命令拆開，逐段判定後取最嚴格的結果。換用真實模型時，它可能會先 read .env，或在刪 README.md 前直接向使用者確認，但規則表對 allow / deny / ask 的判定不變。",
+        "tryNext": "在 RULES 裡加一條 { tool: \"bash\", pattern: \"git *\", action: \"allow\" }，再把任務裡的「最後刪掉 README.md」改成「最後看一眼 git status 再刪掉 README.md」後執行。模擬模型會送出 git status --short && rm README.md，這條組合命令命中 git * 的 allow，confirm() 不再跳出來，README.md 被直接刪掉。",
         "checks": [
           "deny 優先於 allow，且不跳確認視窗",
           "命中 allow 直接放行，未命中任何規則預設 ask",

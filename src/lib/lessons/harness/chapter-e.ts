@@ -32,8 +32,8 @@ export const harnessChapterE: Record<string, LessonData> = {
       '先用 <code>const hits = rules.filter((r) =&gt; matchesRule(r, call));</code> 找出全部命中的规则，再依次查 <code>deny</code>、<code>ask</code>、<code>allow</code>，不要用 <code>rules.find</code> 只取第一条。',
       '只有 <code>decision.action === "ask"</code> 时才调用 <code>await confirm(...)</code>；<code>deny</code> 直接返回拦截结果。',
     ],
-    after: '权限策略收拢成了配置表 RULES：npm test 命中 allow 直接执行，.env 同时命中宽泛的 edit allow 和具体的 deny 仍被直接拦截，rm README.md 命中 ask 走 confirm() 后被拒绝。以后增删权限只需改规则表，不用重写钩子代码。换用真实模型时，它可能会先 read .env，或在删 README.md 前直接向用户确认，但规则表对 allow / deny / ask 的判定不变。',
-    tryNext: '把 RULES 里 rm * 的 action 从 ask 改成 deny，再运行一次，看看 confirm() 还会不会弹出。',
+    after: '权限策略收拢成了配置表 RULES：npm test 命中 allow 直接执行，.env 同时命中宽泛的 edit allow 和具体的 deny 仍被直接拦截，rm README.md 命中 ask 走 confirm() 后被拒绝。以后增删权限只需改规则表，不用重写钩子代码。注意 pattern 匹配的是整条命令：git status --short && rm README.md 这样的组合命令以 git 开头，不会命中 rm *，只是因为没有规则命中才落到默认的 ask。Claude Code 会先按 &&、||、;、| 把组合命令拆开，逐段判定后取最严格的结果。换用真实模型时，它可能会先 read .env，或在删 README.md 前直接向用户确认，但规则表对 allow / deny / ask 的判定不变。',
+    tryNext: '在 RULES 里加一条 { tool: "bash", pattern: "git *", action: "allow" }，再把任务里的「最后删掉 README.md」改成「最后看一眼 git status 再删掉 README.md」后运行。模拟模型会发出 git status --short && rm README.md，这条组合命令命中 git * 的 allow，confirm() 不再弹出，README.md 被直接删掉。',
     file: 'permission-rules.ts',
     provides: [
       'readTool',

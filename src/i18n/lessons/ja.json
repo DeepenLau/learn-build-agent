@@ -3350,8 +3350,8 @@
           "用意済みの補助関数。ツール名と * ワイルドカードでルール照合し、コマンドやパスを対象として抽出します。",
           "提供コードの基本ツールとループ。"
         ],
-        "after": "権限方針が設定表 RULES にまとまりました。npm test は allow でそのまま実行され、.env は広い edit allow と具体的な deny の両方に当たっても即遮断され、rm README.md は ask で confirm() 経由の拒否になります。今後の追加・変更はルール表を直すだけで済みます。実モデルでは先に .env を読んだり削除前に自ら質問したりする場合がありますが、allow / deny / ask の評価ルールは変わりません。",
-        "tryNext": "RULES の rm * の action を ask から deny へ変えて再実行し、confirm() が出なくなることを確かめましょう。",
+        "after": "権限方針が設定表 RULES にまとまりました。npm test は allow でそのまま実行され、.env は広い edit allow と具体的な deny の両方に当たっても即遮断され、rm README.md は ask で confirm() 経由の拒否になります。今後の追加・変更はルール表を直すだけで済みます。ただし pattern はコマンド全体に対して照合されます。git status --short && rm README.md のような複合コマンドは git で始まるので rm * に当たらず、どのルールにも当たらないため既定の ask に落ちているだけです。Claude Code は複合コマンドを &&、||、;、| で分割して部分ごとに評価し、最も厳しい結果を採用します。実モデルでは先に .env を読んだり削除前に自ら質問したりする場合がありますが、allow / deny / ask の評価ルールは変わりません。",
+        "tryNext": "RULES に { tool: \"bash\", pattern: \"git *\", action: \"allow\" } を追加し、タスクの「最後に README.md を削除してください」を「最後に git status を確認してから README.md を削除してください」に変えて再実行しましょう。モックモデルは git status --short && rm README.md を送り、この複合コマンドは git * の allow に当たるので confirm() は出ず、README.md はそのまま削除されます。",
         "checks": [
           "deny が allow に優先し、確認ダイアログを出さない",
           "allow 一致時は即通過し、どれにも一致しない呼び出しは既定で ask になる",

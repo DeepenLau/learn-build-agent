@@ -3350,8 +3350,8 @@
           "Pre-written helpers that match tool names and * wildcards and extract the command or path target.",
           "Provided base tools and loop."
         ],
-        "after": "Permissions now live in the RULES config table: npm test matches allow and runs directly, .env matches both the broad edit allow and the specific deny and still gets blocked, and rm README.md hits ask and is rejected via confirm(). Adding or changing rules now means editing data rather than hook code. A real model might read .env first or ask before removing README.md, while the allow / deny / ask table evaluates identically.",
-        "tryNext": "Change the rm * rule's action in RULES from ask to deny and run again to verify that confirm() no longer pops up.",
+        "after": "Permissions now live in the RULES config table: npm test matches allow and runs directly, .env matches both the broad edit allow and the specific deny and still gets blocked, and rm README.md hits ask and is rejected via confirm(). Adding or changing rules now means editing data rather than hook code. Note that a pattern matches the whole command: a compound command like git status --short && rm README.md starts with git, so it does not match rm *; it only falls to ask because no rule matches. Claude Code first splits compound commands on &&, ||, ; and |, evaluates each part, and keeps the strictest result. A real model might read .env first or ask before removing README.md, while the allow / deny / ask table evaluates identically.",
+        "tryNext": "Add { tool: \"bash\", pattern: \"git *\", action: \"allow\" } to RULES, change \"then delete README.md\" in the task to \"then check git status and delete README.md\", and run again. The mock model sends git status --short && rm README.md; this compound command matches the git * allow, confirm() no longer pops up, and README.md is deleted outright.",
         "checks": [
           "deny overrides allow without triggering a confirmation dialog",
           "allow passes directly and unmatched calls default to ask",

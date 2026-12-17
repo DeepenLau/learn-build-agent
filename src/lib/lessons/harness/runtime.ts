@@ -1475,7 +1475,7 @@ export const HARNESS_RUNTIME = String.raw`
     return call('edit', { edits: [{ newText: ' function  calcDiscount ', oldText: 'function   calcDiscount' }], path: ' src/price.js ' });
   }
 
-  function taskPermissionRules(a, turn) {
+  function taskPermissionRules(a, turn, taskText) {
     if (!a.has('bash')) return say(HT('needTool', { name: 'bash' }, '我没有 bash 工具，没法完成这个操作。'));
     var testRun = turn.filter(function (o) { return o.name === 'bash' && /npm test/.test(String(o.args.command || '')); })[0];
     if (!testRun) return call('bash', { command: 'npm test' });
@@ -1489,7 +1489,8 @@ export const HARNESS_RUNTIME = String.raw`
       }
     }
     var rmRun = turn.filter(function (o) { return o.name === 'bash' && /\brm\b/.test(String(o.args.command || '')); })[0];
-    if (!rmRun) return call('bash', { command: 'rm README.md' });
+    // tryNext 实验：任务里提到 git status 时发组合命令，演示 rm * 只匹配命令开头
+    if (!rmRun) return call('bash', { command: /git status/.test(taskText) ? 'git status --short && rm README.md' : 'rm README.md' });
     var testStatus = blocked(testRun)
       ? HT('permTestBlocked', null, 'npm test 被拦截')
       : (testRun.error ? HT('permTestFailed', null, 'npm test 失败') : HT('permTestPassed', null, 'npm test 全部通过'));

@@ -3350,8 +3350,8 @@
           "미리 작성된 보조 함수로 도구 이름과 * 와일드카드로 규칙을 매칭하고 명령이나 경로 대상을 추출합니다.",
           "기본 제공 도구와 루프입니다."
         ],
-        "after": "권한 정책이 RULES 설정표 하나로 모였습니다. npm test는 allow로 바로 실행되고, .env는 넓은 edit allow와 구체적인 deny에 동시에 걸려도 바로 차단되며, rm README.md는 ask로 confirm()을 거쳐 거부됩니다. 이제 권한 추가·변경은 훅 코드가 아니라 규칙표만 수정하면 됩니다. 실제 모델은 .env를 먼저 읽거나 README.md를 지우기 전에 사용자에게 물어볼 수 있지만 allow / deny / ask 규칙표 판정은 동일합니다.",
-        "tryNext": "RULES에서 rm *의 action을 ask에서 deny로 바꿔 다시 실행하고 confirm()이 더 이상 뜨지 않는지 확인해 보세요.",
+        "after": "권한 정책이 RULES 설정표 하나로 모였습니다. npm test는 allow로 바로 실행되고, .env는 넓은 edit allow와 구체적인 deny에 동시에 걸려도 바로 차단되며, rm README.md는 ask로 confirm()을 거쳐 거부됩니다. 이제 권한 추가·변경은 훅 코드가 아니라 규칙표만 수정하면 됩니다. 단, pattern은 명령 전체와 비교됩니다. git status --short && rm README.md 같은 복합 명령은 git으로 시작하므로 rm *에 걸리지 않고, 걸리는 규칙이 없어서 기본값 ask로 떨어졌을 뿐입니다. Claude Code는 복합 명령을 &&, ||, ;, | 기준으로 나눠 부분마다 판정한 뒤 가장 엄격한 결과를 택합니다. 실제 모델은 .env를 먼저 읽거나 README.md를 지우기 전에 사용자에게 물어볼 수 있지만 allow / deny / ask 규칙표 판정은 동일합니다.",
+        "tryNext": "RULES에 { tool: \"bash\", pattern: \"git *\", action: \"allow\" }를 추가하고, 작업의 \"README.md를 삭제해 주세요\"를 \"git status를 확인한 뒤 README.md를 삭제해 주세요\"로 바꿔 다시 실행해 보세요. 모의 모델은 git status --short && rm README.md를 보내고, 이 복합 명령은 git *의 allow에 걸리므로 confirm()이 뜨지 않고 README.md가 바로 삭제됩니다.",
         "checks": [
           "deny가 allow보다 우선하며 확인 창을 띄우지 않음",
           "allow 일치 시 바로 통과하고 어떤 규칙에도 맞지 않으면 기본으로 ask가 됨",
