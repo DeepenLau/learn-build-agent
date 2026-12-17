@@ -1386,3 +1386,27 @@ test('门禁：章节 goal 一句话说清问题，不超过 35 字、不带句�
     }
   }
 });
+
+test('overlay 工作区里 bash 的 ls、npm test、git status 能看到整个项目', async () => {
+  const course = courseData['agent-harness'];
+  const probeMain = `async function main() {
+  const overlay = createOverlayFs(readProjectFiles());
+  overlay.writeFileSync("src/price.js", overlay.readFileSync("src/price.js") + "\\n// changed\\n");
+  const bash = createTools(overlay).find((t) => t.name === "bash");
+  for (const c of ["ls", "npm test", "git status --short"]) console.log("$ " + c + "\\n" + (await bash.execute({ command: c })));
+}`;
+  const check = async (label: string, lesson: Lesson, source: string) => {
+    const out = await run(lesson, source);
+    assert.equal(out.mode, 'run');
+    const text = (out as Extract<RunOutcome, { mode: 'run' }>).logs.map((l) => l.t).join('');
+    assert.match(text, /\$ ls\n[^$]*\bsrc\b/, `${label}：overlay 根目录 ls 应该列出 src，实际：\n${text}`);
+    assert.match(text, /ℹ pass [1-9]/, `${label}：overlay 里 npm test 应该跑到测试，实际：\n${text}`);
+    assert.match(text, /\$ git status --short\n M src\/price\.js\n?$/, `${label}：git status 只应该列出改过的 src/price.js，实际：\n${text}`);
+  };
+  // 平台提供的 createOverlayFs（6.2 起使用）
+  const e3 = course.lessons['harness-eval'];
+  await check('平台提供的 createOverlayFs', e3, probeMain);
+  // 6.1 参考实现里的 createOverlayFs
+  const l61 = course.lessons['overlay-worktree'];
+  await check('6.1 参考实现', l61, referenceOf(l61).replace('async function main()', 'async function originalMain()') + '\n' + probeMain);
+});

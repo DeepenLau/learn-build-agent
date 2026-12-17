@@ -3984,6 +3984,7 @@
     "先查 deleted，再查 writes，都没命中才回落到 baseMap": "deleted와 writes를 먼저 확인하고, 없을 때만 baseMap으로 폴백",
     "写入只留在 writes 并清除删除标记，绝不修改基线文件": "쓰기는 writes에만 기록하고 삭제 표시를 지우며 기준 파일은 건드리지 않음",
     "删除只留在 deleted 并清掉写入记录，绝不删基线文件": "삭제는 deleted에만 기록하고 writes 항목을 제거하며 기준 파일은 삭제하지 않음",
+    "空路径就是工作区根目录，和 statSync 一样当作存在的目录": "빈 경로는 작업 공간 루트이므로 statSync처럼 존재하는 디렉터리로 취급",
     "为每个子 Agent 分配独立 overlay 和工具集，并对 overlay 快照跑测试": "각 하위 에이전트에 독립 overlay와 도구 세트를 할당하고 스냅샷 대상으로 테스트 실행",
     "真实环境对应 git worktree add .worktrees/<id> -b agent/<id> HEAD：基线就是 HEAD；worktree 检出整份项目，overlay 只记改过的文件": "실제 환경에서는 git worktree add .worktrees/<id> -b agent/<id> HEAD에 해당: 기준선은 HEAD. worktree는 프로젝트 전체를 체크아웃하고 overlay는 바뀐 파일만 기록",
     "真实环境：git status --porcelain（比 git diff --name-only 多列出新建的文件）": "실제 환경: git status --porcelain (git diff --name-only와 달리 새로 만든 파일도 나열)",

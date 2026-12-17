@@ -319,7 +319,15 @@ export const SHARED_CODING_RUNTIME = String.raw`
             snap[p] = String(targetFs.readFileSync(p, 'utf8'));
           });
           return snap;
-        }
+        },
+        // overlay 自己记着改了哪些文件，git status 以它的基线为准，像 worktree 对比自己的 HEAD
+        changes: typeof targetFs.changedFiles === 'function' ? function () {
+          return targetFs.changedFiles().map(function (rel) {
+            var a = abs(CWD + '/' + rel);
+            var kind = !view.isFile(a) ? 'del' : (a in initialFiles ? 'mod' : 'new');
+            return { kind: kind, path: path.relative(CWD, a) };
+          });
+        } : null
       };
       return view;
     }
@@ -338,13 +346,13 @@ export const SHARED_CODING_RUNTIME = String.raw`
       });
       return out;
     }
-    function changedFiles(fileMap) {
+    function changedFiles(fileMap, entries) {
       var labels = {
         new: T('gitNewFile', null, '新文件：   '),
         mod: T('gitModified', null, '修改：     '),
         del: T('gitDeleted', null, '删除：     ')
       };
-      return changedEntries(fileMap).map(function (e) { return labels[e.kind] + e.path; });
+      return (entries || changedEntries(fileMap)).map(function (e) { return labels[e.kind] + e.path; });
     }
     function matchParen(cmd, open) {
       for (var depth = 0, j = open; j < cmd.length; j++) {
@@ -638,18 +646,18 @@ export const SHARED_CODING_RUNTIME = String.raw`
             if (a[1] === '-C') a.splice(1, 2);
             if (a[1] === 'status') {
               var snap = view.snapshotFiles();
-              var entries = changedEntries(snap);
+              var entries = view.changes ? view.changes() : changedEntries(snap);
               if (a.some(function (x) { return /^(-s\w*|--short|--porcelain)$/.test(x); })) {
                 var mark = { new: '??', mod: ' M', del: ' D' };
                 var head = a.some(function (x) { return /^-\w*b|^--branch$/.test(x); }) ? ['## main...origin/main' + (ahead ? ' [ahead ' + ahead + ']' : '')] : [];
                 return ok(head.concat(entries.map(function (e) { return mark[e.kind] + ' ' + e.path; })).join('\n') + (head.length || entries.length ? '\n' : ''));
               }
-              var ch = changedFiles(snap);
+              var ch = changedFiles(snap, entries);
               return ok(T('gitOnBranch', null, '位于分支 main') + '\n'
                 + (ahead ? T('gitAhead', { ahead: ahead }, "您的分支领先 'origin/main' 共 " + ahead + ' 个提交。') : T('gitUpToDate', null, "您的分支与上游分支 'origin/main' 一致。")) + '\n'
                 + (ch.length ? T('gitUnstaged', null, '尚未暂存的变更：') + '\n' + ch.map(function (l) { return '  ' + l; }).join('\n') + '\n' : T('gitClean', null, '没有要提交的变更，工作区干净') + '\n'));
             }
-            if (a[1] === 'diff') return ok(changedFiles(view.snapshotFiles()).join('\n') + '\n');
+            if (a[1] === 'diff') return ok(changedFiles(view.snapshotFiles(), view.changes ? view.changes() : null).join('\n') + '\n');
             if (a[1] === 'log') return ok(T('gitLog', null, '3f2a1c9 修好购物车总价\n9b1e0d4 加上优惠券逻辑\na1b2c3d 初始化 ' + projectName + ' 项目') + '\n');
             if (a[1] === 'add') return ok('');
             if (a[1] === 'commit') { ahead++; return ok('[main 3f2a1c9] ' + (a[a.indexOf('-m') + 1] || T('gitDefaultCommit', null, '提交')) + '\n'); }

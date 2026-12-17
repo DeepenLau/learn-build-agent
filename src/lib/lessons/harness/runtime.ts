@@ -600,7 +600,7 @@ export const HARNESS_RUNTIME = String.raw`
         if (deleted.has(k)) return false;
         if (writes.has(k)) return true;
         var files = snapshot();
-        return (k in files) || Object.keys(files).some(function (f) { return f.indexOf(k + '/') === 0; });
+        return k === '' || (k in files) || Object.keys(files).some(function (f) { return f.indexOf(k + '/') === 0; });
       },
       mkdirSync: function () {},
       statSync: function (p) {

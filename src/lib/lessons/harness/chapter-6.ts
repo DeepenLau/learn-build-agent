@@ -236,8 +236,11 @@ function createOverlayFs(base: Record<string, string>) {
       if (deleted.has(k)) return false;
       if (writes.has(k)) return true;
       const files = snapshot();
+      // 空路径就是工作区根目录，和 statSync 一样当作存在的目录
       return (
-        k in files || Object.keys(files).some((f) => f.startsWith(k + "/"))
+        k === "" ||
+        k in files ||
+        Object.keys(files).some((f) => f.startsWith(k + "/"))
       );
     },
     mkdirSync() {},
