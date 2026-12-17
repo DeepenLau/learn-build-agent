@@ -783,6 +783,7 @@ function writeMergedFiles(
   }
 }
 
+// 真实环境：git merge-tree --write-tree <ours> <theirs>（Git 2.38+）在内存里三方合并整棵树、不碰工作区；git 会进文件内部按行合并，这里只按整个文件判断
 function threeWayMerge(
   base: Record<string, string>,
   ours: Record<string, string>,
@@ -799,6 +800,7 @@ function threeWayMerge(
     ]),
   ].sort();
 
+  // base 是 git merge-base 算出的共同祖先，ours 是当前分支，theirs 是要合进来的子 Agent 分支
   for (const p of paths) {
     const b = base[p];
     const o = ours[p];
@@ -849,6 +851,7 @@ function createMergeWorkersTool(harnessState: Record<string, any>) {
       required: ["tasks"],
     },
     async execute(args: { tasks: { id: string; prompt: string }[] }) {
+      // 真实环境：基线就是派发时的 HEAD，每个子 Agent 从它开出自己的 worktree 分支
       const base = readProjectFiles();
       const workers = await Promise.all(
         args.tasks.map(async (item) => {
@@ -878,6 +881,7 @@ function createMergeWorkersTool(harnessState: Record<string, any>) {
       let current: Record<string, string> = { ...base };
       const conflicts: MergeConflict[] = [];
       const conflicted = new Set<string>();
+      // 真实环境：依次 git merge agent/<id>，把每个子 Agent 的分支合进当前分支
       for (const w of workers) {
         // 用 threeWayMerge 逐个合并工作区，记录冲突路径且不覆盖已冲突文件
 @@        const res = threeWayMerge(base, current, w.snapshot);
@@ -898,6 +902,7 @@ function createMergeWorkersTool(harnessState: Record<string, any>) {
         .sort();
       writeMergedFiles(base, current, conflicted);
 
+      // 真实环境：git merge 遇到冲突会停下，用 git show :2:<path>（ours）和 git show :3:<path>（theirs）取出双方原文，放弃合并用 git merge --abort
       // 有冲突时把双方原文交回模型解决；无冲突时跑全量测试验证合并结果
 @@      if (conflicts.length > 0) {
 @@        harnessState.merge = {
