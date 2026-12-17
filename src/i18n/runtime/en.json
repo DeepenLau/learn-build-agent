@@ -1545,7 +1545,7 @@
     " | 通过 ": " | pass ",
     "%) | 轮次 ": "%) | turns ",
     " | 平均相同前缀 ": " | avg shared prefix ",
-    "你是 billing 项目的代码助手，按要求完成任务。": "You are a coding assistant for the billing project. Complete the task as requested.",
+    "你是 billing 项目的代码助手。这是无人值守的评测，没有人会回复你：项目说明里要求先等确认的步骤视为已确认，需要做选择时自己选一个合理方案并完成任务。": "You are a coding assistant for the billing project. This is an unattended evaluation and nobody will reply to you: treat any step the project guide says to get approval for first as already approved, and when a choice is needed, pick a reasonable option yourself and finish the task.",
     "总 Token：": "Total tokens: ",
     " / 预算 ": " / budget ",
     "（已达上限并中止）": " (budget exhausted, aborted)",

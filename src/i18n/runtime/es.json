@@ -1545,7 +1545,7 @@
     " | 通过 ": " | aprobadas ",
     "%) | 轮次 ": "%) | turnos ",
     " | 平均相同前缀 ": " | prefijo común prom. ",
-    "你是 billing 项目的代码助手，按要求完成任务。": "Eres un asistente de código para el proyecto billing. Completa la tarea según lo solicitado.",
+    "你是 billing 项目的代码助手。这是无人值守的评测，没有人会回复你：项目说明里要求先等确认的步骤视为已确认，需要做选择时自己选一个合理方案并完成任务。": "Eres un asistente de código para el proyecto billing. Esta es una evaluación desatendida y nadie te responderá: da por aprobado cualquier paso para el que la guía del proyecto pida aprobación previa y, cuando haya que elegir, elige tú una opción razonable y termina la tarea.",
     "总 Token：": "Tokens totales: ",
     " / 预算 ": " / presupuesto ",
     "（已达上限并中止）": " (presupuesto agotado, abortado)",
