@@ -209,7 +209,7 @@ async function main() {
       ['agentLoop({ ..., beforeToolCall })', '已提供，执行工具前调用钩子。'],
     ],
     hints: ['<code>DANGEROUS.some((re) =&gt; re.test(command))</code>。', '问题写成 "要运行危险命令：rm -rf dist，确定吗？"，用户才看得懂在问什么。'],
-    after: '确认框里写的是命令原文，用户看一眼就知道要发生什么。正则挡不住所有危险操作，比如 <code>find . -delete</code>，它只是一道便宜的保险。更彻底的办法是把 Agent 放进沙箱或容器里运行。',
+    after: '确认框里写的是命令原文，用户看一眼就知道要发生什么。正则挡不住所有危险操作，比如 find . -delete，它只是一道便宜的保险。更彻底的办法是把 Agent 放进沙箱或容器里运行。',
     tryNext: '从 DANGEROUS 里删掉 rm 那一条再运行，看看 dist 还在不在。',
     file: 'permission-gate.ts', provides: ['bashTool', 'confirm', 'agentLoop'], exports: ['main', 'permissionGate'],
     // 真实模型删目录前会先用 bash 查好几轮（看 dist 里有什么、是不是构建产物），被拦下后还要一轮来回答
@@ -293,7 +293,7 @@ async function main() {
     ],
     api: [['text.includes(part)', '字符串里有没有这一段。'], ['agentLoop({ ..., beforeToolCall })', '已提供。']],
     hints: ['<code>PROTECTED.some((p) =&gt; call.input.path.includes(p))</code>。'],
-    after: '模拟模型看到拦截原因，请用户自己改。这道规则只管 write 和 edit，bash 照样能 <code>echo ... &gt; .env</code>，所以它要和上一课的确认框一起用。',
+    after: '模拟模型看到拦截原因，请用户自己改。这道规则只管 write 和 edit，bash 照样能 echo ... > .env，所以它要和上一课的确认框一起用。',
     tryNext: '把 package-lock.json 也加进 PROTECTED。',
     file: 'protected-paths.ts', provides: ['readTool', 'writeTool', 'editTool', 'agentLoop'], exports: ['main', 'protectPaths'],
     starter: `// 已提供：readTool、writeTool、editTool、agentLoop()

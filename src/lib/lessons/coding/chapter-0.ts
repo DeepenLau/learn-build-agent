@@ -124,7 +124,7 @@ async function main() {
       ['streamResponse({ model, input, tools })', '模型要用工具时，output 里会有 type 为 function_call 的项，arguments 是 JSON 字符串。'],
     ],
     hints: ['parameters 是一个 JSON Schema：<code>type: "object"</code>，参数写在 properties 里，必填的列进 required。', '工具结果的格式是 <code>{ type: "function_call_output", call_id, output }</code>，call_id 要和模型发来的那条调用一致。'],
-    after: '模型自己读不了文件，它只是返回一条"请读 README.md"的调用，真正读文件的是 <code>execute</code>。下一课模型要连着看两个文件，只来回一次就不够了。',
+    after: '模型自己读不了文件，它只是返回一条"请读 README.md"的调用，真正读文件的是 execute。下一课模型要连着看两个文件，只来回一次就不够了。',
     tryNext: '把问题换成"package.json 里有哪些脚本？"。',
     file: 'read-tool.ts', provides: ['streamResponse', 'fs'], exports: ['main', 'ask'],
     starter: `import fs from "node:fs";
@@ -252,7 +252,7 @@ async function main() {
     api: [['streamResponse(request)', '0.1 写过的流式请求：边生成边打印回答，返回完整回复，用法和 client.responses.create 一样。'], ['readTool', '上一课写的 read 工具：{ name, description, parameters, execute(args) }，execute 返回文件内容。']],
     hints: ['退出循环的条件只有一个：这一轮的 output 里没有 function_call。', '按 <code>call.name</code> 在 tools 里找到工具，再调用它的 <code>execute</code>。', '回答放进 input 用 <code>input.push(...response.output)</code>，接着聊的时候模型才记得自己说过什么。'],
     after: 'pi 的核心循环也是这个结构：模型决定下一步，程序执行，把结果交回去，直到模型给出回答。后面几章都在这个循环上加东西：更多工具、系统提示词、权限检查和会话记录。',
-    tryNext: '在 main 里给 agentLoop 多传一个 <code>maxSteps: 1</code>，看看步数太少会怎样。',
+    tryNext: '在 main 里给 agentLoop 多传一个 maxSteps: 1，看看步数太少会怎样。',
     file: 'agent-loop.ts', provides: ['streamResponse', 'readTool'], exports: ['main', 'agentLoop', 'readTool'],
     starter: `// 已提供：streamResponse()（0.1 写过）、readTool（上一课写的）
 

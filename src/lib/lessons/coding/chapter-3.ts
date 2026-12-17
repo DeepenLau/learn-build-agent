@@ -118,7 +118,7 @@ async function main() {
     ],
     api: [['lines.slice(-n)', '数组的最后 n 项。'], ['await runCommand(command)', '运行命令，返回 { output, exitCode }。']],
     hints: ['a 是 <code>lines.length - MAX_LINES + 1</code>，b 和 n 都是 <code>lines.length</code>。'],
-    after: '截断时注明范围，模型就知道自己只看到了一部分。真要看前面的内容，它可以换个命令，比如 <code>head -n 50 logs/build.log</code>。',
+    after: '截断时注明范围，模型就知道自己只看到了一部分。真要看前面的内容，它可以换个命令，比如 head -n 50 logs/build.log。',
     tryNext: '把 MAX_LINES 改成 5，看模型还能不能找到报错。',
     file: 'tail.ts', provides: ['runCommand', 'agentLoop'], exports: ['main', 'bashTool'],
     starter: `// 已提供：runCommand()、agentLoop()

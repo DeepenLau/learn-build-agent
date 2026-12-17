@@ -548,8 +548,8 @@ async function main() {
       '返回 <code>{ answer, history }</code>，返回的 <code>history</code> 经过安全裁剪。',
     ],
     api: [
-      ['client.responses.create({ model, input, tools })', '追问"那明天呢"时，模型从前文找出最近提到的城市，再带上 <code>date: "tomorrow"</code> 调用 <code>get_weather</code>。'],
-      ['tools / runTool(call)', '天气和空气质量工具。<code>get_weather</code> 的 <code>date</code> 可以填 <code>"today"</code> 或 <code>"tomorrow"</code>，不填就查今天。'],
+      ['client.responses.create({ model, input, tools })', '追问"那明天呢"时，模型从前文找出最近提到的城市，再带上 date: "tomorrow" 调用 get_weather。'],
+      ['tools / runTool(call)', '天气和空气质量工具。get_weather 的 date 可以填 "today" 或 "tomorrow"，不填就查今天。'],
     ],
     hints: [
       '先复制一份 <code>const next = trimSafe([...history, { role: "user", content: question }], maxItems)</code>。',

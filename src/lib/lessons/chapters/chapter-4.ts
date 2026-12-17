@@ -105,7 +105,7 @@ async function main() {
       '在 <code>parseTodo</code> 里用 <code>TodoSchema.safeParse</code> 校验，成功返回 <code>{ ok: true, data }</code>，失败返回 <code>{ ok: false, error }</code>。',
     ],
     api: [
-      ['z', '用 <code>import { z } from "zod"</code> 引入的 Zod，支持 z.object / z.string().min(1) / z.enum([...]) / safeParse()。'],
+      ['z', '用 import { z } from "zod" 引入的 Zod，支持 z.object / z.string().min(1) / z.enum([...]) / safeParse()。'],
       ['client.responses.create({ model, input, text })', '请求"解析待办：整理桌面（坏数据）"时，模拟模型会返回不合规的 JSON。'],
     ],
     hints: [

@@ -124,7 +124,7 @@ async function main() {
     api: [
       ['fs.existsSync(p) / fs.readFileSync(p, "utf8")', '文件是否存在 / 读文件。'],
       ['path.join(dir, name) / path.dirname(dir)', '拼路径 / 上一级目录，path.dirname("/") 还是 "/"。'],
-      ['buildSystemPrompt(tools, cwd, contextFiles)', '已提供，上一课的版本，多了一段 &lt;project_context&gt;。'],
+      ['buildSystemPrompt(tools, cwd, contextFiles)', '已提供，上一课的版本，多了一段 <project_context>。'],
     ],
     hints: ['<code>["AGENTS.md", "CLAUDE.md"].find((n) =&gt; fs.existsSync(path.join(dir, n)))</code> 找到这一层该读哪个。', '循环里先处理当前层，再判断 <code>dir === "/"</code>，最后 <code>dir = path.dirname(dir)</code>。'],
     after: '模拟模型在系统提示词里看到 "npm test"，改完就去跑了。AGENTS.md 是普通的 Markdown 文件，团队成员打开也能读。根目录的排在前面，离当前目录近的排在后面；两份规则冲突时，离得近的那份通常管得更具体。',

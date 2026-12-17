@@ -486,7 +486,7 @@ async function main() {
     ],
     api: [
       ['streamResponse(request)', '写在文件开头：用 stream: true 请求模型，边生成边打印文字，返回完整回复，用法和 client.responses.create 一样。'],
-      ['client.responses.create({ model, instructions, input, text, tools })', '带计划 instructions + json_schema 时返回 { steps: string[] }。format 里加 <code>strict: true</code>，OpenAI 会严格按 schema 生成；开了 strict，数组要写 <code>items</code>，对象要写 <code>additionalProperties: false</code>。'],
+      ['client.responses.create({ model, instructions, input, text, tools })', '带计划 instructions + json_schema 时返回 { steps: string[] }。format 里加 strict: true，OpenAI 会严格按 schema 生成；开了 strict，数组要写 items，对象要写 additionalProperties: false。'],
       ['tools / runTool(call)', '执行具体步骤时调用天气工具。'],
     ],
     hints: [

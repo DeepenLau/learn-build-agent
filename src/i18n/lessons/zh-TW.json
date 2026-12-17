@@ -777,8 +777,8 @@
           "回傳前再對 <code>next</code> 做一次 <code>trimSafe(next, maxItems)</code>。"
         ],
         "api": [
-          "追問「那明天呢」時，模型從前文找出最近提到的城市，再帶上 <code>date: \"tomorrow\"</code> 呼叫 <code>get_weather</code>。",
-          "天氣和空氣品質工具。<code>get_weather</code> 的 <code>date</code> 可以填 <code>\"today\"</code> 或 <code>\"tomorrow\"</code>，不填就查今天。"
+          "追問「那明天呢」時，模型從前文找出最近提到的城市，再帶上 date: \"tomorrow\" 呼叫 get_weather。",
+          "天氣和空氣品質工具。get_weather 的 date 可以填 \"today\" 或 \"tomorrow\"，不填就查今天。"
         ],
         "after": "到這裡，你的 Agent 已經能多輪追問、呼叫工具、控管長度了。接下來第 4 章解決另一個問題：如何讓程式可靠地讀懂模型回傳的資料。",
         "tryNext": "連續問三輪：「北京今天天氣怎麼樣？」 -> 「那明天呢？」 -> 「杭州呢？」。",
@@ -833,7 +833,7 @@
           "<code>safeParse</code> 不會拋出例外，回傳 <code>{ success: true, data }</code> 或 <code>{ success: false, error }</code>。"
         ],
         "api": [
-          "用 <code>import { z } from \"zod\"</code> 引入的 Zod，支援 z.object / z.string().min(1) / z.enum([...]) / safeParse()。",
+          "用 import { z } from \"zod\" 引入的 Zod，支援 z.object / z.string().min(1) / z.enum([...]) / safeParse()。",
           "請求「解析待辦：整理桌面（壞資料）」時，模擬模型會回傳不合規的 JSON。"
         ],
         "after": "永遠把模型輸出當成不可信的外部輸入。JSON Schema 負責約束模型，Zod 負責在程式入口把關。",
@@ -1454,7 +1454,7 @@
         ],
         "api": [
           "寫在檔案開頭：用 stream: true 請求模型，邊生成邊印出文字，回傳完整回覆，用法和 client.responses.create 一樣。",
-          "帶計畫 instructions + json_schema 時回傳 { steps: string[] }。format 裡加 <code>strict: true</code>，OpenAI 會嚴格依 schema 生成；開了 strict，陣列要寫 <code>items</code>，物件要寫 <code>additionalProperties: false</code>。",
+          "帶計畫 instructions + json_schema 時回傳 { steps: string[] }。format 裡加 strict: true，OpenAI 會嚴格依 schema 生成；開了 strict，陣列要寫 items，物件要寫 additionalProperties: false。",
           "執行具體步驟時呼叫天氣工具。"
         ],
         "after": "先規劃再執行（Plan-and-Execute）讓過程更可控，也方便在執行前把計畫展示給人確認或修改。代價是多了一次規劃請求的延遲。計畫每多一步，執行時還要多一到兩次模型請求，所以規劃時要限定步數。任務太簡單時，就不需要規劃了。",
@@ -1640,7 +1640,7 @@
           "讀出專案裡的一個檔案。",
           "模型要用工具時，output 裡會有 type 為 function_call 的項目，arguments 是 JSON 字串。"
         ],
-        "after": "模型自己讀不了檔案，它只是回傳一筆「請讀 README.md」的呼叫，真正讀檔案的是 <code>execute</code>。下一課模型要連著看兩個檔案，只來回一次就不夠了。",
+        "after": "模型自己讀不了檔案，它只是回傳一筆「請讀 README.md」的呼叫，真正讀檔案的是 execute。下一課模型要連著看兩個檔案，只來回一次就不夠了。",
         "tryNext": "把問題換成「package.json 裡有哪些腳本？」。",
         "checks": [
           "模型讀了 README.md 才回答",
@@ -1681,7 +1681,7 @@
           "上一課寫的 read 工具：{ name, description, parameters, execute(args) }，execute 回傳檔案內容。"
         ],
         "after": "pi 的核心迴圈也是這個結構：模型決定下一步，程式執行，把結果交回去，直到模型給出回答。後面幾章都在這個迴圈上加東西：更多工具、系統提示詞、權限檢查與 Session 紀錄。",
-        "tryNext": "在 main 裡給 agentLoop 多傳一個 <code>maxSteps: 1</code>，看看步數太少會怎樣。",
+        "tryNext": "在 main 裡給 agentLoop 多傳一個 maxSteps: 1，看看步數太少會怎樣。",
         "checks": [
           "看完測試與實作才回答",
           "請求了 3 次模型",
@@ -1712,8 +1712,8 @@
           "上一課的迴圈，回傳 { text, input }。",
           "read 工具。"
         ],
-        "after": "工具的輸出是給模型看的。目錄名稱後面多一個 <code>/</code>，模型就不會把 test 當檔案去讀，省掉一次出錯的往返。",
-        "tryNext": "讓 ls 列出 <code>src</code>，看看輸出。",
+        "after": "工具的輸出是給模型看的。目錄名稱後面多一個 /，模型就不會把 test 當檔案去讀，省掉一次出錯的往返。",
+        "tryNext": "讓 ls 列出 src，看看輸出。",
         "checks": [
           "目錄名稱後面帶 /",
           "依名稱排序",
@@ -1743,7 +1743,7 @@
           "讀出整個檔案。",
           "第 0 章寫的迴圈。"
         ],
-        "after": "截斷提示是寫給模型的操作說明：它讀到 <code>offset=41</code>，就知道下一步該怎麼呼叫。模擬模型看了第一段，直接跳到最後一段去找報錯，兩次就讀完了。",
+        "after": "截斷提示是寫給模型的操作說明：它讀到 offset=41，就知道下一步該怎麼呼叫。模擬模型看了第一段，直接跳到最後一段去找報錯，兩次就讀完了。",
         "tryNext": "把 MAX_LINES 改成 100 再執行，看看請求會不會再次超限。",
         "checks": [
           "一次最多回傳 40 行",
@@ -1775,7 +1775,7 @@
           "目前目錄，也就是 /workspace/shop。"
         ],
         "after": "搜尋結果帶上行號，模型就能說出「定義在 src/price.js 第 1 行」。pi 的 grep 預設最多回傳 100 筆，超出時截斷並註明；從 1.4 起已提供的 grepTool 也限制了筆數。",
-        "tryNext": "搜尋一下 <code>require(</code>，看看各檔案依賴了誰。",
+        "tryNext": "搜尋一下 require(，看看各檔案依賴了誰。",
         "checks": [
           "搜得到子目錄裡的檔案",
           "結果是 相對路徑:行號: 內容",
@@ -2007,7 +2007,7 @@
           "陣列的最後 n 項。",
           "執行指令，回傳 { output, exitCode }。"
         ],
-        "after": "截斷時註明範圍，模型就知道自己只看到了一部分。真要看前面的內容，它可以換個指令，例如 <code>head -n 50 logs/build.log</code>。",
+        "after": "截斷時註明範圍，模型就知道自己只看到了一部分。真要看前面的內容，它可以換個指令，例如 head -n 50 logs/build.log。",
         "tryNext": "把 MAX_LINES 改成 5，看模型還能不能找到報錯。",
         "checks": [
           "只留最後 30 行",
@@ -2130,7 +2130,7 @@
         "api": [
           "檔案是否存在 / 讀檔案。",
           "拼路徑 / 上一層目錄，path.dirname(\"/\") 還是 \"/\"。",
-          "已提供，上一課的版本，多了一段 &lt;project_context&gt;。"
+          "已提供，上一課的版本，多了一段 <project_context>。"
         ],
         "after": "模擬模型在系統提示詞裡看到「npm test」，改完就去跑了。AGENTS.md 是普通的 Markdown 檔案，團隊成員打開也能讀。根目錄的排在前面，離目前目錄近的排在後面；兩份規則衝突時，離得近的那份通常管得更具體。",
         "tryNext": "在 /workspace/shop/src 下新增一份 AGENTS.md，再把 cwd 換成那個目錄，看看能找到幾份。",
@@ -2259,7 +2259,7 @@
           "文字是否符合正規表達式。",
           "已提供，執行工具前呼叫 Hook。"
         ],
-        "after": "確認視窗裡寫的是指令原文，使用者看一眼就知道要發生什麼。正規表達式擋不住所有危險操作，比如 <code>find . -delete</code>，它只是一道便宜的保險。更徹底的辦法是把 Agent 放進沙盒或容器裡執行。",
+        "after": "確認視窗裡寫的是指令原文，使用者看一眼就知道要發生什麼。正規表達式擋不住所有危險操作，比如 find . -delete，它只是一道便宜的保險。更徹底的辦法是把 Agent 放進沙盒或容器裡執行。",
         "tryNext": "從 DANGEROUS 裡刪掉 rm 那一條再執行，看看 dist 還在不在。",
         "checks": [
           "危險指令先問使用者",
@@ -2286,7 +2286,7 @@
           "字串裡有沒有這一段。",
           "已提供。"
         ],
-        "after": "模擬模型看到攔截原因，請使用者自己改。這道規則只管 write 和 edit，bash 照樣能 <code>echo ... &gt; .env</code>，所以它要和上一課的確認視窗一起用。",
+        "after": "模擬模型看到攔截原因，請使用者自己改。這道規則只管 write 和 edit，bash 照樣能 echo ... > .env，所以它要和上一課的確認視窗一起用。",
         "tryNext": "把 package-lock.json 也加進 PROTECTED。",
         "checks": [
           "攔下 .env",

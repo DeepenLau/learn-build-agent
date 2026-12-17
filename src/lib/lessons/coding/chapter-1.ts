@@ -25,8 +25,8 @@ export const codingChapter1: Record<string, LessonData> = {
       ['readTool', 'read 工具。'],
     ],
     hints: ['<code>names.sort()</code> 会原地排序，按字符编码比较，点开头的名字排在最前。', '判断目录要用完整路径：<code>path.join(dir, name)</code>。'],
-    after: '工具的输出是给模型看的。目录名后面多一个 <code>/</code>，模型就不会把 test 当文件去读，省掉一次出错的往返。',
-    tryNext: '让 ls 列出 <code>src</code>，看看输出。',
+    after: '工具的输出是给模型看的。目录名后面多一个 /，模型就不会把 test 当文件去读，省掉一次出错的往返。',
+    tryNext: '让 ls 列出 src，看看输出。',
     file: 'ls.ts', provides: ['fs', 'path', 'readTool', 'agentLoop'], exports: ['main', 'lsTool'],
     starter: `import fs from "node:fs";
 import path from "node:path";
@@ -128,7 +128,7 @@ async function main() {
     ],
     api: [['fs.readFileSync(path, "utf8")', '读出整个文件。'], ['agentLoop({ tools, input })', '第 0 章写的循环。']],
     hints: ['offset 从 1 开始，换成数组下标要减 1。', '<code>lines.slice(start, end)</code> 取出这一段，end 不要超过总行数。', '提示里的 a 是 start + 1，b 是 end。'],
-    after: '截断提示是写给模型的操作说明：它读到 <code>offset=41</code>，就知道下一步该怎么调用。模拟模型看了第一段，直接跳到最后一段去找报错，两次就读完了。',
+    after: '截断提示是写给模型的操作说明：它读到 offset=41，就知道下一步该怎么调用。模拟模型看了第一段，直接跳到最后一段去找报错，两次就读完了。',
     tryNext: '把 MAX_LINES 改成 100 再运行，看看请求会不会再次超限。',
     file: 'read.ts', provides: ['fs', 'path', 'agentLoop'], exports: ['main', 'readTool'],
     realCap: 8,
@@ -268,7 +268,7 @@ async function main() {
     ],
     hints: ['写一个内部函数 <code>walk(dir)</code>，遇到目录就 <code>walk(full)</code>。', '行号从 1 开始：<code>i + 1</code>。'],
     after: '搜索结果带上行号，模型就能说出"定义在 src/price.js 第 1 行"。pi 的 grep 默认最多返回 100 条，超出时截断并注明；从 1.4 起已提供的 grepTool 也限制了条数。',
-    tryNext: '搜一下 <code>require(</code>，看看各文件依赖了谁。',
+    tryNext: '搜一下 require(，看看各文件依赖了谁。',
     file: 'grep.ts', provides: ['fs', 'path', 'agentLoop'], exports: ['main', 'grepTool'],
     starter: `import fs from "node:fs";
 import path from "node:path";

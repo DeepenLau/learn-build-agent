@@ -777,8 +777,8 @@
           "Antes de hacer return, vuelve a pasar <code>next</code> por <code>trimSafe(next, maxItems)</code>."
         ],
         "api": [
-          "Cuando se repregunta \"¿Y mañana?\", el modelo simulado busca en el contexto la última ciudad mencionada y llama a <code>get_weather</code> con <code>date: \"tomorrow\"</code>.",
-          "Herramientas de clima y calidad del aire. En <code>get_weather</code>, <code>date</code> acepta <code>\"today\"</code> o <code>\"tomorrow\"</code>; si se omite, consulta hoy."
+          "Cuando se repregunta \"¿Y mañana?\", el modelo simulado busca en el contexto la última ciudad mencionada y llama a get_weather con date: \"tomorrow\".",
+          "Herramientas de clima y calidad del aire. En get_weather, date acepta \"today\" o \"tomorrow\"; si se omite, consulta hoy."
         ],
         "after": "Con esto tu agente ya puede seguir conversaciones de varios turnos, llamar a herramientas y controlar la longitud del contexto. El capítulo 4 resuelve otro problema: cómo hacer que el programa lea con fiabilidad los datos que devuelve el modelo.",
         "tryNext": "Prueba tres turnos seguidos: \"¿Qué tiempo hace hoy en Beijing?\" -> \"¿Y mañana?\" -> \"¿Y en Hangzhou?\".",
@@ -833,7 +833,7 @@
           "<code>safeParse</code> no lanza excepciones; devuelve <code>{ success: true, data }</code> o <code>{ success: false, error }</code>."
         ],
         "api": [
-          "Zod importado con <code>import { z } from \"zod\"</code>; admite z.object / z.string().min(1) / z.enum([...]) / safeParse().",
+          "Zod importado con import { z } from \"zod\"; admite z.object / z.string().min(1) / z.enum([...]) / safeParse().",
           "Al pedir \"Analizar tarea: ordenar el escritorio (datos incorrectos)\", el modelo simulado devuelve un JSON que no cumple las reglas."
         ],
         "after": "Trata siempre la salida del modelo como una entrada externa no fiable. JSON Schema restringe al modelo; Zod protege la puerta de entrada de tu programa.",
@@ -1454,7 +1454,7 @@
         ],
         "api": [
           "Definido al principio del archivo: pide al modelo con stream: true, imprime el texto conforme llega y devuelve la respuesta completa; se usa igual que client.responses.create.",
-          "Con instructions de planificación + json_schema devuelve { steps: string[] }. Añade <code>strict: true</code> en format para que OpenAI siga el schema estrictamente; con strict activado, los arrays requieren <code>items</code> y los objetos requieren <code>additionalProperties: false</code>.",
+          "Con instructions de planificación + json_schema devuelve { steps: string[] }. Añade strict: true en format para que OpenAI siga el schema estrictamente; con strict activado, los arrays requieren items y los objetos requieren additionalProperties: false.",
           "Llama a herramientas de clima al ejecutar pasos concretos."
         ],
         "after": "Planificar y luego ejecutar (Plan-and-Execute) hace el proceso más controlable y facilita mostrar el plan a una persona para aprobarlo o ajustarlo antes de ejecutar. El coste es la latencia de una petición extra de planificación. Además, cada paso añadido suma una o dos peticiones al modelo durante la ejecución, así que conviene limitar el número de pasos y prescindir de planificar en tareas simples.",
@@ -1640,7 +1640,7 @@
           "Lee un archivo del proyecto.",
           "Cuando el modelo quiere usar una herramienta, output incluye un elemento con type igual a function_call cuyo arguments es un string JSON."
         ],
-        "after": "El modelo no puede leer archivos por sí mismo: solo devuelve una llamada diciendo \"por favor lee README.md\", y quien realmente lo lee es <code>execute</code>. En la siguiente lección el modelo necesitará revisar dos archivos seguidos, así que un solo ida y vuelta no bastará.",
+        "after": "El modelo no puede leer archivos por sí mismo: solo devuelve una llamada diciendo \"por favor lee README.md\", y quien realmente lo lee es execute. En la siguiente lección el modelo necesitará revisar dos archivos seguidos, así que un solo ida y vuelta no bastará.",
         "tryNext": "Cambia la pregunta a \"¿Qué scripts hay en package.json?\".",
         "checks": [
           "El modelo lee README.md antes de responder",
@@ -1681,7 +1681,7 @@
           "La herramienta read de la lección anterior: { name, description, parameters, execute(args) }, donde execute devuelve el contenido del archivo."
         ],
         "after": "El bucle principal de pi tiene exactamente esta estructura: el modelo decide el siguiente paso, el programa lo ejecuta y devuelve el resultado, repitiendo hasta que el modelo responde. Los siguientes capítulos van añadiendo piezas sobre este bucle: más herramientas, system prompt, comprobaciones de permisos e historial de sesión.",
-        "tryNext": "Pasa <code>maxSteps: 1</code> a agentLoop en main para ver qué ocurre cuando el límite de pasos es demasiado bajo.",
+        "tryNext": "Pasa maxSteps: 1 a agentLoop en main para ver qué ocurre cuando el límite de pasos es demasiado bajo.",
         "checks": [
           "Lee el test y la implementación antes de responder",
           "Hace 3 peticiones al modelo",
@@ -1712,8 +1712,8 @@
           "El bucle de la lección anterior, devuelve { text, input }.",
           "La herramienta read."
         ],
-        "after": "La salida de la herramienta está pensada para que la lea el modelo. Una simple <code>/</code> al final de los directorios evita que intente leer test como archivo y ahorra un ida y vuelta fallido.",
-        "tryNext": "Haz que ls liste <code>src</code> y observa la salida.",
+        "after": "La salida de la herramienta está pensada para que la lea el modelo. Una simple / al final de los directorios evita que intente leer test como archivo y ahorra un ida y vuelta fallido.",
+        "tryNext": "Haz que ls liste src y observa la salida.",
         "checks": [
           "Los nombres de directorio terminan en /",
           "Ordenados por nombre",
@@ -1743,7 +1743,7 @@
           "Lee el archivo completo.",
           "El bucle del Capítulo 0."
         ],
-        "after": "El aviso de truncamiento funciona como instrucciones para el modelo: al ver <code>offset=41</code> sabe cómo hacer la siguiente llamada. Tras leer el primer bloque, el modelo simulado salta directo al final a buscar el error y termina en dos lecturas.",
+        "after": "El aviso de truncamiento funciona como instrucciones para el modelo: al ver offset=41 sabe cómo hacer la siguiente llamada. Tras leer el primer bloque, el modelo simulado salta directo al final a buscar el error y termina en dos lecturas.",
         "tryNext": "Cambia MAX_LINES a 100 y vuelve a ejecutar para comprobar si la petición vuelve a superar el límite.",
         "checks": [
           "Devuelve como máximo 40 líneas por llamada",
@@ -1775,7 +1775,7 @@
           "Directorio de trabajo actual, es decir, /workspace/shop."
         ],
         "after": "Con el número de línea en los resultados de búsqueda, el modelo puede decir \"definido en src/price.js línea 1\". El grep de pi limita por defecto los resultados a 100 coincidencias, truncando con un aviso si se superan; a partir de 1.4, el grepTool proporcionado también limita la cantidad de resultados.",
-        "tryNext": "Busca <code>require(</code> para ver qué archivos dependen de cuáles.",
+        "tryNext": "Busca require( para ver qué archivos dependen de cuáles.",
         "checks": [
           "Encuentra coincidencias dentro de subdirectorios",
           "El formato del resultado es rutaRelativa:línea: contenido",
@@ -2007,7 +2007,7 @@
           "Los últimos n elementos de un array.",
           "Ejecuta un comando y devuelve { output, exitCode }."
         ],
-        "after": "Indicar el rango al truncar le avisa al modelo de que solo está viendo una parte. Si de verdad necesita ver líneas anteriores, puede ejecutar otro comando como <code>head -n 50 logs/build.log</code>.",
+        "after": "Indicar el rango al truncar le avisa al modelo de que solo está viendo una parte. Si de verdad necesita ver líneas anteriores, puede ejecutar otro comando como head -n 50 logs/build.log.",
         "tryNext": "Cambia MAX_LINES a 5 para ver si el modelo sigue logrando encontrar el error.",
         "checks": [
           "Conserva solo las últimas 30 líneas",
@@ -2130,7 +2130,7 @@
         "api": [
           "Comprueba si existe el archivo / lee el archivo.",
           "Une rutas / directorio padre; path.dirname(\"/\") sigue siendo \"/\".",
-          "Ya provisto: la versión de la lección anterior con una sección &lt;project_context&gt; añadida."
+          "Ya provisto: la versión de la lección anterior con una sección <project_context> añadida."
         ],
         "after": "El modelo simulado ve \"npm test\" en el prompt del sistema y lo ejecuta justo después de editar. AGENTS.md es un Markdown normal que cualquiera del equipo puede abrir y leer. Los archivos más cercanos a la raíz van primero y los más cercanos al directorio actual van después; si dos reglas entran en conflicto, suele mandar la más cercana por ser más específica.",
         "tryNext": "Crea un nuevo AGENTS.md en /workspace/shop/src, cambia cwd a ese directorio y mira cuántos archivos encuentra.",
@@ -2259,7 +2259,7 @@
           "Comprueba si el texto coincide con la expresión regular.",
           "Ya provisto; llama al hook antes de ejecutar cada herramienta."
         ],
-        "after": "La pregunta muestra el comando literal para que el usuario sepa de un vistazo qué va a ocurrir. Las regex no cubren todo lo peligroso, como <code>find . -delete</code>; son solo un seguro barato. Una protección más sólida es correr el agente dentro de un sandbox o contenedor.",
+        "after": "La pregunta muestra el comando literal para que el usuario sepa de un vistazo qué va a ocurrir. Las regex no cubren todo lo peligroso, como find . -delete; son solo un seguro barato. Una protección más sólida es correr el agente dentro de un sandbox o contenedor.",
         "tryNext": "Quita la regla de rm de DANGEROUS y vuelve a ejecutarlo para comprobar si dist sigue ahí.",
         "checks": [
           "Pregunta al usuario ante comandos peligrosos",
@@ -2286,7 +2286,7 @@
           "Comprueba si el string contiene ese fragmento.",
           "Ya provisto."
         ],
-        "after": "El modelo simulado ve el motivo del bloqueo y le pide al usuario que haga el cambio manualmente. Esta regla solo cubre write y edit; bash aún podría hacer <code>echo ... &gt; .env</code>, por eso conviene combinarla con la confirmación de la lección anterior.",
+        "after": "El modelo simulado ve el motivo del bloqueo y le pide al usuario que haga el cambio manualmente. Esta regla solo cubre write y edit; bash aún podría hacer echo ... > .env, por eso conviene combinarla con la confirmación de la lección anterior.",
         "tryNext": "Añade también package-lock.json a PROTECTED.",
         "checks": [
           "Bloquea .env",

@@ -777,8 +777,8 @@
           "Run <code>trimSafe(next, maxItems)</code> once more before returning."
         ],
         "api": [
-          "When asked \"What about tomorrow?\", the mock model looks up the most recently mentioned city in context and calls <code>get_weather</code> with <code>date: \"tomorrow\"</code>.",
-          "Weather and air quality tools. <code>get_weather</code> accepts <code>date</code> as <code>\"today\"</code> or <code>\"tomorrow\"</code>, defaulting to today."
+          "When asked \"What about tomorrow?\", the mock model looks up the most recently mentioned city in context and calls get_weather with date: \"tomorrow\".",
+          "Weather and air quality tools. get_weather accepts date as \"today\" or \"tomorrow\", defaulting to today."
         ],
         "after": "At this point your agent can handle multi-turn follow-ups, call tools, and keep context bounded. Chapter 4 tackles the next problem: parsing model output reliably in code.",
         "tryNext": "Try three turns in a row: \"What's the weather in Beijing today?\" -> \"What about tomorrow?\" -> \"How about Hangzhou?\".",
@@ -833,7 +833,7 @@
           "<code>safeParse</code> never throws; it returns <code>{ success: true, data }</code> or <code>{ success: false, error }</code>."
         ],
         "api": [
-          "Zod imported via <code>import { z } from \"zod\"</code>, supporting z.object / z.string().min(1) / z.enum([...]) / safeParse().",
+          "Zod imported via import { z } from \"zod\", supporting z.object / z.string().min(1) / z.enum([...]) / safeParse().",
           "When asked \"Parse todo: tidy up desk (bad data)\", the mock model returns invalid JSON."
         ],
         "after": "Always treat model output as untrusted external input. JSON Schema constrains the model; Zod guards your application boundary.",
@@ -1454,7 +1454,7 @@
         ],
         "api": [
           "Defined at the top of the file: requests the model with stream: true, prints text as it arrives, and returns the full reply—same usage as client.responses.create.",
-          "With planning instructions + json_schema, returns { steps: string[] }. Add <code>strict: true</code> to format so OpenAI enforces the schema strictly; with strict enabled, arrays need <code>items</code> and objects need <code>additionalProperties: false</code>.",
+          "With planning instructions + json_schema, returns { steps: string[] }. Add strict: true to format so OpenAI enforces the schema strictly; with strict enabled, arrays need items and objects need additionalProperties: false.",
           "Calls weather tools while executing individual steps."
         ],
         "after": "Plan-and-Execute makes execution more predictable and makes it easy to show the plan to a user for approval or edits beforehand. The trade-off is the latency of an extra planning call. Every added plan step triggers one or two more model calls during execution, so keep step counts bounded—and skip planning altogether for simple tasks.",
@@ -1640,7 +1640,7 @@
           "Read a file from the project.",
           "When the model invokes a tool, output contains an item with type \"function_call\" whose arguments is a JSON string."
         ],
-        "after": "The model can't read files on its own—it only returns a call saying \"please read README.md\", and <code>execute</code> does the actual reading. In the next lesson, the model needs to inspect two files in a row, so one round trip won't be enough.",
+        "after": "The model can't read files on its own—it only returns a call saying \"please read README.md\", and execute does the actual reading. In the next lesson, the model needs to inspect two files in a row, so one round trip won't be enough.",
         "tryNext": "Change the question to \"What scripts are in package.json?\".",
         "checks": [
           "Model reads README.md before answering",
@@ -1681,7 +1681,7 @@
           "The read tool from the previous lesson: { name, description, parameters, execute(args) }, where execute returns the file contents."
         ],
         "after": "pi's core loop has the exact same shape: the model decides the next step, the program executes it and hands back the result, repeating until the model answers. Later chapters build on this loop: more tools, system prompts, permission checks, and session history.",
-        "tryNext": "Pass <code>maxSteps: 1</code> to agentLoop in main to see what happens when the step limit is too low.",
+        "tryNext": "Pass maxSteps: 1 to agentLoop in main to see what happens when the step limit is too low.",
         "checks": [
           "Reads both the test and implementation before answering",
           "Makes 3 model requests",
@@ -1712,8 +1712,8 @@
           "The loop from the previous lesson, returning { text, input }.",
           "The read tool."
         ],
-        "after": "Tool output is written for the model to read. A single trailing <code>/</code> on directory names stops the model from trying to read test as a file, saving a wasted error round trip.",
-        "tryNext": "Have ls list <code>src</code> and inspect the output.",
+        "after": "Tool output is written for the model to read. A single trailing / on directory names stops the model from trying to read test as a file, saving a wasted error round trip.",
+        "tryNext": "Have ls list src and inspect the output.",
         "checks": [
           "Directory names end with /",
           "Sorted by name",
@@ -1743,7 +1743,7 @@
           "Read the entire file.",
           "The loop from Chapter 0."
         ],
-        "after": "The truncation hint acts as instructions for the model: seeing <code>offset=41</code> tells it how to make the next call. After reading the first chunk, the mock model jumps straight to the end to find the error, finishing in two reads.",
+        "after": "The truncation hint acts as instructions for the model: seeing offset=41 tells it how to make the next call. After reading the first chunk, the mock model jumps straight to the end to find the error, finishing in two reads.",
         "tryNext": "Change MAX_LINES to 100 and run again to see if the request hits the limit again.",
         "checks": [
           "Returns at most 40 lines at a time",
@@ -1775,7 +1775,7 @@
           "Current working directory, which is /workspace/shop."
         ],
         "after": "With line numbers in search results, the model can report \"defined at line 1 of src/price.js\". pi's grep caps output at 100 matches by default, truncating with a note if exceeded; starting in 1.4, the provided grepTool also caps results.",
-        "tryNext": "Search for <code>require(</code> to see which files depend on which.",
+        "tryNext": "Search for require( to see which files depend on which.",
         "checks": [
           "Finds matches inside subdirectories",
           "Formats output as relativePath:lineNumber: content",
@@ -2007,7 +2007,7 @@
           "The last n elements of an array.",
           "Run a command and return { output, exitCode }."
         ],
-        "after": "Stating the line range on truncation tells the model it is only seeing part of the output. If it actually needs earlier lines, it can run another command such as <code>head -n 50 logs/build.log</code>.",
+        "after": "Stating the line range on truncation tells the model it is only seeing part of the output. If it actually needs earlier lines, it can run another command such as head -n 50 logs/build.log.",
         "tryNext": "Change MAX_LINES to 5 and see if the model can still locate the error.",
         "checks": [
           "Keeps only the last 30 lines",
@@ -2130,7 +2130,7 @@
         "api": [
           "Check if a file exists / read a file.",
           "Join paths / parent directory; path.dirname(\"/\") remains \"/\".",
-          "Provided—same as the previous lesson, plus a &lt;project_context&gt; section."
+          "Provided—same as the previous lesson, plus a <project_context> section."
         ],
         "after": "The mock model sees \"npm test\" in the system prompt and runs it right after editing. AGENTS.md is just plain Markdown, so teammates can read it too. Root files come first and files closer to the working directory come later; when two rules conflict, the closer one usually applies more specifically.",
         "tryNext": "Create a new AGENTS.md under /workspace/shop/src, change cwd to that directory, and see how many files get found.",
@@ -2259,7 +2259,7 @@
           "Tests whether text matches a regex.",
           "Provided—calls the hook before tool execution."
         ],
-        "after": "The confirmation prompt includes the exact command, so the user can tell at a glance what's about to run. Regexes won't catch every dangerous command—like <code>find . -delete</code>—they're just cheap insurance. For real isolation, run the Agent inside a sandbox or container.",
+        "after": "The confirmation prompt includes the exact command, so the user can tell at a glance what's about to run. Regexes won't catch every dangerous command—like find . -delete—they're just cheap insurance. For real isolation, run the Agent inside a sandbox or container.",
         "tryNext": "Remove the rm pattern from DANGEROUS and run again to see whether dist survives.",
         "checks": [
           "Asks user before dangerous commands",
@@ -2286,7 +2286,7 @@
           "Checks whether a string contains the given substring.",
           "Provided."
         ],
-        "after": "The mock model sees the block reason and asks the user to edit the file themselves. This rule only covers write and edit—bash can still run <code>echo ... &gt; .env</code>—so pair it with the confirmation gate from the previous lesson.",
+        "after": "The mock model sees the block reason and asks the user to edit the file themselves. This rule only covers write and edit—bash can still run echo ... > .env—so pair it with the confirmation gate from the previous lesson.",
         "tryNext": "Add package-lock.json to PROTECTED as well.",
         "checks": [
           "Blocks .env",
