@@ -47,6 +47,7 @@ export const harnessChapter7: Record<string, LessonData> = {
     realCap: 40,
     file: 'mini-harness.ts',
     provides: [
+      'path',
       'readTool',
       'writeTool',
       'editTool',
@@ -73,7 +74,9 @@ export const harnessChapter7: Record<string, LessonData> = {
       'agentLoop',
     ],
     exports: ['main', 'createMiniHarness', 'customPolicy'],
-    starter: `// 已提供：第 0～6 章的全部扩展与工具（点开上方「已提供」查看来源实现）
+    starter: `import path from "node:path";
+
+// 已提供：第 0～6 章的全部扩展与工具（点开上方「已提供」查看来源实现）
 
 const REQUIREMENT =
   '跨模块重构 billing：在 src/types.js 补充 MAX_DISCOUNT_RATE = 0.5 与 TAX_EXEMPT_REGIONS = ["OR"]，在 src/price.js 限制折扣上限并新增支持 percent/fixed 且下限为 0 的 applyCoupon，在 src/tax.js 新增 isTaxExempt(region) 并补齐测试。先规划等待批准，再并行隔离修改并三方合并，最后审查并确保全量测试通过。';
@@ -109,7 +112,9 @@ async function main() {
   return { result, state: harness.state };
 }
 `,
-    practice: `// 已提供：第 0～6 章的全部扩展与工具（点开上方「已提供」查看来源实现）
+    practice: `import path from "node:path";
+
+// 已提供：第 0～6 章的全部扩展与工具（点开上方「已提供」查看来源实现）
 
 const REQUIREMENT =
   '跨模块重构 billing：在 src/types.js 补充 MAX_DISCOUNT_RATE = 0.5 与 TAX_EXEMPT_REGIONS = ["OR"]，在 src/price.js 限制折扣上限并新增支持 percent/fixed 且下限为 0 的 applyCoupon，在 src/tax.js 新增 isTaxExempt(region) 并补齐测试。先规划等待批准，再并行隔离修改并三方合并，最后审查并确保全量测试通过。';
@@ -127,7 +132,10 @@ const customPolicy = {
 @@      };
 @@    }
 @@    if (call.toolName === "write" || call.toolName === "edit") {
-@@      const target = String(call.input?.path || "").replace(/^\\.\\//, "");
+@@      const target = path.relative(
+@@        process.cwd(),
+@@        path.resolve(String(call.input?.path || "")),
+@@      );
 @@      const body =
 @@        call.toolName === "write"
 @@          ? String(call.input?.content || "")

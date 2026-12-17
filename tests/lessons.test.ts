@@ -1410,3 +1410,162 @@ test('overlay 工作区里 bash 的 ls、npm test、git status 能看到整个�
   const l61 = course.lessons['overlay-worktree'];
   await check('6.1 参考实现', l61, referenceOf(l61).replace('async function main()', 'async function originalMain()') + '\n' + probeMain);
 });
+
+test('绝对路径也能触发路径相关钩子：1.1/1.2/7.1/E3 与平台提供版 moduleTests', async () => {
+  const course = courseData['agent-harness'];
+
+  // 1. E3 createEvalHarness 的 overlayModuleTests：传入 /workspace/billing/src/price.js 时应跑对应单测
+  const e3 = course.lessons['harness-eval'];
+  const e3Probe = `
+async function main() {
+  const base = readEvalBase();
+  const overlay = createOverlayFs(base);
+  const broken = base["src/price.js"].replace("return Math.round(cents * (1 - rate));", "return Math.round(cents * rate);");
+  overlay.writeFileSync("/workspace/billing/src/price.js", broken);
+  const harness = createEvalHarness(overlay);
+  const bad = await harness.afterToolCall({
+    toolName: "edit",
+    input: { path: "/workspace/billing/src/price.js" },
+    output: "ok",
+    isError: false,
+  });
+  overlay.writeFileSync("/workspace/billing/src/price.js", base["src/price.js"]);
+  const good = await harness.afterToolCall({
+    toolName: "write",
+    input: { path: "/workspace/billing/src/price.js" },
+    output: "ok",
+    isError: false,
+  });
+  console.log(JSON.stringify({ bad, good }));
+}`;
+  const e3Out = await runLesson({
+    mode: 'run',
+    js: compile(referenceOf(e3).replace('async function main()', 'async function originalMain()') + '\n' + e3Probe),
+    exports: ['main'],
+    provides: e3.provides,
+    course: 'agent-harness',
+    hidden: courseHiddenFiles(e3),
+    timeMs: 5000,
+  });
+  assert.equal(e3Out.mode, 'run');
+  if (e3Out.mode === 'run') {
+    assert.equal(e3Out.error, null);
+    const { bad, good } = JSON.parse(e3Out.logs.map((l) => l.t).join(''));
+    assert.equal(bad?.isError, true, `E3 绝对路径改坏后应返回 isError=true：${JSON.stringify(bad)}`);
+    assert.match(String(bad?.output), /test\/price\.test\.js/);
+    assert.equal(good?.isError, false, `E3 绝对路径通过后应返回 isError=false：${JSON.stringify(good)}`);
+    assert.match(String(good?.output), /test\/price\.test\.js/);
+  }
+
+  // 2. 1.1 findTestFile 与 moduleTests：支持 /workspace/billing/src/price.js 与 /workspace/billing/test/price.test.js
+  const l11 = course.lessons['module-tests'];
+  const l11Sub = await runLesson({
+    mode: 'submit',
+    js: compile(referenceOf(l11)),
+    exports: l11.exports,
+    provides: l11.provides,
+    course: 'agent-harness',
+    hidden: courseHiddenFiles(l11),
+    timeMs: 5000,
+    checks: [
+      {
+        label: '1.1 绝对路径命中模块测试',
+        src: `async (ctx) => {
+          ctx.expect(ctx.exp.findTestFile('/workspace/billing/src/price.js') === 'test/price.test.js', 'src 绝对路径未命中');
+          ctx.expect(ctx.exp.findTestFile('/workspace/billing/test/price.test.js') === 'test/price.test.js', 'test 绝对路径未命中');
+          ctx.expect(ctx.exp.findTestFile('/tmp/src/price.js') === null, '项目外路径不应命中');
+          const res = await ctx.exp.moduleTests.afterToolCall({
+            toolName: 'edit',
+            input: { path: '/workspace/billing/src/price.js' },
+            output: 'edited',
+            isError: false,
+          });
+          ctx.expect(res && res.isError === false && String(res.output).includes('test/price.test.js'), '1.1 afterToolCall 未触发：' + JSON.stringify(res));
+        }`,
+      },
+    ],
+  });
+  assert.equal(l11Sub.mode, 'submit');
+  if (l11Sub.mode === 'submit') assert.equal(l11Sub.results[0].ok, true, l11Sub.results[0].error?.message);
+
+  // 3. 1.2 内的 moduleTests：绝对路径触发测试
+  const l12 = course.lessons['stop-gate'];
+  const l12Probe = `
+async function main() {
+  const res = await moduleTests.afterToolCall({
+    toolName: "edit",
+    input: { path: "/workspace/billing/src/price.js" },
+    output: "edited",
+    isError: false,
+  });
+  console.log(JSON.stringify(res));
+}`;
+  const l12Out = await runLesson({
+    mode: 'run',
+    js: compile(referenceOf(l12).replace('async function main()', 'async function originalMain()') + '\n' + l12Probe),
+    exports: ['main'],
+    provides: l12.provides,
+    course: 'agent-harness',
+    hidden: courseHiddenFiles(l12),
+    timeMs: 5000,
+  });
+  assert.equal(l12Out.mode, 'run');
+  if (l12Out.mode === 'run') {
+    assert.equal(l12Out.error, null);
+    const res = JSON.parse(l12Out.logs.map((l) => l.t).join(''));
+    assert.equal(res?.isError, false);
+    assert.match(String(res?.output), /test\/price\.test\.js/);
+  }
+
+  // 4. 7.1 customPolicy 与平台提供版 moduleTests：绝对路径均应生效
+  const l71 = course.lessons['mini-harness'];
+  const l71Sub = await runLesson({
+    mode: 'submit',
+    js: compile(referenceOf(l71)),
+    exports: l71.exports,
+    provides: l71.provides,
+    course: 'agent-harness',
+    hidden: courseHiddenFiles(l71),
+    timeMs: 5000,
+    checks: [
+      {
+        label: '7.1 customPolicy 拦截绝对路径 console.log',
+        src: `async (ctx) => {
+          const state = { mode: 'build' };
+          const verdict = ctx.exp.customPolicy.beforeToolCall(
+            { toolName: 'write', input: { path: '/workspace/billing/src/types.js', content: 'console.log(1);' } },
+            state,
+          );
+          ctx.expect(verdict && verdict.block === true && state.policyBlocks === 1, '绝对路径未触发 customPolicy：' + JSON.stringify({ verdict, state }));
+        }`,
+      },
+    ],
+  });
+  assert.equal(l71Sub.mode, 'submit');
+  if (l71Sub.mode === 'submit') assert.equal(l71Sub.results[0].ok, true, l71Sub.results[0].error?.message);
+
+  // 5. 平台提供版 moduleTests（harness/runtime.ts）
+  const rtOut = await runLesson({
+    mode: 'run',
+    js: compile(`async function main() {
+      const res = await moduleTests.afterToolCall({
+        toolName: "edit",
+        input: { path: "/workspace/billing/src/price.js" },
+        output: "edited",
+        isError: false,
+      });
+      console.log(JSON.stringify(res));
+    }`),
+    exports: ['main'],
+    provides: ['moduleTests'],
+    course: 'agent-harness',
+    timeMs: 5000,
+  });
+  assert.equal(rtOut.mode, 'run');
+  if (rtOut.mode === 'run') {
+    assert.equal(rtOut.error, null);
+    const res = JSON.parse(rtOut.logs.map((l) => l.t).join(''));
+    assert.equal(res?.isError, false);
+    assert.match(String(res?.output), /test\/price\.test\.js/);
+  }
+});

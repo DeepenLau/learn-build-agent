@@ -37,6 +37,7 @@ export const harnessChapter1: Record<string, LessonData> = {
     file: 'module-tests.ts',
     provides: [
       'fs',
+      'path',
       'readTool',
       'writeTool',
       'editTool',
@@ -47,12 +48,16 @@ export const harnessChapter1: Record<string, LessonData> = {
     exports: ['main', 'moduleTests', 'findTestFile'],
     realCap: 10,
     starter: `import fs from "node:fs";
+import path from "node:path";
 
 // 已提供：readTool、writeTool、editTool、runCommand()、agentLoop()、createHarness()
 
 // 已写好：把 src/x.js 或 test/x.test.js 映射到对应的模块测试文件
 function findTestFile(filePath: string): string | null {
-  const rel = String(filePath || "").replace(/^\\.\\//, "");
+  const rel = path.relative(
+    process.cwd(),
+    path.resolve(String(filePath || "")),
+  );
   if (rel.startsWith("test/") && rel.endsWith(".test.js")) {
     return fs.existsSync(rel) ? rel : null;
   }
@@ -96,12 +101,16 @@ async function main() {
 }
 `,
     practice: `import fs from "node:fs";
+import path from "node:path";
 
 // 已提供：readTool、writeTool、editTool、runCommand()、agentLoop()、createHarness()
 
 // 已写好：把 src/x.js 或 test/x.test.js 映射到对应的模块测试文件
 function findTestFile(filePath: string): string | null {
-  const rel = String(filePath || "").replace(/^\\.\\//, "");
+  const rel = path.relative(
+    process.cwd(),
+    path.resolve(String(filePath || "")),
+  );
   if (rel.startsWith("test/") && rel.endsWith(".test.js")) {
     return fs.existsSync(rel) ? rel : null;
   }
@@ -315,6 +324,7 @@ async function main() {
     file: 'stop-gate.ts',
     provides: [
       'fs',
+      'path',
       'readTool',
       'writeTool',
       'editTool',
@@ -325,6 +335,7 @@ async function main() {
     exports: ['main', 'stopGate'],
     realCap: 16,
     starter: `import fs from "node:fs";
+import path from "node:path";
 
 // 已提供：readTool、writeTool、editTool、runCommand()、agentLoop()、createHarness()
 
@@ -340,7 +351,10 @@ const moduleTests = {
     if (event.toolName !== "edit" && event.toolName !== "write") {
       return undefined;
     }
-    const rel = String(event.input.path || "").replace(/^\\.\\//, "");
+    const rel = path.relative(
+      process.cwd(),
+      path.resolve(String(event.input.path || "")),
+    );
     const m = rel.match(/^src\\/(.+)\\.js$/);
     const testFile =
       rel.startsWith("test/") && rel.endsWith(".test.js")
@@ -386,6 +400,7 @@ async function main() {
 }
 `,
     practice: `import fs from "node:fs";
+import path from "node:path";
 
 // 已提供：readTool、writeTool、editTool、runCommand()、agentLoop()、createHarness()
 
@@ -401,7 +416,10 @@ const moduleTests = {
     if (event.toolName !== "edit" && event.toolName !== "write") {
       return undefined;
     }
-    const rel = String(event.input.path || "").replace(/^\\.\\//, "");
+    const rel = path.relative(
+      process.cwd(),
+      path.resolve(String(event.input.path || "")),
+    );
     const m = rel.match(/^src\\/(.+)\\.js$/);
     const testFile =
       rel.startsWith("test/") && rel.endsWith(".test.js")

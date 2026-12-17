@@ -652,7 +652,7 @@ export const HARNESS_RUNTIME = String.raw`
   };
 
   function findTestFile(filePath) {
-    var rel = String(filePath || '').replace(/^\.\//, '');
+    var rel = path.relative(CWD, path.resolve(String(filePath || '')));
     if (rel.indexOf('test/') === 0 && /\.test\.js$/.test(rel)) {
       return fs.existsSync(rel) ? rel : null;
     }

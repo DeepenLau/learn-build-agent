@@ -834,6 +834,7 @@ async function main() {
     file: 'harness-eval.ts',
     provides: [
       'fs',
+      'path',
       'createTools',
       'createOverlayFs',
       'readProjectFiles',
@@ -845,6 +846,7 @@ async function main() {
     exports: ['main', 'EVAL_TASKS', 'runTask', 'evaluateVariant'],
     realCap: 100,
     starter: `import fs from "node:fs";
+import path from "node:path";
 
 // 已提供：createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()
 
@@ -938,7 +940,10 @@ function createEvalHarness(overlay: any) {
       if (event.toolName !== "edit" && event.toolName !== "write") {
         return undefined;
       }
-      const rel = String(event.input?.path || "").replace(/^\\.\\//, "");
+      const rel = path.relative(
+        process.cwd(),
+        path.resolve(String(event.input?.path || "")),
+      );
       const m = rel.match(/^src\\/(.+)\\.js$/);
       if (!m) return undefined;
       const testFile = "test/" + m[1] + ".test.js";
@@ -1058,6 +1063,7 @@ async function main() {
 }
 `,
     practice: `import fs from "node:fs";
+import path from "node:path";
 
 // 已提供：createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()
 
@@ -1151,7 +1157,10 @@ function createEvalHarness(overlay: any) {
       if (event.toolName !== "edit" && event.toolName !== "write") {
         return undefined;
       }
-      const rel = String(event.input?.path || "").replace(/^\\.\\//, "");
+      const rel = path.relative(
+        process.cwd(),
+        path.resolve(String(event.input?.path || "")),
+      );
       const m = rel.match(/^src\\/(.+)\\.js$/);
       if (!m) return undefined;
       const testFile = "test/" + m[1] + ".test.js";
