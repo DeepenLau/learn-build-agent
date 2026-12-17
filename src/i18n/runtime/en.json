@@ -1896,7 +1896,6 @@
     "explorer.maxSteps 应设为不超过 6 的正整数，当前是：{0}": "explorer.maxSteps should be a positive integer <= 6, got: {0}",
     "explorer.maxDepth 应设为 1，当前是：{0}": "explorer.maxDepth should be 1, got: {0}",
     "在 depth={0} 时再次派生 explorer 应抛出超深错误，实际被放行了。": "Spawning explorer at depth={0} should throw a max-depth error, but it was allowed.",
-    "父 Agent 的工具里还有 {0}，真实模型可能绕过 spawn_agent 自己读文件；父 Agent 只保留 spawnAgentTool。": "Parent agent still has {0} in its tools, so a real model can skip spawn_agent and read files itself; give the parent only spawnAgentTool.",
     "explorer 收到了越权工具：{0}": "explorer received disallowed tools: {0}",
     "子 Agent 轨迹应带上角色 explorer，实际是：{0}": "Child trace steps should carry role \"explorer\", got: {0}",
     "不应出现孙子 Agent，实际记录到 {0} 轮更深层请求。": "No grandchild agent should run, but {0} deeper model requests were recorded.",

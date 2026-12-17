@@ -3946,7 +3946,6 @@
     "为每个子 Agent 建独立的 AbortController，把父级取消传播下去": "Crea un AbortController por subagente y propaga la cancelación del padre",
     "派出子 Agent 时才开始计时，按父 Agent 第 1 轮耗时估算，让取消落在子 Agent 运行途中": "El temporizador arranca solo al despachar los subagentes y se calcula con el primer turno del padre, para que la cancelación llegue a mitad de ejecución",
     "并行启动所有子 Agent，把父级 signal 传给每一个子任务": "Lanza todos los subagentes en paralelo y pasa la señal padre a cada tarea",
-    "派出子 Agent 时才开始计时，按父 Agent 第 1 轮耗时估算，让取消落在子 Agent 运行途中": "El temporizador arranca solo al despachar los subagentes y se calcula con el primer turno del padre, para que la cancelación llegue a mitad de ejecución",
     "每轮开始前检查取消信号，已取消就立即停止": "Comprueba la señal antes de cada vuelta y detiene de inmediato si fue cancelada",
     "把 signal 传给流式模型请求，取消时立即中断": "Pasa signal a la petición en streaming para abortarla de inmediato",
     "把 signal 透传给工具，工具再传给子循环": "Reenvía signal a las herramientas para que puedan cancelar subbucles",

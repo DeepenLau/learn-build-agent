@@ -1896,7 +1896,6 @@
     "explorer.maxSteps 应设为不超过 6 的正整数，当前是：{0}": "explorer.maxSteps debe ser un entero positivo <= 6; actual: {0}",
     "explorer.maxDepth 应设为 1，当前是：{0}": "explorer.maxDepth debe ser 1; actual: {0}",
     "在 depth={0} 时再次派生 explorer 应抛出超深错误，实际被放行了。": "Lanzar explorer en depth={0} debe fallar por exceso de profundidad, pero se permitió.",
-    "父 Agent 的工具里还有 {0}，真实模型可能绕过 spawn_agent 自己读文件；父 Agent 只保留 spawnAgentTool。": "El agente padre aún tiene {0} entre sus herramientas, así que un modelo real puede saltarse spawn_agent y leer archivos por su cuenta; deja al padre solo con spawnAgentTool.",
     "explorer 收到了越权工具：{0}": "explorer recibió herramientas no autorizadas: {0}",
     "子 Agent 轨迹应带上角色 explorer，实际是：{0}": "La traza del subagente debe llevar el rol explorer; actual: {0}",
     "不应出现孙子 Agent，实际记录到 {0} 轮更深层请求。": "No debe ejecutarse ningún subagente nieto, pero se registraron {0} turnos más profundos.",

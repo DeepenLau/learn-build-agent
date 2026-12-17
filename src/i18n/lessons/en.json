@@ -3946,7 +3946,6 @@
     "为每个子 Agent 建独立的 AbortController，把父级取消传播下去": "Create a per-child AbortController and propagate parent cancellation",
     "派出子 Agent 时才开始计时，按父 Agent 第 1 轮耗时估算，让取消落在子 Agent 运行途中": "Start the timer only when children are dispatched, sized from the parent's first turn so the cancel lands mid-run",
     "并行启动所有子 Agent，把父级 signal 传给每一个子任务": "Start all child agents in parallel and forward the parent signal to each",
-    "派出子 Agent 时才开始计时，按父 Agent 第 1 轮耗时估算，让取消落在子 Agent 运行途中": "Start the timer only when children are dispatched, sized from the parent's first turn so the cancel lands mid-run",
     "每轮开始前检查取消信号，已取消就立即停止": "Check the abort signal before each round and stop immediately if aborted",
     "把 signal 传给流式模型请求，取消时立即中断": "Pass signal to the streaming request so abort cancels it immediately",
     "把 signal 透传给工具，工具再传给子循环": "Forward signal to tools so they can cancel child loops",
