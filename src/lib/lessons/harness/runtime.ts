@@ -995,7 +995,7 @@ export const HARNESS_RUNTIME = String.raw`
     async function runReview(reqText, diff) {
       var child = await agentLoop({
         tools: [],
-        instructions: HT('extReviewerInstructions', null, '你是代码审查子 Agent，只输出 JSON：{"pass": boolean, "issues": string[]}。'),
+        instructions: HT('extReviewerInstructions', null, '你是代码审查子 Agent，只输出 JSON：{"pass": boolean, "issues": string[]}。只把不满足需求或会导致错误的问题写进 issues 并返回 pass: false；没有这类问题就返回 pass: true 和空数组，可选的改进建议不要写。'),
         input: [{ role: 'user', content: HT('extReviewerUserMsg', { requirement: reqText, diff: diff }, '需求：\n' + reqText + '\n\n合并后的 diff：\n' + diff) }],
         maxSteps: 1,
         role: 'reviewer'
@@ -1032,7 +1032,7 @@ export const HARNESS_RUNTIME = String.raw`
         if (tests.fail > 0) {
           issues.push(HT('extReviewTestsFailed', { output: tests.output.trim() }, '全量测试未通过：\n' + tests.output.trim()));
         }
-        if (verdict.pass && tests.fail === 0 && issues.length === 0) return undefined;
+        if (verdict.pass && tests.fail === 0) return undefined;
         return {
           block: true,
           reason: HT('extReviewBlocked', { issues: issues.join('\n- ') }, '独立审查或测试未通过，请修复后重试：\n- ' + issues.join('\n- '))

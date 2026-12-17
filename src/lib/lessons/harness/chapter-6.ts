@@ -1245,7 +1245,7 @@ async function runReview(
   const child = await agentLoop({
     tools: [],
     instructions:
-      '你是代码审查子 Agent，只输出 JSON：{"pass": boolean, "issues": string[]}。',
+      '你是代码审查子 Agent，只输出 JSON：{"pass": boolean, "issues": string[]}。只把不满足需求或会导致错误的问题写进 issues 并返回 pass: false；没有这类问题就返回 pass: true 和空数组，可选的改进建议不要写。',
     input: [
       ...parentInput,
       {
@@ -1358,8 +1358,9 @@ async function runReview(requirement: string, diff: string) {
   // 用干净上下文启动审查子 Agent，只提供需求与合并后的 diff
   const child = await agentLoop({
     tools: [],
+    // 写清 pass 的标准：只有必须修的问题才算不通过，避免把可选建议当成打回理由
     instructions:
-      '你是代码审查子 Agent，只输出 JSON：{"pass": boolean, "issues": string[]}。',
+      '你是代码审查子 Agent，只输出 JSON：{"pass": boolean, "issues": string[]}。只把不满足需求或会导致错误的问题写进 issues 并返回 pass: false；没有这类问题就返回 pass: true 和空数组，可选的改进建议不要写。',
 @@    input: [
 @@      {
 @@        role: "user",
@@ -1405,7 +1406,7 @@ function createReviewGate(
 @@      if (tests.fail > 0) {
 @@        issues.push("全量测试未通过：\\n" + tests.output.trim());
 @@      }
-@@      if (verdict.pass && tests.fail === 0 && issues.length === 0) {
+@@      if (verdict.pass && tests.fail === 0) {
 @@        return undefined;
 @@      }
 @@      return {
@@ -1628,7 +1629,7 @@ async function main() {
       {
         name: '只看审查 pass，没结合 runProjectTests() 的真实测试结果',
         replace: [
-          'const tests = runProjectTests();\n      const issues = [...verdict.issues];\n      if (!verdict.pass && issues.length === 0) {\n        issues.push("代码审查未通过，请对照需求检查改动");\n      }\n      if (tests.fail > 0) {\n        issues.push("全量测试未通过：\\n" + tests.output.trim());\n      }\n      if (verdict.pass && tests.fail === 0 && issues.length === 0) {\n        return undefined;\n      }',
+          'const tests = runProjectTests();\n      const issues = [...verdict.issues];\n      if (!verdict.pass && issues.length === 0) {\n        issues.push("代码审查未通过，请对照需求检查改动");\n      }\n      if (tests.fail > 0) {\n        issues.push("全量测试未通过：\\n" + tests.output.trim());\n      }\n      if (verdict.pass && tests.fail === 0) {\n        return undefined;\n      }',
           'const issues = [...verdict.issues];\n      if (verdict.pass) {\n        return undefined;\n      }',
         ],
         fails: '审查返回 pass: true 但全量测试失败时，不会结束运行',
