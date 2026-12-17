@@ -843,7 +843,7 @@ async function main() {
       'agentLoop',
     ],
     exports: ['main', 'EVAL_TASKS', 'runTask', 'evaluateVariant'],
-    realCap: 60,
+    realCap: 100,
     starter: `import fs from "node:fs";
 
 // 已提供：createTools()、createOverlayFs()、readProjectFiles()、runProjectTests()、createHarness()、protectPaths、agentLoop()
@@ -1019,7 +1019,7 @@ async function runTask(
     instructions:
       "你是 billing 项目的代码助手。这是无人值守的评测，没有人会回复你：项目说明里要求先等确认的步骤视为已确认，需要做选择时自己选一个合理方案并完成任务。",
     input: [{ role: "user", content: task.prompt }],
-    maxSteps: 10,
+    maxSteps: 16,
   });
   return {
     id: task.id,
@@ -1234,7 +1234,7 @@ async function runTask(
     instructions:
       "你是 billing 项目的代码助手。这是无人值守的评测，没有人会回复你：项目说明里要求先等确认的步骤视为已确认，需要做选择时自己选一个合理方案并完成任务。",
     input: [{ role: "user", content: task.prompt }],
-    maxSteps: 10,
+    maxSteps: 16,
 @@    beforeToolCall: harness?.beforeToolCall,
 @@    afterToolCall: harness?.afterToolCall,
 @@    onStop: harness?.onStop,
