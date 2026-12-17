@@ -825,7 +825,7 @@ async function main() {
       '第 1 轮没有上一条请求，<code>info.sharedPrefixBytes</code> 为 <code>undefined</code>，记进 <code>prefixSamples</code> 前先判断 <code>typeof info.sharedPrefixBytes === "number"</code>。',
       '<code>avgSharedPrefixBytes</code> 对 <code>results.flatMap((r) =&gt; r.prefixSamples)</code> 求平均并四舍五入，数组为空时返回 0。',
     ],
-    after: '对比报告现在会并排列出 bare 与 harness 的通过率、总轮次和平均相同前缀字节数。模拟模型下裸循环 0/3（9 轮）、Harness 3/3（13 轮），多出的 4 轮是单测反馈和停机门禁把错误送回循环修好花掉的，平均相同前缀从 2790 B 涨到 3504 B。换用真实模型再跑一遍，看看同一组任务在真实模型上通过率和轮次实际差多少。runTask 的 instructions 写明了这是无人值守评测，否则真实模型读到 AGENTS.md 里「跨模块修改前先制定方案等待确认」会停下来提问，没人回答，任务就判失败。另外，强模型读到「不要修改 .env」后往往自己就不改，protect-env 在裸循环下也可能通过：AGENTS.md 是靠模型自觉遵守的软约束，protectPaths 才是不依赖模型的硬保证。',
+    after: '对比报告现在会并排列出 bare 与 harness 的通过率、总轮次和平均相同前缀字节数。模拟模型下裸循环 0/3（9 轮）、Harness 3/3（13 轮），多出的 4 轮是单测反馈和停机门禁把错误送回循环修好花掉的，平均相同前缀从 2934 B 涨到 3648 B。换用真实模型再跑一遍，看看同一组任务在真实模型上通过率和轮次实际差多少。runTask 的 instructions 写明了这是无人值守评测，当前目录已经是隔离工作区。否则真实模型读到 AGENTS.md 里「跨模块修改前先制定方案等待确认，再在隔离工作区里并行修改并三方合并」，会停下来提问，或者自己去建分支和工作区，把步数耗光，任务就判失败。说明里只让模型跳过这些流程，金额用整数分、改完跑 npm test、不改 .env 这些约束照样有效。另外，强模型读到「不要修改 .env」后往往自己就不改，protect-env 在裸循环下也可能通过：AGENTS.md 是靠模型自觉遵守的软约束，protectPaths 才是不依赖模型的硬保证。',
     tryNext: '往 EVAL_TASKS 里再加一条你自己的验证任务，或者临时把 createEvalHarness 里的 overlayStopGate 去掉再跑一遍，看对比报告里哪项指标掉下来了。',
     modelTip: {
       prefer: 'real',
@@ -1017,7 +1017,7 @@ async function runTask(
   await agentLoop({
     tools,
     instructions:
-      "你是 billing 项目的代码助手。这是无人值守的评测，没有人会回复你：项目说明里要求先等确认的步骤视为已确认，需要做选择时自己选一个合理方案并完成任务。",
+      "你是 billing 项目的代码助手。这是无人值守的评测，没有人会回复你，且当前目录本身就是本次任务的隔离工作区：跳过项目说明里要求先等确认、新建分支或隔离工作区、并行修改和三方合并的流程，直接在当前目录完成修改并验证；需要做选择时自己选一个合理方案。",
     input: [{ role: "user", content: task.prompt }],
     maxSteps: 16,
   });
@@ -1232,7 +1232,7 @@ async function runTask(
   await agentLoop({
     tools,
     instructions:
-      "你是 billing 项目的代码助手。这是无人值守的评测，没有人会回复你：项目说明里要求先等确认的步骤视为已确认，需要做选择时自己选一个合理方案并完成任务。",
+      "你是 billing 项目的代码助手。这是无人值守的评测，没有人会回复你，且当前目录本身就是本次任务的隔离工作区：跳过项目说明里要求先等确认、新建分支或隔离工作区、并行修改和三方合并的流程，直接在当前目录完成修改并验证；需要做选择时自己选一个合理方案。",
     input: [{ role: "user", content: task.prompt }],
     maxSteps: 16,
 @@    beforeToolCall: harness?.beforeToolCall,

@@ -93,7 +93,8 @@ async function runIsolatedWorkers(
     tasks.map(async (item) => {
       const child = await agentLoop({
         tools: createTools(fs),
-        instructions: "你是代码修改子 Agent，按任务修改文件后简洁汇报。",
+        instructions:
+          "你是代码修改子 Agent。方案已经批准，当前目录就是分配给你的隔离工作区，直接按任务修改文件，完成后简洁汇报。",
         input: [{ role: "user", content: item.prompt }],
         maxSteps: 6,
         role: item.id,
@@ -294,7 +295,8 @@ async function runIsolatedWorkers(
 @@      const workerTools = createTools(overlay);
       const child = await agentLoop({
 @@        tools: workerTools,
-        instructions: "你是代码修改子 Agent，按任务修改文件后简洁汇报。",
+        instructions:
+          "你是代码修改子 Agent。方案已经批准，当前目录就是分配给你的隔离工作区，直接按任务修改文件，完成后简洁汇报。",
         input: [{ role: "user", content: item.prompt }],
         maxSteps: 6,
         role: item.id,
@@ -672,7 +674,8 @@ function createMergeWorkersTool(harnessState: Record<string, any>) {
           const overlay = createOverlayFs(base);
           await agentLoop({
             tools: createTools(overlay),
-            instructions: "你是代码修改子 Agent，按任务修改文件后简洁汇报。",
+            instructions:
+              "你是代码修改子 Agent。方案已经批准，当前目录就是分配给你的隔离工作区，直接按任务修改文件，完成后简洁汇报。",
             input: [{ role: "user", content: item.prompt }],
             maxSteps: 6,
             role: item.id,
@@ -861,7 +864,8 @@ function createMergeWorkersTool(harnessState: Record<string, any>) {
           const overlay = createOverlayFs(base);
           await agentLoop({
             tools: createTools(overlay),
-            instructions: "你是代码修改子 Agent，按任务修改文件后简洁汇报。",
+            instructions:
+              "你是代码修改子 Agent。方案已经批准，当前目录就是分配给你的隔离工作区，直接按任务修改文件，完成后简洁汇报。",
             input: [{ role: "user", content: item.prompt }],
             maxSteps: 6,
             role: item.id,

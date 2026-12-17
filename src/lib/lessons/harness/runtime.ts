@@ -923,7 +923,7 @@ export const HARNESS_RUNTIME = String.raw`
           var overlay = createOverlayFs(base);
           await agentLoop({
             tools: platform.createTools(overlay),
-            instructions: HT('extWorkerInstructions', null, '你是代码修改子 Agent，按任务修改文件后简洁汇报。'),
+            instructions: HT('extWorkerInstructions', null, '你是代码修改子 Agent。方案已经批准，当前目录就是分配给你的隔离工作区，直接按任务修改文件，完成后简洁汇报。'),
             input: [{ role: 'user', content: item.prompt }],
             maxSteps: 6,
             role: item.id
