@@ -454,3 +454,21 @@ test('共享平台接受调用方传入的 cwd、t 和 kw，不硬编码 shop �
   const res = (out as Extract<RunOutcome, { mode: 'submit' }>).results[0];
   assert.equal(res.ok, true, res.error?.message);
 });
+
+test('不支持的 node 用法返回明确提示，不误报 command not found', async () => {
+  const [evalCmd, scriptCmd, bareCmd, verCmd, testCmd] = await shell([
+    'node -e "console.log(1)"',
+    'node script.js',
+    'node',
+    'node -v',
+    'node --test test/price.test.js',
+  ]);
+  for (const r of [evalCmd, scriptCmd, bareCmd]) {
+    assert.equal(r.exitCode, 1, `不支持的 node 命令应返回退出码 1，实际：${JSON.stringify(r)}`);
+    assert.doesNotMatch(r.output, /command not found/i);
+    assert.match(r.output, /node --test/);
+    assert.match(r.output, /npm test/);
+  }
+  assert.deepEqual(verCmd, { output: 'v22.11.0\n', exitCode: 0 });
+  assert.match(testCmd.output, /test\/price\.test\.js/);
+});

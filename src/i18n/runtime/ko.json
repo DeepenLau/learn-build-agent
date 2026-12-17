@@ -315,6 +315,7 @@
       "gitDeleted": "삭제됨:    ",
       "shellTimeoutUsage": "timeout: 사용법: timeout SECONDS COMMAND",
       "shellFindUnsupported": "find: {action} 옵션은 모의 셸에서 지원하지 않습니다",
+      "shellNodeUnsupported": "node: 강의의 모의 셸은 node --test, node -v / --version, node server.js(존재하는 경우)만 지원하며 임의 스크립트나 -e는 지원하지 않습니다. 대신 npm test 또는 node --test를 사용하세요.",
       "shellNoProcess": "bash: {cmd}: 해당 프로세스가 없습니다",
       "gitOnBranch": "현재 브랜치 main",
       "gitAhead": "브랜치가 'origin/main'보다 {ahead}개의 커밋만큼 앞서 있습니다.",

@@ -315,6 +315,7 @@
       "gitDeleted": "deleted:    ",
       "shellTimeoutUsage": "timeout: usage: timeout SECONDS COMMAND",
       "shellFindUnsupported": "find: {action} is not implemented in the simulated shell",
+      "shellNodeUnsupported": "node: the course's simulated shell only supports node --test, node -v / --version, and node server.js (when present); arbitrary scripts and -e are not supported. Use npm test or node --test instead.",
       "shellNoProcess": "bash: {cmd}: no such process",
       "gitOnBranch": "On branch main",
       "gitAhead": "Your branch is ahead of 'origin/main' by {ahead} commit(s).",

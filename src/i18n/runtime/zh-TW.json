@@ -315,6 +315,7 @@
       "gitDeleted": "已刪除：   ",
       "shellTimeoutUsage": "timeout: 用法：timeout SECONDS COMMAND",
       "shellFindUnsupported": "find: 模擬 shell 未實作 {action}",
+      "shellNodeUnsupported": "node: 課程的模擬 shell 只支援 node --test、node -v / --version 與 node server.js（若專案中有 server.js），不支援執行任意腳本或 -e；請改用 npm test 或 node --test",
       "shellNoProcess": "bash: {cmd}: 沒有這個行程",
       "gitOnBranch": "位於分支 main",
       "gitAhead": "您的分支領先 'origin/main' 共 {ahead} 個提交。",

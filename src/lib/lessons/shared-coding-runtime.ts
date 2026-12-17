@@ -642,6 +642,7 @@ export const SHARED_CODING_RUNTIME = String.raw`
           if (c === 'npm' && a[1] === 'run' && a[2] === 'build') return bad(buildLines.join('\n') + '\n', 1);
           if (c === 'npm' && a[1] === 'run' && a[2] === 'dev') return { forever: '> ' + projectName + '@1.0.0 dev\n> node server.js\n\n' + serverStarted + '3000\n' };
           if (c === 'node' && /^(\.\/)?server(\.js)?$/.test(a[1] || '') && view.isFile(CWD + '/server.js')) return { forever: serverStarted + '3000\n' };
+          if (c === 'node') return bad(T('shellNodeUnsupported', null, 'node: 课程的模拟 shell 只支持 node --test、node -v / --version 与 node server.js（如果项目里有 server.js），不支持执行任意脚本或 -e；请改用 npm test 或 node --test') + '\n', 1);
           if (c === 'git') {
             if (a[1] === '-C') a.splice(1, 2);
             if (a[1] === 'status') {

@@ -315,6 +315,7 @@
       "gitDeleted": "削除済み：     ",
       "shellTimeoutUsage": "timeout: 使い方：timeout SECONDS COMMAND",
       "shellFindUnsupported": "find: {action} はモックシェルでは未実装です",
+      "shellNodeUnsupported": "node: コースのモックシェルが対応しているのは node --test、node -v / --version、および node server.js（存在する場合）のみで、任意のスクリプトや -e は非対応です。代わりに npm test または node --test を使ってください。",
       "shellNoProcess": "bash: {cmd}: 該当するプロセスがありません",
       "gitOnBranch": "ブランチ main",
       "gitAhead": "このブランチは 'origin/main' より {ahead} コミット進んでいます。",

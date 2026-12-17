@@ -315,6 +315,7 @@
       "gitDeleted": "eliminado:     ",
       "shellTimeoutUsage": "timeout: uso: timeout SEGUNDOS COMANDO",
       "shellFindUnsupported": "find: {action} no está implementado en la shell simulada",
+      "shellNodeUnsupported": "node: la shell simulada del curso solo admite node --test, node -v / --version y node server.js (cuando existe); no admite scripts arbitrarios ni -e. Usa npm test o node --test en su lugar.",
       "shellNoProcess": "bash: {cmd}: no existe tal proceso",
       "gitOnBranch": "En la rama main",
       "gitAhead": "Tu rama está adelantada a 'origin/main' por {ahead} commit(s).",
