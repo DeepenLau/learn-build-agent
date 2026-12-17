@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { compileLesson } from '../src/lib/lessons/compile';
-import { readEvents, resolveEndpoint, testConnection, withOutputText, type RealModelConfig } from '../src/lib/lessons/real-model';
+import { readEvents, realRunMs, REAL_CALL_CAP, resolveEndpoint, testConnection, withOutputText, type RealModelConfig } from '../src/lib/lessons/real-model';
 import { runLesson, type RunOutcome } from '../src/lib/lessons/runner';
 import { LESSON_MODEL, swapModel } from '../src/lib/lessons/model-name';
 
@@ -49,6 +49,13 @@ const sse = (events: unknown[], chunkSize = 7) => {
     },
   });
 };
+
+test('真实模型运行时限至少 60 秒，请求上限高的课按每次 4 秒放宽', () => {
+  assert.equal(realRunMs(), 60_000);
+  assert.equal(realRunMs(REAL_CALL_CAP), 60_000);
+  assert.equal(realRunMs(15), 60_000);
+  assert.equal(realRunMs(60), 240_000);
+});
 
 test('服务地址换成 /responses 地址：要求 https，本机服务可以用 http', () => {
   assert.deepEqual(resolveEndpoint(''), { url: 'https://api.openai.com/v1/responses', host: 'api.openai.com' });

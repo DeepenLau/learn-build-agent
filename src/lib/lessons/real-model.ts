@@ -18,6 +18,9 @@ export const BASE_URL_PRESETS = [
 /** 一次运行默认最多请求几次真实模型，防止循环写错时一直扣费。步骤多的课在课时数据里用 realCap 放宽。 */
 export const REAL_CALL_CAP = 6;
 
+/** 用真实模型「运行」的时限：至少 60 秒，并按每次请求 4 秒随 realCap 放宽，请求多的课不会在跑完前被停掉。 */
+export const realRunMs = (cap: number = REAL_CALL_CAP) => Math.max(60_000, cap * 4_000);
+
 const MAX_BODY = 256 * 1024;
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 

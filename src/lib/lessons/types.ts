@@ -126,6 +126,7 @@ export interface LessonData {
   /**
    * 用真实模型「运行」时，这一课最多请求几次模型，不填就是 REAL_CALL_CAP。
    * 至少留出参考实现在模拟模型下请求次数的两倍：真实模型常常多拆一步、多调一次工具。
+   * 运行时限也按它放宽，见 realRunMs。
    */
   realCap?: number;
   /**

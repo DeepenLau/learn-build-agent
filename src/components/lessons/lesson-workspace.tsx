@@ -26,6 +26,7 @@ import { LESSON_MODEL, swapModel } from '@/lib/lessons/model-name';
 import { parsePractice, progressOf, type PendingLine } from '@/lib/lessons/practice';
 import { providedPreviews } from '@/lib/lessons/provided';
 import { courseAddedPaths, courseDisplayPath, courseHiddenFiles, courseProjectCwd, hasProjectFiles } from '@/lib/lessons/project-files';
+import { realRunMs } from '@/lib/lessons/real-model';
 import { harnessSnapshots, harnessTabBadge } from '@/lib/lessons/harness-view';
 import { sessionSnapshots } from '@/lib/lessons/session-view';
 import { afterRunFiles, resolveProjectPath, startFiles } from '@/lib/lessons/coding/project-view';
@@ -41,7 +42,7 @@ import { HarnessPanel } from './harness-panel';
 import { SessionPanel } from './session-panel';
 import { ResultPanel, type ResultTab, type RunView } from './result-panel';
 
-const RUN_MS = 3000, SUBMIT_MS = 10_000, REAL_RUN_MS = 60_000;
+const RUN_MS = 3000, SUBMIT_MS = 10_000;
 const writeState = (lesson: Lesson, prev: SavedLesson): SavedLesson => {
   const { text, pending } = parsePractice(lesson.practice);
   return { ...prev, phase: 'write', code: text, pending, formatted: false, version: practiceVersion(lesson.practice), model: undefined };
@@ -246,7 +247,7 @@ function Workspace({
       exports: lesson.exports,
       provides: lesson.provides,
       course: lesson.course,
-      timeMs: mode === 'run' ? (real ? REAL_RUN_MS : RUN_MS) : SUBMIT_MS,
+      timeMs: mode === 'run' ? (real ? realRunMs(lesson.realCap) : RUN_MS) : SUBMIT_MS,
       real: real && realConfig ? { config: realConfig, cap: lesson.realCap } : undefined,
       hidden: courseHiddenFiles(lesson),
       checks: mode === 'submit' ? lesson.checks.map((c) => ({ label: c.label, src: c.src ?? c.test.toString() })) : undefined,
