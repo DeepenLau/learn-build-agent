@@ -3435,7 +3435,7 @@
         "goal": "把父 Agent 與所有子 Agent 的 token 用量與相同前綴位元組數彙總到同一份帳本，並在總預算耗盡時中止全部迴圈。",
         "body": [
           "前置：本課第 4.1 課（保持請求前綴穩定）與第 5.3 課（並行派發與取消傳播）。第 5 章把探索任務派給並行子 Agent 後，父對話變短了，但子 Agent 的模型呼叫照樣扣費。",
-          "pi 的 <code>subagent</code> 擴充範例在 README 裡寫明了這個局限：子 Agent 的用量只顯示在工具的 <code>details</code> 裡，沒有彙總進父工作階段總計。只看父工作階段帳單，一次任務像只花了兩三百 token，實際幾個子 Agent 已經消耗了好幾倍，父層的預算上限也攔不住它們。",
+          "pi 的 <code>subagent</code> 擴充範例在 README 裡寫明了這個局限：子 Agent 的用量只顯示在工具的 <code>details</code> 裡，沒有彙總進父工作階段總計。只看父工作階段帳單，一次任務像只花了兩三百 token，實際幾個子 Agent 已經消耗了好幾倍，父層的預算上限也攔不住它們。pi 1.8.0 起提供了 <code>pi.appendUsage()</code>，擴充可以把子 Agent 的用量寫進父工作階段總計；但它只負責記帳，超額時讓父子迴圈一起停下，還要靠共享的取消訊號，這正是本課要做的。",
           "先點「執行起始程式碼」。預算上限 <code>TOKEN_BUDGET</code> 設在 <code>1000</code>，但起點裡的 <code>spawn_parallel</code> 既沒把 <code>onResponse</code>（<code>agentLoop</code> 每輪模型回應後呼叫一次的回呼，參數裡帶著這一輪的 <code>usage</code>）傳給子迴圈，也沒傳取消訊號；<code>createBudgetTracker</code> 只累加了 <code>totalTokens</code>，沒記分 Agent 明細、相同前綴與超額中止。執行後輸出只顯示 <code>285 / 1000（未超預算）</code>、<code>涉及 Agent 數：0</code>，切到「軌跡」展開 <code>spawn_parallel</code> 卻能看到兩個子 Agent 跑滿了全部 6 輪。",
           "把同一份 <code>tracker</code> 接到父迴圈和每個子迴圈上：每一輪的用量都記進同一本帳，並依 Agent 分開列出；總量一超過預算，就透過共用的 <code>signal</code> 讓執行中的子 Agent 和父迴圈一起停下。"
         ],

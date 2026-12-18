@@ -1446,7 +1446,7 @@ async function main() {
     goal: '把父 Agent 与所有子 Agent 的 token 用量和相同前缀字节数汇总到同一份账本，并在总预算耗尽时中止全部循环。',
     body: [
       '前置：本课第 4.1 课（保持请求前缀稳定）与第 5.3 课（并行派发与取消传播）。第 5 章把探索任务派给并行子 Agent 后，父对话变短了，但子 Agent 的模型调用照样扣费。',
-      'pi 的 <code>subagent</code> 扩展示例在 README 里写明了这个局限：子 Agent 的用量只显示在工具的 <code>details</code> 里，没有汇总进父会话总计。只看父会话账单，一次任务像只花了两三百 token，实际几个子 Agent 已经消耗了好几倍，父层的预算上限也拦不住它们。',
+      'pi 的 <code>subagent</code> 扩展示例在 README 里写明了这个局限：子 Agent 的用量只显示在工具的 <code>details</code> 里，没有汇总进父会话总计。只看父会话账单，一次任务像只花了两三百 token，实际几个子 Agent 已经消耗了好几倍，父层的预算上限也拦不住它们。pi 1.8.0 起提供了 <code>pi.appendUsage()</code>，扩展可以把子 Agent 的用量写进父会话总计；但它只负责记账，超额时让父子循环一起停下，还要靠共享的取消信号，这正是本课要做的。',
       '先点「运行起点代码」。预算上限 <code>TOKEN_BUDGET</code> 设在 <code>1000</code>，但起点里的 <code>spawn_parallel</code> 既没把 <code>onResponse</code>（<code>agentLoop</code> 每轮模型响应后调用一次的回调，参数里带着这一轮的 <code>usage</code>）传给子循环，也没传取消信号；<code>createBudgetTracker</code> 只累加了 <code>totalTokens</code>，没记分 Agent 明细、相同前缀和超额中止。运行后输出只显示 <code>285 / 1000（未超预算）</code>、<code>涉及 Agent 数：0</code>，切到「轨迹」展开 <code>spawn_parallel</code> 却能看到两个子 Agent 跑满了全部 6 轮。',
       '把同一份 <code>tracker</code> 接到父循环和每个子循环上：每一轮的用量都记进同一本账，并按 Agent 分开列出；总量一超预算，就通过共享的 <code>signal</code> 让运行中的子 Agent 和父循环一起停下。',
     ],
