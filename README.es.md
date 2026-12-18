@@ -32,8 +32,7 @@
   <a href="#soporte-multilingüe">Soporte multilingüe</a> ·
   <a href="#inicio-rápido">Inicio rápido</a> ·
   <a href="#comandos-frecuentes">Comandos frecuentes</a> ·
-  <a href="#estructura-del-proyecto">Estructura del proyecto</a> ·
-  <a href="#documentación-y-registros-de-decisiones">Documentación y registros de decisiones</a>
+  <a href="#estructura-del-proyecto">Estructura del proyecto</a>
 </p>
 
 <br />
@@ -282,17 +281,3 @@ pnpm exec tsx --test tests/i18n.test.ts
 ## Licencia
 
 Este proyecto se distribuye bajo la licencia [MIT License](LICENSE). Los avisos de derechos de autor de componentes y recursos open source de terceros figuran en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
----
-
-## Documentación y registros de decisiones
-
-- **Producto y diseño**: [PRODUCT.md](PRODUCT.md) · [DESIGN.md](DESIGN.md) · [GLOSSARY.md](GLOSSARY.md)
-- **Registros de decisiones de arquitectura (ADR)**:
-  - [ADR 0001: Práctica de curso en local](docs/adr/0001-local-course-practice.md)
-  - [ADR 0002: Práctica de curso en el navegador](docs/adr/0002-browser-course-practice.md)
-  - [ADR 0003: Credenciales temporales de modelo y conexión directa desde navegador](docs/adr/0003-transient-model-credentials.md)
-  - [ADR 0006: Decisiones del modelo y validación en código](docs/adr/0006-model-decisions-and-program-validation.md)
-  - [ADR 0007: Puntos de control duraderos de tareas](docs/adr/0007-durable-task-checkpoints.md)
-  - [ADR 0010: Lecciones interactivas de un solo archivo](docs/adr/0010-single-file-type-along-lessons.md)
-  - [ADR 0011: `transformContext` del Harness no sobrescribe el `input` persistente](docs/adr/0011-harness-transform-context-non-mutating.md)

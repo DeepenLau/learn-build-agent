@@ -32,8 +32,7 @@
   <a href="#다국어-지원">다국어 지원</a> ·
   <a href="#빠른-시작">빠른 시작</a> ·
   <a href="#자주-쓰는-명령어">자주 쓰는 명령어</a> ·
-  <a href="#프로젝트-구조">프로젝트 구조</a> ·
-  <a href="#문서-및-아키텍처-결정-기록">문서 및 아키텍처 결정 기록</a>
+  <a href="#프로젝트-구조">프로젝트 구조</a>
 </p>
 
 <br />
@@ -282,17 +281,3 @@ pnpm exec tsx --test tests/i18n.test.ts
 ## 라이선스
 
 이 프로젝트는 [MIT License](LICENSE)로 공개되어 있습니다. 서드파티 오픈소스 컴포넌트 및 에셋의 저작권 표시는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에서 확인할 수 있습니다.
-
----
-
-## 문서 및 아키텍처 결정 기록
-
-- **제품 및 디자인**: [PRODUCT.md](PRODUCT.md) · [DESIGN.md](DESIGN.md) · [GLOSSARY.md](GLOSSARY.md)
-- **아키텍처 결정 기록(ADR)**:
-  - [ADR 0001: 로컬 코스 실습](docs/adr/0001-local-course-practice.md)
-  - [ADR 0002: 브라우저 내 코스 실습](docs/adr/0002-browser-course-practice.md)
-  - [ADR 0003: 임시 모델 자격 증명 및 브라우저 직접 호출](docs/adr/0003-transient-model-credentials.md)
-  - [ADR 0006: 모델 결정과 프로그램 검증](docs/adr/0006-model-decisions-and-program-validation.md)
-  - [ADR 0007: 영속적 작업 체크포인트](docs/adr/0007-durable-task-checkpoints.md)
-  - [ADR 0010: 단일 파일 따라 쓰기 레슨](docs/adr/0010-single-file-type-along-lessons.md)
-  - [ADR 0011: Harness의 transformContext는 영구 input을 덮어쓰지 않음](docs/adr/0011-harness-transform-context-non-mutating.md)

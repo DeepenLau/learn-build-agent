@@ -32,8 +32,7 @@
   <a href="#多语言支持">多语言支持</a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="#常用命令">常用命令</a> ·
-  <a href="#项目结构">项目结构</a> ·
-  <a href="#文档与决策记录">文档与决策记录</a>
+  <a href="#项目结构">项目结构</a>
 </p>
 
 <br />
@@ -282,17 +281,3 @@ pnpm exec tsx --test tests/i18n.test.ts
 ## 许可证
 
 本项目基于 [MIT License](LICENSE) 开源；第三方开源组件与素材的版权归属说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-
----
-
-## 文档与决策记录
-
-- **产品与设计**：[PRODUCT.md](PRODUCT.md) · [DESIGN.md](DESIGN.md) · [GLOSSARY.md](GLOSSARY.md)
-- **架构决策记录（ADR）**：
-  - [ADR 0001：本地课程练习](docs/adr/0001-local-course-practice.md)
-  - [ADR 0002：浏览器内课程练习](docs/adr/0002-browser-course-practice.md)
-  - [ADR 0003：临时模型凭证与浏览器直连](docs/adr/0003-transient-model-credentials.md)
-  - [ADR 0006：模型决策与程序校验](docs/adr/0006-model-decisions-and-program-validation.md)
-  - [ADR 0007：持久化任务检查点](docs/adr/0007-durable-task-checkpoints.md)
-  - [ADR 0010：单文件跟写课时](docs/adr/0010-single-file-type-along-lessons.md)
-  - [ADR 0011：Harness 的 transformContext 不覆盖持久 input](docs/adr/0011-harness-transform-context-non-mutating.md)

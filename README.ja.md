@@ -32,8 +32,7 @@
   <a href="#多言語サポート">多言語サポート</a> ·
   <a href="#クイックスタート">クイックスタート</a> ·
   <a href="#よく使うコマンド">よく使うコマンド</a> ·
-  <a href="#プロジェクト構成">プロジェクト構成</a> ·
-  <a href="#ドキュメントと意思決定記録">ドキュメントと意思決定記録</a>
+  <a href="#プロジェクト構成">プロジェクト構成</a>
 </p>
 
 <br />
@@ -282,17 +281,3 @@ pnpm exec tsx --test tests/i18n.test.ts
 ## ライセンス
 
 本プロジェクトは [MIT License](LICENSE) のもとで公開されています。サードパーティ製オープンソースコンポーネントおよび素材の著作権表示は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) に記載しています。
-
----
-
-## ドキュメントと意思決定記録
-
-- **プロダクト＆設計**：[PRODUCT.md](PRODUCT.md) · [DESIGN.md](DESIGN.md) · [GLOSSARY.md](GLOSSARY.md)
-- **アーキテクチャ意思決定記録（ADR）**：
-  - [ADR 0001：ローカル環境でのコース演習](docs/adr/0001-local-course-practice.md)
-  - [ADR 0002：ブラウザ内でのコース演習](docs/adr/0002-browser-course-practice.md)
-  - [ADR 0003：一時モデル認証情報とブラウザからの直接呼び出し](docs/adr/0003-transient-model-credentials.md)
-  - [ADR 0006：モデル判断とプログラムによる検証](docs/adr/0006-model-decisions-and-program-validation.md)
-  - [ADR 0007：永続化タスクチェックポイント](docs/adr/0007-durable-task-checkpoints.md)
-  - [ADR 0010：単一ファイル写経型レッスン](docs/adr/0010-single-file-type-along-lessons.md)
-  - [ADR 0011：Harness の transformContext は永続 input を上書きしない](docs/adr/0011-harness-transform-context-non-mutating.md)

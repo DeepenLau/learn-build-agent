@@ -32,8 +32,7 @@
   <a href="#multilingual-support">Multilingual Support</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#common-commands">Common Commands</a> ·
-  <a href="#project-structure">Project Structure</a> ·
-  <a href="#documentation-and-adrs">Documentation &amp; ADRs</a>
+  <a href="#project-structure">Project Structure</a>
 </p>
 
 <br />
@@ -282,17 +281,3 @@ pnpm exec tsx --test tests/i18n.test.ts
 ## License
 
 This project is open-sourced under the [MIT License](LICENSE). Third-party open-source component and asset attributions are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
----
-
-## Documentation and ADRs
-
-- **Product & Design**: [PRODUCT.md](PRODUCT.md) · [DESIGN.md](DESIGN.md) · [GLOSSARY.md](GLOSSARY.md)
-- **Architecture Decision Records (ADRs)**:
-  - [ADR 0001: Local Course Practice](docs/adr/0001-local-course-practice.md)
-  - [ADR 0002: In-Browser Course Practice](docs/adr/0002-browser-course-practice.md)
-  - [ADR 0003: Transient Model Credentials & Browser-Direct Calls](docs/adr/0003-transient-model-credentials.md)
-  - [ADR 0006: Model Decisions & Program Validation](docs/adr/0006-model-decisions-and-program-validation.md)
-  - [ADR 0007: Durable Task Checkpoints](docs/adr/0007-durable-task-checkpoints.md)
-  - [ADR 0010: Single-File Type-Along Lessons](docs/adr/0010-single-file-type-along-lessons.md)
-  - [ADR 0011: Harness `transformContext` Does Not Overwrite Persistent Input](docs/adr/0011-harness-transform-context-non-mutating.md)
