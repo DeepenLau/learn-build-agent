@@ -68,7 +68,7 @@ const restore = (lesson: Lesson): SavedLesson => {
 
 const subscribeNoop = () => () => {};
 
-/** 进度存在 localStorage 里，服务端渲染时拿不到，所以工作区只在浏览器里渲染。 */
+/** 进度和编辑器状态存在 localStorage 里；服务端与水合首帧先输出完整课文和同位置占位栏，避免白屏并让爬虫直接索引课文。 */
 export function LessonWorkspace({
   courseId,
   lessonId,
@@ -91,7 +91,6 @@ export function LessonWorkspace({
   /** 本课是一章的第一课时，这一章要解决的问题；其余课时为 null。 */
   chapterProblem?: ChapterProblem | null;
 }) {
-  const { messages } = useI18n();
   const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const baseLesson = getLesson(courseId, lessonId);
   const lesson = useMemo(
@@ -99,8 +98,50 @@ export function LessonWorkspace({
     [baseLesson, translation, codeComments, codeStrings],
   );
   if (!lesson) return null;
-  if (!isClient) return <div className="flex h-dvh items-center justify-center text-sm text-muted-foreground">{messages.common.loadingLesson}</div>;
+  if (!isClient) return <LessonWorkspaceShell lesson={lesson} chapterProblem={chapterProblem} />;
   return <Workspace lesson={lesson} navItems={navItems} providedOverlay={providedOverlay} codeComments={codeComments} codeStrings={codeStrings} runtime={runtime} chapterProblem={chapterProblem} />;
+}
+
+/** 服务端预渲染壳：把正文放在与水合后一致的左栏（移动端在上），右侧编辑器与沙箱等客户端挂载。 */
+function LessonWorkspaceShell({
+  lesson,
+  chapterProblem,
+}: {
+  lesson: Lesson;
+  chapterProblem?: ChapterProblem | null;
+}) {
+  const { locale, messages } = useI18n();
+  const wm = messages.workspace;
+  const lessonOrder = courseData[lesson.course].order;
+  const index = lessonOrder.indexOf(lesson.id);
+  const prevId = lessonOrder[index - 1];
+  const nextId = lessonOrder[index + 1];
+  const href = (id: string) => lessonHref(lesson.course, id, locale);
+
+  return (
+    <div className="flex h-dvh flex-col bg-background text-foreground">
+      <header className="flex h-13 flex-none items-center gap-1 border-b px-2 sm:gap-2.5 sm:px-4">
+        <BrandHome locale={locale} compactLabel />
+        <span className="hidden min-w-0 flex-1 truncate text-sm text-muted-foreground md:block">
+          {lesson.chapter} / <span className="font-medium text-foreground">{lesson.num} {lesson.title}</span>
+        </span>
+        <span className="flex-1 md:hidden" />
+        <nav aria-label={wm.catalog} className="flex items-center gap-1 text-xs text-muted-foreground">
+          {prevId && <Link href={href(prevId)} className="sr-only">{wm.prevLesson}</Link>}
+          {nextId && <Link href={href(nextId)} className="sr-only">{wm.nextLesson}</Link>}
+          <Link href={catalogHref(lesson.course, locale)} className="sr-only">{wm.catalog}</Link>
+        </nav>
+      </header>
+      <main className="min-h-0 flex-1 overflow-auto lg:flex lg:overflow-hidden">
+        <div className="border-b lg:h-full lg:w-[40%] lg:min-w-[280px] lg:max-w-[60%] lg:flex-none lg:overflow-auto lg:border-e lg:border-b-0">
+          <LessonText lesson={lesson} chapterProblem={chapterProblem} />
+        </div>
+        <div className="flex min-h-[70dvh] flex-1 items-center justify-center text-sm text-muted-foreground lg:min-h-0">
+          {messages.common.loadingLesson}
+        </div>
+      </main>
+    </div>
+  );
 }
 
 function Workspace({
@@ -504,18 +545,35 @@ function Header({
   );
 }
 
-function LessonText({ lesson, chapterProblem, saved, guess, onGuess, onHint, nextId }: { lesson: Lesson; chapterProblem?: ChapterProblem | null; saved: SavedLesson; guess: number | null; onGuess: (i: number) => void; onHint: () => void; nextId?: string }) {
+function LessonText({
+  lesson,
+  chapterProblem,
+  saved,
+  guess = null,
+  onGuess,
+  onHint,
+  nextId,
+}: {
+  lesson: Lesson;
+  chapterProblem?: ChapterProblem | null;
+  saved?: SavedLesson;
+  guess?: number | null;
+  onGuess?: (i: number) => void;
+  onHint?: () => void;
+  nextId?: string;
+}) {
   const { locale, messages, t } = useI18n();
   const wm = messages.workspace;
   const p = lesson.predict;
   const graduation = lesson.course === 'build-agent' && lesson.id === 'graduation';
   const added = courseAddedPaths(lesson);
   const projectLink = useProjectLink();
+  const interactive = !!saved;
   return (
     <article className="px-7 pt-6 pb-10 text-sm leading-relaxed">
       <div className="text-xs text-muted-foreground">
         {lesson.chapter} · {lesson.num}
-        {chapterProblem && !chapterProblem.first && (
+        {interactive && chapterProblem && !chapterProblem.first && (
           <Popover>
             <PopoverTrigger
               openOnHover
@@ -531,7 +589,10 @@ function LessonText({ lesson, chapterProblem, saved, guess, onGuess, onHint, nex
           </Popover>
         )}
       </div>
-      <h1 className="mt-1 mb-3.5 text-2xl leading-snug font-medium tracking-tight">{lesson.title}</h1>
+      <h1 className="mt-1 mb-3.5 text-2xl leading-snug font-medium tracking-tight">
+        <span className="sr-only">{lesson.num} </span>
+        {lesson.title}
+      </h1>
       {chapterProblem?.first && (
         <p className="mb-3 text-[13px] text-muted-foreground">
           <span className="font-medium text-foreground">{wm.chapterProblemLabel}</span>{chapterProblem.text}
@@ -565,11 +626,15 @@ function LessonText({ lesson, chapterProblem, saved, guess, onGuess, onHint, nex
         <div className="my-4 rounded-lg border border-dashed px-3.5 py-3">
           <div className="mb-2 font-medium">{p.q}</div>
           <div className="flex flex-wrap gap-1.5">
-            {p.options.map((option, i) => (
-              <button key={option} type="button" onClick={() => onGuess(i)} className={cn('rounded-sm border px-3 py-1', guess === i ? 'border-primary bg-primary-soft text-primary-soft-foreground' : 'hover:bg-muted')}>{option}</button>
-            ))}
+            {p.options.map((option, i) =>
+              onGuess ? (
+                <button key={option} type="button" onClick={() => onGuess(i)} className={cn('rounded-sm border px-3 py-1', guess === i ? 'border-primary bg-primary-soft text-primary-soft-foreground' : 'hover:bg-muted')}>{option}</button>
+              ) : (
+                <span key={option} className="rounded-sm border px-3 py-1">{option}</span>
+              ),
+            )}
           </div>
-          {guess != null && (
+          {saved && guess != null && (
             <div className="mt-2.5 text-[13px]">
               {!saved.ran ? <span className="text-muted-foreground">{wm.predictRunHint}</span>
                 : <>{guess === p.answer ? <span className="text-role-agent">{wm.predictRight}</span> : <span className="text-status-amber">{wm.predictWrong}</span>}{' '}{p.reveal}</>}
@@ -589,15 +654,17 @@ function LessonText({ lesson, chapterProblem, saved, guess, onGuess, onHint, nex
           ))}
         </dl>
       </details>
-      <div className="mt-4">
-        {lesson.hints.slice(0, saved.hints).map((html, i) => (
-          <div key={i} className="mb-2 rounded-md bg-status-amber-soft px-3 py-2 text-[13.5px] [&_code]:font-mono [&_code]:text-[0.9em]"><span className="me-1.5 font-medium text-status-amber">{t(wm.hintLabel, { n: i + 1 })}</span><span dangerouslySetInnerHTML={{ __html: html }} /></div>
-        ))}
-        {saved.hints < lesson.hints.length && (
-          <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={onHint}>{saved.hints === 0 ? wm.wantHint : wm.wantAnotherHint} ({saved.hints}/{lesson.hints.length})</Button>
-        )}
-      </div>
-      {saved.passed && (
+      {saved && onHint && (
+        <div className="mt-4">
+          {lesson.hints.slice(0, saved.hints).map((html, i) => (
+            <div key={i} className="mb-2 rounded-md bg-status-amber-soft px-3 py-2 text-[13.5px] [&_code]:font-mono [&_code]:text-[0.9em]"><span className="me-1.5 font-medium text-status-amber">{t(wm.hintLabel, { n: i + 1 })}</span><span dangerouslySetInnerHTML={{ __html: html }} /></div>
+          ))}
+          {saved.hints < lesson.hints.length && (
+            <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={onHint}>{saved.hints === 0 ? wm.wantHint : wm.wantAnotherHint} ({saved.hints}/{lesson.hints.length})</Button>
+          )}
+        </div>
+      )}
+      {saved?.passed && (
         <div id="done-card" className="mt-5 rounded-lg border border-role-agent bg-role-agent-soft px-4 py-3.5">
           <div className="mb-1.5 font-medium text-role-agent">{wm.passedHeading}</div>
           <div>{lesson.after}</div>
