@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { describe } from 'node:test';
 import { compileLesson } from '../src/lib/lessons/compile';
 import { runLesson, type FileChanges } from '../src/lib/lessons/runner';
 import type { TraceStep } from '../src/lib/lessons/types';
+
+describe('live-trace', { concurrency: true }, () => {
 
 test('「运行」进行中，轨迹边跑边交出来：能看到还在运行的命令，最后一份和结果一致', async () => {
   const compiled = compileLesson('async function main() { await runCommand("echo a"); await runCommand("sleep 0.5"); await runCommand("echo b"); }');
@@ -43,4 +45,5 @@ test('「运行」进行中，项目文件改动边跑边交出来：中途能�
   const midway = snapshots.find((f) => has(f, 'first.js') && !has(f, 'second.js'));
   assert.ok(midway, `中途应该有一份只含 first.js 的改动，实际交出 ${snapshots.length} 份`);
   assert.ok(out.mode === 'run' && out.files && has(out.files, 'second.js'), '最后的结果里有 second.js');
+});
 });

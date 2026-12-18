@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { describe } from 'node:test';
 import { compileLesson } from '../src/lib/lessons/compile';
 import { runLesson, type RunOutcome } from '../src/lib/lessons/runner';
 
@@ -7,12 +7,14 @@ import { runLesson, type RunOutcome } from '../src/lib/lessons/runner';
 async function shell(commands: string[]) {
   const compiled = compileLesson(`async function main() { const all = []; for (const c of ${JSON.stringify(commands)}) all.push(await runCommand(c)); console.log(JSON.stringify(all)); }`);
   if (!compiled.ok) throw new Error(compiled.message);
-  const out = await runLesson({ mode: 'run', js: compiled.js, exports: ['main'], provides: ['runCommand'], course: 'coding-agent', timeMs: 5000 });
+  const out = await runLesson({ mode: 'run', js: compiled.js, exports: ['main'], provides: ['runCommand'], course: 'coding-agent', timeMs: 5000, virtualClock: true });
   assert.equal(out.mode, 'run');
   const run = out as Extract<RunOutcome, { mode: 'run' }>;
   assert.equal(run.error, null);
   return JSON.parse(run.logs.map((l) => l.t).join('')) as { output: string; exitCode: number }[];
 }
+
+describe('coding-shell', { concurrency: true }, () => {
 
 test('模拟 shell 认识真实模型常写的命令：&&、;、||、管道、cd、重定向和环境变量', async () => {
   const [chain, cdCat, semi, pipe, cdLs, fallback, find, unknown] = await shell([
@@ -242,6 +244,7 @@ test('runProjectTests 支持 only 只跑指定测试文件，支持 files 在独
     course: 'coding-agent',
     checks: [{ label: 'runProjectTests options', src: check.toString() }],
     timeMs: 5000,
+    virtualClock: true,
   });
   assert.equal(out.mode, 'submit');
   const res = (out as Extract<RunOutcome, { mode: 'submit' }>).results[0];
@@ -376,6 +379,7 @@ test('createTools(fs) 返回的六个工具只读写传入的 fs，不影响全�
     course: 'coding-agent',
     checks: [{ label: 'createTools isolation', src: check.toString() }],
     timeMs: 5000,
+    virtualClock: true,
   });
   assert.equal(out.mode, 'submit');
   const res = (out as Extract<RunOutcome, { mode: 'submit' }>).results[0];
@@ -449,6 +453,7 @@ test('共享平台接受调用方传入的 cwd、t 和 kw，不硬编码 shop �
     course: 'coding-agent',
     checks: [{ label: 'custom cwd and lookups', src: check.toString() }],
     timeMs: 5000,
+    virtualClock: true,
   });
   assert.equal(out.mode, 'submit');
   const res = (out as Extract<RunOutcome, { mode: 'submit' }>).results[0];
@@ -471,4 +476,5 @@ test('不支持的 node 用法返回明确提示，不误报 command not found',
   }
   assert.deepEqual(verCmd, { output: 'v22.11.0\n', exitCode: 0 });
   assert.match(testCmd.output, /test\/price\.test\.js/);
+});
 });

@@ -13,7 +13,7 @@ const course = courseData['coding-agent'];
 const runTrace = async (lesson: Lesson, source: string): Promise<TraceStep[]> => {
   const compiled = compileLesson(source);
   if (!compiled.ok) throw new Error(compiled.message);
-  const out = await runLesson({ mode: 'run', js: compiled.js, exports: lesson.exports, provides: lesson.provides, course: lesson.course, hidden: hiddenFiles(lesson), timeMs: 5000 });
+  const out = await runLesson({ mode: 'run', js: compiled.js, exports: lesson.exports, provides: lesson.provides, course: lesson.course, hidden: hiddenFiles(lesson), timeMs: 5000, virtualClock: true });
   assert.equal(out.mode, 'run');
   return out.mode === 'run' ? out.trace : [];
 };

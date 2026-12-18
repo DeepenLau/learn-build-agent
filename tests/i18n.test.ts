@@ -26,8 +26,11 @@ import { courseHiddenFiles } from '../src/lib/lessons/project-files';
 import { providedPreviews } from '../src/lib/lessons/provided';
 import { compileLesson } from '../src/lib/lessons/compile';
 import { parsePractice, referenceOf } from '../src/lib/lessons/practice';
-import { runLesson } from '../src/lib/lessons/runner';
 import type { CourseId } from '../src/lib/lessons/types';
+import { closeSandboxPool, runLessonInPool, setSandboxPoolSize } from './helpers/sandbox-pool';
+
+setSandboxPoolSize(5);
+test.after(closeSandboxPool);
 
 const PLACEHOLDER_RE = /\{(\w+)\}/g;
 
@@ -373,6 +376,26 @@ test('全部 5 种目标语言的运行时词典完整、正则合法，且在�
   const enPack = await getRuntimeLocalePack('en');
   assert.ok(enPack, 'en: missing runtime pack');
 
+  const e2eTargets = [
+    ['build-agent', 'tool-result'],
+    ['coding-agent', 'read-tool'],
+    ['agent-harness', 'hook-pipeline'],
+    ['agent-harness', 'tail-reminder'],
+    ['agent-harness', 'stop-gate'],
+    ['agent-harness', 'plan-agent'],
+    ['agent-harness', 'load-skill'],
+    ['agent-harness', 'stable-prefix'],
+    ['agent-harness', 'compaction-state'],
+    ['agent-harness', 'agent-types'],
+    ['agent-harness', 'parallel-abort'],
+    ['agent-harness', 'three-way-merge'],
+    ['agent-harness', 'review-loop'],
+    ['agent-harness', 'mini-harness'],
+    ['agent-harness', 'tool-search'],
+    ['agent-harness', 'subagent-budget'],
+  ] as const;
+
+  const e2eRuns: Promise<void>[] = [];
   for (const locale of LOCALES) {
     if (locale === 'zh-CN') continue;
     const pack = await getRuntimeLocalePack(locale);
@@ -454,49 +477,40 @@ test('全部 5 种目标语言的运行时词典完整、正则合法，且在�
       assert.doesNotMatch(JSON.stringify(prose), /[\u4e00-\u9fff]/, `${locale}: CJK in lesson prose`);
     }
 
-    // End-to-end sandbox execution on representative lessons from all three courses
-    for (const [courseId, lessonId] of [
-      ['build-agent', 'tool-result'],
-      ['coding-agent', 'read-tool'],
-      ['agent-harness', 'hook-pipeline'],
-      ['agent-harness', 'tail-reminder'],
-      ['agent-harness', 'stop-gate'],
-      ['agent-harness', 'plan-agent'],
-      ['agent-harness', 'load-skill'],
-      ['agent-harness', 'stable-prefix'],
-      ['agent-harness', 'compaction-state'],
-      ['agent-harness', 'agent-types'],
-      ['agent-harness', 'parallel-abort'],
-      ['agent-harness', 'three-way-merge'],
-      ['agent-harness', 'review-loop'],
-      ['agent-harness', 'mini-harness'],
-      ['agent-harness', 'tool-search'],
-      ['agent-harness', 'subagent-budget'],
-    ] as const) {
-      const lesson = await getLocalizedLesson(locale, courseId, lessonId);
-      assert.ok(lesson);
-      const compiled = compileLesson(referenceOf(lesson));
-      assert.ok(compiled.ok, `${locale} ${courseId}/${lessonId}: compile failed`);
-      const runtime = pickCourseRuntime(pack, courseId);
-      const checks = lesson.checks.map((c) => ({ label: c.label, src: c.src ?? c.test.toString() }));
-      const outcome = await runLesson({
-        mode: 'submit',
-        js: compiled.js,
-        exports: lesson.exports,
-        provides: lesson.provides,
-        course: lesson.course,
-        hidden: courseHiddenFiles(lesson),
-        checks,
-        timeMs: 10_000,
-        runtime,
-      });
-      assert.equal(outcome.mode, 'submit');
-      for (const r of outcome.results) {
-        assert.equal(r.ok, true, `${locale} ${courseId}/${lessonId}: check "${r.label}" failed: ${r.error?.message}`);
-      }
-      if (locale !== 'zh-TW' && locale !== 'ja') {
-        assert.doesNotMatch(JSON.stringify(outcome.results), /[\u4e00-\u9fff]/, `${locale} ${courseId}/${lessonId}: CJK leaked in trace/results`);
-      }
+    // End-to-end sandbox execution on representative lessons from all three courses (parallel across worker pool)
+    for (const [courseId, lessonId] of e2eTargets) {
+      e2eRuns.push(
+        (async () => {
+          const lesson = await getLocalizedLesson(locale, courseId, lessonId);
+          assert.ok(lesson);
+          const compiled = compileLesson(referenceOf(lesson));
+          assert.ok(compiled.ok, `${locale} ${courseId}/${lessonId}: compile failed`);
+          const runtime = pickCourseRuntime(pack, courseId);
+          const checks = lesson.checks.map((c) => ({ label: c.label, src: c.src ?? c.test.toString() }));
+          const outcome = await runLessonInPool(
+            {
+              mode: 'submit',
+              js: compiled.js,
+              exports: lesson.exports,
+              provides: lesson.provides,
+              course: lesson.course,
+              hidden: courseHiddenFiles(lesson),
+              checks,
+              timeMs: 10_000,
+              runtime,
+            },
+            { affinity: locale },
+          );
+          assert.equal(outcome.mode, 'submit');
+          for (const r of outcome.results) {
+            assert.equal(r.ok, true, `${locale} ${courseId}/${lessonId}: check "${r.label}" failed: ${r.error?.message}`);
+          }
+          if (locale !== 'zh-TW' && locale !== 'ja') {
+            assert.doesNotMatch(JSON.stringify(outcome.results), /[\u4e00-\u9fff]/, `${locale} ${courseId}/${lessonId}: CJK leaked in trace/results`);
+          }
+        })(),
+      );
     }
   }
+  await Promise.all(e2eRuns);
 });

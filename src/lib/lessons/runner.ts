@@ -37,6 +37,8 @@ export interface RunRequest {
   askUser?: boolean;
   /** 非 zh-CN 语言时的运行时多语言词典与模拟模型规则。 */
   runtime?: CourseRuntimeLocale | null;
+  /** Advance guest setTimeout and Date.now deterministically without wall-clock waiting (used by tests). */
+  virtualClock?: boolean;
 }
 export type RunOutcome =
   | { mode: 'run'; timeout: boolean; error: RunError | null; logs: LogLine[]; trace: TraceStep[]; calls: number; ms: number; files?: FileChanges | null }
@@ -63,6 +65,14 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
   const QuickJS = await loadEngine();
   const started = Date.now();
   let deadline = started + request.timeMs;
+  const useVirtualClock =
+    !!request.virtualClock &&
+    !request.real &&
+    !hooks.onLog &&
+    !hooks.onTrace &&
+    !hooks.onFiles;
+  let virtualNow = started;
+  const virtualDeadline = started + request.timeMs;
   // 正在等学员回答确认框的个数：等的时候不算超时，答完把等的时间补回时限
   let asking = 0;
   let snapshotting = false, alive = true, wake: (() => void) | undefined;
@@ -72,7 +82,9 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
   runtime.setInterruptHandler(() => !snapshotting && Date.now() > deadline);
   const vm = runtime.newContext();
   const timers = new Map<number, { timer: ReturnType<typeof setTimeout>; fn: QuickJSHandle }>();
+  const virtualTimers = new Map<number, { id: number; at: number; seq: number; fn: QuickJSHandle }>();
   let nextTimer = 1;
+  let nextVirtualSeq = 1;
   let bridge: ModelBridge | undefined;
   const waiting = new Set<QuickJSDeferredPromise>();
 
@@ -110,10 +122,20 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
   };
 
   try {
+    if (useVirtualClock) {
+      const hostNow = vm.newFunction('__hostNow', () => vm.newNumber(virtualNow));
+      vm.setProp(vm.global, '__hostNow', hostNow);
+      hostNow.dispose();
+      evalJson('(function(){ var now = globalThis.__hostNow; delete globalThis.__hostNow; Date.now = function () { return now(); }; })();', 'virtual-clock.js');
+    }
     const setTimer = vm.newFunction('__hostSetTimeout', (fnHandle, msHandle) => {
       const id = nextTimer++;
       const fn = fnHandle.dup();
       const ms = Math.max(0, Math.min(vm.getNumber(msHandle) || 0, 60_000));
+      if (useVirtualClock) {
+        virtualTimers.set(id, { id, at: virtualNow + ms, seq: nextVirtualSeq++, fn });
+        return vm.newNumber(id);
+      }
       const timer = setTimeout(() => {
         timers.delete(id);
         if (alive) { const r = vm.callFunction(fn, vm.undefined); (r.error ?? r.value).dispose(); }
@@ -124,7 +146,13 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
       return vm.newNumber(id);
     });
     const clearTimer = vm.newFunction('__hostClearTimeout', (idHandle) => {
-      const id = vm.getNumber(idHandle), entry = timers.get(id);
+      const id = vm.getNumber(idHandle);
+      if (useVirtualClock) {
+        const ventry = virtualTimers.get(id);
+        if (ventry) { ventry.fn.dispose(); virtualTimers.delete(id); }
+        return;
+      }
+      const entry = timers.get(id);
       if (entry) { clearTimeout(entry.timer); entry.fn.dispose(); timers.delete(id); }
     });
     vm.setProp(vm.global, '__hostSetTimeout', setTimer); setTimer.dispose();
@@ -248,6 +276,26 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
         }
         if (state.type === 'rejected') { const err = vm.dump(state.error); state.error.dispose(); throw new Error(String(err?.message ?? err)); }
         if (!runtime.hasPendingJob()) {
+          if (useVirtualClock && waiting.size === 0) {
+            let earliest: { id: number; at: number; seq: number; fn: QuickJSHandle } | undefined;
+            for (const entry of virtualTimers.values()) {
+              if (!earliest || entry.at < earliest.at || (entry.at === earliest.at && entry.seq < earliest.seq)) {
+                earliest = entry;
+              }
+            }
+            if (!earliest || earliest.at > virtualDeadline) {
+              virtualNow = virtualDeadline;
+              break;
+            }
+            virtualNow = earliest.at;
+            virtualTimers.delete(earliest.id);
+            if (alive) {
+              const r = vm.callFunction(earliest.fn, vm.undefined);
+              (r.error ?? r.value).dispose();
+            }
+            earliest.fn.dispose();
+            continue;
+          }
           await new Promise<void>((resolve) => {
             const t = setTimeout(done, asking ? 1000 : Math.max(1, Math.min(deadline - Date.now() + 1, live ? TRACE_EVERY_MS : 1000)));
             function done() { clearTimeout(t); if (wake === done) wake = undefined; resolve(); }
@@ -260,7 +308,7 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
     // 超时：取出到目前为止的输出和轨迹
     snapshotting = true;
     const snap = JSON.parse(evalJson('__lessonSnapshot()', 'host.js'));
-    const ms = Date.now() - started;
+    const ms = useVirtualClock ? virtualNow - started : Date.now() - started;
     if (request.mode === 'run') return { mode: 'run', timeout: true, error: null, logs: snap.logs, trace: snap.trace, calls: snap.calls, ms, files: snap.files };
     const done: CheckResult[] = snap.results;
     const results = (request.checks ?? []).map((c, i): CheckResult => {
@@ -276,6 +324,8 @@ export async function runLesson(request: RunRequest, hooks: { onLog?: (line: Log
     waiting.clear();
     for (const { timer, fn } of timers.values()) { clearTimeout(timer); fn.dispose(); }
     timers.clear();
+    for (const { fn } of virtualTimers.values()) fn.dispose();
+    virtualTimers.clear();
     vm.dispose();
     runtime.dispose();
   }

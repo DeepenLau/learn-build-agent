@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+
+const execFileAsync = promisify(execFile);
 import { lessons } from '../src/lib/lessons/curriculum';
 import { buildGraduationFiles, buildMiniAgentZip } from '../src/lib/lessons/export/bundle';
 import { referenceOf } from '../src/lib/lessons/practice';
@@ -45,7 +48,7 @@ test('开着真实模型时保存的草稿，导出时模型名换回课程默�
   assert.ok(!mini.includes('deepseek-flash') && mini.includes('model: "gpt-4.1-mini"'));
 });
 
-test('结课导出 zip 解压后可用 bun 和 node 运行 mini-agent.ts 与 checks.ts', () => {
+test('结课导出 zip 解压后可用 bun 和 node 运行 mini-agent.ts 与 checks.ts', async () => {
   const savedGrad: SavedLesson = {
     phase: 'write',
     code: referenceOf(lessons.graduation),
@@ -74,17 +77,15 @@ test('结课导出 zip 解压后可用 bun 和 node 运行 mini-agent.ts 与 che
     delete env.OPENAI_BASE_URL;
     delete env.OPENAI_MODEL;
 
-    const bunRun = execFileSync('bun', ['mini-agent.ts'], { cwd: outDir, env, encoding: 'utf8' });
+    const [{ stdout: bunRun }, { stdout: bunChecks }, { stdout: nodeRun }, { stdout: nodeChecks }] = await Promise.all([
+      execFileAsync('bun', ['mini-agent.ts'], { cwd: outDir, env, encoding: 'utf8' }),
+      execFileAsync('bun', ['checks.ts'], { cwd: outDir, env, encoding: 'utf8' }),
+      execFileAsync('node', ['mini-agent.ts'], { cwd: outDir, env, encoding: 'utf8' }),
+      execFileAsync('node', ['checks.ts'], { cwd: outDir, env, encoding: 'utf8' }),
+    ]);
     assert.ok(bunRun.includes('18°C') && bunRun.includes('带伞'), `bun mini-agent.ts 输出异常：${bunRun}`);
-
-    const bunChecks = execFileSync('bun', ['checks.ts'], { cwd: outDir, env, encoding: 'utf8' });
     assert.ok(bunChecks.includes('共 5 项检查，通过 5 项'), `bun checks.ts 输出异常：${bunChecks}`);
-
-    // 同时验证 Node 24 原生运行
-    const nodeRun = execFileSync('node', ['mini-agent.ts'], { cwd: outDir, env, encoding: 'utf8' });
     assert.ok(nodeRun.includes('18°C') && nodeRun.includes('带伞'), `node mini-agent.ts 输出异常：${nodeRun}`);
-
-    const nodeChecks = execFileSync('node', ['checks.ts'], { cwd: outDir, env, encoding: 'utf8' });
     assert.ok(nodeChecks.includes('共 5 项检查，通过 5 项'), `node checks.ts 输出异常：${nodeChecks}`);
   } finally {
     rmSync(dir, { recursive: true, force: true });
