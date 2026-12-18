@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
+import { JsonLd } from '@/components/seo/json-ld';
 import { Arrow, SiteClosing, SiteNav } from '@/components/site/chrome';
 import { StartLink } from '@/components/site/start-link';
 import { ChecksCard, LessonWindow, OutputCard, TraceCard, TypingCard } from '@/components/site/lesson-page';
@@ -12,6 +13,8 @@ import { formatMessage } from '@/i18n/format';
 import { getLocalizedCourses, getLocalizedLesson } from '@/i18n/lessons';
 import { localeAlternates, localizedPath, routing } from '@/i18n/routing';
 import { courseStats } from '@/lib/courses';
+import { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/lib/seo/json-ld';
+import { buildOpenGraph } from '@/lib/seo/metadata';
 
 export async function generateMetadata({ params }: PageProps<'/[locale]'>): Promise<Metadata> {
   const { locale } = await params;
@@ -24,10 +27,12 @@ export async function generateMetadata({ params }: PageProps<'/[locale]'>): Prom
       canonical: localizedPath(locale, '/'),
       languages: localeAlternates('/'),
     },
-    openGraph: {
+    openGraph: buildOpenGraph({
+      locale,
+      path: '/',
       title: messages.meta.homeTitle,
       description: messages.meta.homeOgDescription,
-    },
+    }),
   };
 }
 
@@ -54,6 +59,12 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
 
   return (
     <>
+      <JsonLd
+        data={[
+          buildWebSiteJsonLd({ locale, description: messages.meta.homeDescription }),
+          buildOrganizationJsonLd(),
+        ]}
+      />
       <SiteNav locale={locale} messages={messages} courses={courses} isHome />
 
       <main id="top">

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
+import { JsonLd } from '@/components/seo/json-ld';
 import { Arrow, SiteClosing, SiteNav } from '@/components/site/chrome';
 import { StartLink } from '@/components/site/start-link';
 import { CatalogWindow, ChapterRow, lessonCount } from '@/components/site/syllabus';
@@ -11,6 +12,9 @@ import { getLocalizedCourses } from '@/i18n/lessons';
 import { localeAlternates, localizedPath, routing } from '@/i18n/routing';
 import { courseStats } from '@/lib/courses';
 import { lessonHref } from '@/lib/lessons/catalog';
+import { buildBreadcrumbJsonLd, buildCourseJsonLd } from '@/lib/seo/json-ld';
+import { buildOpenGraph } from '@/lib/seo/metadata';
+import { absoluteUrl } from '@/lib/site-url';
 
 const EVENT_NAMES = ['transformContext', 'beforeToolCall', 'afterToolCall', 'onStop', 'spawn_agent'] as const;
 const PROVIDED_REFS: readonly { code: string; lessonId: string; refNum: string }[] = [
@@ -34,14 +38,16 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/courses/
       canonical: localizedPath(locale, '/courses/agent-harness'),
       languages: localeAlternates('/courses/agent-harness'),
     },
-    openGraph: {
+    openGraph: buildOpenGraph({
+      locale,
+      path: '/courses/agent-harness',
       title: formatMessage(messages.meta.courseOgTitle, { title: course.title }),
       description: formatMessage(messages.meta.agentHarnessOgDesc, {
         chapters: required.length,
         required: requiredCount,
         electives: electiveCount,
       }),
-    },
+    }),
   };
 }
 
@@ -63,6 +69,20 @@ export default async function AgentHarnessCourse({ params }: PageProps<'/[locale
 
   return (
     <>
+      <JsonLd
+        data={[
+          buildCourseJsonLd({
+            locale,
+            courseId: 'agent-harness',
+            name: course.title,
+            description: course.summary,
+          }),
+          buildBreadcrumbJsonLd([
+            { name: messages.common.brand, url: absoluteUrl(localizedPath(locale, '/')) },
+            { name: course.title, url: absoluteUrl(localizedPath(locale, '/courses/agent-harness')) },
+          ]),
+        ]}
+      />
       <SiteNav locale={locale} messages={messages} courses={courses} course={course.id} />
 
       <main id="top">

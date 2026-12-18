@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
+import { JsonLd } from '@/components/seo/json-ld';
 import { Arrow, SiteClosing, SiteNav } from '@/components/site/chrome';
 import { StartLink } from '@/components/site/start-link';
 import { CatalogWindow, ChapterRow, lessonCount } from '@/components/site/syllabus';
@@ -11,6 +12,9 @@ import { formatMessage } from '@/i18n/format';
 import { getLocalizedCourses } from '@/i18n/lessons';
 import { localeAlternates, localizedPath, routing } from '@/i18n/routing';
 import { courseStats } from '@/lib/courses';
+import { buildBreadcrumbJsonLd, buildCourseJsonLd } from '@/lib/seo/json-ld';
+import { buildOpenGraph } from '@/lib/seo/metadata';
+import { absoluteUrl } from '@/lib/site-url';
 
 const PROJECT_KEYS = ['src/', 'test/', 'AGENTS.md', 'logs/build.log', '.env'] as const;
 
@@ -27,10 +31,12 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/courses/
       canonical: localizedPath(locale, '/courses/coding-agent'),
       languages: localeAlternates('/courses/coding-agent'),
     },
-    openGraph: {
+    openGraph: buildOpenGraph({
+      locale,
+      path: '/courses/coding-agent',
       title: formatMessage(messages.meta.courseOgTitle, { title: course.title }),
       description: formatMessage(messages.meta.codingAgentOgDesc, { chapters: required.length, required: requiredCount, electives: electiveCount }),
-    },
+    }),
   };
 }
 
@@ -51,6 +57,20 @@ export default async function CodingAgentCourse({ params }: PageProps<'/[locale]
 
   return (
     <>
+      <JsonLd
+        data={[
+          buildCourseJsonLd({
+            locale,
+            courseId: 'coding-agent',
+            name: course.title,
+            description: course.summary,
+          }),
+          buildBreadcrumbJsonLd([
+            { name: messages.common.brand, url: absoluteUrl(localizedPath(locale, '/')) },
+            { name: course.title, url: absoluteUrl(localizedPath(locale, '/courses/coding-agent')) },
+          ]),
+        ]}
+      />
       <SiteNav locale={locale} messages={messages} courses={courses} course={course.id} />
 
       <main id="top">

@@ -6,6 +6,8 @@ import type { ReactNode } from 'react';
 import Script from 'next/script';
 import { DEFAULT_LOCALE, getDirection, LOCALE_META, LOCALES } from '@/i18n/config';
 import { routing } from '@/i18n/routing';
+import { SHARE_IMAGE, SITE_NAME } from '@/lib/seo/metadata';
+import { getSiteUrl } from '@/lib/site-url';
 
 // 首页和课程介绍页的根布局：页面用 design-taste-frontend 套件（public/assets，原样复制，不改动）的类名和脚本，
 // 不加载 Tailwind。课程目录和课时页在 (app) 里，用另一套根布局，两边之间跳转是整页加载。
@@ -17,11 +19,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Promise<Metadata> {
   const { locale } = await params;
   const ogLocale = hasLocale(routing.locales, locale) ? LOCALE_META[locale].ogLocale : LOCALE_META[DEFAULT_LOCALE].ogLocale;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:4000';
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(getSiteUrl()),
     icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' } },
-    openGraph: { type: 'website', locale: ogLocale, images: ['/share.jpg'] },
+    openGraph: { type: 'website', siteName: SITE_NAME, locale: ogLocale, images: [SHARE_IMAGE] },
     twitter: { card: 'summary_large_image' },
   };
 }

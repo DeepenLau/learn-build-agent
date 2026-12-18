@@ -4,12 +4,16 @@ import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { LessonWorkspace } from '@/components/lessons/lesson-workspace';
+import { JsonLd } from '@/components/seo/json-ld';
 import { getMessages } from '@/i18n/dictionaries';
 import { formatMessage } from '@/i18n/format';
-import { getLocalizedLesson, getLocalizedLessonTranslation } from '@/i18n/lessons';
+import { getLocalizedCourse, getLocalizedLesson, getLocalizedLessonTranslation } from '@/i18n/lessons';
 import { localeAlternates, localizedPath, routing } from '@/i18n/routing';
 import { courseData, getLesson, isCourseId } from '@/lib/lessons/catalog';
 import type { CourseId } from '@/lib/lessons/types';
+import { buildBreadcrumbJsonLd, buildLearningResourceJsonLd } from '@/lib/seo/json-ld';
+import { buildOpenGraph, trimDescription } from '@/lib/seo/metadata';
+import { absoluteUrl } from '@/lib/site-url';
 
 export function generateStaticParams() {
   return Object.values(courseData).flatMap((course) => course.order.map((lessonId) => ({ courseId: course.id, lessonId })));
@@ -22,12 +26,17 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/learn/[c
   if (!isCourseId(courseId)) return { title: messages.meta.lessonNotFoundTitle };
   const lesson = await getLocalizedLesson(locale, courseId, lessonId);
   if (!lesson) return { title: messages.meta.lessonNotFoundTitle };
+  const title = formatMessage(messages.meta.lessonTitle, { num: lesson.num, title: lesson.title });
+  const description = trimDescription(lesson.goal);
+  const path = `/learn/${courseId}/${lessonId}`;
   return {
-    title: formatMessage(messages.meta.lessonTitle, { num: lesson.num, title: lesson.title }),
+    title,
+    description,
     alternates: {
-      canonical: localizedPath(locale, `/learn/${courseId}/${lessonId}`),
-      languages: localeAlternates(`/learn/${courseId}/${lessonId}`),
+      canonical: localizedPath(locale, path),
+      languages: localeAlternates(path),
     },
+    openGraph: buildOpenGraph({ locale, path, title, description }),
   };
 }
 
@@ -42,26 +51,53 @@ export default function LessonPage({ params }: PageProps<'/[locale]/learn/[cours
 
 async function Lesson({ params }: Pick<PageProps<'/[locale]/learn/[courseId]/[lessonId]'>, 'params'>) {
   const { locale, courseId, lessonId } = await params;
-  if (!hasLocale(routing.locales, locale) || !getLesson(courseId, lessonId)) notFound();
+  const baseLesson = getLesson(courseId, lessonId);
+  if (!hasLocale(routing.locales, locale) || !baseLesson) notFound();
   setRequestLocale(locale);
-  const { translation, navItems, providedOverlay, codeComments, codeStrings, runtime, chapterProblem } = await getLocalizedLessonTranslation(
-    locale,
-    courseId as CourseId,
-    lessonId,
-  );
+  const typedCourseId = courseId as CourseId;
+  const [messages, course, localized] = await Promise.all([
+    getMessages(locale),
+    getLocalizedCourse(locale, typedCourseId),
+    getLocalizedLessonTranslation(locale, typedCourseId, lessonId),
+  ]);
+  const { translation, navItems, providedOverlay, codeComments, codeStrings, runtime, chapterProblem } = localized;
+  const lessonTitle = translation?.title ?? baseLesson.title;
+  const lessonGoal = translation?.goal ?? baseLesson.goal;
+  const lessonDisplayName = `${baseLesson.num} ${lessonTitle}`;
+  const lessonPath = `/learn/${typedCourseId}/${lessonId}`;
+
   // 换课时时重新挂载，各课的编辑状态互不影响
   return (
-    <LessonWorkspace
-      key={`${locale}/${courseId}/${lessonId}`}
-      courseId={courseId as CourseId}
-      lessonId={lessonId}
-      translation={translation}
-      navItems={navItems}
-      providedOverlay={providedOverlay}
-      codeComments={codeComments}
-      codeStrings={codeStrings}
-      runtime={runtime}
-      chapterProblem={chapterProblem}
-    />
+    <>
+      <JsonLd
+        data={[
+          buildLearningResourceJsonLd({
+            locale,
+            courseId: typedCourseId,
+            courseName: course.title,
+            lessonId,
+            name: lessonDisplayName,
+            description: trimDescription(lessonGoal),
+          }),
+          buildBreadcrumbJsonLd([
+            { name: messages.common.brand, url: absoluteUrl(localizedPath(locale, '/')) },
+            { name: course.title, url: absoluteUrl(localizedPath(locale, `/courses/${typedCourseId}`)) },
+            { name: lessonDisplayName, url: absoluteUrl(localizedPath(locale, lessonPath)) },
+          ]),
+        ]}
+      />
+      <LessonWorkspace
+        key={`${locale}/${courseId}/${lessonId}`}
+        courseId={typedCourseId}
+        lessonId={lessonId}
+        translation={translation}
+        navItems={navItems}
+        providedOverlay={providedOverlay}
+        codeComments={codeComments}
+        codeStrings={codeStrings}
+        runtime={runtime}
+        chapterProblem={chapterProblem}
+      />
+    </>
   );
 }

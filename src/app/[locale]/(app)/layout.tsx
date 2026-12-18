@@ -5,9 +5,11 @@ import { setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { DM_Mono, Figtree } from 'next/font/google';
 import { I18nProvider } from '@/components/i18n-provider';
-import { getDirection, LOCALES } from '@/i18n/config';
+import { getDirection, LOCALE_META, LOCALES } from '@/i18n/config';
 import { getMessages } from '@/i18n/dictionaries';
 import { routing } from '@/i18n/routing';
+import { SHARE_IMAGE, SITE_NAME } from '@/lib/seo/metadata';
+import { getSiteUrl } from '@/lib/site-url';
 import '../../globals.css';
 
 // 课程目录和课时页的根布局：Tailwind + shadcn 组件。首页和课程介绍页在 (site) 里，用另一套根布局。
@@ -30,12 +32,19 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
   const { locale } = await params;
   const resolved = hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
   const messages = await getMessages(resolved);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:4000';
+  const ogLocale = LOCALE_META[resolved].ogLocale;
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(getSiteUrl()),
     title: messages.meta.appTitle,
     description: messages.meta.appDescription,
-    icons: { icon: '/favicon.svg' },
+    icons: { icon: { url: '/favicon.svg', type: 'image/svg+xml' } },
+    openGraph: {
+      type: 'website',
+      siteName: SITE_NAME,
+      locale: ogLocale,
+      images: [SHARE_IMAGE],
+    },
+    twitter: { card: 'summary_large_image' },
   };
 }
 

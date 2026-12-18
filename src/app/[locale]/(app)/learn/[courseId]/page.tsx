@@ -15,6 +15,7 @@ import { localeAlternates, localizedPath, routing } from '@/i18n/routing';
 import { courses } from '@/lib/courses';
 import { courseData, isCourseId, lessonHref } from '@/lib/lessons/catalog';
 import type { CourseId } from '@/lib/lessons/types';
+import { buildOpenGraph, trimDescription } from '@/lib/seo/metadata';
 
 export function generateStaticParams() {
   return courses.map((course) => ({ courseId: course.id }));
@@ -26,12 +27,17 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/learn/[c
   const messages = await getMessages(locale);
   if (!isCourseId(courseId)) return { title: messages.meta.courseNotFoundTitle };
   const course = await getLocalizedCourse(locale, courseId);
+  const title = formatMessage(messages.meta.catalogTitle, { title: course.title });
+  const description = trimDescription(course.summary);
+  const path = `/learn/${courseId}`;
   return {
-    title: formatMessage(messages.meta.catalogTitle, { title: course.title }),
+    title,
+    description,
     alternates: {
-      canonical: localizedPath(locale, `/learn/${courseId}`),
-      languages: localeAlternates(`/learn/${courseId}`),
+      canonical: localizedPath(locale, path),
+      languages: localeAlternates(path),
     },
+    openGraph: buildOpenGraph({ locale, path, title, description }),
   };
 }
 
