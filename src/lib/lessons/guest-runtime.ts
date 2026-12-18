@@ -974,7 +974,11 @@ export const GUEST_RUNTIME = String.raw`
     trace.push(step);
     if (signal && signal.aborted) { delete step.pending; step.error = T('errAbortedStep', null, '请求被取消（AbortError）'); throw realError({ name: 'AbortError', message: T('errRequestCancelled', null, '请求已取消') }); }
     var id = __hostModelStart(JSON.stringify(req === undefined ? null : req));
-    var onAbort = function () { __hostModelAbort(id); };
+    // 中止时当场把这一步标成已取消：宿主送回取消结果要绕一圈消息，运行可能已经先结束（比如 Promise.all 先失败），不能等它
+    var onAbort = function () {
+      if (step.pending) { delete step.pending; step.error = T('errAbortedStep', null, '请求被取消（AbortError）'); }
+      __hostModelAbort(id);
+    };
     if (signal) signal.addEventListener('abort', onAbort);
     var finish = function (r) {
       delete step.pending;

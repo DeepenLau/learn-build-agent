@@ -273,6 +273,29 @@ async function main() {
   });
 });
 
+test('运行先于被取消的请求结束时，轨迹里这一步标成已取消，不会停在等待回复', async () => {
+  const slowAbort = (signal?: AbortSignal | null) => new Promise<Response>((_resolve, reject) => {
+    signal?.addEventListener('abort', () => setTimeout(() => reject(new DOMException('aborted', 'AbortError')), 50));
+  });
+  await withFakeFetch((seen, signal) => ((seen.body as { input: string }).input === 'slow' ? slowAbort(signal) : Response.json(completed('fast'))), async (seen) => {
+    const out = await realRun(`import OpenAI from "openai";
+const client = new OpenAI();
+async function main() {
+  const controller = new AbortController();
+  const slow = client.responses.create({ model: "gpt-4.1-mini", input: "slow" }, { signal: controller.signal });
+  slow.catch(() => {});
+  await client.responses.create({ model: "gpt-4.1-mini", input: "fast" });
+  controller.abort();
+}`);
+    assert.equal(out.error, null);
+    assert.equal(seen.length, 2);
+    const slowStep = out.trace.find((t) => t.kind === 'model' && (t.request as { input?: string } | undefined)?.input === 'slow') as { pending?: boolean; error?: string } | undefined;
+    assert.ok(slowStep);
+    assert.equal(slowStep.pending, undefined);
+    assert.equal(slowStep.error, '请求被取消（AbortError）');
+  });
+});
+
 test('一次运行最多请求 6 次真实模型', async () => {
   await withFakeFetch(() => Response.json(completed('again')), async (seen) => {
     const out = await realRun(`import OpenAI from "openai";
