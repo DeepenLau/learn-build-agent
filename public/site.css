@@ -356,6 +356,20 @@ html:not(:lang(zh)):not(:lang(ja)):not(:lang(ko)) .hero--centred h1 { max-width:
 .hero--centred .hero__lead { max-width: 34em; text-wrap: balance; }
 
 /* ---------------------------------------------------------------- 多语言切换器（展示页顶栏） */
+/* GitHub link in the nav (square, same frame as the language button) and in the footer legal row */
+.lab-github {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; flex: none;
+  border: 1px solid color-mix(in oklab, var(--p-ink) 14%, transparent);
+  color: var(--p-ink); cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.lab-github:hover { background: var(--p-surface); border-color: color-mix(in oklab, var(--p-ink) 28%, transparent); }
+.lab-github-link { display: inline-flex; align-items: center; gap: 6px; color: inherit; cursor: pointer; }
+.lab-github-link:hover { color: var(--p-ink); }
+@media (max-width: 1023px) {
+  .nav.is-open .nav__actions .lab-github { justify-self: start; }
+}
 .lab-lang { position: relative; }
 .lab-lang__btn {
   display: inline-flex; align-items: center; gap: 6px;

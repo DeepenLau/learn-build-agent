@@ -21,6 +21,7 @@
     "startLearning": "学習を始める",
     "language": "言語",
     "switchLanguage": "言語を切り替え",
+    "viewOnGitHub": "GitHub でソースを見る",
     "searchLanguage": "言語を検索…",
     "noLanguageMatch": "一致する言語がありません",
     "loadingLesson": "レッスンを読み込み中…",

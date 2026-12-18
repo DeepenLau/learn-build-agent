@@ -21,6 +21,7 @@
     "startLearning": "학습 시작",
     "language": "언어",
     "switchLanguage": "언어 전환",
+    "viewOnGitHub": "GitHub에서 소스 보기",
     "searchLanguage": "언어 검색…",
     "noLanguageMatch": "일치하는 언어가 없습니다",
     "loadingLesson": "레슨 불러오는 중…",
