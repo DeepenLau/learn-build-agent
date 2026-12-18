@@ -23,13 +23,13 @@
     "preview:cf": "pnpm build:cf && wrangler dev",
     "deploy:cf": "pnpm build:cf && wrangler deploy",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint --cache --cache-location node_modules/.cache/eslint/.eslintcache --cache-strategy content",
     "typecheck": "next typegen && tsc --noEmit -p .",
     "format:lessons": "node scripts/format-lessons.mjs",
     "prepare:runtime": "node scripts/prepare-runtime.mjs",
     "smoke:ui": "node scripts/smoke-browser.mjs",
     "test": "pnpm prepare:runtime && tsx --test tests/*.test.ts",
-    "verify": "pnpm prepare:runtime && pnpm format:lessons --check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+    "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
