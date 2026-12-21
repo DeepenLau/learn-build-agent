@@ -4,6 +4,7 @@ import { hasLocale } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { DM_Mono, Figtree } from 'next/font/google';
+import { CloudflareWebAnalytics } from '@/components/cloudflare-web-analytics';
 import { I18nProvider } from '@/components/i18n-provider';
 import { getDirection, LOCALE_META, LOCALES } from '@/i18n/config';
 import { getMessages } from '@/i18n/dictionaries';
@@ -70,6 +71,7 @@ export default async function AppLayout({
         <I18nProvider locale={locale} messages={messages}>
           {children}
         </I18nProvider>
+        <CloudflareWebAnalytics />
       </body>
     </html>
   );

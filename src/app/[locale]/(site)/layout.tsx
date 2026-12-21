@@ -4,6 +4,7 @@ import { hasLocale } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import Script from 'next/script';
+import { CloudflareWebAnalytics } from '@/components/cloudflare-web-analytics';
 import { DEFAULT_LOCALE, getDirection, LOCALE_META, LOCALES } from '@/i18n/config';
 import { routing } from '@/i18n/routing';
 import { SHARE_IMAGE, SITE_NAME } from '@/lib/seo/metadata';
@@ -80,6 +81,7 @@ export default async function SiteLayout({
       <body>
         {children}
         {/* system.js、motion.js、layout.js 由 SiteNav 里的 SiteScripts 在 hydration 之后加载 */}
+        <CloudflareWebAnalytics />
       </body>
     </html>
   );

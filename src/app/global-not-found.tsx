@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DM_Mono, Figtree } from 'next/font/google';
 import { BrandHome } from '@/components/brand-mark';
+import { CloudflareWebAnalytics } from '@/components/cloudflare-web-analytics';
 import './globals.css';
 
 // 两套根布局（(site) 和 (app)）都匹配不到的地址走这里，样式和课时页一致。
@@ -32,6 +33,7 @@ export default function GlobalNotFound() {
             </Link>
           </div>
         </main>
+        <CloudflareWebAnalytics />
       </body>
     </html>
   );
