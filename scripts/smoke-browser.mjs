@@ -11,8 +11,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
-const DEFAULT_WIDTHS = [320, 390, 768];
-const DEFAULT_ROUTES = ['/zh-CN', '/en', '/zh-CN/courses/agent-harness', '/en/courses/agent-harness'];
+const DEFAULT_WIDTHS = [320, 390, 768, 1024, 1280, 1440];
+const DEFAULT_ROUTES = [
+  '/zh-CN',
+  '/en',
+  '/zh-CN/courses/agent-harness',
+  '/en/courses/agent-harness',
+  '/zh-CN/glossary',
+  '/en/glossary',
+];
 const NO_CJK_LOCALE_RE = /^\/(en|ko|es)(\/|$)/;
 
 function parseArgs(argv) {
@@ -260,7 +267,65 @@ const AUDIT_EXPR = `(() => {
     cjkSamples.push(text.slice(0, 40));
     if (cjkSamples.length >= 5) break;
   }
-  return { scrollWidth, innerWidth, overflow, offenders, badCursors, cjkSamples };
+  // Check for vertical section overlap (fixed-height section content colliding with the next section's content)
+  const sectionOverlaps = [];
+  const mainSections = [...document.querySelectorAll('main > section')].filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  });
+  const contentBounds = (sec) => {
+    const wrap = sec.querySelector(':scope > .wrap, :scope > .container') ?? sec;
+    let top = Infinity;
+    let bottom = -Infinity;
+    for (const child of wrap.children) {
+      const cr = child.getBoundingClientRect();
+      if (cr.width === 0 && cr.height === 0) continue;
+      top = Math.min(top, cr.top);
+      bottom = Math.max(bottom, cr.bottom);
+    }
+    const sr = sec.getBoundingClientRect();
+    return {
+      top: Number.isFinite(top) ? top : sr.top,
+      bottom: Number.isFinite(bottom) ? bottom : sr.bottom,
+      secBottom: sr.bottom,
+      secTop: sr.top,
+    };
+  };
+  for (let i = 0; i + 1 < mainSections.length; i++) {
+    const curr = contentBounds(mainSections[i]);
+    const next = contentBounds(mainSections[i + 1]);
+    if (curr.secBottom > next.secTop + 2 || curr.bottom > next.top + 2) {
+      const px = Math.round(Math.max(curr.secBottom - next.secTop, curr.bottom - next.top));
+      sectionOverlaps.push(
+        (mainSections[i].id || 'section#' + i) + ' overlaps ' + (mainSections[i + 1].id || 'section#' + (i + 1)) + ' by ' + px + 'px',
+      );
+    }
+  }
+  // Check desktop nav links vs logo / actions overlap
+  const navOverlaps = [];
+  const navLinks = document.querySelector('.nav__links');
+  const navActions = document.querySelector('.nav__actions');
+  const navLogo = document.querySelector('.nav__logo');
+  if (navLinks && navActions) {
+    const linksStyle = getComputedStyle(navLinks);
+    const actionsStyle = getComputedStyle(navActions);
+    if (linksStyle.display !== 'none' && actionsStyle.display !== 'none') {
+      const items = [...navLinks.querySelectorAll(':scope > .nav__item > .nav__link')];
+      const firstItem = items[0]?.getBoundingClientRect();
+      const lastItem = items[items.length - 1]?.getBoundingClientRect();
+      const actionsRect = navActions.getBoundingClientRect();
+      if (lastItem && lastItem.right > actionsRect.left + 1) {
+        navOverlaps.push('nav__links overlaps nav__actions by ' + Math.round(lastItem.right - actionsRect.left) + 'px');
+      }
+      if (navLogo && firstItem) {
+        const logoRect = navLogo.getBoundingClientRect();
+        if (logoRect.right > firstItem.left + 1) {
+          navOverlaps.push('nav__logo overlaps nav__links by ' + Math.round(logoRect.right - firstItem.left) + 'px');
+        }
+      }
+    }
+  }
+  return { scrollWidth, innerWidth, overflow, offenders, badCursors, cjkSamples, sectionOverlaps, navOverlaps };
 })()`;
 
 async function run() {
@@ -327,6 +392,12 @@ async function run() {
           }
           if (expectNoCjk && data.cjkSamples.length) {
             issues.push(`unexpected CJK on ${route}: ${data.cjkSamples.join(' | ')}`);
+          }
+          if (data.sectionOverlaps?.length) {
+            issues.push(`section overlap: ${data.sectionOverlaps.join(', ')}`);
+          }
+          if (data.navOverlaps?.length) {
+            issues.push(`nav overlap: ${data.navOverlaps.join(', ')}`);
           }
         }
 
