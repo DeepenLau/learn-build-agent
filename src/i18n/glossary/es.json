@@ -1,0 +1,121 @@
+{
+  "title": "Glosario de Ingeniería de AI Agents",
+  "lead": "Referencia concisa de conceptos para desarrolladores de TypeScript. Cada entrada abre con una definición directa, explica el problema de ingeniería que resuelve y enlaza con lecciones interactivas gratuitas en el navegador.",
+  "indexTitle": "Explorar por tema",
+  "countLabel": "{count} conceptos clave",
+  "whyLabel": "Criterio de ingeniería y contraste",
+  "lessonsLabel": "Lecciones interactivas gratuitas",
+  "markdownLabel": "Ver en Markdown",
+  "closingTitle": "No solo leas definiciones: impleméntalas",
+  "closingLine": "Cada concepto corresponde a un ejercicio ejecutable de TypeScript en tu navegador, sin API Key.",
+  "categories": {
+    "core": {
+      "title": "Arquitectura Core del Agent",
+      "summary": "Desde una sola llamada al modelo hasta el despacho de herramientas, bucles multiturno, validación estructurada, límites de seguridad y evaluaciones."
+    },
+    "coding": {
+      "title": "Coding Agents e Ingeniería de Contexto",
+      "summary": "Lectura y edición precisa de archivos, ejecución de comandos y tests, guías de repositorio, compactación de contexto y sesiones JSONL ramificadas."
+    },
+    "harness": {
+      "title": "Agent Harness y Compuertas de Control",
+      "summary": "Control determinista alrededor del bucle del modelo mediante pipelines de extensiones, compuertas de tests, Plan Mode, Skills bajo demanda y estabilidad de prefijo."
+    },
+    "protocols": {
+      "title": "Protocolos y Aislamiento Multi-Agent",
+      "summary": "Integración estándar de herramientas con MCP y ejecución paralela de subagentes aislados mediante Overlay Worktrees."
+    }
+  },
+  "entries": {
+    "agent-loop": {
+      "term": "Agent Loop (Bucle del Agent)",
+      "definition": "Un Agent Loop es el bucle de control entre un modelo de lenguaje y herramientas externas: el programa envía el historial al modelo, ejecuta las herramientas solicitadas, añade los resultados y repite hasta recibir una respuesta final o alcanzar un límite de pasos o tiempo.",
+      "engineeringNote": "Una llamada aislada solo resuelve un turno; el Agent Loop convierte el razonamiento en varios pasos, el uso de herramientas y la recuperación ante errores en un ciclo cerrado. En producción siempre requiere un límite de pasos (maxSteps), captura de errores y cancelación con AbortSignal."
+    },
+    "tool-calling": {
+      "term": "Tool Calling (Llamada a Herramientas)",
+      "definition": "Tool Calling (o Function Calling) es el protocolo estructurado por el que un modelo emite el nombre de una herramienta y argumentos JSON conformes a un esquema, mientras el programa anfitrión ejecuta la acción y devuelve el resultado.",
+      "engineeringNote": "El modelo nunca llama APIs ni lee archivos directamente: tu código media cada paso. Frente a extraer comandos de texto libre con expresiones regulares, Tool Calling ofrece esquemas tipados, llamadas paralelas en un turno y validación de argumentos que permite al modelo autocorregirse."
+    },
+    "structured-output": {
+      "term": "Structured Output (Salida Estructurada)",
+      "definition": "Structured Output restringe la respuesta del modelo a un JSON Schema y la combina con validación en tiempo de ejecución (como Zod) para entregar datos tipados y fiables al código posterior.",
+      "engineeringNote": "Pedir «solo JSON» en el prompt es frágil en producción. Un flujo sólido combina restricciones de esquema, validación en ejecución y un reintento acotado de reparación, dejando siempre los cálculos exactos y la lógica de negocio en código determinista."
+    },
+    "execution-trace": {
+      "term": "Execution Trace (Traza de Ejecución)",
+      "definition": "Una Execution Trace es el registro cronológico de cada solicitud enviada al modelo, su salida, las invocaciones y resultados de herramientas y la condición de parada durante una ejecución del Agent.",
+      "engineeringNote": "Mirar solo la respuesta final oculta por qué el Agent se equivocó, llamó herramientas redundantes o perdió contexto. La traza sirve tanto para depurar como para evaluar trayectorias de herramientas."
+    },
+    "safety-boundaries": {
+      "term": "Límites de Seguridad y Defensa contra Prompt Injection",
+      "definition": "Los Límites de Seguridad son controles impuestos en código—listas blancas de herramientas, rutas protegidas, confirmación humana y mínimo privilegio—para frenar tanto errores del modelo como ataques de Prompt Injection ocultos en salidas de herramientas.",
+      "engineeringNote": "Indicar «no borres archivos» en el system prompt no es una frontera de seguridad. Páginas externas, notas o archivos del repositorio pueden incluir instrucciones maliciosas; toda acción destructiva o privilegiada debe bloquearse en código determinista."
+    },
+    "agent-evals": {
+      "term": "Evaluación de Agents (Evals)",
+      "definition": "La Evaluación de Agents consiste en ejecutar baterías repetibles de pruebas que miden resultados de comportamiento, trayectorias de uso de herramientas y regresiones antes y después de cada cambio.",
+      "engineeringNote": "Probar a mano dos ejemplos tras editar un prompt oculta regresiones sutiles. Combinar aserciones deterministas sobre estado y trazas con LLM-as-a-Judge para texto abierto permite iterar prompts y estrategias de Harness con evidencia."
+    },
+    "coding-agent": {
+      "term": "Coding Agent",
+      "definition": "Un Coding Agent es un agente de ingeniería de software equipado con inspección de archivos, ediciones locales precisas y ejecución de comandos y tests para diagnosticar errores e iterar hasta que todas las pruebas pasen.",
+      "engineeringNote": "A diferencia de un chat genérico, un Coding Agent necesita lecturas por rango para archivos grandes, verificación de unicidad al editar (fallando si falta el texto o aparece varias veces) y recorte de salida con timeouts para reparar repositorios con seguridad."
+    },
+    "context-compaction": {
+      "term": "Context Compaction (Compactación de Contexto)",
+      "definition": "Context Compaction condensa turnos antiguos y salidas largas de herramientas en un resumen denso cuando la conversación se acerca al límite de contexto, preservando el estado clave de trabajo.",
+      "engineeringNote": "Un recorte ingenuo por ventana deslizante puede separar llamadas de herramientas de sus resultados y hacer olvidar qué archivos ya se modificaron. Una buena compactación mantiene los pares intactos y registra explícitamente archivos leídos, editados y tareas pendientes."
+    },
+    "agents-md": {
+      "term": "Instrucciones de Proyecto (AGENTS.md)",
+      "definition": "AGENTS.md es un documento versionado en el repositorio que el Coding Agent descubre automáticamente e inyecta en su system prompt para declarar comandos de compilación, convenciones y reglas del proyecto.",
+      "engineeringNote": "Recorrer los directorios hacia arriba para cargar AGENTS.md mantiene las reglas junto al código, evitando repetir indicaciones en cada conversación o acoplar el system prompt a un solo repositorio."
+    },
+    "session-tree": {
+      "term": "Sesión JSONL y Árbol de Ramificación",
+      "definition": "Una Sesión JSONL añade cada mensaje con su identificador y parentId a un archivo JSON por líneas, permitiendo reanudar conversaciones y ramificar desde cualquier turno previo sin destruir el historial.",
+      "engineeringNote": "Guardar la sesión como un arreglo plano sobrescribe el pasado al retroceder para probar otra idea. Un árbol JSONL reconstruye la rama activa caminando hasta la raíz mientras conserva intactos los intentos alternativos."
+    },
+    "agent-harness": {
+      "term": "Agent Harness",
+      "definition": "Un Agent Harness es la capa determinista que envuelve el bucle del modelo y compone extensiones independientes en puntos de evento fijos (transformContext, beforeToolCall, afterToolCall, onStop) para controlar qué ve el modelo, qué puede hacer y cuándo termina la tarea.",
+      "engineeringNote": "Las extensiones difieren radicalmente de las herramientas: las herramientas se envían al modelo para que decida cuándo usarlas, mientras que las extensiones son invisibles al modelo y se ejecutan siempre en cada evento. Así seguridad, tests, planificación y presupuestos conviven sin sobrescribirse."
+    },
+    "plan-mode": {
+      "term": "Plan Mode (Modo Planificación)",
+      "definition": "Plan Mode es un flujo en dos fases en el que el Agent primero inspecciona el repositorio en modo solo lectura y propone un plan, desbloqueando herramientas de escritura solo tras aprobación explícita.",
+      "engineeringNote": "Un detalle clave de ingeniería es mantener intacta la lista de tools y bloquear escrituras desde un hook beforeToolCall en lugar de quitar herramientas del esquema: así se protege el proyecto sin invalidar la caché de prefijo del prompt."
+    },
+    "stop-gate": {
+      "term": "Stop Gate (Compuerta de Parada)",
+      "definition": "Un Stop Gate es un hook de verificación en el evento onStop que ejecuta la batería completa de tests cuando el modelo intenta detenerse, devolviendo cualquier fallo al bucle para que siga corrigiendo.",
+      "engineeringNote": "Los modelos suelen dar por terminada una tarea tras una comprobación parcial o una suposición. El Stop Gate traslada el criterio de «terminado» de la palabra del modelo a una verificación programática determinista."
+    },
+    "doom-loop-breaker": {
+      "term": "Doom Loop Breaker (Cortacircuitos de Bucle Repetitivo)",
+      "definition": "Un Doom Loop Breaker es una extensión del Harness que detecta llamadas repetidas a la misma herramienta con idénticos argumentos e interviene o detiene la ejecución antes de agotar el presupuesto de pasos.",
+      "engineeringNote": "Confiar solo en un límite global alto de pasos permite que un Agent atascado queme tokens en llamadas inútiles. Detectar firmas repetidas a tiempo redirige al modelo hacia otra estrategia o corta limpiamente."
+    },
+    "prompt-prefix-stability": {
+      "term": "Prompt Prefix Stability (Estabilidad del Prefijo del Prompt)",
+      "definition": "Prompt Prefix Stability es la práctica de mantener el system prompt, las definiciones de herramientas y el historial inicial idénticos byte a byte entre turnos consecutivos para maximizar los aciertos de caché de prefijo.",
+      "engineeringNote": "Insertar marcas de tiempo, listas cambiantes o modificar tools al inicio de la solicitud invalida todo el prefijo en caché. En su lugar, mantén el historial persistente solo en modo append, coloca recordatorios dinámicos al final con transformContext y recorta salidas antiguas por lotes."
+    },
+    "agent-skills": {
+      "term": "Skills bajo Demanda",
+      "definition": "Las Skills bajo demanda empaquetan guías de dominio con metadatos frontmatter: solo un índice compacto entra en el system prompt y el Agent llama a load_skill para cargar el cuerpo completo y archivos de referencia únicamente cuando aplica.",
+      "engineeringNote": "Volcar todas las guías en el system prompt dispara el consumo de tokens y distrae tareas no relacionadas. La divulgación progresiva—indexar frontmatter y cargar cuerpo más baseDir bajo demanda—mantiene el contexto ligero y preciso."
+    },
+    "mcp": {
+      "term": "MCP (Model Context Protocol)",
+      "definition": "Model Context Protocol (MCP) es un estándar abierto para conectar clientes de IA con servidores externos de herramientas y datos, permitiendo descubrir e invocar capacidades sin código de integración a medida.",
+      "engineeringNote": "Sin un protocolo compartido, cada Agent reimplementa esquemas y transporte para cada fuente de datos. MCP desacopla el descubrimiento (listTools) y la ejecución (callTool) tras una frontera estándar cliente/servidor."
+    },
+    "sub-agent-overlay-worktree": {
+      "term": "Sub-Agent y Overlay Worktree",
+      "definition": "Un Sub-Agent es una instancia delegada que ejecuta una subtarea en un contexto aislado y devuelve solo un resumen depurado; un Overlay Worktree ofrece a subagentes paralelos aislamiento copy-on-write del sistema de archivos hasta fusionar sus cambios.",
+      "engineeringNote": "Explorar un repositorio grande en la conversación principal satura el contexto, y editar el mismo directorio en paralelo provoca sobrescrituras. Combinar límites por rol, propagación de cancelación, fusión de tres vías y revisión independiente hace fiable el trabajo multiagente."
+    }
+  }
+}

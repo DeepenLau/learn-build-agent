@@ -1,0 +1,121 @@
+{
+  "title": "AI Agent 工程術語表",
+  "lead": "面向 TypeScript 開發者的核心概念參考。每個詞條先給出一句精準定義，再說明它解決的工程問題與關鍵對比，並直接連結到瀏覽器裡免費可跑的實戰單元。",
+  "indexTitle": "依主題瀏覽",
+  "countLabel": "共 {count} 個核心概念",
+  "whyLabel": "工程實踐與關鍵對比",
+  "lessonsLabel": "免費互動實戰單元",
+  "markdownLabel": "檢視 Markdown 版本",
+  "closingTitle": "不只看定義，親手寫出機制",
+  "closingLine": "每個概念都對應瀏覽器裡可直接執行的 TypeScript 小練習，不需要 API Key。",
+  "categories": {
+    "core": {
+      "title": "核心 Agent 架構",
+      "summary": "從單次模型呼叫到工具分派、多輪迴圈、結構化驗證、安全邊界與行為評測。"
+    },
+    "coding": {
+      "title": "Coding Agent 與上下文工程",
+      "summary": "檔案讀寫、精確編輯、指令執行、專案約定、上下文壓縮與持久化會話樹。"
+    },
+    "harness": {
+      "title": "Agent Harness 與外層控制",
+      "summary": "在模型迴圈之外，透過事件點與擴充管線管住測試門禁、Plan Mode、Skills 與提示詞前綴穩定。"
+    },
+    "protocols": {
+      "title": "協定擴充與多 Agent 隔離",
+      "summary": "標準化的 MCP 工具協定，以及用獨立上下文與 Overlay Worktree 組織並行子 Agent。"
+    }
+  },
+  "entries": {
+    "agent-loop": {
+      "term": "Agent Loop（Agent 迴圈）",
+      "definition": "Agent Loop 是在模型與工具之間反覆運轉的控制迴圈：程式把對話歷史傳給模型，執行模型請求的工具並把結果追加回歷史，直到模型給出最終文字回覆或觸發步數／逾時上限。",
+      "engineeringNote": "單次模型呼叫只能回答一輪；Agent Loop 把多步推理、工具執行與錯誤恢復串成閉環。工程上必須配套最大步數上限（maxSteps）、例外攔截與 AbortSignal 逾時，避免模型陷入無窮迴圈或因單一工具出錯而崩潰。"
+    },
+    "tool-calling": {
+      "term": "Tool Calling（工具呼叫）",
+      "definition": "Tool Calling 是讓語言模型依約定 JSON Schema 輸出「想呼叫的工具名稱與參數」，再由宿主程式執行實際操作並將結果交回模型的協定機制。",
+      "engineeringNote": "模型本身無法直接查天氣、讀檔案或跑指令——程式在中間擔任調度器。相較於從自然語言正則解析指令，Tool Calling 具備結構化參數、支援單輪並行多個呼叫，並能在參數錯誤時把驗證訊息交回模型自我修正。"
+    },
+    "structured-output": {
+      "term": "Structured Output（結構化輸出）",
+      "definition": "Structured Output 透過 JSON Schema 約束模型回覆的格式，並結合執行期 Schema 驗證（如 Zod）確保下游程式碼取得型別安全的資料。",
+      "engineeringNote": "僅靠提示詞要求「只輸出 JSON」在實務上並不穩定；可靠做法是「Schema 約束＋執行期驗證＋失敗時單次修復重試」。同時應堅持職責分離：金額與統計等精確運算交由程式執行，模型只負責組織說明。"
+    },
+    "execution-trace": {
+      "term": "Execution Trace（執行軌跡）",
+      "definition": "Execution Trace 是一次 Agent 執行過程中按時間順序記錄的完整日誌，包含每輪傳給模型的原始請求、模型輸出、工具參數與回傳結果，以及中止原因。",
+      "engineeringNote": "只看最終回覆很難判斷 Agent 為何答錯、多呼叫了哪些工具或在哪一輪遺失上下文。執行軌跡既是除錯的顯微鏡，也是軌跡評測（檢查工具選擇與呼叫次數）的基礎資料來源。"
+    },
+    "safety-boundaries": {
+      "term": "安全邊界與 Prompt Injection 防護",
+      "definition": "安全邊界是由宿主程式強制執行的權限控制層——涵蓋工具白名單、受保護路徑、危險操作人工確認與最小權限原則——用來防範模型誤操作以及工具輸出中夾帶的 Prompt Injection 攻擊。",
+      "engineeringNote": "不能指望靠系統提示詞「請勿刪除檔案」來維持安全。外部網頁、待辦內容或程式碼庫檔案都可能藏有惡意指令誘使模型越權；所有不可逆或高風險動作，都必須在程式層的鉤子或分派器中攔截。"
+    },
+    "agent-evals": {
+      "term": "Agent 評測（Evals）",
+      "definition": "Agent 評測是透過一組可重複執行的測試任務，從最終行為結果、工具呼叫軌跡與回歸對比三個維度量化評估 Agent 改動效果的工程方法。",
+      "engineeringNote": "修改一句系統提示詞或調整迴圈邏輯時，靠手動試跑幾筆案例極易忽略隱性退化。以程式斷言驗證客觀行為與工具軌跡，搭配 LLM-as-a-Judge 評估開放式回覆，才能安全迭代提示詞與 Harness 策略。"
+    },
+    "coding-agent": {
+      "term": "Coding Agent",
+      "definition": "Coding Agent 是具備讀寫程式碼庫、精確局部編輯與執行 shell／測試能力的軟體工程 Agent，能依據真實測試回饋自主定位並修復程式缺陷。",
+      "engineeringNote": "與一般聊天機器人不同，Coding Agent 必須處理大檔案分段讀取、精確替換的唯一性檢查（找不到或出現多處時拒絕寫入）以及指令輸出截斷與逾時，才能在不破壞倉庫的前提下把測試修到全過。"
+    },
+    "context-compaction": {
+      "term": "Context Compaction（上下文壓縮）",
+      "definition": "Context Compaction 是在對話長度逼近上下文視窗上限時，將早期訊息與冗長工具輸出壓縮為高密度摘要，同時保留關鍵工作狀態的上下文管理機制。",
+      "engineeringNote": "單純的滑動視窗硬截斷容易拆散成對的工具呼叫與結果，也會讓 Agent 忘記修改過哪些檔案。高品質的壓縮既要維持呼叫／結果配對完整，也要在摘要裡明確保留讀過與改過的檔案清單及剩餘計畫。"
+    },
+    "agents-md": {
+      "term": "專案說明檔（AGENTS.md）",
+      "definition": "AGENTS.md 是存放在程式碼庫中、供 Coding Agent 自動發現並注入系統提示詞的規範文件，用來聲明建置指令、目錄約定與團隊規則。",
+      "engineeringNote": "把倉庫專屬的建置與測試規則寫進 AGENTS.md 並沿目錄層級向上搜尋，比每次對話重複叮囑更可靠，也避免為不同專案硬編碼專用的系統提示詞。"
+    },
+    "session-tree": {
+      "term": "JSONL 會話持久化與會話樹",
+      "definition": "JSONL 會話持久化將每條訊息與父節點 ID 追加寫入逐行 JSON 檔案，使 Agent 不僅能中斷後接續對話，也能從歷史任意節點分岔嘗試不同方案。",
+      "engineeringNote": "若只把訊息存成扁平陣列，回退重試就會覆蓋原有路徑；改採含 parentId 的樹狀 JSONL 結構後，恢復對話只需沿目前分支回溯到根節點，既完整保留歷史實驗，也利於稽核重播。"
+    },
+    "agent-harness": {
+      "term": "Agent Harness",
+      "definition": "Agent Harness 是包在模型迴圈外層的控制程式，透過在固定事件點（如 transformContext、beforeToolCall、afterToolCall、onStop）組合多個擴充單元，統一決定模型看到什麼、能做什麼以及何時算完成。",
+      "engineeringNote": "擴充（Extension）與工具（Tool）本質不同：工具放進 tools 清單由模型決定何時呼叫，擴充對模型不可見、由 Harness 在事件點確定性觸發。此架構讓安全、測試、預算與規劃等多條獨立策略互不覆蓋地協同運作。"
+    },
+    "plan-mode": {
+      "term": "Plan Mode（規劃模式）",
+      "definition": "Plan Mode 是一種先唯讀調研並提出計畫、待人工明確核准後才開放檔案修改與寫入權限的兩階段執行模式。",
+      "engineeringNote": "工程上的關鍵做法不是動態增刪 tools 清單，而是在 beforeToolCall 鉤子中攔截寫入型工具並引導模型先提交計畫——如此既守住安全邊界，又避免改動請求前綴而使 Prompt 快取失效。"
+    },
+    "stop-gate": {
+      "term": "Stop Gate（停機門禁）",
+      "definition": "Stop Gate 是掛載在 onStop 事件點上的驗收機制：當模型宣稱任務完成準備停下時，由 Harness 自動執行全量測試或檢查，未通過則把失敗結果回饋給模型繼續修正。",
+      "engineeringNote": "語言模型常在只跑完局部檢查或臆測「應該沒問題」時提早收工。Stop Gate 把「何時算完成」的決定權從模型的口頭聲明收回到確定性的程式驗證。"
+    },
+    "doom-loop-breaker": {
+      "term": "Doom Loop Breaker（重複呼叫熔斷）",
+      "definition": "Doom Loop Breaker 是偵測模型連續以相同參數重複呼叫同一工具，並在達到閾值時強制中斷或注入糾偏提示的保護擴充。",
+      "engineeringNote": "單靠寬鬆的全域步數上限常會在死循環中白白消耗大量 Token。重複呼叫熔斷能及早辨識原地打轉，迫使模型換個方向或安全結束任務。"
+    },
+    "prompt-prefix-stability": {
+      "term": "Prompt Prefix Stability（提示詞前綴穩定）",
+      "definition": "Prompt Prefix Stability 是指在同一會話相鄰的模型請求之間，讓系統提示詞、工具定義與早期訊息保持逐位元組不變的工程實踐，以最大化伺服器端前綴快取命中率。",
+      "engineeringNote": "若在請求開頭動態插入時間戳、變動中的任務清單或增刪 tools 陣列，整段前綴快取都會失效。正確做法是持久對話只追加，把動態狀態改放到本次請求末尾（尾部提醒），並將舊工具輸出累積至閾值後再批次裁剪。"
+    },
+    "agent-skills": {
+      "term": "按需載入的 Skills",
+      "definition": "Skills 是具備中繼資料（frontmatter）與參考文件的模組化領域指南：系統提示詞僅注入精簡的技能索引，待模型判斷相關時再呼叫 load_skill 按需載入完整正文。",
+      "engineeringNote": "把所有領域規則一次塞進系統提示詞，不僅撐爆上下文視窗，也會干擾無關任務。漸進式揭露（先給索引，再按需載入正文與 baseDir 參考資料）能同時兼顧低成本與高準確率。"
+    },
+    "mcp": {
+      "term": "MCP（Model Context Protocol）",
+      "definition": "Model Context Protocol（MCP）是連接 AI 應用與外部工具、資料來源的開放標準協定，讓同一個 Agent 用戶端無需客製膠水程式碼即可接入任意合規的工具服務。",
+      "engineeringNote": "沒有統一協定時，每個 Agent 都得為每套資料來源手寫工具描述與傳輸適配；導入 MCP 後，工具探索（listTools）與呼叫（callTool）透過標準化用戶端／伺服端解耦，大幅降低生態整合成本。"
+    },
+    "sub-agent-overlay-worktree": {
+      "term": "Sub-Agent 與 Overlay Worktree",
+      "definition": "Sub-Agent 是由主 Agent 派發、在獨立上下文中完成子任務並僅交回精煉結論的 Agent 實例；Overlay Worktree 為並行子 Agent 提供寫時複製的隔離工作區，合併前互不覆蓋。",
+      "engineeringNote": "把大量程式碼探索放進主對話會迅速污染上下文，讓多個並行子 Agent 直接寫同一目錄則會互相覆蓋。搭配角色權限表、取消傳播、檔案級三方合併與獨立審查閉環，才能安全發揮多 Agent 並行能力。"
+    }
+  }
+}

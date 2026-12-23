@@ -1,0 +1,121 @@
+{
+  "title": "AI Agent Engineering Glossary",
+  "lead": "A concise engineering reference for TypeScript developers. Every entry opens with a direct definition, explains the engineering problem and trade-offs, and links straight to free interactive browser lessons.",
+  "indexTitle": "Browse by topic",
+  "countLabel": "{count} core concepts",
+  "whyLabel": "Engineering rationale & contrast",
+  "lessonsLabel": "Free interactive lessons",
+  "markdownLabel": "View as Markdown",
+  "closingTitle": "Build every mechanism yourself",
+  "closingLine": "Each concept maps to a runnable TypeScript exercise in your browser—no API Key required.",
+  "categories": {
+    "core": {
+      "title": "Core Agent Architecture",
+      "summary": "From single model calls to tool dispatch, multi-turn loops, structured validation, safety boundaries, and behavioral evals."
+    },
+    "coding": {
+      "title": "Coding Agents & Context Engineering",
+      "summary": "File inspection, exact edits, shell execution, repository guides, context compaction, and branching JSONL sessions."
+    },
+    "harness": {
+      "title": "Agent Harness & Control Gates",
+      "summary": "Deterministic control around the model loop: extension pipelines, test gates, Plan Mode, on-demand Skills, and prompt prefix stability."
+    },
+    "protocols": {
+      "title": "Protocols & Multi-Agent Isolation",
+      "summary": "Standardized tool integration with MCP, plus parallel sub-agents isolated via Overlay Worktrees and three-way merges."
+    }
+  },
+  "entries": {
+    "agent-loop": {
+      "term": "Agent Loop",
+      "definition": "An Agent Loop is the control loop between a language model and external tools: your program sends conversation history to the model, runs any requested tool calls, appends the results, and repeats until the model emits a final text reply or hits a step or timeout limit.",
+      "engineeringNote": "A single model call only handles one turn; the Agent Loop turns multi-step reasoning, tool execution, and error recovery into a closed loop. Production loops always enforce a max-steps brake, catch tool exceptions without crashing, and support AbortSignal cancellation."
+    },
+    "tool-calling": {
+      "term": "Tool Calling",
+      "definition": "Tool Calling (also called Function Calling) is the structured protocol where a model outputs a tool name and JSON arguments matching a declared schema, and the host program executes the action and returns the result to the model.",
+      "engineeringNote": "Models never invoke APIs or read files directly—your code mediates every step. Compared with parsing free-form text via regex, Tool Calling provides typed schemas, supports parallel calls in one turn, and lets your program feed argument validation errors back so the model can self-correct."
+    },
+    "structured-output": {
+      "term": "Structured Output",
+      "definition": "Structured Output constrains a model's response to a JSON Schema and pairs it with runtime validation (such as Zod) so downstream code receives reliable, typed data instead of fragile prose.",
+      "engineeringNote": "Asking for 'JSON only' in a prompt is brittle in production. Reliable pipelines combine schema constraints, runtime validation, and a bounded repair retry—while keeping exact arithmetic and business logic in deterministic code rather than asking the model to do math."
+    },
+    "execution-trace": {
+      "term": "Execution Trace",
+      "definition": "An Execution Trace is the chronological record of every model request, model output, tool call, tool result, and stop condition produced during a single agent run.",
+      "engineeringNote": "Reading only the final answer hides why an agent hallucinated, called redundant tools, or lost context mid-run. Traces serve both as a debugging lens during development and as the input to trajectory-level evaluations."
+    },
+    "safety-boundaries": {
+      "term": "Safety Boundaries & Prompt Injection Defense",
+      "definition": "Safety Boundaries are code-enforced controls—tool allowlists, protected file paths, human confirmation gates, and least-privilege scoping—that stop both model mistakes and Prompt Injection instructions hidden inside untrusted tool output.",
+      "engineeringNote": "System-prompt reminders like 'never delete files' are advisory, not security boundaries. External web pages, user records, or repo files can smuggle adversarial instructions; irreversible or privileged actions must be gated in deterministic host code."
+    },
+    "agent-evals": {
+      "term": "Agent Evaluation (Evals)",
+      "definition": "Agent Evaluation is the practice of running repeatable test suites that score an agent on final behavioral outcomes, tool-call trajectories, and before-versus-after regressions.",
+      "engineeringNote": "Manually testing two prompts after editing instructions easily misses regressions. Combining deterministic assertions (checking state and tool traces) with LLM-as-a-Judge scoring for open-ended text makes prompt and harness changes measurable."
+    },
+    "coding-agent": {
+      "term": "Coding Agent",
+      "definition": "A Coding Agent is a software-engineering agent equipped with file inspection, exact localized edits, and shell/test execution so it can diagnose bugs and iterate until real tests pass.",
+      "engineeringNote": "Unlike general chat assistants, a Coding Agent needs ranged file reads for large files, uniqueness checks on edits (failing cleanly when a match is missing or ambiguous), and command output truncation plus timeouts so it can repair repositories safely."
+    },
+    "context-compaction": {
+      "term": "Context Compaction",
+      "definition": "Context Compaction condenses earlier conversation turns and bulky tool outputs into a compact summary as token usage approaches the context limit, while preserving essential working state.",
+      "engineeringNote": "Naive sliding-window truncation can orphan tool calls from their tool results and make the agent forget which files it already read or modified. Good compaction keeps call/result pairs intact and explicitly tracks read and edited files plus active tasks."
+    },
+    "agents-md": {
+      "term": "Project Instructions (AGENTS.md)",
+      "definition": "AGENTS.md is a repository-level instruction file automatically discovered by a Coding Agent and injected into its system prompt to declare build commands, conventions, and project guardrails.",
+      "engineeringNote": "Walking up the directory tree to load AGENTS.md files keeps repo-specific rules versioned alongside the code, eliminating repetitive per-prompt instructions and hardcoded project assumptions."
+    },
+    "session-tree": {
+      "term": "JSONL Session & Branching Tree",
+      "definition": "A JSONL Session appends each conversation entry with an entry ID and parentId to a line-delimited JSON file, enabling durable resume and non-destructive branching from any prior turn.",
+      "engineeringNote": "Storing sessions as a flat array overwrites history whenever you backtrack to try a new approach. A parent-linked JSONL tree reconstructs the active branch by walking back to the root while keeping alternative attempts intact."
+    },
+    "agent-harness": {
+      "term": "Agent Harness",
+      "definition": "An Agent Harness is the deterministic control layer wrapping the model loop that composes independent extensions at fixed event points (transformContext, beforeToolCall, afterToolCall, onStop) to control what the model sees, what it may do, and when work counts as done.",
+      "engineeringNote": "Extensions differ fundamentally from tools: tools are sent to the model so it chooses when to call them, whereas extensions are invisible to the model and always run at event points. This keeps safety, testing, planning, and budgeting modular without overwriting one another."
+    },
+    "plan-mode": {
+      "term": "Plan Mode",
+      "definition": "Plan Mode is a two-phase workflow where the agent first inspects the codebase read-only and drafts an implementation plan, unlocking write and edit tools only after explicit approval.",
+      "engineeringNote": "A key engineering detail is keeping the tools array unchanged and blocking write tools inside a beforeToolCall hook rather than removing tools from the schema—preserving safety without invalidating the prompt cache prefix."
+    },
+    "stop-gate": {
+      "term": "Stop Gate",
+      "definition": "A Stop Gate is an onStop verification hook that runs full tests or checks whenever the model attempts to finish, feeding any failure back into the loop so the agent keeps fixing until checks pass.",
+      "engineeringNote": "Models frequently declare victory after running a narrow check or assuming an edit worked. A Stop Gate moves the definition of 'done' from the model's self-report to deterministic verification."
+    },
+    "doom-loop-breaker": {
+      "term": "Doom Loop Breaker",
+      "definition": "A Doom Loop Breaker is a harness extension that detects when the model repeatedly invokes the same tool with identical arguments and intervenes or halts before burning through the step budget.",
+      "engineeringNote": "A high global max-steps limit alone lets stuck agents waste tokens repeating futile calls. Detecting repeated call signatures early redirects the model to a new strategy or stops cleanly."
+    },
+    "prompt-prefix-stability": {
+      "term": "Prompt Prefix Stability",
+      "definition": "Prompt Prefix Stability is the practice of keeping the system prompt, tool declarations, and earlier history byte-for-byte identical across consecutive turns in a session so provider prefix caches stay warm.",
+      "engineeringNote": "Injecting mutable timestamps, changing checklists, or toggling tools near the top of a request busts the entire cached prefix. Instead, keep persistent history append-only, place dynamic reminders at the request tail via transformContext, and prune old outputs in batches once a threshold is crossed."
+    },
+    "agent-skills": {
+      "term": "On-Demand Skills",
+      "definition": "On-Demand Skills package domain workflows as files with lightweight frontmatter metadata: only a compact skill index enters the system prompt, and the agent calls load_skill to fetch full instructions and reference files when relevant.",
+      "engineeringNote": "Dumping every playbook into the system prompt inflates token cost and distracts unrelated tasks. Progressive disclosure—indexing frontmatter first and loading bodies plus baseDir assets on demand—keeps context lean and accurate."
+    },
+    "mcp": {
+      "term": "Model Context Protocol (MCP)",
+      "definition": "Model Context Protocol (MCP) is an open standard for connecting AI clients to external tool and data servers so any compliant agent can discover and invoke tools without bespoke integration glue.",
+      "engineeringNote": "Without a shared protocol, every agent re-implements tool schemas and transport adapters per data source. MCP decouples tool discovery (listTools) and execution (callTool) across a standard client/server boundary."
+    },
+    "sub-agent-overlay-worktree": {
+      "term": "Sub-Agent & Overlay Worktree",
+      "definition": "A Sub-Agent is a delegated agent instance running in an isolated context window that returns a concise summary to the parent; an Overlay Worktree gives parallel sub-agents copy-on-write filesystem isolation until their edits are merged.",
+      "engineeringNote": "Heavy codebase exploration bloats the main conversation, while concurrent writes to one workspace clobber edits. Combining role-based tool limits, abort propagation, three-way file merging, and an independent review loop makes parallel multi-agent work reliable."
+    }
+  }
+}

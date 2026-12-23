@@ -48,7 +48,7 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Exclude Next.js internals, API routes, static public folders, and files with extensions
-    '/((?!api|trpc|_next|_vercel|assets/|runtime/|.*\\..*).*)',
+    // Exclude Next.js internals, API routes, static public folders, llms docs, and files with extensions
+    '/((?!api|trpc|_next|_vercel|assets/|runtime/|llms/|.*\\..*).*)',
   ],
 };

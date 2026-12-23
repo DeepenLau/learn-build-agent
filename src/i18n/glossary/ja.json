@@ -1,0 +1,121 @@
+{
+  "title": "AI Agent エンジニアリング用語集",
+  "lead": "TypeScript 開発者向けの中核概念リファレンス。各項目は最初に簡潔な定義を示し、解決するエンジニアリング課題と対比を解説したうえで、ブラウザで無料実行できる実践レッスンへ直接リンクしています。",
+  "indexTitle": "トピック別に探す",
+  "countLabel": "全 {count} 件の中核概念",
+  "whyLabel": "設計上の理由と対比",
+  "lessonsLabel": "無料の対話型レッスン",
+  "markdownLabel": "Markdown 版を見る",
+  "closingTitle": "定義を読むだけでなく、仕組みを自分で書く",
+  "closingLine": "各概念はブラウザ上でそのまま動く TypeScript 演習に対応しています。API Key は不要です。",
+  "categories": {
+    "core": {
+      "title": "コア Agent アーキテクチャ",
+      "summary": "単発のモデル呼び出しからツール実行、マルチループ、構造化出力、安全境界、振る舞い評価まで。"
+    },
+    "coding": {
+      "title": "Coding Agent とコンテキスト設計",
+      "summary": "ファイル読み書き、正確な部分編集、コマンド実行、プロジェクト規約、コンテキスト圧縮、分岐可能な JSONL セッション。"
+    },
+    "harness": {
+      "title": "Agent Harness と外側の制御",
+      "summary": "モデルループの外側でイベントポイントと拡張パイプラインを使い、テストゲート、Plan Mode、Skills、プレフィックス安定化を制御。"
+    },
+    "protocols": {
+      "title": "プロトコル連携とマルチ Agent 分離",
+      "summary": "標準化された MCP プロトコルと、独立コンテキスト・Overlay Worktree による並列サブ Agent 実行。"
+    }
+  },
+  "entries": {
+    "agent-loop": {
+      "term": "Agent Loop（エージェントループ）",
+      "definition": "Agent Loop はモデルとツールの間を反復する制御ループです。会話履歴をモデルへ送り、要求されたツールを実行して結果を履歴へ追加し、最終回答が出るか上限に達するまで繰り返します。",
+      "engineeringNote": "単発呼び出しでは 1 ターンしか処理できませんが、Agent Loop により多段階の推論・ツール実行・エラー回復が閉ループになります。本番実装では最大ステップ数、例外処理、AbortSignal によるタイムアウトが不可欠です。"
+    },
+    "tool-calling": {
+      "term": "Tool Calling（ツール呼び出し）",
+      "definition": "Tool Calling は、宣言された JSON Schema に従ってモデルが呼び出したいツール名と引数を構造化出力し、ホスト側プログラムが実処理を行って結果をモデルへ返す仕組みです。",
+      "engineeringNote": "モデル自体は API 呼び出しやファイル操作を行えず、プログラムが仲介します。自然言語の正規表現解析と比べ、型付きスキーマ・1 ターン並列呼び出し・引数エラーを返して自己修正させる設計が可能です。"
+    },
+    "structured-output": {
+      "term": "Structured Output（構造化出力）",
+      "definition": "Structured Output はモデルの応答を JSON Schema で制約し、Zod などの実行時バリデーションと組み合わせて後続コードに安全な型付きデータを渡す手法です。",
+      "engineeringNote": "プロンプトだけで「JSON のみ返して」と頼む方法は壊れやすいため、スキーマ制約＋実行時検証＋回数限定の修復リトライを組み合わせます。金額や集計などの正確な計算はモデルではなくプログラム側で行うのが原則です。"
+    },
+    "execution-trace": {
+      "term": "Execution Trace（実行トレース）",
+      "definition": "Execution Trace は 1 回の Agent 実行における各ターンのモデル入力、モデル出力、ツール呼び出しと結果、停止理由を時系列で記録したログです。",
+      "engineeringNote": "最終回答だけを見ても、誤答や不要なツール呼び出し、コンテキスト欠落の原因は追えません。トレースは開発時のデバッグ基盤であると同時に、ツール選択や呼び出し回数を検証する軌跡評価のデータソースになります。"
+    },
+    "safety-boundaries": {
+      "term": "安全境界と Prompt Injection 対策",
+      "definition": "安全境界とは、ツール許可リスト・保護パス・危険操作の人間確認・最小権限などホスト側コードで強制する制御層であり、モデルの誤操作とツール出力に潜む Prompt Injection を防ぎます。",
+      "engineeringNote": "システムプロンプトに「ファイルを消さないで」と書いてもセキュリティ境界にはなりません。外部テキストやリポジトリ内のファイルに悪意ある指示が混入し得るため、破壊的・高権限な操作は必ずコード層のフックで遮断します。"
+    },
+    "agent-evals": {
+      "term": "Agent 評価（Evals）",
+      "definition": "Agent 評価は、再現可能なタスク群を用いて最終結果・ツール呼び出し軌跡・変更前後の回帰を定量的に検証するエンジニアリング手法です。",
+      "engineeringNote": "プロンプトやループを変えた後に数例だけ手動確認しても、隠れた退行を見逃します。状態や軌跡を検証する決定論的アサーションと、自由記述を採点する LLM-as-a-Judge を組み合わせることで安全に改善できます。"
+    },
+    "coding-agent": {
+      "term": "Coding Agent",
+      "definition": "Coding Agent はコードベースの閲覧・正確な部分編集・シェルおよびテスト実行ツールを備え、実テストのフィードバックをもとに自律的に不具合を修正できる開発向け Agent です。",
+      "engineeringNote": "一般的なチャットボットと異なり、大きなファイルの範囲指定読み込み、一致箇所が見つからない／複数一致する場合に拒否する編集検証、コマンド出力の末尾切り出しとタイムアウト管理が求められます。"
+    },
+    "context-compaction": {
+      "term": "Context Compaction（コンテキスト圧縮）",
+      "definition": "Context Compaction は会話がコンテキスト上限に近づいた際に、古いやり取りや長いツール出力を高密度な要約へ圧縮しつつ、重要な作業状態を維持する仕組みです。",
+      "engineeringNote": "単純なスライディングウィンドウで機械的に切ると、ツール呼び出しと結果のペアが分断されたり編集済みファイルを忘れたりします。ペア整合性を保ち、読み書きしたファイル一覧と残タスクを要約へ明示的に残すことが重要です。"
+    },
+    "agents-md": {
+      "term": "プロジェクト規約ファイル（AGENTS.md）",
+      "definition": "AGENTS.md はリポジトリ内に配置し、Coding Agent が自動検出してシステムプロンプトへ取り込むドキュメントで、ビルド手順・ディレクトリ規約・注意事項を定義します。",
+      "engineeringNote": "ディレクトリ階層を遡って AGENTS.md を読み込むことで、プロジェクト固有ルールをコードと一緒にバージョン管理でき、毎回の指示の手間やプロジェクト専用のハードコードを防げます。"
+    },
+    "session-tree": {
+      "term": "JSONL セッション永続化と分岐ツリー",
+      "definition": "JSONL セッション永続化は各メッセージに ID と parentId を付与して 1 行 1 JSON で追記保存し、再開だけでなく任意の過去ターンから別方針へ分岐できるようにする設計です。",
+      "engineeringNote": "フラット配列で保存するとやり直し時に過去履歴が上書きされます。parentId で結ぶツリー構造なら、現在ブランチだけをルートまで辿って復元しつつ過去の試行も保全できます。"
+    },
+    "agent-harness": {
+      "term": "Agent Harness",
+      "definition": "Agent Harness はモデルループの外側を包む決定論的な制御プログラムで、固定イベントポイント（transformContext・beforeToolCall・afterToolCall・onStop）に複数の拡張を連結し、モデルに見える情報・許可される行動・完了条件を統括します。",
+      "engineeringNote": "拡張（Extension）はツール（Tool）とは根本的に異なります。ツールはモデルが呼び出しを選ぶのに対し、拡張はモデルから見えずイベント時点で確実に実行されます。安全・テスト・計画・予算の各方針を互いに上書きせず組み合わせられます。"
+    },
+    "plan-mode": {
+      "term": "Plan Mode（計画モード）",
+      "definition": "Plan Mode は最初に読み取り専用で調査と実装計画の作成を行い、人間の明示的な承認を得た後で初めて書き込み・編集操作を解禁する二段階ワークフローです。",
+      "engineeringNote": "実装上の要点は、tools 配列自体を書き換えるのではなく beforeToolCall フックで書き込み系ツールを止めることです。安全性を保ちつつ、リクエスト先頭の変化によるプロンプトキャッシュ失効も避けられます。"
+    },
+    "stop-gate": {
+      "term": "Stop Gate（停止ゲート）",
+      "definition": "Stop Gate は onStop イベントに組み込む検証フックで、モデルが作業完了を宣言して停止しようとする際に自動で全テストを実行し、失敗があれば結果を返して修正を続行させます。",
+      "engineeringNote": "モデルは一部チェックだけで完了と思い込んだり推測で終了しがちです。Stop Gate は「いつ完了とみなすか」の判断をモデルの自己申告から決定論的なプログラム検証へ移します。"
+    },
+    "doom-loop-breaker": {
+      "term": "Doom Loop Breaker（重複呼び出し遮断）",
+      "definition": "Doom Loop Breaker はモデルが同じ引数で同じツールを連続呼び出しする状態を検知し、上限に達する前に介入または安全停止する保護拡張です。",
+      "engineeringNote": "全体の最大ステップ数だけに頼ると、袋小路に入った Agent が大量のトークンを浪費します。反復パターンを早期に検知することで別アプローチへ促すか、無駄な実行を止められます。"
+    },
+    "prompt-prefix-stability": {
+      "term": "Prompt Prefix Stability（プロンプトプレフィックス安定化）",
+      "definition": "Prompt Prefix Stability は同一セッション内の連続リクエストにおいて、システムプロンプト・ツール定義・過去履歴の先頭部分をバイト単位で不変に保ち、プレフィックスキャッシュヒット率を最大化する設計原則です。",
+      "engineeringNote": "先頭付近に変動する時刻やタスク一覧を入れたりツール定義を出し入れするとキャッシュ全体が失効します。永続履歴は追記専用に保ち、動的状態は transformContext で末尾に添え、古い出力は閾値到達時にまとめて間引くのが定石です。"
+    },
+    "agent-skills": {
+      "term": "オンデマンド Skills",
+      "definition": "オンデマンド Skills は frontmatter 付きファイルとして専門手順を管理する方式で、システムプロンプトには軽量な索引だけを載せ、必要な時だけ load_skill で本文と参照資料を読み込みます。",
+      "engineeringNote": "すべての手順書を常時プロンプトへ詰め込むとトークンを圧迫し無関係なタスクの精度も下がります。まず索引だけを見せ、該当時に本文と baseDir 配下の資料を読む段階的開示が効果的です。"
+    },
+    "mcp": {
+      "term": "MCP（Model Context Protocol）",
+      "definition": "Model Context Protocol（MCP）は AI アプリケーションと外部ツール・データソースを標準化された方式で接続するオープンプロトコルであり、個別の接着コードなしにツール連携を可能にします。",
+      "engineeringNote": "共通プロトコルがないと、Agent ごとにデータソース別のツール定義や通信処理を作り直す必要があります。MCP により listTools と callTool が標準インターフェースで疎結合化されます。"
+    },
+    "sub-agent-overlay-worktree": {
+      "term": "Sub-Agent と Overlay Worktree",
+      "definition": "Sub-Agent は親 Agent から委譲され独立コンテキストで部分タスクを実行して要約だけを返す実行単位であり、Overlay Worktree は並列 Sub-Agent にコピーオンライトの隔離ワークスペースを提供します。",
+      "engineeringNote": "大量の調査を親会話に流すとコンテキストが溢れ、並列編集を同一ディレクトリで行うと上書き競合が起きます。役割別ツール制限・キャンセル伝播・3 方向マージ・独立レビューを組み合わせることで安全な並列実行が実現します。"
+    }
+  }
+}

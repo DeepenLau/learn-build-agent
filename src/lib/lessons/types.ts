@@ -143,7 +143,9 @@ export interface LessonData {
 }
 
 /** 站点上的课程。课时 id 只在一门课里唯一，路由和学习进度都按课程分开。 */
-export type CourseId = 'build-agent' | 'coding-agent' | 'agent-harness';
+export const COURSE_IDS = ['build-agent', 'coding-agent', 'agent-harness'] as const;
+
+export type CourseId = (typeof COURSE_IDS)[number];
 
 export interface Lesson extends LessonData { id: string; course: CourseId }
 
