@@ -11,6 +11,8 @@
     "codingAgentOgDesc": "{chapters}개 챕터의 필수 레슨 {required}개와 선택 레슨 {electives}개로 구성됩니다. 오픈소스 pi를 참고해 코드를 수정하고 테스트를 실행하는 Agent를 브라우저에서 직접 만듭니다.",
     "agentHarnessOgDesc": "{chapters}개 챕터의 필수 {required}강과 선택 {electives}강. 테스트 게이트, Plan Mode, Skills, 프리픽스 안정화, 병렬 서브 Agent를 브라우저에서 직접 구현합니다.",
     "catalogTitle": "{title} · 코스 목차 · Agent Lab",
+    "glossaryTitle": "AI Agent 엔지니어링 용어집 · Agent Lab",
+    "glossaryDescription": "TypeScript 개발자를 위한 AI Agent 핵심 개념 레퍼런스: Agent Loop, Tool Calling, Structured Output, Context Compaction, Agent Harness, Plan Mode, Stop Gate, MCP와 무료 실습 레슨.",
     "courseNotFoundTitle": "코스를 찾을 수 없음 · Agent Lab",
     "lessonTitle": "{num} {title} · Agent Lab",
     "lessonNotFoundTitle": "레슨을 찾을 수 없음 · Agent Lab",
@@ -50,7 +52,8 @@
       "workspace": "레슨 화면",
       "how": "학습 방식",
       "trace": "트레이스",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "glossary": "용어집"
     },
     "footer": {
       "lede": "Agent 개발 코스. 모든 레슨을 브라우저에서 작성, 실행, 검사합니다.",
@@ -61,6 +64,7 @@
       "before": "시작하기 전에",
       "faq": "자주 묻는 질문",
       "firstLesson": "첫 번째 레슨",
+      "glossary": "용어집",
       "copyright": "© 2026 Agent Lab"
     },
     "home": {

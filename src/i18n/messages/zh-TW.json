@@ -11,6 +11,8 @@
     "codingAgentOgDesc": "{chapters} 章 {required} 節必修與 {electives} 節選修，參考開源的 pi 寫出一個能改程式碼、跑測試的 Agent，在瀏覽器裡直接執行。",
     "agentHarnessOgDesc": "{chapters} 章 {required} 節必修與 {electives} 節選修，替基礎 coding agent 加上測試門禁、Plan Mode、Skills、前綴穩定與並行子 Agent，在瀏覽器裡直接執行。",
     "catalogTitle": "{title} · 課程目錄 · Agent Lab",
+    "glossaryTitle": "AI Agent 工程術語表 · Agent Lab",
+    "glossaryDescription": "面向 TypeScript 開發者的 AI Agent 核心概念參考：Agent Loop、Tool Calling、Structured Output、Context Compaction、Agent Harness、Plan Mode、Stop Gate、MCP 等，附帶免費互動實戰單元。",
     "courseNotFoundTitle": "找不到此課程 · Agent Lab",
     "lessonTitle": "{num} {title} · Agent Lab",
     "lessonNotFoundTitle": "找不到此單元 · Agent Lab",
@@ -50,7 +52,8 @@
       "workspace": "實作頁",
       "how": "學法",
       "trace": "軌跡",
-      "faq": "問題"
+      "faq": "問題",
+      "glossary": "術語表"
     },
     "footer": {
       "lede": "Agent 開發課程。每節課都在瀏覽器裡完成撰寫、執行與檢查。",
@@ -61,6 +64,7 @@
       "before": "開始之前",
       "faq": "常見問題",
       "firstLesson": "第一課",
+      "glossary": "術語表",
       "copyright": "© 2026 Agent Lab"
     },
     "home": {

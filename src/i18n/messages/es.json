@@ -11,6 +11,8 @@
     "codingAgentOgDesc": "{chapters} capítulos, {required} obligatorias y {electives} optativas: implementa un Agent basado en pi de código abierto capaz de editar código y ejecutar tests en el navegador.",
     "agentHarnessOgDesc": "{chapters} capítulos, {required} obligatorias y {electives} optativas: añade compuertas de tests, Plan Mode, Skills, prefijos estables y subagentes en paralelo a un coding agent en el navegador.",
     "catalogTitle": "{title} · Catálogo del curso · Agent Lab",
+    "glossaryTitle": "Glosario de Ingeniería de AI Agents · Agent Lab",
+    "glossaryDescription": "Referencia directa para desarrolladores de TypeScript sobre Agent Loop, Tool Calling, Structured Output, Context Compaction, Agent Harness, Plan Mode, Stop Gate y MCP con lecciones interactivas gratuitas.",
     "courseNotFoundTitle": "Curso no encontrado · Agent Lab",
     "lessonTitle": "{num} {title} · Agent Lab",
     "lessonNotFoundTitle": "Lección no encontrada · Agent Lab",
@@ -50,7 +52,8 @@
       "workspace": "Espacio de trabajo",
       "how": "Método",
       "trace": "Traza",
-      "faq": "Preguntas"
+      "faq": "Preguntas",
+      "glossary": "Glosario"
     },
     "footer": {
       "lede": "Curso de desarrollo de Agents. Escribe, ejecuta y valida cada lección en el navegador.",
@@ -61,6 +64,7 @@
       "before": "Antes de empezar",
       "faq": "Preguntas frecuentes",
       "firstLesson": "Primera lección",
+      "glossary": "Glosario",
       "copyright": "© 2026 Agent Lab"
     },
     "home": {

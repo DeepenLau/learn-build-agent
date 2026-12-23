@@ -12,6 +12,7 @@ import { localeAlternates, localizedPath, routing } from '@/i18n/routing';
 import { courseData, getLesson, isCourseId } from '@/lib/lessons/catalog';
 import type { CourseId } from '@/lib/lessons/types';
 import { buildBreadcrumbJsonLd, buildLearningResourceJsonLd } from '@/lib/seo/json-ld';
+import { llmsDocPath } from '@/lib/seo/llms';
 import { buildOpenGraph, trimDescription } from '@/lib/seo/metadata';
 import { absoluteUrl } from '@/lib/site-url';
 
@@ -24,7 +25,10 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/learn/[c
   if (!hasLocale(routing.locales, locale)) return {};
   const messages = await getMessages(locale);
   if (!isCourseId(courseId)) return { title: messages.meta.lessonNotFoundTitle };
-  const lesson = await getLocalizedLesson(locale, courseId, lessonId);
+  const [course, lesson] = await Promise.all([
+    getLocalizedCourse(locale, courseId),
+    getLocalizedLesson(locale, courseId, lessonId),
+  ]);
   if (!lesson) return { title: messages.meta.lessonNotFoundTitle };
   const title = formatMessage(messages.meta.lessonTitle, { num: lesson.num, title: lesson.title });
   const description = trimDescription(lesson.goal);
@@ -35,6 +39,11 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/learn/[c
     alternates: {
       canonical: localizedPath(locale, path),
       languages: localeAlternates(path),
+      types: {
+        'text/markdown': [
+          { url: llmsDocPath(locale, courseId), title: `${course.title} (Markdown)` },
+        ],
+      },
     },
     openGraph: buildOpenGraph({ locale, path, title, description }),
   };
@@ -78,6 +87,7 @@ async function Lesson({ params }: Pick<PageProps<'/[locale]/learn/[courseId]/[le
             lessonId,
             name: lessonDisplayName,
             description: trimDescription(lessonGoal),
+            teaches: trimDescription(lessonGoal),
           }),
           buildBreadcrumbJsonLd([
             { name: messages.common.brand, url: absoluteUrl(localizedPath(locale, '/')) },

@@ -6,7 +6,7 @@ import { courseData } from '@/lib/lessons/catalog';
 import { absoluteUrl, getSiteUrl } from '@/lib/site-url';
 
 function canonicalRoutePaths(): string[] {
-  const paths: string[] = ['/'];
+  const paths: string[] = ['/', '/glossary'];
   for (const course of courses) {
     paths.push(course.href, course.catalogHref);
     for (const lessonId of courseData[course.id].order) {

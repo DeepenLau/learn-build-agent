@@ -11,6 +11,8 @@
     "codingAgentOgDesc": "全 {chapters} 章・必修 {required} レッスンと選択 {electives} レッスン。オープンソースの pi を参考に、コード修正とテスト実行ができる Agent をブラウザ上で作ります。",
     "agentHarnessOgDesc": "全 {chapters} 章・必修 {required} レッスンと選択 {electives} レッスン。テストゲート、Plan Mode、Skills、プレフィックス安定化、並列サブ Agent をブラウザ上で実装します。",
     "catalogTitle": "{title} · カリキュラム · Agent Lab",
+    "glossaryTitle": "AI Agent エンジニアリング用語集 · Agent Lab",
+    "glossaryDescription": "TypeScript 開発者向けの AI Agent 中核概念リファレンス。Agent Loop、Tool Calling、Structured Output、Context Compaction、Agent Harness、Plan Mode、Stop Gate、MCP を無料レッスン付きで解説。",
     "courseNotFoundTitle": "コースが見つかりません · Agent Lab",
     "lessonTitle": "{num} {title} · Agent Lab",
     "lessonNotFoundTitle": "レッスンが見つかりません · Agent Lab",
@@ -50,7 +52,8 @@
       "workspace": "学習画面",
       "how": "学び方",
       "trace": "トレース",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "glossary": "用語集"
     },
     "footer": {
       "lede": "Agent 開発コース。各レッスンをブラウザ内で書いて、動かして、検証できます。",
@@ -61,6 +64,7 @@
       "before": "始める前に",
       "faq": "よくある質問",
       "firstLesson": "最初のレッスン",
+      "glossary": "用語集",
       "copyright": "© 2026 Agent Lab"
     },
     "home": {

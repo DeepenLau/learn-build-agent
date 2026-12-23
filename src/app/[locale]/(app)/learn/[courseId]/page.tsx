@@ -7,6 +7,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { BrandHome } from '@/components/brand-mark';
 import { ContinueLink, LessonDone, PassedCount } from '@/components/lessons/catalog-status';
 import { AppLanguageSwitcher } from '@/components/lessons/language-switcher';
+import { JsonLd } from '@/components/seo/json-ld';
 import type { Locale } from '@/i18n/config';
 import { getMessages } from '@/i18n/dictionaries';
 import { formatMessage } from '@/i18n/format';
@@ -15,7 +16,10 @@ import { localeAlternates, localizedPath, routing } from '@/i18n/routing';
 import { courses } from '@/lib/courses';
 import { courseData, isCourseId, lessonHref } from '@/lib/lessons/catalog';
 import type { CourseId } from '@/lib/lessons/types';
+import { buildBreadcrumbJsonLd, buildItemListJsonLd, courseEntityId } from '@/lib/seo/json-ld';
+import { llmsDocPath } from '@/lib/seo/llms';
 import { buildOpenGraph, trimDescription } from '@/lib/seo/metadata';
+import { absoluteUrl } from '@/lib/site-url';
 
 export function generateStaticParams() {
   return courses.map((course) => ({ courseId: course.id }));
@@ -36,6 +40,12 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/learn/[c
     alternates: {
       canonical: localizedPath(locale, path),
       languages: localeAlternates(path),
+      types: {
+        'text/markdown': [
+          { url: llmsDocPath(locale, courseId), title: `${course.title} (Markdown)` },
+          { url: '/llms.txt', title: 'llms.txt' },
+        ],
+      },
     },
     openGraph: buildOpenGraph({ locale, path, title, description }),
   };
@@ -63,19 +73,51 @@ async function CourseCatalog({ locale, courseId }: { locale: Locale; courseId: C
   ]);
   const { lessons } = courseData[courseId];
   const lessonTitles: Record<string, string> = {};
+  const listItems: { name: string; url: string }[] = [];
   for (const ch of course.chapters) {
-    for (const [, title, id] of ch.lessons) {
-      if (id) lessonTitles[id] = title;
+    for (const [num, title, id] of ch.lessons) {
+      if (id) {
+        lessonTitles[id] = title;
+        if (lessons[id]) {
+          listItems.push({
+            name: `${num} ${title}`,
+            url: absoluteUrl(lessonHref(courseId, id, locale)),
+          });
+        }
+      }
     }
   }
+  const catalogUrl = absoluteUrl(localizedPath(locale, `/learn/${courseId}`));
 
   return (
     <div className="min-h-dvh text-sm">
+      <JsonLd
+        data={[
+          buildItemListJsonLd({
+            name: formatMessage(messages.meta.catalogTitle, { title: course.title }),
+            description: trimDescription(course.summary),
+            url: catalogUrl,
+            about: {
+              '@type': 'Course',
+              '@id': courseEntityId(locale, courseId),
+              name: course.title,
+              url: absoluteUrl(localizedPath(locale, `/courses/${courseId}`)),
+            },
+            items: listItems,
+          }),
+          buildBreadcrumbJsonLd([
+            { name: messages.common.brand, url: absoluteUrl(localizedPath(locale, '/')) },
+            { name: course.title, url: absoluteUrl(localizedPath(locale, `/courses/${courseId}`)) },
+            { name: messages.site.nav.catalog, url: catalogUrl },
+          ]),
+        ]}
+      />
       <header className="border-b">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <BrandHome locale={locale} />
           <div className="flex items-center gap-3">
-            <a href={course.href} className="text-muted-foreground transition-colors hover:text-foreground">{messages.site.nav.outline}</a>
+            <a href={course.href} className="cursor-pointer text-muted-foreground transition-colors hover:text-foreground">{messages.site.nav.outline}</a>
+            <a href={localizedPath(locale, '/glossary')} className="cursor-pointer text-muted-foreground transition-colors hover:text-foreground">{messages.site.nav.glossary}</a>
             <AppLanguageSwitcher />
           </div>
         </div>

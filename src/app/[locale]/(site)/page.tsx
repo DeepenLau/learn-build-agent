@@ -13,7 +13,8 @@ import { formatMessage } from '@/i18n/format';
 import { getLocalizedCourses, getLocalizedLesson } from '@/i18n/lessons';
 import { localeAlternates, localizedPath, routing } from '@/i18n/routing';
 import { courseStats } from '@/lib/courses';
-import { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/lib/seo/json-ld';
+import { buildFaqPageJsonLd, buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/lib/seo/json-ld';
+import { llmsDocPath } from '@/lib/seo/llms';
 import { buildOpenGraph } from '@/lib/seo/metadata';
 
 export async function generateMetadata({ params }: PageProps<'/[locale]'>): Promise<Metadata> {
@@ -26,6 +27,12 @@ export async function generateMetadata({ params }: PageProps<'/[locale]'>): Prom
     alternates: {
       canonical: localizedPath(locale, '/'),
       languages: localeAlternates('/'),
+      types: {
+        'text/markdown': [
+          { url: llmsDocPath(locale, 'index'), title: `${messages.meta.homeTitle} (Markdown)` },
+          { url: '/llms.txt', title: 'llms.txt' },
+        ],
+      },
     },
     openGraph: buildOpenGraph({
       locale,
@@ -63,6 +70,7 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
         data={[
           buildWebSiteJsonLd({ locale, description: messages.meta.homeDescription }),
           buildOrganizationJsonLd(),
+          buildFaqPageJsonLd({ locale, items: h.faqItems }),
         ]}
       />
       <SiteNav locale={locale} messages={messages} courses={courses} isHome />

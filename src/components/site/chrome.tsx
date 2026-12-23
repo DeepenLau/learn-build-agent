@@ -116,6 +116,7 @@ export function SiteNav({
           <div className="nav__item"><a className="nav__link" href={`${base}#how`}>{nav.how}</a></div>
           <div className="nav__item"><a className="nav__link" href={`${base}#trace`}>{nav.trace}</a></div>
           <div className="nav__item"><a className="nav__link" href={`${base}#faq`}>{nav.faq}</a></div>
+          <div className="nav__item"><a className="nav__link" href={localizedPath(locale, '/glossary')}>{nav.glossary}</a></div>
         </nav>
         <div className="nav__actions">
           <a className="lab-github" href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label={messages.common.viewOnGitHub} title={messages.common.viewOnGitHub}>
@@ -190,6 +191,7 @@ export function SiteClosing({
               <h3>{footer.before}</h3>
               <ul>
                 <li><a href={`${base}#faq`}>{footer.faq}</a></li>
+                <li><a href={localizedPath(locale, '/glossary')}>{footer.glossary}</a></li>
                 <li><a href={localizedPath(locale, '/learn/build-agent/first-call')}>{footer.firstLesson}</a></li>
               </ul>
             </div>

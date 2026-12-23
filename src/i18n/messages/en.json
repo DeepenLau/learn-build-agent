@@ -11,6 +11,8 @@
     "codingAgentOgDesc": "{chapters} chapters, {required} required lessons, and {electives} electives. Build an Agent modeled on open-source pi that edits code and runs tests in your browser.",
     "agentHarnessOgDesc": "{chapters} chapters, {required} required lessons, and {electives} electives. Add test gates, Plan Mode, Skills, prefix stability, and parallel sub-agents around a coding agent in your browser.",
     "catalogTitle": "{title} · Catalog · Agent Lab",
+    "glossaryTitle": "AI Agent Engineering Glossary · Agent Lab",
+    "glossaryDescription": "Answer-first reference for TypeScript developers covering Agent Loop, Tool Calling, Structured Output, Context Compaction, Agent Harness, Plan Mode, Stop Gate, MCP, and interactive lessons.",
     "courseNotFoundTitle": "Course Not Found · Agent Lab",
     "lessonTitle": "{num} {title} · Agent Lab",
     "lessonNotFoundTitle": "Lesson Not Found · Agent Lab",
@@ -50,7 +52,8 @@
       "workspace": "Workspace",
       "how": "Method",
       "trace": "Trace",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "glossary": "Glossary"
     },
     "footer": {
       "lede": "Agent engineering courses. Write, run, and check every lesson in your browser.",
@@ -61,6 +64,7 @@
       "before": "Before you start",
       "faq": "FAQ",
       "firstLesson": "First lesson",
+      "glossary": "Glossary",
       "copyright": "© 2026 Agent Lab"
     },
     "home": {

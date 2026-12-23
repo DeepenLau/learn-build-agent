@@ -15,6 +15,7 @@ import { courseStats } from '@/lib/courses';
 import { lessonHref } from '@/lib/lessons/catalog';
 import { lessons } from '@/lib/lessons/curriculum';
 import { buildBreadcrumbJsonLd, buildCourseJsonLd } from '@/lib/seo/json-ld';
+import { llmsDocPath } from '@/lib/seo/llms';
 import { buildOpenGraph } from '@/lib/seo/metadata';
 import { absoluteUrl } from '@/lib/site-url';
 
@@ -30,6 +31,12 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/courses/
     alternates: {
       canonical: localizedPath(locale, '/courses/build-agent'),
       languages: localeAlternates('/courses/build-agent'),
+      types: {
+        'text/markdown': [
+          { url: llmsDocPath(locale, 'build-agent'), title: `${course.title} (Markdown)` },
+          { url: '/llms.txt', title: 'llms.txt' },
+        ],
+      },
     },
     openGraph: buildOpenGraph({
       locale,
@@ -65,6 +72,7 @@ export default async function BuildAgentCourse({ params }: PageProps<'/[locale]/
             courseId: 'build-agent',
             name: course.title,
             description: course.summary,
+            chapters: course.chapters,
           }),
           buildBreadcrumbJsonLd([
             { name: messages.common.brand, url: absoluteUrl(localizedPath(locale, '/')) },

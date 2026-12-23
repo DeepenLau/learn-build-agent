@@ -13,6 +13,7 @@ import { localeAlternates, localizedPath, routing } from '@/i18n/routing';
 import { courseStats } from '@/lib/courses';
 import { lessonHref } from '@/lib/lessons/catalog';
 import { buildBreadcrumbJsonLd, buildCourseJsonLd } from '@/lib/seo/json-ld';
+import { llmsDocPath } from '@/lib/seo/llms';
 import { buildOpenGraph } from '@/lib/seo/metadata';
 import { absoluteUrl } from '@/lib/site-url';
 
@@ -37,6 +38,12 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/courses/
     alternates: {
       canonical: localizedPath(locale, '/courses/agent-harness'),
       languages: localeAlternates('/courses/agent-harness'),
+      types: {
+        'text/markdown': [
+          { url: llmsDocPath(locale, 'agent-harness'), title: `${course.title} (Markdown)` },
+          { url: '/llms.txt', title: 'llms.txt' },
+        ],
+      },
     },
     openGraph: buildOpenGraph({
       locale,
@@ -76,6 +83,7 @@ export default async function AgentHarnessCourse({ params }: PageProps<'/[locale
             courseId: 'agent-harness',
             name: course.title,
             description: course.summary,
+            chapters: course.chapters,
           }),
           buildBreadcrumbJsonLd([
             { name: messages.common.brand, url: absoluteUrl(localizedPath(locale, '/')) },
