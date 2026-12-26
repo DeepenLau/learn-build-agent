@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { LOCALES, LOCALE_META } from '../src/i18n/config';
+import { DEFAULT_LOCALE, LOCALES, LOCALE_META } from '../src/i18n/config';
 import { getMessages } from '../src/i18n/dictionaries';
 import { getLocalizedGlossary } from '../src/i18n/glossary';
 import { getLocalizedCourses, getLocalizedLesson } from '../src/i18n/lessons';
@@ -84,6 +84,11 @@ test('sitemap 覆盖首页、术语表、全部课程介绍页、目录页和课
     for (const href of Object.values(languages)) {
       assert.ok(href.startsWith(`${DEFAULT_SITE_URL}/`), `hreflang 应为绝对 URL: ${href}`);
     }
+    assert.equal(
+      languages['x-default'],
+      languages[DEFAULT_LOCALE],
+      `${entry.url} 的 x-default 应指向默认语言 (${DEFAULT_LOCALE}) URL`,
+    );
     assert.ok(Object.values(languages).includes(entry.url), `${entry.url} 应包含在自身的 alternates 中`);
   }
 

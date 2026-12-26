@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { LOCALES } from '@/i18n/config';
+import { DEFAULT_LOCALE, LOCALES } from '@/i18n/config';
 import { localizedPath } from '@/i18n/routing';
 import { courses } from '@/lib/courses';
 import { courseData } from '@/lib/lessons/catalog';
@@ -24,7 +24,7 @@ export function buildSitemapEntries(baseUrl: string = getSiteUrl()): MetadataRou
     for (const locale of LOCALES) {
       languages[locale] = absoluteUrl(localizedPath(locale, routePath), baseUrl);
     }
-    languages['x-default'] = absoluteUrl(routePath, baseUrl);
+    languages['x-default'] = languages[DEFAULT_LOCALE];
 
     for (const locale of LOCALES) {
       entries.push({

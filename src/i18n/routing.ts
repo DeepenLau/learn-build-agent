@@ -53,17 +53,16 @@ export function localizedPath(locale: Locale, path: string): string {
 }
 
 /**
- * Build Next.js `metadata.alternates.languages` for hreflang tags across all 20 locales.
- * `x-default` points to the unprefixed route so search engines and new visitors
- * are negotiated automatically by browser `Accept-Language`.
+ * Build Next.js `metadata.alternates.languages` for hreflang tags across all supported locales.
+ * `x-default` points to the default locale (`en`) URL rather than the unprefixed redirecting
+ * route, avoiding canonical conflicts in search engines.
  */
 export function localeAlternates(path: string): Record<string, string> {
   const languages: Record<string, string> = {};
   for (const loc of LOCALES) {
     languages[loc] = localizedPath(loc, path);
   }
-  const normalized = !path || path === '/' ? '/' : path.startsWith('/') ? stripLocale(path) : `/${stripLocale(path)}`;
-  languages['x-default'] = normalized;
+  languages['x-default'] = localizedPath(DEFAULT_LOCALE, path);
   return languages;
 }
 

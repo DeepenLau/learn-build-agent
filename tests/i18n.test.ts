@@ -165,9 +165,10 @@ test('路径本地化、前缀剥离与 hreflang alternates 生成', () => {
 
   const alts = localeAlternates('/courses/build-agent');
   assert.equal(Object.keys(alts).length, 7); // 6 locales + x-default
-  assert.equal(alts['x-default'], '/courses/build-agent');
+  assert.equal(alts['x-default'], '/en/courses/build-agent');
   assert.equal(alts.ja, '/ja/courses/build-agent');
   assert.equal(alts.es, '/es/courses/build-agent');
+  assert.equal(localeAlternates('/')['x-default'], '/en');
 });
 
 test('模板插值 formatMessage', () => {
